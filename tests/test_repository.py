@@ -83,4 +83,7 @@ class RepositoryTests(unittest.TestCase):
   t,c,l=concepts.load();old={n['id'] for n in json.loads((root/'training/suite/history/tree-v3.json').read_text())['nodes']}
   for n in t['nodes']:
    if n['id'] not in old:self.assertIn(n['id'],c);self.assertTrue(n.get('scope'),n['id'])
+ def test_every_skill_has_a_concept(self):
+  import concepts
+  t,c,l=concepts.load();self.assertEqual([n['id'] for n in t['nodes'] if n['parent'] and (n['id'] not in c or not c[n['id']].get('test'))],[])
 if __name__=='__main__':unittest.main()
