@@ -40,4 +40,17 @@ class RepositoryTests(unittest.TestCase):
   self.assertEqual(len(reg['tracks']),12)
   self.assertEqual(plan['requested_total_fine_tuning_optimizer_steps'],2100000)
   self.assertEqual(plan['requested_total_post_tuning_optimizer_steps'],60000)
+ def test_skill_packages(self):
+  import tempfile,zipfile
+  from package_skills import package
+  with tempfile.TemporaryDirectory() as d:
+   made=package(d);self.assertGreaterEqual(len(made),4)
+   for p in made:
+    with zipfile.ZipFile(p) as z:
+     self.assertIn(p.stem+'/SKILL.md',z.namelist())
+     self.assertFalse([n for n in z.namelist() if '/agents/' in n])
+ def test_mirrored_files_match(self):
+  s=root/'skills/game-development-systems';t=root/'training/suite'
+  for a,b in ((s/'references/full-skill-tree.json',t/'tree.json'),(s/'references/full-training-suite.md',t/'README.md'),(s/'scripts/suite_gate.py',t/'suite_gate.py')):
+   self.assertEqual(a.read_bytes(),b.read_bytes(),a.name)
 if __name__=='__main__':unittest.main()
