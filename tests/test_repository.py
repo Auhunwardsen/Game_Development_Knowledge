@@ -67,4 +67,8 @@ class RepositoryTests(unittest.TestCase):
   import concepts
   t,c,l=concepts.load();self.assertEqual(concepts.validate(t,c,l),[]);self.assertEqual((root/'docs/CONCEPTS.md').read_text(),concepts.render(t,c))
   for b,title in concepts.branches(t):self.assertTrue(any(k.startswith(b) for k in c),title)
+ def test_live_paths_in_combined_skill(self):
+  t=(root/'skills-combined/SKILL.md').read_text();self.assertIn('learned/latest',t)
+  for f in ('docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/SCIENTIFIC_EVIDENCE.md','docs/INTEGRATION_CONTRACT.md','lab/godot/rover.gd','lab/godot/assets/movement_model.json','lab/blender/build_assets.py'):self.assertTrue((root/f).is_file(),f)
+  for n in ('game-development-systems','human-animation','multimodal-modeling','game-creation-toolchain'):self.assertTrue((root/'skills'/n/'SKILL.md').is_file())
 if __name__=='__main__':unittest.main()
