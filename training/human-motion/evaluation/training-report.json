@@ -1,0 +1,1054 @@
+{
+  "fine_tuning_updates": 1000000,
+  "post_tuning_updates": 10000,
+  "update_definition": "single-example normalized SGD on frozen-hidden-layer residual readout; not independent end-to-end retrains",
+  "seed": 822,
+  "training_pool_windows": 19200,
+  "distinct_source_windows": 25298,
+  "contact_proxy_pairs": 28607,
+  "recording_counts": {
+    "train": 25,
+    "validation": 4,
+    "test": 4
+  },
+  "initial_validation": {
+    "recordings": [
+      {
+        "filename": "Backward_Walk_Strafe_Take_001.bvh",
+        "windows": 75,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.032300840460299234,
+          "mean_root_error_leg_lengths": 0.022784412216638076,
+          "combined_mean_error_leg_lengths": 0.031568807518479146
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.05077451986044784,
+          "mean_root_error_leg_lengths": 0.034418060077997234,
+          "combined_mean_error_leg_lengths": 0.04951633064641318
+        },
+        "quiet_foot_proxy": 0.01843523570728221
+      },
+      {
+        "filename": "BimanualARStepAndReach_003.bvh",
+        "windows": 3532,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.037041839187763055,
+          "mean_root_error_leg_lengths": 0.025198133246114727,
+          "combined_mean_error_leg_lengths": 0.036130784884559335
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.04411828845546666,
+          "mean_root_error_leg_lengths": 0.031276260898236305,
+          "combined_mean_error_leg_lengths": 0.043130440181833554
+        },
+        "quiet_foot_proxy": 0.03029428792040636
+      },
+      {
+        "filename": "normal_sidestep.bvh",
+        "windows": 521,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.020283055373036894,
+          "mean_root_error_leg_lengths": 0.02209599200161478,
+          "combined_mean_error_leg_lengths": 0.020422512036773654
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.030821887798454753,
+          "mean_root_error_leg_lengths": 0.030333366874689172,
+          "combined_mean_error_leg_lengths": 0.0307843092658574
+        },
+        "quiet_foot_proxy": 0.021459139646105168
+      },
+      {
+        "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+        "windows": 1184,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.02046708693787402,
+          "mean_root_error_leg_lengths": 0.00986049562643292,
+          "combined_mean_error_leg_lengths": 0.019651195298532393
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.019448192381544452,
+          "mean_root_error_leg_lengths": 0.0056042606924359,
+          "combined_mean_error_leg_lengths": 0.01838327455930533
+        },
+        "quiet_foot_proxy": 0.016784135995121525
+      }
+    ],
+    "macro": 0.026943324934586132,
+    "cv_macro": 0.03545358866335237,
+    "quiet_foot_proxy_macro": 0.021743199817228817
+  },
+  "checkpoints": [
+    {
+      "step": 100000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03222845379970589,
+              "mean_root_error_leg_lengths": 0.022189882971914012,
+              "combined_mean_error_leg_lengths": 0.0314562560437219
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.023327206289272383
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.0408022267984424,
+              "mean_root_error_leg_lengths": 0.027318353428960197,
+              "combined_mean_error_leg_lengths": 0.03976500577002069
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04200145222069553
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.020982603647188923,
+              "mean_root_error_leg_lengths": 0.021096797374183848,
+              "combined_mean_error_leg_lengths": 0.020991387780034683
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03152337333914628
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.024502851383742957,
+              "mean_root_error_leg_lengths": 0.014746328641570423,
+              "combined_mean_error_leg_lengths": 0.023752349634345072
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.020799336882210303
+          }
+        ],
+        "macro": 0.02899124980703059,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.029412842182831127
+      }
+    },
+    {
+      "step": 200000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03231489765535049,
+              "mean_root_error_leg_lengths": 0.022390814112204904,
+              "combined_mean_error_leg_lengths": 0.031551506613570056
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.024863106511246565
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.0416739644759275,
+              "mean_root_error_leg_lengths": 0.02685863021598082,
+              "combined_mean_error_leg_lengths": 0.04053432337900852
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04210157036024543
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021540717515302715,
+              "mean_root_error_leg_lengths": 0.02112784775536249,
+              "combined_mean_error_leg_lengths": 0.02150895830299962
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03279917459042505
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.025864391607433486,
+              "mean_root_error_leg_lengths": 0.01707647337814346,
+              "combined_mean_error_leg_lengths": 0.0251883978974881
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.02223614476800141
+          }
+        ],
+        "macro": 0.029695796548266574,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.030499999057479615
+      }
+    },
+    {
+      "step": 300000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.031999324253580506,
+              "mean_root_error_leg_lengths": 0.02157137841891198,
+              "combined_mean_error_leg_lengths": 0.03119717457399062
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.024671154860326137
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04198830870433245,
+              "mean_root_error_leg_lengths": 0.027926318911346046,
+              "combined_mean_error_leg_lengths": 0.04090661718179503
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.0432287896727139
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.02171551948416646,
+              "mean_root_error_leg_lengths": 0.020328767392077233,
+              "combined_mean_error_leg_lengths": 0.02160884624631344
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.033079569182464005
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.025739179934884508,
+              "mean_root_error_leg_lengths": 0.015688049650959192,
+              "combined_mean_error_leg_lengths": 0.024966016066890254
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.022329440694877366
+          }
+        ],
+        "macro": 0.029669663517247338,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.030827238602595355
+      }
+    },
+    {
+      "step": 400000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.031989791615996827,
+              "mean_root_error_leg_lengths": 0.021549728052973786,
+              "combined_mean_error_leg_lengths": 0.03118670980345659
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.024639873975576057
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04189451173306166,
+              "mean_root_error_leg_lengths": 0.027748013413452784,
+              "combined_mean_error_leg_lengths": 0.040806319554630203
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.042813984752814206
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021765787843063582,
+              "mean_root_error_leg_lengths": 0.020229860822716713,
+              "combined_mean_error_leg_lengths": 0.02164763961072921
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03255131716389522
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.026123479936076218,
+              "mean_root_error_leg_lengths": 0.016267482599680316,
+              "combined_mean_error_leg_lengths": 0.025365326294814992
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.022580993376024233
+          }
+        ],
+        "macro": 0.029751498815907752,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.030646542317077433
+      }
+    },
+    {
+      "step": 500000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03176343050028031,
+              "mean_root_error_leg_lengths": 0.021542572929062597,
+              "combined_mean_error_leg_lengths": 0.030977210687109718
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.024895833539923178
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.042307931732801715,
+              "mean_root_error_leg_lengths": 0.027831620030786403,
+              "combined_mean_error_leg_lengths": 0.04119436929418514
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04284918682499
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021737366023481332,
+              "mean_root_error_leg_lengths": 0.020123673955123572,
+              "combined_mean_error_leg_lengths": 0.02161323586437689
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03251548152898808
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.025912281429115704,
+              "mean_root_error_leg_lengths": 0.016269571644735782,
+              "combined_mean_error_leg_lengths": 0.025170534522624934
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.02249752548990166
+          }
+        ],
+        "macro": 0.02973883759207417,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.03068950684595073
+      }
+    },
+    {
+      "step": 600000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03190583568350821,
+              "mean_root_error_leg_lengths": 0.021887880175024917,
+              "combined_mean_error_leg_lengths": 0.03113522372131719
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.025610107418974556
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04226257256517469,
+              "mean_root_error_leg_lengths": 0.02761883417519969,
+              "combined_mean_error_leg_lengths": 0.04113613115056123
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04325202439840122
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021655748258078936,
+              "mean_root_error_leg_lengths": 0.020201326108146154,
+              "combined_mean_error_leg_lengths": 0.021543869631161033
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.0331327768024462
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.02589302343132253,
+              "mean_root_error_leg_lengths": 0.01645448032608178,
+              "combined_mean_error_leg_lengths": 0.025166981653996317
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.02270701211869571
+          }
+        ],
+        "macro": 0.02974555153925894,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.03117548018462942
+      }
+    },
+    {
+      "step": 700000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03214654068420859,
+              "mean_root_error_leg_lengths": 0.0216967707645255,
+              "combined_mean_error_leg_lengths": 0.031342712228848345
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.025626582795133954
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04225900118605495,
+              "mean_root_error_leg_lengths": 0.027589742237108972,
+              "combined_mean_error_leg_lengths": 0.04113059665152064
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.043504372868212494
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021801780468550407,
+              "mean_root_error_leg_lengths": 0.02028889455886907,
+              "combined_mean_error_leg_lengths": 0.021685404629344148
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03344643887839167
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.026106674670319033,
+              "mean_root_error_leg_lengths": 0.016792437910764457,
+              "combined_mean_error_leg_lengths": 0.025390194919584066
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.02284114421090148
+          }
+        ],
+        "macro": 0.0298872271073243,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.031354634688159896
+      }
+    },
+    {
+      "step": 800000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.031656613552633425,
+              "mean_root_error_leg_lengths": 0.021597097408712507,
+              "combined_mean_error_leg_lengths": 0.030882804618485665
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.025495040421158046
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04269117310958539,
+              "mean_root_error_leg_lengths": 0.02770375084561052,
+              "combined_mean_error_leg_lengths": 0.04153829447389502
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04342997827517257
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021787641570997097,
+              "mean_root_error_leg_lengths": 0.020045394296136203,
+              "combined_mean_error_leg_lengths": 0.021653622549853948
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03361492791807666
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.026275459849623834,
+              "mean_root_error_leg_lengths": 0.016291425532470726,
+              "combined_mean_error_leg_lengths": 0.025507457209842824
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.024034216662429754
+          }
+        ],
+        "macro": 0.029895544713019362,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.03164354081920926
+      }
+    },
+    {
+      "step": 900000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.032154639287665786,
+              "mean_root_error_leg_lengths": 0.021727723820828125,
+              "combined_mean_error_leg_lengths": 0.03135256886713981
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.026141129973590912
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.042378565071795826,
+              "mean_root_error_leg_lengths": 0.027593723959822215,
+              "combined_mean_error_leg_lengths": 0.04124126960164401
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04354536857558671
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021812567211305464,
+              "mean_root_error_leg_lengths": 0.020190186560849404,
+              "combined_mean_error_leg_lengths": 0.021687768699731925
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.03376501641053175
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.02645550353015178,
+              "mean_root_error_leg_lengths": 0.01672099615108295,
+              "combined_mean_error_leg_lengths": 0.025706695270223408
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.02362440347300443
+          }
+        ],
+        "macro": 0.029997075609684787,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.03176897960817845
+      }
+    },
+    {
+      "step": 1000000,
+      "validation": {
+        "recordings": [
+          {
+            "filename": "Backward_Walk_Strafe_Take_001.bvh",
+            "windows": 75,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.03165348980233249,
+              "mean_root_error_leg_lengths": 0.021658119165845344,
+              "combined_mean_error_leg_lengths": 0.030884615137987324
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.05077451986044784,
+              "mean_root_error_leg_lengths": 0.034418060077997234,
+              "combined_mean_error_leg_lengths": 0.04951633064641318
+            },
+            "quiet_foot_proxy": 0.025256756568730308
+          },
+          {
+            "filename": "BimanualARStepAndReach_003.bvh",
+            "windows": 3532,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.04266089427430273,
+              "mean_root_error_leg_lengths": 0.027681851887175372,
+              "combined_mean_error_leg_lengths": 0.0415086602445237
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.04411828845546666,
+              "mean_root_error_leg_lengths": 0.031276260898236305,
+              "combined_mean_error_leg_lengths": 0.043130440181833554
+            },
+            "quiet_foot_proxy": 0.04337206762276433
+          },
+          {
+            "filename": "normal_sidestep.bvh",
+            "windows": 521,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.021969559325336164,
+              "mean_root_error_leg_lengths": 0.01994304157886957,
+              "combined_mean_error_leg_lengths": 0.02181367334483874
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.030821887798454753,
+              "mean_root_error_leg_lengths": 0.030333366874689172,
+              "combined_mean_error_leg_lengths": 0.0307843092658574
+            },
+            "quiet_foot_proxy": 0.033393415867450524
+          },
+          {
+            "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+            "windows": 1184,
+            "learned": {
+              "mean_joint_error_leg_lengths": 0.02626323875466295,
+              "mean_root_error_leg_lengths": 0.016458755387706595,
+              "combined_mean_error_leg_lengths": 0.025509047726435537
+            },
+            "constant_velocity": {
+              "mean_joint_error_leg_lengths": 0.019448192381544452,
+              "mean_root_error_leg_lengths": 0.0056042606924359,
+              "combined_mean_error_leg_lengths": 0.01838327455930533
+            },
+            "quiet_foot_proxy": 0.023914878816554516
+          }
+        ],
+        "macro": 0.029928999113446327,
+        "cv_macro": 0.03545358866335237,
+        "quiet_foot_proxy_macro": 0.03148427971887492
+      }
+    }
+  ],
+  "selected_prepost_step": 0,
+  "prepost_validation": {
+    "recordings": [
+      {
+        "filename": "Backward_Walk_Strafe_Take_001.bvh",
+        "windows": 75,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.032300840460299234,
+          "mean_root_error_leg_lengths": 0.022784412216638076,
+          "combined_mean_error_leg_lengths": 0.031568807518479146
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.05077451986044784,
+          "mean_root_error_leg_lengths": 0.034418060077997234,
+          "combined_mean_error_leg_lengths": 0.04951633064641318
+        },
+        "quiet_foot_proxy": 0.01843523570728221
+      },
+      {
+        "filename": "BimanualARStepAndReach_003.bvh",
+        "windows": 3532,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.037041839187763055,
+          "mean_root_error_leg_lengths": 0.025198133246114727,
+          "combined_mean_error_leg_lengths": 0.036130784884559335
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.04411828845546666,
+          "mean_root_error_leg_lengths": 0.031276260898236305,
+          "combined_mean_error_leg_lengths": 0.043130440181833554
+        },
+        "quiet_foot_proxy": 0.03029428792040636
+      },
+      {
+        "filename": "normal_sidestep.bvh",
+        "windows": 521,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.020283055373036894,
+          "mean_root_error_leg_lengths": 0.02209599200161478,
+          "combined_mean_error_leg_lengths": 0.020422512036773654
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.030821887798454753,
+          "mean_root_error_leg_lengths": 0.030333366874689172,
+          "combined_mean_error_leg_lengths": 0.0307843092658574
+        },
+        "quiet_foot_proxy": 0.021459139646105168
+      },
+      {
+        "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+        "windows": 1184,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.02046708693787402,
+          "mean_root_error_leg_lengths": 0.00986049562643292,
+          "combined_mean_error_leg_lengths": 0.019651195298532393
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.019448192381544452,
+          "mean_root_error_leg_lengths": 0.0056042606924359,
+          "combined_mean_error_leg_lengths": 0.01838327455930533
+        },
+        "quiet_foot_proxy": 0.016784135995121525
+      }
+    ],
+    "macro": 0.026943324934586132,
+    "cv_macro": 0.03545358866335237,
+    "quiet_foot_proxy_macro": 0.021743199817228817
+  },
+  "post_validation": {
+    "recordings": [
+      {
+        "filename": "Backward_Walk_Strafe_Take_001.bvh",
+        "windows": 75,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.032441133956055704,
+          "mean_root_error_leg_lengths": 0.02266233849281208,
+          "combined_mean_error_leg_lengths": 0.03168891892042159
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.05077451986044784,
+          "mean_root_error_leg_lengths": 0.034418060077997234,
+          "combined_mean_error_leg_lengths": 0.04951633064641318
+        },
+        "quiet_foot_proxy": 0.01949378258696674
+      },
+      {
+        "filename": "BimanualARStepAndReach_003.bvh",
+        "windows": 3532,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.03727130483868879,
+          "mean_root_error_leg_lengths": 0.025168211105354978,
+          "combined_mean_error_leg_lengths": 0.03634029762843234
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.04411828845546666,
+          "mean_root_error_leg_lengths": 0.031276260898236305,
+          "combined_mean_error_leg_lengths": 0.043130440181833554
+        },
+        "quiet_foot_proxy": 0.030170144781580775
+      },
+      {
+        "filename": "normal_sidestep.bvh",
+        "windows": 521,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.020163275660496045,
+          "mean_root_error_leg_lengths": 0.021939802569573768,
+          "combined_mean_error_leg_lengths": 0.020299931576578948
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.030821887798454753,
+          "mean_root_error_leg_lengths": 0.030333366874689172,
+          "combined_mean_error_leg_lengths": 0.0307843092658574
+        },
+        "quiet_foot_proxy": 0.021840326332218704
+      },
+      {
+        "filename": "stand_and_reach_1st_depth_left_side_04.bvh",
+        "windows": 1184,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.020587502394276033,
+          "mean_root_error_leg_lengths": 0.010073390363316921,
+          "combined_mean_error_leg_lengths": 0.019778724545740718
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.019448192381544452,
+          "mean_root_error_leg_lengths": 0.0056042606924359,
+          "combined_mean_error_leg_lengths": 0.01838327455930533
+        },
+        "quiet_foot_proxy": 0.016429510667677588
+      }
+    ],
+    "macro": 0.0270269681677934,
+    "cv_macro": 0.03545358866335237,
+    "quiet_foot_proxy_macro": 0.02198344109211095
+  },
+  "post_accepted": false,
+  "initial_test": {
+    "recordings": [
+      {
+        "filename": "J1_Shoulder_Push.bvh",
+        "windows": 103,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.04919687532988873,
+          "mean_root_error_leg_lengths": 0.024910263524854457,
+          "combined_mean_error_leg_lengths": 0.04732867442180917
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.052631423234075124,
+          "mean_root_error_leg_lengths": 0.03206184255088595,
+          "combined_mean_error_leg_lengths": 0.05104914779690673
+        },
+        "quiet_foot_proxy": 0.04050386903619314
+      },
+      {
+        "filename": "S7_normal_walk_0.bvh",
+        "windows": 752,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.046680011902391044,
+          "mean_root_error_leg_lengths": 0.02758545231127503,
+          "combined_mean_error_leg_lengths": 0.04521119962615134
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.08311180130476596,
+          "mean_root_error_leg_lengths": 0.04245470352237317,
+          "combined_mean_error_leg_lengths": 0.0799843322445819
+        },
+        "quiet_foot_proxy": 0.040054239966606536
+      },
+      {
+        "filename": "Walk_Random_Take_003.bvh",
+        "windows": 323,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.047156728973559055,
+          "mean_root_error_leg_lengths": 0.03328357438859343,
+          "combined_mean_error_leg_lengths": 0.046089563236254
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.08105898421620521,
+          "mean_root_error_leg_lengths": 0.052100420182049995,
+          "combined_mean_error_leg_lengths": 0.07883140236742402
+        },
+        "quiet_foot_proxy": 0.03241905225094245
+      },
+      {
+        "filename": "natural_reach_1st_depth_right_side_07.bvh",
+        "windows": 1101,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.022669605925403846,
+          "mean_root_error_leg_lengths": 0.01334117425900939,
+          "combined_mean_error_leg_lengths": 0.02195203425875812
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.024312001980712702,
+          "mean_root_error_leg_lengths": 0.012729002830421832,
+          "combined_mean_error_leg_lengths": 0.023421002046074942
+        },
+        "quiet_foot_proxy": 0.019870300379701937
+      }
+    ],
+    "macro": 0.04014536788574316,
+    "cv_macro": 0.0583214711137469,
+    "quiet_foot_proxy_macro": 0.03321186540836101
+  },
+  "selected_test": {
+    "recordings": [
+      {
+        "filename": "J1_Shoulder_Push.bvh",
+        "windows": 103,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.04919687532988873,
+          "mean_root_error_leg_lengths": 0.024910263524854457,
+          "combined_mean_error_leg_lengths": 0.04732867442180917
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.052631423234075124,
+          "mean_root_error_leg_lengths": 0.03206184255088595,
+          "combined_mean_error_leg_lengths": 0.05104914779690673
+        },
+        "quiet_foot_proxy": 0.04050386903619314
+      },
+      {
+        "filename": "S7_normal_walk_0.bvh",
+        "windows": 752,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.046680011902391044,
+          "mean_root_error_leg_lengths": 0.02758545231127503,
+          "combined_mean_error_leg_lengths": 0.04521119962615134
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.08311180130476596,
+          "mean_root_error_leg_lengths": 0.04245470352237317,
+          "combined_mean_error_leg_lengths": 0.0799843322445819
+        },
+        "quiet_foot_proxy": 0.040054239966606536
+      },
+      {
+        "filename": "Walk_Random_Take_003.bvh",
+        "windows": 323,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.047156728973559055,
+          "mean_root_error_leg_lengths": 0.03328357438859343,
+          "combined_mean_error_leg_lengths": 0.046089563236254
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.08105898421620521,
+          "mean_root_error_leg_lengths": 0.052100420182049995,
+          "combined_mean_error_leg_lengths": 0.07883140236742402
+        },
+        "quiet_foot_proxy": 0.03241905225094245
+      },
+      {
+        "filename": "natural_reach_1st_depth_right_side_07.bvh",
+        "windows": 1101,
+        "learned": {
+          "mean_joint_error_leg_lengths": 0.022669605925403846,
+          "mean_root_error_leg_lengths": 0.01334117425900939,
+          "combined_mean_error_leg_lengths": 0.02195203425875812
+        },
+        "constant_velocity": {
+          "mean_joint_error_leg_lengths": 0.024312001980712702,
+          "mean_root_error_leg_lengths": 0.012729002830421832,
+          "combined_mean_error_leg_lengths": 0.023421002046074942
+        },
+        "quiet_foot_proxy": 0.019870300379701937
+      }
+    ],
+    "macro": 0.04014536788574316,
+    "cv_macro": 0.0583214711137469,
+    "quiet_foot_proxy_macro": 0.03321186540836101
+  },
+  "elapsed_seconds": 8.711669206619263
+}

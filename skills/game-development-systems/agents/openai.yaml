@@ -1,0 +1,14 @@
+interface:
+  display_name: Game Development Systems
+  short_description: Design, integrate and validate original game systems
+  default_prompt: Use $game-development-systems to create and validate original game
+    assets and integrated systems.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

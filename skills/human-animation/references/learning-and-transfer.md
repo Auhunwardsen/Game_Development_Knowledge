@@ -1,0 +1,38 @@
+# Learning and transfer to unseen actions
+
+For the current default and expanded benchmark read sweep-learning.md. The historical six-clip MLP discussed below is preserved as motion-prior-v1.json; motion-prior.json now holds the promoted 1,000-fit sweep model.
+
+## What has actually been learned
+The included small supervised motion prior is trained on six CC BY 4.0 human BVH recordings from HOLD (RAI Institute & Boston Dynamics) and G1 Moves (Experiential Technologies). See complex-profiles.json and the model's embedded source attribution and hashes. No raw data is in the skill. The network is a short-horizon local-pose residual predictor, not a text-to-motion model or the assistant's base model.
+
+- Skeleton alignment: extract common pelvis/head/neck/elbow/wrist/knee/ankle/upper-arm joints via FK, scale by rest leg length, place in body-centered right/up/forward coordinates based on hip axis, and resample to 10 Hz.
+- Inputs: three historical observations, relative pose and two successive displacement vectors. Outputs: next 0.2 s pelvis translation and relative joint displacement residual over constant-velocity extrapolation.
+- Actual training: two 30-epoch development rounds, each with six leave-one-recording-out models and a final model trained on the complete source pool. 126,036 original source frames, 10,871 eligible resampled supervised windows. Each fold excludes an entire recording.
+- Round 2 balances recording contributions per epoch and blends 50% learned residual with constant velocity. Equal-recording mean combined joint/root prediction error: zero-motion 0.05590 leg lengths, constant velocity 0.04759, initial learned 0.04744, refined learned 0.04477 (5.9% lower than constant velocity). Unblended round-2 model 0.05249. Some held-out recordings still favor the baseline. Hyperparameter changes used first-round evaluation; no untouched outside human test set. Neither result is a visual realism score or a subject-independent generalization demonstration.
+- The original, procedural lift variant not present as that exact sequence in the training set had combined error 0.03051 learned vs 0.01003 constant velocity. It establishes a failure case, not a human reference. Use the deterministic constraint solver for it. This protects unfamiliar actions from blindly inherited learned noise.
+
+## Reproducible commands
+NumPy required for analysis/inference; scikit-learn also required to train. Reacquire six verified BVH captures using complex-profiles.json URLs; verify exact hashes. To extend training, add only consented, licensed files with compatible joints or implement explicit mapping; keep new untouched groups for final evaluation. Keep current verified model if replacement fails.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/learn_motion_prior.py train references/complex-profiles.json /path/to/captures /path/to/candidate-model --epochs 30
+python scripts/learn_motion_prior.py forecast references/motion-prior.json /path/to/reference.bvh /path/to/forecast.json --scale-to-m 1 --up Y --time 1.2
+python scripts/generate_lift.py /path/to/lift.bvh --fps 60 --pace 1.1 --reach-offset -0.02
+```
+
+Use the learned proposal only as optional input to motion synthesis: compare it against simple extrapolation or matched references and prefer established actions or supported candidates; do not apply recursively to create an entire performance unconditioned. Forecast defaults to the last available 10 Hz sample and does not read any future target; at a specified time only that frame and history enter prediction. The forecast provides world joint-center targets, not bone rotations or a full frame. Solve contact and anatomy on actual rig; avoid free-running and accumulating drift. Do not conflate joint-center position with a contact surface. For a completely unfamiliar task, plan from geometry and intent first; the learned prior is secondary and may be disabled.
+
+## Generalization procedure for actions missing from the library
+1. Define intent, starting and ending conditions, object geometry and load, reach limits, available supports, surface, timing, character proportions and stylistic constraints. State unknown mechanics and avoid unsupported physical claims.
+2. Decompose into reusable motor primitives, allowing overlap: perceive and anticipate; establish stable support; move pelvis/root; orient gaze/trunk; reach or step; make contact; manipulate or transfer momentum; release; recover and settle. Choose transitions by contact/state conditions, not just timestamps.
+3. Set task targets (e.g. feet anchored, hand/prop trajectory, landing spot, gaze target). Compute reachable trajectories and collision checks. Replan stance or add a step if target is unreachable, rather than stretching a limb. Use real ground geometry and support contact for uneven terrain. Balance in dynamic actions needs physics or explicit COM estimates, not just a fixed pelvis.
+4. Identify related movement families from measured profiles: e.g. reach/lift from bimanual step/reach and a quiet-to-active transition from recovery. Use time-local exemplars and scale normalized movement to the rig. Avoid clip-global averages as mandatory targets. If context mismatch is large, use human observation and physically constrained keyframes instead.
+5. Generate candidate motion with blended procedural/learned or licensed mocap layers. Preserve root movement, separate pelvis/head/spine and hand states, solve joint positions and rotations, keep lengths constant, enforce contacts, use asymmetrical variation only when justified. Smooth velocity/acceleration between phases and allow genuine impacts. Add object constraints and finger pose after core action is stable.
+6. Review candidates against independent metrics and visuals: contact drift, penetration, joint limits, motion speed, reversals/jerk, center of mass or simulation where available, prop ownership, intended expression and performance. Compare baseline and learned candidate. If a learned forecast degrades validation, discard or reduce learned weighting. Never advertise numerical IK as realistic acting.
+7. Save verified successful primitives/parameters, provenance, model/evaluation versions and negative examples. For the next authorized training round test on new capture sessions/action families/subjects not previously used in model selection; record baseline comparison and roll back regressions.
+
+## Tested original phase composition
+generate_lift.py uses a 21-bone BVH rig with planted feet and analytic elbow/knee IK, synthesizing an original crouch → bimanual reach → grasp pause → lift → hold → lower → release → return. It uses a 0.34 m pelvis span and smooth phase timing informed by the measured reference ranges; no exact motion clip is copied. The default 463-frame, 60 FPS, 7.7 s clip was decoded by independent FK (max wrist target error 6.35e-8 m, planted foot drift 6.40e-8 m) and imported into Blender. A second pace/reach variant also generated. The imaginary prop center track is stored separately in JSON; no mesh, finger articulation, lateral/dynamic balance or realistic load force simulation. Hard constraints succeeded in the simplified baseline; visual review on a skinned rig, actual object collision and motor realism are still required.
+
+## Updating
+Use explicit user-directed future training requests, not autonomous background work. Retain current model and metrics; evaluate new training using separate capture groups and ideally entirely new actions and subjects. More frames from the same recording do not replace diversity; acquire multi-subject interactions, object tracks, and measured forces. Train additional specialized priors only when evaluation justifies them.

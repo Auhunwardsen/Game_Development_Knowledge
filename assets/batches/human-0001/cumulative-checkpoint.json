@@ -1,0 +1,48 @@
+{
+  "project": "Human Animation Research Lab",
+  "batch_id": "B0001",
+  "counts": {
+    "authored": 12,
+    "exported": 12,
+    "numerically_validated": 12,
+    "visually_reviewed": 0,
+    "training_approved": 0,
+    "training_gate_target": 5000,
+    "training_executed": false
+  },
+  "targets": {
+    "stunt": 800,
+    "fighting": 800,
+    "movement": 1000,
+    "emote": 700,
+    "combat": 900,
+    "everyday": 800
+  },
+  "exported_by_category": {
+    "stunt": 2,
+    "fighting": 2,
+    "movement": 2,
+    "emote": 2,
+    "combat": 2,
+    "everyday": 2
+  },
+  "clip_ids": [
+    "HAN-20261225-B0001-0001",
+    "HAN-20261225-B0001-0002",
+    "HAN-20261225-B0001-0003",
+    "HAN-20261225-B0001-0004",
+    "HAN-20261225-B0001-0005",
+    "HAN-20261225-B0001-0006",
+    "HAN-20261225-B0001-0007",
+    "HAN-20261225-B0001-0008",
+    "HAN-20261225-B0001-0009",
+    "HAN-20261225-B0001-0010",
+    "HAN-20261225-B0001-0011",
+    "HAN-20261225-B0001-0012"
+  ],
+  "training_gate": "BLOCKED",
+  "new_capture_recordings": 1,
+  "new_video_pages_identified": 2,
+  "videos_watched": 0,
+  "previous_model_unchanged": true
+}

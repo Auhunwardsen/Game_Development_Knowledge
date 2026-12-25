@@ -1,0 +1,482 @@
+{
+  "batch_id": "B0001",
+  "clips": [
+    {
+      "id": "HAN-20261225-B0001-0001",
+      "category": "stunt",
+      "name": "brace_crouch_recover",
+      "phase_description": "notice imaginary falling scenery; brace; lower; recover",
+      "file": "clips/HAN-20261225-B0001-0001_brace_crouch_recover.bvh",
+      "sha256": "a019beb22d79c9d05d4e8f7c26f0b8193f352f6d3bee1cdc915517bea6f0711e",
+      "frames": 82,
+      "fps": 30,
+      "duration_s": 2.7,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 5.003767158375246e-08,
+        "planted_frame_slip_m": 9.334590356361386e-08,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 169.72585500169765,
+        "knee_rotation_max_deg": 107.7507366,
+        "root_outside_support_bbox_max_m": 7.592484141394351e-10,
+        "toe_floor_min_m": -4.687107740819485e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0002",
+      "category": "stunt",
+      "name": "dramatic_recoil_recover",
+      "phase_description": "theatrical surprise recoil; compress; regain posture",
+      "file": "clips/HAN-20261225-B0001-0002_dramatic_recoil_recover.bvh",
+      "sha256": "df326e0451465cd2f9525cca8eb388895d7198924e278be4f019039dde8f649f",
+      "frames": 82,
+      "fps": 30,
+      "duration_s": 2.7,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 7.091979968691896e-08,
+        "planted_frame_slip_m": 9.67243966215893e-08,
+        "bone_length_error_m": 1.3877787807814457e-16,
+        "max_local_angular_speed_deg_s": 139.25658900138922,
+        "knee_rotation_max_deg": 87.2083789,
+        "root_outside_support_bbox_max_m": 0.05999039037975127,
+        "toe_floor_min_m": -4.9819757416691424e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711787
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0003",
+      "category": "fighting",
+      "name": "stage_duel_salute_bow",
+      "phase_description": "fictional noncontact stage salute; theatrical bow; reset",
+      "file": "clips/HAN-20261225-B0001-0003_stage_duel_salute_bow.bvh",
+      "sha256": "2c49773c60b6126527738e6274d3047745841e527f5f3f7527e10fcfe4de66b8",
+      "frames": 88,
+      "fps": 30,
+      "duration_s": 2.9,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.968982643066668e-08,
+        "planted_frame_slip_m": 9.411815871431989e-08,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 160.47149400160347,
+        "knee_rotation_max_deg": 71.49752150000002,
+        "root_outside_support_bbox_max_m": 7.593392165050616e-10,
+        "toe_floor_min_m": -4.94336886563973e-08,
+        "minimum_hand_to_chest_center_m": 0.487112859660696
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0004",
+      "category": "fighting",
+      "name": "sparring_round_end_acknowledge",
+      "phase_description": "fictional round end; relax raised arms; acknowledge imaginary partner",
+      "file": "clips/HAN-20261225-B0001-0004_sparring_round_end_acknowledge.bvh",
+      "sha256": "90b371c768df4c2a4236ac833902bf218ba635b2718095b11ffd6cdcc21b0708",
+      "frames": 76,
+      "fps": 30,
+      "duration_s": 2.5,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.802824634307347e-08,
+        "planted_frame_slip_m": 7.632109835491405e-08,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 115.48404300115715,
+        "knee_rotation_max_deg": 75.74519540000001,
+        "root_outside_support_bbox_max_m": 7.593666390137699e-10,
+        "toe_floor_min_m": -4.7989017606941964e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0005",
+      "category": "movement",
+      "name": "lateral_step_and_look",
+      "phase_description": "shift weight; step to side; turn gaze; settle",
+      "file": "clips/HAN-20261225-B0001-0005_lateral_step_and_look.bvh",
+      "sha256": "3e6c09d1b4f62281a353fb55e27332f0bcd22f46b40cfcfdea9ec3ceac32c326",
+      "frames": 76,
+      "fps": 30,
+      "duration_s": 2.5,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 5.8169788495163016e-08,
+        "planted_frame_slip_m": 1.0111003793006822e-07,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 160.8353190016076,
+        "knee_rotation_max_deg": 85.9186695,
+        "root_outside_support_bbox_max_m": 0.08499352645759745,
+        "toe_floor_min_m": -4.9727732737148145e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0006",
+      "category": "movement",
+      "name": "forward_step_and_pause",
+      "phase_description": "anticipate; step forward; transfer; pause",
+      "file": "clips/HAN-20261225-B0001-0006_forward_step_and_pause.bvh",
+      "sha256": "2b82187585bcc48c91f82bd57e14192daf2c6e74d8e5e8bc46ec9cf393ce322f",
+      "frames": 79,
+      "fps": 30,
+      "duration_s": 2.6,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 7.791819790706892e-08,
+        "planted_frame_slip_m": 1.0976929461320794e-07,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 160.8353190016076,
+        "knee_rotation_max_deg": 89.625132,
+        "root_outside_support_bbox_max_m": 0.1670852325314612,
+        "toe_floor_min_m": -4.877489877264107e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711787
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0007",
+      "category": "emote",
+      "name": "wave_then_nod",
+      "phase_description": "raise hand; two wave accents; nod; lower",
+      "file": "clips/HAN-20261225-B0001-0007_wave_then_nod.bvh",
+      "sha256": "49487c1ed6b2c42c12c8aae92df79bfa9d400fdad3a9834ce3be79ccb08e6005",
+      "frames": 79,
+      "fps": 30,
+      "duration_s": 2.6,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 9.66851244911232e-11,
+        "planted_frame_slip_m": 0.0,
+        "bone_length_error_m": 1.3877787807814457e-16,
+        "max_local_angular_speed_deg_s": 201.30461100201086,
+        "knee_rotation_max_deg": 29.49110900000002,
+        "root_outside_support_bbox_max_m": 4.163336342344337e-17,
+        "toe_floor_min_m": -3.6536024206057505e-11,
+        "minimum_hand_to_chest_center_m": 0.5054957708847607
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0008",
+      "category": "emote",
+      "name": "shrug_then_open_palms",
+      "phase_description": "uncertainty shrug; open arms; let shoulders fall",
+      "file": "clips/HAN-20261225-B0001-0008_shrug_then_open_palms.bvh",
+      "sha256": "6dc3b9d423dfdd5c02b83f3bec9d08ea54595d10e020ea7f7afd7b85a058f874",
+      "frames": 85,
+      "fps": 30,
+      "duration_s": 2.8,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.527057600725168e-08,
+        "planted_frame_slip_m": 5.6480416578093786e-08,
+        "bone_length_error_m": 1.1102230246251565e-16,
+        "max_local_angular_speed_deg_s": 147.09887400147286,
+        "knee_rotation_max_deg": 59.75056680000001,
+        "root_outside_support_bbox_max_m": 7.57704995968389e-10,
+        "toe_floor_min_m": -4.518546063703166e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0009",
+      "category": "combat",
+      "name": "victory_raise_and_relax",
+      "phase_description": "fictional game victory; two-arm cheer; bow head; reset",
+      "file": "clips/HAN-20261225-B0001-0009_victory_raise_and_relax.bvh",
+      "sha256": "d8057a724c5d41c740d6983acece11760e24b2baced1d0f2c7da5503ccac2c6b",
+      "frames": 88,
+      "fps": 30,
+      "duration_s": 2.9,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.980636107790267e-08,
+        "planted_frame_slip_m": 8.513004418511677e-08,
+        "bone_length_error_m": 1.249000902703301e-16,
+        "max_local_angular_speed_deg_s": 277.5297893918143,
+        "knee_rotation_max_deg": 73.6476701,
+        "root_outside_support_bbox_max_m": 7.588097095112545e-10,
+        "toe_floor_min_m": -4.979752889211486e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0010",
+      "category": "combat",
+      "name": "game_alarm_scan_and_signal",
+      "phase_description": "fictional alert reaction; gaze scan; hand signal; settle",
+      "file": "clips/HAN-20261225-B0001-0010_game_alarm_scan_and_signal.bvh",
+      "sha256": "d96adef18950a9b3d8bb4eaa55ac6b4632f741b42cb8eac3f6daeacf50e8eed0",
+      "frames": 88,
+      "fps": 30,
+      "duration_s": 2.9,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.9873488897070144e-08,
+        "planted_frame_slip_m": 9.072227476224908e-08,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 143.78900700143603,
+        "knee_rotation_max_deg": 75.74452320000002,
+        "root_outside_support_bbox_max_m": 7.594811307631844e-10,
+        "toe_floor_min_m": -4.987996181371468e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0011",
+      "category": "everyday",
+      "name": "look_down_pick_and_inspect",
+      "phase_description": "look down; bend; reach imaginary item; inspect; return",
+      "file": "clips/HAN-20261225-B0001-0011_look_down_pick_and_inspect.bvh",
+      "sha256": "1319c65daa06c181e4a73bf18423c2fef866cccecbe989db87a7d681877dc44e",
+      "frames": 106,
+      "fps": 30,
+      "duration_s": 3.5,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.998027513969814e-08,
+        "planted_frame_slip_m": 8.727876395051804e-08,
+        "bone_length_error_m": 1.6653345369377348e-16,
+        "max_local_angular_speed_deg_s": 132.19504500132194,
+        "knee_rotation_max_deg": 104.5654378,
+        "root_outside_support_bbox_max_m": 7.593189410570744e-10,
+        "toe_floor_min_m": -4.998032804293118e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711787
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    },
+    {
+      "id": "HAN-20261225-B0001-0012",
+      "category": "everyday",
+      "name": "stretch_and_release",
+      "phase_description": "shoulder stretch; overhead reach; release and exhale posture",
+      "file": "clips/HAN-20261225-B0001-0012_stretch_and_release.bvh",
+      "sha256": "2ce2c17d15b156b61bcc371aba010f58924abc0a87d178b0bd4566d0fd4fcb4b",
+      "frames": 100,
+      "fps": 30,
+      "duration_s": 3.3,
+      "original_synthetic": true,
+      "source": "Hand-authored pose curves and spatial IK; no mocap/video sequence copied",
+      "numerical_checks": {
+        "ankle": true,
+        "slip": true,
+        "bones": true,
+        "angular_speed": true,
+        "knee": true,
+        "root_balance_proxy": true,
+        "toe_floor": true,
+        "hand_chest_proxy": true
+      },
+      "metrics": {
+        "ankle_target_error_m": 4.9737368196001626e-08,
+        "planted_frame_slip_m": 9.399118095631623e-08,
+        "bone_length_error_m": 1.3877787807814457e-16,
+        "max_local_angular_speed_deg_s": 163.7202855313348,
+        "knee_rotation_max_deg": 64.677298,
+        "root_outside_support_bbox_max_m": 7.594356810081138e-10,
+        "toe_floor_min_m": -4.97494679480015e-08,
+        "minimum_hand_to_chest_center_m": 0.5078374722711788
+      },
+      "numerical_validated": true,
+      "visually_reviewed": false,
+      "training_approved": false,
+      "limitations": [
+        "Simplified skeleton without mesh, fingers, actual props or measured COM; collision/balance proxies only. Requires visual/retarget review and training acceptance."
+      ]
+    }
+  ],
+  "counts": {
+    "authored": 12,
+    "exported": 12,
+    "numerically_validated": 12,
+    "visually_reviewed": 0,
+    "training_approved": 0,
+    "training_gate_target": 5000,
+    "training_executed": false
+  }
+}

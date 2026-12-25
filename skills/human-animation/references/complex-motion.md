@@ -1,0 +1,32 @@
+# Advanced reference-driven motion
+
+## Actually analyzed capture
+Six real human capture files were downloaded and parsed with full skeletal forward kinematics. These are an empirical reference, not model training. Use the machine-readable complex-profiles.json for original download URL, attribution, SHA256, skeleton size, timing, gross motion descriptors and selected joint features. Reacquire an original file only when needed; compare the SHA256 and check source permissions. No raw files are bundled in this skill (large inputs, source maintained externally). HOLD files use a stationary Z_UP_WORLD_ORIGIN wrapper: measure Hips rather than wrapper translation. ExpTech capture files use Y-up; both sampled skeletons use meter-scale offsets.
+
+## Observed patterns
+These are segment-wide measurements including pauses and repeated trials, not universal human limits or event-labeled clips. Horizontal pelvis speed and vertical span are from FK; hands/feet are joint centers not physical contact patches.
+- ExpTech B_DadDance and J_Dance2_Salsa: both 51-joint, 60 Hz performances. Salsa had markedly greater pelvis vertical excursion (0.157 vs 0.063 m) and 95th-percentile hand speed (about 2.4–2.6 versus 1.6–1.7 m/s). Do not apply a single dance controller or synchronize all limbs to the same oscillator. Extract actual steps/strokes, off-beat gestures, asymmetry and torso/arm phase.
+- HOLD BimanualARStepAndReach: 0.458 m pelvis vertical span and ~1.87–1.88 m hand vertical spans across a long capture session. Reaching is whole-body action: choose stance, lower/raise pelvis, orient chest and shoulders, then place wrists. Compare short event windows, not maximum range as one posture.
+- HOLD push_recover_from_stand: mostly quiet with transient activity; pelvis horizontal speed median 0.060 m/s but peak 1.333 m/s; hands move over 0.38–0.44 m vertically. Model perturbation, recovery step, counterbalance and settling, not a fixed reaction loop. Independent analysis identified a candidate activity window: 134–135 s mean pelvis horizontal speed 0.062 m/s; 135–136 s 0.504 m/s, with foot p95 speeds ~2.00/2.89 m/s; 136–137 s pelvis mean 0.079 m/s, then 0.024 m/s at 137–138 s. This suggests brief asymmetric stepping and settling; no event label or force measurements are present. Actual force magnitude and contact onset are unknown from BVH alone.
+- HOLD shuffle_turn_in_place: small pelvis height span (~0.007 m) and low horizontal speed despite turning. Blend heading independently from moving speed; avoid injecting walk-cycle bob into every pivot. A single low-slow foot classifier cannot detect rotational pivot friction.
+- HOLD random speed transitions: 95th-percentile pelvis speed 1.325 m/s; feet ~2.81–2.90 m/s, much faster than pelvis. Plan anticipation, variable strides, acceleration and stopping; preserve foot contacts through blending rather than constant-speed time stretching.
+
+## Action architecture
+Build an explicit timeline of intent, events and contacts. Use parallel layers for root locomotion, torso, hands, face/eyes, and physics driven by shared state rather than concatenating one animation per verb. Express phases as interruptible transitions. Build object paths and contact transforms in world space first. Use references for timing, ranges and phase relationships; use motion matching or retargeting of authorized captured sequences for core performance, procedural IK for adaptation, physics for uncertain perturbations.
+
+| Complex action | Plan and constraints |
+|---|---|
+| Walk, notice, turn, crouch, pick up, carry | preserve gait during gaze shift; decelerate, plant stable feet, lower pelvis and reach, close grasp before lifting, carry with changed posture/stride, release only when supported |
+| Stairs, parkour, climbing | collision-aware hand/foot targets, reachability, traversal phases, obstacle geometry, center-of-mass and momentum, landing recovery, bailout; avoid stretching joints |
+| Partner interaction | plan both trajectories on a common clock, mutual orientation and gaze, synchronized contact/release and collision avoidance; preserve each person's distinct reaction latency, not mirrored animation |
+| Two-handed handling and hand-off | choose shared object coordinate frame, local hand anchors, continuity of ownership, contact timing and object support; use fingers and wrists, avoid snapping or double-transforming object |
+| Uneven ground and slips | local terrain-based contacts, variable foot placement, recovery step; use measured ground forces or simulation for force claims |
+| Multi-stage dramatic acting | specific objective → perception → reaction → action → recovery; gaze and stance precede large body shifts; nonuniform timing, pauses, persistent emotional context rather than random poses |
+| Dance / sport | extract motif phases and weight transfers, use original or allowed movement references, separate timing from movement amplitude, keep impact/recovery and coordinated asymmetry; no protected musical content unless explicitly authorized by policy |
+| Conversation | align gesture preparation/stroke/hold/retraction to speech, gaze and turn-taking; separate visemes and facial action from body movement; avoid stereotyped emotional inference |
+
+## Learning and evaluation
+1. Ingest selected authorized files; store URLs/hash, units/axes, skeleton and capture type. Use the analyzer to establish FK features, segment by actual event annotations or human review, and inspect at native speed. Keep root translation and heading separate.
+2. Compare relevant short windows by phase and character proportions. Extract joint angular velocity, trajectories, foot support candidate masks, timing, hand relative-to-object and inter-person transforms if available. Use normalized limb length for cross-rig comparison, preserve absolute object contact constraints.
+3. Build a nearest-neighbor reference search over normalized pose/velocity/trajectory/contact features, or train a model on licensed data if compute permits. For training use subject-separated train/test and report actual runs, losses and qualitative review. Do not claim trained weights merely from downloading or analyzing references.
+4. Evaluate new animations against a reference window or held-out examples: phase timing, smooth accelerations, contact slip, collision, range, recovery and style. Use actual motion files and multi-angle playback. Report gaps for markerless vs optical capture, hands, force, and object tracks.

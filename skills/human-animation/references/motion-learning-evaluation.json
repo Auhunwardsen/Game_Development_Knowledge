@@ -1,0 +1,424 @@
+{
+  "method": "Repeated supervised residual MLP optimization; leave-one-recording-out, no held-out windows in training; fixed epochs, balanced per-recording sampling and 50% residual blend",
+  "sample_rate_hz": 10,
+  "horizon_s": 0.2,
+  "source_frames": 126036,
+  "training_windows": 10871,
+  "epochs_per_fold": 30,
+  "folds": [
+    {
+      "windows": 415,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.05707955275088431,
+        "mean_root_error_leg_lengths": 0.04192227481424917,
+        "combined_mean_error_leg_lengths": 0.05591360829422007
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.04943339679014603,
+        "mean_root_error_leg_lengths": 0.03207382551703571,
+        "combined_mean_error_leg_lengths": 0.04809804515375293
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.049994919006679454,
+        "mean_root_error_leg_lengths": 0.03000670252453038,
+        "combined_mean_error_leg_lengths": 0.04845736389266799
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.06412986474667189,
+        "mean_root_error_leg_lengths": 0.03295662408006767,
+        "combined_mean_error_leg_lengths": 0.06173192315693311
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.4825951587202204
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.26882238427156224
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.19089412642221373
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.1684039557262415
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.14863208107131917
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.13733582799630908
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.1284027942952565
+        }
+      ],
+      "held_out_recording": "B_DadDance.bvh"
+    },
+    {
+      "windows": 355,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.10268465707289864,
+        "mean_root_error_leg_lengths": 0.0725411075689317,
+        "combined_mean_error_leg_lengths": 0.10036592249567042
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.10004277202386373,
+        "mean_root_error_leg_lengths": 0.060651969419282796,
+        "combined_mean_error_leg_lengths": 0.09701271028504982
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.09307161070905098,
+        "mean_root_error_leg_lengths": 0.05476436438460635,
+        "combined_mean_error_leg_lengths": 0.09012489945332448
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.0966645439338002,
+        "mean_root_error_leg_lengths": 0.05553629318900866,
+        "combined_mean_error_leg_lengths": 0.09350083233804699
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.46323395803087136
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.24614298288402964
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.1850946427921268
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.16789259443922358
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.15060605263130794
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.14555855189531947
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.13579610504421835
+        }
+      ],
+      "held_out_recording": "J_Dance2_Salsa.bvh"
+    },
+    {
+      "windows": 5469,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.05645743201391862,
+        "mean_root_error_leg_lengths": 0.05625456117503262,
+        "combined_mean_error_leg_lengths": 0.05644182656477354
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.03856408601845112,
+        "mean_root_error_leg_lengths": 0.0276380427523621,
+        "combined_mean_error_leg_lengths": 0.03772362115182889
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.04580722119199434,
+        "mean_root_error_leg_lengths": 0.030038379437002147,
+        "combined_mean_error_leg_lengths": 0.04459423336468725
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.0682057480632753,
+        "mean_root_error_leg_lengths": 0.041411334352913096,
+        "combined_mean_error_leg_lengths": 0.06614463931632435
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.48550279918568334
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.2604943701030896
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.19457271352844474
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.16649641990808506
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.13962793505366716
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.12972278602205026
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.12082345446221215
+        }
+      ],
+      "held_out_recording": "BimanualARStepAndReach_001.bvh"
+    },
+    {
+      "windows": 1501,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.028318398425813327,
+        "mean_root_error_leg_lengths": 0.030846427215903922,
+        "combined_mean_error_leg_lengths": 0.02851286217889722
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.02889652923509209,
+        "mean_root_error_leg_lengths": 0.019912925121276615,
+        "combined_mean_error_leg_lengths": 0.02820548276479859
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.026709443260155095,
+        "mean_root_error_leg_lengths": 0.018898994236778398,
+        "combined_mean_error_leg_lengths": 0.026108639489126118
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.030392559514692375,
+        "mean_root_error_leg_lengths": 0.020967229405233594,
+        "combined_mean_error_leg_lengths": 0.02966753412165708
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.4884569252790337
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.27159115566523695
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.20678846633724396
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.18135502934659375
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.15832565205661056
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.14423039031165877
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.1352334888651988
+        }
+      ],
+      "held_out_recording": "push_recover_from_stand.bvh"
+    },
+    {
+      "windows": 1927,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.01476793784837624,
+        "mean_root_error_leg_lengths": 0.019519180697676414,
+        "combined_mean_error_leg_lengths": 0.015133418067553176
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.0098620292789977,
+        "mean_root_error_leg_lengths": 0.009455445483849993,
+        "combined_mean_error_leg_lengths": 0.009830753602447876
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.010440647850765986,
+        "mean_root_error_leg_lengths": 0.00933002444728318,
+        "combined_mean_error_leg_lengths": 0.01035521528126731
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.01578138651653756,
+        "mean_root_error_leg_lengths": 0.012010810343648525,
+        "combined_mean_error_leg_lengths": 0.015491342195546095
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.49229551400205185
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.27697988120435113
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.21629491773501644
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.1916663872870031
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.16804548204536482
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.15532274810179952
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.1459367547042391
+        }
+      ],
+      "held_out_recording": "shuffle_turn_in_place.bvh"
+    },
+    {
+      "windows": 1204,
+      "zero_motion": {
+        "mean_joint_error_leg_lengths": 0.07252501380067136,
+        "mean_root_error_leg_lengths": 0.15737373617553235,
+        "combined_mean_error_leg_lengths": 0.0790518385987376
+      },
+      "constant_velocity": {
+        "mean_joint_error_leg_lengths": 0.06648526874864785,
+        "mean_root_error_leg_lengths": 0.04251438727030741,
+        "combined_mean_error_leg_lengths": 0.0646413547887755
+      },
+      "learned_prior": {
+        "mean_joint_error_leg_lengths": 0.050496484350376666,
+        "mean_root_error_leg_lengths": 0.030776835784477517,
+        "combined_mean_error_leg_lengths": 0.04897958830684596
+      },
+      "unblended_prior": {
+        "mean_joint_error_leg_lengths": 0.050146455366846365,
+        "mean_root_error_leg_lengths": 0.02749787944932725,
+        "combined_mean_error_leg_lengths": 0.048404257219344896
+      },
+      "training_progress": [
+        {
+          "epoch": 1,
+          "training_standardized_loss": 0.48808086610486245
+        },
+        {
+          "epoch": 5,
+          "training_standardized_loss": 0.27298797282436316
+        },
+        {
+          "epoch": 10,
+          "training_standardized_loss": 0.20748940553739414
+        },
+        {
+          "epoch": 15,
+          "training_standardized_loss": 0.1810522583991654
+        },
+        {
+          "epoch": 20,
+          "training_standardized_loss": 0.16509522165815385
+        },
+        {
+          "epoch": 25,
+          "training_standardized_loss": 0.15136471152437814
+        },
+        {
+          "epoch": 30,
+          "training_standardized_loss": 0.14195545840516569
+        }
+      ],
+      "held_out_recording": "Walk_Random_Speed_Transitions_Take_001.bvh"
+    }
+  ],
+  "macro_average_equal_recording_weight": {
+    "zero_motion": {
+      "mean_joint_error_leg_lengths": 0.055305498652093756,
+      "mean_root_error_leg_lengths": 0.0630762146078877,
+      "combined_mean_error_leg_lengths": 0.05590324603330867
+    },
+    "constant_velocity": {
+      "mean_joint_error_leg_lengths": 0.048880680349199755,
+      "mean_root_error_leg_lengths": 0.032041099260685775,
+      "combined_mean_error_leg_lengths": 0.0475853279577756
+    },
+    "learned_prior": {
+      "mean_joint_error_leg_lengths": 0.04608672106150375,
+      "mean_root_error_leg_lengths": 0.028969216802446327,
+      "combined_mean_error_leg_lengths": 0.04476998996465318
+    },
+    "unblended_prior": {
+      "mean_joint_error_leg_lengths": 0.05422009302363728,
+      "mean_root_error_leg_lengths": 0.03173002847003314,
+      "combined_mean_error_leg_lengths": 0.05249008805797542
+    }
+  },
+  "final_fit_training_progress": [
+    {
+      "epoch": 1,
+      "training_standardized_loss": 0.4814155370836028
+    },
+    {
+      "epoch": 5,
+      "training_standardized_loss": 0.25747481948833856
+    },
+    {
+      "epoch": 10,
+      "training_standardized_loss": 0.20389080163777917
+    },
+    {
+      "epoch": 15,
+      "training_standardized_loss": 0.17210228113596593
+    },
+    {
+      "epoch": 20,
+      "training_standardized_loss": 0.15955565934397462
+    },
+    {
+      "epoch": 25,
+      "training_standardized_loss": 0.14893691036722384
+    },
+    {
+      "epoch": 30,
+      "training_standardized_loss": 0.13999803434243327
+    }
+  ],
+  "limitations": [
+    "Six source recordings, not subject-independent",
+    "Forecast error is not an animation realism score",
+    "Unseen action intent and physical contact require a separate planner and solver"
+  ],
+  "first_iteration_macro_average": {
+    "zero_motion": {
+      "mean_joint_error_leg_lengths": 0.055305498652093756,
+      "mean_root_error_leg_lengths": 0.0630762146078877,
+      "combined_mean_error_leg_lengths": 0.05590324603330867
+    },
+    "constant_velocity": {
+      "mean_joint_error_leg_lengths": 0.048880680349199755,
+      "mean_root_error_leg_lengths": 0.032041099260685775,
+      "combined_mean_error_leg_lengths": 0.0475853279577756
+    },
+    "learned_prior": {
+      "mean_joint_error_leg_lengths": 0.04905634811214252,
+      "mean_root_error_leg_lengths": 0.028081893842982344,
+      "combined_mean_error_leg_lengths": 0.04744292855297635
+    }
+  },
+  "development_note": "Second iteration selected after first leave-one-recording-out evaluation; no untouched external human test set.",
+  "novel_procedural_test": {
+    "note": "Original IK lift, not human capture. No claim of human realism or independent human test.",
+    "max_wrist_target_error_m": 6.34512108432978e-08,
+    "max_foot_drift_m": 6.39997633862636e-08,
+    "variant_learned_forecast": {
+      "mean_joint_error_leg_lengths": 0.03116591513055536,
+      "mean_root_error_leg_lengths": 0.02258998912828699,
+      "combined_mean_error_leg_lengths": 0.03050622851499625
+    },
+    "variant_constant_velocity": {
+      "mean_joint_error_leg_lengths": 0.009872087753319554,
+      "mean_root_error_leg_lengths": 0.01196711767187723,
+      "combined_mean_error_leg_lengths": 0.010033243900900914
+    }
+  }
+}

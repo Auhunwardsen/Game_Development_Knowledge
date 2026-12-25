@@ -1,0 +1,174 @@
+{
+  "method": "1000 independent randomized tanh feature networks, ridge-fitted output weights; group-disjoint file split; test opened only after selection",
+  "requested_runs": 1000,
+  "completed_runs": 1000,
+  "unique_seeds": 1000,
+  "source_recordings": 25,
+  "split_counts": {
+    "train": 15,
+    "validation": 5,
+    "test": 5
+  },
+  "source_frames": 286457,
+  "training_windows": 16452,
+  "validation_windows": 3888,
+  "test_windows": 4958,
+  "validation_recordings": [
+    "sprint_sidestep.bvh",
+    "natural_reach_3rd_depth_right_side_09.bvh",
+    "unstructured_reach_kevin_layer_13.bvh",
+    "J_Dance4_Broadway.bvh",
+    "B_StretchDance.bvh"
+  ],
+  "test_recordings": [
+    "squating_000.bvh",
+    "squatting_001.bvh",
+    "unstructured_step_14.bvh",
+    "J_Dance17_Shuffle.bvh",
+    "B_HandsChop.bvh"
+  ],
+  "validation_full": {
+    "previous": [
+      0.10130686191927434,
+      0.02504461918036376,
+      0.026139797833137298,
+      0.0833654545419869,
+      0.035097978561667936
+    ],
+    "candidate_270": [
+      0.08644586208632432,
+      0.024191153933245776,
+      0.02524896030965531,
+      0.07891943599520555,
+      0.03307334522466022
+    ],
+    "candidate_620": [
+      0.09393525375270194,
+      0.02359834021543526,
+      0.021684423780100052,
+      0.07921704536232181,
+      0.03010596218004002
+    ],
+    "candidate_718": [
+      0.08907203372063716,
+      0.023835289428153526,
+      0.024449987844948447,
+      0.07873407368391126,
+      0.03253257841699165
+    ],
+    "candidate_603": [
+      0.09599729383585913,
+      0.02333030743702984,
+      0.02017709988616118,
+      0.08005060126159004,
+      0.029488866762280193
+    ],
+    "candidate_624": [
+      0.09527654886032705,
+      0.022783133200306734,
+      0.021400951426467054,
+      0.07953075824899605,
+      0.030472870763813293
+    ],
+    "constant_velocity": [
+      0.1112986876454921,
+      0.0262619337305242,
+      0.018281195226326423,
+      0.08756472669511461,
+      0.030459500001522394
+    ]
+  },
+  "selected_before_test": "candidate_270",
+  "test": {
+    "constant_velocity": [
+      0.026250116754671374,
+      0.018284326644124556,
+      0.03960231818367749,
+      0.20915253313911983,
+      0.034871341394730596
+    ],
+    "previous_prior": [
+      0.02637279059482006,
+      0.020310381349700476,
+      0.034509095326643174,
+      0.18580114361302363,
+      0.03510610880499155
+    ],
+    "selected_candidate": [
+      0.02829224846841818,
+      0.02449171345530325,
+      0.03300378355844989,
+      0.16514829722276378,
+      0.03238444164932704
+    ]
+  },
+  "test_macro": {
+    "constant_velocity": 0.06563212722326477,
+    "previous_prior": 0.060419903937835785,
+    "selected_candidate": 0.05666409687085242
+  },
+  "promoted_new_model": true,
+  "top5_configs": [
+    {
+      "id": 270,
+      "seed": 20261494,
+      "width": 80,
+      "windows_per_recording": 256,
+      "ridge": 0.5640418992783525,
+      "feature_gain": 0.16845327144657898,
+      "blend": 0.65,
+      "feature_dropout": 0.0,
+      "emphasis": "balanced"
+    },
+    {
+      "id": 620,
+      "seed": 20261844,
+      "width": 96,
+      "windows_per_recording": 128,
+      "ridge": 0.13240581402679608,
+      "feature_gain": 0.2609812828933678,
+      "blend": 0.4,
+      "feature_dropout": 0.0,
+      "emphasis": "balanced"
+    },
+    {
+      "id": 718,
+      "seed": 20261942,
+      "width": 96,
+      "windows_per_recording": 128,
+      "ridge": 1.967461229139116,
+      "feature_gain": 0.1624633100434873,
+      "blend": 0.65,
+      "feature_dropout": 0.0,
+      "emphasis": "recent"
+    },
+    {
+      "id": 603,
+      "seed": 20261827,
+      "width": 80,
+      "windows_per_recording": 128,
+      "ridge": 0.8838718991488457,
+      "feature_gain": 0.1863083536728091,
+      "blend": 0.4,
+      "feature_dropout": 0.3,
+      "emphasis": "velocity"
+    },
+    {
+      "id": 624,
+      "seed": 20261848,
+      "width": 96,
+      "windows_per_recording": 128,
+      "ridge": 0.0451758008241655,
+      "feature_gain": 0.23666154299085138,
+      "blend": 0.4,
+      "feature_dropout": 0.2,
+      "emphasis": "balanced"
+    }
+  ],
+  "elapsed_s": 7.64,
+  "limitations": [
+    "Lightweight independent output-layer fits, not full-model retraining or assistant base-model modification",
+    "File-level held-out split, performers may overlap; no subject-independent or visual realism claim",
+    "More frames do not guarantee diversity; all learned outputs still need contact/physics constraints"
+  ]
+}

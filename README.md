@@ -1,0 +1,18 @@
+# Game Development Knowledge Repository
+A private, portable, model- and agent-readable source of reusable game-development skills, original prototypes and auditable research. Separate from other projects.
+
+## What is here today
+- Two account skill snapshots: Natural Human Animation and Game Development Systems.
+- 26 domain specifications, a shared integration contract, source and experiment governance, and agent onboarding instructions.
+- Historical human-motion experiment: 33 actual recordings (not bundled), 14,616 indexed clip metadata rows (not source animation), earlier 1,000-fit results, 1,000,000 readout updates and 10,000 post updates. The measured stronger previous model was retained; the catalogs are rights-gated.
+- First original human animation batch: 12 editable BVH prototypes numerically tested, not visually approved or training-approved. No other completed category assets are implied.
+- Research and cumulative wave gate: 26 categories, 5,000 new approved items per category per each of 3 initial waves, 500 additional per category in later waves, with at least 10,000 new deduplicated references per wave. New independent fits require appropriate datasets and compute; 130,000 per wave is a target, not executed training.
+
+## Fast agent onboarding
+Read AGENTS.md, then docs/INDEX.md. Select the category specification and skills relevant to your task; read full evidence for empirical claims. Do not load every large file into context. Use tools/search_knowledge.py for targeted retrieval, tools/audit_repository.py for local consistency; run python -m unittest discover -s tests. Use skills/game-development-systems/scripts/wave_gate.py for declared gate only. Review original file sources and tests. Do not equate document text, synthetic prototypes, training steps, or index records with learned validated abilities.
+
+## Git usage
+This repository can be cloned from its exported Git bundle, e.g. `git clone Game_Development_Knowledge.bundle game-development-knowledge`. It contains actual Git history and can be independently hosted on a new private remote once authorized. The ZIP also contains an ordinary source snapshot for users who do not use Git. To update a previously cloned repo using a later bundle: `git fetch /path/to/Game_Development_Knowledge.bundle main && git merge --ff-only FETCH_HEAD`. If the local branch diverged, stop and review differences rather than force-pushing or resetting work.
+
+## Scope and rights
+Private research copy. External sources, model weights, and included factual index have distinct provenance; training permissions and redistribution permissions are separate. Do not publicly publish without auditing rights and user authorization. See docs/RESEARCH_AND_TRAINING.md and source attribution manifests. No raw mocap data included. No actual 400-game survey claimed. The domain specifications are engineering guidance, not 26 implemented or validated game subsystems. No foundation-model weights are altered.

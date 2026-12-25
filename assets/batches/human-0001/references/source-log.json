@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-25",
+  "note": "Reference leads are page-level findings, not video analysis. Clip generation is original; no source choreography reproduced. No retraining occurred.",
+  "new_entries": [
+    {
+      "title": "Pipelines Open Dataset",
+      "url": "https://opal.latrobe.edu.au/articles/dataset/Pipelines_Open_Dataset/33383809",
+      "source": "NLM Dataset Catalog https://datasetcatalog.nlm.nih.gov/dataset?q=0003375467",
+      "author": "Aaron Ballock et al.",
+      "license": "CC BY 4.0 per catalog; verify file terms",
+      "access": "catalog metadata inspected, original dataset not downloaded",
+      "mechanics": "Compare markerless and optical capture for jumping, running, throwing, cycling and other movements. Suitable for later ground/contact and temporal validation."
+    },
+    {
+      "title": "100STYLE",
+      "url": "https://www.ianxmason.com/100style/",
+      "author": "Ian Mason, Sebastian Starke, Taku Komura",
+      "license": "CC BY 4.0 per official page",
+      "access": "official page and license reviewed, linked demo video not watched, dataset not downloaded",
+      "mechanics": "100 locomotion styles; forward/backward and lateral transitions, 60 Hz BVH, one actor. Trim T-pose boundaries using source metadata."
+    },
+    {
+      "title": "Analyse menschlicher Bewegungen",
+      "url": "https://commons.wikimedia.org/wiki/File:Analyse_menschlicher_Bewegungen.ogv",
+      "author": "InsideScience, KIT",
+      "license": "CC BY 3.0 according to Wikimedia licensing statement",
+      "access": "video reference page inspected, not watched or downloaded",
+      "mechanics": "Video lead on human movement analysis and coordination in robotics; no visual inference or quantitative measurement made."
+    },
+    {
+      "title": "HOLD slow sidestep",
+      "url": "https://media.githubusercontent.com/media/rai-opensource/hold/main/data/bvh/100_percent_scale/slow_sidestep.bvh",
+      "author": "RAI Institute and Boston Dynamics",
+      "license": "CC BY 4.0 https://github.com/rai-opensource/hold",
+      "access": "downloaded and analyzed; not in prior 33-recording manifest; raw file not redistributed",
+      "sha256": "8db3e4d17eed55948041fe9927bd8d70724ae471bad84afa13346dd8aafa307b",
+      "mechanics": "Measured 111.42s at ~120Hz; root speed median 0.106 m/s, 95th percentile 0.328 m/s; pelvis vertical span 0.019m. Slow lateral stepping is comparatively level; use as reference, not a universal target.",
+      "analysis": "slow_sidestep-analysis.json"
+    }
+  ],
+  "other_candidates": [
+    {"title":"MotionPersona","url":"https://huggingface.co/datasets/myshi/MotionPersona","license":"CC BY-NC 4.0; exclude from commercial training unless additional authorization","access":"metadata only"},
+    {"title":"KIT whole-body motion database","url":"https://motion-database.humanoids.kit.edu/faq/","license":"per-file rights verification required","access":"existing research source, FAQ metadata refreshed"}
+  ]
+}

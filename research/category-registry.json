@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "cinematic-stunts",
+      "owner": "human-animation"
+    },
+    {
+      "id": "fictional-fighting-choreography",
+      "owner": "human-animation"
+    },
+    {
+      "id": "locomotion-traversal",
+      "owner": "human-animation"
+    },
+    {
+      "id": "expressive-emotes",
+      "owner": "human-animation"
+    },
+    {
+      "id": "fictional-game-combat-animation",
+      "owner": "human-animation"
+    },
+    {
+      "id": "everyday-human-motion",
+      "owner": "human-animation"
+    },
+    {
+      "id": "vehicles",
+      "owner": "game-development"
+    },
+    {
+      "id": "fictional-weapons-equipment",
+      "owner": "game-development"
+    },
+    {
+      "id": "environments-architecture-terrain",
+      "owner": "game-development"
+    },
+    {
+      "id": "interactive-props",
+      "owner": "game-development"
+    },
+    {
+      "id": "creatures-character-rigs",
+      "owner": "game-development"
+    },
+    {
+      "id": "vfx-particles",
+      "owner": "game-development"
+    },
+    {
+      "id": "materials-shaders",
+      "owner": "game-development"
+    },
+    {
+      "id": "sound-design-spatial-audio",
+      "owner": "game-development"
+    },
+    {
+      "id": "lighting-camera-cinematics",
+      "owner": "game-development"
+    },
+    {
+      "id": "npc-ai-navigation",
+      "owner": "game-development"
+    },
+    {
+      "id": "physics-destruction",
+      "owner": "game-development"
+    },
+    {
+      "id": "procedural-generation",
+      "owner": "game-development"
+    },
+    {
+      "id": "multiplayer-networking",
+      "owner": "game-development"
+    },
+    {
+      "id": "single-player-narrative",
+      "owner": "game-development"
+    },
+    {
+      "id": "gameplay-progression-inventory",
+      "owner": "game-development"
+    },
+    {
+      "id": "ui-ux-accessibility",
+      "owner": "game-development"
+    },
+    {
+      "id": "level-design-puzzles",
+      "owner": "game-development"
+    },
+    {
+      "id": "performance-streaming-lod",
+      "owner": "game-development"
+    },
+    {
+      "id": "tooling-build-qa",
+      "owner": "game-development"
+    },
+    {
+      "id": "world-simulation-persistence",
+      "owner": "game-development"
+    }
+  ],
+  "first_three_wave_items_per_category": 5000,
+  "subsequent_wave_items_per_category": 500,
+  "new_references_per_wave": 10000,
+  "requested_independent_experiments_per_category": 5000
+}

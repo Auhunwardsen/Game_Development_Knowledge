@@ -1,0 +1,28 @@
+{
+  "source_url": "https://raw.githubusercontent.com/EricGuo5513/HumanML3D/main/index.csv",
+  "sha256": "80226910d7259655ab5f411fd807b7651037341b4806fde025946a74d62b1065",
+  "entries": 14616,
+  "unique_clip_ids": 14616,
+  "unique_source_paths": 11715,
+  "collections": {
+    "KIT": 4648,
+    "humanact12": 1191,
+    "CMU": 2913,
+    "Eyes_Japan_Dataset": 1465,
+    "SSM_synced": 30,
+    "BMLmovi": 1839,
+    "TotalCapture": 74,
+    "MPI_HDM05": 771,
+    "MPI_mosh": 122,
+    "EKUT": 351,
+    "Transitions_mocap": 110,
+    "DFaust_67": 135,
+    "ACCAD": 277,
+    "BioMotionLab_NTroje": 373,
+    "MPI_Limits": 132,
+    "SFU": 68,
+    "BMLhandball": 67,
+    "HumanEva": 50
+  },
+  "training_status": "not used; metadata only; rights gate"
+}

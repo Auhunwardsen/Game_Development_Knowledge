@@ -1,0 +1,44 @@
+train B_DadDance.bvh 415
+train J_Dance2_Salsa.bvh 355
+train BimanualARStepAndReach_001.bvh 5469
+train push_recover_from_stand.bvh 1501
+train shuffle_turn_in_place.bvh 1927
+train Walk_Random_Speed_Transitions_Take_001.bvh 1204
+train Backward_Walk_Align_Take_001.bvh 99
+train fast_sidestep.bvh 262
+train Walk_Jog_Random_Take_001.bvh 1181
+train S3_fast_walk_0.bvh 434
+train natural_reach_2nd_depth_left_side_11.bvh 1462
+train stand_and_reach_3rd_depth_right_side_03.bvh 1225
+train sprint_sidestep.bvh 238
+train natural_reach_3rd_depth_right_side_09.bvh 1755
+train unstructured_reach_kevin_layer_13.bvh 1192
+train squating_000.bvh 676
+train squatting_001.bvh 301
+train unstructured_step_14.bvh 3373
+train B_SpiralDance.bvh 474
+train J_Dance1_Modern.bvh 374
+train B_HandsUp.bvh 70
+train J_Dance4_Broadway.bvh 276
+train B_StretchDance.bvh 427
+train J_Dance17_Shuffle.bvh 317
+train B_HandsChop.bvh 291
+validation Backward_Walk_Strafe_Take_001.bvh 75
+validation BimanualARStepAndReach_003.bvh 3532
+test J1_Shoulder_Push.bvh 103
+test S7_normal_walk_0.bvh 752
+test Walk_Random_Take_003.bvh 323
+test natural_reach_1st_depth_right_side_07.bvh 1101
+validation normal_sidestep.bvh 521
+validation stand_and_reach_1st_depth_left_side_04.bvh 1184
+completed 100000 validation 0.02899124980703059
+completed 200000 validation 0.029695796548266574
+completed 300000 validation 0.029669663517247338
+completed 400000 validation 0.029751498815907752
+completed 500000 validation 0.02973883759207417
+completed 600000 validation 0.02974555153925894
+completed 700000 validation 0.0298872271073243
+completed 800000 validation 0.029895544713019362
+completed 900000 validation 0.029997075609684787
+completed 1000000 validation 0.029928999113446327
+{"fine_tuning_updates": 1000000, "post_tuning_updates": 10000, "selected_prepost_step": 0, "post_accepted": false, "elapsed_seconds": 8.711669206619263}
