@@ -21,3 +21,4 @@
 4. A sub-agent reports which concepts it applied, what passed or failed, and anything new it found with its source. It does not edit the tree, ledger or concept record, and does not push. The lead agent checks the report, records it and pushes.
 5. Start sub-agents only when the user or the task's own instructions ask for them.
 6. Assistant memory holds a pointer to this record, not a copy, so it cannot go stale. Always read the newest `learned/latest`.
+7. A new skill is not added until it is learned: give it a concept, a testable scope and, where possible, a source or check in the same commit. Tests fail otherwise, and `learned/latest` must not move. Re-check it in a later session, and update any older concept it changes.

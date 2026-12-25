@@ -77,4 +77,10 @@ class RepositoryTests(unittest.TestCase):
   for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
   a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
   self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
+ def test_every_new_skill_is_learned(self):
+  """Any skill added after tree version 3 must have a concept and a testable scope."""
+  import concepts,json
+  t,c,l=concepts.load();old={n['id'] for n in json.loads((root/'training/suite/history/tree-v3.json').read_text())['nodes']}
+  for n in t['nodes']:
+   if n['id'] not in old:self.assertIn(n['id'],c);self.assertTrue(n.get('scope'),n['id'])
 if __name__=='__main__':unittest.main()
