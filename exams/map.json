@@ -26,7 +26,7 @@
  "biped/landing_absorbs": {"proves": [], "partly_tests": []},
  "biped/rises_after_leaning": {"proves": ["everyday-human-motion/sit-and-stand"], "partly_tests": []},
  "biped/eyes_then_head_then_chest": {"proves": ["everyday-human-motion/gaze-and-posture"], "partly_tests": []},
- "biped/object_follows_hand": {"proves": ["everyday-human-motion/object-manipulation", "reach/lower-the-body-to-reach"], "partly_tests": []},
+ "biped/object_follows_hand": {"proves": ["everyday-human-motion/object-manipulation"], "partly_tests": ["reach/lower-the-body-to-reach"]},
  "biped/left_right_axes_match": {"proves": ["skeletal-rigging/joint-orientation"], "partly_tests": []},
  "biped/knees_bend_forward": {"proves": [], "partly_tests": ["skeletal-rigging/constraints"]},
  "quadruped/walk_footfall_order": {"proves": ["nonhuman-movement/quadruped-gait"], "partly_tests": []},
@@ -78,5 +78,6 @@
  "walking/feet_and_floor_move_together": {"proves": ["walk/foot-slide-measurement", "combined-concept-exams"], "partly_tests": []},
  "blast/marker_size_in_picture": {"proves": ["vfx-particles/danger-area-markers", "combined-concept-exams"], "partly_tests": []},
  "blast/enough_warning": {"proves": [], "partly_tests": ["fictional-game-combat-animation/windup-and-recovery"]},
- "blast/sound_arrives_after_distance": {"proves": ["distance-sound-delay", "combined-concept-exams"], "partly_tests": []}
+ "blast/sound_arrives_after_distance": {"proves": ["distance-sound-delay", "combined-concept-exams"], "partly_tests": []},
+ "biped/control_bones_hidden": {"proves": [], "partly_tests": ["training-and-evaluation/blind-visual-tests"]}
 }

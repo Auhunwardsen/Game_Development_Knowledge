@@ -66,6 +66,27 @@
    "caught": 688,
    "newly_verified": 5,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "501",
+    "502",
+    "503",
+    "504",
+    "505",
+    "506",
+    "507",
+    "508"
+   ],
+   "checks": 105,
+   "checks_with_broken_twins": 87,
+   "passed": 840,
+   "graded": 840,
+   "faults": 696,
+   "caught": 696,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -292,6 +313,12 @@
    "caught": 8
   },
   "biped/object_follows_hand": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "biped/control_bones_hidden": {
    "briefs": 8,
    "passed": 8,
    "faults": 8,

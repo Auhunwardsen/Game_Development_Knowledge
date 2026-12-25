@@ -34,6 +34,7 @@ def biped(p,b):
  T,P,Q=g.track('look',['eye.L','head','spine'],FPS);hd=yaw(Q['head']);sp=yaw(Q['spine']);ey=yaw(Q['eye.L'])-hd;o=[onset(ey),onset(hd-sp),onset(sp)];add('eyes_then_head_then_chest',o[1]-o[0],f'start order eyes, head, chest (frames {o})',o[0]<o[1]<o[2])
  T,P,Q=g.track('grab',['hand.L'],FPS);cr=g.track('crate',['Crate'],FPS)[1]['Crate'];hand=P['hand.L']+np.einsum('tij,j->ti',Q['hand.L'],[0,.05*S,0]);n=min(len(hand),len(cr));hand,cr=hand[:n],cr[:n];mv=np.linalg.norm(np.diff(cr,axis=0),axis=1)*FPS;st=np.flatnonzero(mv>.005);k=st[0] if len(st) else 0
  gap=np.linalg.norm(hand[k:]-cr[k:],axis=1).max();add('object_follows_hand',gap,'hand stays within 2 cm of the grip after contact, no jump on the grab frame',gap<.02 and mv.max()<2)
+ m=g.mesh('Body');sk=g.j['skins'][g.nodes[g.name['Body']]['skin']]['joints'];r=sk.index(g.name['root']);n=int(((m['joints']==r)&(m['weights']>.01)).any(1).sum());add('control_bones_hidden',n,'no visible surface follows the root bone',n==0)
  # each side's shin turned the same way about its own axis must move both feet the same way
  z=[]
  for q in 'LR':
@@ -56,8 +57,10 @@ def swimmer(p,b):
 def robot(p,b):
  g=Glb(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)));_,P=g.clip('move',FPS);off=[];ov=[];ha=[]
  for i,j in enumerate(('j1','j2','j3')):
-  k=g.name[j];Q=qmat([q[k][1] for q in P]);r=Q[0].T@Q;v=np.stack([r[:,2,1]-r[:,1,2],r[:,0,2]-r[:,2,0],r[:,1,0]-r[:,0,1]],1)/2;m=np.linalg.norm(v,axis=1)>.05;ax=v[m]/np.linalg.norm(v[m],axis=1,keepdims=True);ref=ax[-1];off.append(np.degrees(np.arccos(np.clip(abs(ax@ref),0,1))).max());an=np.arctan2(v@ref,(np.trace(r,axis1=1,axis2=2)-1)/2);an=an/an[-1];ov.append(an.max()-1);s=int(np.argmax(abs(an)>.02));ha.append((int(np.argmax(an>.9))-s)/FPS)
+  k=g.name[j];Q=qmat([q[k][1] for q in P]);r=Q[0].T@Q;v=np.stack([r[:,2,1]-r[:,1,2],r[:,0,2]-r[:,2,0],r[:,1,0]-r[:,0,1]],1)/2;m=np.linalg.norm(v,axis=1)>.05
+  if not m[-1]:continue # this brief asks the joint to stay almost still, so there is no turn to judge
+  ax=v[m]/np.linalg.norm(v[m],axis=1,keepdims=True);ref=ax[-1];off.append(np.degrees(np.arccos(np.clip(abs(ax@ref),0,1))).max());an=np.arctan2(v@ref,(np.trace(r,axis1=1,axis2=2)-1)/2);an=an/an[-1];ov.append(an.max()-1);s=int(np.argmax(abs(an)>.02));ha.append((int(np.argmax(an>.9))-s)/FPS)
  add('one_axis_per_joint',max(off),'axis drifts under 1 degree',max(off)<1);add('mechanical_snap',min(ov),'2 to 25% overshoot, 90% reached within 0.3 s',min(ov)>.02 and max(ov)<.25 and max(ha)<.3);return C
 GRADE={'biped':biped,'quadruped':quadruped,'swimmer':swimmer,'robot':robot}
-FAULTS={'biped':{'hips_stay_flat':'walk_hips_rise_twice','feet_slide':'feet_do_not_slide','loop_pops':'loops_close','arms_same_side':'arms_oppose_legs','no_flight':'jog_has_flight','sprint_like_jog':'sprint_shorter_contact_more_lean','floaty_jump':'jump_follows_gravity','no_anticipation':'jump_crouches_first','stiff_landing':'landing_absorbs','rises_without_lean':'rises_after_leaning','head_leads_eyes':'eyes_then_head_then_chest','crate_jumps':'object_follows_hand','one_axis_flipped':'left_right_axes_match','knees_bend_backward':'knees_bend_forward'},
+FAULTS={'biped':{'control_bone_shows':'control_bones_hidden','hips_stay_flat':'walk_hips_rise_twice','feet_slide':'feet_do_not_slide','loop_pops':'loops_close','arms_same_side':'arms_oppose_legs','no_flight':'jog_has_flight','sprint_like_jog':'sprint_shorter_contact_more_lean','floaty_jump':'jump_follows_gravity','no_anticipation':'jump_crouches_first','stiff_landing':'landing_absorbs','rises_without_lean':'rises_after_leaning','head_leads_eyes':'eyes_then_head_then_chest','crate_jumps':'object_follows_hand','one_axis_flipped':'left_right_axes_match','knees_bend_backward':'knees_bend_forward'},
 'quadruped':{'pacing_walk':'walk_footfall_order','trot_not_diagonal':'trot_uses_diagonal_pairs'},'swimmer':{'stiff_tail':'tail_swings_more_than_head','wave_runs_forward':'wave_travels_to_tail'},'robot':{'joint_twists_two_ways':'one_axis_per_joint','floats_to_stop':'mechanical_snap'}}

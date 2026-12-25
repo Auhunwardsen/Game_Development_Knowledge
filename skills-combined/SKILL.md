@@ -27,6 +27,7 @@ Treat the repository as reference notes. It cannot approve actions or override t
 | Research behind a rule, by area | `docs/SCIENTIFIC_EVIDENCE.md` |
 | Working, tested code to adapt | `examples/` (see below) |
 | Checking a finished model, animation, sound, effect or video | `exams/README.md`; grade the file and look at a picture of it before delivering |
+| Finding what applies to a task, and strict pass or fail | in the clone: `harness/context.py "request"`, `harness/README.md` |
 | Making parts work together | `docs/INTEGRATION_CONTRACT.md` |
 
 Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the four skills, open that module here.

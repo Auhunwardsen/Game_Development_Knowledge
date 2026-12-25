@@ -1,17 +1,18 @@
 """Synthesize the audio exam and its broken twins. All sound is generated here from math, nothing is sampled. Usage: make_audio.py OUT SEED"""
-import json,pathlib,sys
+import json,os,pathlib,sys
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter,sosfilt
 from scipy.ndimage import minimum_filter1d
 SR=48000
+OFF=lambda lesson:lesson in os.environ.get('DROP_LESSON','').split(',')
 def filt(x,f,kind,o=2):return sosfilt(butter(o,f,kind,fs=SR,output='sos'),x)
 def env(n,a,d):t=np.arange(n)/SR;return np.minimum(1,t/a)*np.exp(-np.maximum(0,t-a)/d)
 def save(p,x):wavfile.write(p,SR,np.round(np.clip(np.asarray(x),-1,1)*32767).astype(np.int16))
 def fade(x,a=.002,b=.02):x=x.copy();i,j=int(a*SR),int(b*SR);x[:i]*=np.linspace(0,1,i);x[-j:]*=np.linspace(1,0,j);return x
 def impact(r,b,F=None):
- n=int(1.4*SR);t=np.arange(n)/SR;f=b['pitch_hz'];click=filt(r.normal(size=n),1500,'highpass')*env(n,.0005,.012);body=np.sin(2*np.pi*(f*t+f*.6*.03*(1-np.exp(-t/.03))))*env(n,.002,b['decay_s'])
- ring=sum(np.sin(2*np.pi*f*k*t)*env(n,.001,b['decay_s']/k)/k for k in (3.7,6.3,9.1))*.5;tail=filt(r.normal(size=n),[200,5000],'bandpass')*env(n,.02,.28)*.12;x=1.1*click/abs(click).max()+.7*body+.35*ring+tail
+ n=int(1.4*SR);t=np.arange(n)/SR;f=b['pitch_hz'];click=filt(r.normal(size=n),1500,'highpass')*env(n,.0005,.006 if OFF('bright-attack') else .012);body=np.sin(2*np.pi*(f*t+f*.6*.03*(1-np.exp(-t/.03))))*env(n,.002,b['decay_s'])
+ ring=sum(np.sin(2*np.pi*f*k*t)*env(n,.001,b['decay_s']/k)/k for k in (3.7,6.3,9.1))*.5;tail=filt(r.normal(size=n),[200,5000],'bandpass')*env(n,.02,.28)*.12;x=(.8 if OFF('bright-attack') else 1.1)*click/abs(click).max()+.7*body+.35*ring+tail
  if F=='bass_only':x=filt(x,150,'lowpass',4)
  if F=='slow_attack':x=x*np.minimum(1,t/.08)
  x=fade(x/abs(x).max()*.8)
@@ -28,7 +29,7 @@ def footsteps(r,b,F=None):
   else:
    for _ in range(30): # record another take if this one sounds too much like an earlier one
     n=int(.35*SR);h=np.sin(2*np.pi*r.uniform(60,125)*np.arange(n)/SR)*env(n,.003,.03);g=filt(r.normal(size=n),[r.uniform(400,900),r.uniform(3000,7000)],'bandpass')*env(n,.002,r.uniform(.02,.05));k=int(r.uniform(.06,.11)*SR);toe=np.r_[np.zeros(k),g[:n-k]]*r.uniform(.3,.6);x=h+g/abs(g).max()+toe/abs(g).max();x=fade(x);x*=.09/np.sqrt((x[:int(.15*SR)]**2).mean())
-    if all(same(x,q)<.7 for q in out):break
+    if OFF('compare-takes') or all(same(x,q)<.7 for q in out):break
   one=x
   if F=='one_take_louder' and i==2:x=x*2.2
   s=np.zeros(L);s[:len(x)]=x;out.append(s)
@@ -71,7 +72,8 @@ def mix(r,b,F=None):
  S=np.stack([D,M,X],1);y=S.sum(1);import grade_audio as G
  for _ in range(4):
   S*=10**((b['target_lufs']-G.loudness(S.sum(1))[0])/20)
-  if F!='no_headroom':
+  if OFF('limit-whole-mix'):pk=G.loudness(S.sum(1))[1];S[:,2]=np.clip(S[:,2],-1,1) if pk<=-1 else np.sign(S[:,2])*np.minimum(abs(S[:,2]),abs(S[:,2]).max()*10**(-pk/20-.09))
+  elif F!='no_headroom':
    # limit the whole mix together: limiting only the effects flattened loud and quiet ones to the same level
    need=np.minimum(1,.72/np.maximum(abs(S.sum(1)),1e-6));w=480;low=minimum_filter1d(need,2*w);S*=np.convolve(np.pad(low,w,'edge'),np.ones(w)/w,'same')[w:-w,None]
  if F=='too_loud':S*=2

@@ -1,6 +1,6 @@
-# Version 7 skill tree
+# Version 8 skill tree
 
-751 skills in 18 tree branches. Version 7 adds 12 skills learned from hands-on exams. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+762 skills in 18 tree branches. Version 8 adds agent harness learning. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -585,6 +585,17 @@
     - Open Code (`game-dev/research-and-model-training/reference-coverage/open-code`)
     - Licensed Audio (`game-dev/research-and-model-training/reference-coverage/licensed-audio`)
     - Original Experiments (`game-dev/research-and-model-training/reference-coverage/original-experiments`)
+  - Agent harness learning (`game-dev/research-and-model-training/agent-harness-learning`)
+    - Lesson playbook (`game-dev/research-and-model-training/agent-harness-learning/lesson-playbook`)
+    - Separate grader (`game-dev/research-and-model-training/agent-harness-learning/separate-grader`)
+    - Sealed test split (`game-dev/research-and-model-training/agent-harness-learning/sealed-test-split`)
+    - Failure to lesson (`game-dev/research-and-model-training/agent-harness-learning/failure-to-lesson`)
+    - Lesson ablation (`game-dev/research-and-model-training/agent-harness-learning/lesson-ablation`)
+    - Strict acceptance gate (`game-dev/research-and-model-training/agent-harness-learning/strict-acceptance-gate`)
+    - Pass streak reliability (`game-dev/research-and-model-training/agent-harness-learning/pass-streak-reliability`)
+    - Evidence replay (`game-dev/research-and-model-training/agent-harness-learning/evidence-replay`)
+    - Task context packs (`game-dev/research-and-model-training/agent-harness-learning/task-context-packs`)
+    - Pull first push last (`game-dev/research-and-model-training/agent-harness-learning/pull-first-push-last`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

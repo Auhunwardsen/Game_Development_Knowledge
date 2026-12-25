@@ -1,6 +1,6 @@
 # Concepts by branch
 
-751 of 751 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+762 of 762 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (24 of 24)
 
@@ -154,7 +154,7 @@
 - **Inertialization** (verified, 2026-12-25): Switch clips at once and fade out the leftover offset and speed, so only one clip needs evaluating. Test: No jump at the switch, and the offset is gone in half a second.
 - **Twist volume preservation** (verified, 2026-12-25): Blending bone matrices shrinks a limb under twist. Spread the twist over helper bones or blend rotations instead. Test: A forearm twisted 100 to 170 degrees keeps its radius.
 - **Whole frame cycles** (verified, 2026-12-25): Make every looping clip a whole number of frames long. A 43.2-frame run cycle popped at the loop. Test: First and last pose match within 3 mm. Exam: biped/loops_close.
-- **Lower the body to reach** (verified, 2026-12-25): If the arm cannot reach the target, crouch or step in before the hand arrives. A tall character missed a low crate until its hips dropped. Test: The hand stays within 2 cm of the grip for tall and short characters. Exam: biped/object_follows_hand.
+- **Lower the body to reach** (draft, 2026-12-25): If the arm cannot reach the target, crouch or step in before the hand arrives. A tall character missed a low crate until its hips dropped. Test: The hand stays within 2 cm of the grip for tall and short characters. Exam: biped/object_follows_hand.
 
 ## Worlds and level development (35 of 35)
 
@@ -589,7 +589,7 @@
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
 - **Staged rollout buckets** (verified, 2026-12-25): Hash a fixed player ID with a release name into 100 buckets and raise the limit. A new random draw at each stage moves players in and out. Test: Everyone in the 5% group is still in the 25% group.
 
-## Research and model training (44 of 44)
+## Research and model training (55 of 55)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
@@ -634,7 +634,18 @@
 - **Learned expert gating** (verified, 2026-12-25): When no single model wins everywhere, freeze the specialists and train a small gate on a measurable input quality, such as how shaky the track is. Never feed it style names. Test: The gated model is no worse than the current one on every held-out style, twice, with new seeds.
 - **Broken twin grading** (draft, 2026-12-25): Test a grader with deliberately broken copies. Each fault must fail the check meant for it, or a passing score means nothing. Test: Every planted fault is caught by its own check on new random briefs.
 - **Combined concept exams** (verified, 2026-12-25): After testing concepts alone, test them together in one finished result, because sound, motion and timing can each pass and still not match. Test: One video passes the motion, sound and timing checks together. Exam: blast/marker_size_in_picture, blast/sound_arrives_after_distance, walking/feet_and_floor_move_together, walking/sound_pace_matches_picture, walking/step_sounds_match_feet.
-- **Blind visual tests** (verified, 2026-12-25): Look at the result with labels hidden and answer before opening the key. Pictures show faults that numbers miss, such as a control bone poking through the floor. Test: Answers are saved before the key is opened, and misses are recorded.
+- **Blind visual tests** (verified, 2026-12-25): Look at the result with labels hidden and answer before opening the key. Pictures show faults that numbers miss, such as a control bone poking through the floor. Test: Answers are saved before the key is opened, and misses are recorded. Exam: biped/control_bones_hidden.
+- **Agent harness learning** (draft, 2026-12-25): Learning has two steps. The tree and exams build knowledge; the harness then hands an agent the right part of it, grades the result strictly, and keeps only lessons that prove themselves. Test: Agents with the context pack pass more new briefs than agents without it.
+- **Lesson playbook** (verified, 2026-12-25): Keep lessons as small separate entries, each tied to a real failure. Add or fix one at a time; never rewrite the whole list. Test: Every adopted lesson names its failure, check and evidence.
+- **Separate grader** (verified, 2026-12-25): Never let the maker decide it passed. A separate grader reads only the finished file, and one failed check fails the task. Test: A broken file is refused even when the maker says it is fine.
+- **Sealed test split** (verified, 2026-12-25): Learn on development tasks, choose on validation, and open the test once for the final candidate. A test you have looked at is no longer a test. Test: The report lists all three splits, and a new test set replaces a used one.
+- **Failure to lesson** (verified, 2026-12-25): Turn each failure into a named cause, the check that caught it, and one limited fix. Keep rejected fixes so nobody retries them. Test: A new failure produces one entry that points to its check.
+- **Lesson ablation** (verified, 2026-12-25): Remove one lesson at a time and rerun the same briefs. If nothing gets worse, the lesson has not earned its place. Test: Each adopted lesson fixes held-out briefs that fail without it.
+- **Strict acceptance gate** (verified, 2026-12-25): Accept a change only if nothing that passed now fails and the held-out gain is unlikely to be luck. Close calls are refused. Test: A change that fixes five briefs and breaks one is refused.
+- **Pass streak reliability** (verified, 2026-12-25): Say what a streak proves. Eight passes in a row only show a true pass rate of at least 69%; 59 are needed to show 95%. Test: The bound is computed from the count, not judged.
+- **Evidence replay** (verified, 2026-12-25): Record the seed, code fingerprint and result of each run, then rebuild random ones and require the same outcome. Test: A replay of recorded briefs gives identical results.
+- **Task context packs** (draft, 2026-12-25): Give an agent only the few concepts and lessons its task needs, found by search with everyday and technical words. Test: A right concept is in the first 8 for 90% of unseen requests; it was 61% in the first sealed test.
+- **Pull first push last** (verified, 2026-12-25): Start each run from the newest shared version, and re-check after merging before you share. Failing work goes to its own Git branch only. Test: Two runs at once lose no work, and a failing run cannot move the shared version.
 
 ## Application Toolchains (168 of 168)
 

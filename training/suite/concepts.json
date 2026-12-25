@@ -6020,13 +6020,12 @@
  "game-dev/rigging-and-animation/everyday-human-motion/reach/lower-the-body-to-reach": {
   "concept": "If the arm cannot reach the target, crouch or step in before the hand arrives. A tall character missed a low crate until its hips dropped.",
   "test": "The hand stays within 2 cm of the grip for tall and short characters.",
-  "status": "verified",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
    "biped/object_follows_hand"
-  ],
-  "check": "exams/ biped/object_follows_hand"
+  ]
  },
  "game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams": {
   "concept": "After testing concepts alone, test them together in one finished result, because sound, motion and timing can each pass and still not match.",
@@ -6049,6 +6048,102 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "exams/recognize.py --blind: 11 of 12 on 2026-12-25; a dog walk was called a trot from 8 sparse frames"
+  "check": "exams/recognize.py --blind: 11 of 12 on 2026-12-25; a dog walk was called a trot from 8 sparse frames",
+  "exams": [
+   "biped/control_bones_hidden"
+  ]
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/lesson-playbook": {
+  "concept": "Keep lessons as small separate entries, each tied to a real failure. Add or fix one at a time; never rewrite the whole list.",
+  "test": "Every adopted lesson names its failure, check and evidence.",
+  "status": "verified",
+  "sources": [
+   "f789bce664fcaa515c509200c13c1b1a2c7ed8ef5af78e0f0d720ecb2770db86"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/separate-grader": {
+  "concept": "Never let the maker decide it passed. A separate grader reads only the finished file, and one failed check fails the task.",
+  "test": "A broken file is refused even when the maker says it is fine.",
+  "status": "verified",
+  "sources": [
+   "2a905ba6996dca23ba8751e32336e7cc7ac5a3517c52dbf9c2fb03ab3d428281"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/sealed-test-split": {
+  "concept": "Learn on development tasks, choose on validation, and open the test once for the final candidate. A test you have looked at is no longer a test.",
+  "test": "The report lists all three splits, and a new test set replaces a used one.",
+  "status": "verified",
+  "sources": [
+   "5709f68f0af0343e3f285f21b4520302ccabfe84a577624c87293f78cc37d59a"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/failure-to-lesson": {
+  "concept": "Turn each failure into a named cause, the check that caught it, and one limited fix. Keep rejected fixes so nobody retries them.",
+  "test": "A new failure produces one entry that points to its check.",
+  "status": "verified",
+  "sources": [
+   "1c265f4072355d07948fa8febdd1186ecef3033a74987da74c4faee3aa4d0802"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/lesson-ablation": {
+  "concept": "Remove one lesson at a time and rerun the same briefs. If nothing gets worse, the lesson has not earned its place.",
+  "test": "Each adopted lesson fixes held-out briefs that fail without it.",
+  "status": "verified",
+  "sources": [
+   "b0ca52f6679fe23716773c66f3feaa45761ccfeca82434fc3508d3321f45c5b5"
+  ],
+  "updated": "2026-12-25",
+  "check": "harness/ablate.py, harness/playbook.json"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/strict-acceptance-gate": {
+  "concept": "Accept a change only if nothing that passed now fails and the held-out gain is unlikely to be luck. Close calls are refused.",
+  "test": "A change that fixes five briefs and breaks one is refused.",
+  "status": "verified",
+  "sources": [
+   "4eb761b1d63c3b2497c783ebb0da532ac1fed5b2d550a36aca4e24b6c38d7ecb"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/pass-streak-reliability": {
+  "concept": "Say what a streak proves. Eight passes in a row only show a true pass rate of at least 69%; 59 are needed to show 95%.",
+  "test": "The bound is computed from the count, not judged.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tests/test_harness.py"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/evidence-replay": {
+  "concept": "Record the seed, code fingerprint and result of each run, then rebuild random ones and require the same outcome.",
+  "test": "A replay of recorded briefs gives identical results.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "harness/verify.py --replay: 2 recorded briefs rebuilt on 2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/task-context-packs": {
+  "concept": "Give an agent only the few concepts and lessons its task needs, found by search with everyday and technical words.",
+  "test": "A right concept is in the first 8 for 90% of unseen requests; it was 61% in the first sealed test.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/pull-first-push-last": {
+  "concept": "Start each run from the newest shared version, and re-check after merging before you share. Failing work goes to its own Git branch only.",
+  "test": "Two runs at once lose no work, and a failing run cannot move the shared version.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tests/test_harness.py"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning": {
+  "concept": "Learning has two steps. The tree and exams build knowledge; the harness then hands an agent the right part of it, grades the result strictly, and keeps only lessons that prove themselves.",
+  "test": "Agents with the context pack pass more new briefs than agents without it.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
  }
 }

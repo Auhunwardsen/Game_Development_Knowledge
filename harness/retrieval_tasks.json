@@ -1,0 +1,571 @@
+[
+[
+"the character's feet skate across the floor when walking",
+[
+"walk/foot-slide-measurement",
+"motion-systems/root-motion"
+]
+],
+[
+"my run animation jumps every time it repeats",
+[
+"motion-systems/whole-frame-cycles"
+]
+],
+[
+"door swings around its middle instead of the side",
+[
+"direct-3d-modeling/scale-and-pivots",
+"interactive-props/hinges-and-grips"
+]
+],
+[
+"wall pieces leave a small crack where they meet",
+[
+"direct-3d-modeling/modular-design",
+"environments-architecture-terrain/architecture-kits"
+]
+],
+[
+"explosion sound plays at the same moment even when it is far away",
+[
+"sound-design-spatial-audio/distance-sound-delay"
+]
+],
+[
+"I cannot hear the dialogue over the music",
+[
+"audio-modeling/mixing"
+]
+],
+[
+"footsteps sound like a machine gun",
+[
+"non-repeating-footsteps"
+]
+],
+[
+"bumps on the texture look dented instead of raised",
+[
+"materials-shaders/normal-basis"
+]
+],
+[
+"other players jitter when the connection is bad",
+[
+"multiplayer-networking/interpolation"
+]
+],
+[
+"my own movement feels delayed online",
+[
+"multiplayer-networking/prediction"
+]
+],
+[
+"I shot him on my screen but the server says I missed",
+[
+"multiplayer-networking/lag-compensation-rewind"
+]
+],
+[
+"the jump button does nothing if pressed a moment before landing",
+[
+"input-buffering-and-coyote-time"
+]
+],
+[
+"physics behaves differently at 30 and 144 fps",
+[
+"runtime-systems/fixed-step-accumulator"
+]
+],
+[
+"objects shake when the player is very far from the start",
+[
+"world-partition/floating-origin"
+]
+],
+[
+"far mountains flicker against each other",
+[
+"rendering-pipeline/reversed-depth"
+]
+],
+[
+"the sky shows ugly color stripes",
+[
+"rendering-pipeline/dithering"
+]
+],
+[
+"stick pushes the character slightly off the direction I aim",
+[
+"camera-input/radial-dead-zone"
+]
+],
+[
+"players hate long unlucky streaks from the loot chest",
+[
+"rewards/shuffle-bag"
+]
+],
+[
+"the camera speeds up and slows down along its path",
+[
+"camera-controls/constant-speed-splines"
+]
+],
+[
+"switching between animations pops",
+[
+"motion-systems/blending",
+"blending/inertialization"
+]
+],
+[
+"arm spins the long way round during a blend",
+[
+"skeletal-rigging/quaternion-shortest-path"
+]
+],
+[
+"the dungeon sometimes generates a locked door with no key",
+[
+"procedural-generation/dungeon-topology"
+]
+],
+[
+"same seed gives a different world after I added one tree",
+[
+"procedural-generation/seeded-generation"
+]
+],
+[
+"trees spawn on top of each other",
+[
+"procedural-generation/placement-rules"
+]
+],
+[
+"items got duplicated when the request was sent twice",
+[
+"online-persistence/transactional-inventory"
+]
+],
+[
+"someone is teleporting with a cheat",
+[
+"online-safety-and-fairness/server-validation"
+]
+],
+[
+"old save files crash after an update",
+[
+"world-simulation-persistence/state-migration"
+]
+],
+[
+"save file got corrupted when the power went out",
+[
+"save-formats/corruption-detection",
+"integer-safe-atomic-saves"
+]
+],
+[
+"menu cannot be used with a controller",
+[
+"automatic-focus-reachability",
+"ui-ux-accessibility/controller-focus"
+]
+],
+[
+"German text does not fit on the buttons",
+[
+"pseudo-localization-width"
+]
+],
+[
+"color blind players cannot tell danger from safe",
+[
+"vfx-particles/danger-area-markers",
+"color-contrast"
+]
+],
+[
+"flashing effect could trigger a seizure",
+[
+"reduced-motion/photosensitive-flash-limits"
+]
+],
+[
+"quiet and loud sounds are all the same volume after mastering",
+[
+"mixing/whole-mix-limiting",
+"audio-modeling/dynamics"
+]
+],
+[
+"music has a click where it starts over",
+[
+"original-adaptive-music/looping"
+]
+],
+[
+"sound gets quiet when it pans through the center",
+[
+"mixing/equal-power-crossfade"
+]
+],
+[
+"make a dog walk and trot correctly",
+[
+"nonhuman-movement/quadruped-gait"
+]
+],
+[
+"animate a fish swimming",
+[
+"nonhuman-movement/aquatic-movement"
+]
+],
+[
+"robot arm that moves like a real machine",
+[
+"nonhuman-movement/robotic-joints"
+]
+],
+[
+"person getting up from a chair looks weightless",
+[
+"everyday-human-motion/sit-and-stand"
+]
+],
+[
+"character looks at something like a robot with the whole body at once",
+[
+"everyday-human-motion/gaze-and-posture"
+]
+],
+[
+"tall hero cannot reach a low box",
+[
+"reach/lower-the-body-to-reach"
+]
+],
+[
+"box jumps when the hand grabs it",
+[
+"everyday-human-motion/object-manipulation"
+]
+],
+[
+"the leader animal turns and its elbow collapses like a candy wrapper",
+[
+"skin-weights/twist-volume-preservation"
+]
+],
+[
+"stack of heavy crates collapses",
+[
+"extreme-mass-ratio-stacks"
+]
+],
+[
+"bullet goes through a thin wall",
+[
+"physics-destruction/contact",
+"physics-destruction/collision-filtering"
+]
+],
+[
+"car slides down a hill while parked",
+[
+"parked-contact-anchors"
+]
+],
+[
+"car tips over too easily in turns",
+[
+"vehicles/arcade-tuning"
+]
+],
+[
+"boat does not rock on the waves",
+[
+"vehicles/boats"
+]
+],
+[
+"rope stretches like rubber",
+[
+"soft-simulation/ropes"
+]
+],
+[
+"hair explodes when the frame rate drops",
+[
+"motion-systems/cloth-and-hair-secondary-motion"
+]
+],
+[
+"enemies all pick the same cover",
+[
+"npc-ai-navigation/group-behavior"
+]
+],
+[
+"enemy keeps switching between two actions",
+[
+"npc-ai-navigation/utility-ai"
+]
+],
+[
+"guards see through walls",
+[
+"npc-ai-navigation/perception"
+]
+],
+[
+"enemy hugs corners in a zigzag path",
+[
+"navigation-meshes/path-string-pulling",
+"navigation-meshes/path-search-heuristics"
+]
+],
+[
+"matchmaking takes forever for very good players",
+[
+"session-lifecycle/matchmaking"
+]
+],
+[
+"rank players fairly by skill",
+[
+"matchmaking/skill-rating"
+]
+],
+[
+"model has holes and inside out faces",
+[
+"direct-3d-modeling/engine-ready-mesh-gates",
+"video-modeling/mesh-cleanup"
+]
+],
+[
+"far away models still cost too much",
+[
+"performance-streaming-lod/lod"
+]
+],
+[
+"model visibly pops when switching detail back and forth",
+[
+"lod/lod-switch-hysteresis"
+]
+],
+[
+"texture looks stretched on one side",
+[
+"direct-3d-modeling/uv-unwrapping"
+]
+],
+[
+"copy the shape of a vase from two photos",
+[
+"image-referenced-modeling/multi-view-consistency",
+"image-referenced-modeling/proportions"
+]
+],
+[
+"photo texture has a shadow baked in",
+[
+"image-referenced-modeling/texture-estimation"
+]
+],
+[
+"punch sound is weak on phone speakers",
+[
+"sound-modeling/transient-design"
+]
+],
+[
+"subtitles go by too fast to read",
+[
+"voice-dialogue/subtitle-timing"
+]
+],
+[
+"diagonal running is faster than straight",
+[
+"movement-controllers/diagonal-speed"
+]
+],
+[
+"edges of glass sprites have dark outlines",
+[
+"transparency/premultiplied-alpha"
+]
+],
+[
+"particles stay alive forever and slow the game down",
+[
+"vfx-particles/emitter-lifecycle"
+]
+],
+[
+"sword trail breaks up when swinging fast",
+[
+"vfx-particles/trails"
+]
+],
+[
+"effect fires at the wrong time when the attack is sped up",
+[
+"fictional-game-combat-animation/virtual-effects-synchronization"
+]
+],
+[
+"player cannot tell where the boss attack will hit",
+[
+"vfx-particles/danger-area-markers",
+"vfx-particles/effect-readability"
+]
+],
+[
+"quest breaks if I do the steps in another order",
+[
+"single-player-narrative/quest-graphs",
+"softlock-search"
+]
+],
+[
+"players have too much money late in the game",
+[
+"gameplay-progression-inventory/game-economy"
+]
+],
+[
+"server and client clocks do not agree",
+[
+"multiplayer-networking/clock-synchronization"
+]
+],
+[
+"send positions with less data",
+[
+"replication/quantized-state"
+]
+],
+[
+"two computers get different results from the same inputs",
+[
+"multiplayer-networking/deterministic-simulation"
+]
+],
+[
+"testing every object against every other is too slow",
+[
+"physics-destruction/spatial-hash-broadphase"
+]
+],
+[
+"training more does not improve the model anymore",
+[
+"training-and-evaluation/plateau-detection"
+]
+],
+[
+"how do I know my test actually catches mistakes",
+[
+"training-and-evaluation/broken-twin-grading"
+]
+],
+[
+"tell from a video whether someone walks or runs",
+[
+"video-modeling/motion-recognition"
+]
+],
+[
+"build a release from a clean computer",
+[
+"build-systems",
+"tooling-build-qa/ci"
+]
+],
+[
+"roll out an update to a few players first",
+[
+"rollback/staged-rollout-buckets"
+]
+],
+[
+"plan which tasks block the others",
+[
+"task-dependencies/critical-path-scheduling",
+"production-management/task-dependencies"
+]
+],
+[
+"synth sounds harsh and metallic at high notes",
+[
+"synthesis/band-limited-oscillators"
+]
+],
+[
+"the explosion picture is cut off at the edges",
+[
+"vfx-particles/flipbook-sheets"
+]
+],
+[
+"frames stutter even though the average fps is high",
+[
+"performance-streaming-lod/frame-pacing"
+]
+],
+[
+"fast camera pan makes players feel sick",
+[
+"lighting-camera-cinematics/motion-comfort"
+]
+],
+[
+"metal looks too dark when it is rough",
+[
+"rough-specular-energy",
+"materials-shaders/pbr"
+]
+],
+[
+"character falls through the moving platform online",
+[
+"networked-climbing-hand-contact-on-moving-platforms"
+]
+],
+[
+"player left and came back without their items",
+[
+"persistent-player-identity"
+]
+],
+[
+"spam clicking floods the server",
+[
+"online-safety-and-fairness/rate-limits"
+]
+],
+[
+"different size characters need the same animation",
+[
+"retargeting"
+]
+],
+[
+"which sounds to drop when too many play",
+[
+"sound-design-spatial-audio/voice-priority"
+]
+]
+]

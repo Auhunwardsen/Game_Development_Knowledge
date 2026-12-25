@@ -1,19 +1,20 @@
 """Build rigs and clips in Blender for the animation exam, with broken twins. Usage: BPY_PYTHON make_animations.py OUT SEED [good]   (good: skip the broken twins)"""
-import bpy,bmesh,json,math,pathlib,sys
+import bpy,bmesh,json,math,os,pathlib,sys
 import numpy as np
 from mathutils import Matrix,Vector,Quaternion
 O=pathlib.Path(sys.argv[1]);O.mkdir(parents=True,exist_ok=True);R=np.random.default_rng([int(sys.argv[2]),2]);u=lambda a,b,n=3:round(float(R.uniform(a,b)),n);FPS=60
 BR=dict(biped=dict(height=u(1.55,1.95),walk_speed=u(1.0,1.5),jog_speed=u(2.4,3.2),sprint_speed=u(5,7),jump_height=u(.35,.6),crate=[u(.42,.5),u(1.0,1.2)]),quadruped=dict(speed=u(1,2)),swimmer=dict(waves=u(.8,1.2)),robot=dict(target=[u(-1.5,1.5),u(-.9,-.3),u(.6,1.4)]))
-s=BR['biped']['height']/1.8;st=lambda x:max(0.,min(1.,x))**2*(3-2*max(0.,min(1.,x)))
+s=BR['biped']['height']/1.8;OFF=lambda lesson:lesson in os.environ.get('DROP_LESSON','').split(',') # harness/ablate.py removes one lesson to see if it matters
+st=lambda x:max(0.,min(1.,x))**2*(3-2*max(0.,min(1.,x)))
 ALL=lambda x:x if len(sys.argv)<4 else (None,)
-def rig(B,name):
+def rig(B,name,F=None):
  """B: bone name -> head, tail, parent. Returns the armature with one simple skinned capsule body."""
  bpy.ops.wm.read_factory_settings(use_empty=True);bpy.context.scene.render.fps=FPS;a=bpy.data.armatures.new(name);o=bpy.data.objects.new(name,a);bpy.context.scene.collection.objects.link(o);bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT')
  for n,(h,t,p) in B.items():
   e=a.edit_bones.new(n);e.head,e.tail=h,t;e.parent=a.edit_bones[p] if p else None;d=Vector(t)-Vector(h);e.align_roll(Vector((0,-1,0)) if abs(d.y)<.9*d.length else Vector((0,0,1)))
  bpy.ops.object.mode_set(mode='OBJECT');bm=bmesh.new();own=[]
  for n,(h,t,p) in B.items():
-  if n in ('root','base'):continue # control bones must not show; one was visible as a stump on the floor
+  if n in ('root','base') and F!='control_bone_shows' and not OFF('hide-control-bones'):continue # control bones must not show; one was visible as a stump on the floor
   h,t=Vector(h),Vector(t);k=len(bm.verts);r1,r2={'head':(.07,.1),'neck':(.05,.05),'spine':(.09,.14),'hips':(.12,.1),'thigh':(.075,.055),'shin':(.055,.035),'arm':(.045,.038),'forearm':(.038,.03),'hand':(.035,.025),'foot':(.035,.03),'eye':(.018,.018),'body':(.13,.15),'up':(.055,.04),'low':(.04,.028),'paw':(.035,.03)}.get(n.split('.')[0],(.04,.03));q=(t-h).to_track_quat('Z','Y').to_matrix().to_4x4();bmesh.ops.create_cone(bm,cap_ends=True,segments=8,radius1=r1,radius2=r2,depth=(t-h).length,matrix=Matrix.Translation((h+t)/2)@q);own+=[n]*(len(bm.verts)-k)
  me=bpy.data.meshes.new('Body');bm.to_mesh(me);bm.free();b=bpy.data.objects.new('Body',me);bpy.context.scene.collection.objects.link(b);b.parent=o
  for n in B:b.vertex_groups.new(name=n).add([i for i,w in enumerate(own) if w==n],1,'REPLACE')
@@ -44,8 +45,8 @@ def leg(q,f,h,hz,back=False):
 def step(p,v,c,duty,lift):
  half=v*c*duty/2;p%=1
  if p<duty:return half-v*c*p,ANK
- w=(p-duty)/(1-duty);m=-v*c*(1-duty);return -half*(2*w**3-3*w*w+1)+m*(w**3-2*w*w+w)+half*(3*w*w-2*w**3)+m*(w**3-w*w),ANK+lift*math.sin(math.pi*w)**1.2 # rises quickly, so the foot never skims the floor
-GA={'walk':(1.0,.6,.1,.05,.012,.03,.42),'jog':(44/60,.36,.22,.09,.03,.1,.7),'sprint':(.5,.2,.34,.11,.03,.26,1.05)}
+ w=(p-duty)/(1-duty);m=-v*c*(1-duty);return -half*(2*w**3-3*w*w+1)+m*(w**3-2*w*w+w)+half*(3*w*w-2*w**3)+m*(w**3-w*w),ANK+lift*math.sin(math.pi*w)**(2 if OFF('lift-foot-first') else 1.2) # rises quickly, so the foot never skims the floor
+GA={'walk':(1.0,.6,.1,.05,.012,.03,.42),'jog':(.72 if OFF('whole-frame-cycles') else 44/60,.36,.22,.09,.03,.1,.7),'sprint':(.5,.2,.34,.11,.03,.26,1.05)}
 def gait(n,F):
  c,duty,lift,drop,bob,lean,arm=GA[n];v=BR['biped'][n+'_speed']
  if F=='feet_slide' and n=='walk':v*=.8
@@ -56,7 +57,7 @@ def gait(n,F):
   # hips are lowest just after each foot lands and highest between steps in a walk; running has them highest in flight
   z=HIP-drop*s-bob*s*math.cos(4*math.pi*(ph-(.05 if n=='walk' else duty/2)));z=HIP-(drop+bob)*s if F=='hips_stay_flat' and n=='walk' else z;P.move('hips',(0,0,z-HIP))
   for q,o in (('L',0),('R',.5)):a,h=step(ph+o,v,c,duty,lift*s);leg(q,a,h,z,back=F=='knees_bend_backward' and n=='walk')
-  w=2*math.pi*(ph+.25);P.turn('spine','X',lean);P.turn('head','X',-lean*.7);sg=-1 if F=='arms_same_side' and n=='walk' else 1
+  w=2*math.pi*(ph-duty/2+.25 if OFF('arms-opposite-legs') else ph+.25);P.turn('spine','X',lean);P.turn('head','X',-lean*.7);sg=-1 if F=='arms_same_side' and n=='walk' else 1
   for q,o in (('L',1),('R',-1)):P.turn('arm.'+q,'X',sg*o*arm*math.sin(w)-lean);P.turn('forearm.'+q,'X',-.3-(0 if n=='walk' else 1.1))
  return f
 def jump(F):
@@ -91,7 +92,7 @@ def look(F):
  return f
 def crouch_for(target):
  """How far to lower the body so the arm can reach; found when a tall character missed a low, distant crate."""
- y,z=target.y,B['arm.L'][0][2]-target.z;m=.57*s;return max(0,z-math.sqrt(max(0,m*m-y*y)))
+ y,z=target.y,B['arm.L'][0][2]-target.z;m=.57*s;return 0 if OFF('lower-body-to-reach') else max(0,z-math.sqrt(max(0,m*m-y*y)))
 def reach(q,target,w,low=0):
  """Bend one arm so the grip point meets the target; w blends from hanging."""
  sh=Vector(B['arm.'+q][0])-Vector((0,0,low));a=.28*s;b=(.26+.05)*s;d=Vector(target)-sh;d.x=0;D=min(d.length,(a+b)*.9995);an=math.atan2(-d.y,-d.z);k=math.acos(max(-1,min(1,(a*a+D*D-b*b)/(2*a*D))));e=math.pi-math.acos(max(-1,min(1,(a*a+b*b-D*D)/(2*a*b))));P.turn('arm.'+q,'X',-(an-k)*w);P.turn('forearm.'+q,'X',-e*w)
@@ -103,10 +104,10 @@ def grab(F):
   P.turn('head','X',.3*st((t+.1)/.3) if F!='gaze_late' else .3*st((t-.6)/.3));P.move('hips',(0,0,-low))
   for q in 'LR':leg(q,0,ANK,HIP-low)
  return f
-WANT={'hips_stay_flat':'walk','feet_slide':'walk','loop_pops':'walk','arms_same_side':'walk','no_flight':'jog','sprint_like_jog':'sprint','floaty_jump':'jump','no_anticipation':'jump','stiff_landing':'jump','rises_without_lean':'stand','head_leads_eyes':'look','crate_jumps':'grab','one_axis_flipped':'walk','knees_bend_backward':'walk'}
+WANT={'control_bone_shows':'walk','hips_stay_flat':'walk','feet_slide':'walk','loop_pops':'walk','arms_same_side':'walk','no_flight':'jog','sprint_like_jog':'sprint','floaty_jump':'jump','no_anticipation':'jump','stiff_landing':'jump','rises_without_lean':'stand','head_leads_eyes':'look','crate_jumps':'grab','one_axis_flipped':'walk','knees_bend_backward':'walk'}
 def biped(F=None):
  global P
- o=rig(B,'Hero')
+ o=rig(B,'Hero',F)
  if F=='one_axis_flipped':
   bpy.context.view_layer.objects.active=o;bpy.ops.object.mode_set(mode='EDIT');o.data.edit_bones['shin.R'].roll+=math.pi;bpy.ops.object.mode_set(mode='OBJECT')
  P=Pose(o)
@@ -122,11 +123,11 @@ for F in ALL((None,*WANT)):biped(F)
 # ---- quadruped: footfall order per gait
 Q={'root':((0,0,0),(0,0,.1),None),'body':((0,.4,.7),(0,-.4,.7),'root')}
 for n,x,y in (('LF',.15,-.4),('RF',-.15,-.4),('LH',.15,.4),('RH',-.15,.4)):Q['up.'+n]=((x,y,.7),(x,y,.38),'body');Q['low.'+n]=((x,y,.38),(x,y,.06),'up.'+n);Q['paw.'+n]=((x,y,.06),(x,y-.08,.02),'low.'+n)
-OFF={'walk':({'LH':0,'LF':.75,'RH':.5,'RF':.25},1.1,.65),'trot':({'LH':0,'RF':0,'RH':.5,'LF':.5},.6,.45),'gallop':({'LH':0,'RH':.9,'LF':.6,'RF':.48},.45,.25)}
+GAITS={'walk':({'LH':0,'LF':.75,'RH':.5,'RF':.25},1.1,.65),'trot':({'LH':0,'RF':0,'RH':.5,'LF':.5},.6,.45),'gallop':({'LH':0,'RH':.9,'LF':.6,'RF':.48},.45,.25)}
 def quad(F=None):
  global P
  o=rig(Q,'Dog');P=Pose(o)
- for n,(off,c,duty) in OFF.items():
+ for n,(off,c,duty) in GAITS.items():
   if F=='pacing_walk' and n=='walk':off={'LH':0,'LF':0,'RH':.5,'RF':.5}
   if F=='trot_not_diagonal' and n=='trot':off={'LH':0,'LF':0,'RH':.5,'RF':.5}
   v=BR['quadruped']['speed']*{'walk':.6,'trot':1.5,'gallop':3}[n]

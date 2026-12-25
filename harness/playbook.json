@@ -1,0 +1,245 @@
+{
+ "about": "Lessons from real failures. Add, correct or retire single entries; never rewrite the whole list. Only gate.py sets status. Agents get adopted lessons as rules and candidates as unproven hints.",
+ "lessons": [
+  {
+   "id": "whole-frame-cycles",
+   "area": "animations",
+   "check": "biped/loops_close",
+   "switch": true,
+   "when": "looping clip, run cycle, export, loop pops",
+   "do": "Make the cycle a whole number of frames at the export rate.",
+   "came_from": "A 43.2-frame run cycle popped at the loop.",
+   "status": "adopted",
+   "decision": "fixes 20 held-out briefs, breaks 0 (p=9.5e-07)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "0/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "held_out": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "arms-opposite-legs",
+   "area": "animations",
+   "check": "biped/arms_oppose_legs",
+   "switch": true,
+   "when": "walk, jog or run arm swing",
+   "do": "Time the arm swing from the foot landing, so each hand is furthest back when the same-side foot lands.",
+   "came_from": "Arms were timed from mid-stance and drifted out of step.",
+   "status": "adopted",
+   "decision": "fixes 20 held-out briefs, breaks 0 (p=9.5e-07)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "0/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "held_out": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "lift-foot-first",
+   "area": "animations",
+   "check": "biped/feet_do_not_slide",
+   "switch": true,
+   "when": "walk cycle, foot slides or skims",
+   "do": "Lift the foot quickly before it swings forward.",
+   "came_from": "On a slow walk the foot skimmed the floor.",
+   "status": "candidate",
+   "decision": "not proven on held-out briefs (p=0.5)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "39/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 0,
+     "broke": 0,
+     "p": 1.0
+    },
+    "held_out": {
+     "fixed": 1,
+     "broke": 0,
+     "p": 0.5
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "lower-body-to-reach",
+   "area": "animations",
+   "check": "biped/object_follows_hand",
+   "switch": true,
+   "when": "grab, pick up, reach, tall character, low object",
+   "do": "Check arm length against the target first. If it is too far, crouch or step in before the hand arrives.",
+   "came_from": "A tall character could not reach a low, distant crate.",
+   "status": "candidate",
+   "decision": "not proven on held-out briefs (p=0.5)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "38/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 1,
+     "broke": 0,
+     "p": 0.5
+    },
+    "held_out": {
+     "fixed": 1,
+     "broke": 0,
+     "p": 0.5
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "hide-control-bones",
+   "area": "animations",
+   "check": "biped/control_bones_hidden",
+   "switch": true,
+   "when": "rig, skinning, body mesh, export",
+   "do": "Give root and control bones no visible surface, and look at a rendered frame.",
+   "came_from": "A root bone showed as a stump on the floor; numbers missed it.",
+   "status": "adopted",
+   "decision": "fixes 20 held-out briefs, breaks 0 (p=9.5e-07)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "0/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "held_out": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "compare-takes",
+   "area": "audio",
+   "check": "footsteps/takes_differ",
+   "switch": true,
+   "when": "footsteps, repeated sound, variations",
+   "do": "Compare each new take with the earlier ones and redo it if they sound too alike.",
+   "came_from": "Two of six footstep takes matched at 0.80.",
+   "status": "candidate",
+   "decision": "not proven on held-out briefs (p=0.5)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "37/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 2,
+     "broke": 0,
+     "p": 0.25
+    },
+    "held_out": {
+     "fixed": 1,
+     "broke": 0,
+     "p": 0.5
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "limit-whole-mix",
+   "area": "audio",
+   "check": "mix/loud_and_quiet_stay_different",
+   "switch": true,
+   "when": "mixing, loudness, peaks, limiter",
+   "do": "Put the limiter on the whole mix, not on one group of sounds.",
+   "came_from": "Limiting only the effects made loud and quiet hits equally loud.",
+   "status": "adopted",
+   "decision": "fixes 20 held-out briefs, breaks 0 (p=9.5e-07)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "0/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "held_out": {
+     "fixed": 20,
+     "broke": 0,
+     "p": 9.5367431640625e-07
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "bright-attack",
+   "area": "audio",
+   "check": "impact/heard_on_phone_speaker",
+   "switch": true,
+   "when": "impact, hit, punch, small speakers",
+   "do": "Add a short bright click at the start of an impact.",
+   "came_from": "Two of three impacts were too dull for a phone speaker.",
+   "status": "adopted",
+   "decision": "fixes 12 held-out briefs, breaks 0 (p=0.00024)",
+   "evidence": {
+    "seeds": [
+     401,
+     440
+    ],
+    "without": "18/40",
+    "with_lesson": "40/40",
+    "dev": {
+     "fixed": 10,
+     "broke": 0,
+     "p": 0.0009765625
+    },
+    "held_out": {
+     "fixed": 12,
+     "broke": 0,
+     "p": 0.000244140625
+    },
+    "regressions": []
+   }
+  }
+ ]
+}
