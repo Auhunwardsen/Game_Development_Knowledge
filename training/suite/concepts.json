@@ -5150,7 +5150,7 @@
   "check": "lab/godot/lab.gd"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction": {
-  "concept": "25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes.",
+  "concept": "25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes. Check it on jittery positions first.",
   "test": "Beat linear and ridge prediction on held-out movement, including a movement style absent from training.",
   "status": "verified",
   "sources": [
@@ -5393,5 +5393,21 @@
   "sources": [],
   "updated": "2026-12-25",
   "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/prediction/jitter-robust-prediction": {
+  "concept": "Prediction that wins on clean movement can overreact to shaky positions. Test it with position jitter added, and train on jitter only if your game really has it, since that costs accuracy on clean movement.",
+  "test": "Error is reported at 0, 0.3, 0.75, 1.5 and 3 cm of jitter per step.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "training/suite/batches/0005/round5/diagnosis.json"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/plateau-detection": {
+  "concept": "Double training until the gain is under 0.5%, then add seeds until two batches gain under 0.2%. After that, change data, inputs or target, because more runs only fit the known styles.",
+  "test": "The report shows both curves and a test on a style never trained on.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "training/suite/batches/0005/round4/report.json"
  }
 }

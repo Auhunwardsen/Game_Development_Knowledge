@@ -1,6 +1,6 @@
 # Version 5 skill tree
 
-717 skills in 18 tree branches. Version 5 adds 18 skills that each come with a runnable drill. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
+719 skills in 18 tree branches. Version 5 adds 20 skills, 18 of them with a runnable drill. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -362,6 +362,7 @@
       - Velocity-aware interpolation under noisy endpoint estimates (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise`)
     - Prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction`)
       - Learned remote movement prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction`)
+      - Jitter robust prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/jitter-robust-prediction`)
     - Reconciliation (`game-dev/multiplayer-and-online/multiplayer-networking/reconciliation`)
     - Lag Testing (`game-dev/multiplayer-and-online/multiplayer-networking/lag-testing`)
     - Snapshots (`game-dev/multiplayer-and-online/multiplayer-networking/snapshots`)
@@ -542,6 +543,7 @@
     - Calibration (`game-dev/research-and-model-training/training-and-evaluation/calibration`)
     - Regression Monitoring (`game-dev/research-and-model-training/training-and-evaluation/regression-monitoring`)
     - Reproducibility (`game-dev/research-and-model-training/training-and-evaluation/reproducibility`)
+    - Plateau detection (`game-dev/research-and-model-training/training-and-evaluation/plateau-detection`)
   - Reference coverage (`game-dev/research-and-model-training/reference-coverage`)
     - Technical Docs (`game-dev/research-and-model-training/reference-coverage/technical-docs`)
     - Research Papers (`game-dev/research-and-model-training/reference-coverage/research-papers`)

@@ -45,6 +45,7 @@ Two-player co-op door interaction; concurrent commands commit once, state conver
 Gameplay, props, AI, vehicles, save, UI. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 
 ## Limitations and guardrails
+Size the interpolation delay from measured packet gaps; a fixed 0.3 s fails when several packets in a row are lost. Test learned prediction with jittery positions as well as clean ones (batch 0005).
 No real-world intrusion or exploits; validate with actual simulated or connected clients.
 
 ## Agent output contract

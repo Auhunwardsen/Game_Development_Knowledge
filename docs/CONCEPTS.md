@@ -1,6 +1,6 @@
 # Concepts by branch
 
-717 of 717 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+719 of 719 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (23 of 23)
 
@@ -382,7 +382,7 @@
 - **Parked contact anchors** (verified, 2026-12-25): Hold a parked vehicle on a slope without creep and release cleanly when driving. Test: Creep is under 5 cm in 5 s on a 15 degree slope.
 - **Spatial hash broadphase** (verified, 2026-12-25): Sort objects into grid cells and test each cell with its neighbors, not only its own cell. Test: Same contacts as testing every pair, with under 5% of the tests.
 
-## Multiplayer and online (40 of 40)
+## Multiplayer and online (41 of 41)
 
 - **Multiplayer and online** (draft, 2026-12-25): The server decides, clients predict, and everyone sees the same result soon. Test: All clients match the server within a second of any event.
 - **Multiplayer networking** (draft, 2026-12-25): Send inputs up and state down, with time stamps on both. Test: Play stays correct with 150 ms delay and 2% loss.
@@ -417,13 +417,14 @@
 - **Recovery** (draft, 2026-12-25): Back up often and practice restoring. Test: A restore drill meets the time goal.
 - **Data Migration** (draft, 2026-12-25): Add new fields first, copy, then remove old ones later. Test: Old and new servers both work during the change.
 - **Velocity-aware interpolation under noisy endpoint estimates** (verified, 2026-12-25): Linear blends and vector cubic interpolation are distinct mathematical options. Buffered presentation deliberately lags authoritative simulation to smooth arrival jitter. Test: Beats straight-line blending on noisy unseen motion.
-- **Learned remote movement prediction** (verified, 2026-12-25): 25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes. Test: Beat linear and ridge prediction on held-out movement, including a movement style absent from training.
+- **Learned remote movement prediction** (verified, 2026-12-25): 25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes. Check it on jittery positions first. Test: Beat linear and ridge prediction on held-out movement, including a movement style absent from training.
 - **Persistent player identity** (verified, 2026-12-25): Keep ownership across reconnects using a persistent player ID, never the transport peer ID. Test: A reconnected player still owns the item.
 - **Lag compensation rewind** (verified, 2026-12-25): Judge a hit where the target was on the shooter's screen: rewind targets by the shooter's delay, with a cap. Test: A shot aimed right at 200 ms delay registers.
 - **Clock synchronization** (verified, 2026-12-25): Estimate server time from the reply with the shortest round trip, not the first or the average. Test: Clock error stays under 20 ms with uneven delay.
 - **Quantized state** (verified, 2026-12-25): Send positions as whole numbers with just enough bits for the size of the map and the error you allow. Test: 17 bits over 1,024 m stays within 5 mm.
 - **Deterministic simulation** (verified, 2026-12-25): If machines must match exactly, use whole-number math and a fixed order; float sums change with order. Test: Shuffled input order gives the same checksum.
 - **Skill rating** (verified, 2026-12-25): Update rating by result against expectation, with smaller steps later; counting wins rewards playing more. Test: Ranking matches true skill at 0.85 or better.
+- **Jitter robust prediction** (verified, 2026-12-25): Prediction that wins on clean movement can overreact to shaky positions. Test it with position jitter added, and train on jitter only if your game really has it, since that costs accuracy on clean movement. Test: Error is reported at 0, 0.3, 0.75, 1.5 and 3 cm of jitter per step.
 
 ## Interfaces and accessibility (20 of 20)
 
@@ -561,7 +562,7 @@
 - **Community Feedback** (draft, 2026-12-25): Group feedback by problem, not by suggested fix. Test: Top problems link to planned work or a reason.
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
 
-## Research and model training (39 of 39)
+## Research and model training (40 of 40)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
@@ -602,6 +603,7 @@
 - **Original Experiments** (draft, 2026-12-25): Save script, seed, versions and failures. Test: Rerunning gives the same numbers.
 - **Unseen behavior style holdouts** (verified, 2026-12-25): Hold out an entire behavior style, not only random samples, and retest with fresh data after any retraining. Test: The report includes a style absent from training.
 - **Leakage review sheet** (verified, 2026-12-25): Eight leakage types; after fixing errors, complex models did no better than logistic regression in the case study. Always compare with a simple model and review leakage. Test: Complete a leakage review covering the eight known leakage types before any result is accepted.
+- **Plateau detection** (verified, 2026-12-25): Double training until the gain is under 0.5%, then add seeds until two batches gain under 0.2%. After that, change data, inputs or target, because more runs only fit the known styles. Test: The report shows both curves and a test on a style never trained on.
 
 ## Application Toolchains (167 of 167)
 

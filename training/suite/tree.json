@@ -1,7 +1,7 @@
 {
   "version": 5,
   "root": "game-dev",
-  "target_sessions_minimum": 5148000,
+  "target_sessions_minimum": 5150000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7316,6 +7316,28 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "Ranking matches true skill at 0.85 or better."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/prediction/jitter-robust-prediction",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking/prediction",
+      "title": "Jitter robust prediction",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Error is reported at 0, 0.3, 0.75, 1.5 and 3 cm of jitter per step."
+    },
+    {
+      "id": "game-dev/research-and-model-training/training-and-evaluation/plateau-detection",
+      "parent": "game-dev/research-and-model-training/training-and-evaluation",
+      "title": "Plateau detection",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The report shows both curves and a test on a style never trained on."
     }
   ],
   "legacy_mapping": {

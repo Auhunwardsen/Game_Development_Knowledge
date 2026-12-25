@@ -86,6 +86,11 @@ class FullSuiteTests(unittest.TestCase):
    if b.name<'0004' or not (list(b.glob('*/report.json'))+list(b.glob('report.json'))) or (b/'shortfall.md').is_file():continue
    refs=[r for r in json.loads((b/'references.json').read_text()) if r['status']=='inspected'];self.assertGreaterEqual(len({r['uri'] for r in refs}),50,b.name)
    for r in refs:self.assertTrue(r['finding'] and r['applied']);self.assertEqual(led[r['category_id'],r['canonical_source_id']],'inspected')
+ def test_batch_0005_plateau(self):
+  """Training stopped at a measured plateau, and no model that loses on any style was adopted."""
+  b=root/'training/suite/batches/0005'
+  for n in (4,5,6):
+   r=json.loads((b/f'round{n}/report.json').read_text());self.assertTrue(r['plateau_reached']);worst=max(v['new_vs_current_95ci'][1] for v in r['tests'].values());self.assertEqual(r['adopt'],worst<1.005)
  def test_batch_0004(self):
   b=root/'training/suite/batches/0004';r=json.loads((b/'round3/report.json').read_text());self.assertGreater(r['ratio_95ci_vs_round2_model']['test_walk'][0],1);self.assertLess(r['rmse_ratio_95ci']['test_skate']['model_vs_ridge'][1],1)
   s=importlib.util.spec_from_file_location('sc',b/'substep_check.py');c=importlib.util.module_from_spec(s);s.loader.exec_module(c)

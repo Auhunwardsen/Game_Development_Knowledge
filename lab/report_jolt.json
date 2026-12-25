@@ -160,9 +160,9 @@
    "frames_until_map_updated": 1,
    "end_gap_m": 6.75
   },
-  "bake_ms_cell_0.25": 1.3,
-  "bake_ms_cell_0.10": 6.8,
-  "bake_ms_cell_0.05": 30.0
+  "bake_ms_cell_0.25": 1.0,
+  "bake_ms_cell_0.10": 5.9,
+  "bake_ms_cell_0.05": 25.2
  },
  "camera": {
   "blocked_length_m": 1.7,
@@ -228,17 +228,17 @@
  "predictor": {
   "cases": 20,
   "max_difference_from_training_code_m": 0.000028,
-  "microseconds_per_player": 106.1
+  "microseconds_per_player": 68.2
  },
  "performance": {
   "note": "2 shared cloud CPU cores, headless; compare ratios only",
-  "typed_loop_ms": 45.541,
-  "untyped_loop_ms": 106.335,
-  "physics_ms_per_step_100_boxes": 0.451,
-  "after_sleep_100": 0.005,
-  "physics_ms_per_step_400_boxes": 1.139,
-  "after_sleep_400": 0.01,
-  "physics_ms_per_step_1600_boxes": 3.839,
+  "typed_loop_ms": 29.192,
+  "untyped_loop_ms": 97.119,
+  "physics_ms_per_step_100_boxes": 0.249,
+  "after_sleep_100": 0.004,
+  "physics_ms_per_step_400_boxes": 0.679,
+  "after_sleep_400": 0.004,
+  "physics_ms_per_step_1600_boxes": 2.474,
   "after_sleep_1600": 0.004
  },
  "failures": []

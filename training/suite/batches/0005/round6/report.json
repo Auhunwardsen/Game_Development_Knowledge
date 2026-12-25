@@ -1,0 +1,156 @@
+{
+ "round": 6,
+ "runs": 8,
+ "optimizer_updates": 1608000,
+ "updates_curve": {
+  "128000": 0.205522,
+  "256000": 0.205778
+ },
+ "seed_curve": [
+  0.205347,
+  0.205347,
+  0.205347
+ ],
+ "plateau_reached": true,
+ "selected": {
+  "hidden": 96,
+  "fine_updates": 256000,
+  "data": "jit",
+  "seed": 0,
+  "phase": "fine_tuning",
+  "val_rmse_m": 0.205347,
+  "sha256": "69075da86456c38de786a3ad3c0afc6869690ee25cde5e8a23e3de028940f62e"
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.2598,
+    "current_model": 0.20493,
+    "round5_model": 0.19685,
+    "new_model": 0.20437
+   },
+   "new_vs_current_95ci": [
+    0.989,
+    1.0051
+   ],
+   "new_vs_line_95ci": [
+    0.7746,
+    0.7994
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12467,
+    "current_model": 0.0779,
+    "round5_model": 0.07096,
+    "new_model": 0.0735
+   },
+   "new_vs_current_95ci": [
+    0.9353,
+    0.9517
+   ],
+   "new_vs_line_95ci": [
+    0.5794,
+    0.5994
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12458,
+    "current_model": 0.11171,
+    "round5_model": 0.09373,
+    "new_model": 0.10055
+   },
+   "new_vs_current_95ci": [
+    0.8915,
+    0.9092
+   ],
+   "new_vs_line_95ci": [
+    0.7982,
+    0.8156
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.72732,
+    "current_model": 0.77445,
+    "round5_model": 0.73493,
+    "new_model": 0.74555
+   },
+   "new_vs_current_95ci": [
+    0.9557,
+    0.9697
+   ],
+   "new_vs_line_95ci": [
+    1.0211,
+    1.0293
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.35974,
+    "current_model": 0.42831,
+    "round5_model": 0.54337,
+    "new_model": 0.33709
+   },
+   "new_vs_current_95ci": [
+    0.7784,
+    0.7946
+   ],
+   "new_vs_line_95ci": [
+    0.9306,
+    0.9431
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.52714,
+    "current_model": 0.4011,
+    "round5_model": 0.3796,
+    "new_model": 0.41818
+   },
+   "new_vs_current_95ci": [
+    1.033,
+    1.0524
+   ],
+   "new_vs_line_95ci": [
+    0.7867,
+    0.7998
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.09045,
+    "current_model": 0.07469,
+    "round5_model": 0.069,
+    "new_model": 0.07428
+   },
+   "new_vs_current_95ci": [
+    0.9855,
+    1.0044
+   ],
+   "new_vs_line_95ci": [
+    0.81,
+    0.8313
+   ]
+  },
+  "strafing": {
+   "rmse_m": {
+    "straight_line": 0.39734,
+    "current_model": 0.29961,
+    "round5_model": 0.28136,
+    "new_model": 0.29627
+   },
+   "new_vs_current_95ci": [
+    0.9845,
+    0.9933
+   ],
+   "new_vs_line_95ci": [
+    0.7374,
+    0.7542
+   ]
+  }
+ },
+ "adopt": false,
+ "seconds": 799
+}
