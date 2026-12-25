@@ -1,7 +1,7 @@
 {
-  "version": 8,
+  "version": 9,
   "root": "game-dev",
-  "target_sessions_minimum": 5193000,
+  "target_sessions_minimum": 5197000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7811,6 +7811,50 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "Two runs at once lose no work, and a failing run cannot move the shared version."
+    },
+    {
+      "id": "game-dev/research-and-model-training/agent-harness-learning/checked-example-sets",
+      "parent": "game-dev/research-and-model-training/agent-harness-learning",
+      "title": "Checked example sets",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A random sample matches its source word for word."
+    },
+    {
+      "id": "game-dev/research-and-model-training/agent-harness-learning/steady-data-growth",
+      "parent": "game-dev/research-and-model-training/agent-harness-learning",
+      "title": "Steady data growth",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The growth log shows at least 2% for every run after the first."
+    },
+    {
+      "id": "game-dev/research-and-model-training/agent-harness-learning/benchmark-contamination",
+      "parent": "game-dev/research-and-model-training/agent-harness-learning",
+      "title": "Benchmark contamination",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No benchmark task text appears in the example set."
+    },
+    {
+      "id": "game-dev/research-and-model-training/agent-harness-learning/reference-finding",
+      "parent": "game-dev/research-and-model-training/agent-harness-learning",
+      "title": "Reference finding",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The learned settings fix clearly more held-out questions than they break, and no tree branch gets worse."
     }
   ],
   "legacy_mapping": {

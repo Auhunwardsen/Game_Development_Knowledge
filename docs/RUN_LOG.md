@@ -1,6 +1,17 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-25, training data for the harness, requested by the user
+- Data: 14,400 checked examples, 800 per tree branch, from 23 openly licensed official sources. 400 of 400 sampled examples match their source. About 40,000 more are in reserve.
+- Learned: the reference finder improved on 3,227 held-out questions, first place 25.6% to 32.6% and first eight 54.6% to 61.1%. Adopted.
+- Refused: dictionary synonyms (57 to 52 of 92 on used requests) and a learned word model.
+- Weak spot: everyday requests, 18 of 40 on a new sealed set.
+- Quiz: Claude 36 of 40 from memory, context pack 40 of 40, not proven (p = 0.06).
+- Sources: 29 new, 5 of them talks or lectures read as transcripts, slides or abstracts. Epic's tutorial pages gave no readable text and stay leads.
+- Benchmark: GameDevBench registered as a sealed exam, not run yet.
+- Tree: version 9, 4 new skills.
+- Next: another source for production and design (75 left in reserve), then everyday phrasing collected from real requests and tested on a third sealed set.
+
 ## 2026-12-25, second learning step requested by the user
 - New: harness/ hands an agent the concepts a task needs, grades one submission per brief, and keeps only lessons that pass an exact test on unseen briefs. Runs pull first and push last. 6 sources read.
 - Lessons on 40 briefs, with and without each: 5 of 8 adopted, 3 refused as not proven (failures too rare to rule out luck).

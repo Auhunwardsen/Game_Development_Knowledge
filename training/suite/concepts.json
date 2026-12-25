@@ -3,7 +3,9 @@
   "concept": "Decide what the player should feel, then cut every feature that does not serve it.",
   "test": "Each feature on the list names the feeling it supports.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "bc355d1db8aa878319ce98a9b4d9586e7986ce6f0c4dc25ced18198a5f59a525"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/concept-and-research": {
@@ -46,10 +48,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/concept-and-research/scope-and-risk": {
-  "concept": "Prototype the riskiest feature first, in throwaway form.",
-  "test": "The biggest unknown has a yes or no before art begins.",
+  "concept": "Write one sentence that says what the game is about and judge every feature against it. Prototype the riskiest feature first, and cut the least useful one on a schedule.",
+  "test": "Each kept feature names how it serves the sentence and has been tried by players.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "18c358d51951ad7ed5d4068612c83409e684d6e97aa01f04cd93f3651b678ef7"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/concept-and-research/original-art-direction": {
@@ -118,10 +122,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/player-experience-design/core-loops": {
-  "concept": "Make the action, reward and reason to repeat clear within the first minutes.",
-  "test": "Testers repeat the loop without being told.",
+  "concept": "Pick one core mechanic, meaning rules that let the player change the game state, and explore many variations before adding another. Make the action, reward and reason to repeat clear within minutes.",
+  "test": "New players can name the core action after the first session.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "84472e86a5e8c5e4d473dc57b3aab9c6825ea4a938a99144f76e46cbf0e92442"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/player-experience-design/progression-loops": {
@@ -1010,11 +1016,12 @@
   ]
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
-  "concept": "Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal.",
-  "test": "Direction changes respond within 0.2 s without foot sliding.",
+  "concept": "Compare a few bones and the future path with stored poses, and jump only when a clearly better match exists. One shipped approach blends over 0.25 s, ignores matches within 0.2 s of the current spot, and keeps the body within 15 cm of the simulated point.",
+  "test": "Direction changes start within 0.2 s and the body stays within 15 cm of the simulated point.",
   "status": "draft",
   "sources": [
-   "a154da2fb4dbb1664921b13e6988ccbcd7d4a3e9c20b6877f6e0c0b603582788"
+   "a154da2fb4dbb1664921b13e6988ccbcd7d4a3e9c20b6877f6e0c0b603582788",
+   "c78aa0e2cd3d2d072d52bede2efaca4dd7f9d5290a6d078d536babc1894c6f5e"
   ],
   "updated": "2026-12-25"
  },
@@ -1096,7 +1103,9 @@
   "concept": "Shape space so players know where to go, what to fear and what to try.",
   "test": "New testers head toward the goal without a marker.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "78a22489ac57a34bf55ba887b4be4c8dafb9d6e58d765f11e5ffdb4bef6b84ec"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain": {
@@ -1705,7 +1714,8 @@
   "test": "Converted audio keeps length, level and pitch.",
   "status": "verified",
   "sources": [
-   "7316cdaa7a9e12004195ee2d458ad5ddcb08d3d132682487b1d8988637907d72"
+   "7316cdaa7a9e12004195ee2d458ad5ddcb08d3d132682487b1d8988637907d72",
+   "94ad5f4592f78c4c2440a73f9aeb9fd20849d4e73f7e9b6fe43db116777d9154"
   ],
   "updated": "2026-12-25"
  },
@@ -2198,10 +2208,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/gameplay-and-controls/game-modes/cooperative-objectives": {
-  "concept": "Give each player something useful to do and scale by player count.",
-  "test": "No player idles over 30 seconds.",
+  "concept": "Give each player something useful to do and scale by player count. Raise difficulty through the starting setup before adding rules, and watch for one player giving all the orders.",
+  "test": "No player makes over half of the group decisions in a playtest.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "ed4df7cb99def22c491ba555066769626025189d35adc7d570bf83c0a274357d"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/gameplay-and-controls/game-modes/competitive-objectives": {
@@ -2222,7 +2234,11 @@
   "concept": "Tell the story through what players do before what they read.",
   "test": "Testers retell the plot from play alone.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "d82a4dbb8c1226e54e5d149725e15b77bfc936a6afbd5ee2170028284ae1b146",
+   "24607f3488b057c0f32f3a46dea07084badccce87ffa1fa2fef381c435e85512",
+   "de893719943c4bc221d8f3262e1bc3a8d9f3736d3cc0bcef050325edc357f9fd"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/single-player-narrative/single-player-narrative": {
@@ -2351,7 +2367,11 @@
   "concept": "NPCs should look smart and be fair, not play perfectly.",
   "test": "Testers can explain why an NPC acted.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "7d1e2ef5b979eed074df0c2d3f1b5e424968479b491bceecba187885f9aaac97",
+   "cb2e17afe6503e90d0ce211e1d9ffdaa817ed0f209e5e625867be4eea68f4444",
+   "ff8ec40eab4db9b7cf58420f3770e04067f1c9eff851605ec35089e1c3cacdf2"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation": {
@@ -2390,7 +2410,8 @@
   "test": "Large NPCs never enter small gaps.",
   "status": "verified",
   "sources": [
-   "e0850e3669c86c34f32637d9b22fbac91bbb256500c54b870b4c0e0186053e7b"
+   "e0850e3669c86c34f32637d9b22fbac91bbb256500c54b870b4c0e0186053e7b",
+   "83163ed427b796f79c9a128956d12033304d335882e60f2fb8ded8765bc94046"
   ],
   "updated": "2026-12-25"
  },
@@ -2688,7 +2709,13 @@
   "test": "Bandwidth per player is measured after each of the four steps.",
   "status": "verified",
   "sources": [
-   "ee9d5bce287bd6a1cd63d00e191d03d3d8f5ad572ecde047e3e97f4a2a353359"
+   "ee9d5bce287bd6a1cd63d00e191d03d3d8f5ad572ecde047e3e97f4a2a353359",
+   "5bb69fed873c4604bcaca6141ead5e9f8f7605626d9dd2893c7402ccd2e6b39a",
+   "f7db23ddc905cd55216f4c2efa9156ac6b3849a72ee35f5d43e44be6d5a4e2a6",
+   "e5d0783ebb0074f80b06c812ab5f4648787a2c7ecd238a842cb92786b74448b3",
+   "cde78b546d874ca96a0e1afd5e0b2d6f087d8cba19a41e341ad5b362b1feff62",
+   "a2b6bce4416b676601fd6cc6f8d2abcab58f16e7aded6f333e3137978c9d4ff9",
+   "0d43d8e25805e256416ed3a72ce8da7f7dac34adf7c5fae051573fd4a4d02322"
   ],
   "updated": "2026-12-25"
  },
@@ -3096,7 +3123,8 @@
   "test": "Shared data edited in one place does not change others by accident.",
   "status": "verified",
   "sources": [
-   "d83a81e0d2f4a78cbe2d3696b88278cd112e63b48c99f66176aff3ceea8bf5e5"
+   "d83a81e0d2f4a78cbe2d3696b88278cd112e63b48c99f66176aff3ceea8bf5e5",
+   "51b1bbbd573bfed616e553137f32749f08bb1dc9365f55faef39993d8471fdfa"
   ],
   "updated": "2026-12-25"
  },
@@ -3956,7 +3984,9 @@
   "concept": "Decide the test and pass mark before training.",
   "test": "The pass mark is dated before the first run.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "8e773aa72402b28ae19e382519d01c82f0031bcc60a6b9dc5240473aa99a32e5"
+  ],
   "updated": "2026-12-25"
  },
  "game-dev/research-and-model-training/training-and-evaluation/pre-training": {
@@ -4108,7 +4138,8 @@
   "test": "One asset travels the full chain with no manual fix.",
   "status": "draft",
   "sources": [
-   "556e52d469a17af38d013f0ddb1766eabcc379c55a1d252b3c0ee1f3f1fc200b"
+   "556e52d469a17af38d013f0ddb1766eabcc379c55a1d252b3c0ee1f3f1fc200b",
+   "0e1c34b3f948e9037466f84680e402b96f2c0b61351865137c4359f41e5d3014"
   ],
   "updated": "2026-12-25"
  },
@@ -5664,7 +5695,9 @@
   "concept": "Switch clips at once and fade out the leftover offset and speed, so only one clip needs evaluating.",
   "test": "No jump at the switch, and the offset is gone in half a second.",
   "status": "verified",
-  "sources": [],
+  "sources": [
+   "7fc0f5620860105356b1c84fbaeb50b730d5c7a0ebf2d9d50c750c5c664f3986"
+  ],
   "updated": "2026-12-25",
   "check": "tools/drill.py (small simulation)"
  },
@@ -6125,8 +6158,8 @@
   "check": "harness/verify.py --replay: 2 recorded briefs rebuilt on 2026-12-25"
  },
  "game-dev/research-and-model-training/agent-harness-learning/task-context-packs": {
-  "concept": "Give an agent only the few concepts and lessons its task needs, found by search with everyday and technical words.",
-  "test": "A right concept is in the first 8 for 90% of unseen requests; it was 61% in the first sealed test.",
+  "concept": "Give an agent only the concepts, lessons and official references its task needs. Search with everyday words plus technical ones, because everyday words alone often miss.",
+  "test": "A right concept is in the first 8 for 90% of unseen requests; two sealed tests gave 61% and 45%.",
   "status": "draft",
   "sources": [],
   "updated": "2026-12-25"
@@ -6145,5 +6178,43 @@
   "status": "draft",
   "sources": [],
   "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/checked-example-sets": {
+  "concept": "Train on examples you can trace: the source's own words, one exact answer, a fixed version and an open license. Write none of them with a model.",
+  "test": "A random sample matches its source word for word.",
+  "status": "verified",
+  "sources": [
+   "6dfd6ffd7a40c217e1126f95314b0f5a2d83c151af054f673cef3c6c1e9f94bc",
+   "de16577c5437b3fd5553466a2e93c72926babdbc7d9b9239e25dfc4e3e3e8fc2",
+   "577a6d11d1a158a3fd03e9f8dbebeb0d568a8c7f0d3bbd4317308bc627f83d82",
+   "d74ab9b2ecb6f3fb5c76337471b548a7c7ac5876d59ffa4728d2abccebb82372"
+  ],
+  "updated": "2026-12-25",
+  "check": "harness/datasets/build.py audit: 400 of 400"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/steady-data-growth": {
+  "concept": "Grow the example set by at least 2% on every run, in every tree branch, and add a new source before one runs dry.",
+  "test": "The growth log shows at least 2% for every run after the first.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tests/test_datasets.py"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/benchmark-contamination": {
+  "concept": "Keep published benchmarks sealed. Once their tasks or answers enter the context, a score on them means nothing.",
+  "test": "No benchmark task text appears in the example set.",
+  "status": "verified",
+  "sources": [
+   "f0bd2aa6250ef01dc973de9892dee92802c91236427569260fb5b8fba9bb0049"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/reference-finding": {
+  "concept": "Rank official pages by name first and by text second. Learn the weights on one set of classes and test them on classes never used.",
+  "test": "The learned settings fix clearly more held-out questions than they break, and no tree branch gets worse.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "harness/learn_reference.py, harness/reference_finder.json"
  }
 }

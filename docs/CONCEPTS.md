@@ -1,6 +1,6 @@
 # Concepts by branch
 
-762 of 762 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+766 of 766 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (24 of 24)
 
@@ -10,7 +10,7 @@
 - **Player Personas** (draft, 2026-12-25): Write two or three player types by skill, time and motive, and check features against them. Test: Each level names which player type it is for.
 - **Design Pillars** (draft, 2026-12-25): Pick three to five short rules that settle arguments about features, and cut even large features that fight them. Test: Two people using the pillars reject the same bad idea.
 - **Feasibility Prototypes** (draft, 2026-12-25): Test one risky question per prototype with the cheapest art possible. Test: The prototype answers its question within a week.
-- **Scope And Risk** (draft, 2026-12-25): Prototype the riskiest feature first, in throwaway form. Test: The biggest unknown has a yes or no before art begins.
+- **Scope And Risk** (draft, 2026-12-25): Write one sentence that says what the game is about and judge every feature against it. Prototype the riskiest feature first, and cut the least useful one on a schedule. Test: Each kept feature names how it serves the sentence and has been tried by players.
 - **Original Art Direction** (draft, 2026-12-25): Define shapes, palette and level of detail on one page before making final assets. Test: A new prop can be judged in or out of style from the page alone.
 - **Production management** (draft, 2026-12-25): Plan in short cycles that each end in something playable. Test: A new build is playable at least every two weeks.
 - **Roadmaps** (draft, 2026-12-25): Order work by risk and dependency, and mark what can be cut. Test: At least 20% of the planned scope is marked cuttable.
@@ -20,7 +20,7 @@
 - **Localization Planning** (draft, 2026-12-25): Put all text in tables from day one, even with one language. Test: A search of the code finds no visible text.
 - **Change Control** (draft, 2026-12-25): Keeping the shared code line stable and engine and game teams talking closely were key process points. Protect the main code line with automatic tests. Test: No untested change reaches the main line.
 - **Player experience design** (draft, 2026-12-25): Design moment to moment, session and long-term goals separately so each has its own payoff. Test: A tester can name a goal at all three scales.
-- **Core Loops** (draft, 2026-12-25): Make the action, reward and reason to repeat clear within the first minutes. Test: Testers repeat the loop without being told.
+- **Core Loops** (draft, 2026-12-25): Pick one core mechanic, meaning rules that let the player change the game state, and explore many variations before adding another. Make the action, reward and reason to repeat clear within minutes. Test: New players can name the core action after the first session.
 - **Progression Loops** (draft, 2026-12-25): Alternate new power with new challenge so growth can be felt. Test: Players notice each upgrade within five minutes of getting it.
 - **Game Feel** (verified, 2026-12-25): Longer questionnaires were more repeatable; among short ones, enjoyment and recommendation held up best. Track enjoyment and recommendation between builds. Test: Use the same questions every playtest.
 - **Onboarding** (draft, 2026-12-25): Teach one action at a time, in play, right when it is needed. Test: A new player finishes the first task without reading a page.
@@ -138,7 +138,7 @@
 - **Contact Detection** (verified, 2026-12-25): Combine foot height, speed and a minimum duration to avoid flicker. Test: No contact lasts under 3 frames.
 - **Blending** (verified, 2026-12-25): Keep animation source clips separate from runtime blend and transition control. Source: Free engine-independent runtime for sampling and blending, with converters from glTF and FBX. Study it for compact, fast animation data. Test: Blending walk to run shows no foot pop or slide.
 - **Root Motion** (draft, 2026-12-25): Pick one owner of movement, animation or code, for each action. Test: Travel distance matches in both the clip and the game. Exam: runtime/feet_stay_planted_in_engine.
-- **Motion Matching** (draft, 2026-12-25): Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal. Test: Direction changes respond within 0.2 s without foot sliding.
+- **Motion Matching** (draft, 2026-12-25): Compare a few bones and the future path with stored poses, and jump only when a clearly better match exists. One shipped approach blends over 0.25 s, ignores matches within 0.2 s of the current spot, and keeps the body within 15 cm of the simulated point. Test: Direction changes start within 0.2 s and the body stays within 15 cm of the simulated point.
 - **Procedural Animation** (draft, 2026-12-25): Layer small code-driven changes over clips and limit their strength. Test: Turning the layer off still looks acceptable.
 - **Cloth And Hair Secondary Motion** (verified, 2026-12-25): Drive a few helper bones with damped springs and collide only with simple shapes. Test: No explosion after a teleport.
 - **Nonhuman movement** (verified, 2026-12-25): Start from real footfall order for the size and speed of the creature. If players act out the movement, plan rests, since effort nearly doubles. Test: Feet never cross and always leave support.
@@ -315,7 +315,7 @@
 - **Sandbox** (draft, 2026-12-25): Give tools that combine and a few optional goals. Test: Testers invent a goal within ten minutes.
 - **Survival** (draft, 2026-12-25): Keep needs few and readable, with rising pressure and safe breaks. Test: Failure can be traced to a choice.
 - **Racing** (draft, 2026-12-25): Reward clean lines, and keep catch-up help visible and limited. Test: The better driver still wins most races.
-- **Cooperative Objectives** (draft, 2026-12-25): Give each player something useful to do and scale by player count. Test: No player idles over 30 seconds.
+- **Cooperative Objectives** (draft, 2026-12-25): Give each player something useful to do and scale by player count. Raise difficulty through the starting setup before adding rules, and watch for one player giving all the orders. Test: No player makes over half of the group decisions in a playtest.
 - **Competitive Objectives** (draft, 2026-12-25): Mirror opportunities, not always layouts, and measure win rates. Test: No side wins more than 55% over many matches.
 - **Custom Modes** (draft, 2026-12-25): Expose safe settings with limits and share them as small files. Test: A broken file is rejected with a clear reason.
 - **Tick rate independent jump** (verified, 2026-12-25): Jump apex within 1 cm between 30 and 120 Hz physics. Test: Apex at 30 and 120 Hz differs by under 1 cm.
@@ -589,7 +589,7 @@
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
 - **Staged rollout buckets** (verified, 2026-12-25): Hash a fixed player ID with a release name into 100 buckets and raise the limit. A new random draw at each stage moves players in and out. Test: Everyone in the 5% group is still in the 25% group.
 
-## Research and model training (55 of 55)
+## Research and model training (59 of 59)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
@@ -644,8 +644,12 @@
 - **Strict acceptance gate** (verified, 2026-12-25): Accept a change only if nothing that passed now fails and the held-out gain is unlikely to be luck. Close calls are refused. Test: A change that fixes five briefs and breaks one is refused.
 - **Pass streak reliability** (verified, 2026-12-25): Say what a streak proves. Eight passes in a row only show a true pass rate of at least 69%; 59 are needed to show 95%. Test: The bound is computed from the count, not judged.
 - **Evidence replay** (verified, 2026-12-25): Record the seed, code fingerprint and result of each run, then rebuild random ones and require the same outcome. Test: A replay of recorded briefs gives identical results.
-- **Task context packs** (draft, 2026-12-25): Give an agent only the few concepts and lessons its task needs, found by search with everyday and technical words. Test: A right concept is in the first 8 for 90% of unseen requests; it was 61% in the first sealed test.
+- **Task context packs** (draft, 2026-12-25): Give an agent only the concepts, lessons and official references its task needs. Search with everyday words plus technical ones, because everyday words alone often miss. Test: A right concept is in the first 8 for 90% of unseen requests; two sealed tests gave 61% and 45%.
 - **Pull first push last** (verified, 2026-12-25): Start each run from the newest shared version, and re-check after merging before you share. Failing work goes to its own Git branch only. Test: Two runs at once lose no work, and a failing run cannot move the shared version.
+- **Checked example sets** (verified, 2026-12-25): Train on examples you can trace: the source's own words, one exact answer, a fixed version and an open license. Write none of them with a model. Test: A random sample matches its source word for word.
+- **Steady data growth** (verified, 2026-12-25): Grow the example set by at least 2% on every run, in every tree branch, and add a new source before one runs dry. Test: The growth log shows at least 2% for every run after the first.
+- **Benchmark contamination** (verified, 2026-12-25): Keep published benchmarks sealed. Once their tasks or answers enter the context, a score on them means nothing. Test: No benchmark task text appears in the example set.
+- **Reference finding** (verified, 2026-12-25): Rank official pages by name first and by text second. Learn the weights on one set of classes and test them on classes never used. Test: The learned settings fix clearly more held-out questions than they break, and no tree branch gets worse.
 
 ## Application Toolchains (168 of 168)
 

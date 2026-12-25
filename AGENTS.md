@@ -34,3 +34,6 @@
 17. Before a task, run `python3 harness/context.py "the request, plus technical words"` and work from that pack. Give the same pack to any sub-agent.
 18. Pass or fail is decided by harness/gate.py and the graders, never by the agent that did the work. One failed check is a fail. Do not call something proven, better or learned without a record that supports it.
 19. When something fails, add one entry to harness/playbook.json with the check and cause, add a switch that removes it, and run harness/ablate.py on seeds not used before. Only the gate may mark it adopted.
+20. The example set in harness/datasets must grow by at least 2% on every rerun, in every tree branch that has material left, and never drop below 10,000. Use only openly licensed official sources or published datasets whose license allows it, keep the credit, and never write examples with a model or repeat them to raise the count. After growing, audit and retrain the finder.
+21. Published benchmarks are sealed exams. Never open their tasks or answers for training, context or concepts.
+22. Tutorial videos and talks count only when a transcript, slides or article was actually read. They can suggest a rule; a paper, official document, test or exam has to confirm it.

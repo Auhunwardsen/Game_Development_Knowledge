@@ -1,6 +1,6 @@
-# Version 8 skill tree
+# Version 9 skill tree
 
-762 skills in 18 tree branches. Version 8 adds agent harness learning. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+766 skills in 18 tree branches. Version 9 adds 4 skills on training data. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -596,6 +596,10 @@
     - Evidence replay (`game-dev/research-and-model-training/agent-harness-learning/evidence-replay`)
     - Task context packs (`game-dev/research-and-model-training/agent-harness-learning/task-context-packs`)
     - Pull first push last (`game-dev/research-and-model-training/agent-harness-learning/pull-first-push-last`)
+    - Checked example sets (`game-dev/research-and-model-training/agent-harness-learning/checked-example-sets`)
+    - Steady data growth (`game-dev/research-and-model-training/agent-harness-learning/steady-data-growth`)
+    - Benchmark contamination (`game-dev/research-and-model-training/agent-harness-learning/benchmark-contamination`)
+    - Reference finding (`game-dev/research-and-model-training/agent-harness-learning/reference-finding`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

@@ -1,0 +1,132 @@
+{
+ "entries": 11883,
+ "split": {
+  "train": 6317,
+  "val": 2339,
+  "test": 3227
+ },
+ "data": "88e26f2422d03324",
+ "plain_search": {
+  "top1": 0.2557,
+  "top8": 0.546,
+  "mean_reciprocal_rank": 0.3642
+ },
+ "learned": {
+  "top1": 0.326,
+  "top8": 0.6111,
+  "mean_reciprocal_rank": 0.4324
+ },
+ "chance_top8": 0.00067,
+ "wrong_answers_control": {
+  "top1": 0.0,
+  "top8": 0.0025,
+  "mean_reciprocal_rank": 0.0011
+ },
+ "settings": {
+  "w": {
+   "name": 3.0,
+   "owner": 0.25,
+   "text": 1.0
+  },
+  "k1": 0.4,
+  "b": 0.75,
+  "t": 0.0
+ },
+ "fixed": 381,
+ "broke": 171,
+ "p": 1.06e-19,
+ "branches_worse": [],
+ "adopted": true,
+ "per_branch": {
+  "application-toolchains": {
+   "plain": 0.659,
+   "learned": 0.597,
+   "tested": 129
+  },
+  "audio-and-music": {
+   "plain": 0.509,
+   "learned": 0.521,
+   "tested": 167
+  },
+  "engine-architecture": {
+   "plain": 0.453,
+   "learned": 0.512,
+   "tested": 172
+  },
+  "gameplay-and-controls": {
+   "plain": 0.571,
+   "learned": 0.661,
+   "tested": 168
+  },
+  "geometry-and-asset-modeling": {
+   "plain": 0.503,
+   "learned": 0.541,
+   "tested": 185
+  },
+  "interfaces-and-accessibility": {
+   "plain": 0.608,
+   "learned": 0.722,
+   "tested": 158
+  },
+  "materials-and-rendering": {
+   "plain": 0.591,
+   "learned": 0.63,
+   "tested": 181
+  },
+  "multiplayer-and-online": {
+   "plain": 0.587,
+   "learned": 0.659,
+   "tested": 126
+  },
+  "npc-ai-and-behavior": {
+   "plain": 0.576,
+   "learned": 0.649,
+   "tested": 191
+  },
+  "performance-and-platforms": {
+   "plain": 0.493,
+   "learned": 0.59,
+   "tested": 134
+  },
+  "physics-and-vehicles": {
+   "plain": 0.572,
+   "learned": 0.645,
+   "tested": 166
+  },
+  "production-and-design": {
+   "plain": 0.615,
+   "learned": 0.725,
+   "tested": 200
+  },
+  "research-and-model-training": {
+   "plain": 0.534,
+   "learned": 0.505,
+   "tested": 208
+  },
+  "rigging-and-animation": {
+   "plain": 0.497,
+   "learned": 0.569,
+   "tested": 167
+  },
+  "single-player-narrative": {
+   "plain": 0.463,
+   "learned": 0.553,
+   "tested": 300
+  },
+  "testing-release-and-operations": {
+   "plain": 0.595,
+   "learned": 0.653,
+   "tested": 259
+  },
+  "tools-and-content-pipeline": {
+   "plain": 0.603,
+   "learned": 0.63,
+   "tested": 146
+  },
+  "worlds-and-level-development": {
+   "plain": 0.465,
+   "learned": 0.682,
+   "tested": 170
+  }
+ }
+}

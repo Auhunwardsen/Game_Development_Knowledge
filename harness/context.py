@@ -36,12 +36,22 @@ class Index:
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [s.ids[j] for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
 def weights():p=H/'retrieval.json';return json.loads(p.read_text())['weights'] if p.exists() else {f:1. for f in FIELDS}
-def pack(q,n=8):
+def references(q,n=4):
+ """Entries from the checked example set, ranked with the settings that passed the held-out test."""
+ p=H/'reference_finder.json';D=H/'datasets/items'
+ if not p.exists() or not D.exists():return []
+ r=json.loads(p.read_text());s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75);X=[json.loads(l) for f in sorted(D.glob('*.jsonl')) for l in f.read_text().splitlines()];tk=lambda z:words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',z));Q=set(tk(q));o=[0.]*len(X)
+ for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
+  T=[tk(g(x)) for x in X];df=collections.Counter(w for t in T for w in set(t)&Q);a=sum(map(len,T))/len(T)
+  for i,t in enumerate(T):
+   for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
+ return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
+def pack(q,n=8,refs=4):
  x=Index();ids=x.rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*[f"- {i.split('/')[-1].replace('-',' ')} [{x.c[i]['status']}]: {x.c[i]['concept']} Test: {x.c[i]['test']}" for i in ids],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*[f"- {i.split('/')[-1].replace('-',' ')} [{x.c[i]['status']}]: {x.c[i]['concept']} Test: {x.c[i]['test']}" for i in ids],'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
