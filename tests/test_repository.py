@@ -1,0 +1,16 @@
+import pathlib,sys,unittest,importlib.util
+root=pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(root/'tools'))
+from audit_repository import audit
+from search_knowledge import search
+class RepositoryTests(unittest.TestCase):
+ def test_audit(self):self.assertEqual(audit()['errors'],[])
+ def test_search(self):self.assertTrue(search('multiplayer networking authority'))
+ def test_gate(self):
+  p=root/'skills/game-development-systems/scripts/wave_gate.py'
+  spec=importlib.util.spec_from_file_location('wave_gate',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  import json
+  r=json.loads((root/'research/category-registry.json').read_text())
+  a=m.gate(r,{'wave':1,'assets':[],'references':[]})
+  self.assertFalse(a['ledger_gate_pass']);self.assertEqual(sum(a['remaining'].values()),130000)
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,210 @@
+[
+  {
+    "id": "cinematic-stunts",
+    "title": "Stunt animation",
+    "keywords": "Intent, preparation, support transitions, impact, recovery; key whole-body constraints before secondary motion.",
+    "path": "docs/domains/cinematic-stunts.md",
+    "status": "design-guidance",
+    "related": "Crouch to brace, controlled fictional vault, fall recovery; compare stance continuity, grounded contacts, penetration, angular acceleration and playback from three views."
+  },
+  {
+    "id": "fictional-fighting-choreography",
+    "title": "Fictional fighting choreography",
+    "keywords": "Stage performance, readable intent, anticipation, contact-free choreography and recovery; distinguish character pose from real-world fighting technique.",
+    "path": "docs/domains/fictional-fighting-choreography.md",
+    "status": "design-guidance",
+    "related": "Noncontact theatrical duel or dance-like exchange; test timing, interpenetration, posed silhouette, interruption and loop reset."
+  },
+  {
+    "id": "locomotion-traversal",
+    "title": "Locomotion and traversal",
+    "keywords": "Walk, run, stop, change direction, stairs, slopes and climb/crawl with appropriately scheduled support.",
+    "path": "docs/domains/locomotion-traversal.md",
+    "status": "design-guidance",
+    "related": "Shift weight, step and stop on uneven virtual terrain; compare step length, slip, path error, joint limits, loop continuity, retargeted playback."
+  },
+  {
+    "id": "expressive-emotes",
+    "title": "Expressive emotes",
+    "keywords": "Attention, anticipation, natural asymmetry, timing, gesture beats, gaze, body and facial secondary motion.",
+    "path": "docs/domains/expressive-emotes.md",
+    "status": "design-guidance",
+    "related": "Wave then nod, shrug then relax; verify distinct gesture, pose limits, no hand-body penetration, facial continuity and readability."
+  },
+  {
+    "id": "fictional-game-combat-animation",
+    "title": "Fictional game combat animation",
+    "keywords": "Readability, fictional equipment equip/holster, virtual effects, animation state, reactions, recovery and input timing.",
+    "path": "docs/domains/fictional-game-combat-animation.md",
+    "status": "design-guidance",
+    "related": "Original fantasy ability flourish and reset; test duplicate events, interruption, rig compatibility, remote playback and visual clarity."
+  },
+  {
+    "id": "everyday-human-motion",
+    "title": "Everyday movement",
+    "keywords": "Reach, carry, sit, stand, look, open, manipulate and social timing.",
+    "path": "docs/domains/everyday-human-motion.md",
+    "status": "design-guidance",
+    "related": "Seat approach and sit; lift imaginary object then return; test foot and hand anchors, support, object state, anatomical range and visual playback."
+  },
+  {
+    "id": "vehicles",
+    "title": "Vehicle simulation",
+    "keywords": "Arcade or physical control, wheel/surface contact, damping, inertia, steering, water or air game abstractions, entry/exit.",
+    "path": "docs/domains/vehicles.md",
+    "status": "design-guidance",
+    "related": "Original rover traverses slope and parks; verify bounded state, frame-rate independence, contact, camera, boarding and multiplayer ownership."
+  },
+  {
+    "id": "fictional-weapons-equipment",
+    "title": "Fictional equipment",
+    "keywords": "Original nonfunctional fantasy props and cosmetic equip/holster, fictional cooldown and visual effect triggers.",
+    "path": "docs/domains/fictional-weapons-equipment.md",
+    "status": "design-guidance",
+    "related": "Original energy wand or shield prop; verify mesh, socket alignment, virtual event dedupe and UI feedback."
+  },
+  {
+    "id": "environments-architecture-terrain",
+    "title": "Environment systems",
+    "keywords": "Terrain topology, modular architecture, occlusion, traversal, collision, navigation, environmental storytelling and streaming.",
+    "path": "docs/domains/environments-architecture-terrain.md",
+    "status": "design-guidance",
+    "related": "Original modular research outpost in valley; verify seam continuity, collision/navigation, visual readability, lighting and streaming."
+  },
+  {
+    "id": "interactive-props",
+    "title": "Interactive world objects",
+    "keywords": "Affordance, interaction precondition, animation alignment, state persistence, ownership and feedback.",
+    "path": "docs/domains/interactive-props.md",
+    "status": "design-guidance",
+    "related": "Door/openable cabinet or fictional console; test reentrancy, two-player contention, interruption, saved state and IK alignment."
+  },
+  {
+    "id": "creatures-character-rigs",
+    "title": "Creatures and character rigs",
+    "keywords": "Original morphology, skeletal hierarchy, skin weights, scale, DOFs, gait and contact.",
+    "path": "docs/domains/creatures-character-rigs.md",
+    "status": "design-guidance",
+    "related": "Original quadruped rig and walk; check bone length, weights sum, broken joints, foot contact, performance and retarget."
+  },
+  {
+    "id": "vfx-particles",
+    "title": "VFX and particles",
+    "keywords": "Readable effects, lifetime, emissions, spatial triggers, transparency and resource budgets.",
+    "path": "docs/domains/vfx-particles.md",
+    "status": "design-guidance",
+    "related": "Stylized spark burst or cloud of dust; test pool cap, lifecycle cleanup, deterministic replay, reduced-flash option and performance."
+  },
+  {
+    "id": "materials-shaders",
+    "title": "Materials and shaders",
+    "keywords": "PBR channels, color space, texture maps, surface response, UVs, normal basis and variants.",
+    "path": "docs/domains/materials-shaders.md",
+    "status": "design-guidance",
+    "related": "Original wet stone or worn metal; test normal/tangent orientation, lighting range, UV seams, mipmaps and engine import."
+  },
+  {
+    "id": "sound-design-spatial-audio",
+    "title": "Sound and spatial audio",
+    "keywords": "Event effects, footsteps, environmental layers, distance attenuation, occlusion, voice and original adaptive music.",
+    "path": "docs/domains/sound-design-spatial-audio.md",
+    "status": "design-guidance",
+    "related": "Original ambient machine and footsteps; test repeated events, location, clipping, mixing, mute/caption and playback."
+  },
+  {
+    "id": "lighting-camera-cinematics",
+    "title": "Lighting, camera, cinematics",
+    "keywords": "Light readability, exposure, camera framing, obstacle avoidance, cuts and player control.",
+    "path": "docs/domains/lighting-camera-cinematics.md",
+    "status": "design-guidance",
+    "related": "Original station approach cinematic then player camera; test obstruction, no abrupt discontinuities, skip and return, reduced motion."
+  },
+  {
+    "id": "npc-ai-navigation",
+    "title": "NPC AI and navigation",
+    "keywords": "Goal selection, sensing, navigation, reservations, path following, interaction failure.",
+    "path": "docs/domains/npc-ai-navigation.md",
+    "status": "design-guidance",
+    "related": "NPC retrieves fictional object and returns when obstacle changes; check path reachability, fairness, deadlocks, interruption and scalability."
+  },
+  {
+    "id": "physics-destruction",
+    "title": "Physics and destruction",
+    "keywords": "Fixed timestep, rigid body constraints, contact event semantics, stable game-only breakage and resource budgets.",
+    "path": "docs/domains/physics-destruction.md",
+    "status": "design-guidance",
+    "related": "Original breakaway crate or pendulum; bounded state, no tunneling under tested timestep, performance, authoritative event dedupe."
+  },
+  {
+    "id": "procedural-generation",
+    "title": "Procedural generation",
+    "keywords": "Seeded geometry/level generation, constraints, adjacency, connectivity, reproducibility and novelty.",
+    "path": "docs/domains/procedural-generation.md",
+    "status": "design-guidance",
+    "related": "Original modular cavern network with accessible goal; test connectivity across held-out seeds, overlaps, reachability and resource budget."
+  },
+  {
+    "id": "multiplayer-networking",
+    "title": "Multiplayer and networking",
+    "keywords": "Authoritative game state, prediction/reconciliation, interpolation, replication relevancy, latency and session lifecycle.",
+    "path": "docs/domains/multiplayer-networking.md",
+    "status": "design-guidance",
+    "related": "Two-player co-op door interaction; concurrent commands commit once, state converges after jitter, reconnect restores object state."
+  },
+  {
+    "id": "single-player-narrative",
+    "title": "Narrative and quests",
+    "keywords": "Quest state graphs, conditions, branching outcomes, pacing, quest failure/recovery, persistence.",
+    "path": "docs/domains/single-player-narrative.md",
+    "status": "design-guidance",
+    "related": "Original rescue-or-repair station quest; test alternative endings, missing dependencies, save/resume and softlocks."
+  },
+  {
+    "id": "gameplay-progression-inventory",
+    "title": "Gameplay progression/inventory",
+    "keywords": "Game-only resources, inventory ownership, ability cooldowns, progression, economy balance and transactions.",
+    "path": "docs/domains/gameplay-progression-inventory.md",
+    "status": "design-guidance",
+    "related": "Craft original utility component and exchange through co-op inventory; test duplication, rollback, insufficient resources and accessibility."
+  },
+  {
+    "id": "ui-ux-accessibility",
+    "title": "UI, UX, accessibility",
+    "keywords": "Navigation, input alternatives, information hierarchy, captions, readable feedback, reduced motion and scalable layouts.",
+    "path": "docs/domains/ui-ux-accessibility.md",
+    "status": "design-guidance",
+    "related": "Original inventory interface using mouse, keyboard and controller; test focus, remapping, layout, screen-reader semantics where available."
+  },
+  {
+    "id": "level-design-puzzles",
+    "title": "Level design and puzzles",
+    "keywords": "Objective clarity, topology, gating, pacing, sightlines, alternate routes, accessible traversal.",
+    "path": "docs/domains/level-design-puzzles.md",
+    "status": "design-guidance",
+    "related": "Original station exploration puzzle, two routes and cooperative option; verify no softlock, objective reachability, usability and performance."
+  },
+  {
+    "id": "performance-streaming-lod",
+    "title": "Optimization and streaming",
+    "keywords": "CPU/GPU/memory/bandwidth budgets, frame pacing, asset LOD, visibility, pooling, streaming and profiling.",
+    "path": "docs/domains/performance-streaming-lod.md",
+    "status": "design-guidance",
+    "related": "Original populated outpost scene; compare profiling before/after, no missing collisions or interaction state, measure frame-time tails."
+  },
+  {
+    "id": "tooling-build-qa",
+    "title": "Tools, builds and QA",
+    "keywords": "Deterministic build, source versioning, asset import validation, reproducible tests, regression tracking and rollout.",
+    "path": "docs/domains/tooling-build-qa.md",
+    "status": "design-guidance",
+    "related": "CLI validates batch assets and performs import smoke tests; prove failure on malformed or duplicate data, reproduce build, verify archive."
+  },
+  {
+    "id": "world-simulation-persistence",
+    "title": "World simulation and persistence",
+    "keywords": "Time, weather, ecosystems, persistent objects, unload/reload, state migration and event scheduling.",
+    "path": "docs/domains/world-simulation-persistence.md",
+    "status": "design-guidance",
+    "related": "Rain starts in original station, changes surface/VFX/audio, save and restore with NPC state; verify consistency after streaming/reconnect."
+  }
+]
