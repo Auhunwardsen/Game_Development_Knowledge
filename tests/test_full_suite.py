@@ -60,4 +60,24 @@ class FullSuiteTests(unittest.TestCase):
   self.assertIsNone(c.limit('implicit',.3))
   self.assertEqual(c.tunnel(100,60,.1,.1,True,500),0);self.assertGreater(c.tunnel(100,60,.1,.1,False,500),.7)
   self.assertEqual(c.main(),json.loads((b/'report.json').read_text()))
+ def test_batch_0003(self):
+  import hashlib
+  b=root/'training/suite/batches/0003';r1,r2=[json.loads((b/f'round{i}/report.json').read_text()) for i in (1,2)]
+  self.assertGreater(r1['rmse_m']['test_vehicle']['model'],r1['rmse_m']['test_vehicle']['linear'])
+  for k in ('test_walk','test_vehicle','test_unseen_skate'):self.assertLess(r2['rmse_ratio_95ci'][k]['model_vs_linear'][1],1)
+  for i,r in ((1,r1),(2,r2)):
+   rows=[json.loads(x) for x in (b/f'round{i}/runs.jsonl').read_text().splitlines()];self.assertEqual(len(rows),r['runs'])
+   for x in rows:
+    self.assertEqual([p['phase'] for p in x['phases']],list(m.STAGES))
+    for p,q in zip(x['phases'],x['phases'][1:]):self.assertEqual(p['output_checkpoint_sha256'],q['input_checkpoint_sha256'])
+  self.assertEqual(json.loads((root/'lab/godot/assets/movement_model.json').read_text())['weights'],json.loads((b/'round2/model.json').read_text())['weights'])
+ def test_tree_history_and_branch_evidence(self):
+  h=sorted((root/'training/suite/history').glob('tree-v*.json'),key=lambda p:int(p.stem.split('v')[-1]));m.validate_tree(self.t,json.loads(h[-1].read_text()))
+  refs=json.loads((root/'training/suite/ledger.json').read_text())['references'];text=(root/'docs/SCIENTIFIC_EVIDENCE.md').read_text()
+  for n in self.t['nodes']:
+   if n['parent']==self.t['root']:
+    self.assertTrue(any(r['status']=='inspected' and r['category_id'].startswith(n['id']) for r in refs),n['id']);self.assertIn('## '+n['title'],text)
+ def test_lab_reports(self):
+  for f in ('jolt','godot_physics'):
+   r=json.loads((root/f'lab/report_{f}.json').read_text());self.assertEqual(r['failures'],[]);self.assertEqual(r['network']['commits'],1);self.assertLess(r['predictor']['max_difference_from_training_code_m'],.001)
 if __name__=='__main__':unittest.main()

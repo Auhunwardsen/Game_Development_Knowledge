@@ -21,6 +21,11 @@ Fixed timestep game vehicle simulation; separate driver input, body dynamics, su
 - Unreal Chaos Vehicles: enable the plugin, set wheel class and bone per wheel, and share a wheel Blueprint only when dimensions and suspension limits match. Unreal lengths are in centimeters; convert once.
 Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Not yet tested in Unreal.
 
+## Engine-tested guidance (batch 0003)
+- Velocity-only tire friction creeps downhill: a parked rover slid 0.42 m in 5 s on a 15 degree slope. Hold each parked wheel to a contact anchor and creep is zero. See lab/godot/rover.gd.
+- Ride height should equal rest length + wheel radius - g / (2 pi f)^2 plus the mount offset. Use that as an automatic test.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Vehicle mesh, mass/inertia proxy, wheel/hover anchors, steering and suspension bounds, seat sockets, state and controls.
 

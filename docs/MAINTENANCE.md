@@ -6,9 +6,11 @@ Also reconcile Game Creation Toolchain Lab batch manifests, skill snapshots and 
 Reconcile each lab’s recursive-tree updates and unique reference/session ledger events. Validate tree version and monotonic targets against prior tree; run suite_gate.py, preserve independent phase evidence, report actual counts and quality-gated completion. Never overwrite concurrent edits.
 
 ## Twice-daily session (Git remote)
-1. Fetch. Start from the newest `research/*` branch that contains `main` and is not yet merged; otherwise start from `main`. Create `research/YYYY-MM-DD-am` or `-pm`.
+1. Fetch. Start from `learned/latest`. Create `research/YYYY-MM-DD-am` or `-pm`.
 2. Run the tests, `tools/audit_repository.py` and `suite_gate.py`. Fix any regression before adding anything.
-3. Pick the least-covered categories. Open real sources and add only those actually read, with every required ledger field. Never add a search result that was not opened, and never log a training session that did not run.
-4. Turn verified findings into small edits to the domain documents or skills. Keep the copies in `skills/` and `training/suite/` identical where they mirror each other.
-5. Re-run step 2, commit, and push the new branch. Never push to `main`, force push, delete branches, or change repository visibility. If nothing useful was found, push nothing.
-6. If a skill or domain document changed, run `python3 tools/package_skills.py OUTPUT_DIR` and deliver only `game-development-suite.skill`. An installed skill does not update from Git; the owner saves the new package.
+3. Rotate through all 18 branches, least-covered first. Prefer peer-reviewed or university research, then official standards and documentation, then preprints. Community reports never settle a rule alone. Record `evidence_tier`, `finding` and `applied` for each source actually opened, and add it to docs/SCIENTIFIC_EVIDENCE.md. Mark rules that newer or stronger evidence contradicts.
+4. Test findings where possible. `lab/run_lab.sh APPS_DIR` installs Blender and Godot and runs every engine check; add a check for each new rule. Retrain a small external model only with a real held-out test, simple baselines and a held-out behavior style. Report failures.
+5. If the work reveals a skill that no node covers, add it: a new child with a testable `scope`, at least 1,000 sessions and 10,000 references, `target_sessions_minimum` raised to match, tree version + 1, the old tree copied to `history/`, and docs/FULL_SKILL_TREE.md refreshed. Never add nodes only to raise counts.
+6. Update the domain document and skill that the finding affects. Keep mirrored files identical.
+7. Re-run step 2 and commit. Push the new branch. If all checks pass and something verified was learned, also fast-forward `learned/latest` to it. Never force push, push to `main`, delete branches or change visibility. If nothing useful was found, push nothing.
+8. If a skill, domain document, evidence file or example changed, run `python3 tools/package_skills.py OUTPUT_DIR` and deliver only `game-development-suite.skill`. An installed skill does not update from Git; the owner saves the new package.

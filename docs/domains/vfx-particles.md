@@ -15,6 +15,10 @@ Event-driven emitters with deterministic seed and bounded pool, allocate by tier
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Pool effects with a hard cap. A burst test stayed at 64 live effects and dropped the overflow.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Event ID, origin/orientation, emitter config, seed, lifetime, LOD, accessibility variant, budget.
 

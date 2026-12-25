@@ -21,6 +21,10 @@ Produce actual editable animation assets when asked, not merely descriptions. Us
 6. Analyze authorized BVH references with `python scripts/analyze_bvh.py reference.bvh descriptors.json --scale-to-m 1 --up Y --source "source/author"` (NumPy required); set scale and axis from source, and compare action windows, joint speeds and contact candidates rather than copying global averages. The included six motion-capture profiles were actually downloaded and analyzed; retrieve original files via the recorded source URLs when needed. Validate with FK/contact checks, joint limits, timing, root speed, continuity, foot sliding, penetrations, and visual playback from front/side/three-quarter views. Review each contact and transitions at normal speed and slow motion. For loops check seam pose and velocity; for root-motion distinguish cumulative translation from in-place cycles.
 7. Deliver the actual artifact (e.g. .blend, BVH, FBX, glTF) plus brief diagnostics and visual preview when feasible. Clearly distinguish prototype vs production-ready, tested vs untested engine import, and measured issues vs subjective review.
 
+## Import checks that caught real faults
+
+After exporting to an engine, measure rather than assume: bone count, at most 4 influences per vertex with weights summing to 1, loop seam under 2 mm, planted-foot drift under 1 cm at the authored ground speed, and constant bone lengths. Threshold-based foot contact labels are a draft; learned contact detection is more robust in published work. For Blender to Unreal, confirm there is no extra root bone at scale 100.
+
 ## Source and learning guardrails
 
 - A skill is persistent procedural knowledge, not a modification of the assistant's underlying weights. No background training is implied. For user-authorized model training, document data, weights, consent, license, compute, held-out evaluation and reproducibility.

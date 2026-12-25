@@ -15,6 +15,11 @@ Separate base color/metallic/roughness/normal; validate linear vs sRGB; choose s
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- glTF packs roughness in green and metallic in blue. Check channels, normal maps and tangents after import.
+- Triangulate faces with more than 4 sides before exporting tangents; Blender refused to write tangents for wheel caps until this was done.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Texture paths/hashes, UV sets, channel assignments, shader variant, material tags, quality budget.
 

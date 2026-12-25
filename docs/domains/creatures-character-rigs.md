@@ -15,6 +15,11 @@ Define canonical skeleton, rest transforms and limits; bind mesh weights, retarg
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Gate every skinned mesh: at most 4 influences, weights sum to 1, no unweighted vertices, closed mesh, applied scale, loop seam under 2 mm.
+- Blender to Unreal can add a root bone at scale 100. One community report fixed it by converting the FBX to centimeters and naming the armature `Armature`. Check bone count and scale after import.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Rig map, bones, offsets, bind matrices, skin weights, morphs, contact labels, collision proxy.
 

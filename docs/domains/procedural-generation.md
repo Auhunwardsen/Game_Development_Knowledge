@@ -15,6 +15,10 @@ Generate graph layout first, assign modular pieces under constraints, reserve tr
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Only 25% of 200 raw cellular caves were fully connected. A corridor repair step made 100% connected and repeatable by seed. Always test held-out seeds.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Seed/version, graph nodes/edges, tile/mesh IDs, constraints, navigation, placement rules, validation metrics.
 

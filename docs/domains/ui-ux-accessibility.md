@@ -15,6 +15,12 @@ Use state-derived UI, focus order, remapping, contrast and screen size tests; us
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Automatic controller focus missed 1 of 15 buttons in a simple menu. Test reachability and set neighbors explicitly.
+- Text grew 1.8 times in a pseudo-translation. Use flexible containers.
+- Contrast: 4.5:1 standard text, 3:1 large text, 7:1 high contrast mode. Remapping, subtitles and text size are the most used options in a study of 230 disabled players.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Action bindings, accessible labels, focus map, UI state, scale/contrast settings, feedback events.
 

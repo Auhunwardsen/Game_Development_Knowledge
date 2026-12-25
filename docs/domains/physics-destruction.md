@@ -23,6 +23,13 @@ Integrate using engine solver; collision filtering, substeps, sleep/activation, 
 - With sub-stepping, treat collision callbacks as repeatable and dedupe by event ID.
 Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Idealized checks, not engine tests.
 
+## Engine-tested guidance (batch 0003)
+- Confirmed in two engines: a 14 Hz spring at 60 Hz physics with damping ratio 0.7 explodes, as the step limit predicts; at 240 Hz it is exact.
+- Discrete balls at 30 m/s passed a 10 cm wall 75-85% of the time at 60 Hz. Continuous collision stopped all of them.
+- A stack of 8 boxes with a top box 100 times heavier collapsed in both engines. Keep contact mass ratios low; find your engine's limit.
+- Spend budget on sub-steps before solver iterations.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.
 

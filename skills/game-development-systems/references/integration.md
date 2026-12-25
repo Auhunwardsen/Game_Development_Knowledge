@@ -32,3 +32,12 @@ A cooperative exploration rover arrives at a procedurally assembled weather stat
 - Use continuous or swept collision when speed / tick rate exceeds wall thickness + body diameter. Still test spin, joints and moving pairs.
 - Dedupe collision events by ID; sub-stepping can report one hit several times.
 - These came from idealized 1D checks. Confirm in the target engine.
+
+## Engine-tested rules (batch 0003, Godot 4.8 with Jolt and Godot Physics)
+- Network ownership uses a persistent player ID, not the connection's peer ID. Requests carry unique IDs and commit once on the server.
+- Save atomically with a checksum and backup. Never put 64-bit IDs in JSON numbers.
+- Wait for the navigation map to update before pathfinding, and detect unreachable goals from the path end.
+- Parked vehicles need contact anchors; velocity friction alone creeps.
+- Search quest states for softlocks, fuzz inventories for duplication, and test generators on held-out seeds.
+- Check controller focus reachability, contrast ratios and expanded text automatically.
+- Hold out whole behavior styles when testing a trained model. Retrain on failures, then test again with fresh data.

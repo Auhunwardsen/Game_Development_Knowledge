@@ -1,6 +1,6 @@
-# Version 3 skill tree
+# Version 4 skill tree
 
-Current taxonomy with new velocity-aware interpolation branch. See training/suite/README.md for gates.
+699 skills in 18 branches. Version 4 adds 28 skills found while testing, at least one per branch. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -24,6 +24,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Onboarding (`game-dev/production-and-design/player-experience-design/onboarding`)
     - Difficulty Curves (`game-dev/production-and-design/player-experience-design/difficulty-curves`)
     - Replayability (`game-dev/production-and-design/player-experience-design/replayability`)
+    - Perceived balance validation (`game-dev/production-and-design/player-experience-design/perceived-balance-validation`) NEW in v4
 - Geometry and asset modeling (`game-dev/geometry-and-asset-modeling`)
   - Direct 3D modeling (`game-dev/geometry-and-asset-modeling/direct-3d-modeling`)
     - Blockout (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/blockout`)
@@ -34,6 +35,8 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Baking (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking`)
     - Modular Design (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design`)
     - Scale And Pivots (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots`)
+    - Quad preserving lod (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/quad-preserving-lod`) NEW in v4
+    - Engine ready mesh gates (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/engine-ready-mesh-gates`) NEW in v4
   - Image referenced modeling (`game-dev/geometry-and-asset-modeling/image-referenced-modeling`)
     - Camera Matching (`game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching`)
     - Proportions (`game-dev/geometry-and-asset-modeling/image-referenced-modeling/proportions`)
@@ -74,8 +77,10 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Corrective Shapes (`game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes`)
     - Retargeting (`game-dev/rigging-and-animation/skeletal-rigging/retargeting`)
     - Facial Rigs (`game-dev/rigging-and-animation/skeletal-rigging/facial-rigs`)
+    - Blender to unreal root scale (`game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale`) NEW in v4
   - Locomotion and traversal (`game-dev/rigging-and-animation/locomotion-and-traversal`)
     - Walk (`game-dev/rigging-and-animation/locomotion-and-traversal/walk`)
+      - Foot slide measurement (`game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement`) NEW in v4
     - Jog (`game-dev/rigging-and-animation/locomotion-and-traversal/jog`)
     - Sprint (`game-dev/rigging-and-animation/locomotion-and-traversal/sprint`)
     - Stop And Turn (`game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn`)
@@ -158,6 +163,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Terrain Variation (`game-dev/worlds-and-level-development/procedural-generation/terrain-variation`)
     - Placement Rules (`game-dev/worlds-and-level-development/procedural-generation/placement-rules`)
     - Validation (`game-dev/worlds-and-level-development/procedural-generation/validation`)
+    - Connectivity repair (`game-dev/worlds-and-level-development/procedural-generation/connectivity-repair`) NEW in v4
   - World simulation persistence (`game-dev/worlds-and-level-development/world-simulation-persistence`)
     - Weather (`game-dev/worlds-and-level-development/world-simulation-persistence/weather`)
     - Day Night (`game-dev/worlds-and-level-development/world-simulation-persistence/day-night`)
@@ -168,6 +174,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
 - Materials and rendering (`game-dev/materials-and-rendering`)
   - Materials shaders (`game-dev/materials-and-rendering/materials-shaders`)
     - Pbr (`game-dev/materials-and-rendering/materials-shaders/pbr`)
+      - Rough specular energy (`game-dev/materials-and-rendering/materials-shaders/pbr/rough-specular-energy`) NEW in v4
     - Texture Maps (`game-dev/materials-and-rendering/materials-shaders/texture-maps`)
     - Color Space (`game-dev/materials-and-rendering/materials-shaders/color-space`)
     - Normal Basis (`game-dev/materials-and-rendering/materials-shaders/normal-basis`)
@@ -207,6 +214,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Transient Design (`game-dev/audio-and-music/sound-modeling/transient-design`)
     - Ambience (`game-dev/audio-and-music/sound-modeling/ambience`)
     - Sound Variation (`game-dev/audio-and-music/sound-modeling/sound-variation`)
+      - Non repeating footsteps (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps`) NEW in v4
   - Audio modeling (`game-dev/audio-and-music/audio-modeling`)
     - Sampling (`game-dev/audio-and-music/audio-modeling/sampling`)
     - Signal Processing (`game-dev/audio-and-music/audio-modeling/signal-processing`)
@@ -241,9 +249,11 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Input Abstraction (`game-dev/gameplay-and-controls/player-control/input-abstraction`)
     - Remapping (`game-dev/gameplay-and-controls/player-control/remapping`)
     - Movement Controllers (`game-dev/gameplay-and-controls/player-control/movement-controllers`)
+      - Tick rate independent jump (`game-dev/gameplay-and-controls/player-control/movement-controllers/tick-rate-independent-jump`) NEW in v4
     - Camera Input (`game-dev/gameplay-and-controls/player-control/camera-input`)
     - Interactions (`game-dev/gameplay-and-controls/player-control/interactions`)
     - Feedback (`game-dev/gameplay-and-controls/player-control/feedback`)
+    - Input latency budget (`game-dev/gameplay-and-controls/player-control/input-latency-budget`) NEW in v4
   - Game mechanics (`game-dev/gameplay-and-controls/game-mechanics`)
     - Rules (`game-dev/gameplay-and-controls/game-mechanics/rules`)
     - State Machines (`game-dev/gameplay-and-controls/game-mechanics/state-machines`)
@@ -272,6 +282,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
   - Single player narrative (`game-dev/single-player-narrative/single-player-narrative`)
     - Narrative Structure (`game-dev/single-player-narrative/single-player-narrative/narrative-structure`)
     - Quest Graphs (`game-dev/single-player-narrative/single-player-narrative/quest-graphs`)
+      - Softlock search (`game-dev/single-player-narrative/single-player-narrative/quest-graphs/softlock-search`) NEW in v4
     - Branching Dialogue (`game-dev/single-player-narrative/single-player-narrative/branching-dialogue`)
     - Objectives (`game-dev/single-player-narrative/single-player-narrative/objectives`)
     - Consequences (`game-dev/single-player-narrative/single-player-narrative/consequences`)
@@ -288,8 +299,10 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
   - NPC AI navigation (`game-dev/npc-ai-and-behavior/npc-ai-navigation`)
     - Goals (`game-dev/npc-ai-and-behavior/npc-ai-navigation/goals`)
     - Behavior Trees (`game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees`)
+      - Behavior tree versus state machine (`game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees/behavior-tree-versus-state-machine`) NEW in v4
     - Utility Ai (`game-dev/npc-ai-and-behavior/npc-ai-navigation/utility-ai`)
     - Navigation Meshes (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes`)
+      - Runtime rebake and partial paths (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/runtime-rebake-and-partial-paths`) NEW in v4
     - Avoidance (`game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance`)
     - Perception (`game-dev/npc-ai-and-behavior/npc-ai-navigation/perception`)
     - Group Behavior (`game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior`)
@@ -308,10 +321,13 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Collision Filtering (`game-dev/physics-and-vehicles/physics-destruction/collision-filtering`)
     - Game-Only Breakage (`game-dev/physics-and-vehicles/physics-destruction/game-only-breakage`)
     - Stability (`game-dev/physics-and-vehicles/physics-destruction/stability`)
+      - Substeps versus iterations (`game-dev/physics-and-vehicles/physics-destruction/stability/substeps-versus-iterations`) NEW in v4
+      - Extreme mass ratio stacks (`game-dev/physics-and-vehicles/physics-destruction/stability/extreme-mass-ratio-stacks`) NEW in v4
     - Solver Profiling (`game-dev/physics-and-vehicles/physics-destruction/solver-profiling`)
   - Vehicles (`game-dev/physics-and-vehicles/vehicles`)
     - Ground Handling (`game-dev/physics-and-vehicles/vehicles/ground-handling`)
     - Wheel Suspension (`game-dev/physics-and-vehicles/vehicles/wheel-suspension`)
+      - Parked contact anchors (`game-dev/physics-and-vehicles/vehicles/wheel-suspension/parked-contact-anchors`) NEW in v4
     - Fictional Aircraft Controls (`game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls`)
     - Boats (`game-dev/physics-and-vehicles/vehicles/boats`)
     - Vehicle Entry Exit (`game-dev/physics-and-vehicles/vehicles/vehicle-entry-exit`)
@@ -332,6 +348,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Interpolation (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation`)
       - Velocity-aware interpolation under noisy endpoint estimates (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise`)
     - Prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction`)
+      - Learned remote movement prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction`) NEW in v4
     - Reconciliation (`game-dev/multiplayer-and-online/multiplayer-networking/reconciliation`)
     - Lag Testing (`game-dev/multiplayer-and-online/multiplayer-networking/lag-testing`)
     - Snapshots (`game-dev/multiplayer-and-online/multiplayer-networking/snapshots`)
@@ -341,6 +358,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Dedicated Servers (`game-dev/multiplayer-and-online/session-lifecycle/dedicated-servers`)
     - Peer Coordination (`game-dev/multiplayer-and-online/session-lifecycle/peer-coordination`)
     - Reconnect (`game-dev/multiplayer-and-online/session-lifecycle/reconnect`)
+      - Persistent player identity (`game-dev/multiplayer-and-online/session-lifecycle/reconnect/persistent-player-identity`) NEW in v4
     - Migration (`game-dev/multiplayer-and-online/session-lifecycle/migration`)
     - Crossplay (`game-dev/multiplayer-and-online/session-lifecycle/crossplay`)
   - Online safety and fairness (`game-dev/multiplayer-and-online/online-safety-and-fairness`)
@@ -363,6 +381,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Menus (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/menus`)
     - Navigation (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/navigation`)
     - Controller Focus (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus`)
+      - Automatic focus reachability (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/automatic-focus-reachability`) NEW in v4
     - Readable Typography (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography`)
     - Color Contrast (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast`)
     - Subtitles (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles`)
@@ -373,6 +392,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Accessibility Review (`game-dev/interfaces-and-accessibility/ux-testing/accessibility-review`)
     - Tutorial Comprehension (`game-dev/interfaces-and-accessibility/ux-testing/tutorial-comprehension`)
     - Localization Layouts (`game-dev/interfaces-and-accessibility/ux-testing/localization-layouts`)
+      - Pseudo localization width (`game-dev/interfaces-and-accessibility/ux-testing/localization-layouts/pseudo-localization-width`) NEW in v4
     - Responsive Layouts (`game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts`)
     - Assist Settings (`game-dev/interfaces-and-accessibility/ux-testing/assist-settings`)
 - Engine architecture (`game-dev/engine-architecture`)
@@ -391,6 +411,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Schema Versions (`game-dev/engine-architecture/data-architecture/schema-versions`)
     - Asset Dependency Graphs (`game-dev/engine-architecture/data-architecture/asset-dependency-graphs`)
     - Save Formats (`game-dev/engine-architecture/data-architecture/save-formats`)
+      - Integer safe atomic saves (`game-dev/engine-architecture/data-architecture/save-formats/integer-safe-atomic-saves`) NEW in v4
     - Configuration (`game-dev/engine-architecture/data-architecture/configuration`)
   - Engine interoperability (`game-dev/engine-architecture/engine-interoperability`)
     - Coordinate Systems (`game-dev/engine-architecture/engine-interoperability/coordinate-systems`)
@@ -410,6 +431,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Streaming (`game-dev/performance-and-platforms/performance-streaming-lod/streaming`)
     - Lod (`game-dev/performance-and-platforms/performance-streaming-lod/lod`)
     - Frame Pacing (`game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing`)
+      - Frame rate floor budget (`game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing/frame-rate-floor-budget`) NEW in v4
   - Platform adaptation (`game-dev/performance-and-platforms/platform-adaptation`)
     - Pc (`game-dev/performance-and-platforms/platform-adaptation/pc`)
     - Console (`game-dev/performance-and-platforms/platform-adaptation/console`)
@@ -437,6 +459,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Ci (`game-dev/tools-and-content-pipeline/tooling-build-qa/ci`)
     - Build Systems (`game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems`)
     - Reproducible Packaging (`game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging`)
+      - Deterministic content packs (`game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging/deterministic-content-packs`) NEW in v4
     - Regression Testing (`game-dev/tools-and-content-pipeline/tooling-build-qa/regression-testing`)
     - Automated Validation (`game-dev/tools-and-content-pipeline/tooling-build-qa/automated-validation`)
     - Debugging (`game-dev/tools-and-content-pipeline/tooling-build-qa/debugging`)
@@ -452,6 +475,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
   - Quality assurance (`game-dev/testing-release-and-operations/quality-assurance`)
     - Unit Tests (`game-dev/testing-release-and-operations/quality-assurance/unit-tests`)
     - Integration Tests (`game-dev/testing-release-and-operations/quality-assurance/integration-tests`)
+      - Cross physics engine regression (`game-dev/testing-release-and-operations/quality-assurance/integration-tests/cross-physics-engine-regression`) NEW in v4
     - Playtests (`game-dev/testing-release-and-operations/quality-assurance/playtests`)
     - Multiplayer Network Simulation (`game-dev/testing-release-and-operations/quality-assurance/multiplayer-network-simulation`)
     - Save Compatibility (`game-dev/testing-release-and-operations/quality-assurance/save-compatibility`)
@@ -479,6 +503,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Deduplication (`game-dev/research-and-model-training/data-engineering/deduplication`)
     - Annotation (`game-dev/research-and-model-training/data-engineering/annotation`)
     - Split Isolation (`game-dev/research-and-model-training/data-engineering/split-isolation`)
+      - Leakage review sheet (`game-dev/research-and-model-training/data-engineering/split-isolation/leakage-review-sheet`) NEW in v4
     - Provenance (`game-dev/research-and-model-training/data-engineering/provenance`)
   - Model families (`game-dev/research-and-model-training/model-families`)
     - Motion Models (`game-dev/research-and-model-training/model-families/motion-models`)
@@ -494,6 +519,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
     - Post-Tuning (`game-dev/research-and-model-training/training-and-evaluation/post-tuning`)
     - Transfer Learning (`game-dev/research-and-model-training/training-and-evaluation/transfer-learning`)
     - Holdouts (`game-dev/research-and-model-training/training-and-evaluation/holdouts`)
+      - Unseen behavior style holdouts (`game-dev/research-and-model-training/training-and-evaluation/holdouts/unseen-behavior-style-holdouts`) NEW in v4
     - Ablations (`game-dev/research-and-model-training/training-and-evaluation/ablations`)
     - Calibration (`game-dev/research-and-model-training/training-and-evaluation/calibration`)
     - Regression Monitoring (`game-dev/research-and-model-training/training-and-evaluation/regression-monitoring`)
@@ -514,6 +540,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
       - Authoring workflow (`game-dev/application-toolchains/blender/blender/workflow`)
       - Interoperability (`game-dev/application-toolchains/blender/blender/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/blender/blender/validation`)
+      - Headless python asset builds (`game-dev/application-toolchains/blender/blender/headless-python-asset-builds`) NEW in v4
   - Unity (`game-dev/application-toolchains/unity`)
     - Unity (`game-dev/application-toolchains/unity/unity`)
       - Authoring workflow (`game-dev/application-toolchains/unity/unity/workflow`)
@@ -534,6 +561,7 @@ Current taxonomy with new velocity-aware interpolation branch. See training/suit
       - Authoring workflow (`game-dev/application-toolchains/game-engines/godot/workflow`)
       - Interoperability (`game-dev/application-toolchains/game-engines/godot/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/game-engines/godot/validation`)
+      - Headless engine testing (`game-dev/application-toolchains/game-engines/godot/headless-engine-testing`) NEW in v4
     - Unreal Engine (`game-dev/application-toolchains/game-engines/unreal-engine`)
       - Authoring workflow (`game-dev/application-toolchains/game-engines/unreal-engine/workflow`)
       - Interoperability (`game-dev/application-toolchains/game-engines/unreal-engine/interoperability`)

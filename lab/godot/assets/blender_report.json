@@ -1,0 +1,81 @@
+{
+ "blender": "5.3.1",
+ "rover": {
+  "Body": {
+   "triangles": 216,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  },
+  "Windshield": {
+   "triangles": 108,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  },
+  "Wheel_FL": {
+   "triangles": 284,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  },
+  "Wheel_FR": {
+   "triangles": 284,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  },
+  "Wheel_BL": {
+   "triangles": 284,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  },
+  "Wheel_BR": {
+   "triangles": 284,
+   "non_manifold_edges": 0,
+   "zero_area_faces": 0,
+   "loose_vertices": 0,
+   "scale_applied": true,
+   "uv_in_unit_square": true
+  }
+ },
+ "character": {
+  "triangles": 3820,
+  "non_manifold_edges": 0,
+  "zero_area_faces": 0,
+  "loose_vertices": 0,
+  "scale_applied": true,
+  "uv_in_unit_square": true,
+  "bones": 14,
+  "max_influences": 4,
+  "unweighted_vertices": 0,
+  "max_weight_sum_error": 1.341104507446289e-07,
+  "walk": {
+   "speed_mps": 1.2,
+   "cycle_s": 1.0,
+   "duty": 0.6
+  }
+ },
+ "terrain": {
+  "triangles": 18432,
+  "non_manifold_edges": 384,
+  "zero_area_faces": 0,
+  "loose_vertices": 0,
+  "scale_applied": true,
+  "uv_in_unit_square": true,
+  "size_m": 48.0,
+  "max_slope_deg": 36.7,
+  "walkable_share_45deg": 1.0
+ }
+}

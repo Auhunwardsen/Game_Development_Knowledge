@@ -15,6 +15,12 @@ Behavior tree or utility selection with intent arbitration; navmesh/graph for ro
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- After changing a navigation mesh, wait for the map iteration to advance before querying. An early query returned nothing or the old route.
+- A sealed goal returns a partial path. Compare the last point with the goal.
+- Baking took about 6 times longer at 0.10 m cells than at 0.25 m, and about 20 times longer at 0.05 m.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Agent footprint, nav area, goals/priority, observed state, path, action ID, cooldown/reservation.
 

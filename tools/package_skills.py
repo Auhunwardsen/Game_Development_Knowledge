@@ -27,6 +27,8 @@ def package_combined(out):
     if not f.is_file() or r.parts[0]=='agents' or '__pycache__' in r.parts:continue
     z.write(f,pathlib.Path(n)/'modules'/d.name/('GUIDE.md' if str(r)=='SKILL.md' else r))
   z.write(R/'docs/INTEGRATION_CONTRACT.md',n+'/docs/INTEGRATION_CONTRACT.md')
+  z.write(R/'docs/SCIENTIFIC_EVIDENCE.md',n+'/docs/SCIENTIFIC_EVIDENCE.md')
+  for f in ('godot/rover.gd','godot/net_door.gd','godot/remote_predictor.gd','godot/lab.gd','godot/assets/movement_model.json','blender/build_assets.py'):z.write(R/'lab'/f,n+'/examples/'+f.split('/')[-1])
   for f in sorted((R/'docs/domains').glob('*.md')):
    z.writestr(n+'/docs/domains/'+f.name,re.sub(r'\[([^\]]+)\]\(\.\./\.\./[^)]+\)',r'\1 (in the repository)',f.read_text()))
  return dest

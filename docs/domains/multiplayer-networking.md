@@ -15,6 +15,12 @@ Use explicit client commands and server ownership validation; state snapshots/re
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Key ownership to a persistent player ID. After a reconnect the transport peer ID changed, so ownership by peer ID was lost.
+- Give each request a unique ID and commit once on the server: 20 competing requests produced exactly 1 commit.
+- A small trained predictor cut position error 22% for walking and 38% for vehicles against straight-line prediction. The first version, trained only on walking, was 10 times worse on vehicles. Never apply it to a movement style it was not tested on. See lab/godot/remote_predictor.gd.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Session/player IDs, sequence/tick, object ownership, authoritative revision, bandwidth and replay state.
 

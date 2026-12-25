@@ -15,6 +15,10 @@ Route sound event IDs through mixer buses; apply location/attenuation and listen
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Pick footstep variations so none repeats back to back, cap voices, and check oversampled peaks, not only sample peaks.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Audio event, licensed source, position, attenuation, bus, max concurrency, loop metadata, subtitle.
 

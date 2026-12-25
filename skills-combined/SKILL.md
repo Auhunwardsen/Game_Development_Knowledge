@@ -14,9 +14,19 @@ Four skills in one. Read only what the task needs.
 | 3D models, photo or video reconstruction, sound and audio | `modules/multimodal-modeling/GUIDE.md` |
 | Blender, engines, audio tools, export and build pipelines | `modules/game-creation-toolchain/GUIDE.md` |
 | One specific area, such as vehicles or level design | the matching file in `docs/domains/` |
+| Research behind a rule, by area | `docs/SCIENTIFIC_EVIDENCE.md` |
+| Working, tested code to adapt | `examples/` (see below) |
 | Making parts work together | `docs/INTEGRATION_CONTRACT.md` |
 
 Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the four skills, open that module here.
+
+## Tested examples
+Original Godot 4.8 and Blender code that passed the lab checks. Port the idea to the user's engine; do not assume it runs elsewhere unchanged.
+- `examples/rover.gd`: vehicle suspension and parking without creep
+- `examples/net_door.gd`: one winner when players act at the same time
+- `examples/remote_predictor.gd` with `movement_model.json`: trained prediction of remote players, for walking and driving only
+- `examples/lab.gd`: 18 automatic gameplay checks
+- `examples/build_assets.py`: scripted rover, walking character and terrain
 
 ## Working rules
 1. Follow the user's existing engine, project and conventions. Prefer free tools unless they say otherwise.
@@ -24,3 +34,4 @@ Each guide's `references/`, `scripts/` and `assets/` paths are relative to that 
 3. Test what you build. Say plainly what is finished, what is a prototype and what is untested.
 4. Reference and training targets are goals. Never report them as completed work, and never claim this skill retrains the assistant.
 5. Large JSON, JSONL and CSV files are data for scripts. Search them; do not load them whole.
+6. Back a design rule with peer-reviewed or university research, an official standard, or engine documentation when one exists, and with a test in the target engine. Label anything resting on a forum post or a preprint.

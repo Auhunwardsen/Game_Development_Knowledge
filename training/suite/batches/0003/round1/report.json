@@ -1,0 +1,83 @@
+{
+ "round": 1,
+ "task": "remote player position prediction, 50-250 ms",
+ "runs": 64,
+ "optimizer_updates": 512000,
+ "control_updates": 128000,
+ "damping": 0.9,
+ "selected": {
+  "hidden": 48,
+  "learning_rate": 0.003,
+  "seed": 12,
+  "phase": "fine_tuning",
+  "sha256": "a8c026e9375b853e67536b39cc6952dc02f2d2d7fcac0990253b5319507067ea"
+ },
+ "rmse_m": {
+  "val": {
+   "model": 0.1987,
+   "hold": 0.66653,
+   "linear": 0.26442,
+   "damped_linear": 0.25764,
+   "ridge": 0.22098
+  },
+  "test_walk": {
+   "model": 0.1985,
+   "hold": 0.68023,
+   "linear": 0.26102,
+   "damped_linear": 0.25397,
+   "ridge": 0.21712
+  },
+  "test_vehicle": {
+   "model": 1.26514,
+   "hold": 1.61594,
+   "linear": 0.12524,
+   "damped_linear": 0.19385,
+   "ridge": 0.21804
+  }
+ },
+ "rmse_ratio_95ci": {
+  "test_walk": {
+   "model_vs_linear": [
+    0.7457,
+    0.7754
+   ],
+   "model_vs_ridge": [
+    0.9025,
+    0.925
+   ]
+  },
+  "test_vehicle": {
+   "model_vs_linear": [
+    9.8495,
+    10.3469
+   ],
+   "model_vs_ridge": [
+    5.6522,
+    5.9522
+   ]
+  }
+ },
+ "val_by_phase": {
+  "pretraining": {
+   "mean": 0.27517,
+   "best": 0.2588,
+   "worst": 0.29373
+  },
+  "fine_tuning": {
+   "mean": 0.20676,
+   "best": 0.1987,
+   "worst": 0.21999
+  },
+  "post_tuning": {
+   "mean": 0.21088,
+   "best": 0.20227,
+   "worst": 0.22696
+  }
+ },
+ "post_tuning_improved_runs": 0,
+ "no_pretraining_control_first16": {
+  "control_mean": 0.20094,
+  "pretrained_then_fine_tuned_mean": 0.20586,
+  "note": "control used 8000 task updates; fine tuning used 4000 after 2500 pretraining updates"
+ }
+}

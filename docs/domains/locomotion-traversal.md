@@ -15,6 +15,11 @@ Trajectory prediction, motion matching or procedural gait phase; plant feet, sol
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Naive velocity-then-move jumps lose height at low tick rates (1.19 m at 30 Hz against 1.28 m exact). Move with the average of old and new velocity to stay within 1 mm of each other.
+- Test planted-foot drift after import: play the clip, add authored speed x time, and require under 1 cm.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Requested speed, desired route, surface normal, phase, stride length, support anchors, collision capsule, rig dimensions.
 
