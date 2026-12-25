@@ -55,7 +55,7 @@
 - **Physics destruction** (verified, 2026-12-25): Fixed step with an accumulator, a cap on frame time or steps, and render interpolation between the last two states.
 - **Rigid Bodies** (verified, 2026-12-25): Sub-steps limited by max step time and max count; callbacks are delayed until the last sub-step, so one collision can produce several in a frame.
 - **Contact** (verified, 2026-12-25): LinearCast prevents linear tunneling but long thin bodies with high spin can still pass; time is lost at the hit; some reported contacts may not happen.
-- **Constraints** (verified, 2026-12-25): Tune springs by frequency and damping ratio. Rule of thumb for semi-implicit Euler: at least 4 steps per oscillation period.
+- **Constraints** (verified, 2026-12-25): Tune springs by frequency and damping ratio. The published 4-steps-per-period rule only suits lightly damped springs: with explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period, about 4.2 at z = 0.3 and 6.0 at z = 0.7. Add margin or use a soft constraint. Test: Simulate the stiffest spring at the game physics rate and confirm it settles.
 - **Collision Filtering** (verified, 2026-12-25): Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin.
 - **Stability** (verified, 2026-12-25): Explicit Euler gains energy on a damped spring at 1/100 s; semi-implicit Euler stays stable at the same cost. RK4 is not automatically better.
 - **Solver Profiling** (verified, 2026-12-25): Extreme mass ratios stretch joints and overlap; continuous collision omits joints and general dynamic-vs-dynamic; more sub-steps improve accuracy.

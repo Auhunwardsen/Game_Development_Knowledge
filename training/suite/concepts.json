@@ -100,13 +100,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/physics-destruction/constraints": {
-  "concept": "Tune springs by frequency and damping ratio. Rule of thumb for semi-implicit Euler: at least 4 steps per oscillation period.",
-  "test": "",
+  "concept": "Tune springs by frequency and damping ratio. The published 4-steps-per-period rule only suits lightly damped springs: with explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period, about 4.2 at z = 0.3 and 6.0 at z = 0.7. Add margin or use a soft constraint.",
+  "test": "Simulate the stiffest spring at the game physics rate and confirm it settles.",
   "status": "verified",
   "sources": [
    "cddf3b002b19b3066a06a530b0ce1f2b073e61fe62143e736332b8221fb9affa"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "training/suite/batches/0002/timestep_check.py"
  },
  "game-dev/physics-and-vehicles/physics-destruction/collision-filtering": {
   "concept": "Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin.",
