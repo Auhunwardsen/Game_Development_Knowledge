@@ -71,4 +71,10 @@ class RepositoryTests(unittest.TestCase):
   t=(root/'skills-combined/SKILL.md').read_text();self.assertIn('learned/latest',t)
   for f in ('docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/SCIENTIFIC_EVIDENCE.md','docs/INTEGRATION_CONTRACT.md','lab/godot/rover.gd','lab/godot/assets/movement_model.json','lab/blender/build_assets.py'):self.assertTrue((root/f).is_file(),f)
   for n in ('game-development-systems','human-animation','multimodal-modeling','game-creation-toolchain'):self.assertTrue((root/'skills'/n/'SKILL.md').is_file())
+ def test_concepts_reach_agents(self):
+  import concepts
+  t,c,l=concepts.load()
+  for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
+  a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
+  self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
 if __name__=='__main__':unittest.main()

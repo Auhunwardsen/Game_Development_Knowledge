@@ -45,3 +45,5 @@ Original Godot 4.8 and Blender code that passed the lab checks. Port the idea to
 4. Reference and training targets are goals. Never report them as completed work, and never claim this skill retrains the assistant.
 5. Large JSON, JSONL and CSV files are data for scripts. Search them; do not load them whole.
 6. Back a design rule with peer-reviewed or university research, an official standard, or engine documentation when one exists, and with a test in the target engine. Label anything resting on a forum post or a preprint.
+7. Apply the recorded concepts for the skill at hand. In a clone, run `python3 tools/concepts.py --brief "vehicles"`; otherwise search `docs/CONCEPTS.md`. Follow verified ones, and test drafts or call them unchecked.
+8. Sub-agents do not see this skill or its concepts. When the user asks for sub-agents, paste the matching concepts and these rules into each one's instructions, give each its own tree branch and files, and have it report which concepts it applied and what passed.

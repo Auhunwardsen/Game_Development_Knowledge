@@ -11,3 +11,13 @@
 8. For capture, content creation, DAWs, engines, export and build workflows use skills/game-creation-toolchain/SKILL.md and docs/GAME_CREATION_TOOLCHAIN.md. Keep application execution and actual model updates separate from reference counts.
 
 9. Use training/suite/tree.json as canonical expanded taxonomy; apply training/suite/README.md and suite_gate.py. Track 10,000 fresh reference assignments per node per wave and separately auditable independent three-phase sessions. Update tree monotonically with prior-version validation and preserve historical program gates.
+
+## Concepts apply to every agent and sub-agent
+"Tree branch" means a skill-tree category; "Git branch" means a saved line of changes. The concept record is training/suite/concepts.json, readable as docs/CONCEPTS.md.
+
+1. Before working on a skill, read its recorded concepts: `python3 tools/concepts.py --brief "vehicles"`, using words from the skill, category or tree branch. Do not load the whole record.
+2. Apply verified concepts and run their tests on the work. Treat drafts as unchecked: test them or say they are unchecked. If a concept does not fit the user's engine or project, say why.
+3. Sub-agents start with no knowledge of this repository. Whoever starts one must paste the `--brief` output for its task into its instructions, along with the engine, file limits and rule 4. If several sub-agents work at once, give each its own tree branch and its own files.
+4. A sub-agent reports which concepts it applied, what passed or failed, and anything new it found with its source. It does not edit the tree, ledger or concept record, and does not push. The lead agent checks the report, records it and pushes.
+5. Start sub-agents only when the user or the task's own instructions ask for them.
+6. Assistant memory holds a pointer to this record, not a copy, so it cannot go stale. Always read the newest `learned/latest`.

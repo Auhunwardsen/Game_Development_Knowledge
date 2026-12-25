@@ -1,6 +1,7 @@
 """Concept record for every skill in the tree. Usage: python3 tools/concepts.py [--write]
 training/suite/concepts.json maps node id -> {concept, test, status, sources, updated}.
 status: verified (an inspected source or a check that ran supports it) or draft (general knowledge, not yet checked).
+Brief a sub-agent: python3 tools/concepts.py --brief "vehicles" (words from a skill, category or tree branch).
 Prints coverage per branch and the next skills due; --write also refreshes docs/CONCEPTS.md."""
 import collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
@@ -23,7 +24,13 @@ def render(t,c):
   k=[n['id'] for n in t['nodes'] if (n['id']==b or n['id'].startswith(b+'/')) and n['id'] in c];tot=sum(n['id'].startswith(b) for n in t['nodes']);L+=[f'## {ti} ({len(k)} of {tot})','']
   L+=[f"- **{title[i]}** ({c[i]['status']}, {c[i]['updated']}): {c[i]['concept']}"+(f" Test: {c[i]['test']}" if c[i].get('test') else '') for i in k]+['']
  return '\n'.join(L)
+def brief(t,c,words):
+ """Recorded concepts whose skill path or title contains every word; verified first."""
+ w=words.lower().replace('-',' ').split();m=[n for n in t['nodes'] if n['id'] in c and all(x in (n['id'].replace('-',' ')+' '+n['title']).lower() for x in w)]
+ m.sort(key=lambda n:c[n['id']]['status']!='verified')
+ return '\n'.join([f"Concepts for '{words}' ({len(m)} recorded). Follow verified ones. Check drafts before relying on them."]+[f"- [{c[n['id']]['status']}] {n['title']} ({n['id']}): {c[n['id']]['concept']}"+(f" Test: {c[n['id']]['test']}" if c[n['id']].get('test') else '') for n in m])
 if __name__=='__main__':
+ if '--brief' in sys.argv:t,c,l=load();print(brief(t,c,' '.join(sys.argv[sys.argv.index('--brief')+1:])));raise SystemExit
  t,c,l=load();e=validate(t,c,l)
  if '--write' in sys.argv:(R/'docs/CONCEPTS.md').write_text(render(t,c))
  print(json.dumps(dict(skills=len(t['nodes'])-1,with_concept=len(c),status=dict(collections.Counter(v['status'] for v in c.values())),errors=e,next_due={ti:due(t,c,b) for b,ti in branches(t)}),indent=1));raise SystemExit(bool(e))
