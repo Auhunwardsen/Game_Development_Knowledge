@@ -1,0 +1,20 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Research source record",
+ "type":"object",
+ "required":["id","url","title","type","inspection","training_rights","redistribution_rights"],
+ "properties":{
+  "id":{"type":"string"},
+  "url":{"type":"string"},
+  "title":{"type":"string"},
+  "author":{"type":"string"},
+  "version":{"type":"string"},
+  "type":{"enum":["video","mocap","documentation","paper","dataset","code","asset","ranking","other"]},
+  "inspection":{"enum":["index_only","opened","reviewed","downloaded_verified","training_approved"]},
+  "training_rights":{"enum":["unverified","restricted","approved"]},
+  "redistribution_rights":{"enum":["unverified","restricted","approved"]},
+  "sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+  "mechanics":{"type":"array","items":{"type":"string"}},
+  "related_categories":{"type":"array","items":{"type":"string"}}
+ }
+}

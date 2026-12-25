@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"Game research asset evidence record",
+ "type":"object",
+ "required":["id","category","semantic_intent","artifact","sha256","provenance","tests","training_approved"],
+ "properties":{
+   "id":{"type":"string","minLength":1},
+   "category":{"type":"string"},
+   "semantic_intent":{"type":"string","minLength":1},
+   "artifact":{"type":"string","minLength":1},
+   "sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+   "dependencies":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+   "provenance":{"type":"object","required":["origin","rights_cleared"],"properties":{"origin":{"type":"string"},"source_ids":{"type":"array","items":{"type":"string"}},"rights_cleared":{"type":"boolean"},"attribution":{"type":"string"}}},
+   "coordinate_system":{"type":"object","properties":{"units":{"type":"string"},"up_axis":{"type":"string"},"handedness":{"type":"string"}}},
+   "tests":{"type":"array","items":{"type":"object","required":["name","status","evidence"],"properties":{"name":{"type":"string"},"status":{"enum":["passed","failed","not_tested","not_applicable"]},"evidence":{"type":"string"}}}},
+   "training_approved":{"type":"boolean"},
+   "limits":{"type":"array","items":{"type":"string"}}
+ }
+}

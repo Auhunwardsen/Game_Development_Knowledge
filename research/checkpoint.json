@@ -1,0 +1,15 @@
+{
+ "as_of":"2026-12-25",
+ "taxonomy_version":1,
+ "category_count":26,
+ "wave":1,
+ "target_approved":130000,
+ "human_animation_batch":{"exported":12,"numerically_validated":12,"visually_reviewed":0,"training_approved":0},
+ "additional_game_assets":{"exported":0,"training_approved":0,"note":"No game-development batch has yet been included in this snapshot."},
+ "historical_catalog_indexed_motion_entries":14616,
+ "historical_catalog_distinct_source_paths":11715,
+ "new_full_wave_references_verified":0,
+ "game_survey":{"single_player_reviewed":0,"multiplayer_reviewed":0,"target_each":200,"note":"Source seed only, full survey not completed."},
+ "wave_training_gate":"blocked",
+ "limitations":"Historic reference index not counted as newly researched wave references; no future iterations assumed. Repo maintainer may reconcile newer verified batches."
+}
