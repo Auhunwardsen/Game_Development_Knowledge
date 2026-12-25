@@ -19,3 +19,6 @@ This repository can be cloned from its exported Git bundle, e.g. `git clone Game
 
 ## Scope and rights
 Private research copy. External sources, model weights, and included factual index have distinct provenance; training permissions and redistribution permissions are separate. Do not publicly publish without auditing rights and user authorization. See docs/RESEARCH_AND_TRAINING.md and source attribution manifests. No raw mocap data included. No actual 400-game survey claimed. The domain specifications are engineering guidance, not 26 implemented or validated game subsystems. No foundation-model weights are altered.
+
+## Full recursive training suite
+[Skill family tree](docs/FULL_SKILL_TREE.md) and [training contract](training/suite/README.md): 18 top-level branches, 670 non-root nodes after first expansion, 10,000 fresh reference assignments per node per wave, 5,101,000 independent end-to-end retraining-session target. Zero completed new suite sessions at initialization. Existing program evidence remains separate.

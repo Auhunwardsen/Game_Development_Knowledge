@@ -1,0 +1,42 @@
+import copy,importlib.util,json,pathlib,unittest
+root=pathlib.Path(__file__).resolve().parent.parent
+spec=importlib.util.spec_from_file_location('suite_gate',root/'training/suite/suite_gate.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+class FullSuiteTests(unittest.TestCase):
+ def setUp(self):
+  self.t=json.loads((root/'training/suite/tree.json').read_text())
+ def test_initial(self):
+  r=m.assess(self.t,[],[])
+  self.assertEqual(r['categories'],670)
+  self.assertEqual(r['reference_assignment_target'],6700000)
+  self.assertEqual(r['sessions_target'],5101000)
+  self.assertFalse(r['root_gate_pass']);self.assertEqual(r['sessions_completed'],0)
+  self.assertEqual(len(self.t['legacy_mapping']),43)
+ def test_expansion_monotonic(self):
+  t=copy.deepcopy(self.t);t['version']+=1;t['target_sessions_minimum']+=1000
+  p=t['nodes'][1]['id']
+  t['nodes'].append({'id':p+'/new-skill','parent':p,'title':'New skill','kind':'competency','status':'planned','reference_increment':10000,'reference_wave':1,'session_target':1000})
+  m.validate_tree(t,self.t)
+  self.assertEqual(m.assess(t,[],[])['sessions_target'],5102000)
+  t['nodes'][1]['session_target']-=1
+  with self.assertRaises(ValueError):m.validate_tree(t,self.t)
+ def test_duplicate_and_uninspected(self):
+  k=self.t['nodes'][1]['id'];r={'category_id':k,'canonical_source_id':'lead','wave':1,'status':'indexed'}
+  self.assertEqual(m.assess(self.t,[r],[])['reference_assignments_inspected'],0)
+  with self.assertRaises(ValueError):m.assess(self.t,[r,r],[])
+ def test_completed_without_references_rejected(self):
+  k=self.t['nodes'][1]['id']
+  with self.assertRaisesRegex(ValueError,'references gate'):m.assess(self.t,[],[{'category_id':k,'session_id':'bad','status':'completed','experiment_fingerprint':m.experiment_fingerprint({})}])
+ def test_phase_and_fingerprint_gate(self):
+  # Synthetic declaration fixture only: never written into actual research ledger.
+  k=self.t['nodes'][1]['id'];refs=[{'category_id':k,'canonical_source_id':str(i),'wave':1,'status':'inspected','uri':'fixture:'+str(i),'edition':'1','rights':'fixture','inspection_evidence':'fixture','author_or_publisher':'fixture','source_type':'fixture'} for i in range(10000)]
+  s=dict(category_id=k,session_id='s',status='completed',experiment_fingerprint='a'*64,holdout_isolated=True,training_rights_verified=True,regression_gate_pass=True)
+  for f in ('model_id','configuration','dataset_manifest','rights_review','holdout_manifest','baseline_evidence','reproduction_command','quality_review','asset_gate_evidence','compute_record'):s[f]='fixture'
+  s['experiment_fingerprint']=m.experiment_fingerprint(s)
+  s['phases']=[{'run_id':str(i),'phase':phase,'input_checkpoint_sha256':str(i)*64,'output_checkpoint_sha256':str(i+1)*64,'log_sha256':'b'*64,'evidence_uri':'fixture','optimizer_updates':1,'evaluation_pass':True} for i,phase in enumerate(m.STAGES)]
+  r=m.assess(self.t,refs,[s]);self.assertEqual(r['sessions_completed'],1);self.assertEqual(sum(r['completed_phase_runs'].values()),3);self.assertFalse(r['root_gate_pass'])
+  x=copy.deepcopy(s);x['session_id']='s2'
+  with self.assertRaisesRegex(ValueError,'fingerprint'):m.assess(self.t,refs,[s,x])
+  x=copy.deepcopy(s);x['phases'][1]['input_checkpoint_sha256']='e'*64
+  with self.assertRaisesRegex(ValueError,'checkpoint chain'):m.assess(self.t,refs,[x])
+if __name__=='__main__':unittest.main()

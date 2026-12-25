@@ -9,3 +9,5 @@
 7. Stable ID conventions: category ID from registry; asset ID = category + batch + unique semantic ID; reference ID = canonical source identity + exact edition; experiment ID = domain + run config hash. Preserve history.
 
 8. For capture, content creation, DAWs, engines, export and build workflows use skills/game-creation-toolchain/SKILL.md and docs/GAME_CREATION_TOOLCHAIN.md. Keep application execution and actual model updates separate from reference counts.
+
+9. Use training/suite/tree.json as canonical expanded taxonomy; apply training/suite/README.md and suite_gate.py. Track 10,000 fresh reference assignments per node per wave and separately auditable independent three-phase sessions. Update tree monotonically with prior-version validation and preserve historical program gates.

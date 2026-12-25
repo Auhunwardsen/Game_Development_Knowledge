@@ -34,3 +34,5 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [World simulation and persistence](domains/world-simulation-persistence.md) | Time, weather, ecosystems, persistent objects, unload/reload, state migration and event scheduling. |
 
 Application extension: [Game creation toolchain](GAME_CREATION_TOOLCHAIN.md).
+
+Master taxonomy: [full skill tree](FULL_SKILL_TREE.md), [three-stage retraining suite](../training/suite/README.md).
