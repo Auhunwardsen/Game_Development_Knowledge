@@ -60,13 +60,65 @@
   }
  },
  "stacking": {
-  "top_mass_x1": {
+  "60hz_top_mass_x1": {
+   "stands": true,
    "max_drift_m": 0.0065,
    "max_sink_m": 0.0691
   },
-  "top_mass_x100": {
+  "60hz_top_mass_x5": {
+   "stands": true,
+   "max_drift_m": 0.0236,
+   "max_sink_m": 0.069
+  },
+  "60hz_top_mass_x10": {
+   "stands": true,
+   "max_drift_m": 0.0677,
+   "max_sink_m": 0.0719
+  },
+  "60hz_top_mass_x20": {
+   "stands": false,
+   "max_drift_m": 19.3152,
+   "max_sink_m": 41.8591
+  },
+  "60hz_top_mass_x50": {
+   "stands": false,
+   "max_drift_m": 4.8444,
+   "max_sink_m": 7.0052
+  },
+  "60hz_top_mass_x100": {
+   "stands": false,
    "max_drift_m": 6.9603,
    "max_sink_m": 7.0091
+  },
+  "240hz_top_mass_x1": {
+   "stands": true,
+   "max_drift_m": 0.0094,
+   "max_sink_m": 0.0704
+  },
+  "240hz_top_mass_x5": {
+   "stands": true,
+   "max_drift_m": 0.0125,
+   "max_sink_m": 0.0708
+  },
+  "240hz_top_mass_x10": {
+   "stands": true,
+   "max_drift_m": 0.012,
+   "max_sink_m": 0.0485
+  },
+  "240hz_top_mass_x20": {
+   "stands": true,
+   "max_drift_m": 0.024,
+   "max_sink_m": 0.0226
+  },
+  "240hz_top_mass_x50": {
+   "stands": false,
+   "max_drift_m": 5.5517,
+   "max_sink_m": 7.0005
+  },
+  "240hz_top_mass_x100": {
+   "stands": false,
+   "max_drift_m": 9.2638,
+   "max_sink_m": 7.0006
   }
  },
  "character": {
@@ -108,9 +160,9 @@
    "frames_until_map_updated": 1,
    "end_gap_m": 6.75
   },
-  "bake_ms_cell_0.25": 1.2,
-  "bake_ms_cell_0.10": 6.6,
-  "bake_ms_cell_0.05": 26.6
+  "bake_ms_cell_0.25": 1.8,
+  "bake_ms_cell_0.10": 10.9,
+  "bake_ms_cell_0.05": 44.1
  },
  "camera": {
   "blocked_length_m": 1.69,
@@ -176,18 +228,18 @@
  "predictor": {
   "cases": 20,
   "max_difference_from_training_code_m": 0.000028,
-  "microseconds_per_player": 63.9
+  "microseconds_per_player": 85.4
  },
  "performance": {
   "note": "2 shared cloud CPU cores, headless; compare ratios only",
-  "typed_loop_ms": 27.819,
-  "untyped_loop_ms": 63.246,
-  "physics_ms_per_step_100_boxes": 0.402,
+  "typed_loop_ms": 29.609,
+  "untyped_loop_ms": 72.201,
+  "physics_ms_per_step_100_boxes": 0.264,
   "after_sleep_100": 0.004,
-  "physics_ms_per_step_400_boxes": 0.878,
-  "after_sleep_400": 0.006,
-  "physics_ms_per_step_1600_boxes": 8.438,
-  "after_sleep_1600": 0.109
+  "physics_ms_per_step_400_boxes": 1.205,
+  "after_sleep_400": 0.004,
+  "physics_ms_per_step_1600_boxes": 9.388,
+  "after_sleep_1600": 0.12
  },
  "failures": []
 }

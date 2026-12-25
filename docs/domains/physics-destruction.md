@@ -26,9 +26,14 @@ Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Idealized c
 ## Engine-tested guidance (batch 0003)
 - Confirmed in two engines: a 14 Hz spring at 60 Hz physics with damping ratio 0.7 explodes, as the step limit predicts; at 240 Hz it is exact.
 - Discrete balls at 30 m/s passed a 10 cm wall 75-85% of the time at 60 Hz. Continuous collision stopped all of them.
-- A stack of 8 boxes with a top box 100 times heavier collapsed in both engines. Keep contact mass ratios low; find your engine's limit.
+- A stack of 8 boxes with a top box 100 times heavier collapsed in both engines. See the measured limits in batch 0004 below.
 - Spend budget on sub-steps before solver iterations.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
+## Tested guidance (batch 0004)
+- For equal cost, sub-steps left roughly 10 to 40 times less stretch than extra iterations.
+- Stack limits, 8 boxes, heavier top box: at 60 Hz Jolt held 20 times and Godot Physics 10 times. At 240 Hz Jolt held 100 times and Godot Physics 20 times.
+Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
 
 ## Data contract
 Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.

@@ -21,6 +21,11 @@ Use explicit client commands and server ownership validation; state snapshots/re
 - A small trained predictor cut position error 22% for walking and 38% for vehicles against straight-line prediction. The first version, trained only on walking, was 10 times worse on vehicles. Never apply it to a movement style it was not tested on. See lab/godot/remote_predictor.gd.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0004)
+- Prediction cannot foresee sudden dashes; no model beat a straight line. Send dash and teleport events directly.
+- Round 3 of the predictor is better for gliding movement, round 2 for walking. Round 2 stays the default.
+Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
+
 ## Data contract
 Session/player IDs, sequence/tick, object ownership, authoritative revision, bandwidth and replay state.
 

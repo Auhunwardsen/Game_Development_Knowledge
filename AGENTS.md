@@ -22,3 +22,4 @@
 5. Start sub-agents only when the user or the task's own instructions ask for them.
 6. Assistant memory holds a pointer to this record, not a copy, so it cannot go stale. Always read the newest `learned/latest`.
 7. A new skill is not added until it is learned: give it a concept, a testable scope and, where possible, a source or check in the same commit. Tests fail otherwise, and `learned/latest` must not move. Re-check it in a later session, and update any older concept it changes.
+8. References always move forward. Every session, and every retraining, adds at least 50 new inspected sources: papers, official documentation, open source projects, conference and expo talks, and videos with readable text. It also re-checks at least 10 of the oldest ones and updates changed versions, setting `last_checked`. A page with no usable finding, or a recording nobody watched, stays a lead and does not count. Never pad the number; report a shortfall and its reason.

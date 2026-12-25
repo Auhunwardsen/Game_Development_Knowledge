@@ -84,14 +84,17 @@ func t_rover() -> Dictionary:
 
 func t_stacking() -> Dictionary:
 	var out := {}
-	for ratio: float in [1.0, 100.0]:
-		var w := room(); body(w, StaticBody3D.new(), box(20, 1, 20), Vector3(0, -.5, 0)); var bs: Array[RigidBody3D] = []
-		for i in 8:
-			var b := RigidBody3D.new(); b.mass = ratio if i == 7 else 1.0; body(w, b, box(1, 1, 1), Vector3(0, .5 + i, 0)); bs.append(b)
-		await steps(600); var drift := 0.0; var sink := 0.0
-		for i in 8: drift = maxf(drift, Vector2(bs[i].position.x, bs[i].position.z).length()); sink = maxf(sink, .5 + i - bs[i].position.y)
-		out["top_mass_x%d" % int(ratio)] = {"max_drift_m": snappedf(drift, .0001), "max_sink_m": snappedf(sink, .0001)}; w.get_parent().free()
-	return out
+	for rate: int in [60, 240]:
+		Engine.physics_ticks_per_second = rate
+		for ratio: float in [1.0, 5.0, 10.0, 20.0, 50.0, 100.0]:
+			var w := room(); body(w, StaticBody3D.new(), box(20, 1, 20), Vector3(0, -.5, 0)); var bs: Array[RigidBody3D] = []
+			for i in 8:
+				var b := RigidBody3D.new(); b.mass = ratio if i == 7 else 1.0; body(w, b, box(1, 1, 1), Vector3(0, .5 + i, 0)); bs.append(b)
+			await steps(10 * rate); var drift := 0.0; var sink := 0.0
+			for i in 8: drift = maxf(drift, Vector2(bs[i].position.x, bs[i].position.z).length()); sink = maxf(sink, .5 + i - bs[i].position.y)
+			out["%dhz_top_mass_x%d" % [rate, int(ratio)]] = {"stands": sink < .5, "max_drift_m": snappedf(drift, .0001), "max_sink_m": snappedf(sink, .0001)}; w.get_parent().free()
+	Engine.physics_ticks_per_second = 60
+	check(out["60hz_top_mass_x1"].stands, "equal-mass stack stands"); return out
 
 func t_character() -> Dictionary:
 	var w := room(); var c: Node3D = load("res://assets/character.glb").instantiate(); w.add_child(c)

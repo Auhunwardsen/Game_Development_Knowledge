@@ -1,4 +1,101 @@
 {
+ "game-dev/production-and-design/concept-and-research/scope-and-risk": {
+  "concept": "Prototype the riskiest feature first, in throwaway form.",
+  "test": "The biggest unknown has a yes or no before art begins.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/production-and-design/production-management/milestone-gates": {
+  "concept": "End each milestone with a playable build and a short pass or fail list.",
+  "test": "Someone outside the team can finish the build.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/production-and-design/production-management/change-control": {
+  "concept": "Keeping the shared code line stable and engine and game teams talking closely were key process points. Protect the main code line with automatic tests.",
+  "test": "No untested change reaches the main line.",
+  "status": "verified",
+  "sources": [
+   "b7863ddc290657aa0cf043b377ab2dd50658aeaecd11c0bb59d750e6778e5c11"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/production-and-design/player-experience-design/game-feel": {
+  "concept": "Longer questionnaires were more repeatable; among short ones, enjoyment and recommendation held up best. Track enjoyment and recommendation between builds.",
+  "test": "Use the same questions every playtest.",
+  "status": "verified",
+  "sources": [
+   "7b6b3329d3dd680b4db149877a3e955df09b12cfdc8680683a0c551bddf597c3"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/production-and-design/player-experience-design/difficulty-curves": {
+  "concept": "Most adaptive games change difficulty from gameplay data using simple rules. Start with simple rules from deaths and retries.",
+  "test": "Struggling testers see fewer repeats without noticing the change.",
+  "status": "verified",
+  "sources": [
+   "58a9a23d83f0f70f0576ad00d4aea4274cdbef8657a985189d97ac1be4749178"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/blockout": {
+  "concept": "Build the level or prop from plain boxes at real size first; fix scale and flow before detail.",
+  "test": "A 1.8 m character fits through every door and over every step.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/uv-unwrapping": {
+  "concept": "Keep texel density even across a scene and hide seams along hard edges.",
+  "test": "A checker texture shows equal squares on neighboring props.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design": {
+  "concept": "Make kit pieces snap to one grid with shared edge profiles.",
+  "test": "Random kit layouts show no gaps or overlaps.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
+  "concept": "Put the pivot where the object turns or rests, such as a door hinge or a wheel center.",
+  "test": "Rotate it in the engine; it must not swing off its mount.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/rig-ready-meshes": {
+  "concept": "Place edge loops around elbows, knees and shoulders so bends keep volume.",
+  "test": "Bend each joint to its limit and check for collapse.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/interactive-props/hinges-and-grips": {
+  "concept": "Give doors and handles named sockets for the hinge and each hand.",
+  "test": "Hand to handle error stays under 2 cm through the motion.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/rigging-and-animation/skeletal-rigging/retargeting": {
+  "concept": "Match rest poses and scale root motion by leg length when moving animation between bodies.",
+  "test": "Planted feet stay within 1 cm after retargeting.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes": {
+  "concept": "Set the pelvis from the lower foot, then place each foot on the ground with IK.",
+  "test": "No foot is above or below a step by more than 1 cm.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
  "game-dev/rigging-and-animation/motion-systems/blending": {
   "concept": "Keep animation source clips separate from runtime blend and transition control.",
   "test": "",
@@ -8,12 +105,66 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/rigging-and-animation/motion-systems/motion-matching": {
+  "concept": "Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal.",
+  "test": "Direction changes respond within 0.2 s without foot sliding.",
+  "status": "verified",
+  "sources": [
+   "a154da2fb4dbb1664921b13e6988ccbcd7d4a3e9c20b6877f6e0c0b603582788"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain": {
+  "concept": "Large terrain scaled from phones to PCs by virtualizing more than textures; layered materials replace fixed types. Stream terrain in tiles.",
+  "test": "No visible holes when crossing tiles at top speed.",
+  "status": "verified",
+  "sources": [
+   "e2f21562a8f3e27daa1f98f9e9f3b9a6022b741bd5c4558548cf586f7a1644fd"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/foliage": {
+  "concept": "Meshes become 128-triangle clusters chosen by on-screen error; grass, leaves and tiny instances are the weak cases. Use Nanite for solid objects and test foliage separately.",
+  "test": "Profile a dense foliage view against normal LODs.",
+  "status": "verified",
+  "sources": [
+   "da40771ae901e714af936d826daef576342a58a58a1bfe750f7eac2145d06695"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/water": {
+  "concept": "Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water.",
+  "test": "No popping when the camera rises.",
+  "status": "verified",
+  "sources": [
+   "b08527ef71de17312bff4f820450b5f84c841c5f7ba760485ec046b294ef62fa"
+  ],
+  "updated": "2026-12-25"
+ },
  "game-dev/worlds-and-level-development/procedural-generation": {
   "concept": "Mesh construction depends on primitive type and correctly typed vertex/index arrays.",
   "test": "",
   "status": "verified",
   "sources": [
    "27db3aa11f8cf96163d7a2285e4096ce879e40dca44a4b1352d79327e4df9670"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/procedural-generation/constraint-solving": {
+  "concept": "Learned generators suffer from tiny training sets and can produce unplayable content. Pair any generator with hard rules and a repair step.",
+  "test": "Every generated level must pass the rule checker.",
+  "status": "verified",
+  "sources": [
+   "f9cd50fbdc9129850affb7caf95720b81d1ba578f8c321a40f113df5a29b44d0"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/procedural-generation/validation": {
+  "concept": "Function metrics matched judges (0.84-0.85); no metric captured beauty or adaptability, and chance is possible. Automate function checks and leave beauty to people.",
+  "test": "Report both scores separately.",
+  "status": "verified",
+  "sources": [
+   "69db6082c984438e8085fda1b9816dc390024c62b989d14ab71aa74672d65335"
   ],
   "updated": "2026-12-25"
  },
@@ -27,11 +178,82 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/materials-shaders/pbr": {
-  "concept": "Distinguish shared mesh material, instance surface material, override and overlay.",
+  "concept": "Distinguish shared mesh material, instance surface material, override and overlay. The Smith function is the more accurate choice; its height-correlated form costs about the same. Use height-correlated Smith with GGX.",
   "test": "",
   "status": "verified",
   "sources": [
-   "cf625557d6839cc089c1c5a9436b3bdf7c258894d47da8c547eb69e252c5a2e2"
+   "cf625557d6839cc089c1c5a9436b3bdf7c258894d47da8c547eb69e252c5a2e2",
+   "5a54c63b8aff331ba012f31297e864832375cd4544707ad8bc1fe21b2eb8e558"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/materials-shaders/procedural-materials": {
+  "concept": "Fixes energy loss and dark rings in rough matte materials at about 3 times the evaluation cost. Consider it for clay, dust and stone.",
+  "test": "White furnace test on a matte sphere.",
+  "status": "verified",
+  "sources": [
+   "a6f358c552171a8109020b5b122a57fec32b9c0e356c0d961575938ddc993e6a"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/global-illumination": {
+  "concept": "Lumen combines distance-field ray tracing, a surface cache, hardware rays and final gathering, from consoles up to high-end PCs. Budget Lumen per platform and keep a fallback.",
+  "test": "Measure GPU time with Lumen on and off.",
+  "status": "verified",
+  "sources": [
+   "e5a0d17d7a7da6e3274887bbe43edc1498a8273b8304eefddd398176ad744204"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/reflections": {
+  "concept": "Cheaply restores light lost on rough metals under image-based lighting; less accurate for small lights. Add it when rough metals look too dark.",
+  "test": "White furnace test: a white rough metal must not darken.",
+  "status": "verified",
+  "sources": [
+   "bcb16e254953dc3373f695479e494bf12c1c85975793b9c7c6b2213d19224a4c"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/gpu-compute": {
+  "concept": "Per-pixel ray budgets kept quality steady, and giving an upscaler less to solve improved quality and cost. Set a fixed GPU budget and let detail vary.",
+  "test": "GPU time stays within budget during fast camera turns.",
+  "status": "verified",
+  "sources": [
+   "8ecea79bb860f2c3307c70a11c74318989b25ea799021a0fbd68797202850b47"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/lighting-camera-cinematics/exposure": {
+  "concept": "Fix exposure limits so moving from dark to bright stays readable.",
+  "test": "Key objects stay visible 1 s after leaving a dark room.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/sound-modeling/material-acoustics": {
+  "concept": "Limiting contact force and varying pressure made scraping and rolling sounds most believable to listeners. Drive scrape sounds from contact force and speed, not a loop.",
+  "test": "Volume and pitch must follow slide speed.",
+  "status": "verified",
+  "sources": [
+   "00b78d3769f9e338dce69f82fa7cebba96458a3b0e39cb42d520cedaf8560d2e"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/sound-modeling/synthesis": {
+  "concept": "6,000 synthetic clips in 30 categories; footsteps use physically informed plus additive synthesis. License not stated. Combine a thud and a texture layer for footsteps; do not train on it until the license is clear.",
+  "test": "Compare the spectrum of a synthetic step with a recording.",
+  "status": "verified",
+  "sources": [
+   "41effa5cf014fc76f8fad5d3729c2d17eaacd44f0fef123362a7d170a640c35f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/sound-modeling/sound-variation": {
+  "concept": "30 listeners rated learned variations above simple procedural ones, but real recordings scored best. Record several real takes first, then vary them.",
+  "test": "Blind-test variations against recordings.",
+  "status": "verified",
+  "sources": [
+   "83c519076a93ec331a3dfbbaeff8d18e47011dbf35fc92126369b81531e8fec0"
   ],
   "updated": "2026-12-25"
  },
@@ -42,6 +264,13 @@
   "sources": [
    "7316cdaa7a9e12004195ee2d458ad5ddcb08d3d132682487b1d8988637907d72"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/audio-modeling/loudness": {
+  "concept": "Mix to one loudness target and leave peak headroom.",
+  "test": "Measured loudness stays within 1 LU of the target.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/audio-and-music/sound-design-spatial-audio": {
@@ -63,6 +292,70 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/gameplay-and-controls/player-control/feedback": {
+  "concept": "Over 80 users in 2 games lost about 25% performance per 100 ms of added delay. Show instant local feedback before the server answers.",
+  "test": "Add 100 ms of delay and confirm input still gets a response within one frame.",
+  "status": "verified",
+  "sources": [
+   "d19a9d84abb37d38343e027b9d029c6529b756c89f7710d4f8ae0af51abb3470"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/gameplay-and-controls/game-mechanics/state-machines": {
+  "concept": "List allowed state changes in one table and reject the rest.",
+  "test": "Random input for 10 minutes never reaches an invalid state.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation": {
+  "concept": "Choosing the next test settings with active learning reached in about 70 samples a level random testing never did. Let results pick the next balance test.",
+  "test": "Beat random settings with the same number of tests.",
+  "status": "verified",
+  "sources": [
+   "2a61aa1aa8899219b07a81e4375b6cbfbff7870cac34313b71c0c74a3134255d"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/single-player-narrative/single-player-narrative/narrative-structure": {
+  "concept": "Give each act one clear change in goal, place or stakes.",
+  "test": "Testers can say what changed after each act.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/single-player-narrative/single-player-narrative/branching-dialogue": {
+  "concept": "Store choices as named flags and let branches rejoin so content stays manageable.",
+  "test": "Every line is reachable and no flag is read before it is set.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/single-player-narrative/single-player-narrative/objectives": {
+  "concept": "Splitting quests into sub-goals reached more targets than random or reinforcement-learning testers; failed on very long quests. Give each objective small checkable sub-goals.",
+  "test": "Each sub-goal has a flag a test can read.",
+  "status": "verified",
+  "sources": [
+   "a7554c3954e1597d558981ae2fb8bc272cbac6d161ac32a5aeec2a10705edc88"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/single-player-narrative/story-production/localization": {
+  "concept": "Write whole sentences with named placeholders; never build sentences from pieces.",
+  "test": "A pseudo-translated build shows no broken sentences.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees": {
+  "concept": "Both controlled the robot equally well; behavior trees stayed easier to maintain as the task grew. State machines for small fixed NPCs, behavior trees for growing ones.",
+  "test": "Add one behavior and count the edits needed.",
+  "status": "verified",
+  "sources": [
+   "e59129c0cc4d361d4d576ed557f5d041d851ee4affc61494cfc4a054ecdd4cdf"
+  ],
+  "updated": "2026-12-25"
+ },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance": {
   "concept": "Treat local avoidance and pathfinding as different systems; avoid applying outdated API without version check.",
   "test": "",
@@ -70,6 +363,20 @@
   "sources": [
    "886a9f43b2b6b577216d7f5395ce8c92f42abdcd499dd34d6678691cfdf5d67f"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/perception": {
+  "concept": "Give sight a cone, a distance, a blocked-view check and a short delay before reacting.",
+  "test": "An NPC never reacts through a wall.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/npc-ai-and-behavior/simulation-intelligence/crowds": {
+  "concept": "Spread path requests over several frames and lower update rates for distant agents.",
+  "test": "Adding 100 agents causes no frame spike.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/physics-destruction": {
@@ -110,11 +417,12 @@
   "check": "training/suite/batches/0002/timestep_check.py"
  },
  "game-dev/physics-and-vehicles/physics-destruction/collision-filtering": {
-  "concept": "Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin.",
+  "concept": "Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin. Fixed 1/60 s steps with 4 sub-steps are recommended; bullet collision only for a few fast bodies. Mark only fast objects for continuous collision.",
   "test": "",
   "status": "verified",
   "sources": [
-   "0bf73c3a05d8bb0bddf32610081e3e2191731a69fc4b8b839d39e94ff378c909"
+   "0bf73c3a05d8bb0bddf32610081e3e2191731a69fc4b8b839d39e94ff378c909",
+   "b959ef1cea4abc562168b044f806d733dad1beb97bbcc3c7b33820eafe6a40bb"
   ],
   "updated": "2026-12-25"
  },
@@ -145,12 +453,64 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/physics-and-vehicles/vehicles/ground-handling": {
+  "concept": "A racing simulator runs custom C++ physics at 1,000 Hz beside Godot for tire and steering detail. Run tire physics faster than the main loop when handling matters.",
+  "test": "Lap times match at 60 and 144 fps.",
+  "status": "verified",
+  "sources": [
+   "c176603cb0778d583ccad84a0c7054073d19b51ad6d08eb1d7a991fcdd6368b5"
+  ],
+  "updated": "2026-12-25"
+ },
  "game-dev/physics-and-vehicles/vehicles/wheel-suspension": {
   "concept": "Helpers compute damping from spring rate, sprung mass and damping ratio, and distribute sprung mass across springs.",
   "test": "",
   "status": "verified",
   "sources": [
    "49dacbedf99eb106dc1430cf60d863436f7c90bf366cbb1ffbe8f85a5dc8be5f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/vehicles/vehicle-entry-exit": {
+  "concept": "Reserve the seat on the server, then animate; pick an exit point that is not blocked.",
+  "test": "Two players pressing at once never share a seat.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/soft-simulation/cloth": {
+  "concept": "Makes cloth stiffness independent of time step and iteration count; very few iterations still add softness. Prefer XPBD over PBD for cloth and ropes.",
+  "test": "Cloth stretch at 60 and 120 Hz must match within a few percent.",
+  "status": "verified",
+  "sources": [
+   "5170b6476dc41cc183058112328896e4db4055077058480273ecd980667d551f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/soft-simulation/springs": {
+  "concept": "Soft contacts are implicit springs set by frequency and damping, 4 sub-steps by default; fast spin with lasting contact is a weak spot. Tune contact softness by frequency, and test spinning objects.",
+  "test": "Spin a long body on the floor for 10 s and check penetration.",
+  "status": "verified",
+  "sources": [
+   "97d7e706b87d8a91f697ada3966c0ca55cc700cbd814288c0037a57456fe8913"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/soft-simulation/ragdolls": {
+  "concept": "Sub-stepped XPBD handles hard and soft joint limits and stayed stable at a 1:760 mass ratio. Use sub-steps for ragdoll joints.",
+  "test": "Drop a ragdoll 100 times; joints must not separate.",
+  "status": "verified",
+  "sources": [
+   "1980e7c861b7d3bfb399952b4a09f53693d780ccc4cd48d45f6337e1b8c5b759"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/soft-simulation/physics-animation-blending": {
+  "concept": "Ragdolls that follow animation give varied reactions; bad poses and cost must be limited. Blend physics onto animation for hits, with pose limits.",
+  "test": "No joint exceeds its limit in 100 random hits.",
+  "status": "verified",
+  "sources": [
+   "238ee39ddfc4fad19df200da2dda3dde3ee7633be680c26f055290eb16818376"
   ],
   "updated": "2026-12-25"
  },
@@ -163,12 +523,66 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/multiplayer-and-online/multiplayer-networking/reconciliation": {
+  "concept": "Four families: feedback, prediction, time manipulation and world adjustment, split into 11 techniques. Pick a technique per action instead of one for the whole game.",
+  "test": "Inject a wrong prediction and confirm the correction is smooth and final state matches the server.",
+  "status": "verified",
+  "sources": [
+   "1894b561533ce3069da00161a731a4f88dbfa4cb40e87660b1d3afa6b2cd3272"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/lag-testing": {
+  "concept": "42 players: a precise rifle lost about 15% accuracy per 100 ms while a shotgun barely changed. Test each tool or weapon type separately under lag.",
+  "test": "Run every weapon at 0, 50 and 100 ms and compare hit rates.",
+  "status": "verified",
+  "sources": [
+   "fca2200978a1da7ca80fb5352e8c60f33ed65bba73c5884c56e86ba33bfaa617"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/snapshots": {
+  "concept": "The speaker calls shared time between players the most important multiplayer concept. Stamp every snapshot with synchronized time.",
+  "test": "Clock error between clients stays under half a tick.",
+  "status": "verified",
+  "sources": [
+   "5726ad123635aab6ecd5998cfc1c30dc9c82576b3966b18e653dbee89664dbae"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/session-lifecycle/migration": {
+  "concept": "Combines player-hosted and cloud servers, with host handoff between regions and recovery from sudden host loss. Design host loss as a normal event.",
+  "test": "Kill the host mid-mission; state survives.",
+  "status": "verified",
+  "sources": [
+   "ffa32a57ce9ba3aef36611ba75aa567499ef40b0c6441e2d8bfb6f92325c12f9"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/online-safety-and-fairness/fair-play-design": {
+  "concept": "24 players: the advantage depends mostly on the defender's latency and grows with distance from the corner. Check corner fights with a high-latency defender.",
+  "test": "Compare win rates by role at 0, 30 and 60 ms.",
+  "status": "verified",
+  "sources": [
+   "dddadb125883919585b0efee4612d0d39628235a3e997808b83ef920d1d1537e"
+  ],
+  "updated": "2026-12-25"
+ },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility": {
   "concept": "Test logical navigation, control names and descriptions using actual platform screen readers.",
   "test": "",
   "status": "verified",
   "sources": [
    "94f7ab751e72d0a2552c667fa8af43eced9c85f6601c40756b407e2d0e39f3e6"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography": {
+  "concept": "Default text at 1080p should be at least 18 px on PC and 26 px on console, and scale to 200% without loss. Set these as minimum font sizes.",
+  "test": "Render every screen at 200% text and check nothing is cut off.",
+  "status": "verified",
+  "sources": [
+   "73a5659ec7624593cc8ca9368eb9cfa3bcd225c0c000c89d413121d010488c71"
   ],
   "updated": "2026-12-25"
  },
@@ -181,6 +595,13 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles": {
+  "concept": "Name the speaker, keep a solid background and let players resize the text.",
+  "test": "Readable at the smallest supported screen over a bright scene.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/alternative-input": {
   "concept": "230 disabled players: remapping (117) and subtitles (108) were the most used options, then larger text (46). Ship remapping, subtitles and text size first.",
   "test": "",
@@ -188,6 +609,13 @@
   "sources": [
    "7466820a3c5991b7d5577666fa12eee7466022dca5ed65df1e966f517bf3cc96"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion": {
+  "concept": "Offer switches for camera shake, motion blur and screen effects.",
+  "test": "With them off, the camera has no added movement.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/engine-architecture/runtime-systems": {
@@ -200,11 +628,37 @@
   "updated": "2026-12-25"
  },
  "game-dev/engine-architecture/runtime-systems/entity-component-systems": {
-  "concept": "Archetype ECS gave higher and steadier frame rates in one tower-defense simulation. Consider ECS for thousands of similar entities; measure first.",
+  "concept": "Archetype ECS gave higher and steadier frame rates in one tower-defense simulation. Consider ECS for thousands of similar entities; measure first. Random lookups of other entities slow ECS libraries sharply once data outgrows the cache. Avoid entity-to-entity lookups inside hot loops.",
   "test": "",
   "status": "verified",
   "sources": [
-   "ec65f42f1ed3b6947409ad04a369e89e88e4b55e48707eef3e95bd29a176fe14"
+   "ec65f42f1ed3b6947409ad04a369e89e88e4b55e48707eef3e95bd29a176fe14",
+   "def86d53048248759e87b2761a3c2f4522214ef0823ae9cc7d6d47f43b46ee3f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/runtime-systems/game-loop": {
+  "concept": "Separate fixed-rate simulation from drawing and blend between the last two states.",
+  "test": "Results match at 30, 60 and 144 fps.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/runtime-systems/memory": {
+  "concept": "Contiguous data and smaller structs improved throughput, mostly from better cache use; no rendering tested. Pack hot data that thousands of objects read every frame.",
+  "test": "Measure entities per millisecond before and after.",
+  "status": "verified",
+  "sources": [
+   "a65967dfdf8a83536d9dd6ace2e79e5a274ff6ee963588916d2b6ba4c44fe8c6"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/engine-interoperability/units": {
+  "concept": "Moving objects behave best from 0.1 to 10 m and up to about 500 m/s; precision holds to about 5 km from the origin. Keep SI units and re-center large worlds.",
+  "test": "Flag dynamic bodies outside 0.1-10 m at import.",
+  "status": "verified",
+  "sources": [
+   "d56dfadf009cc422ec24a25c24ec0a2c0a0d81f6b8aa9b9c80c406552f353863"
   ],
   "updated": "2026-12-25"
  },
@@ -217,13 +671,82 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/engine-architecture/engine-interoperability/format-validation": {
+  "concept": "The glTF validator and online viewer catch export mistakes before engine import. Run the validator on every glTF export.",
+  "test": "Zero validator errors in the build.",
+  "status": "verified",
+  "sources": [
+   "613e7b0d110a705a7d27d45b6049bdc33530cb296918818ea24ae45d4a9624b4"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/performance-and-platforms/performance-streaming-lod/cpu-profiling": {
+  "concept": "31 players: single spikes of 150 ms or more caused failed precise jumps, and enjoyment fell steadily with spike length. Hunt single long frames first, especially near precise actions.",
+  "test": "Fail a build if any frame in the test route exceeds 75 ms.",
+  "status": "verified",
+  "sources": [
+   "41eb84148fd86d65e8dd8a235a7e5fd5c97e42fda7aa1ab80036e9b0052b0342"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/performance-and-platforms/performance-streaming-lod/lod": {
+  "concept": "A simplifier for messy, multi-part meshes was preferred by 82.5% of viewers over an earlier method. Clean or repair messy meshes before making LODs.",
+  "test": "Compare silhouettes at the switch distance.",
+  "status": "verified",
+  "sources": [
+   "536d55f20b73f0c54a09ea5ef5a06a037baa00fc137572421e517715d4492d86"
+  ],
+  "updated": "2026-12-25"
+ },
  "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing": {
-  "concept": "Measure frame timing trends and drill into profiler; account for collection delay and platform overhead.",
+  "concept": "Measure frame timing trends and drill into profiler; account for collection delay and platform overhead. Small 4-12 ms variations changed perceived smoothness but not aiming time. Fix big spikes before small jitter.",
   "test": "",
   "status": "verified",
   "sources": [
-   "3cd86e8d95002fa2ef235eaca81d495a55512bf0975c35a3843fbffe8805b23d"
+   "3cd86e8d95002fa2ef235eaca81d495a55512bf0975c35a3843fbffe8805b23d",
+   "c7a6f99e93a4be838e3a2d291a3eee8fa8ec660336ab60040a5f5f3014f47690"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/performance-and-platforms/platform-adaptation/mobile": {
+  "concept": "Shipping teams are bringing GPU-driven adaptive detail to phones. Plan mobile detail levels early.",
+  "test": "Hold the frame target for 20 minutes on a warm phone.",
+  "status": "verified",
+  "sources": [
+   "8773b44a4bc3afa47d4b489c9c2433b7dab251ef657bce439feca2e26b25a34d"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/performance-and-platforms/platform-adaptation/scalable-settings": {
+  "concept": "21 players: stutter hurt score and smoothness; graphics quality mostly changed looks. Drop graphics quality before accepting stutter.",
+  "test": "Lowest preset must remove spikes on the target PC.",
+  "status": "verified",
+  "sources": [
+   "464c8bf40046b0f6be8cd9a1245611895b52ba235cb8d0e4b59d120fd209224e"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/capture-workflow/motion-capture": {
+  "concept": "Single-camera capture at 25 fps uses detected foot contacts and physics to stop floating and sliding. Clean video capture with contact labels before use.",
+  "test": "Foot drift under 1 cm while planted.",
+  "status": "verified",
+  "sources": [
+   "8fe934749f9e624fca73008e4d028c6f024aed98320b8a15ca4d9f417e287639"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/asset-pipeline/naming-conventions": {
+  "concept": "Use one prefix per asset type and check names at import.",
+  "test": "A wrongly named file fails the import check.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/asset-pipeline/version-control": {
+  "concept": "Keep binary art in large-file storage with locks, and code in normal Git.",
+  "test": "Two people cannot overwrite the same asset.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa": {
@@ -235,6 +758,40 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/tools-and-content-pipeline/tooling-build-qa/regression-testing": {
+  "concept": "A planner built from game logs found winning action plans quickly in a role-playing demo; poor fit for fast action games. Use planners for quests and crafting, bots for action.",
+  "test": "The planner still finds a win after each content change.",
+  "status": "verified",
+  "sources": [
+   "4b3994178eabb56934765380216ca977e47b6b01169654749509dca4367e7f5b"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/tooling-build-qa/automated-validation": {
+  "concept": "Bots can explore a level by turning its navigation mesh into a graph; no numbers were reported. Send a bot to every reachable area each build.",
+  "test": "Bot reaches all key locations.",
+  "status": "verified",
+  "sources": [
+   "97e040b1beb3a3433b297387153a6401e797e6d0efc87fdeddb62d1e25dc986d"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/testing-release-and-operations/quality-assurance/playtests": {
+  "concept": "63 bug categories in 8 groups; testing is still mostly manual and sound bugs are almost untested. Use the 8 groups as a playtest checklist, including sound.",
+  "test": "Each playtest covers all 8 groups.",
+  "status": "verified",
+  "sources": [
+   "95dfd355423c24f8c66f21685b39465f1ed5750938a139f553d55f33d7a3f8e8"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/testing-release-and-operations/quality-assurance/performance-regression": {
+  "concept": "Replay one fixed route each build and compare slow-frame time, not only the average.",
+  "test": "Fail when the slowest 5% gets 10% worse.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
  "game-dev/testing-release-and-operations/release-engineering": {
   "concept": "Validate target architecture and packaged runtime rather than shipping editor binaries.",
   "test": "",
@@ -242,6 +799,22 @@
   "sources": [
    "8738afb0ef16843eedc7fdb98974660d1c12006c10fb4bf2c77ad30fbe79d312"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/testing-release-and-operations/release-engineering/patching": {
+  "concept": "Crashes, graphics and triggered events were the bugs most likely to come back after a fix. Add a regression test for every fixed crash.",
+  "test": "A fixed bug stays fixed for the next 3 builds.",
+  "status": "verified",
+  "sources": [
+   "46e291889e122de2e6256816760050346010a3c7364e47a944483f39e8abbda7"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/data-engineering/deduplication": {
+  "concept": "Remove near-duplicates before splitting data, and keep families in one split.",
+  "test": "No test item has a close match in training.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/research-and-model-training/training-and-evaluation/holdouts": {
@@ -253,6 +826,31 @@
   ],
   "updated": "2026-12-25"
  },
+ "game-dev/research-and-model-training/training-and-evaluation/reproducibility": {
+  "concept": "A 32-item checklist in 8 modules covering data, code, leakage, uncertainty and generalization. Complete it for each accepted model.",
+  "test": "A stranger can rerun the result from the repository.",
+  "status": "verified",
+  "sources": [
+   "6602f2b8ffc16eec16c6fe6bd5c07b979ee79a9003d2b7bd180ae6fb8af166b4"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/reference-coverage/open-code": {
+  "concept": "Free engine with wheeled, tracked and motorcycle vehicles, two character types and deterministic simulation. Read permissive engine code before writing physics from scratch.",
+  "test": "Record license and version for every open source reference.",
+  "status": "verified",
+  "sources": [
+   "fe958afe75461e9e0edd1e690397e85e7174067ca3c4cb42b238d9d5ffb27c57"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/application-toolchains/blender/blender/validation": {
+  "concept": "Run a script that rejects unapplied scale, open meshes and missing UVs before export.",
+  "test": "A deliberately broken file is rejected.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
  "game-dev/application-toolchains/game-engines/godot": {
   "concept": "With Jolt, areas ignore static bodies by default, some joint limits are unsupported and ray face index is off by default. Recheck triggers and joints when switching engines.",
   "test": "",
@@ -260,6 +858,22 @@
   "sources": [
    "1b845ec87376442d22295bcf2f4aee38c028914d956bc8a35b6eb2613118f437"
   ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine": {
+  "concept": "UE 5.8 adds reusable Dataflow templates for physics and destruction assets; Epic compares Nanite with normal LODs. Use Dataflow templates for repeated destructible props.",
+  "test": "Confirm the feature exists in the project engine version.",
+  "status": "verified",
+  "sources": [
+   "5c955ebad848d7522ae16d3a80bfbd1031deb102a4ec43a32d5b408d01fe9d56"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/validation": {
+  "concept": "Check imported assets in Unreal for scale, bone count, collision and missing materials.",
+  "test": "The import report shows zero warnings.",
+  "status": "draft",
+  "sources": [],
   "updated": "2026-12-25"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise": {
@@ -382,25 +996,27 @@
   "check": "lab/godot/lab.gd"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees/behavior-tree-versus-state-machine": {
-  "concept": "Behavior trees centralize switching logic, which improves modularity over state machines. Prefer behavior trees when NPC logic will grow.",
+  "concept": "Behavior trees centralize switching logic, which improves modularity over state machines. Prefer behavior trees when NPC logic will grow. In simulation, edits to behavior trees stayed constant while state machine edits grew with size (6 against 26 changes). Expect state machines to get costly past a handful of states.",
   "test": "Compare edit effort, reactivity and cost for the same NPC in both designs before choosing one.",
   "status": "verified",
   "sources": [
-   "c11e7205ee4f3c1e715187b85f45726a7ffc1e03ab62ea7b104a797a8e3c5d9c"
+   "c11e7205ee4f3c1e715187b85f45726a7ffc1e03ab62ea7b104a797a8e3c5d9c",
+   "d2173d8ffb66040185aa89a5bdeac3b66ac8570874dd97e3e5f4ff3b55c60adc"
   ],
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/physics-destruction/stability/substeps-versus-iterations": {
-  "concept": "Many sub-steps with one iteration beat one step with many iterations; limits are damping, per-frame collision detection and float precision. Spend physics budget on sub-steps first; keep continuous collision on.",
+  "concept": "Many sub-steps with one iteration beat one step with many iterations; limits are damping, per-frame collision detection and float precision. Spend physics budget on sub-steps first; keep continuous collision on. Our own chain test agrees: for the same number of solves, sub-steps left roughly 10 to 40 times less stretch.",
   "test": "Compare sub-steps with solver iterations at equal cost on stretch, stacking and joint error.",
   "status": "verified",
   "sources": [
    "359df8dad81873f33fc56c373e188748ba2488dd72321ce85d978197f2476177"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "training/suite/batches/0004/substep_check.py"
  },
  "game-dev/physics-and-vehicles/physics-destruction/stability/extreme-mass-ratio-stacks": {
-  "concept": "Find the mass ratio at which stacks collapse per engine and set a design limit below it.",
+  "concept": "In an 8-box stack at 60 Hz, a top box 50 times heavier collapsed in Jolt and 20 times heavier collapsed in Godot Physics. At 240 Hz Jolt held 100 times and Godot Physics held 20. Raise the physics rate or keep the ratio under about 10.",
   "test": "",
   "status": "verified",
   "sources": [],
@@ -416,7 +1032,7 @@
   "check": "lab/godot/lab.gd"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction": {
-  "concept": "25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction.",
+  "concept": "25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes.",
   "test": "Beat linear and ridge prediction on held-out movement, including a movement style absent from training.",
   "status": "verified",
   "sources": [

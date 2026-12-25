@@ -1,0 +1,142 @@
+{
+ "round": 3,
+ "task": "remote player position prediction, 50-250 ms",
+ "runs": 128,
+ "optimizer_updates": 1024000,
+ "control_updates": 128000,
+ "damping": 1.0,
+ "selected": {
+  "hidden": 48,
+  "learning_rate": 0.003,
+  "seed": 3,
+  "phase": "post_tuning",
+  "sha256": "b78f2fbbfc6681e5710c3a87c3679195092d7f3e5fa279f1db0a41a3d9ce25e8"
+ },
+ "rmse_m": {
+  "val": {
+   "model": 0.1553,
+   "hold": 1.1995,
+   "linear": 0.19733,
+   "damped_linear": 0.19733,
+   "ridge": 0.17125
+  },
+  "test_walk": {
+   "model": 0.20669,
+   "hold": 0.67212,
+   "linear": 0.25875,
+   "damped_linear": 0.25875,
+   "ridge": 0.22658
+  },
+  "test_vehicle": {
+   "model": 0.07702,
+   "hold": 1.5736,
+   "linear": 0.12403,
+   "damped_linear": 0.12403,
+   "ridge": 0.10005
+  },
+  "test_skate": {
+   "model": 0.10415,
+   "hold": 0.78177,
+   "linear": 0.1233,
+   "damped_linear": 0.1233,
+   "ridge": 0.10702
+  },
+  "test_unseen_dash": {
+   "model": 0.75036,
+   "hold": 1.07971,
+   "linear": 0.73502,
+   "damped_linear": 0.73502,
+   "ridge": 0.76054
+  }
+ },
+ "rmse_ratio_95ci": {
+  "test_walk": {
+   "model_vs_linear": [
+    0.7868,
+    0.8105
+   ],
+   "model_vs_ridge": [
+    0.9034,
+    0.9209
+   ]
+  },
+  "test_vehicle": {
+   "model_vs_linear": [
+    0.6103,
+    0.6319
+   ],
+   "model_vs_ridge": [
+    0.7563,
+    0.7822
+   ]
+  },
+  "test_skate": {
+   "model_vs_linear": [
+    0.8371,
+    0.8519
+   ],
+   "model_vs_ridge": [
+    0.9658,
+    0.9806
+   ]
+  },
+  "test_unseen_dash": {
+   "model_vs_linear": [
+    1.014,
+    1.0281
+   ],
+   "model_vs_ridge": [
+    0.9815,
+    0.9917
+   ]
+  }
+ },
+ "val_by_phase": {
+  "pretraining": {
+   "mean": 0.28533,
+   "best": 0.23993,
+   "worst": 0.35502
+  },
+  "fine_tuning": {
+   "mean": 0.16044,
+   "best": 0.15565,
+   "worst": 0.16797
+  },
+  "post_tuning": {
+   "mean": 0.16013,
+   "best": 0.1553,
+   "worst": 0.16774
+  }
+ },
+ "post_tuning_improved_runs": 126,
+ "no_pretraining_control_first16": {
+  "control_mean": 0.15744,
+  "pretrained_then_fine_tuned_mean": 0.16045,
+  "note": "control used 8000 task updates; fine tuning used 4000 after 2500 pretraining updates"
+ },
+ "round2_model_rmse_m": {
+  "val": 0.15579,
+  "test_walk": 0.20238,
+  "test_vehicle": 0.07756,
+  "test_skate": 0.11185,
+  "test_unseen_dash": 0.78179
+ },
+ "ratio_95ci_vs_round2_model": {
+  "test_walk": [
+   1.0163,
+   1.0261
+  ],
+  "test_vehicle": [
+   0.9867,
+   0.9997
+  ],
+  "test_skate": [
+   0.9261,
+   0.9362
+  ],
+  "test_unseen_dash": [
+   0.9561,
+   0.9636
+  ]
+ }
+}

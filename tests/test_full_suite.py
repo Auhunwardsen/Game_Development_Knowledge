@@ -80,4 +80,15 @@ class FullSuiteTests(unittest.TestCase):
  def test_lab_reports(self):
   for f in ('jolt','godot_physics'):
    r=json.loads((root/f'lab/report_{f}.json').read_text());self.assertEqual(r['failures'],[]);self.assertEqual(r['network']['commits'],1);self.assertLess(r['predictor']['max_difference_from_training_code_m'],.001)
+ def test_retraining_brings_50_sources(self):
+  led={(r['category_id'],r['canonical_source_id']):r['status'] for r in json.loads((root/'training/suite/ledger.json').read_text())['references']}
+  for b in sorted((root/'training/suite/batches').iterdir()):
+   if b.name<'0004' or not (list(b.glob('*/report.json'))+list(b.glob('report.json'))) or (b/'shortfall.md').is_file():continue
+   refs=[r for r in json.loads((b/'references.json').read_text()) if r['status']=='inspected'];self.assertGreaterEqual(len({r['uri'] for r in refs}),50,b.name)
+   for r in refs:self.assertTrue(r['finding'] and r['applied']);self.assertEqual(led[r['category_id'],r['canonical_source_id']],'inspected')
+ def test_batch_0004(self):
+  b=root/'training/suite/batches/0004';r=json.loads((b/'round3/report.json').read_text());self.assertGreater(r['ratio_95ci_vs_round2_model']['test_walk'][0],1);self.assertLess(r['rmse_ratio_95ci']['test_skate']['model_vs_ridge'][1],1)
+  s=importlib.util.spec_from_file_location('sc',b/'substep_check.py');c=importlib.util.module_from_spec(s);s.loader.exec_module(c)
+  for x in json.loads((b/'substep_report.json').read_text()):self.assertLess(x['substeps_only_stretch_pct']*5,x['iterations_only_stretch_pct'])
+  self.assertLess(c.chain(10,1,1,seconds=2)*5,c.chain(1,10,1,seconds=2))
 if __name__=='__main__':unittest.main()
