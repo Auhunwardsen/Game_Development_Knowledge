@@ -14,6 +14,7 @@ Four skills in one. Read only what the task needs.
 | 3D models, photo or video reconstruction, sound and audio | `modules/multimodal-modeling/GUIDE.md` |
 | Blender, engines, audio tools, export and build pipelines | `modules/game-creation-toolchain/GUIDE.md` |
 | One specific area, such as vehicles or level design | the matching file in `docs/domains/` |
+| Key concept and test for one skill in the tree | search `docs/CONCEPTS.md`; treat drafts as unchecked |
 | Research behind a rule, by area | `docs/SCIENTIFIC_EVIDENCE.md` |
 | Working, tested code to adapt | `examples/` (see below) |
 | Making parts work together | `docs/INTEGRATION_CONTRACT.md` |

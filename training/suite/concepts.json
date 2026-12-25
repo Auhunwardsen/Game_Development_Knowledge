@@ -1,0 +1,518 @@
+{
+ "game-dev/rigging-and-animation/motion-systems/blending": {
+  "concept": "Keep animation source clips separate from runtime blend and transition control.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "d81cdbeb6165d9a3e4c5e2c414524e1c06dbb70c84cf78d57d824a56523f1af1"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/procedural-generation": {
+  "concept": "Mesh construction depends on primitive type and correctly typed vertex/index arrays.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "27db3aa11f8cf96163d7a2285e4096ce879e40dca44a4b1352d79327e4df9670"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/world-simulation-persistence": {
+  "concept": "Explicitly identify persistent objects and their serialized state; configuration persistence is distinct.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "a057f43b092b8df2b020d0d1e853fbc1b7963e2396f5c6115ae41c7055be8192"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/materials-and-rendering/materials-shaders/pbr": {
+  "concept": "Distinguish shared mesh material, instance surface material, override and overlay.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "cf625557d6839cc089c1c5a9436b3bdf7c258894d47da8c547eb69e252c5a2e2"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/audio-modeling": {
+  "concept": "Track sample rate, channel layout and format separately during audio interchange; no music downloaded.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "7316cdaa7a9e12004195ee2d458ad5ddcb08d3d132682487b1d8988637907d72"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/sound-design-spatial-audio": {
+  "concept": "Audio buses and effects need explicit hardware processing budgets. Wave methods are accurate but costly; ray methods are fast and suit high frequencies; hybrids balance both. Use geometric or baked hybrid propagation in games.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "cd902535fc4e0e3c0b4e2e9cba73908076b20e8f9c40f7f1b0e45d47aa4eec95",
+   "67ada839da9e731f19966520c7e5fb9cb9408eda12d843dc057c558e1fc52eac"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/gameplay-and-controls/player-control/input-abstraction": {
+  "concept": "Use semantic action names with remappable device input bindings.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "367d2c9b400a53346d350f409b380c88cd5dd4a8900a3f582050a13754bdf03a"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance": {
+  "concept": "Treat local avoidance and pathfinding as different systems; avoid applying outdated API without version check.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "886a9f43b2b6b577216d7f5395ce8c92f42abdcd499dd34d6678691cfdf5d67f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction": {
+  "concept": "Fixed step with an accumulator, a cap on frame time or steps, and render interpolation between the last two states.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "2e79b264de3700a147df89a5ac96eaefe04d60d00443fbdb5973a47d7c7dd4fa"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/rigid-bodies": {
+  "concept": "Sub-steps limited by max step time and max count; callbacks are delayed until the last sub-step, so one collision can produce several in a frame.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "af4018751efb2a7afd41652cd6a3790d66a0f4f590cd4ed3e486ebcba2b207f0"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/contact": {
+  "concept": "LinearCast prevents linear tunneling but long thin bodies with high spin can still pass; time is lost at the hit; some reported contacts may not happen.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "05a7413e4d66d373e440bbd724226e1276291e9371e4942db69b7f2fcbcba89a"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/constraints": {
+  "concept": "Tune springs by frequency and damping ratio. Rule of thumb for semi-implicit Euler: at least 4 steps per oscillation period.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "cddf3b002b19b3066a06a530b0ce1f2b073e61fe62143e736332b8221fb9affa"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/collision-filtering": {
+  "concept": "Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "0bf73c3a05d8bb0bddf32610081e3e2191731a69fc4b8b839d39e94ff378c909"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/stability": {
+  "concept": "Explicit Euler gains energy on a damped spring at 1/100 s; semi-implicit Euler stays stable at the same cost. RK4 is not automatically better.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "dbc7d29af575677bb2548121780a95ef9a617e54d0c3eca33c174f91c85449f7"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/solver-profiling": {
+  "concept": "Extreme mass ratios stretch joints and overlap; continuous collision omits joints and general dynamic-vs-dynamic; more sub-steps improve accuracy.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "5fa503f9fc7b775c0d217a0c178ef039ce506fb14eca1bc126587cb1b192ef7b"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/vehicles": {
+  "concept": "Chaos Vehicles plugin; wheel class and bone per wheel; share a wheel Blueprint only if dimensions and suspension limits match.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "301b2caa7d4ec697098dfc30b03efe1cb633c16b8577918905b99a647a9e2a72"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/vehicles/wheel-suspension": {
+  "concept": "Helpers compute damping from spring rate, sprung mass and damping ratio, and distribute sprung mass across springs.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "49dacbedf99eb106dc1430cf60d863436f7c90bf366cbb1ffbe8f85a5dc8be5f"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/replication": {
+  "concept": "Replicate authority-owned configured properties; peer-specific IDs and resource objects are not portable state.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "744d95007b241965c676412971679ffd58c2dbde2dafe29f396daed0509a4045"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility": {
+  "concept": "Test logical navigation, control names and descriptions using actual platform screen readers.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "94f7ab751e72d0a2552c667fa8af43eced9c85f6601c40756b407e2d0e39f3e6"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast": {
+  "concept": "4.5:1 for standard text, 3:1 for large text, 7:1 in high contrast mode. Automate contrast checks with these ratios.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "3b2c6a133d2b9f6b720da23fc3bfd09a2d821a0bf76bd4481ac45649e53e8713"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/alternative-input": {
+  "concept": "230 disabled players: remapping (117) and subtitles (108) were the most used options, then larger text (46). Ship remapping, subtitles and text size first.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "7466820a3c5991b7d5577666fa12eee7466022dca5ed65df1e966f517bf3cc96"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/runtime-systems": {
+  "concept": "Separate runtime behavior nodes from reusable data resources; shared instances require careful mutation.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "d83a81e0d2f4a78cbe2d3696b88278cd112e63b48c99f66176aff3ceea8bf5e5"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/runtime-systems/entity-component-systems": {
+  "concept": "Archetype ECS gave higher and steadier frame rates in one tower-defense simulation. Consider ECS for thousands of similar entities; measure first.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "ec65f42f1ed3b6947409ad04a369e89e88e4b55e48707eef3e95bd29a176fe14"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/engine-architecture/engine-interoperability/asset-import": {
+  "concept": "Runtime asset delivery differs from authoring; preserve editable source alongside exchange format.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing": {
+  "concept": "Measure frame timing trends and drill into profiler; account for collection delay and platform overhead.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "3cd86e8d95002fa2ef235eaca81d495a55512bf0975c35a3843fbffe8805b23d"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/tooling-build-qa": {
+  "concept": "200 postmortems and 1,035 problems: design, technical and team problems lead; production and management are each about 45%. Track scope and team risks beside technical risks.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "7c58eb3337a093fdbeba57854724c1e5b47d6c23215456a016d817d0a950abbb"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/testing-release-and-operations/release-engineering": {
+  "concept": "Validate target architecture and packaged runtime rather than shipping editor binaries.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "8738afb0ef16843eedc7fdb98974660d1c12006c10fb4bf2c77ad30fbe79d312"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/holdouts": {
+  "concept": "Hold source families or trajectories together when splitting data to reduce leakage.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "806977f3c4d7c639f273429c410862ea1ac69f095ef1bf1a3c34e8b5448e8411"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/application-toolchains/game-engines/godot": {
+  "concept": "With Jolt, areas ignore static bodies by default, some joint limits are unsupported and ray face index is off by default. Recheck triggers and joints when switching engines.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "1b845ec87376442d22295bcf2f4aee38c028914d956bc8a35b6eb2613118f437"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise": {
+  "concept": "Linear blends and vector cubic interpolation are distinct mathematical options. Buffered presentation deliberately lags authoritative simulation to smooth arrival jitter.",
+  "test": "",
+  "status": "verified",
+  "sources": [
+   "bd02236d99910fa30c381a88bae5e8e925a59dcc3c48611ac7d7cb0b17e922c2",
+   "8f0c85bd95d6cc5186bcf96f35023dfb6546440739610978f7b7b7b29bfdf3a6"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/production-and-design/player-experience-design/perceived-balance-validation": {
+  "concept": "71 responses: automated balancing mostly improved perceived balance, unevenly across levels. Confirm simulated balance with people.",
+  "test": "Validate automated balancing with human playtests; pass only if perceived balance improves, not just a simulated win rate.",
+  "status": "verified",
+  "sources": [
+   "70b1c04ccbeae6c071799b67532a007add129e1a8dde843a07e939012839adff"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/quad-preserving-lod": {
+  "concept": "Keeps about 30% more quads than plain quadric reduction with equal or better surface distance. Prefer quad-aware reduction when artists must edit LODs.",
+  "test": "Reduce quad-dominant meshes while keeping editable edge flow; compare quads kept and surface error with plain quadric reduction.",
+  "status": "verified",
+  "sources": [
+   "870a8c92058063f4dfdfcbb6e2670b75c57bb2a53ab76507e1db6a99604f43c8"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/direct-3d-modeling/engine-ready-mesh-gates": {
+  "concept": "Automated gate: closed solids, no zero-area faces, applied scale, valid UVs, no n-gons above quads before tangent export.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/blender/build_assets.py"
+ },
+ "game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement": {
+  "concept": "A network trained on pressure insoles beats height and speed thresholds and tolerates noise better. Treat threshold foot contacts as a draft; verify slide numerically.",
+  "test": "Measure planted-foot drift against authored ground speed after engine import; stay under 1 cm per stance.",
+  "status": "verified",
+  "sources": [
+   "400b957d2d6a2af7edb16322a2d7eb453e75bd51b382719ab15d4cd049ffba07"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale": {
+  "concept": "One tester removed the extra bone by converting the FBX to centimeters and naming the armature Armature. Unconfirmed; test on one asset first.",
+  "test": "Import a Blender character into Unreal with bone count unchanged and every bone at scale 1.",
+  "status": "verified",
+  "sources": [
+   "6865a3c861e62c7374dd8ac859163f84f5ede7b6317ef7b333998219710c65ba"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/worlds-and-level-development/procedural-generation/connectivity-repair": {
+  "concept": "Of 86 papers, most used computed features or human play; only 11 compared with earlier systems. Report a baseline and held-out seeds for any generator.",
+  "test": "Repair disconnected generated levels and prove every open cell reachable on held-out seeds.",
+  "status": "verified",
+  "sources": [
+   "a1bdfece9a4a35d0f0e17dfe57a631faaadd0c21dd4790445e24259c24a17f3a"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/materials-and-rendering/materials-shaders/pbr/rough-specular-energy": {
+  "concept": "GGX has a narrower peak and longer tails and fit ground glass much better than Beckmann; single scattering only, four samples. Use GGX by default; check energy loss at high roughness.",
+  "test": "Check rough GGX materials for energy loss and compare single- and multiple-scattering models in a white furnace test.",
+  "status": "verified",
+  "sources": [
+   "0123a3916bee291356e5dcfa5e29b02bfcadb7bde0469aedcbc21ec538936f33"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps": {
+  "concept": "Original footstep variations without immediate repeats, clipping or DC offset, tied to animation contact events.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/gameplay-and-controls/player-control/movement-controllers/tick-rate-independent-jump": {
+  "concept": "Jump apex within 1 cm between 30 and 120 Hz physics.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/gameplay-and-controls/player-control/input-latency-budget": {
+  "concept": "30 players: each extra 100 ms cut score by 4.4 points and experience by 0.5 of 5. Budget total latency, not only network latency.",
+  "test": "Measure input-to-display latency and hold a stated budget, using human-performance studies to set it.",
+  "status": "verified",
+  "sources": [
+   "3c5945c36b15691b2b735e54717ca4afd6763465b4cf535c06fa13dfe480768d"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/single-player-narrative/single-player-narrative/quest-graphs/softlock-search": {
+  "concept": "Model checking on a compact abstraction finds softlocks and gives counterexamples. Abstract quests to states and search them all.",
+  "test": "Enumerate reachable quest states and prove an ending stays reachable from each; the checker must catch a seeded fault.",
+  "status": "verified",
+  "sources": [
+   "97ed6fc19d7c48e20d8d85de0e18d975ecdc5e077d0b2af969557f8f013c3f07"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/runtime-rebake-and-partial-paths": {
+  "concept": "Bake from simple collision shapes on a background thread; judge reachability by where the path ends. Avoid visual meshes as bake input.",
+  "test": "Reroute after a runtime bake and detect unreachable goals from the path end point, after the map update completes.",
+  "status": "verified",
+  "sources": [
+   "218cff75055ce5ff5ad764ed2c61b02c933db8267684d66360b034832f7bd2cf"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees/behavior-tree-versus-state-machine": {
+  "concept": "Behavior trees centralize switching logic, which improves modularity over state machines. Prefer behavior trees when NPC logic will grow.",
+  "test": "Compare edit effort, reactivity and cost for the same NPC in both designs before choosing one.",
+  "status": "verified",
+  "sources": [
+   "c11e7205ee4f3c1e715187b85f45726a7ffc1e03ab62ea7b104a797a8e3c5d9c"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/stability/substeps-versus-iterations": {
+  "concept": "Many sub-steps with one iteration beat one step with many iterations; limits are damping, per-frame collision detection and float precision. Spend physics budget on sub-steps first; keep continuous collision on.",
+  "test": "Compare sub-steps with solver iterations at equal cost on stretch, stacking and joint error.",
+  "status": "verified",
+  "sources": [
+   "359df8dad81873f33fc56c373e188748ba2488dd72321ce85d978197f2476177"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/stability/extreme-mass-ratio-stacks": {
+  "concept": "Find the mass ratio at which stacks collapse per engine and set a design limit below it.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/physics-and-vehicles/vehicles/wheel-suspension/parked-contact-anchors": {
+  "concept": "Hold a parked vehicle on a slope without creep and release cleanly when driving.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction": {
+  "concept": "25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction.",
+  "test": "Beat linear and ridge prediction on held-out movement, including a movement style absent from training.",
+  "status": "verified",
+  "sources": [
+   "948ccdb1cc430f03a3bb5e4f90ef16958911172e931fcd299e4491fa8410432d"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/multiplayer-and-online/session-lifecycle/reconnect/persistent-player-identity": {
+  "concept": "Keep ownership across reconnects using a persistent player ID, never the transport peer ID.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/automatic-focus-reachability": {
+  "concept": "Prove every control is reachable by directional input and report the ones automatic focus misses.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/interfaces-and-accessibility/ux-testing/localization-layouts/pseudo-localization-width": {
+  "concept": "Survive expanded accented text without clipping in every screen.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/engine-architecture/data-architecture/save-formats/integer-safe-atomic-saves": {
+  "concept": "Survive a truncated write, migrate old versions and round-trip 64-bit IDs exactly.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing/frame-rate-floor-budget": {
+  "concept": "33 players, 3 games: the 95% frame-rate floor predicted experience best (R2 0.97). Budget the slow frames, not the average.",
+  "test": "Budget and test the 95% frame-rate floor, not only the average.",
+  "status": "verified",
+  "sources": [
+   "ccec3a0e94a1f39bb7e3e04409f7efaa0d23a82b5286cf7af4977df1299e4934"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging/deterministic-content-packs": {
+  "concept": "Build the same content twice and get identical hashes.",
+  "test": "",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/testing-release-and-operations/quality-assurance/integration-tests/cross-physics-engine-regression": {
+  "concept": "96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests.",
+  "test": "Run the same gameplay checks on two physics engines and explain every difference.",
+  "status": "verified",
+  "sources": [
+   "aba285b9543de17baa91ff0be4a1b6664de6e2f6491893316d62a10712c49805"
+  ],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/holdouts/unseen-behavior-style-holdouts": {
+  "concept": "Hold out an entire behavior style, not only random samples, and retest with fresh data after any retraining.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "training/suite/batches/0003/train.py"
+ },
+ "game-dev/research-and-model-training/data-engineering/split-isolation/leakage-review-sheet": {
+  "concept": "Eight leakage types; after fixing errors, complex models did no better than logistic regression in the case study. Always compare with a simple model and review leakage.",
+  "test": "Complete a leakage review covering the eight known leakage types before any result is accepted.",
+  "status": "verified",
+  "sources": [
+   "89e415ed581a4474a226bbca69e335fb80f988aa635a0f2e015a3eacb446475a"
+  ],
+  "updated": "2026-12-25"
+ },
+ "game-dev/application-toolchains/blender/blender/headless-python-asset-builds": {
+  "concept": "Build, check and export game assets from a script with no user interface.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/blender/build_assets.py"
+ },
+ "game-dev/application-toolchains/game-engines/godot/headless-engine-testing": {
+  "concept": "Run repeatable gameplay checks from the command line and fail the build on regressions.",
+  "test": "",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "lab/godot/lab.gd"
+ }
+}

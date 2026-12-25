@@ -63,4 +63,8 @@ class RepositoryTests(unittest.TestCase):
     if n.endswith('GUIDE.md') or '/docs/' in n:
      for l in re.findall(r'\]\(([^)#:]+)\)',z.read(n).decode()):self.assertIn(posixpath.normpath(posixpath.join(posixpath.dirname(n),l)),names,n)
    for l in re.findall(r'`((?:modules|docs)/[^`]+\.md)`',z.read('game-development-suite/SKILL.md').decode()):self.assertIn('game-development-suite/'+l,names)
+ def test_concepts(self):
+  import concepts
+  t,c,l=concepts.load();self.assertEqual(concepts.validate(t,c,l),[]);self.assertEqual((root/'docs/CONCEPTS.md').read_text(),concepts.render(t,c))
+  for b,title in concepts.branches(t):self.assertTrue(any(k.startswith(b) for k in c),title)
 if __name__=='__main__':unittest.main()
