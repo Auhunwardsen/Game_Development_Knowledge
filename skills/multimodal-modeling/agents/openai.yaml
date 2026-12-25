@@ -1,0 +1,14 @@
+interface:
+  display_name: Multimodal Modeling
+  short_description: Model geometry, imagery, video, sound and audio
+  default_prompt: Use $multimodal-modeling to learn from authorized references and
+    build a validated original asset.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

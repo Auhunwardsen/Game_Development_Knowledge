@@ -1,5 +1,7 @@
 # Agent knowledge index
 
+Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including direct geometry, picture and video reconstruction, sound and audio.
+
 Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/training](RESEARCH_AND_TRAINING.md) · [maintenance](MAINTENANCE.md). All domain specifications below are engineering design guidance unless a linked evidence record demonstrates implementation.
 
 | Category | Scope |

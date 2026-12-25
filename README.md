@@ -2,10 +2,11 @@
 A private, portable, model- and agent-readable source of reusable game-development skills, original prototypes and auditable research. Separate from other projects.
 
 ## What is here today
-- Two account skill snapshots: Natural Human Animation and Game Development Systems.
+- Three account skill snapshots: Natural Human Animation, Game Development Systems, and Multimodal Modeling.
 - 26 domain specifications, a shared integration contract, source and experiment governance, and agent onboarding instructions.
 - Historical human-motion experiment: 33 actual recordings (not bundled), 14,616 indexed clip metadata rows (not source animation), earlier 1,000-fit results, 1,000,000 readout updates and 10,000 post updates. The measured stronger previous model was retained; the catalogs are rights-gated.
 - First original human animation batch: 12 editable BVH prototypes numerically tested, not visually approved or training-approved. No other completed category assets are implied.
+- Additional five-specialty modeling research and fine/post-tuning plan: [multimodal modeling](docs/MULTIMODAL_MODELING.md); separate reference and training gates.
 - Research and cumulative wave gate: 26 categories, 5,000 new approved items per category per each of 3 initial waves, 500 additional per category in later waves, with at least 10,000 new deduplicated references per wave. New independent fits require appropriate datasets and compute; 130,000 per wave is a target, not executed training.
 
 ## Fast agent onboarding

@@ -13,4 +13,14 @@ class RepositoryTests(unittest.TestCase):
   r=json.loads((root/'research/category-registry.json').read_text())
   a=m.gate(r,{'wave':1,'assets':[],'references':[]})
   self.assertFalse(a['ledger_gate_pass']);self.assertEqual(sum(a['remaining'].values()),130000)
+ def test_multimodal_reference_gate(self):
+  p=root/'skills/multimodal-modeling/scripts/reference_gate.py'
+  spec=importlib.util.spec_from_file_location('reference_gate',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  import json
+  plan=json.loads((root/'research/multimodal-training-plan.json').read_text())
+  self.assertEqual(sum(m.gate(plan,{'wave':1,'references':[]})['remaining'].values()),15000)
+  a=m.gate(plan,{'wave':3,'references':[]})
+  self.assertEqual(sum(a['remaining'].values()),2500);self.assertFalse(a['training_authorized'])
+  self.assertEqual(plan['requested_additional_fine_tuning_optimizer_updates_per_specialty'],100000)
+  self.assertEqual(plan['requested_additional_post_tuning_optimizer_updates_per_specialty'],10000)
 if __name__=='__main__':unittest.main()
