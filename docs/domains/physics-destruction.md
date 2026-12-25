@@ -35,6 +35,12 @@ Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in G
 - Stack limits, 8 boxes, heavier top box: at 60 Hz Jolt held 20 times and Godot Physics 10 times. At 240 Hz Jolt held 100 times and Godot Physics 20 times.
 Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
 
+## Tested guidance (batch 0006)
+- Removing pieces one second after they settle cleared 80 of 80 pieces in Godot and none that were moving; without the rule all 80 stayed.
+- For custom rotation, store angular momentum and renormalize the quaternion each step. A fixed turn rate is wrong for uneven shapes.
+- In Unreal, merge tiny pieces and draw chips as particles. This part is from the documentation, not tested here.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.
 

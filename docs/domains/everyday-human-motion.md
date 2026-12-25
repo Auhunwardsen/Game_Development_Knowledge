@@ -15,6 +15,12 @@ Resolve affordance, contact and support; sequence gaze, posture, wrist reach and
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Tested guidance (batch 0006)
+- Plan the body first, then correct hands onto the object. In one study this raised hand contact from 61% to 100% of the time.
+- No single number predicted how real a clip looked to 48 viewers. Combine several measures with a viewer check.
+- Mood shows mostly in hip bob, head bob and arm reach; speed and sway belong to the person.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Target transform, approximate size/weight, affordance anchors, stance, hand occupancy, trajectory.
 

@@ -7,12 +7,13 @@ import collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
 def load():return json.loads((S/'tree.json').read_text()),json.loads((S/'concepts.json').read_text()),json.loads((S/'ledger.json').read_text())
 def validate(t,c,l):
- ids={n['id'] for n in t['nodes'] if n['parent']};src={r['canonical_source_id'] for r in l['references'] if r['status']=='inspected'};e=[]
+ ids={n['id'] for n in t['nodes'] if n['parent']};ref={r['canonical_source_id']:r for r in l['references'] if r['status']=='inspected'};src=set(ref);talk={k for k,r in ref.items() if 'conference' in r['source_type'] or 'forum' in r['uri'] or r['source_type']=='industry article'};e=[]
  for k,v in c.items():
   if k not in ids:e.append('unknown skill '+k)
   if not v.get('concept') or v.get('status') not in ('verified','draft') or not re.fullmatch(r'\d{4}-\d\d-\d\d',v.get('updated','')):e.append('incomplete '+k)
   if set(v.get('sources',[]))-src:e.append('source not inspected '+k)
   if v.get('status')=='verified' and not(v.get('sources') or v.get('check')):e.append('verified without evidence '+k)
+  if v.get('status')=='verified' and v.get('sources') and not v.get('check') and set(v['sources'])<=talk:e.append('verified by talks or forum posts only '+k)
  return e
 def branches(t):return [(n['id'],n['title']) for n in t['nodes'] if n['parent']==t['root']]
 def due(t,c,b,n=3):

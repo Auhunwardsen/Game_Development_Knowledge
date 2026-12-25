@@ -1,14 +1,14 @@
 # Concepts by branch
 
-719 of 719 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+739 of 739 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
-## Production and design (23 of 23)
+## Production and design (24 of 24)
 
 - **Production and design** (draft, 2026-12-25): Decide what the player should feel, then cut every feature that does not serve it. Test: Each feature on the list names the feeling it supports.
 - **Concept and research** (draft, 2026-12-25): Study what games in the genre share and where players complain, then choose one clear difference. Test: One sentence states the difference and a tester repeats it back.
-- **Genre Analysis** (draft, 2026-12-25): List the mechanics players expect in the genre and mark which you keep, twist or drop. Test: Every expected mechanic has a decision and a reason.
+- **Genre Analysis** (verified, 2026-12-25): List the mechanics players expect in the genre and mark which you keep, twist or drop. Count things: big open-world games average 16 actions per main quest and 12 per side quest. Test: The analysis holds counts from at least three games.
 - **Player Personas** (draft, 2026-12-25): Write two or three player types by skill, time and motive, and check features against them. Test: Each level names which player type it is for.
-- **Design Pillars** (draft, 2026-12-25): Pick three to five short rules that settle arguments about features. Test: Two people using the pillars reject the same bad idea.
+- **Design Pillars** (draft, 2026-12-25): Pick three to five short rules that settle arguments about features, and cut even large features that fight them. Test: Two people using the pillars reject the same bad idea.
 - **Feasibility Prototypes** (draft, 2026-12-25): Test one risky question per prototype with the cheapest art possible. Test: The prototype answers its question within a week.
 - **Scope And Risk** (draft, 2026-12-25): Prototype the riskiest feature first, in throwaway form. Test: The biggest unknown has a yes or no before art begins.
 - **Original Art Direction** (draft, 2026-12-25): Define shapes, palette and level of detail on one page before making final assets. Test: A new prop can be judged in or out of style from the page alone.
@@ -18,7 +18,7 @@
 - **Milestone Gates** (draft, 2026-12-25): End each milestone with a playable build and a short pass or fail list. Test: Someone outside the team can finish the build.
 - **Budgeting** (draft, 2026-12-25): Track hours as well as money, and hold back about a fifth for surprises. Test: Actual hours stay within the reserve each milestone.
 - **Localization Planning** (draft, 2026-12-25): Put all text in tables from day one, even with one language. Test: A search of the code finds no visible text.
-- **Change Control** (verified, 2026-12-25): Keeping the shared code line stable and engine and game teams talking closely were key process points. Protect the main code line with automatic tests. Test: No untested change reaches the main line.
+- **Change Control** (draft, 2026-12-25): Keeping the shared code line stable and engine and game teams talking closely were key process points. Protect the main code line with automatic tests. Test: No untested change reaches the main line.
 - **Player experience design** (draft, 2026-12-25): Design moment to moment, session and long-term goals separately so each has its own payoff. Test: A tester can name a goal at all three scales.
 - **Core Loops** (draft, 2026-12-25): Make the action, reward and reason to repeat clear within the first minutes. Test: Testers repeat the loop without being told.
 - **Progression Loops** (draft, 2026-12-25): Alternate new power with new challenge so growth can be felt. Test: Players notice each upgrade within five minutes of getting it.
@@ -27,8 +27,9 @@
 - **Difficulty Curves** (verified, 2026-12-25): Most adaptive games change difficulty from gameplay data using simple rules. Start with simple rules from deaths and retries. Test: Struggling testers see fewer repeats without noticing the change.
 - **Replayability** (draft, 2026-12-25): Vary choices and situations, not just numbers, between plays. Test: Two playthroughs differ in at least three meaningful decisions.
 - **Perceived balance validation** (verified, 2026-12-25): 71 responses: automated balancing mostly improved perceived balance, unevenly across levels. Confirm simulated balance with people. Test: Validate automated balancing with human playtests; pass only if perceived balance improves, not just a simulated win rate.
+- **Critical path scheduling** (verified, 2026-12-25): The longest chain of tasks that wait on each other sets the finish date, not the longest single task. Work it out in dependency order and protect that chain. Test: The computed finish matches a day-by-day simulation of the same plan.
 
-## Geometry and asset modeling (43 of 43)
+## Geometry and asset modeling (44 of 44)
 
 - **Geometry and asset modeling** (draft, 2026-12-25): Model only what the camera will see, at real-world size, and check it in the engine early. Test: The asset passes the mesh gate and looks right at game distance.
 - **Direct 3D modeling** (verified, 2026-12-25): Work from large forms to medium to small, and stop when detail no longer reads on screen. Source: A production-ready asset needs clean topology, separate UVs, materials without baked light, a rig, editable parts and collision; generated models often lack these. Treat AI-made meshes as rough drafts and run the full mesh gate. Test: The silhouette is recognizable as a solid black shape.
@@ -38,8 +39,8 @@
 - **Retopology** (verified, 2026-12-25): Follow the direction of movement with edge loops and spend polygons at joints and the face. Source: 26 professional artists valued neat quad flow for UVs, bevels and loop edits; automatic tools still miss symmetry and polygon targets. Use automatic quads as a start and fix symmetry by hand. Test: Deformation test shows no pinching.
 - **Uv Unwrapping** (verified, 2026-12-25): Keep texel density even across a scene and hide seams along hard edges. Source: Artists preferred layouts with fewer, better placed pieces (about 20 instead of 57) 81% of the time. Aim for few large UV pieces with seams along natural edges. Test: A checker texture shows equal squares on neighboring props.
 - **Baking** (verified, 2026-12-25): Match smoothing splits to UV seams and use a cage that fully covers the detailed mesh. Source: Creates unique texture coordinates for lightmaps and painting from code. Automate second UV sets for baked light. Test: The baked normal map shows no seams or ray misses.
-- **Modular Design** (draft, 2026-12-25): Make kit pieces snap to one grid with shared edge profiles. Test: Random kit layouts show no gaps or overlaps.
-- **Scale And Pivots** (draft, 2026-12-25): Put the pivot where the object turns or rests, such as a door hinge or a wheel center. Test: Rotate it in the engine; it must not swing off its mount.
+- **Modular Design** (verified, 2026-12-25): Make kit pieces snap to one grid with shared edge profiles. For Lumen, keep walls, floors and ceilings separate and at least 10 cm thick. Test: A sealed dark room shows no light leaks.
+- **Scale And Pivots** (verified, 2026-12-25): Put the pivot where the object turns or rests, such as a door hinge or a wheel center. Test: Turning a door leaves its hinge edge exactly in place.
 - **Image referenced modeling** (draft, 2026-12-25): Use several views with known sizes; one photo cannot tell depth reliably. Test: Measured proportions stay within 3% of the references.
 - **Camera Matching** (verified, 2026-12-25): Recover focal length from parallel lines before modeling over a photo. Test: A box of known size lines up on all edges.
 - **Proportions** (draft, 2026-12-25): Measure ratios against one reference length instead of judging by eye. Test: Five key ratios match within 3%.
@@ -50,7 +51,7 @@
 - **Calibration** (draft, 2026-12-25): Lock focus and exposure, and calibrate the lens with a printed pattern. Test: Average reprojection error is under one pixel.
 - **Tracking** (draft, 2026-12-25): Track many small high-contrast points and drop any that drift. Test: Tracks survive a forward and backward check.
 - **Multi-View Geometry** (verified, 2026-12-25): Depth needs the camera to move sideways, not only rotate. Test: View angles between used frames exceed 5 degrees.
-- **Temporal Consistency** (draft, 2026-12-25): Smooth over time without shifting real contacts or impacts. Test: Contact frames move by no more than one frame.
+- **Temporal Consistency** (verified, 2026-12-25): Smooth tracks forward and backward together so contacts and impacts keep their time. One-way smoothing makes every hit late. Test: The peak of an impact moves by at most one frame.
 - **Mesh Cleanup** (draft, 2026-12-25): Remove floating pieces, fill small holes, then simplify and retopologize. Test: The mesh is one closed piece.
 - **Occlusion** (draft, 2026-12-25): Mark hidden areas as unknown rather than inventing detail silently. Test: Each unseen area is flagged in the notes.
 - **Character and creature geometry** (draft, 2026-12-25): Build from skeleton and muscle landmarks so deformation looks believable. Test: Extreme poses keep volume at the joints.
@@ -73,8 +74,9 @@
 - **Cosmetic Effects** (draft, 2026-12-25): Keep cosmetics from changing hitboxes, sound or visibility in ways that affect play. Test: Stats and hit area match across all skins.
 - **Quad preserving lod** (verified, 2026-12-25): Keeps about 30% more quads than plain quadric reduction with equal or better surface distance. Prefer quad-aware reduction when artists must edit LODs. Test: Reduce quad-dominant meshes while keeping editable edge flow; compare quads kept and surface error with plain quadric reduction.
 - **Engine ready mesh gates** (verified, 2026-12-25): Automated gate: closed solids, no zero-area faces, applied scale, valid UVs, no n-gons above quads before tangent export. Test: A deliberately open mesh is rejected.
+- **Triangulation-independent normals** (verified, 2026-12-25): Weight each face by its corner angle when averaging vertex normals. Plain averaging changes the shading when a tool picks another diagonal. Test: Splitting the same quad along its other diagonal leaves every vertex normal unchanged.
 
-## Rigging and animation (72 of 72)
+## Rigging and animation (73 of 73)
 
 - **Rigging and animation** (draft, 2026-12-25): Movement reads through weight, timing and contact more than through detail. Test: With textures off, testers can still name the action.
 - **Skeletal rigging** (verified, 2026-12-25): Use the fewest bones that give the needed motion and keep one naming rule. Source: A model trained on 14,611 rigged assets reports much higher rig accuracy than earlier methods. Worth testing for creatures and odd shapes. Test: The rig imports with the same bone count and names.
@@ -86,7 +88,7 @@
 - **Retargeting** (verified, 2026-12-25): Match rest poses and scale root motion by leg length when moving animation between bodies. Source: Fitting joints to body proportions improves transfer; weights can leak and fingers stay difficult. Check fingers and weight leaks after transfer. Test: Planted feet stay within 1 cm after retargeting.
 - **Facial Rigs** (draft, 2026-12-25): Combine small muscle-based shapes rather than one shape per emotion. Test: Any two shapes combine without breaking the lips.
 - **Locomotion and traversal** (verified, 2026-12-25): Match feet to ground speed first, then style. Test: Planted feet drift under 1 cm at every speed.
-- **Walk** (draft, 2026-12-25): Hips drop on contact and rise at mid-step, and arms oppose legs. Test: Hip height shows two gentle peaks per cycle.
+- **Walk** (verified, 2026-12-25): Hips drop on contact and rise at mid-step, and arms oppose legs. Give each character its own speed and sway, and show mood through hip bob, head bob and arm reach. Test: Viewers tell two characters apart by walk alone.
 - **Jog** (draft, 2026-12-25): Add a brief flight and more knee lift than a walk, with a softer landing. Test: Both feet are off the ground for a few frames.
 - **Sprint** (draft, 2026-12-25): Lean forward, drive the arms and shorten ground contact. Test: Ground contact is shorter than in the jog.
 - **Stop And Turn** (draft, 2026-12-25): Plant the outside foot and lower the body before changing direction. Test: Stopping distance matches the controller.
@@ -96,10 +98,10 @@
 - **Terrain Adaptation** (draft, 2026-12-25): Cast rays under each foot and tilt the foot to the slope within limits. Test: Soles match the slope within 5 degrees.
 - **Everyday human motion** (draft, 2026-12-25): People look, shift weight, then move; skipping these looks robotic. Test: Gaze leads the hand by a few frames.
 - **Reach** (verified, 2026-12-25): Move the hand on a slight arc that is fastest near the middle. Test: Hand speed has one smooth peak.
-- **Grasp** (draft, 2026-12-25): Shape the hand before contact and close it on the object. Test: Fingers touch without passing through the surface.
+- **Grasp** (verified, 2026-12-25): Shape the hand before contact and close it on the object. Check that the grip holds the object for half a second with physics on. Test: The object stays held for 0.5 s with physics on.
 - **Carry** (draft, 2026-12-25): Lean away from the load and shorten steps as weight grows. Test: The combined center stays over the feet.
 - **Sit And Stand** (draft, 2026-12-25): Shift the chest over the feet before the hips lift. Test: The hips leave the seat only after the lean.
-- **Object Manipulation** (draft, 2026-12-25): Let the object follow the hand while held, and swap parents exactly at contact. Test: No jump on the grab or release frame.
+- **Object Manipulation** (verified, 2026-12-25): Let the object follow the hand while held and swap parents exactly at contact. Plan the body first, then correct hands and fingers onto the object as a second pass. Test: Hands touch the object in every carried frame and sink in less than 0.3 cm.
 - **Gaze And Posture** (draft, 2026-12-25): Turn eyes first, then head, then chest, with blinks on big turns. Test: Order of start frames is eyes, head, chest.
 - **Social Interaction** (draft, 2026-12-25): Give talkers and listeners personal distance and small nods or shifts. Test: Idle listeners move without repeating within 20 s.
 - **Cinematic stunts** (draft, 2026-12-25): Plan the takeoff, flight and landing as one path of the body's center. Test: The center follows a smooth arc in the air.
@@ -109,7 +111,7 @@
 - **Safe Fictional Impact Response** (draft, 2026-12-25): Follow the push direction and scale the reaction to a clear strength level. Test: Light, medium and heavy hits are told apart.
 - **Recovery** (draft, 2026-12-25): Find support, lift the chest, then rise, with time matching the fall. Test: The end pose blends cleanly to idle.
 - **Multi-Phase Transitions** (verified, 2026-12-25): Match both pose and speed where two clips join. Test: Joint speed changes by less than 10% at the join.
-- **Fictional fighting choreography** (draft, 2026-12-25): Stage clear shapes and safe distance; the reaction sells the hit. Test: The story reads with the sound off and no contact.
+- **Fictional fighting choreography** (verified, 2026-12-25): Stage clear shapes and safe distance. Animate both performers together from shared key poses, because the reaction sells the hit. Test: The reaction starts within 2 frames of the contact beat.
 - **Stage Performance** (draft, 2026-12-25): Play to the camera and keep faces and hands visible. Test: Key poses are not hidden from the chosen view.
 - **Readable Poses** (draft, 2026-12-25): Hold strong lines for a few frames before and after fast moves. Test: The pose reads in silhouette.
 - **Contact-Free Staging** (draft, 2026-12-25): Hide the gap with camera angle and sell it with the partner's reaction. Test: Bodies never overlap in the side view.
@@ -129,15 +131,15 @@
 - **Gesture Beats** (draft, 2026-12-25): Land the gesture on the stressed word. Test: The peak falls within 3 frames of the stress.
 - **Secondary Motion** (draft, 2026-12-25): Let loose parts follow late and settle after the body stops. Test: Overlap ends within a second of stopping.
 - **Lip Sync** (draft, 2026-12-25): Hit closed lips for M, B and P, and blend the rest. Test: Lips close on every M, B and P.
-- **Motion systems** (draft, 2026-12-25): Choose between state blends and motion matching by how much animation you have. Test: Direction changes start within 0.2 s.
+- **Motion systems** (verified, 2026-12-25): Choose between state blends and motion matching by how much animation you have. Judge the result with several measures plus viewers, because no single number predicted realism. Test: Foot slide, smoothness and a viewer rating are all recorded for each clip.
 - **Motion Capture Cleanup** (draft, 2026-12-25): Fix swaps and gaps first, then smooth lightly, then lock the feet. Test: Impacts keep their peak speed.
 - **Contact Detection** (verified, 2026-12-25): Combine foot height, speed and a minimum duration to avoid flicker. Test: No contact lasts under 3 frames.
 - **Blending** (verified, 2026-12-25): Keep animation source clips separate from runtime blend and transition control. Source: Free engine-independent runtime for sampling and blending, with converters from glTF and FBX. Study it for compact, fast animation data. Test: Blending walk to run shows no foot pop or slide.
 - **Root Motion** (draft, 2026-12-25): Pick one owner of movement, animation or code, for each action. Test: Travel distance matches in both the clip and the game.
-- **Motion Matching** (verified, 2026-12-25): Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal. Test: Direction changes respond within 0.2 s without foot sliding.
+- **Motion Matching** (draft, 2026-12-25): Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal. Test: Direction changes respond within 0.2 s without foot sliding.
 - **Procedural Animation** (draft, 2026-12-25): Layer small code-driven changes over clips and limit their strength. Test: Turning the layer off still looks acceptable.
 - **Cloth And Hair Secondary Motion** (verified, 2026-12-25): Drive a few helper bones with damped springs and collide only with simple shapes. Test: No explosion after a teleport.
-- **Nonhuman movement** (draft, 2026-12-25): Start from real footfall order for the size and speed of the creature. Test: Feet never cross and always leave support.
+- **Nonhuman movement** (verified, 2026-12-25): Start from real footfall order for the size and speed of the creature. If players act out the movement, plan rests, since effort nearly doubles. Test: Feet never cross and always leave support.
 - **Quadruped Gait** (draft, 2026-12-25): Walk, trot and gallop have different footfall orders; switch by speed. Test: Footfall order matches the chosen gait.
 - **Wing Animation** (draft, 2026-12-25): Spread on the downstroke, fold on the upstroke, and move the body the opposite way. Test: The body rises on each downstroke.
 - **Aquatic Movement** (draft, 2026-12-25): Send a wave from head to tail that grows along the body. Test: Tail swing is larger than head swing.
@@ -145,25 +147,26 @@
 - **Robotic Joints** (draft, 2026-12-25): Turn one axis per joint with sharp starts, small overshoot and stops. Test: No joint moves on an axis it lacks.
 - **Networked climbing hand contact on moving platforms** (draft, 2026-12-25): Send grips in the platform's local space with the platform's ID. Test: Hands stay on the ledge under 150 ms of delay.
 - **Foot slide measurement** (verified, 2026-12-25): A network trained on pressure insoles beats height and speed thresholds and tolerates noise better. Treat threshold foot contacts as a draft; verify slide numerically. Test: Measure planted-foot drift against authored ground speed after engine import; stay under 1 cm per stance.
-- **Blender to unreal root scale** (verified, 2026-12-25): One tester removed the extra bone by converting the FBX to centimeters and naming the armature Armature. Unconfirmed; test on one asset first. Test: Import a Blender character into Unreal with bone count unchanged and every bone at scale 1.
+- **Blender to unreal root scale** (draft, 2026-12-25): One tester removed the extra bone by converting the FBX to centimeters and naming the armature Armature. Unconfirmed; test on one asset first. Test: Import a Blender character into Unreal with bone count unchanged and every bone at scale 1.
 - **Quaternion shortest path** (verified, 2026-12-25): Flip the sign of one rotation when the two point opposite ways, or the joint turns the long way round. Test: No blend turns further than the angle between the poses.
 - **Inertialization** (verified, 2026-12-25): Switch clips at once and fade out the leftover offset and speed, so only one clip needs evaluating. Test: No jump at the switch, and the offset is gone in half a second.
+- **Twist volume preservation** (verified, 2026-12-25): Blending bone matrices shrinks a limb under twist. Spread the twist over helper bones or blend rotations instead. Test: A forearm twisted 100 to 170 degrees keeps its radius.
 
-## Worlds and level development (34 of 34)
+## Worlds and level development (35 of 35)
 
 - **Worlds and level development** (draft, 2026-12-25): Shape space so players know where to go, what to fear and what to try. Test: New testers head toward the goal without a marker.
 - **Environments architecture terrain** (draft, 2026-12-25): Build from reusable pieces and break repetition with a few unique ones. Test: No obvious repeat is visible from the main path.
-- **Terrain** (verified, 2026-12-25): Large terrain scaled from phones to PCs by virtualizing more than textures; layered materials replace fixed types. Stream terrain in tiles. Test: No visible holes when crossing tiles at top speed.
+- **Terrain** (draft, 2026-12-25): Large terrain scaled from phones to PCs by virtualizing more than textures; layered materials replace fixed types. Stream terrain in tiles. Test: No visible holes when crossing tiles at top speed.
 - **Architecture Kits** (draft, 2026-12-25): Fix the grid, wall thickness and door size before modeling kit parts. Test: A room builds from kit parts with no custom fixes.
 - **Roads** (draft, 2026-12-25): Follow a smooth curve and flatten the ground beside it. Test: A vehicle keeps contact at design speed.
 - **Interiors** (draft, 2026-12-25): Make rooms and doors slightly larger than life for camera and movement. Test: The camera never enters a wall in a full lap.
-- **Foliage** (verified, 2026-12-25): Meshes become 128-triangle clusters chosen by on-screen error; grass, leaves and tiny instances are the weak cases. Use Nanite for solid objects and test foliage separately. Test: Profile a dense foliage view against normal LODs.
-- **Water** (verified, 2026-12-25): Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water. Test: No popping when the camera rises.
+- **Foliage** (draft, 2026-12-25): Meshes become 128-triangle clusters chosen by on-screen error; grass, leaves and tiny instances are the weak cases. Use Nanite for solid objects and test foliage separately. Test: Profile a dense foliage view against normal LODs.
+- **Water** (draft, 2026-12-25): Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water. Test: No popping when the camera rises.
 - **Biomes** (draft, 2026-12-25): Choose plants and ground from height, slope and moisture rules. Test: No tree grows on a cliff or in water.
 - **World Partition** (verified, 2026-12-25): Split the world into cells and load by distance, with quest-critical items kept loaded. Source: Cells load by distance from the player (256 m by default) and pass through unloaded, loaded and activated states. Set the range from top speed and test on a slow disk. Test: Fast travel shows no missing floor.
 - **Level design puzzles** (draft, 2026-12-25): Teach an idea safely, test it, then twist it. Test: Each idea appears at least three times in rising difficulty.
 - **Navigation Layout** (draft, 2026-12-25): Offer one clear main path plus loops that rejoin it. Test: No dead end is longer than 10 s without a reward.
-- **Encounter Pacing** (draft, 2026-12-25): Alternate tension and rest, and chart intensity over time. Test: The chart shows clear peaks and valleys.
+- **Encounter Pacing** (verified, 2026-12-25): Alternate tension and rest. Give each beat a 0 to 100 score for story and for play and look at the curve, but keep it to a few beats so it stays quick. Test: The chart shows no three high beats in a row.
 - **Puzzles** (draft, 2026-12-25): Show the goal, limit the tools and give feedback on wrong tries. Test: Most testers solve it without a hint and can explain it.
 - **Traversal** (verified, 2026-12-25): Set every gap and ledge from the measured jump and climb numbers. Test: A test bot clears every required jump.
 - **Sightlines** (draft, 2026-12-25): Frame the next goal on entering a space and block views that cost too much. Test: The goal is visible within 3 s of entering.
@@ -185,8 +188,9 @@
 - **State Migration** (verified, 2026-12-25): Upgrade old saves step by step, one version at a time. Test: A save from every past version still loads.
 - **Connectivity repair** (verified, 2026-12-25): Of 86 papers, most used computed features or human play; only 11 compared with earlier systems. Report a baseline and held-out seeds for any generator. Test: Repair disconnected generated levels and prove every open cell reachable on held-out seeds.
 - **Floating origin** (verified, 2026-12-25): Keep the world origin near the player, because small moves vanish in 32-bit positions far away. Test: 200 steps of 2 mm add up correctly 500 km out.
+- **Seamless chunk borders** (verified, 2026-12-25): Make each chunk ask one seeded function for world positions. Separate random grids per chunk leave cracks at the borders. Test: Two neighboring chunks agree on every border height.
 
-## Materials and rendering (38 of 38)
+## Materials and rendering (39 of 39)
 
 - **Materials and rendering** (draft, 2026-12-25): Consistent light and material rules matter more than any single effect. Test: A gray ball and chrome ball look right in every level.
 - **Materials shaders** (draft, 2026-12-25): Share a few master materials and vary them with parameters. Test: New props need no new master material.
@@ -194,7 +198,7 @@
 - **Texture Maps** (draft, 2026-12-25): Pack grayscale maps into channels and size them by screen use. Test: No texture is sharper than the screen can show.
 - **Color Space** (verified, 2026-12-25): Mark color images as sRGB and data maps as linear. Test: A 50% roughness map reads 0.5 in the shader.
 - **Normal Basis** (draft, 2026-12-25): Agree on green-channel direction and the tangent method across tools. Test: Bumps look raised, not dented, with light from above.
-- **Transparency** (draft, 2026-12-25): Prefer cutout where possible, since blended surfaces sort badly and overdraw. Test: Overlapping glass shows no order flicker.
+- **Transparency** (verified, 2026-12-25): Prefer cutout where possible. Blended layers must be drawn from far to near, because any other order gives the wrong color. Test: Four overlapping layers in random order match the true color.
 - **Decals** (draft, 2026-12-25): Fade by angle and distance, and cap how many exist. Test: No stretching on corners and the cap holds.
 - **Procedural Materials** (verified, 2026-12-25): Fixes energy loss and dark rings in rough matte materials at about 3 times the evaluation cost. Consider it for clay, dust and stone. Test: White furnace test on a matte sphere.
 - **Shader Variants** (draft, 2026-12-25): Every on or off switch doubles builds; remove unused combinations. Test: The variant count is tracked in each build.
@@ -202,17 +206,17 @@
 - **Rasterization** (verified, 2026-12-25): Tiny triangles waste work; keep them larger than a few pixels. Test: Quad overdraw view shows no red areas.
 - **Lighting Buffers** (draft, 2026-12-25): Pick forward or deferred from light count, transparency and platform. Test: The choice is backed by timings on the target.
 - **Shadows** (verified, 2026-12-25): Spend resolution near the camera and tune bias on thin objects. Test: No detached or striped shadows in the test scene.
-- **Global Illumination** (verified, 2026-12-25): Lumen combines distance-field ray tracing, a surface cache, hardware rays and final gathering, from consoles up to high-end PCs. Budget Lumen per platform and keep a fallback. Test: Measure GPU time with Lumen on and off.
+- **Global Illumination** (draft, 2026-12-25): Lumen combines distance-field ray tracing, a surface cache, hardware rays and final gathering, from consoles up to high-end PCs. Budget Lumen per platform and keep a fallback. Test: Measure GPU time with Lumen on and off.
 - **Reflections** (verified, 2026-12-25): Cheaply restores light lost on rough metals under image-based lighting; less accurate for small lights. Add it when rough metals look too dark. Test: White furnace test: a white rough metal must not darken.
 - **Anti-Aliasing** (draft, 2026-12-25): Temporal methods need correct motion data for everything that moves. Test: No ghost trails behind a fast object.
-- **Gpu Compute** (verified, 2026-12-25): Per-pixel ray budgets kept quality steady, and giving an upscaler less to solve improved quality and cost. Set a fixed GPU budget and let detail vary. Test: GPU time stays within budget during fast camera turns.
+- **Gpu Compute** (draft, 2026-12-25): Per-pixel ray budgets kept quality steady, and giving an upscaler less to solve improved quality and cost. Set a fixed GPU budget and let detail vary. Test: GPU time stays within budget during fast camera turns.
 - **Lighting camera cinematics** (draft, 2026-12-25): Light the subject and the path, and move the camera only for a reason. Test: The eye lands on the subject first in a still.
 - **Exposure** (draft, 2026-12-25): Fix exposure limits so moving from dark to bright stays readable. Test: Key objects stay visible 1 s after leaving a dark room.
 - **Light Placement** (draft, 2026-12-25): Use key, fill and rim, and give each light a visible source. Test: Turning off any light changes the shot for a reason.
 - **Camera Controls** (draft, 2026-12-25): Smooth the follow but answer input at once. Test: The camera responds within one frame of input.
 - **Framing** (draft, 2026-12-25): Leave space in the direction of movement or look. Test: Leading space is larger than trailing space.
 - **Cinematic Cuts** (draft, 2026-12-25): Stay on one side of the action and change angle or size enough. Test: Characters keep screen direction across cuts.
-- **Motion Comfort** (draft, 2026-12-25): Avoid forced rotation and allow a wider view and less shake. Test: Sensitive testers play 20 minutes comfortably.
+- **Motion Comfort** (verified, 2026-12-25): Avoid forced camera turns. Let players set field of view and turn shake, blur, head bob and moving backgrounds down to zero, one by one. Test: With all sliders at zero, the camera moves only by player input.
 - **Cutscene Transitions** (draft, 2026-12-25): Blend from gameplay pose and camera, and allow skipping. Test: Skipping leaves the same game state as watching.
 - **VFX particles** (draft, 2026-12-25): Show gameplay meaning first, beauty second. Test: Players read danger areas correctly.
 - **Emitter Lifecycle** (draft, 2026-12-25): Every effect needs a start, an end and an owner that cleans it up. Test: Live effect count returns to zero after a fight.
@@ -226,8 +230,9 @@
 - **Constant speed splines** (verified, 2026-12-25): Move along a curve by distance traveled, not by its raw parameter. Test: Speed along the path varies by under 10%.
 - **Reversed depth** (verified, 2026-12-25): Store near as 1 and far as 0 in a float depth buffer to keep far surfaces from flickering. Test: Surfaces 0.002% apart at 2 to 9 km keep their order.
 - **Dithering** (verified, 2026-12-25): Add noise of one color step before rounding to hide bands in skies, fog and dark scenes. Test: Average color of a slow gradient matches within 0.0006.
+- **Premultiplied alpha** (verified, 2026-12-25): Multiply color by alpha before filtering or making mipmaps, so invisible pixels cannot tint the edge. Test: A shrunken cutout shows no fringe from hidden pixel colors.
 
-## Audio and music (39 of 39)
+## Audio and music (40 of 40)
 
 - **Audio and music** (draft, 2026-12-25): Sound tells players what happened, where, and how serious it is. Test: Testers place key events with eyes closed.
 - **Sound modeling** (draft, 2026-12-25): Build each sound from attack, body and tail layers. Test: Muting one layer changes the sound in the expected way.
@@ -241,7 +246,7 @@
 - **Sampling** (verified, 2026-12-25): Keep one project rate and convert once with a good resampler. Source: Single-file audio playback and capture library in C for all major platforms. Good base for small tools and tests. Test: A sweep shows no added tones after conversion.
 - **Signal Processing** (draft, 2026-12-25): Cut problem frequencies before boosting pleasant ones. Test: Bypass at equal loudness still prefers the result.
 - **Edit And Restore** (verified, 2026-12-25): Cut at zero crossings with tiny fades and keep the raw file. Test: No clicks at edits in headphones.
-- **Mixing** (draft, 2026-12-25): Rank sounds by importance and lower the rest when key ones play. Test: Dialogue stays clear in the loudest scene.
+- **Mixing** (verified, 2026-12-25): Rank sounds by importance and lower the rest when key ones play. Give music, voice, effects, ambience and chat separate volume sliders, plus a mono switch. Test: Each slider changes only its own group, and mono keeps every sound.
 - **Dynamics** (draft, 2026-12-25): Compress to control peaks, not to make all sounds equally loud. Test: Quiet and loud events keep a clear difference.
 - **Loudness** (draft, 2026-12-25): Mix to one loudness target and leave peak headroom. Test: Measured loudness stays within 1 LU of the target.
 - **Compression** (draft, 2026-12-25): Stream long files and keep short frequent sounds ready in memory. Test: No delay on footsteps and memory stays in budget.
@@ -250,13 +255,13 @@
 - **Occlusion** (verified, 2026-12-25): Lower volume and high frequencies when geometry blocks the path, smoothly. Source: Free spatial audio that plugs into Unity, Unreal, FMOD and Wwise on desktop and mobile. Try it before writing custom occlusion. Test: Walking past a door causes no sudden jump.
 - **Reverb Zones** (verified, 2026-12-25): Blend between room settings at the doorways. Source: 12 expert listeners found sound matched to the room more natural, with no loss of clarity. Match echo to room size and materials. Test: No click or jump when crossing.
 - **Positional Cues** (verified, 2026-12-25): Keep important cues mono at the source so direction is clear. Source: An audio-only AI won more when instrument volume tracked health, energy and distance; not tested on people. Let one instrument carry one piece of information. Test: Testers point within 30 degrees.
-- **Event Routing** (draft, 2026-12-25): Trigger by event name with parameters, so sound can change without code. Test: Replacing a sound needs no code change.
+- **Event Routing** (verified, 2026-12-25): Trigger by event name with a few number parameters, so sound can change without code. In Unreal, MetaSounds does this with named inputs. Test: A sound designer changes a sound without touching game code.
 - **Voice Priority** (verified, 2026-12-25): Drop the quietest and least important voices at the limit. Test: Critical cues always play at full load.
 - **Original adaptive music** (verified, 2026-12-25): Compose in parts that can change with the action. Source: Shipped games mostly use rules; research systems are hard to fit into engines and are judged subjectively. Start with rules and layers before generation. Test: Every state change lands on a musical boundary.
 - **Original Composition** (draft, 2026-12-25): Write a short motif and vary its rhythm, harmony and instruments. Test: The motif is recognizable in three versions.
 - **Interactive Layers** (verified, 2026-12-25): Fade layers in and out in time, all at the same length and tempo. Source: In two games, players reported more immersion with music that followed game events than with the original score. Tie music changes to game events. Test: Any mix of layers sounds intentional.
 - **Beat Transitions** (verified, 2026-12-25): Wait for the next bar, or use a short stinger to hide a quick change. Test: Transitions never land off the beat.
-- **Looping** (draft, 2026-12-25): Let reverb tails carry over the loop point. Test: The seam is inaudible after ten loops.
+- **Looping** (verified, 2026-12-25): Fold the reverb tail that runs past the end back onto the start of the loop. Cutting it off changes the sound at every repeat. Test: The folded loop matches endless playback.
 - **Stems** (verified, 2026-12-25): Export all parts from the same start with matching loudness. Source: Intensity sets how many layers play and mood sets which ones. Use one intensity value and one mood value. Test: Stems summed equal the full mix.
 - **Adaptive Score Testing** (draft, 2026-12-25): Force every state change at random times. Test: No silence, overlap or stuck layer in 10 minutes.
 - **Voice dialogue** (draft, 2026-12-25): Record clean, label everything and plan for subtitles. Test: Every line has text, a speaker and an ID.
@@ -268,25 +273,26 @@
 - **Voice Playback** (draft, 2026-12-25): Queue lines and let urgent ones interrupt cleanly. Test: Two lines from one speaker never overlap.
 - **Non repeating footsteps** (verified, 2026-12-25): Original footstep variations without immediate repeats, clipping or DC offset, tied to animation contact events. Test: No sample plays twice in a row in 1,000 steps.
 - **Equal power crossfade** (verified, 2026-12-25): Use sine and cosine fades for unrelated sounds; straight fades dip in the middle. Test: Power at the midpoint stays within 12%.
+- **Band-limited oscillators** (verified, 2026-12-25): Round off the jump in saw and square waves over one sample on each side. Plain jumps fold high tones back as sour low ones. Test: False tones below the note drop by at least 15 dB against a plain saw wave.
 
-## Gameplay and controls (37 of 37)
+## Gameplay and controls (38 of 38)
 
 - **Gameplay and controls** (draft, 2026-12-25): Controls come first: if moving feels bad, nothing else matters. Test: Testers enjoy moving in an empty room.
-- **Player control** (draft, 2026-12-25): Turn raw input into named actions, then into movement, in separate layers. Test: Swapping devices changes only the first layer.
+- **Player control** (verified, 2026-12-25): Turn raw input into named actions, then into movement, in separate layers. Direct foot control suits careful steps; a stick is faster for travel. Test: Swapping devices changes only the first layer.
 - **Input Abstraction** (verified, 2026-12-25): Use semantic action names with remappable device input bindings. Test: Keyboard and controller trigger the same named action.
 - **Remapping** (verified, 2026-12-25): Let every action be rebound, warn on conflicts and allow a reset. Source: Actions, swappable key sets, value changers and triggers are separate; showdebug enhancedinput lists what is active. Give walking, driving and menus their own key set. Test: The whole game is playable with a custom layout.
 - **Movement Controllers** (draft, 2026-12-25): Set speed-up, slow-down and turn rates separately, and add short forgiveness for late jumps. Test: A jump pressed 80 ms after a ledge still works.
 - **Camera Input** (verified, 2026-12-25): Offer sensitivity, invert and dead zone, and scale by time correctly. Test: The same swipe turns the same angle at 30 and 144 fps.
-- **Interactions** (draft, 2026-12-25): Pick one target by distance and view angle, and show it before the press. Test: The highlighted object is always the one used.
-- **Feedback** (verified, 2026-12-25): Over 80 users in 2 games lost about 25% performance per 100 ms of added delay. Show instant local feedback before the server answers. Test: Add 100 ms of delay and confirm input still gets a response within one frame.
+- **Interactions** (verified, 2026-12-25): Pick one target by distance and view angle and show it before the press. Offer a single-press version of every hold and two-button action. Test: The game can be finished without holding or pressing two buttons at once.
+- **Feedback** (verified, 2026-12-25): Over 80 users in 2 games lost about 25% performance per 100 ms of added delay. Show instant local feedback before the server answers. Let players scale or switch off vibration, and never use it as the only cue. Test: Add 100 ms of delay and confirm input still gets a response within one frame.
 - **Game mechanics** (verified, 2026-12-25): A few rules that combine beat many rules that stand alone. Source: Unreal ships systems for abilities, AI, navigation, vehicles, destruction and networking. Check for a built-in system before writing one. Test: Two mechanics create a situation neither has alone.
 - **Rules** (draft, 2026-12-25): Write each rule as input, condition and result, with no hidden exceptions. Test: A tester predicts the result of a new case.
 - **State Machines** (verified, 2026-12-25): List allowed state changes in one table and reject the rest. Test: Random input for 10 minutes never reaches an invalid state.
 - **Abilities** (verified, 2026-12-25): Give each ability a cost, cooldown, target rule and cancel rule in data. Source: Values have a lasting base and a temporary current amount, and are not limited automatically. Clamp health and similar values yourself. Test: Abilities are tunable without code changes.
 - **Fictional Virtual Combat Systems** (draft, 2026-12-25): Balance by time to defeat and room to react, not only damage. Test: Every strategy has at least one answer.
 - **Puzzles** (draft, 2026-12-25): Keep one main idea per puzzle and make resets free. Test: No action makes the puzzle unsolvable without a reset.
-- **Resource Loops** (draft, 2026-12-25): Track where each resource enters and leaves. Test: Totals stay in range over ten simulated hours.
-- **Fail States** (draft, 2026-12-25): Show why the player failed and return them to play quickly. Test: Retry takes under 5 seconds.
+- **Resource Loops** (verified, 2026-12-25): Log every gain and loss of each resource and compare with the totals. The log finds the exact step where a leak happens; the final total only says there is one. Test: A planted leak is located at the right event.
+- **Fail States** (verified, 2026-12-25): Show why the player failed and return them to play quickly. Failure feels fair when attacks are announced and hits are reliable. Test: Testers can name the cause of 9 out of 10 defeats.
 - **Gameplay progression inventory** (draft, 2026-12-25): The server or save owns items and progress; the screen only shows them. Test: Editing the screen never changes the real count.
 - **Items** (verified, 2026-12-25): Separate the item type from the owned copy, and give each copy an ID. Test: Two copies can differ and never merge wrongly.
 - **Inventories** (verified, 2026-12-25): Check space and ownership before a move, and do the whole move or none. Test: A full bag never destroys an item.
@@ -308,8 +314,9 @@
 - **Input buffering and coyote time** (verified, 2026-12-25): Accept a jump pressed up to about 0.1 s before landing or after leaving a ledge. Test: Presses 90 ms early or late still jump.
 - **Shuffle bag** (verified, 2026-12-25): Draw from a shuffled bag instead of independent rolls when long dry streaks would feel unfair. Test: No dry streak is longer than two bags.
 - **Radial dead zone** (verified, 2026-12-25): Measure the dead zone from the stick's center and rescale; per-axis zones bend the direction. Test: Output direction matches the stick within 0.6 degrees.
+- **Diagonal speed limit** (verified, 2026-12-25): Limit the length of the input vector to 1. Adding two keys unclamped is 41% faster on diagonals, and always normalizing removes slow walking. Test: No input direction moves faster than straight ahead, and half stick still gives half speed.
 
-## Single player narrative (17 of 17)
+## Single player narrative (18 of 18)
 
 - **Single player narrative** (draft, 2026-12-25): Tell the story through what players do before what they read. Test: Testers retell the plot from play alone.
 - **Single player narrative** (draft, 2026-12-25): Track story facts in one place and let scenes read them. Test: Any scene can be started from a list of facts.
@@ -318,18 +325,19 @@
 - **Branching Dialogue** (verified, 2026-12-25): Store choices as named flags and let branches rejoin so content stays manageable. Source: 12 people: stories that visibly reacted to opposite choices gave a stronger sense of agency. Make opposite choices lead to clearly different scenes. Test: Every line is reachable and no flag is read before it is set.
 - **Objectives** (verified, 2026-12-25): Splitting quests into sub-goals reached more targets than random or reinforcement-learning testers; failed on very long quests. Give each objective small checkable sub-goals. Test: Each sub-goal has a flag a test can read.
 - **Consequences** (verified, 2026-12-25): Show a small result soon and a larger one later. Source: In simulated players, more freedom weakened author control; middle settings balanced best. No human test. Allow freedom in how, and keep control of key story beats. Test: Players can link a result to their choice.
-- **Companions** (draft, 2026-12-25): Give companions opinions, usefulness and good manners about space. Test: They never block a door or repeat a line within minutes.
+- **Companions** (draft, 2026-12-25): Give companions opinions, usefulness and good manners about space, and let them react to places without being asked. Test: They never block a door or repeat a line within minutes.
 - **Campaign Persistence** (draft, 2026-12-25): Save story facts and choices separately from map state. Test: An old save gives the right ending.
-- **Story production** (draft, 2026-12-25): Write, place and test rough scenes before recording or animating. Test: The story plays start to end with placeholders.
-- **Worldbuilding** (draft, 2026-12-25): Set a few rules for the world and show them in places and objects. Test: No scene breaks a listed rule.
+- **Story production** (verified, 2026-12-25): Write, place and test rough scenes before recording or animating. In Godot, Dialogic 2 is a free editor for this; pin its version, since it still changes. Test: Every scene plays from start to end with placeholder art.
+- **Worldbuilding** (draft, 2026-12-25): Set a few rules for the world and show them in places and objects. Let players work out what happened from props and light instead of telling them. Test: Most testers describe the implied event correctly.
 - **Character Arcs** (draft, 2026-12-25): Give each main character a want, a need and a change. Test: First and last scenes show a different decision.
 - **Dialogue Authoring** (verified, 2026-12-25): Keep lines short, in character, and able to be cut. Source: 12 authors controlled stories better when they could see bundles of paths players might take. Draw a map of likely story paths while writing. Test: Speakers are told apart with names hidden.
 - **Scripted Scenes** (draft, 2026-12-25): Leave players some control and handle them walking away. Test: The scene ends cleanly in every case.
 - **Dynamic Events** (draft, 2026-12-25): Choose events by need, place and time since the last one. Test: No event repeats within an hour of play.
 - **Localization** (draft, 2026-12-25): Write whole sentences with named placeholders; never build sentences from pieces. Test: A pseudo-translated build shows no broken sentences.
 - **Softlock search** (verified, 2026-12-25): Model checking on a compact abstraction finds softlocks and gives counterexamples. Abstract quests to states and search them all. Test: Enumerate reachable quest states and prove an ending stays reachable from each; the checker must catch a seeded fault.
+- **Plural rules** (verified, 2026-12-25): Pick word forms with the language's own plural rule, not "is it one". Russian needs three forms and 11 to 14 are exceptions. Test: Russian counts 0 to 399 pick the right one of three forms.
 
-## NPC AI and behavior (19 of 19)
+## NPC AI and behavior (20 of 20)
 
 - **NPC AI and behavior** (draft, 2026-12-25): NPCs should look smart and be fair, not play perfectly. Test: Testers can explain why an NPC acted.
 - **NPC AI navigation** (draft, 2026-12-25): Separate deciding where to go, finding the path and moving along it. Test: Each part can be tested alone.
@@ -343,15 +351,16 @@
 - **Simulation intelligence** (draft, 2026-12-25): Simulate only what players can notice, and fake the rest. Test: Removing hidden detail changes nothing testers see.
 - **Scheduling** (draft, 2026-12-25): Give NPCs time slots with places and backups. Test: A closed shop sends the NPC to its backup.
 - **Social Simulation** (draft, 2026-12-25): Keep small relationship values that change from witnessed events. Test: An unseen act changes nothing.
-- **Crowds** (draft, 2026-12-25): Spread path requests over several frames and lower update rates for distant agents. Test: Adding 100 agents causes no frame spike.
+- **Crowds** (verified, 2026-12-25): Spread path requests over several frames and lower update rates for distant agents. Unreal's city sample runs crowds and traffic as separate Mass groups. Test: Agent updates stay inside 2 ms per frame with 300 agents.
 - **Companions** (draft, 2026-12-25): Follow at the side, catch up quietly and never steal the win. Test: The player gets most of the final hits.
 - **Enemy Game Difficulty** (draft, 2026-12-25): Change aim, delay and group size before health. Test: Higher levels feel smarter, not only longer.
 - **Debugging** (draft, 2026-12-25): Draw goal, path and scores over the NPC and log decisions. Test: A bug report includes the last ten decisions.
 - **Runtime rebake and partial paths** (verified, 2026-12-25): Bake from simple collision shapes on a background thread; judge reachability by where the path ends. Avoid visual meshes as bake input. Test: Reroute after a runtime bake and detect unreachable goals from the path end point, after the map update completes.
 - **Behavior tree versus state machine** (verified, 2026-12-25): Behavior trees centralize switching logic, which improves modularity over state machines. Prefer behavior trees when NPC logic will grow. In simulation, edits to behavior trees stayed constant while state machine edits grew with size (6 against 26 changes). Expect state machines to get costly past a handful of states. Test: Compare edit effort, reactivity and cost for the same NPC in both designs before choosing one.
 - **Path search heuristics** (verified, 2026-12-25): Never let the distance guess exceed the real cost if you need the best path; inflate it only to trade quality for speed. Test: Path cost equals a full search on random maps.
+- **Path string pulling** (verified, 2026-12-25): Straighten a path by jumping to the farthest point still in clear line. Keeping every eighth point cuts through walls. Test: The shortened path never crosses a wall and is never longer than the original.
 
-## Physics and vehicles (28 of 28)
+## Physics and vehicles (30 of 30)
 
 - **Physics and vehicles** (draft, 2026-12-25): Choose stable and predictable over exact; players notice jitter more than error. Test: Ten minutes of play shows no jitter or explosion.
 - **Physics destruction** (verified, 2026-12-25): Fixed step with an accumulator, a cap on frame time or steps, and render interpolation between the last two states. Test: Results match at 30, 60 and 144 fps.
@@ -359,11 +368,11 @@
 - **Contact** (verified, 2026-12-25): LinearCast prevents linear tunneling but long thin bodies with high spin can still pass; time is lost at the hit; some reported contacts may not happen. Test: A ball at 100 m/s never passes a 10 cm wall.
 - **Constraints** (verified, 2026-12-25): Tune springs by frequency and damping ratio. The published 4-steps-per-period rule only suits lightly damped springs: with explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period, about 4.2 at z = 0.3 and 6.0 at z = 0.7. Add margin or use a soft constraint. Test: Simulate the stiffest spring at the game physics rate and confirm it settles.
 - **Collision Filtering** (verified, 2026-12-25): Tunneling remedies: continuous CD, thicker static colliders, higher tick rate. Too many steps per frame collapses framerate; precision falls far from origin. Fixed 1/60 s steps with 4 sub-steps are recommended; bullet collision only for a few fast bodies. Mark only fast objects for continuous collision. Test: Fast objects are stopped and slow ones pay no extra cost.
-- **Game-Only Breakage** (draft, 2026-12-25): Pre-cut pieces, swap at a force limit and clean up small debris. Test: Debris count and frame time stay under the limit.
+- **Game-Only Breakage** (verified, 2026-12-25): Pre-cut pieces, swap at a force limit, merge tiny pieces and remove settled ones after a few seconds. Draw dust and chips as particles, not physics bodies. Test: The frame rate holds when 20 objects break at once.
 - **Stability** (verified, 2026-12-25): Explicit Euler gains energy on a damped spring at 1/100 s; semi-implicit Euler stays stable at the same cost. RK4 is not automatically better. Test: The stiffest spring settles instead of growing.
 - **Solver Profiling** (verified, 2026-12-25): Extreme mass ratios stretch joints and overlap; continuous collision omits joints and general dynamic-vs-dynamic; more sub-steps improve accuracy. Test: Doubling sub-steps lowers error at a known cost.
 - **Vehicles** (verified, 2026-12-25): Chaos Vehicles plugin; wheel class and bone per wheel; share a wheel Blueprint only if dimensions and suspension limits match. Test: The car keeps four wheels grounded on a flat lap.
-- **Ground Handling** (verified, 2026-12-25): A racing simulator runs custom C++ physics at 1,000 Hz beside Godot for tire and steering detail. Run tire physics faster than the main loop when handling matters. Test: Lap times match at 60 and 144 fps.
+- **Ground Handling** (draft, 2026-12-25): A racing simulator runs custom C++ physics at 1,000 Hz beside Godot for tire and steering detail. Run tire physics faster than the main loop when handling matters. Test: Lap times match at 60 and 144 fps.
 - **Wheel Suspension** (verified, 2026-12-25): Helpers compute damping from spring rate, sprung mass and damping ratio, and distribute sprung mass across springs. Test: Ride height matches the formula within 1 cm.
 - **Fictional Aircraft Controls** (draft, 2026-12-25): Steer toward where the player points and limit roll. Test: New players fly through a ring within a minute.
 - **Boats** (verified, 2026-12-25): Apply lift at several hull points from wave height, plus drag. Test: The boat rights itself and rests at the waterline.
@@ -374,33 +383,35 @@
 - **Cloth** (verified, 2026-12-25): Makes cloth stiffness independent of time step and iteration count; very few iterations still add softness. Prefer XPBD over PBD for cloth and ropes. Test: Cloth stretch at 60 and 120 Hz must match within a few percent.
 - **Ropes** (verified, 2026-12-25): Use short segments with distance limits and extra sub-steps. Test: Stretch stays under 2% with a heavy load.
 - **Springs** (verified, 2026-12-25): Soft contacts are implicit springs set by frequency and damping, 4 sub-steps by default; fast spin with lasting contact is a weak spot. Tune contact softness by frequency, and test spinning objects. Test: Spin a long body on the floor for 10 s and check penetration.
-- **Fluids** (draft, 2026-12-25): Use height fields for water surfaces and particles only for splashes. Test: Volume stays constant and cost stays fixed.
+- **Fluids** (verified, 2026-12-25): Use height fields for water surfaces and particles only for splashes. Move water as flow between columns, so what leaves one enters the next and none is lost. Test: Total water changes by less than one part in a million over 10 seconds.
 - **Ragdolls** (verified, 2026-12-25): Sub-stepped XPBD handles hard and soft joint limits and stayed stable at a 1:760 mass ratio. Use sub-steps for ragdoll joints. Test: Drop a ragdoll 100 times; joints must not separate.
-- **Physics Animation Blending** (verified, 2026-12-25): Ragdolls that follow animation give varied reactions; bad poses and cost must be limited. Blend physics onto animation for hits, with pose limits. Test: No joint exceeds its limit in 100 random hits.
-- **Substeps versus iterations** (verified, 2026-12-25): Many sub-steps with one iteration beat one step with many iterations; limits are damping, per-frame collision detection and float precision. Spend physics budget on sub-steps first; keep continuous collision on. Our own chain test agrees: for the same number of solves, sub-steps left roughly 10 to 40 times less stretch. Test: Compare sub-steps with solver iterations at equal cost on stretch, stacking and joint error.
+- **Physics Animation Blending** (draft, 2026-12-25): Ragdolls that follow animation give varied reactions; bad poses and cost must be limited. Blend physics onto animation for hits, with pose limits. Test: No joint exceeds its limit in 100 random hits.
+- **Substeps versus iterations** (verified, 2026-12-25): Many sub-steps with one iteration beat one step with many iterations; limits are damping, per-frame collision detection and float precision. Spend physics budget on sub-steps first; keep continuous collision on. Our own chain test agrees: for the same number of solves, sub-steps left roughly 10 to 40 times less stretch. Box2D 3 chose the same idea after testing eight solvers: sub-steps, warm starting, soft constraints and a relax pass. Test: Compare sub-steps with solver iterations at equal cost on stretch, stacking and joint error.
 - **Extreme mass ratio stacks** (verified, 2026-12-25): In an 8-box stack at 60 Hz, a top box 50 times heavier collapsed in Jolt and 20 times heavier collapsed in Godot Physics. At 240 Hz Jolt held 100 times and Godot Physics held 20. Raise the physics rate or keep the ratio under about 10. Test: The stack stands at the project mass limit for 10 s.
 - **Parked contact anchors** (verified, 2026-12-25): Hold a parked vehicle on a slope without creep and release cleanly when driving. Test: Creep is under 5 cm in 5 s on a 15 degree slope.
 - **Spatial hash broadphase** (verified, 2026-12-25): Sort objects into grid cells and test each cell with its neighbors, not only its own cell. Test: Same contacts as testing every pair, with under 5% of the tests.
+- **Rotation integration** (verified, 2026-12-25): Store angular momentum, derive the turn rate from the current orientation, and renormalize the quaternion each step. A fixed turn rate is wrong for uneven shapes. Test: Angular momentum and quaternion length hold for 5 seconds of tumbling.
+- **Debris lifetime budget** (verified, 2026-12-25): Remove pieces a short time after they settle, merge tiny ones into neighbors and cap how many can break per frame. Test: No settled piece is left after 15 seconds and no moving piece is removed.
 
-## Multiplayer and online (41 of 41)
+## Multiplayer and online (42 of 42)
 
 - **Multiplayer and online** (draft, 2026-12-25): The server decides, clients predict, and everyone sees the same result soon. Test: All clients match the server within a second of any event.
-- **Multiplayer networking** (draft, 2026-12-25): Send inputs up and state down, with time stamps on both. Test: Play stays correct with 150 ms delay and 2% loss.
-- **Authority** (draft, 2026-12-25): Give every object exactly one owner who decides its state. Test: No two machines both change the same value.
+- **Multiplayer networking** (verified, 2026-12-25): Send inputs up and state down, with time stamps on both. Save bandwidth in order: update rate, dormancy, relevancy, then priority. Test: Bandwidth per player is measured after each of the four steps.
+- **Authority** (verified, 2026-12-25): Give every object exactly one owner who decides its state. In Unreal that is the server: replicate properties, keep frequent calls unreliable, and let idle objects go dormant. Test: A changed client cannot alter another player's state.
 - **Replication** (verified, 2026-12-25): Replicate authority-owned configured properties; peer-specific IDs and resource objects are not portable state. Test: All clients show the same value within a second.
-- **Relevancy** (draft, 2026-12-25): Send only what each player can see or needs, nearest first. Test: Bandwidth per player stays flat as the world grows.
+- **Relevancy** (verified, 2026-12-25): Send only what each player can see or needs, with a cull distance per kind of object. Always send what the player owns. Test: Walking away from an object stops its updates, and coming back restores its current state.
 - **Interpolation** (verified, 2026-12-25): Draw others slightly in the past between two known states. Size that delay from the gaps you measure: a fixed 0.3 s broke when several packets in a row were lost. Test: No visible jump with 10% packet loss, including lost bursts.
 - **Prediction** (verified, 2026-12-25): Run your own input at once and replay it after a correction. Test: Local movement responds in the same frame.
 - **Reconciliation** (verified, 2026-12-25): Four families: feedback, prediction, time manipulation and world adjustment, split into 11 techniques. Pick a technique per action instead of one for the whole game. Test: Inject a wrong prediction and confirm the correction is smooth and final state matches the server.
 - **Lag Testing** (verified, 2026-12-25): 42 players: a precise rifle lost about 15% accuracy per 100 ms while a shotgun barely changed. Test each tool or weapon type separately under lag. Test: Run every weapon at 0, 50 and 100 ms and compare hit rates.
-- **Snapshots** (verified, 2026-12-25): The speaker calls shared time between players the most important multiplayer concept. Stamp every snapshot with synchronized time. Test: Clock error between clients stays under half a tick.
+- **Snapshots** (draft, 2026-12-25): The speaker calls shared time between players the most important multiplayer concept. Stamp every snapshot with synchronized time. Test: Clock error between clients stays under half a tick.
 - **Session lifecycle** (draft, 2026-12-25): Plan join, leave, crash and return as normal events. Test: Any player can drop at any time without breaking the match.
 - **Lobbies** (draft, 2026-12-25): Keep ready state and settings on the host or server and lock them at start. Test: No one starts with different settings.
 - **Matchmaking** (verified, 2026-12-25): Start with close skill and ping, then widen with waiting time. Test: Wait time stays under the limit at low population.
-- **Dedicated Servers** (draft, 2026-12-25): Run without graphics, restart cleanly and report health. Test: A killed server is replaced without staff.
+- **Dedicated Servers** (verified, 2026-12-25): Run without graphics, restart cleanly and report health. Load-test big world events as well as player count, because they can stretch a step 58 times. Test: The worst scripted event keeps server steps under budget.
 - **Peer Coordination** (verified, 2026-12-25): Elect one host by a fixed rule all peers can compute. Test: All peers pick the same host.
 - **Reconnect** (draft, 2026-12-25): Hold the seat for a time and resend full state on return. Test: A returning player has the same items and place.
-- **Migration** (verified, 2026-12-25): Combines player-hosted and cloud servers, with host handoff between regions and recovery from sudden host loss. Design host loss as a normal event. Test: Kill the host mid-mission; state survives.
+- **Migration** (draft, 2026-12-25): Combines player-hosted and cloud servers, with host handoff between regions and recovery from sudden host loss. Design host loss as a normal event. Test: Kill the host mid-mission; state survives.
 - **Crossplay** (draft, 2026-12-25): Share one protocol version and allow input-based matching. Test: Different versions are refused politely.
 - **Online safety and fairness** (draft, 2026-12-25): Trust nothing from a client that affects others. Test: A modified client gains nothing.
 - **Server Validation** (verified, 2026-12-25): Check speed, distance, cooldown and ownership on every request. Test: Impossible requests are rejected and logged.
@@ -417,43 +428,46 @@
 - **Recovery** (draft, 2026-12-25): Back up often and practice restoring. Test: A restore drill meets the time goal.
 - **Data Migration** (draft, 2026-12-25): Add new fields first, copy, then remove old ones later. Test: Old and new servers both work during the change.
 - **Velocity-aware interpolation under noisy endpoint estimates** (verified, 2026-12-25): Linear blends and vector cubic interpolation are distinct mathematical options. Buffered presentation deliberately lags authoritative simulation to smooth arrival jitter. Test: Beats straight-line blending on noisy unseen motion.
-- **Learned remote movement prediction** (verified, 2026-12-25): 25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes. Check it on jittery positions first. Test: Beat linear and ridge prediction on held-out movement, including a movement style absent from training.
+- **Learned remote movement prediction** (verified, 2026-12-25): 25 experienced players: 100 ms less latency gave about 2% accuracy, 2 points per minute and 0.7 of 5 in experience. Small latency gains matter; hide it with prediction. Training on varied movement (round 3) beat ridge regression on gliding but was 2% worse at walking, and nothing beat a straight line on sudden dashes. The gated model of batch 0006 is now the most accurate one, at about 4 times the running cost of the small model. Test: Beat linear and ridge prediction on held-out movement, including a movement style absent from training.
 - **Persistent player identity** (verified, 2026-12-25): Keep ownership across reconnects using a persistent player ID, never the transport peer ID. Test: A reconnected player still owns the item.
 - **Lag compensation rewind** (verified, 2026-12-25): Judge a hit where the target was on the shooter's screen: rewind targets by the shooter's delay, with a cap. Test: A shot aimed right at 200 ms delay registers.
 - **Clock synchronization** (verified, 2026-12-25): Estimate server time from the reply with the shortest round trip, not the first or the average. Test: Clock error stays under 20 ms with uneven delay.
 - **Quantized state** (verified, 2026-12-25): Send positions as whole numbers with just enough bits for the size of the map and the error you allow. Test: 17 bits over 1,024 m stays within 5 mm.
 - **Deterministic simulation** (verified, 2026-12-25): If machines must match exactly, use whole-number math and a fixed order; float sums change with order. Test: Shuffled input order gives the same checksum.
 - **Skill rating** (verified, 2026-12-25): Update rating by result against expectation, with smaller steps later; counting wins rewards playing more. Test: Ranking matches true skill at 0.85 or better.
-- **Jitter robust prediction** (verified, 2026-12-25): Prediction that wins on clean movement can overreact to shaky positions. Test it with position jitter added, and train on jitter only if your game really has it, since that costs accuracy on clean movement. Test: Error is reported at 0, 0.3, 0.75, 1.5 and 3 cm of jitter per step.
+- **Jitter robust prediction** (verified, 2026-12-25): Prediction that wins on clean movement can overreact to shaky positions, and training on jitter costs accuracy on clean movement. Keep both models and let a small gate choose by how rough the last eight snapshots are; this beat the earlier model on 10 or more of 11 styles. Test: Error is reported at 0, 0.3, 0.75, 1.5 and 3 cm of jitter per step.
+- **Update priority under saturation** (verified, 2026-12-25): When bandwidth is full, rank objects by priority times time since last sent. Fixed ranking alone never updates the rest. Test: With room for 6 of 40 objects per tick, nothing waits more than 40 ticks.
 
-## Interfaces and accessibility (20 of 20)
+## Interfaces and accessibility (22 of 22)
 
 - **Interfaces and accessibility** (draft, 2026-12-25): Show what matters now, and let players change how it looks and controls. Test: A new player finds the main action in 3 seconds.
 - **UI UX accessibility** (verified, 2026-12-25): Test logical navigation, control names and descriptions using actual platform screen readers. Test: Every screen works with keyboard or controller alone.
-- **Hud** (draft, 2026-12-25): Keep vital info near the center of attention and hide the rest. Test: Testers read health and goal during action.
-- **Menus** (draft, 2026-12-25): Keep depth shallow and the back button consistent. Test: Any setting is reachable in three steps.
-- **Navigation** (draft, 2026-12-25): Remember the last selection and never trap focus. Test: Back returns to the same item.
-- **Controller Focus** (draft, 2026-12-25): Make the focused item obvious by shape and motion, not only color. Test: Focus is visible in grayscale.
+- **Hud** (verified, 2026-12-25): Give each vital cue two channels, such as icon plus sound, and never color alone. Keep vital info near the center of attention. Test: Every vital cue is still understood in grayscale and with sound off.
+- **Menus** (verified, 2026-12-25): Keep depth shallow and the back button consistent. Ask for confirmation before anything permanent, say what will be lost, and do not require a button hold. Test: No permanent action happens from a single press.
+- **Navigation** (verified, 2026-12-25): Move focus to what is next to it on screen, wrap in lists but not grids, keep the same button for the same job, and always offer a way back. Test: Every menu works with only a d-pad and two buttons.
+- **Controller Focus** (verified, 2026-12-25): Show focus with at least two of border, size and fill. It never goes off screen, and it stays inside an open dialog. Test: Focus is visible in grayscale.
 - **Readable Typography** (verified, 2026-12-25): Default text at 1080p should be at least 18 px on PC and 26 px on console, and scale to 200% without loss. Set these as minimum font sizes. Test: Render every screen at 200% text and check nothing is cut off.
 - **Color Contrast** (verified, 2026-12-25): 4.5:1 for standard text, 3:1 for large text, 7:1 in high contrast mode. Automate contrast checks with these ratios. Test: Text reaches 4.5:1 and large text 3:1.
-- **Subtitles** (draft, 2026-12-25): Name the speaker, keep a solid background and let players resize the text. Test: Readable at the smallest supported screen over a bright scene.
+- **Subtitles** (verified, 2026-12-25): Show at most two lines of about 40 characters, name the speaker at each change, and let players scale text to 200% and set the background. Test: No subtitle has more than 2 lines or 40 characters a line.
 - **Alternative Input** (verified, 2026-12-25): 230 disabled players: remapping (117) and subtitles (108) were the most used options, then larger text (46). Ship remapping, subtitles and text size first. Test: The full game is playable with remapped keys.
 - **Reduced Motion** (draft, 2026-12-25): Offer switches for camera shake, motion blur and screen effects. Test: With them off, the camera has no added movement.
-- **UX testing** (draft, 2026-12-25): Watch people play in silence and note where they stop. Test: Five sessions produce a ranked list of problems.
+- **UX testing** (verified, 2026-12-25): Watch people play in silence and note where they stop. Do not say who or what made the level, because that belief changes ratings. Test: The test script never mentions the maker.
 - **Usability** (draft, 2026-12-25): Give a goal, not instructions, and record time and errors. Test: Most testers finish without help.
-- **Accessibility Review** (draft, 2026-12-25): Review with a checklist and with disabled players. Test: Each release passes the list or logs an exception.
-- **Tutorial Comprehension** (draft, 2026-12-25): Ask players to use the skill later without a prompt. Test: Most still do it right ten minutes later.
+- **Accessibility Review** (verified, 2026-12-25): Review with a checklist and with disabled players. Include timers: messages and prompts outside play need no limit, or one the player can extend at least 10 times. Test: Each release passes the list or logs an exception.
+- **Tutorial Comprehension** (verified, 2026-12-25): Let players reread their goals at any time and offer an optional hint or path marker when they seem stuck. Then ask them to use the skill later without a prompt. Test: Most still do it right ten minutes later.
 - **Localization Layouts** (draft, 2026-12-25): Check long, tall and right-to-left text. Test: No clipping in three test languages.
 - **Responsive Layouts** (draft, 2026-12-25): Anchor to edges and safe areas, not pixel positions. Test: Layout holds from 16:10 to 32:9.
-- **Assist Settings** (draft, 2026-12-25): Let help options be mixed and changed at any time without shame. Test: Each option works alone and together.
+- **Assist Settings** (verified, 2026-12-25): Let players change difficulty at any time without losing progress, with about four levels and separate help for each kind of challenge. Use respectful names. Test: Change every option mid-game and keep all progress.
 - **Automatic focus reachability** (verified, 2026-12-25): Prove every control is reachable by directional input and report the ones automatic focus misses. Test: Every button is reached by direction keys alone.
 - **Pseudo localization width** (verified, 2026-12-25): Survive expanded accented text without clipping in every screen. Test: No text is clipped at 1.8 times the width.
+- **Photosensitive flash limits** (verified, 2026-12-25): Count brightness swings of 10% or more. Stay under about 3 per second or 20% of the screen, and watch saturated red separately. Test: Effects stay at or under 3 flashes in any second, or under 20% of the screen.
+- **Dialog focus containment** (verified, 2026-12-25): Move focus to the first control when a dialog opens and switch focus off for everything behind it. In Godot, disable the recursive focus behavior of the background container. Test: From an open dialog, no direction press reaches a control behind it.
 
-## Engine architecture (26 of 26)
+## Engine architecture (27 of 27)
 
 - **Engine architecture** (draft, 2026-12-25): Keep game rules independent of drawing, so they can be tested alone. Test: Rules run without a window.
 - **Runtime systems** (verified, 2026-12-25): Separate runtime behavior nodes from reusable data resources; shared instances require careful mutation. Test: Shared data edited in one place does not change others by accident.
-- **Scene Graphs** (draft, 2026-12-25): Keep trees shallow and avoid non-uniform scale on parents. Test: Moving a parent updates children exactly once.
+- **Scene Graphs** (verified, 2026-12-25): Keep trees shallow and avoid non-uniform scale on parents. Test: A child turned under its parent keeps right angles.
 - **Entity Component Systems** (verified, 2026-12-25): Archetype ECS gave higher and steadier frame rates in one tower-defense simulation. Consider ECS for thousands of similar entities; measure first. Random lookups of other entities slow ECS libraries sharply once data outgrows the cache. Avoid entity-to-entity lookups inside hot loops. Source: Stores entities by component set so millions can be processed per frame, and supports links between entities. Use for large crowds of simple things. Test: 10,000 entities update inside the frame budget.
 - **Game Loop** (draft, 2026-12-25): Separate fixed-rate simulation from drawing and blend between the last two states. Test: Results match at 30, 60 and 144 fps.
 - **Events** (verified, 2026-12-25): Use events to announce facts, not to give hidden orders. Source: Header-only library with entities plus events and other game tools, used in shipped games. A light choice when a full engine is too much. Test: Removing a listener does not break the sender.
@@ -465,43 +479,45 @@
 - **Serialization** (draft, 2026-12-25): Write a version with every record and check it on load. Test: Random broken files never crash the game.
 - **Data Driven Design** (draft, 2026-12-25): Validate data on save and at build. Test: A bad value fails the build with its file and field.
 - **Schema Versions** (draft, 2026-12-25): Only add fields between versions, and never reuse a number. Test: Old files load with safe defaults.
-- **Asset Dependency Graphs** (draft, 2026-12-25): Track what uses what, to build and load only what is needed. Test: Changing one texture rebuilds only its users.
+- **Asset Dependency Graphs** (verified, 2026-12-25): Track what uses what, all the way down, and load that full set and nothing more. Direct uses alone miss the parts of parts. Test: Loading one asset leaves no missing reference.
 - **Save Formats** (draft, 2026-12-25): Save facts, not objects in memory. Test: A save loads after a code refactor.
-- **Configuration** (draft, 2026-12-25): Layer defaults, platform, user and command line in that order. Test: The game can print where a value came from.
-- **Engine interoperability** (draft, 2026-12-25): Convert units and axes once, at import. Test: A 1 m cube is 1 m in every tool.
-- **Coordinate Systems** (draft, 2026-12-25): Write down up axis, forward axis and handedness for every tool. Test: An asymmetrical test model faces the same way everywhere.
+- **Configuration** (verified, 2026-12-25): Layer defaults, platform, user and command line in that order. Test: Every setting comes from the most specific layer that defines it.
+- **Engine interoperability** (verified, 2026-12-25): Convert units and axes once, at import. Upgrade the engine on a copy of the project, and retest physics feel, since an upgraded project cannot go back. Test: The copied project opens, builds and passes the physics checks before the original is touched.
+- **Coordinate Systems** (verified, 2026-12-25): Write down up axis, forward axis and handedness for every tool. Going from Z up to Y up is a turn, so one axis also changes sign; swapping two axes alone mirrors the model. Test: An asymmetric test object is not mirrored after import.
 - **Units** (verified, 2026-12-25): Moving objects behave best from 0.1 to 10 m and up to about 500 m/s; precision holds to about 5 km from the origin. Keep SI units and re-center large worlds. Test: Flag dynamic bodies outside 0.1-10 m at import.
 - **Asset Import** (verified, 2026-12-25): Runtime asset delivery differs from authoring; preserve editable source alongside exchange format. Test: Size, axes and channels match after import.
 - **Shader Conversion** (draft, 2026-12-25): Move material values, then rebuild the look in the target engine. Test: Side by side renders match under one light.
 - **Skeletal Exchange** (draft, 2026-12-25): Send rest pose, names and scale first, then animation. Test: Bone count, names and scale match after import.
-- **Format Validation** (verified, 2026-12-25): The glTF validator and online viewer catch export mistakes before engine import. Run the validator on every glTF export. Test: Zero validator errors in the build.
+- **Format Validation** (draft, 2026-12-25): The glTF validator and online viewer catch export mistakes before engine import. Run the validator on every glTF export. Test: Zero validator errors in the build.
 - **Integer safe atomic saves** (verified, 2026-12-25): Survive a truncated write, migrate old versions and round-trip 64-bit IDs exactly. Test: A truncated save recovers and a 64-bit ID is unchanged.
 - **Fixed step accumulator** (verified, 2026-12-25): Save up frame time and run the rules in equal steps, then draw between the last two. Test: 30 and 120 fps end in the same state.
+- **Save corruption detection** (verified, 2026-12-25): Store a checksum with each save and check it before loading. File size alone misses damage. Test: A single flipped bit anywhere in the save is reported.
 
-## Performance and platforms (20 of 20)
+## Performance and platforms (21 of 21)
 
 - **Performance and platforms** (draft, 2026-12-25): Measure on the weakest target first, then fix the largest cost. Test: Every optimization has a before and after number.
-- **Performance streaming LOD** (draft, 2026-12-25): Set budgets for time and memory per system and track them. Test: The build report shows each system against its limit.
+- **Performance streaming LOD** (verified, 2026-12-25): Set budgets for time and memory per system and track them. In Unreal, use Nanite for dense and repeated scenery, and normal LODs for see-through meshes and morph targets. Test: No mesh uses Nanite with an unsupported material or morph target.
 - **Cpu Profiling** (verified, 2026-12-25): 31 players: single spikes of 150 ms or more caused failed precise jumps, and enjoyment fell steadily with spike length. Hunt single long frames first, especially near precise actions. Test: Fail a build if any frame in the test route exceeds 75 ms.
 - **Gpu Profiling** (draft, 2026-12-25): Change resolution first: if time drops, pixels are the cost. Test: The slowest pass is named before any change.
 - **Memory Budgets** (draft, 2026-12-25): Plan for the worst scene plus headroom. Test: Peak use stays under 85% of the limit.
-- **Bandwidth** (draft, 2026-12-25): Quantize positions and send changes only. Test: Average use per player stays under its limit.
+- **Bandwidth** (verified, 2026-12-25): Quantize positions, send changes only, limit by area of interest, and skip updates while the receiver's prediction is still close enough. Test: Bandwidth per player stays under the budget with everyone in one place.
 - **Batching** (draft, 2026-12-25): Share materials and use instancing for repeated meshes. Test: Draw calls stay flat when copies are added.
 - **Occlusion** (draft, 2026-12-25): Test big blockers first and check that hiding costs less than drawing. Test: Frame time improves in a real level, not only a demo.
-- **Streaming** (draft, 2026-12-25): Load ahead of the player by speed and direction. Test: No missing area at top speed on a slow disk.
+- **Streaming** (verified, 2026-12-25): Load ahead by speed times load time plus a margin, not by a fixed distance. Test: No area is still loading when a player at changing speed enters it.
 - **Lod** (verified, 2026-12-25): A simplifier for messy, multi-part meshes was preferred by 82.5% of viewers over an earlier method. Clean or repair messy meshes before making LODs. Source: Order matters: index, vertex cache, overdraw, vertex fetch, then compress. Detail error is relative to mesh size, so convert it to pixels before switching. Switch detail levels by on-screen error, not fixed distance. Test: Compare silhouettes at the switch distance.
 - **Frame Pacing** (verified, 2026-12-25): Measure frame timing trends and drill into profiler; account for collection delay and platform overhead. Small 4-12 ms variations changed perceived smoothness but not aiming time. Fix big spikes before small jitter. Test: The slowest 5% of frames stay within budget.
 - **Platform adaptation** (draft, 2026-12-25): Design for the weakest device and add quality upward. Test: The low preset still looks intentional.
 - **Pc** (draft, 2026-12-25): Support many resolutions, frame rates, inputs and drivers. Test: Runs on the minimum PC at the target rate.
 - **Console** (draft, 2026-12-25): Follow suspend, user switch and controller rules from the start. Test: Suspend and resume 20 times without errors.
-- **Mobile** (verified, 2026-12-25): Shipping teams are bringing GPU-driven adaptive detail to phones. Plan mobile detail levels early. Test: Hold the frame target for 20 minutes on a warm phone.
+- **Mobile** (draft, 2026-12-25): Shipping teams are bringing GPU-driven adaptive detail to phones. Plan mobile detail levels early. Test: Hold the frame target for 20 minutes on a warm phone.
 - **Handheld** (draft, 2026-12-25): Raise text size, cap frame rate and save battery. Test: Text reads at arm's length for an hour.
 - **Vr And Ar** (draft, 2026-12-25): Never drop frames and let the head control the view. Test: No missed frames in a 10 minute session.
 - **Scalable Settings** (verified, 2026-12-25): 21 players: stutter hurt score and smoothness; graphics quality mostly changed looks. Drop graphics quality before accepting stutter. Test: Lowest preset must remove spikes on the target PC.
 - **Device Capabilities** (draft, 2026-12-25): Ask what the device supports instead of guessing by name. Test: Unknown devices get a safe preset.
 - **Frame rate floor budget** (verified, 2026-12-25): 33 players, 3 games: the 95% frame-rate floor predicted experience best (R2 0.97). Budget the slow frames, not the average. Test: Budget and test the 95% frame-rate floor, not only the average.
+- **LOD switch hysteresis** (verified, 2026-12-25): Use a farther distance for dropping detail than for restoring it, so models do not flicker at the border. Test: A camera swaying at the switch distance causes at most 2 switches in 15 seconds.
 
-## Tools and content pipeline (31 of 31)
+## Tools and content pipeline (32 of 32)
 
 - **Tools and content pipeline** (draft, 2026-12-25): Automate the steps people repeat or forget. Test: A new asset goes from source to game with one command.
 - **Capture workflow** (draft, 2026-12-25): Plan lighting, scale marks and permission before the shoot. Test: Each capture has a scale reference and a permission record.
@@ -512,7 +528,7 @@
 - **Scanning** (draft, 2026-12-25): Matte shiny surfaces and add a known-size marker. Test: Scan size is within 1% of the real object.
 - **Consent And Metadata** (draft, 2026-12-25): Store who, when, where, device and allowed use with the file. Test: Files without permission cannot enter training.
 - **Asset pipeline** (draft, 2026-12-25): Keep source files and generate everything else. Test: Deleting all outputs and rebuilding gives the same result.
-- **Import Automation** (draft, 2026-12-25): Apply presets by folder and asset type. Test: Two people importing get identical settings.
+- **Import Automation** (draft, 2026-12-25): Apply presets by folder and asset type. Start by scripting the one step repeated most; a team of three handled about 800 scenes this way. Test: Two people importing get identical settings.
 - **Naming Conventions** (draft, 2026-12-25): Use one prefix per asset type and check names at import. Test: A wrongly named file fails the import check.
 - **Asset Validation** (draft, 2026-12-25): Fail on errors, warn on style, and say how to fix it. Test: A seeded bad asset is caught.
 - **Version Control** (verified, 2026-12-25): Keep binary art in large-file storage with locks, and code in normal Git. Source: One file per actor reduces version conflicts, and editors should load only the cells they need. Turn on One File Per Actor for team levels. Test: Two people cannot overwrite the same asset.
@@ -533,18 +549,19 @@
 - **Batch Operations** (draft, 2026-12-25): Preview the changes and work on a copy. Test: A failed batch leaves files untouched.
 - **Visual Scripting** (draft, 2026-12-25): Keep graphs small and move complex logic to code. Test: Each graph fits on one screen.
 - **Plugin Integration** (draft, 2026-12-25): Isolate plugins behind your own interface and record licenses. Test: Removing one breaks only its wrapper.
-- **Deterministic content packs** (draft, 2026-12-25): Build the same content twice and get identical hashes. Test: Two builds share one hash.
+- **Deterministic content packs** (verified, 2026-12-25): Build the same content twice and compare. Sort triangles before hashing, because Blender can write the same geometry in another order. Test: Two builds give the same sorted-geometry hash.
+- **Content hash rebuilds** (verified, 2026-12-25): Decide what to rebuild from content hashes. Dates change on checkout or copy and cause needless rebuilds. Test: Only files whose content changed are rebuilt after a fresh copy.
 
-## Testing release and operations (24 of 24)
+## Testing release and operations (25 of 25)
 
 - **Testing release and operations** (draft, 2026-12-25): Find problems before players do, and make undoing easy. Test: Any release can be rolled back within minutes.
 - **Quality assurance** (draft, 2026-12-25): Automate rules and checks, and keep people for feel and fun. Test: Every fixed bug gains a test where possible.
-- **Unit Tests** (draft, 2026-12-25): Test rules as plain functions with fixed random seeds. Test: Tests run in seconds and never flicker.
+- **Unit Tests** (verified, 2026-12-25): Test rules as plain functions with fixed random seeds. In Godot, GUT runs them from the command line and writes a JUnit report. Test: Tests run in seconds and never flicker.
 - **Integration Tests** (verified, 2026-12-25): Load real scenes and play short scripted paths. Source: Test agents rivaled human bug finding in 2D grid games but cannot see visual glitches. Use bots for rules and paths, people for looks. Test: A broken door fails the test.
 - **Playtests** (verified, 2026-12-25): 63 bug categories in 8 groups; testing is still mostly manual and sound bugs are almost untested. Use the 8 groups as a playtest checklist, including sound. Test: Each playtest covers all 8 groups.
-- **Multiplayer Network Simulation** (draft, 2026-12-25): Add delay, jitter, loss and reordering in automated matches. Test: State agrees after 10 minutes at 150 ms and 5% loss.
+- **Multiplayer Network Simulation** (verified, 2026-12-25): Add delay, jitter, loss and reordering in automated matches. In Unreal, use the NetEmulation commands and save good, average and bad profiles. Test: The match finishes with the same result under all three profiles.
 - **Save Compatibility** (draft, 2026-12-25): Keep a saved file from each release and load them all. Test: All old saves load each build.
-- **Visual Regression** (draft, 2026-12-25): Compare fixed camera shots with a tolerance. Test: A missing texture is caught and noise is not.
+- **Visual Regression** (verified, 2026-12-25): Compare fixed camera shots with a small per-pixel tolerance and a limit on changed area. Exact comparison fails on harmless noise. Test: Noise passes and an 8 by 8 pixel fault fails.
 - **Performance Regression** (draft, 2026-12-25): Replay one fixed route each build and compare slow-frame time, not only the average. Test: Fail when the slowest 5% gets 10% worse.
 - **Release engineering** (verified, 2026-12-25): Validate target architecture and packaged runtime rather than shipping editor binaries. Test: The exported build starts on a PC without the engine.
 - **Platform Packaging** (draft, 2026-12-25): Build each platform from one script and test on a clean machine. Test: Installs and starts with no developer tools.
@@ -561,17 +578,18 @@
 - **Version Compatibility** (draft, 2026-12-25): State which client and server versions work together. Test: Unsupported clients get a clear update message.
 - **Community Feedback** (draft, 2026-12-25): Group feedback by problem, not by suggested fix. Test: Top problems link to planned work or a reason.
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
+- **Staged rollout buckets** (verified, 2026-12-25): Hash a fixed player ID with a release name into 100 buckets and raise the limit. A new random draw at each stage moves players in and out. Test: Everyone in the 5% group is still in the 25% group.
 
-## Research and model training (40 of 40)
+## Research and model training (41 of 41)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
 - **Source Catalog** (draft, 2026-12-25): Give each source a fixed ID, version and date checked. Test: No two entries share a source.
 - **Consent And Licensing** (draft, 2026-12-25): Keep permission to read, train and share as three separate facts. Test: Unknown permission blocks training.
 - **Dataset Normalization** (draft, 2026-12-25): Fix units, axes, rate and names in one step that can be rerun. Test: Running it twice changes nothing.
-- **Deduplication** (draft, 2026-12-25): Remove near-duplicates before splitting data, and keep families in one split. Test: No test item has a close match in training.
+- **Deduplication** (verified, 2026-12-25): Remove near-duplicates before splitting data, including flipped and turned copies. One public dataset had 93% of its validation images in training. Test: Exact and near matches across splits are both zero.
 - **Annotation** (draft, 2026-12-25): Write rules with examples and measure agreement between people. Test: Two people agree on at least 80%.
-- **Split Isolation** (draft, 2026-12-25): Split by person, session or level, not by frame. Test: No group appears in two splits.
+- **Split Isolation** (verified, 2026-12-25): Split by person, session or level, not by frame. Compute anything that uses labels after the split; that leak inflates results most. Test: Chance-level labels score at chance on the held-out part.
 - **Provenance** (draft, 2026-12-25): Record source, steps and tool versions with each output. Test: An output can be rebuilt from its record.
 - **Model families** (draft, 2026-12-25): Match the model to the data and time limit, starting small. Test: A smaller model was tried first.
 - **Motion Models** (draft, 2026-12-25): Predict short changes in joint rotation and check foot contact. Test: Beats holding the last pose and constant speed.
@@ -587,9 +605,9 @@
 - **Post-Tuning** (draft, 2026-12-25): Finish with a low learning rate and keep the best earlier version. Test: The final pick is the validation best, not the last.
 - **Transfer Learning** (draft, 2026-12-25): Freeze early parts first, then release them if data allows. Test: Beats training from scratch at equal cost.
 - **Holdouts** (verified, 2026-12-25): Hold source families or trajectories together when splitting data to reduce leakage. Test: No group appears in both training and test data.
-- **Ablations** (draft, 2026-12-25): Remove one part at a time to see what it adds. Test: Each part kept has a measured benefit.
-- **Calibration** (draft, 2026-12-25): Check that stated confidence matches real accuracy. Test: Items marked 90% sure are right about 90%.
-- **Regression Monitoring** (draft, 2026-12-25): Rerun the old test set for each new model. Test: No group gets worse without a recorded decision.
+- **Ablations** (verified, 2026-12-25): Change one thing at a time and keep everything else fixed. Feeding eight snapshots instead of five, with nothing else changed, showed what the extra history gave and what it cost. Test: The report names the single change and both versions' results.
+- **Calibration** (verified, 2026-12-25): Check that stated confidence matches real accuracy. Fit one temperature on validation data, and check again on changed data, where it can backfire. Test: Calibration error is under 0.05 on held-out data and is also reported on shifted data.
+- **Regression Monitoring** (verified, 2026-12-25): Rerun every old test for each new model and compare per situation, not on average. Round 7 had the best validation score so far and still lost on weaving by 9%. Test: A model that loses on any one situation is not adopted.
 - **Reproducibility** (verified, 2026-12-25): A 32-item checklist in 8 modules covering data, code, leakage, uncertainty and generalization. Complete it for each accepted model. Test: A stranger can rerun the result from the repository.
 - **Reference coverage** (draft, 2026-12-25): Count only sources that were read and used. Test: Every counted source has a finding and a use.
 - **Technical Docs** (draft, 2026-12-25): Record the version, since engine behavior changes. Test: Each entry has a version and date checked.
@@ -604,15 +622,16 @@
 - **Unseen behavior style holdouts** (verified, 2026-12-25): Hold out an entire behavior style, not only random samples, and retest with fresh data after any retraining. Test: The report includes a style absent from training.
 - **Leakage review sheet** (verified, 2026-12-25): Eight leakage types; after fixing errors, complex models did no better than logistic regression in the case study. Always compare with a simple model and review leakage. Test: Complete a leakage review covering the eight known leakage types before any result is accepted.
 - **Plateau detection** (verified, 2026-12-25): Double training until the gain is under 0.5%, then add seeds until two batches gain under 0.2%. After that, change data, inputs or target, because more runs only fit the known styles. Test: The report shows both curves and a test on a style never trained on.
+- **Learned expert gating** (verified, 2026-12-25): When no single model wins everywhere, freeze the specialists and train a small gate on a measurable input quality, such as how shaky the track is. Never feed it style names. Test: The gated model is no worse than the current one on every held-out style, twice, with new seeds.
 
-## Application Toolchains (167 of 167)
+## Application Toolchains (168 of 168)
 
-- **Application Toolchains** (draft, 2026-12-25): Pick the fewest tools that cover the job, and prove files pass between them. Test: One asset travels the full chain with no manual fix.
+- **Application Toolchains** (draft, 2026-12-25): Pick the fewest tools that cover the job, and prove files pass between them. Free options exist for most jobs, such as Blockbench, LDtk and Yarn Spinner. Test: One asset travels the full chain with no manual fix.
 - **Blender** (draft, 2026-12-25): Free 3D tool for modeling, rigging, animation and scripted export. Test: The scripted build makes the same assets each time.
 - **Blender** (draft, 2026-12-25): Keep one source file per asset and export by script. Export glTF or FBX with scale applied and check axes in the engine. Test: The asset opens in the engine at the right size.
-- **Authoring workflow** (draft, 2026-12-25): Keep one source file per asset and export by script. Test: A new person repeats the steps from notes and gets the same result.
-- **Interoperability** (draft, 2026-12-25): Export glTF or FBX with scale applied and check axes in the engine. Test: A test file survives the round trip unchanged in size, axes and names.
-- **Validation and performance** (draft, 2026-12-25): Run a script that rejects unapplied scale, open meshes and missing UVs before export. Test: A deliberately broken file is rejected.
+- **Authoring workflow** (verified, 2026-12-25): Keep one source file per asset and export by script. Simple models export byte for byte the same; a beveled model came back with the same triangles in another order, so compare geometry, not file hashes. Test: Two exports hold the same set of triangles.
+- **Interoperability** (verified, 2026-12-25): Export glTF with scale applied. The file is meters with Y up, and a 1 by 2 by 3 m box kept its name and size through a round trip. Test: A 1 by 2 by 3 m box returns with the same name and size.
+- **Validation and performance** (verified, 2026-12-25): Run a script that rejects unapplied scale, open meshes and missing UVs before export. Test: Files with unapplied scale, a missing face or no UVs are each rejected for that one reason.
 - **Unity** (draft, 2026-12-25): Engine with C# scripts and a large asset store; check current license terms. Test: A clean project builds from the command line.
 - **Unity** (draft, 2026-12-25): Use prefabs, text-based assets and separate test scenes. Import glTF or FBX with one shared preset and keep .meta files in Git. Test: Run edit and play tests in batch mode; the build has no errors.
 - **Authoring workflow** (draft, 2026-12-25): Use prefabs, text-based assets and separate test scenes. Test: A new person repeats the steps from notes and gets the same result.
@@ -631,7 +650,7 @@
 - **Game Engines** (draft, 2026-12-25): Choose by target platform, team skills and license, then build a small test first. Test: The test runs on the weakest target.
 - **Godot** (verified, 2026-12-25): With Jolt, areas ignore static bodies by default, some joint limits are unsupported and ray face index is off by default. Recheck triggers and joints when switching engines. Test: Triggers and joints behave the same after changing physics engine.
 - **Authoring workflow** (draft, 2026-12-25): Build from small scenes and signals, and keep typed scripts. Test: A new person repeats the steps from notes and gets the same result.
-- **Interoperability** (draft, 2026-12-25): Import glTF, using name suffixes for loops and collision. Test: A test file survives the round trip unchanged in size, axes and names.
+- **Interoperability** (draft, 2026-12-25): Import glTF, using name suffixes for loops and collision. Blender Studio moved characters, animation and whole levels this way in a 4-month project. Test: A test file survives the round trip unchanged in size, axes and names.
 - **Validation and performance** (draft, 2026-12-25): Run headless tests and an export check on each change. Test: A deliberately broken file fails this check.
 - **Unreal Engine** (verified, 2026-12-25): UE 5.8 adds reusable Dataflow templates for physics and destruction assets; Epic compares Nanite with normal LODs. Use Dataflow templates for repeated destructible props. Test: Confirm the feature exists in the project engine version.
 - **Authoring workflow** (draft, 2026-12-25): Put core rules in C++ and tuning in Blueprints or data assets. Test: A new person repeats the steps from notes and gets the same result.
@@ -714,10 +733,10 @@
 - **Authoring workflow** (draft, 2026-12-25): Record in MKV with a fixed frame rate and enough quality. Test: A new person repeats the steps from notes and gets the same result.
 - **Interoperability** (draft, 2026-12-25): Remux to MP4 for editing. Test: A test file survives the round trip unchanged in size, axes and names.
 - **Validation and performance** (draft, 2026-12-25): No dropped frames in the log. Test: A deliberately broken file fails this check.
-- **FFmpeg** (draft, 2026-12-25): Script conversions and keep the exact command. Test: ffprobe shows the expected values.
+- **FFmpeg** (verified, 2026-12-25): Script conversions and keep the exact command. Edit from lossless files: FLAC came back identical, Ogg Vorbis did not. Test: A lossless round trip gives identical samples.
 - **Authoring workflow** (draft, 2026-12-25): Script conversions and keep the exact command. Test: A new person repeats the steps from notes and gets the same result.
-- **Interoperability** (draft, 2026-12-25): Set codec, pixel format and rate explicitly. Test: A test file survives the round trip unchanged in size, axes and names.
-- **Validation and performance** (draft, 2026-12-25): ffprobe shows the expected values. Test: A deliberately broken file fails this check.
+- **Interoperability** (verified, 2026-12-25): Set codec, sample format and rate explicitly, then read them back with ffprobe. Test: ffprobe reports the same rate and channels as the source.
+- **Validation and performance** (verified, 2026-12-25): Check the exit code of every conversion; a damaged file must stop the script. Test: A file with a cut header is refused.
 - **Kdenlive** (draft, 2026-12-25): Match project rate to footage and use proxies. Test: Sound and picture align at the end.
 - **Authoring workflow** (draft, 2026-12-25): Match project rate to footage and use proxies. Test: A new person repeats the steps from notes and gets the same result.
 - **Interoperability** (draft, 2026-12-25): Render to a standard format with audio in sync. Test: A test file survives the round trip unchanged in size, axes and names.
@@ -741,7 +760,7 @@
 - **Validation and performance** (draft, 2026-12-25): No item with unclear terms ships. Test: A deliberately broken file fails this check.
 - **glTF** (verified, 2026-12-25): Best open format for meshes, materials and animation. Source: Royalty-free format designed to keep files small and loading fast. Default exchange format for props and characters. Test: The official validator reports zero errors.
 - **Authoring workflow** (draft, 2026-12-25): Best open format for meshes, materials and animation. Test: A new person repeats the steps from notes and gets the same result.
-- **Interoperability** (draft, 2026-12-25): Meters, Y up, roughness in green and metallic in blue. Test: A test file survives the round trip unchanged in size, axes and names.
+- **Interoperability** (verified, 2026-12-25): Meters, Y up, roughness in green and metallic in blue. Test: A 1 by 2 by 3 m Z-up box is stored as 1 by 3 by 2.
 - **Validation and performance** (verified, 2026-12-25): The official validator reports zero errors. Source: Reports invalid numbers, wrong references and unsupported image features as a JSON file. Run it in the build and fail on any error. Test: A deliberately broken file fails this check.
 - **OpenUSD** (verified, 2026-12-25): Layer scenes so teams can work without overwriting each other. Source: System for reading, writing and streaming layered scene data that changes over time. Use between film-style tools, glTF for game export. Test: The composed scene matches in two tools.
 - **Authoring workflow** (draft, 2026-12-25): Layer scenes so teams can work without overwriting each other. Test: A new person repeats the steps from notes and gets the same result.
@@ -774,3 +793,4 @@
 - **Validation and performance** (draft, 2026-12-25): A broken change cannot merge. Test: A deliberately broken file fails this check.
 - **Headless python asset builds** (verified, 2026-12-25): Build, check and export game assets from a script with no user interface. Test: The script rebuilds every asset with no errors.
 - **Headless engine testing** (verified, 2026-12-25): Run repeatable gameplay checks from the command line and fail the build on regressions. Test: A planted fault makes the run fail.
+- **GUT for Godot** (verified, 2026-12-25): Free test add-on for Godot with a command line, stand-in objects, parameterized tests and JUnit reports. Match its version to the engine version. Test: A failing test makes the command-line run fail.

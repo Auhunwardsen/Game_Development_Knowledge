@@ -20,6 +20,10 @@ Define canonical skeleton, rest transforms and limits; bind mesh weights, retarg
 - Blender to Unreal can add a root bone at scale 100. One community report fixed it by converting the FBX to centimeters and naming the armature `Armature`. Check bone count and scale after import.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Blending bone matrices thins a twisted limb. Spread twist over helper bones or blend rotations.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Rig map, bones, offsets, bind matrices, skin weights, morphs, contact labels, collision proxy.
 

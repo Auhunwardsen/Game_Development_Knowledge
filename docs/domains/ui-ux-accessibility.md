@@ -21,6 +21,13 @@ Use state-derived UI, focus order, remapping, contrast and screen size tests; us
 - Contrast: 4.5:1 standard text, 3:1 large text, 7:1 high contrast mode. Remapping, subtitles and text size are the most used options in a study of 230 disabled players.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Subtitles: at most two lines of about 40 characters, speaker named at each change, size up to 200%.
+- Effects: at most about 3 flashes a second or 20% of the screen, counting brightness swings of 10% or more. Shake, blur and head bob each need a slider that reaches zero.
+- In Godot, focus moved from an open dialog to all 6 buttons behind it. Turning off recursive focus on the background fixed it.
+- Let players change difficulty at any time without losing progress.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Action bindings, accessible labels, focus map, UI state, scale/contrast settings, feedback events.
 

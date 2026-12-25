@@ -19,6 +19,10 @@ Use atomic state changes, idempotent command IDs, invariants and validation, det
 - Fuzz trades with repeated request IDs and check total value never changes. 20,000 random requests passed.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Log every gain and loss of a resource. The log finds the exact step of a leak; the total only shows there is one.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Item/ability IDs, counts/caps, cost and award rules, event IDs, state version, balance metrics.
 

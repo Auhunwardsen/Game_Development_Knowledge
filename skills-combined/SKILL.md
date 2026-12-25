@@ -34,8 +34,10 @@ Each guide's `references/`, `scripts/` and `assets/` paths are relative to that 
 Original Godot 4.8 and Blender code that passed the lab checks. Port the idea to the user's engine; do not assume it runs elsewhere unchanged.
 - `examples/rover.gd`: vehicle suspension and parking without creep
 - `examples/net_door.gd`: one winner when players act at the same time
-- `examples/remote_predictor.gd` with `movement_model.json`: trained prediction of remote players, for walking and driving only
-- `examples/lab.gd`: 18 automatic gameplay checks
+- `examples/remote_predictor.gd` with `movement_model.json`: small, fast prediction of remote players, for walking and driving only
+- `examples/gated_predictor.gd` with `movement_gate.json`: the most accurate remote player prediction, also for shaky positions, at about 4 times the cost
+- `examples/lab.gd`: 21 automatic gameplay checks
+- `examples/tool_checks.py`: FFmpeg and Blender export checks
 - `examples/build_assets.py`: scripted rover, walking character and terrain
 
 ## Working rules

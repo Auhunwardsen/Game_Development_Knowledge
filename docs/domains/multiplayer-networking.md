@@ -23,8 +23,15 @@ Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in G
 
 ## Tested guidance (batch 0004)
 - Prediction cannot foresee sudden dashes; no model beat a straight line. Send dash and teleport events directly.
-- Round 3 of the predictor is better for gliding movement, round 2 for walking. Round 2 stays the default.
+- Round 3 of the predictor is better for gliding movement, round 2 for walking. Batch 0006 below replaced both as the default.
 Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
+
+## Tested guidance (batch 0006)
+- The default predictor is now two trained networks and a gate that reads how shaky the last 8 snapshots are. It beat the round 2 model on 10 of 11 movement styles and tied on dashes, then beat it on all 11 in a larger repeat. Use lab/godot/gated_predictor.gd.
+- It costs about 4 times as much per player (roughly 0.27 ms against 0.07 ms in GDScript here). Keep remote_predictor.gd for many players or slow devices.
+- On sudden dashes a straight line is still 5 to 6% better. Send dashes as events.
+- With a full connection, rank objects by priority times time since last sent, so nothing waits forever.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
 
 ## Data contract
 Session/player IDs, sequence/tick, object ownership, authoritative revision, bandwidth and replay state.

@@ -69,6 +69,76 @@
    "concepts": 59,
    "passed": 59,
    "cases": 10726
+  },
+  {
+   "round": 11,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 12,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 13,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 14,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 15,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 16,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 17,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 18,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 19,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
+  },
+  {
+   "round": 20,
+   "date": "2026-12-25",
+   "concepts": 91,
+   "passed": 91,
+   "cases": 16658
   }
  ],
  "latest": {
@@ -81,7 +151,7 @@
   "game-dev/worlds-and-level-development/procedural-generation/dungeon-topology": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 124,
+   "without_concept": 118,
    "pass": true
   },
   "game-dev/worlds-and-level-development/procedural-generation/placement-rules": {
@@ -99,7 +169,7 @@
   "game-dev/gameplay-and-controls/gameplay-progression-inventory/inventories": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 6,
+   "without_concept": 7,
    "pass": true
   },
   "game-dev/multiplayer-and-online/online-persistence/transactional-inventory": {
@@ -171,7 +241,7 @@
   "game-dev/audio-and-music/audio-modeling/edit-and-restore": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 11,
+   "without_concept": 7,
    "pass": true
   },
   "game-dev/materials-and-rendering/materials-shaders/color-space": {
@@ -213,7 +283,7 @@
   "game-dev/rigging-and-animation/locomotion-and-traversal": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 1,
+   "without_concept": 5,
    "pass": true
   },
   "game-dev/rigging-and-animation/cinematic-stunts/multi-phase-transitions": {
@@ -237,7 +307,7 @@
   "game-dev/worlds-and-level-development/level-design-puzzles/traversal": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 67,
+   "without_concept": 72,
    "pass": true
   },
   "game-dev/physics-and-vehicles/vehicles/boats": {
@@ -249,7 +319,7 @@
   "game-dev/single-player-narrative/single-player-narrative/quest-graphs": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 23,
+   "without_concept": 25,
    "pass": true
   },
   "game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy": {
@@ -273,7 +343,7 @@
   "game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 5,
+   "without_concept": 10,
    "pass": true
   },
   "game-dev/geometry-and-asset-modeling/image-referenced-modeling/silhouette-reconstruction": {
@@ -285,7 +355,7 @@
   "game-dev/physics-and-vehicles/vehicles/arcade-tuning": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 7,
+   "without_concept": 4,
    "pass": true
   },
   "game-dev/rigging-and-animation/motion-systems/cloth-and-hair-secondary-motion": {
@@ -297,7 +367,7 @@
   "game-dev/audio-and-music/original-adaptive-music/beat-transitions": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 5,
+   "without_concept": 9,
    "pass": true
   },
   "game-dev/materials-and-rendering/rendering-pipeline/shadows": {
@@ -315,7 +385,7 @@
   "game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 6,
+   "without_concept": 5,
    "pass": true
   },
   "game-dev/gameplay-and-controls/player-control/movement-controllers/input-buffering-and-coyote-time": {
@@ -333,7 +403,7 @@
   "game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 123,
+   "without_concept": 126,
    "pass": true
   },
   "game-dev/multiplayer-and-online/multiplayer-networking/replication/quantized-state": {
@@ -345,7 +415,7 @@
   "game-dev/multiplayer-and-online/multiplayer-networking/deterministic-simulation": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 21,
+   "without_concept": 15,
    "pass": true
   },
   "game-dev/engine-architecture/runtime-systems/fixed-step-accumulator": {
@@ -369,25 +439,25 @@
   "game-dev/rigging-and-animation/skeletal-rigging/quaternion-shortest-path": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 106,
+   "without_concept": 111,
    "pass": true
   },
   "game-dev/rigging-and-animation/motion-systems/blending/inertialization": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 25,
+   "without_concept": 24,
    "pass": true
   },
   "game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls/constant-speed-splines": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 5,
+   "without_concept": 11,
    "pass": true
   },
   "game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards/shuffle-bag": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 1,
+   "without_concept": 0,
    "pass": true
   },
   "game-dev/materials-and-rendering/rendering-pipeline/reversed-depth": {
@@ -411,19 +481,211 @@
   "game-dev/gameplay-and-controls/player-control/camera-input/radial-dead-zone": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 132,
+   "without_concept": 101,
    "pass": true
   },
   "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-search-heuristics": {
    "cases": 200,
    "with_concept": 200,
-   "without_concept": 70,
+   "without_concept": 87,
    "pass": true
   },
   "game-dev/multiplayer-and-online/session-lifecycle/matchmaking/skill-rating": {
    "cases": 20,
    "with_concept": 20,
-   "without_concept": 6,
+   "without_concept": 2,
+   "pass": true
+  },
+  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/geometry-and-asset-modeling/video-modeling/temporal-consistency": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/materials-and-rendering/materials-shaders/transparency": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 12,
+   "pass": true
+  },
+  "game-dev/audio-and-music/original-adaptive-music/looping": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/engine-architecture/runtime-systems/scene-graphs": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/engine-architecture/data-architecture/configuration": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 30,
+   "pass": true
+  },
+  "game-dev/engine-architecture/data-architecture/asset-dependency-graphs": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 97,
+   "pass": true
+  },
+  "game-dev/engine-architecture/engine-interoperability/coordinate-systems": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/performance-and-platforms/performance-streaming-lod/streaming": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 76,
+   "pass": true
+  },
+  "game-dev/npc-ai-and-behavior/simulation-intelligence/crowds": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/physics-and-vehicles/soft-simulation/fluids": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/gameplay-and-controls/game-mechanics/resource-loops": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/research-and-model-training/data-engineering/split-isolation": {
+   "cases": 60,
+   "with_concept": 60,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/research-and-model-training/data-engineering/deduplication": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/research-and-model-training/training-and-evaluation/calibration": {
+   "cases": 60,
+   "with_concept": 60,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/testing-release-and-operations/quality-assurance/visual-regression": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/production-and-design/production-management/task-dependencies/critical-path-scheduling": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/triangulation-independent-normals": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/rigging-and-animation/skeletal-rigging/skin-weights/twist-volume-preservation": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/worlds-and-level-development/procedural-generation/terrain-variation/seamless-chunk-borders": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/materials-and-rendering/materials-shaders/transparency/premultiplied-alpha": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/audio-and-music/sound-modeling/synthesis/band-limited-oscillators": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/gameplay-and-controls/player-control/movement-controllers/diagonal-speed": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/single-player-narrative/story-production/localization/plural-rules": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 129,
+   "pass": true
+  },
+  "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-string-pulling": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 10,
+   "pass": true
+  },
+  "game-dev/physics-and-vehicles/physics-destruction/rigid-bodies/rotation-integration": {
+   "cases": 12,
+   "with_concept": 12,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/multiplayer-and-online/multiplayer-networking/relevancy/update-priority-under-saturation": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion/photosensitive-flash-limits": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/engine-architecture/data-architecture/save-formats/corruption-detection": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/performance-and-platforms/performance-streaming-lod/lod/lod-switch-hysteresis": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems/content-hash-rebuilds": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
+   "pass": true
+  },
+  "game-dev/testing-release-and-operations/release-engineering/rollback/staged-rollout-buckets": {
+   "cases": 200,
+   "with_concept": 200,
+   "without_concept": 0,
    "pass": true
   }
  }

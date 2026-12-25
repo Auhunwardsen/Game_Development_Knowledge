@@ -387,8 +387,221 @@ def _(r):
     for k in range(6000):
         i,j=r.choice(n,2,False,p=act);w=r.random()<1/(1+10**((s[j]-s[i])/400));e=1/(1+10**((R[j]-R[i])/400));K=32 if k<3000 else 10;R[i]+=K*(w-e);R[j]-=K*(w-e);W[i if w else j]+=1
     rk=lambda x:np.argsort(np.argsort(x));c=lambda x:np.corrcoef(rk(x),rk(s))[0,1];return c(R)>.85,c(W)>.85
+# --- batch 0006: drafts turned into drills ---
+@drill('direct-3d-modeling/scale-and-pivots')
+def _(r):
+    w=r.uniform(.7,1.2);a=r.uniform(.3,1.6);edge=np.array([0.,0]);R=np.array([[math.cos(a),-math.sin(a)],[math.sin(a),math.cos(a)]]);turn=lambda p,c:R@(p-c)+c;return np.hypot(*(turn(edge,np.array([0.,0]))-edge))<1e-9,np.hypot(*(turn(edge,np.array([w/2,0]))-edge))<.01
+@drill('video-modeling/temporal-consistency')
+def _(r):
+    n=240;t=np.arange(n);c=int(r.integers(80,160));x=np.exp(-((t-c)/6.)**2)+r.normal(0,.03,n);k=np.exp(-.5*(np.arange(-8,9)/3.)**2);k/=k.sum();both=np.convolve(x,k,'same');y=np.zeros(n);q=0.
+    for i in t:q+=.2*(x[i]-q);y[i]=q # one-way smoothing arrives late
+    return abs(int(both.argmax())-c)<=1,abs(int(y.argmax())-c)<=1
+@drill('materials-shaders/transparency')
+def _(r):
+    n=4;z=r.permutation(n);c=r.random((n,3));al=r.uniform(.3,.7,n);bg=r.random(3)
+    def comp(o):
+        x=bg.copy()
+        for i in o:x=c[i]*al[i]+x*(1-al[i])
+        return x
+    true=np.zeros(3);T=1.
+    for i in np.argsort(z):true+=T*al[i]*c[i];T*=1-al[i] # what light really does, worked out front to back
+    true=true+T*bg;m=list(np.argsort(-z));return np.allclose(comp(m),true),np.allclose(comp(range(n)),true,atol=.01)
+@drill('original-adaptive-music/looping')
+def _(r):
+    n=24000;t=np.arange(2*n)/48000;x=np.zeros(2*n);on=int(r.uniform(.6,.9)*n);x[on:]=np.sin(2*np.pi*r.uniform(200,600)*t[:2*n-on])*np.exp(-t[:2*n-on]*r.uniform(5,9));real=x[:n]+x[n:] # steady state of the endless loop
+    cut=x[:n];e=lambda y:np.abs(y-real).max();folded=x.copy();folded[:n]+=folded[n:];return e(folded[:n])<1e-9,e(cut)<.02
+@drill('runtime-systems/scene-graphs')
+def _(r):
+    a=r.uniform(.3,1.2);s=np.diag([r.uniform(1.5,3),1.]);R=np.array([[math.cos(a),-math.sin(a)],[math.sin(a),math.cos(a)]]);sq=lambda M:abs(M[:,0]@M[:,1])/(np.linalg.norm(M[:,0])*np.linalg.norm(M[:,1]))<1e-6;return sq(R@(np.eye(2)*2)),sq(s@R) # uneven parent scale shears a rotated child
+@drill('data-architecture/configuration')
+def _(r):
+    L=[{k:int(r.integers(100)) for k in 'abcdef' if r.random()<p} for p in (1,.4,.4,.3)];want={k:next(l[k] for l in reversed(L) if k in l) for k in 'abcdef'};a={}
+    for l in L:a.update(l)
+    b={}
+    for i in r.permutation(4):b.update(L[i])
+    return a==want,b==want
+@drill('data-architecture/asset-dependency-graphs')
+def _(r):
+    n=30;D={i:[int(j) for j in r.choice(i,min(i,int(r.integers(0,3))),False)] if i else [] for i in range(n)};root=n-1;need=set();st=[root]
+    while st:
+        i=st.pop()
+        if i not in need:need.add(i);st+=D[i]
+    ok=lambda s:all(set(D[i])<=s for i in s) and root in s;return ok(need) and len(need)<=n,ok({root,*D[root]}) # direct uses only misses what those use
+@drill('engine-interoperability/coordinate-systems')
+def _(r):
+    p=r.normal(size=(3,3));conv=lambda q:np.stack([q[:,0],q[:,2],-q[:,1]],1);det=lambda q:np.linalg.det(q);swap=lambda q:np.stack([q[:,0],q[:,2],q[:,1]],1);return abs(det(conv(p))-det(p))<1e-9,abs(det(swap(p))-det(p))<1e-9 # swapping two axes alone mirrors the model
+@drill('performance-streaming-lod/streaming')
+def _(r):
+    cell=32.;load=r.uniform(.8,2.);n=1800;v=np.clip(r.uniform(5,20)+np.cumsum(r.normal(0,.35,n)),3,60);x=np.cumsum(v)/60
+    def gaps(reach): # one request per cell; a gap is standing in a cell that has not finished loading
+        ask={k:0. for k in range(3)};g=0
+        for i in range(n):
+            for k in range(int((x[i]+reach(v[i]))//cell)+1):ask.setdefault(k,i/60)
+            g+=i/60<ask.get(int(x[i]//cell),1e9)+(load if int(x[i]//cell)>2 else 0)
+        return g
+    return gaps(lambda v:(v+8)*load*1.25)==0,gaps(lambda v:20.)==0
+@drill('simulation-intelligence/crowds')
+def _(r):
+    n=int(r.integers(80,300));cost=r.uniform(.05,.15,n);per=8;k=math.ceil(n/per);sl=[cost[i::k].sum() for i in range(k)];return max(sl)<2. and k/60<1.,cost.sum()<2.
+@drill('soft-simulation/fluids')
+def _(r):
+    n=64;h=np.ones(n)+.5*np.exp(-((np.arange(n)-r.uniform(15,45))/4)**2);V=h.sum();a=h.copy();u=np.zeros(n+1);b=h.copy();v=np.zeros(n)
+    for _ in range(600):
+        u[1:-1]-=.2*(a[1:]-a[:-1]);u*=.995;a-=.2*np.diff(u) # flow between columns: what leaves one enters the next
+        l=np.r_[b[1:],1.]+np.r_[1.,b[:-1]]-2*b;v+=.1*l;v*=.995;b+=v
+    return abs(a.sum()-V)<1e-6,abs(b.sum()-V)<.5
+@drill('game-mechanics/resource-loops')
+def _(r):
+    q=r.uniform(-5,5,200);led=np.cumsum(q);i=int(r.integers(20,180));leak=q.copy();leak[i]+=r.uniform(1,4);find=lambda a:np.nonzero(np.abs(np.diff(np.r_[0,a])-q)>1e-6)[0].tolist();return find(np.cumsum(leak))==[i],abs(np.cumsum(leak)[-1]-led[-1])<1e-6
+@drill('data-engineering/split-isolation')
+def _(r):
+    g=np.repeat(np.arange(160),6);C=r.normal(size=(160,6));y=r.integers(0,2,160)[g];X=C[g]+r.normal(0,.15,(960,6)) # 40 held-out groups: with 10, lucky guessing passed 85% about once in 100
+    def acc(tr):
+        A,B=X[tr],X[~tr];return (y[tr][((B[:,None]-A[None])**2).sum(2).argmin(1)]==y[~tr]).mean()
+    grp=np.isin(g,r.choice(160,120,False));rnd=r.random(960)<.75;return acc(grp)<.85,acc(rnd)<.85 # labels are pure chance, so a high score can only be a leak
+@drill('data-engineering/deduplication')
+def _(r):
+    X=r.random((60,16));d=int(r.integers(60));Y=np.r_[X,X[[d]]+r.normal(0,.004,(1,16))];near=[(i,j) for i in range(61) for j in range(i) if np.abs(Y[i]-Y[j]).max()<.03];ex=[(i,j) for i in range(61) for j in range(i) if np.array_equal(Y[i],Y[j])];return near==[(60,d)],ex==[(60,d)]
+@drill('training-and-evaluation/calibration')
+def _(r):
+    n=6000;z=r.normal(0,1.5,n);y=r.random(n)<1/(1+np.exp(-z));o=z*r.uniform(2.2,3.5);v=slice(0,n//2);w=slice(n//2,n);p=lambda T,s:1/(1+np.exp(-o[s]/T));nll=lambda T:-np.log(np.where(y[v],p(T,v),1-p(T,v))+1e-12).mean();T=min(np.linspace(1,5,81),key=nll)
+    def ece(q):
+        b=np.minimum((q*10).astype(int),9);return sum((b==k).mean()*abs(q[b==k].mean()-y[w][b==k].mean()) for k in range(10) if (b==k).any())
+    return ece(p(T,w))<.05,ece(p(1,w))<.05
+@drill('quality-assurance/visual-regression')
+def _(r):
+    a=r.random((40,40));noise=a+r.normal(0,.004,a.shape);bug=noise.copy();x=int(r.integers(0,30));bug[x:x+8,x:x+8]+=.3;same=lambda p,q:(np.abs(p-q)>.05).mean()<.002;return same(a,noise) and not same(a,bug),np.array_equal(a,noise) and not np.array_equal(a,bug)
+# --- skills added in batch 0006 ---
+@drill('task-dependencies/critical-path-scheduling')
+def _(r):
+    n=14;d=r.integers(1,9,n);D={i:[j for j in range(i) if r.random()<.25] for i in range(n)};e=[0]*n
+    for i in range(n):e[i]=max([e[j] for j in D[i]],default=0)+int(d[i])
+    # simulate everyone starting as soon as blockers finish
+    done={};t=0
+    while len(done)<n:
+        for i in range(n):
+            if i not in done and all(j in done and done[j]<=t for j in D[i]):done[i]=t+int(d[i])
+        t+=1
+    real=max(done.values());return max(e)==real,int(d.max())==real # guessing from the longest single task
+@drill('direct-3d-modeling/triangulation-independent-normals')
+def _(r):
+    h=r.uniform(.5,2);V=np.array([[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,-h],[1,0,-h]],float) # top quad and front quad share the corner
+    def nrm(T,ang):
+        s=np.zeros(3)
+        for t in T:
+            if 0 not in t:continue
+            k=t.index(0);a,b,c=V[t[k]],V[t[(k+1)%3]],V[t[(k+2)%3]];u,w=b-a,c-a;N=np.cross(u,w);N/=np.linalg.norm(N);s+=N*(math.acos(np.clip(u@w/np.linalg.norm(u)/np.linalg.norm(w),-1,1)) if ang else 1)
+        return s/np.linalg.norm(s)
+    F=[(0,5,1),(0,4,5)];A=[(0,1,2),(0,2,3)]+F;B=[(0,1,3),(1,2,3)]+F;return np.allclose(nrm(A,1),nrm(B,1),atol=1e-6),np.allclose(nrm(A,0),nrm(B,0),atol=1e-3)
+@drill('skin-weights/twist-volume-preservation')
+def _(r):
+    a=r.uniform(1.8,3.0);p=np.array([math.cos(q:=r.uniform(0,6.28)),math.sin(q)]);R=lambda t:np.array([[math.cos(t),-math.sin(t)],[math.sin(t),math.cos(t)]]);lin=(R(0)+R(a))@p/2;return abs(np.linalg.norm(R(a/2)@p)-1)<1e-9,np.linalg.norm(lin)>.9
+@drill('terrain-variation/seamless-chunk-borders')
+def _(r):
+    s=int(r.integers(1e9))
+    def lat(x,y):return np.random.default_rng([s,x+10**6,y+10**6]).random()
+    def h(x,y):
+        i,j=math.floor(x),math.floor(y);u,v=x-i,y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return (lat(i,j)*(1-u)+lat(i+1,j)*u)*(1-v)+(lat(i,j+1)*(1-u)+lat(i+1,j+1)*u)*v
+    c=int(r.integers(-50,50));Y=r.uniform(0,8,6);good=max(abs(h(c*8+8,y)-h((c+1)*8+0,y)) for y in Y) # both chunks ask for world positions
+    L=[np.random.default_rng([s,c+k+100]).random((9,9)) for k in (0,1)];bad=np.abs(L[0][-1]-L[1][0]).max();return good<1e-12,bad<.02
+@drill('transparency/premultiplied-alpha')
+def _(r):
+    c=r.uniform(.5,1,3);hid=r.uniform(0,.2,3);al=np.array([1,1,0,0.]);rgb=np.stack([c,c,hid,hid]);bg=r.random(3);true=(rgb*al[:,None]+bg*(1-al[:,None])).mean(0);A=al.mean();pre=(rgb*al[:,None]).mean(0)+bg*(1-A);st=rgb.mean(0)*A+bg*(1-A);return np.allclose(pre,true),np.allclose(st,true,atol=.02)
+@drill('synthesis/band-limited-oscillators')
+def _(r):
+    n=8192;sr=48000.;
+    while True: # skip pitches whose folded tones land exactly on real harmonics, where no aliasing can be measured
+        f=round(r.uniform(2500,5000)/sr*n)*sr/n
+        if .1<(sr/f)%1<.9:break
+    ph=(np.arange(n)*f/sr)%1;d=f/sr;saw=2*ph-1;b=np.where(ph<d,2*ph/d-(ph/d)**2-1,np.where(ph>1-d,((ph-1)/d)**2+2*(ph-1)/d+1,0));fr=np.fft.rfftfreq(n,1/sr);harm=np.abs(fr/f-np.round(fr/f))<1e-6
+    al=lambda x:10*math.log10((np.abs(np.fft.rfft(x))[(~harm)&(fr<f*.95)]**2).sum()/(np.abs(np.fft.rfft(x))[harm]**2).sum()+1e-20);return al(saw-b)<al(saw)-15,al(saw)<-60
+@drill('movement-controllers/diagonal-speed')
+def _(r):
+    v=r.uniform(3,8);m=lambda f:max(np.hypot(*(f(np.array(q,float))*v)) for q in ((1,0),(0,1),(1,1),(-1,1),(.5,.2)));lim=lambda q:q/max(1.,np.hypot(*q));return m(lim)<=v+1e-9 and abs(np.hypot(*(lim(np.array([.5,0]))*v))-v/2)<1e-9,m(lambda q:q)<=v+1e-9
+@drill('localization/plural-rules')
+def _(r):
+    n=int(r.integers(0,400));form=lambda n:0 if n%10==1 and n%100!=11 else 1 if 2<=n%10<=4 and not 12<=n%100<=14 else 2 # Russian: one, few, many
+    want=2 if 11<=n%100<=14 else {1:0,2:1,3:1,4:1}.get(n%10,2);return form(n)==want,(0 if n==1 else 2)==want
+@drill('navigation-meshes/path-string-pulling')
+def _(r):
+    n=20;G=np.zeros((n,n),bool)
+    for x in (4,9,14):G[x:x+2]=1;g=int(r.integers(1,n-3));G[x:x+2,g:g+2]=0 # three walls, one doorway each
+    from collections import deque
+    pr={(0,0):None};q=deque([(0,0)])
+    while q:
+        p=q.popleft()
+        for a,b in ((0,1),(1,0),(0,-1),(-1,0)):
+            s=(p[0]+a,p[1]+b)
+            if 0<=s[0]<n and 0<=s[1]<n and not G[s] and s not in pr:pr[s]=p;q.append(s)
+    if (n-1,n-1) not in pr:return True,False
+    P=[(n-1,n-1)]
+    while pr[P[-1]]:P.append(pr[P[-1]])
+    P=P[::-1]
+    def clear(a,b):
+        k=int(max(abs(a[0]-b[0]),abs(a[1]-b[1]))*12)+1;t=np.linspace(0,1,k+1);x=np.floor(a[0]+(b[0]-a[0])*t+.5).astype(int);y=np.floor(a[1]+(b[1]-a[1])*t+.5).astype(int);return not G[x,y].any()
+    S=[P[0]];i=0
+    while i<len(P)-1:
+        j=len(P)-1
+        while j>i+1 and not clear(P[i],P[j]):j-=1
+        S.append(P[j]);i=j
+    L=lambda Q:sum(math.hypot(a[0]-b[0],a[1]-b[1]) for a,b in zip(Q,Q[1:]));every=P[::8]+[P[-1]];return all(clear(a,b) for a,b in zip(S,S[1:])) and L(S)<=L(P)+1e-9,all(clear(a,b) for a,b in zip(every,every[1:]))
+@drill('rigid-bodies/rotation-integration')
+def _(r):
+    I=np.array([1.,2.,3.])*r.uniform(.5,1.5);w0=np.array([.05,r.uniform(3,6),.05]);h=1/240
+    mul=lambda a,b:np.r_[a[0]*b[0]-a[1:]@b[1:],a[0]*b[1:]+b[0]*a[1:]+np.cross(a[1:],b[1:])]
+    def rot(q):w,x,y,z=q;return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+    q=np.array([1.,0,0,0]);L=I*w0;p=q.copy();mx=0.
+    for _ in range(1200):
+        R=rot(q);w=R@((R.T@L)/I);q=q+.5*h*mul(np.r_[0,w],q);q/=np.linalg.norm(q) # keep angular momentum, derive the turn rate
+        p=p+.5*h*mul(np.r_[0,w0],p) # keep turn rate fixed, never renormalize
+    R=rot(q);drift=np.linalg.norm(R@(I*(R.T@(R@((R.T@L)/I))))-L);R=rot(p/np.linalg.norm(p));return drift<1e-6 and abs(np.linalg.norm(q)-1)<1e-9,np.linalg.norm(R@(I*(R.T@w0))-L)<.05 and abs(np.linalg.norm(p)-1)<1e-3
+@drill('relevancy/update-priority-under-saturation')
+def _(r):
+    n=40;b=r.choice([1.,3.],n,p=[.8,.2]);cap=6;last=np.zeros(n);wait=np.zeros(n);sent=np.zeros(n)
+    for t in range(1,400):
+        s=np.argsort(-(b*(t-last)+r.random(n)*1e-3))[:cap];wait=np.maximum(wait,t-last);last[s]=t;sent[s]+=1
+    fixed=np.argsort(-b,kind='stable')[:cap];return wait.max()<=40 and (b.min()==b.max() or sent[b==3].mean()>1.8*sent[b==1].mean()),len(fixed)==n
+@drill('reduced-motion/photosensitive-flash-limits')
+def _(r):
+    fps=60;f=r.uniform(4,12);t=np.arange(180)/fps;area=r.uniform(.3,1);L=np.where((t*f)%1<.5,.9,.1)
+    def flashes(L,area): # opposing changes of 10% or more, counted in any one second
+        if area<.2:return 0
+        e=[];ref=L[0];d=0
+        for i,x in enumerate(L):
+            if abs(x-ref)>=.1:
+                k=1 if x>ref else -1
+                if k!=d:e.append(i);d=k
+                ref=x
+            elif (x-ref)*d>0:ref=x
+        return max([sum(1 for q in e if a<=q<a+fps)/2 for a in e],default=0)
+    y=L.copy();hold=0;c=L[0]
+    for i,x in enumerate(L): # limiter: hold each level for at least 0.2 s
+        if x!=c and i-hold>=12:c=x;hold=i
+        y[i]=c
+    return flashes(y,area)<=3 and flashes(L,area)>3,flashes(L,area)<=3
+@drill('save-formats/corruption-detection')
+def _(r):
+    import zlib
+    d=r.bytes(400);c=zlib.crc32(d);b=bytearray(d);i=int(r.integers(400));b[i]^=1<<int(r.integers(8));b=bytes(b);return zlib.crc32(b)!=c and zlib.crc32(d)==c,len(b)!=len(d)
+@drill('lod/lod-switch-hysteresis')
+def _(r):
+    d=r.uniform(18,22)+.6*np.sin(np.arange(900)/60*r.uniform(1,3))+r.normal(0,.15,900);e=float(d.mean())
+    def sw(m):
+        l=0;n=0
+        for x in d:
+            k=1 if x>e+(m if l==0 else -m) else 0;n+=k!=l;l=k
+        return n
+    return sw(1.6)<=2,sw(0)<=2
+@drill('build-systems/content-hash-rebuilds')
+def _(r):
+    import hashlib
+    n=30;src=[r.bytes(20) for _ in range(n)];H=[hashlib.sha256(s).digest() for s in src];ch=set(r.choice(n,3,False).tolist());touched=set(r.choice(n,10,False).tolist());new=[r.bytes(20) if i in ch else s for i,s in enumerate(src)];return {i for i in range(n) if hashlib.sha256(new[i]).digest()!=H[i]}==ch,(touched|ch)==ch # a fresh checkout or copy changes dates, not content
+@drill('rollback/staged-rollout-buckets')
+def _(r):
+    import hashlib
+    ids=r.integers(0,10**9,800);s=int(r.integers(1e6));b=np.array([int.from_bytes(hashlib.sha256(f'{s}:{i}'.encode()).digest()[:4],'big')%100 for i in ids]);a,c=b<5,b<25;x,y=r.random(800)<.05,r.random(800)<.25;return bool((~a|c).all()) and .15<c.mean()<.35,bool((~x|y).all())
 def run(rnd,trials):
-    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25}
+    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60}
     for i,(s,f) in enumerate(D.items()):
         n=min(trials,slow.get(s,trials));r=np.random.default_rng([rnd,i]);R=np.array([[bool(v) for v in f(r)] for _ in range(n)])
         out[s]={'cases':n,'with_concept':int(R[:,0].sum()),'without_concept':int(R[:,1].sum()),'pass':bool(R[:,0].all() and not R[:,1].all())}

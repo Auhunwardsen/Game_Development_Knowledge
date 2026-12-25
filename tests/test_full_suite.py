@@ -96,4 +96,12 @@ class FullSuiteTests(unittest.TestCase):
   s=importlib.util.spec_from_file_location('sc',b/'substep_check.py');c=importlib.util.module_from_spec(s);s.loader.exec_module(c)
   for x in json.loads((b/'substep_report.json').read_text()):self.assertLess(x['substeps_only_stretch_pct']*5,x['iterations_only_stretch_pct'])
   self.assertLess(c.chain(10,1,1,seconds=2)*5,c.chain(1,10,1,seconds=2))
+ def test_batch_0006_gate(self):
+  """Round 7 lost on a style and was refused; the gated model passed the same rule on two separate test sets and is what the lab ships."""
+  b=root/'training/suite/batches/0006';r=json.loads((b/'round7/report.json').read_text());self.assertFalse(r['adopt']);self.assertGreater(r['tests']['weaving']['new_vs_current_95ci'][0],1);self.assertTrue(r['updates_plateau']);self.assertFalse(r['seeds_plateau'])
+  g=[json.loads((b/p/'report.json').read_text()) for p in ('round8','round8/confirm')];self.assertNotEqual(g[0]['test_seed'],g[1]['test_seed'])
+  for x in g:self.assertTrue(x['adopt']);self.assertEqual(len(x['tests']),11);self.assertTrue(all(v['new_vs_current_95ci'][1]<1.005 for v in x['tests'].values()))
+  self.assertEqual(json.loads((root/'lab/godot/assets/movement_gate.json').read_text())['gate'],g[0]['gate_weights'])
+  self.assertEqual(json.loads((root/'lab/report_tools.json').read_text())['failures'],[])
+  for f in ('jolt','godot_physics'):self.assertLess(json.loads((root/f'lab/report_{f}.json').read_text())['gated']['max_difference_from_training_code_m'],.001)
 if __name__=='__main__':unittest.main()

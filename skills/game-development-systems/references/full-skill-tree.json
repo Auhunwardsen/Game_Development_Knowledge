@@ -1,7 +1,7 @@
 {
-  "version": 5,
+  "version": 6,
   "root": "game-dev",
-  "target_sessions_minimum": 5150000,
+  "target_sessions_minimum": 5170000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7338,6 +7338,226 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "The report shows both curves and a test on a style never trained on."
+    },
+    {
+      "id": "game-dev/production-and-design/production-management/task-dependencies/critical-path-scheduling",
+      "parent": "game-dev/production-and-design/production-management/task-dependencies",
+      "title": "Critical path scheduling",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The computed finish matches a day-by-day simulation of the same plan."
+    },
+    {
+      "id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/triangulation-independent-normals",
+      "parent": "game-dev/geometry-and-asset-modeling/direct-3d-modeling",
+      "title": "Triangulation-independent normals",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Splitting the same quad along its other diagonal leaves every vertex normal unchanged."
+    },
+    {
+      "id": "game-dev/rigging-and-animation/skeletal-rigging/skin-weights/twist-volume-preservation",
+      "parent": "game-dev/rigging-and-animation/skeletal-rigging/skin-weights",
+      "title": "Twist volume preservation",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A forearm twisted 100 to 170 degrees keeps its radius."
+    },
+    {
+      "id": "game-dev/worlds-and-level-development/procedural-generation/terrain-variation/seamless-chunk-borders",
+      "parent": "game-dev/worlds-and-level-development/procedural-generation/terrain-variation",
+      "title": "Seamless chunk borders",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Two neighboring chunks agree on every border height."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/materials-shaders/transparency/premultiplied-alpha",
+      "parent": "game-dev/materials-and-rendering/materials-shaders/transparency",
+      "title": "Premultiplied alpha",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A shrunken cutout shows no fringe from hidden pixel colors."
+    },
+    {
+      "id": "game-dev/audio-and-music/sound-modeling/synthesis/band-limited-oscillators",
+      "parent": "game-dev/audio-and-music/sound-modeling/synthesis",
+      "title": "Band-limited oscillators",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "False tones below the note drop by at least 15 dB against a plain saw wave."
+    },
+    {
+      "id": "game-dev/gameplay-and-controls/player-control/movement-controllers/diagonal-speed",
+      "parent": "game-dev/gameplay-and-controls/player-control/movement-controllers",
+      "title": "Diagonal speed limit",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No input direction moves faster than straight ahead, and half stick still gives half speed."
+    },
+    {
+      "id": "game-dev/single-player-narrative/story-production/localization/plural-rules",
+      "parent": "game-dev/single-player-narrative/story-production/localization",
+      "title": "Plural rules",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Russian counts 0 to 399 pick the right one of three forms."
+    },
+    {
+      "id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-string-pulling",
+      "parent": "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes",
+      "title": "Path string pulling",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The shortened path never crosses a wall and is never longer than the original."
+    },
+    {
+      "id": "game-dev/physics-and-vehicles/physics-destruction/rigid-bodies/rotation-integration",
+      "parent": "game-dev/physics-and-vehicles/physics-destruction/rigid-bodies",
+      "title": "Rotation integration",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Angular momentum and quaternion length hold for 5 seconds of tumbling."
+    },
+    {
+      "id": "game-dev/physics-and-vehicles/physics-destruction/game-only-breakage/debris-lifetime-budget",
+      "parent": "game-dev/physics-and-vehicles/physics-destruction/game-only-breakage",
+      "title": "Debris lifetime budget",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No settled piece is left after 15 seconds and no moving piece is removed."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/relevancy/update-priority-under-saturation",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking/relevancy",
+      "title": "Update priority under saturation",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "With room for 6 of 40 objects per tick, nothing waits more than 40 ticks."
+    },
+    {
+      "id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion/photosensitive-flash-limits",
+      "parent": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion",
+      "title": "Photosensitive flash limits",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Effects stay at or under 3 flashes in any second, or under 20% of the screen."
+    },
+    {
+      "id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/dialog-focus-containment",
+      "parent": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus",
+      "title": "Dialog focus containment",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "From an open dialog, no direction press reaches a control behind it."
+    },
+    {
+      "id": "game-dev/engine-architecture/data-architecture/save-formats/corruption-detection",
+      "parent": "game-dev/engine-architecture/data-architecture/save-formats",
+      "title": "Save corruption detection",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A single flipped bit anywhere in the save is reported."
+    },
+    {
+      "id": "game-dev/performance-and-platforms/performance-streaming-lod/lod/lod-switch-hysteresis",
+      "parent": "game-dev/performance-and-platforms/performance-streaming-lod/lod",
+      "title": "LOD switch hysteresis",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A camera swaying at the switch distance causes at most 2 switches in 15 seconds."
+    },
+    {
+      "id": "game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems/content-hash-rebuilds",
+      "parent": "game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems",
+      "title": "Content hash rebuilds",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Only files whose content changed are rebuilt after a fresh copy."
+    },
+    {
+      "id": "game-dev/testing-release-and-operations/release-engineering/rollback/staged-rollout-buckets",
+      "parent": "game-dev/testing-release-and-operations/release-engineering/rollback",
+      "title": "Staged rollout buckets",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Everyone in the 5% group is still in the 25% group."
+    },
+    {
+      "id": "game-dev/research-and-model-training/model-families/domain-routing/learned-expert-gating",
+      "parent": "game-dev/research-and-model-training/model-families/domain-routing",
+      "title": "Learned expert gating",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The gated model is no worse than the current one on every held-out style, twice, with new seeds."
+    },
+    {
+      "id": "game-dev/application-toolchains/development-build-qa/gut",
+      "parent": "game-dev/application-toolchains/development-build-qa",
+      "title": "GUT for Godot",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A failing test makes the command-line run fail."
     }
   ],
   "legacy_mapping": {

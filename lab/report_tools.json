@@ -1,0 +1,37 @@
+{
+ "ffmpeg": {
+  "flac_round_trip_identical": true,
+  "vorbis_round_trip_identical": false,
+  "rate": 48000,
+  "channels": 1,
+  "broken_file_refused": true
+ },
+ "export_gate": {
+  "good": [],
+  "scaled": [
+   "scale not applied"
+  ],
+  "open_mesh": [
+   "open or shared edge"
+  ],
+  "no_uv": [
+   "no UVs"
+  ]
+ },
+ "gltf": {
+  "same_bytes_twice": true,
+  "size_in_file_xyz": [
+   1.0,
+   3.0,
+   2
+  ],
+  "name_after_round_trip": "SM_crate",
+  "size_after_round_trip_xyz": [
+   1.0,
+   2.0,
+   3.0
+  ],
+  "blender": "5.3.1"
+ },
+ "failures": []
+}

@@ -21,6 +21,10 @@ Behavior tree or utility selection with intent arbitration; navmesh/graph for ro
 - Baking took about 6 times longer at 0.10 m cells than at 0.25 m, and about 20 times longer at 0.05 m.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Straighten paths by jumping to the farthest point in clear line. Skipping points blindly cut through walls.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Agent footprint, nav area, goals/priority, observed state, path, action ID, cooldown/reservation.
 

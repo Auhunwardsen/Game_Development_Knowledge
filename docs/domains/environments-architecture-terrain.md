@@ -15,6 +15,10 @@ Design consistent grid/scale; combine terrain heightfield and meshes, collision 
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Tested guidance (batch 0006)
+- For Lumen, keep walls at least 10 cm thick and make walls, floors and ceilings separate meshes (Unreal documentation, not tested here).
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Mesh/heightfield, bounds, material IDs, collision layers, door/interaction anchors, nav and cell IDs.
 

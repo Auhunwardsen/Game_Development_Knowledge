@@ -19,6 +19,10 @@ Generate graph layout first, assign modular pieces under constraints, reserve tr
 - Only 25% of 200 raw cellular caves were fully connected. A corridor repair step made 100% connected and repeatable by seed. Always test held-out seeds.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Generate each chunk from world positions with one seeded function. Separate random grids leave cracks at borders.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Seed/version, graph nodes/edges, tile/mesh IDs, constraints, navigation, placement rules, validation metrics.
 

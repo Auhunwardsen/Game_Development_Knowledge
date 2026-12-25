@@ -11,6 +11,8 @@ fi
 "$A/bpy/bin/python" "$L/blender/build_assets.py" "$L/godot/assets" "$L/previews" > "$A/blender.log" 2>&1
 python3 "$L/audio_check.py" "$L/godot/assets" > /dev/null
 python3 "$L/export_predictor.py"
+python3 "$L/export_gated.py"
+"$A/bpy/bin/python" "$L/tool_checks.py" "$L/report_tools.json" > "$A/tools.log" 2>&1 || { tail -5 "$A/tools.log"; exit 1; }
 cd "$L/godot"; "$A/godot" --headless --import > "$A/import.log" 2>&1
 trap 'rm -f "$L/godot/override.cfg"' EXIT
 "$A/godot" --headless --path . --fixed-fps 60 -s lab.gd -- ../report_jolt.json | tail -1

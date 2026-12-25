@@ -9,7 +9,7 @@ func _initialize() -> void:
 func run() -> void:
 	R.engine = Engine.get_version_info().string
 	R.physics_engine = ProjectSettings.get_setting("physics/3d/physics_engine")
-	for t: String in ["tunneling", "jump", "rover", "stacking", "character", "materials", "navigation", "camera", "network", "saves", "inventory", "quests", "procgen", "ui", "audio", "pooling", "predictor", "performance"]:
+	for t: String in ["tunneling", "jump", "rover", "stacking", "character", "materials", "navigation", "camera", "network", "saves", "inventory", "quests", "procgen", "ui", "audio", "pooling", "predictor", "gated", "debris", "dialog", "performance"]:
 		var t0 := Time.get_ticks_msec()
 		R[t] = await call("t_" + t)
 		print(t, " ", Time.get_ticks_msec() - t0, "ms ", JSON.stringify(R[t]))
@@ -331,6 +331,48 @@ func t_predictor() -> Dictionary:
 	for i in 500: p.predict(last[0], last[1], last[2])
 	var out := {"cases": d.cases.size(), "max_difference_from_training_code_m": snappedf(worst, .000001), "microseconds_per_player": snappedf((Time.get_ticks_usec() - t) / 500.0, .1)}
 	check(worst < .001, "trained model matches in engine"); return out
+func t_gated() -> Dictionary:
+	var P: GDScript = load("res://gated_predictor.gd"); var p: RefCounted = P.new(); var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/movement_gate.json")); var worst := 0.0; var last: Array
+	for c: Dictionary in d.cases:
+		var q := PackedVector2Array(); for a: Array in c.pos: q.append(Vector2(a[0], a[1]))
+		var age := PackedFloat64Array(c.age); worst = maxf(worst, p.predict(q, age, c.h).distance_to(Vector2(c.out[0], c.out[1]))); if c.gate > .1 and c.gate < .9: last = [q, age, c.h]
+	var t := Time.get_ticks_usec()
+	for i in 200: p.predict(last[0], last[1], last[2])
+	var out := {"cases": d.cases.size(), "max_difference_from_training_code_m": snappedf(worst, .000001), "microseconds_per_player": snappedf((Time.get_ticks_usec() - t) / 200.0, .1)}
+	check(worst < .001, "gated model matches in engine"); return out
+
+## Debris is removed one second after it falls asleep; without the rule every piece stays in the world.
+func t_debris() -> Dictionary:
+	var out := {}
+	for rule: bool in [false, true]:
+		var w := room(); body(w, StaticBody3D.new(), box(30, 1, 30), Vector3(0, -.5, 0)); var bits: Array[RigidBody3D] = []; var asleep := {}; var awake_removed := 0; var peak := 0
+		for i in 80: var b := RigidBody3D.new(); b.mass = .5; body(w, b, box(.2, .2, .2), Vector3((i % 8) * .5 - 2, .5 + (i / 8) * .3, (i / 8) * .3 - 1.5)); b.angular_velocity = Vector3(randf(), randf(), randf()) * 4; bits.append(b)
+		for f in 900:
+			await physics_frame
+			if rule:
+				for b: RigidBody3D in bits.duplicate():
+					if not b.sleeping: asleep.erase(b); continue
+					asleep[b] = asleep.get(b, 0) + 1
+					if asleep[b] >= 60: awake_removed += int(not b.sleeping); asleep.erase(b); bits.erase(b); b.queue_free()
+			peak = maxi(peak, bits.size())
+		out["left_after_15_s_with_rule" if rule else "left_after_15_s_without_rule"] = bits.size()
+		if rule: out.removed_while_moving = awake_removed
+		w.get_parent().free()
+	check(out.left_after_15_s_with_rule == 0 and out.left_after_15_s_without_rule == 80 and out.removed_while_moving == 0, "settled debris is removed and nothing moving is"); return out
+
+## An on-screen dialog must keep directional focus inside itself.
+func t_dialog() -> Dictionary:
+	var ui := Control.new(); root.add_child(ui); var menu := VBoxContainer.new(); ui.add_child(menu); var back: Array[Control] = []
+	for i in 6: var b := Button.new(); b.text = "Menu %d" % i; b.custom_minimum_size = Vector2(200, 40); menu.add_child(b); back.append(b)
+	var dlg := HBoxContainer.new(); ui.add_child(dlg); dlg.position = Vector2(20, 90); var inside: Array[Control] = []
+	for s: String in ["Overwrite", "Cancel"]: var b := Button.new(); b.text = s; b.custom_minimum_size = Vector2(80, 40); dlg.add_child(b); inside.append(b)
+	for i in 3: await process_frame
+	var out := {}
+	for fix: bool in [false, true]:
+		menu.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if fix else Control.FOCUS_BEHAVIOR_INHERITED; await process_frame; inside[1].grab_focus(); var r := focus_reach(inside + back)
+		out["fixed" if fix else "plain"] = {"escapes_to_menu": back.filter(func(c: Control) -> bool: return r.has(c)).size(), "dialog_buttons_reached": inside.filter(func(c: Control) -> bool: return r.has(c)).size()}
+	check(out.plain.escapes_to_menu > 0 and out.fixed.escapes_to_menu == 0 and out.fixed.dialog_buttons_reached == 2, "dialog keeps focus inside"); ui.free(); return out
+
 func t_performance() -> Dictionary:
 	var out := {"note": "2 shared cloud CPU cores, headless; compare ratios only"}; var t := Time.get_ticks_usec(); var x := 0.0
 	for i in 2000000: x += i * .5

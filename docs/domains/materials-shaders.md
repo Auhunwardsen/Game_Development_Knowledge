@@ -20,6 +20,11 @@ Separate base color/metallic/roughness/normal; validate linear vs sRGB; choose s
 - Triangulate faces with more than 4 sides before exporting tangents; Blender refused to write tangents for wheel caps until this was done.
 Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
 
+## Tested guidance (batch 0006)
+- Multiply color by alpha before filtering, or hidden pixel colors tint cutout edges.
+- Draw blended layers from far to near.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Texture paths/hashes, UV sets, channel assignments, shader variant, material tags, quality budget.
 
