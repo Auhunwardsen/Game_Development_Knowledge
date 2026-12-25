@@ -1,0 +1,10 @@
+{
+ "version":1,"runs_per_day":3,"initial_waves":2,
+ "new_references_per_track_per_initial_wave":3000,
+ "new_references_per_track_per_later_wave":500,
+ "requested_total_fine_tuning_optimizer_steps":2100000,
+ "requested_total_post_tuning_optimizer_steps":60000,
+ "rerun_policy":"Track 60,000 requested post-tuning update/test-rerun target separately; actual independent reruns must be logged distinctly. Never claim 60,000 full retraining reruns from 60,000 optimizer updates; only execute meaningful feasible experiments.",
+ "target_scope":"Total additional toolchain program, not 2.1 million per application. Existing asset and multimodal programs remain distinct.",
+ "gate":"Two initial waves per track with fresh unique inspected references, then 500 fresh per later wave; rights-cleared compatible training examples and independent holdouts; actual compute and quality gates; preserve best baseline, reject regressions and stop ineffective repetition."
+}

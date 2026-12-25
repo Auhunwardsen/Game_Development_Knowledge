@@ -32,3 +32,5 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [Optimization and streaming](domains/performance-streaming-lod.md) | CPU/GPU/memory/bandwidth budgets, frame pacing, asset LOD, visibility, pooling, streaming and profiling. |
 | [Tools, builds and QA](domains/tooling-build-qa.md) | Deterministic build, source versioning, asset import validation, reproducible tests, regression tracking and rollout. |
 | [World simulation and persistence](domains/world-simulation-persistence.md) | Time, weather, ecosystems, persistent objects, unload/reload, state migration and event scheduling. |
+
+Application extension: [Game creation toolchain](GAME_CREATION_TOOLCHAIN.md).

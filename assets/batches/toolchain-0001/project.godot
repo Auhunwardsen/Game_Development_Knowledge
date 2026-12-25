@@ -1,0 +1,4 @@
+[application]
+config/name="Toolchain Smoke"
+[rendering]
+renderer/rendering_method="gl_compatibility"

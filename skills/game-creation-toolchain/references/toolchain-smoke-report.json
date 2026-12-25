@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "versions": {
+    "blender": "Blender 4.3.2",
+    "godot": "4.8.stable.official.6b1d9928d",
+    "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "checks": [
+    "original Blender static prop exported nonempty BLEND/GLB/FBX",
+    "Godot GLTFDocument parsed and instantiated three mesh nodes",
+    "FFmpeg resampled nonmusical test transient; ffprobe confirmed sample rate and duration"
+  ],
+  "limitations": [
+    "No visual rendering or full imported scene interaction tested",
+    "Unity, FL Studio, ElevenLabs, Unreal not executed",
+    "No external model trained or retrained",
+    "Audio fixture only, no music"
+  ]
+}

@@ -1,0 +1,17 @@
+Info: Saved "utility_case.blend"
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+03:22:45 | INFO: Starting glTF 2.0 export
+03:22:45 | INFO: Extracting primitive: Cube.001
+03:22:45 | INFO: Primitives created: 1
+03:22:45 | INFO: Extracting primitive: Cube.002
+03:22:45 | INFO: Primitives created: 1
+03:22:45 | INFO: Extracting primitive: Cube.003
+03:22:45 | INFO: Primitives created: 1
+03:22:45 | INFO: Finished glTF 2.0 export in 0.009576559066772461 s
+
+
+FBX export starting... '/tmp/game-toolchain-smoke-0001/utility_case.fbx'
+export finished in 0.0105 sec.
+Blender 4.3.2
+
+Blender quit

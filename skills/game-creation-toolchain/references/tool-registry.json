@@ -1,0 +1,18 @@
+{
+ "version":1,
+ "note":"Named applications include proprietary tools; other candidates' exact licensing and installed versions must be verified before use or redistribution.",
+ "tracks":[
+ {"id":"blender","tools":["Blender"],"role":"modeling, sculpt, UV, animation, geometry nodes, export","source":"https://www.blender.org/about/license/","classification":"open source GPL; check scripts/add-ons separately"},
+ {"id":"unity","tools":["Unity"],"role":"game engine, asset import, runtime scripting, audio, profiling","source":"https://docs.unity.com/en-us/engine/6000.6/manual/assets-and-media/asset-types/models/importing/importing-model-files","classification":"proprietary"},
+ {"id":"fl-studio","tools":["FL Studio"],"role":"DAW, original sound/music production, editing and stem export","source":"https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fformats_save_export.htm","classification":"proprietary"},
+ {"id":"elevenlabs","tools":["ElevenLabs"],"role":"authorized speech and sound effects, documented API integration","source":"https://elevenlabs.io/docs/overview/capabilities/sound-effects","classification":"proprietary service; access, consent, plan and output rights vary"},
+ {"id":"game-engines","tools":["Godot","Unreal Engine","O3DE","Bevy"],"role":"runtime, scene import, scripting, profiling, multiplayer, deployment","source":"https://godotengine.org/license/","classification":"mixed; Godot MIT, Unreal source-available proprietary terms, verify others"},
+ {"id":"capture-reconstruction","tools":["COLMAP","FreeMoCap","OpenCV","Meshroom"],"role":"camera calibration, photogrammetry, motion capture","source":"https://github.com/colmap/colmap","classification":"open-source candidates; dependencies/data terms separate"},
+ {"id":"mesh-cad","tools":["FreeCAD","MeshLab","Open3D"],"role":"dimensioned models, scan cleanup, mesh inspection","source":"https://www.freecad.org/","classification":"open-source candidates"},
+ {"id":"textures-materials","tools":["Krita","GIMP","Material Maker","Inkscape"],"role":"concept art, textures, masks, procedural PBR, vector UI","source":"https://docs.krita.org/en/","classification":"open-source candidates"},
+ {"id":"audio-editing","tools":["Audacity","Ardour","LMMS","Pure Data"],"role":"waveform editing, mix, sound design, DSP","source":"https://www.audacityteam.org/","classification":"open-source candidates"},
+ {"id":"video-capture-editing","tools":["OBS Studio","FFmpeg","Kdenlive","Shotcut"],"role":"capture, video editing, transcoding and metadata","source":"https://www.ffmpeg.org/legal.html","classification":"open source; FFmpeg build flags affect license"},
+ {"id":"asset-libraries-formats","tools":["Poly Haven","ambientCG","OpenGameArt","glTF","OpenUSD"],"role":"rights-cleared assets, interoperability and metadata","source":"https://www.khronos.org/gltf/","classification":"individual assets and specifications have distinct terms"},
+ {"id":"development-build-qa","tools":["Git","CMake","pytest","RenderDoc","Tracy","CI"],"role":"versioning, automation, debugging, profiling, builds and tests","source":"https://git-scm.com/","classification":"open-source candidates; verify dependencies and hosted service terms"}
+ ]
+}

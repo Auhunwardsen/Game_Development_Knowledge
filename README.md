@@ -2,12 +2,14 @@
 A private, portable, model- and agent-readable source of reusable game-development skills, original prototypes and auditable research. Separate from other projects.
 
 ## What is here today
-- Three account skill snapshots: Natural Human Animation, Game Development Systems, and Multimodal Modeling.
+- Four account skill snapshots: Natural Human Animation, Game Development Systems, Multimodal Modeling, and Game Creation Toolchain.
 - 26 domain specifications, a shared integration contract, source and experiment governance, and agent onboarding instructions.
 - Historical human-motion experiment: 33 actual recordings (not bundled), 14,616 indexed clip metadata rows (not source animation), earlier 1,000-fit results, 1,000,000 readout updates and 10,000 post updates. The measured stronger previous model was retained; the catalogs are rights-gated.
 - First original human animation batch: 12 editable BVH prototypes numerically tested, not visually approved or training-approved. No other completed category assets are implied.
 - Additional five-specialty modeling research and fine/post-tuning plan: [multimodal modeling](docs/MULTIMODAL_MODELING.md); separate reference and training gates.
 - Research and cumulative wave gate: 26 categories, 5,000 new approved items per category per each of 3 initial waves, 500 additional per category in later waves, with at least 10,000 new deduplicated references per wave. New independent fits require appropriate datasets and compute; 130,000 per wave is a target, not executed training.
+
+- [Game creation toolchain](docs/GAME_CREATION_TOOLCHAIN.md): 12-track application coverage, separate training targets and an actual Blender/Godot/FFmpeg smoke test.
 
 ## Fast agent onboarding
 Read AGENTS.md, then docs/INDEX.md. Select the category specification and skills relevant to your task; read full evidence for empirical claims. Do not load every large file into context. Use tools/search_knowledge.py for targeted retrieval, tools/audit_repository.py for local consistency; run python -m unittest discover -s tests. Use skills/game-development-systems/scripts/wave_gate.py for declared gate only. Review original file sources and tests. Do not equate document text, synthetic prototypes, training steps, or index records with learned validated abilities.

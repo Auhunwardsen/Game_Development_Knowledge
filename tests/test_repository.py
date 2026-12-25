@@ -23,4 +23,21 @@ class RepositoryTests(unittest.TestCase):
   self.assertEqual(sum(a['remaining'].values()),2500);self.assertFalse(a['training_authorized'])
   self.assertEqual(plan['requested_additional_fine_tuning_optimizer_updates_per_specialty'],100000)
   self.assertEqual(plan['requested_additional_post_tuning_optimizer_updates_per_specialty'],10000)
+ def test_toolchain_batch(self):
+  import hashlib,json,struct,wave
+  batch=root/'assets/batches/toolchain-0001'
+  for line in (batch/'SHA256SUMS.txt').read_text().splitlines():
+   digest,name=line.split(maxsplit=1)
+   self.assertEqual(hashlib.sha256((batch/name).read_bytes()).hexdigest(),digest)
+  glb=(batch/'utility_case.glb').read_bytes()
+  self.assertEqual(struct.unpack('<4sII',glb[:12]),(b'glTF',2,len(glb)))
+  with wave.open(str(batch/'test_transient_44100.wav')) as w:
+   self.assertEqual(w.getframerate(),44100)
+   self.assertAlmostEqual(w.getnframes()/w.getframerate(),.1,places=3)
+  self.assertIn('MESH_COUNT=3',(batch/'godot.log').read_text())
+  reg=json.loads((root/'research/toolchain-registry.json').read_text())
+  plan=json.loads((root/'research/toolchain-training-plan.json').read_text())
+  self.assertEqual(len(reg['tracks']),12)
+  self.assertEqual(plan['requested_total_fine_tuning_optimizer_steps'],2100000)
+  self.assertEqual(plan['requested_total_post_tuning_optimizer_steps'],60000)
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,15 @@
+[aist#0:0/pcm_s16le @ 0x55927d6fa9c0] Guessed Channel Layout: mono
+Input #0, wav, from '/tmp/game-toolchain-smoke-0001/test_transient.wav':
+  Duration: 00:00:00.10, bitrate: 771 kb/s
+  Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 48000 Hz, mono, s16, 768 kb/s
+Stream mapping:
+  Stream #0:0 -> #0:0 (pcm_s16le (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, wav, to '/tmp/game-toolchain-smoke-0001/test_transient_44100.wav':
+  Metadata:
+    ISFT            : Lavf61.7.103
+  Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, mono, s16, 705 kb/s
+      Metadata:
+        encoder         : Lavc61.19.101 pcm_s16le
+[out#0/wav @ 0x55927d6fab80] video:0KiB audio:9KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.884354%
+size=       9KiB time=00:00:00.10 bitrate= 711.8kbits/s speed=13.4x    

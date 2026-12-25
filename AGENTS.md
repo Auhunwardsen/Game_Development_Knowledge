@@ -7,3 +7,5 @@
 5. Validate assets with domain-specific tests and real visual/engine review where practical; mark unavailable validation honestly. Preserve reproducible configurations, baseline, held-out tests and actual optimizer/fit counts.
 6. Make incremental, reviewable commits. Do not overwrite skill snapshots with speculative claims. Run repository audit and tests before publishing. No secrets, private user info or unauthorized asset redistribution. Do not publish remotely without confirmed authorized target.
 7. Stable ID conventions: category ID from registry; asset ID = category + batch + unique semantic ID; reference ID = canonical source identity + exact edition; experiment ID = domain + run config hash. Preserve history.
+
+8. For capture, content creation, DAWs, engines, export and build workflows use skills/game-creation-toolchain/SKILL.md and docs/GAME_CREATION_TOOLCHAIN.md. Keep application execution and actual model updates separate from reference counts.
