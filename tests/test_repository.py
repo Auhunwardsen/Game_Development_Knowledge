@@ -77,6 +77,11 @@ class RepositoryTests(unittest.TestCase):
   for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
   a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
   self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
+ def test_concept_drills(self):
+  """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""
+  import json,subprocess,sys
+  r=subprocess.run([sys.executable,str(root/'tools/drill.py'),'--trials','25','--round','999983'],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stdout);self.assertNotIn('NO SKILL',r.stdout)
+  h=json.loads((root/'training/suite/drills.json').read_text());self.assertGreaterEqual(len(h['rounds']),10);self.assertTrue(all(v['pass'] for v in h['latest'].values()))
  def test_every_new_skill_is_learned(self):
   """Any skill added after tree version 3 must have a concept and a testable scope."""
   import concepts,json

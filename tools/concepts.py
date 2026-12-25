@@ -1,6 +1,6 @@
 """Concept record for every skill in the tree. Usage: python3 tools/concepts.py [--write]
 training/suite/concepts.json maps node id -> {concept, test, status, sources, updated}.
-status: verified (an inspected source or a check that ran supports it) or draft (general knowledge, not yet checked).
+status: verified (an inspected source, a lab check or a drill supports it) or draft (general knowledge, not yet checked).
 Brief a sub-agent: python3 tools/concepts.py --brief "vehicles" (words from a skill, category or tree branch).
 Prints coverage per branch and the next skills due; --write also refreshes docs/CONCEPTS.md."""
 import collections,json,pathlib,re,sys

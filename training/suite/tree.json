@@ -1,7 +1,7 @@
 {
-  "version": 4,
+  "version": 5,
   "root": "game-dev",
-  "target_sessions_minimum": 5130000,
+  "target_sessions_minimum": 5148000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7118,6 +7118,204 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "Run repeatable gameplay checks from the command line and fail the build on regressions."
+    },
+    {
+      "id": "game-dev/gameplay-and-controls/player-control/movement-controllers/input-buffering-and-coyote-time",
+      "parent": "game-dev/gameplay-and-controls/player-control/movement-controllers",
+      "title": "Input buffering and coyote time",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Presses 90 ms early or late still jump."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/lag-compensation-rewind",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking",
+      "title": "Lag compensation rewind",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A shot aimed right at 200 ms delay registers."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking",
+      "title": "Clock synchronization",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Clock error stays under 20 ms with uneven delay."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/replication/quantized-state",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking/replication",
+      "title": "Quantized state",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "17 bits over 1,024 m stays within 5 mm."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/deterministic-simulation",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking",
+      "title": "Deterministic simulation",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Shuffled input order gives the same checksum."
+    },
+    {
+      "id": "game-dev/engine-architecture/runtime-systems/fixed-step-accumulator",
+      "parent": "game-dev/engine-architecture/runtime-systems",
+      "title": "Fixed step accumulator",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "30 and 120 fps end in the same state."
+    },
+    {
+      "id": "game-dev/physics-and-vehicles/physics-destruction/spatial-hash-broadphase",
+      "parent": "game-dev/physics-and-vehicles/physics-destruction",
+      "title": "Spatial hash broadphase",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Same contacts as testing every pair, with under 5% of the tests."
+    },
+    {
+      "id": "game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin",
+      "parent": "game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition",
+      "title": "Floating origin",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "200 steps of 2 mm add up correctly 500 km out."
+    },
+    {
+      "id": "game-dev/rigging-and-animation/skeletal-rigging/quaternion-shortest-path",
+      "parent": "game-dev/rigging-and-animation/skeletal-rigging",
+      "title": "Quaternion shortest path",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No blend turns further than the angle between the poses."
+    },
+    {
+      "id": "game-dev/rigging-and-animation/motion-systems/blending/inertialization",
+      "parent": "game-dev/rigging-and-animation/motion-systems/blending",
+      "title": "Inertialization",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No jump at the switch, and the offset is gone in half a second."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls/constant-speed-splines",
+      "parent": "game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls",
+      "title": "Constant speed splines",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Speed along the path varies by under 10%."
+    },
+    {
+      "id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards/shuffle-bag",
+      "parent": "game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards",
+      "title": "Shuffle bag",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "No dry streak is longer than two bags."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/rendering-pipeline/reversed-depth",
+      "parent": "game-dev/materials-and-rendering/rendering-pipeline",
+      "title": "Reversed depth",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Surfaces 0.002% apart at 2 to 9 km keep their order."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/rendering-pipeline/dithering",
+      "parent": "game-dev/materials-and-rendering/rendering-pipeline",
+      "title": "Dithering",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Average color of a slow gradient matches within 0.0006."
+    },
+    {
+      "id": "game-dev/audio-and-music/audio-modeling/mixing/equal-power-crossfade",
+      "parent": "game-dev/audio-and-music/audio-modeling/mixing",
+      "title": "Equal power crossfade",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Power at the midpoint stays within 12%."
+    },
+    {
+      "id": "game-dev/gameplay-and-controls/player-control/camera-input/radial-dead-zone",
+      "parent": "game-dev/gameplay-and-controls/player-control/camera-input",
+      "title": "Radial dead zone",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Output direction matches the stick within 0.6 degrees."
+    },
+    {
+      "id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-search-heuristics",
+      "parent": "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes",
+      "title": "Path search heuristics",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Path cost equals a full search on random maps."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/session-lifecycle/matchmaking/skill-rating",
+      "parent": "game-dev/multiplayer-and-online/session-lifecycle/matchmaking",
+      "title": "Skill rating",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Ranking matches true skill at 0.85 or better."
     }
   ],
   "legacy_mapping": {

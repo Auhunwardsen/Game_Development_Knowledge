@@ -1,6 +1,6 @@
-# Version 4 skill tree
+# Version 5 skill tree
 
-699 skills in 18 branches. Version 4 adds 28 skills found while testing, at least one per branch. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
+717 skills in 18 tree branches. Version 5 adds 18 skills that each come with a runnable drill. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -24,7 +24,7 @@
     - Onboarding (`game-dev/production-and-design/player-experience-design/onboarding`)
     - Difficulty Curves (`game-dev/production-and-design/player-experience-design/difficulty-curves`)
     - Replayability (`game-dev/production-and-design/player-experience-design/replayability`)
-    - Perceived balance validation (`game-dev/production-and-design/player-experience-design/perceived-balance-validation`) NEW in v4
+    - Perceived balance validation (`game-dev/production-and-design/player-experience-design/perceived-balance-validation`)
 - Geometry and asset modeling (`game-dev/geometry-and-asset-modeling`)
   - Direct 3D modeling (`game-dev/geometry-and-asset-modeling/direct-3d-modeling`)
     - Blockout (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/blockout`)
@@ -35,8 +35,8 @@
     - Baking (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking`)
     - Modular Design (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design`)
     - Scale And Pivots (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots`)
-    - Quad preserving lod (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/quad-preserving-lod`) NEW in v4
-    - Engine ready mesh gates (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/engine-ready-mesh-gates`) NEW in v4
+    - Quad preserving lod (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/quad-preserving-lod`)
+    - Engine ready mesh gates (`game-dev/geometry-and-asset-modeling/direct-3d-modeling/engine-ready-mesh-gates`)
   - Image referenced modeling (`game-dev/geometry-and-asset-modeling/image-referenced-modeling`)
     - Camera Matching (`game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching`)
     - Proportions (`game-dev/geometry-and-asset-modeling/image-referenced-modeling/proportions`)
@@ -77,10 +77,11 @@
     - Corrective Shapes (`game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes`)
     - Retargeting (`game-dev/rigging-and-animation/skeletal-rigging/retargeting`)
     - Facial Rigs (`game-dev/rigging-and-animation/skeletal-rigging/facial-rigs`)
-    - Blender to unreal root scale (`game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale`) NEW in v4
+    - Blender to unreal root scale (`game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale`)
+    - Quaternion shortest path (`game-dev/rigging-and-animation/skeletal-rigging/quaternion-shortest-path`)
   - Locomotion and traversal (`game-dev/rigging-and-animation/locomotion-and-traversal`)
     - Walk (`game-dev/rigging-and-animation/locomotion-and-traversal/walk`)
-      - Foot slide measurement (`game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement`) NEW in v4
+      - Foot slide measurement (`game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement`)
     - Jog (`game-dev/rigging-and-animation/locomotion-and-traversal/jog`)
     - Sprint (`game-dev/rigging-and-animation/locomotion-and-traversal/sprint`)
     - Stop And Turn (`game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn`)
@@ -128,6 +129,7 @@
     - Motion Capture Cleanup (`game-dev/rigging-and-animation/motion-systems/motion-capture-cleanup`)
     - Contact Detection (`game-dev/rigging-and-animation/motion-systems/contact-detection`)
     - Blending (`game-dev/rigging-and-animation/motion-systems/blending`)
+      - Inertialization (`game-dev/rigging-and-animation/motion-systems/blending/inertialization`)
     - Root Motion (`game-dev/rigging-and-animation/motion-systems/root-motion`)
     - Motion Matching (`game-dev/rigging-and-animation/motion-systems/motion-matching`)
     - Procedural Animation (`game-dev/rigging-and-animation/motion-systems/procedural-animation`)
@@ -148,6 +150,7 @@
     - Water (`game-dev/worlds-and-level-development/environments-architecture-terrain/water`)
     - Biomes (`game-dev/worlds-and-level-development/environments-architecture-terrain/biomes`)
     - World Partition (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition`)
+      - Floating origin (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin`)
   - Level design puzzles (`game-dev/worlds-and-level-development/level-design-puzzles`)
     - Navigation Layout (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout`)
     - Encounter Pacing (`game-dev/worlds-and-level-development/level-design-puzzles/encounter-pacing`)
@@ -163,7 +166,7 @@
     - Terrain Variation (`game-dev/worlds-and-level-development/procedural-generation/terrain-variation`)
     - Placement Rules (`game-dev/worlds-and-level-development/procedural-generation/placement-rules`)
     - Validation (`game-dev/worlds-and-level-development/procedural-generation/validation`)
-    - Connectivity repair (`game-dev/worlds-and-level-development/procedural-generation/connectivity-repair`) NEW in v4
+    - Connectivity repair (`game-dev/worlds-and-level-development/procedural-generation/connectivity-repair`)
   - World simulation persistence (`game-dev/worlds-and-level-development/world-simulation-persistence`)
     - Weather (`game-dev/worlds-and-level-development/world-simulation-persistence/weather`)
     - Day Night (`game-dev/worlds-and-level-development/world-simulation-persistence/day-night`)
@@ -174,7 +177,7 @@
 - Materials and rendering (`game-dev/materials-and-rendering`)
   - Materials shaders (`game-dev/materials-and-rendering/materials-shaders`)
     - Pbr (`game-dev/materials-and-rendering/materials-shaders/pbr`)
-      - Rough specular energy (`game-dev/materials-and-rendering/materials-shaders/pbr/rough-specular-energy`) NEW in v4
+      - Rough specular energy (`game-dev/materials-and-rendering/materials-shaders/pbr/rough-specular-energy`)
     - Texture Maps (`game-dev/materials-and-rendering/materials-shaders/texture-maps`)
     - Color Space (`game-dev/materials-and-rendering/materials-shaders/color-space`)
     - Normal Basis (`game-dev/materials-and-rendering/materials-shaders/normal-basis`)
@@ -190,10 +193,13 @@
     - Reflections (`game-dev/materials-and-rendering/rendering-pipeline/reflections`)
     - Anti-Aliasing (`game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing`)
     - Gpu Compute (`game-dev/materials-and-rendering/rendering-pipeline/gpu-compute`)
+    - Reversed depth (`game-dev/materials-and-rendering/rendering-pipeline/reversed-depth`)
+    - Dithering (`game-dev/materials-and-rendering/rendering-pipeline/dithering`)
   - Lighting camera cinematics (`game-dev/materials-and-rendering/lighting-camera-cinematics`)
     - Exposure (`game-dev/materials-and-rendering/lighting-camera-cinematics/exposure`)
     - Light Placement (`game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement`)
     - Camera Controls (`game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls`)
+      - Constant speed splines (`game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls/constant-speed-splines`)
     - Framing (`game-dev/materials-and-rendering/lighting-camera-cinematics/framing`)
     - Cinematic Cuts (`game-dev/materials-and-rendering/lighting-camera-cinematics/cinematic-cuts`)
     - Motion Comfort (`game-dev/materials-and-rendering/lighting-camera-cinematics/motion-comfort`)
@@ -214,12 +220,13 @@
     - Transient Design (`game-dev/audio-and-music/sound-modeling/transient-design`)
     - Ambience (`game-dev/audio-and-music/sound-modeling/ambience`)
     - Sound Variation (`game-dev/audio-and-music/sound-modeling/sound-variation`)
-      - Non repeating footsteps (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps`) NEW in v4
+      - Non repeating footsteps (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps`)
   - Audio modeling (`game-dev/audio-and-music/audio-modeling`)
     - Sampling (`game-dev/audio-and-music/audio-modeling/sampling`)
     - Signal Processing (`game-dev/audio-and-music/audio-modeling/signal-processing`)
     - Edit And Restore (`game-dev/audio-and-music/audio-modeling/edit-and-restore`)
     - Mixing (`game-dev/audio-and-music/audio-modeling/mixing`)
+      - Equal power crossfade (`game-dev/audio-and-music/audio-modeling/mixing/equal-power-crossfade`)
     - Dynamics (`game-dev/audio-and-music/audio-modeling/dynamics`)
     - Loudness (`game-dev/audio-and-music/audio-modeling/loudness`)
     - Compression (`game-dev/audio-and-music/audio-modeling/compression`)
@@ -249,11 +256,13 @@
     - Input Abstraction (`game-dev/gameplay-and-controls/player-control/input-abstraction`)
     - Remapping (`game-dev/gameplay-and-controls/player-control/remapping`)
     - Movement Controllers (`game-dev/gameplay-and-controls/player-control/movement-controllers`)
-      - Tick rate independent jump (`game-dev/gameplay-and-controls/player-control/movement-controllers/tick-rate-independent-jump`) NEW in v4
+      - Tick rate independent jump (`game-dev/gameplay-and-controls/player-control/movement-controllers/tick-rate-independent-jump`)
+      - Input buffering and coyote time (`game-dev/gameplay-and-controls/player-control/movement-controllers/input-buffering-and-coyote-time`)
     - Camera Input (`game-dev/gameplay-and-controls/player-control/camera-input`)
+      - Radial dead zone (`game-dev/gameplay-and-controls/player-control/camera-input/radial-dead-zone`)
     - Interactions (`game-dev/gameplay-and-controls/player-control/interactions`)
     - Feedback (`game-dev/gameplay-and-controls/player-control/feedback`)
-    - Input latency budget (`game-dev/gameplay-and-controls/player-control/input-latency-budget`) NEW in v4
+    - Input latency budget (`game-dev/gameplay-and-controls/player-control/input-latency-budget`)
   - Game mechanics (`game-dev/gameplay-and-controls/game-mechanics`)
     - Rules (`game-dev/gameplay-and-controls/game-mechanics/rules`)
     - State Machines (`game-dev/gameplay-and-controls/game-mechanics/state-machines`)
@@ -268,6 +277,7 @@
     - Progression (`game-dev/gameplay-and-controls/gameplay-progression-inventory/progression`)
     - Crafting (`game-dev/gameplay-and-controls/gameplay-progression-inventory/crafting`)
     - Rewards (`game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards`)
+      - Shuffle bag (`game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards/shuffle-bag`)
     - Game Economy (`game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy`)
     - Balance Simulation (`game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation`)
   - Game modes (`game-dev/gameplay-and-controls/game-modes`)
@@ -282,7 +292,7 @@
   - Single player narrative (`game-dev/single-player-narrative/single-player-narrative`)
     - Narrative Structure (`game-dev/single-player-narrative/single-player-narrative/narrative-structure`)
     - Quest Graphs (`game-dev/single-player-narrative/single-player-narrative/quest-graphs`)
-      - Softlock search (`game-dev/single-player-narrative/single-player-narrative/quest-graphs/softlock-search`) NEW in v4
+      - Softlock search (`game-dev/single-player-narrative/single-player-narrative/quest-graphs/softlock-search`)
     - Branching Dialogue (`game-dev/single-player-narrative/single-player-narrative/branching-dialogue`)
     - Objectives (`game-dev/single-player-narrative/single-player-narrative/objectives`)
     - Consequences (`game-dev/single-player-narrative/single-player-narrative/consequences`)
@@ -299,10 +309,11 @@
   - NPC AI navigation (`game-dev/npc-ai-and-behavior/npc-ai-navigation`)
     - Goals (`game-dev/npc-ai-and-behavior/npc-ai-navigation/goals`)
     - Behavior Trees (`game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees`)
-      - Behavior tree versus state machine (`game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees/behavior-tree-versus-state-machine`) NEW in v4
+      - Behavior tree versus state machine (`game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees/behavior-tree-versus-state-machine`)
     - Utility Ai (`game-dev/npc-ai-and-behavior/npc-ai-navigation/utility-ai`)
     - Navigation Meshes (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes`)
-      - Runtime rebake and partial paths (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/runtime-rebake-and-partial-paths`) NEW in v4
+      - Runtime rebake and partial paths (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/runtime-rebake-and-partial-paths`)
+      - Path search heuristics (`game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-search-heuristics`)
     - Avoidance (`game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance`)
     - Perception (`game-dev/npc-ai-and-behavior/npc-ai-navigation/perception`)
     - Group Behavior (`game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior`)
@@ -321,13 +332,14 @@
     - Collision Filtering (`game-dev/physics-and-vehicles/physics-destruction/collision-filtering`)
     - Game-Only Breakage (`game-dev/physics-and-vehicles/physics-destruction/game-only-breakage`)
     - Stability (`game-dev/physics-and-vehicles/physics-destruction/stability`)
-      - Substeps versus iterations (`game-dev/physics-and-vehicles/physics-destruction/stability/substeps-versus-iterations`) NEW in v4
-      - Extreme mass ratio stacks (`game-dev/physics-and-vehicles/physics-destruction/stability/extreme-mass-ratio-stacks`) NEW in v4
+      - Substeps versus iterations (`game-dev/physics-and-vehicles/physics-destruction/stability/substeps-versus-iterations`)
+      - Extreme mass ratio stacks (`game-dev/physics-and-vehicles/physics-destruction/stability/extreme-mass-ratio-stacks`)
     - Solver Profiling (`game-dev/physics-and-vehicles/physics-destruction/solver-profiling`)
+    - Spatial hash broadphase (`game-dev/physics-and-vehicles/physics-destruction/spatial-hash-broadphase`)
   - Vehicles (`game-dev/physics-and-vehicles/vehicles`)
     - Ground Handling (`game-dev/physics-and-vehicles/vehicles/ground-handling`)
     - Wheel Suspension (`game-dev/physics-and-vehicles/vehicles/wheel-suspension`)
-      - Parked contact anchors (`game-dev/physics-and-vehicles/vehicles/wheel-suspension/parked-contact-anchors`) NEW in v4
+      - Parked contact anchors (`game-dev/physics-and-vehicles/vehicles/wheel-suspension/parked-contact-anchors`)
     - Fictional Aircraft Controls (`game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls`)
     - Boats (`game-dev/physics-and-vehicles/vehicles/boats`)
     - Vehicle Entry Exit (`game-dev/physics-and-vehicles/vehicles/vehicle-entry-exit`)
@@ -344,21 +356,26 @@
   - Multiplayer networking (`game-dev/multiplayer-and-online/multiplayer-networking`)
     - Authority (`game-dev/multiplayer-and-online/multiplayer-networking/authority`)
     - Replication (`game-dev/multiplayer-and-online/multiplayer-networking/replication`)
+      - Quantized state (`game-dev/multiplayer-and-online/multiplayer-networking/replication/quantized-state`)
     - Relevancy (`game-dev/multiplayer-and-online/multiplayer-networking/relevancy`)
     - Interpolation (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation`)
       - Velocity-aware interpolation under noisy endpoint estimates (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise`)
     - Prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction`)
-      - Learned remote movement prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction`) NEW in v4
+      - Learned remote movement prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction`)
     - Reconciliation (`game-dev/multiplayer-and-online/multiplayer-networking/reconciliation`)
     - Lag Testing (`game-dev/multiplayer-and-online/multiplayer-networking/lag-testing`)
     - Snapshots (`game-dev/multiplayer-and-online/multiplayer-networking/snapshots`)
+    - Lag compensation rewind (`game-dev/multiplayer-and-online/multiplayer-networking/lag-compensation-rewind`)
+    - Clock synchronization (`game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization`)
+    - Deterministic simulation (`game-dev/multiplayer-and-online/multiplayer-networking/deterministic-simulation`)
   - Session lifecycle (`game-dev/multiplayer-and-online/session-lifecycle`)
     - Lobbies (`game-dev/multiplayer-and-online/session-lifecycle/lobbies`)
     - Matchmaking (`game-dev/multiplayer-and-online/session-lifecycle/matchmaking`)
+      - Skill rating (`game-dev/multiplayer-and-online/session-lifecycle/matchmaking/skill-rating`)
     - Dedicated Servers (`game-dev/multiplayer-and-online/session-lifecycle/dedicated-servers`)
     - Peer Coordination (`game-dev/multiplayer-and-online/session-lifecycle/peer-coordination`)
     - Reconnect (`game-dev/multiplayer-and-online/session-lifecycle/reconnect`)
-      - Persistent player identity (`game-dev/multiplayer-and-online/session-lifecycle/reconnect/persistent-player-identity`) NEW in v4
+      - Persistent player identity (`game-dev/multiplayer-and-online/session-lifecycle/reconnect/persistent-player-identity`)
     - Migration (`game-dev/multiplayer-and-online/session-lifecycle/migration`)
     - Crossplay (`game-dev/multiplayer-and-online/session-lifecycle/crossplay`)
   - Online safety and fairness (`game-dev/multiplayer-and-online/online-safety-and-fairness`)
@@ -381,7 +398,7 @@
     - Menus (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/menus`)
     - Navigation (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/navigation`)
     - Controller Focus (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus`)
-      - Automatic focus reachability (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/automatic-focus-reachability`) NEW in v4
+      - Automatic focus reachability (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/automatic-focus-reachability`)
     - Readable Typography (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography`)
     - Color Contrast (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast`)
     - Subtitles (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles`)
@@ -392,7 +409,7 @@
     - Accessibility Review (`game-dev/interfaces-and-accessibility/ux-testing/accessibility-review`)
     - Tutorial Comprehension (`game-dev/interfaces-and-accessibility/ux-testing/tutorial-comprehension`)
     - Localization Layouts (`game-dev/interfaces-and-accessibility/ux-testing/localization-layouts`)
-      - Pseudo localization width (`game-dev/interfaces-and-accessibility/ux-testing/localization-layouts/pseudo-localization-width`) NEW in v4
+      - Pseudo localization width (`game-dev/interfaces-and-accessibility/ux-testing/localization-layouts/pseudo-localization-width`)
     - Responsive Layouts (`game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts`)
     - Assist Settings (`game-dev/interfaces-and-accessibility/ux-testing/assist-settings`)
 - Engine architecture (`game-dev/engine-architecture`)
@@ -405,13 +422,14 @@
     - Memory (`game-dev/engine-architecture/runtime-systems/memory`)
     - Job Systems (`game-dev/engine-architecture/runtime-systems/job-systems`)
     - Scripting (`game-dev/engine-architecture/runtime-systems/scripting`)
+    - Fixed step accumulator (`game-dev/engine-architecture/runtime-systems/fixed-step-accumulator`)
   - Data architecture (`game-dev/engine-architecture/data-architecture`)
     - Serialization (`game-dev/engine-architecture/data-architecture/serialization`)
     - Data Driven Design (`game-dev/engine-architecture/data-architecture/data-driven-design`)
     - Schema Versions (`game-dev/engine-architecture/data-architecture/schema-versions`)
     - Asset Dependency Graphs (`game-dev/engine-architecture/data-architecture/asset-dependency-graphs`)
     - Save Formats (`game-dev/engine-architecture/data-architecture/save-formats`)
-      - Integer safe atomic saves (`game-dev/engine-architecture/data-architecture/save-formats/integer-safe-atomic-saves`) NEW in v4
+      - Integer safe atomic saves (`game-dev/engine-architecture/data-architecture/save-formats/integer-safe-atomic-saves`)
     - Configuration (`game-dev/engine-architecture/data-architecture/configuration`)
   - Engine interoperability (`game-dev/engine-architecture/engine-interoperability`)
     - Coordinate Systems (`game-dev/engine-architecture/engine-interoperability/coordinate-systems`)
@@ -431,7 +449,7 @@
     - Streaming (`game-dev/performance-and-platforms/performance-streaming-lod/streaming`)
     - Lod (`game-dev/performance-and-platforms/performance-streaming-lod/lod`)
     - Frame Pacing (`game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing`)
-      - Frame rate floor budget (`game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing/frame-rate-floor-budget`) NEW in v4
+      - Frame rate floor budget (`game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing/frame-rate-floor-budget`)
   - Platform adaptation (`game-dev/performance-and-platforms/platform-adaptation`)
     - Pc (`game-dev/performance-and-platforms/platform-adaptation/pc`)
     - Console (`game-dev/performance-and-platforms/platform-adaptation/console`)
@@ -459,7 +477,7 @@
     - Ci (`game-dev/tools-and-content-pipeline/tooling-build-qa/ci`)
     - Build Systems (`game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems`)
     - Reproducible Packaging (`game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging`)
-      - Deterministic content packs (`game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging/deterministic-content-packs`) NEW in v4
+      - Deterministic content packs (`game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging/deterministic-content-packs`)
     - Regression Testing (`game-dev/tools-and-content-pipeline/tooling-build-qa/regression-testing`)
     - Automated Validation (`game-dev/tools-and-content-pipeline/tooling-build-qa/automated-validation`)
     - Debugging (`game-dev/tools-and-content-pipeline/tooling-build-qa/debugging`)
@@ -475,7 +493,7 @@
   - Quality assurance (`game-dev/testing-release-and-operations/quality-assurance`)
     - Unit Tests (`game-dev/testing-release-and-operations/quality-assurance/unit-tests`)
     - Integration Tests (`game-dev/testing-release-and-operations/quality-assurance/integration-tests`)
-      - Cross physics engine regression (`game-dev/testing-release-and-operations/quality-assurance/integration-tests/cross-physics-engine-regression`) NEW in v4
+      - Cross physics engine regression (`game-dev/testing-release-and-operations/quality-assurance/integration-tests/cross-physics-engine-regression`)
     - Playtests (`game-dev/testing-release-and-operations/quality-assurance/playtests`)
     - Multiplayer Network Simulation (`game-dev/testing-release-and-operations/quality-assurance/multiplayer-network-simulation`)
     - Save Compatibility (`game-dev/testing-release-and-operations/quality-assurance/save-compatibility`)
@@ -503,7 +521,7 @@
     - Deduplication (`game-dev/research-and-model-training/data-engineering/deduplication`)
     - Annotation (`game-dev/research-and-model-training/data-engineering/annotation`)
     - Split Isolation (`game-dev/research-and-model-training/data-engineering/split-isolation`)
-      - Leakage review sheet (`game-dev/research-and-model-training/data-engineering/split-isolation/leakage-review-sheet`) NEW in v4
+      - Leakage review sheet (`game-dev/research-and-model-training/data-engineering/split-isolation/leakage-review-sheet`)
     - Provenance (`game-dev/research-and-model-training/data-engineering/provenance`)
   - Model families (`game-dev/research-and-model-training/model-families`)
     - Motion Models (`game-dev/research-and-model-training/model-families/motion-models`)
@@ -519,7 +537,7 @@
     - Post-Tuning (`game-dev/research-and-model-training/training-and-evaluation/post-tuning`)
     - Transfer Learning (`game-dev/research-and-model-training/training-and-evaluation/transfer-learning`)
     - Holdouts (`game-dev/research-and-model-training/training-and-evaluation/holdouts`)
-      - Unseen behavior style holdouts (`game-dev/research-and-model-training/training-and-evaluation/holdouts/unseen-behavior-style-holdouts`) NEW in v4
+      - Unseen behavior style holdouts (`game-dev/research-and-model-training/training-and-evaluation/holdouts/unseen-behavior-style-holdouts`)
     - Ablations (`game-dev/research-and-model-training/training-and-evaluation/ablations`)
     - Calibration (`game-dev/research-and-model-training/training-and-evaluation/calibration`)
     - Regression Monitoring (`game-dev/research-and-model-training/training-and-evaluation/regression-monitoring`)
@@ -540,7 +558,7 @@
       - Authoring workflow (`game-dev/application-toolchains/blender/blender/workflow`)
       - Interoperability (`game-dev/application-toolchains/blender/blender/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/blender/blender/validation`)
-      - Headless python asset builds (`game-dev/application-toolchains/blender/blender/headless-python-asset-builds`) NEW in v4
+      - Headless python asset builds (`game-dev/application-toolchains/blender/blender/headless-python-asset-builds`)
   - Unity (`game-dev/application-toolchains/unity`)
     - Unity (`game-dev/application-toolchains/unity/unity`)
       - Authoring workflow (`game-dev/application-toolchains/unity/unity/workflow`)
@@ -561,7 +579,7 @@
       - Authoring workflow (`game-dev/application-toolchains/game-engines/godot/workflow`)
       - Interoperability (`game-dev/application-toolchains/game-engines/godot/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/game-engines/godot/validation`)
-      - Headless engine testing (`game-dev/application-toolchains/game-engines/godot/headless-engine-testing`) NEW in v4
+      - Headless engine testing (`game-dev/application-toolchains/game-engines/godot/headless-engine-testing`)
     - Unreal Engine (`game-dev/application-toolchains/game-engines/unreal-engine`)
       - Authoring workflow (`game-dev/application-toolchains/game-engines/unreal-engine/workflow`)
       - Interoperability (`game-dev/application-toolchains/game-engines/unreal-engine/interoperability`)

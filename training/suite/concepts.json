@@ -249,9 +249,10 @@
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching": {
   "concept": "Recover focal length from parallel lines before modeling over a photo.",
   "test": "A box of known size lines up on all edges.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/proportions": {
   "concept": "Measure ratios against one reference length instead of judging by eye.",
@@ -270,9 +271,10 @@
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/silhouette-reconstruction": {
   "concept": "Outlines limit the outer shape but cannot show hollows; mark guessed areas.",
   "test": "Guessed regions are listed with the asset.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/texture-estimation": {
   "concept": "Remove baked light and shadow from photos before using them as base color.",
@@ -305,9 +307,10 @@
  "game-dev/geometry-and-asset-modeling/video-modeling/multi-view-geometry": {
   "concept": "Depth needs the camera to move sideways, not only rotate.",
   "test": "View angles between used frames exceed 5 degrees.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/temporal-consistency": {
   "concept": "Smooth over time without shifting real contacts or impacts.",
@@ -493,9 +496,10 @@
  "game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik": {
   "concept": "Use IK for hands and feet that touch things and FK for free swings, with matching switches.",
   "test": "Switching modes moves the limb less than 1 mm.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/constraints": {
   "concept": "Limit joints to human ranges and keep the constraint order documented.",
@@ -532,9 +536,10 @@
  "game-dev/rigging-and-animation/locomotion-and-traversal": {
   "concept": "Match feet to ground speed first, then style.",
   "test": "Planted feet drift under 1 cm at every speed.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/walk": {
   "concept": "Hips drop on contact and rise at mid-step, and arms oppose legs.",
@@ -602,9 +607,10 @@
  "game-dev/rigging-and-animation/everyday-human-motion/reach": {
   "concept": "Move the hand on a slight arc that is fastest near the middle.",
   "test": "Hand speed has one smooth peak.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/everyday-human-motion/grasp": {
   "concept": "Shape the hand before contact and close it on the object.",
@@ -693,9 +699,10 @@
  "game-dev/rigging-and-animation/cinematic-stunts/multi-phase-transitions": {
   "concept": "Match both pose and speed where two clips join.",
   "test": "Joint speed changes by less than 10% at the join.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/fictional-fighting-choreography": {
   "concept": "Stage clear shapes and safe distance; the reaction sells the hit.",
@@ -854,9 +861,10 @@
  "game-dev/rigging-and-animation/motion-systems/contact-detection": {
   "concept": "Combine foot height, speed and a minimum duration to avoid flicker.",
   "test": "No contact lasts under 3 frames.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/motion-systems/blending": {
   "concept": "Keep animation source clips separate from runtime blend and transition control. Source: Free engine-independent runtime for sampling and blending, with converters from glTF and FBX. Study it for compact, fast animation data.",
@@ -894,9 +902,10 @@
  "game-dev/rigging-and-animation/motion-systems/cloth-and-hair-secondary-motion": {
   "concept": "Drive a few helper bones with damped springs and collide only with simple shapes.",
   "test": "No explosion after a teleport.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/nonhuman-movement": {
   "concept": "Start from real footfall order for the size and speed of the creature.",
@@ -1049,9 +1058,10 @@
  "game-dev/worlds-and-level-development/level-design-puzzles/traversal": {
   "concept": "Set every gap and ledge from the measured jump and climb numbers.",
   "test": "A test bot clears every required jump.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/sightlines": {
   "concept": "Frame the next goal on entering a space and block views that cost too much.",
@@ -1087,9 +1097,10 @@
  "game-dev/worlds-and-level-development/procedural-generation/seeded-generation": {
   "concept": "Give each system its own random stream so changing one does not shift the others.",
   "test": "Adding trees leaves the caves unchanged.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/procedural-generation/constraint-solving": {
   "concept": "Learned generators suffer from tiny training sets and can produce unplayable content. Pair any generator with hard rules and a repair step.",
@@ -1103,9 +1114,10 @@
  "game-dev/worlds-and-level-development/procedural-generation/dungeon-topology": {
   "concept": "Generate the room graph with keys and locks first, then the geometry.",
   "test": "Every key is reachable before its lock.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/procedural-generation/terrain-variation": {
   "concept": "Mix large, medium and small noise and mask it by region.",
@@ -1117,9 +1129,10 @@
  "game-dev/worlds-and-level-development/procedural-generation/placement-rules": {
   "concept": "Place by spacing, slope and clearance checks, not pure chance.",
   "test": "No object overlaps another or blocks a path.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/procedural-generation/validation": {
   "concept": "Function metrics matched judges (0.84-0.85); no metric captured beauty or adaptability, and chance is possible. Automate function checks and leave beauty to people.",
@@ -1179,9 +1192,10 @@
  "game-dev/worlds-and-level-development/world-simulation-persistence/state-migration": {
   "concept": "Upgrade old saves step by step, one version at a time.",
   "test": "A save from every past version still loads.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering": {
   "concept": "Consistent light and material rules matter more than any single effect.",
@@ -1217,9 +1231,10 @@
  "game-dev/materials-and-rendering/materials-shaders/color-space": {
   "concept": "Mark color images as sRGB and data maps as linear.",
   "test": "A 50% roughness map reads 0.5 in the shader.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/materials-shaders/normal-basis": {
   "concept": "Agree on green-channel direction and the tangent method across tools.",
@@ -1268,9 +1283,10 @@
  "game-dev/materials-and-rendering/rendering-pipeline/rasterization": {
   "concept": "Tiny triangles waste work; keep them larger than a few pixels.",
   "test": "Quad overdraw view shows no red areas.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/lighting-buffers": {
   "concept": "Pick forward or deferred from light count, transparency and platform.",
@@ -1282,9 +1298,10 @@
  "game-dev/materials-and-rendering/rendering-pipeline/shadows": {
   "concept": "Spend resolution near the camera and tune bias on thin objects.",
   "test": "No detached or striped shadows in the test scene.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/global-illumination": {
   "concept": "Lumen combines distance-field ray tracing, a surface cache, hardware rays and final gathering, from consoles up to high-end PCs. Budget Lumen per platform and keep a fallback.",
@@ -1400,9 +1417,10 @@
  "game-dev/materials-and-rendering/vfx-particles/trails": {
   "concept": "Add points by distance, not time, so speed does not break them.",
   "test": "Trails look the same at 30 and 144 fps.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/vfx-particles/volumetric-effects": {
   "concept": "Render fog at low resolution and blur it over time.",
@@ -1524,9 +1542,10 @@
  "game-dev/audio-and-music/audio-modeling/edit-and-restore": {
   "concept": "Cut at zero crossings with tiny fades and keep the raw file.",
   "test": "No clicks at edits in headphones.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/audio-and-music/audio-modeling/mixing": {
   "concept": "Rank sounds by importance and lower the rest when key ones play.",
@@ -1610,9 +1629,10 @@
  "game-dev/audio-and-music/sound-design-spatial-audio/voice-priority": {
   "concept": "Drop the quietest and least important voices at the limit.",
   "test": "Critical cues always play at full load.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/audio-and-music/original-adaptive-music": {
   "concept": "Compose in parts that can change with the action. Source: Shipped games mostly use rules; research systems are hard to fit into engines and are judged subjectively. Start with rules and layers before generation.",
@@ -1642,9 +1662,10 @@
  "game-dev/audio-and-music/original-adaptive-music/beat-transitions": {
   "concept": "Wait for the next bar, or use a short stinger to hide a quick change.",
   "test": "Transitions never land off the beat.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/audio-and-music/original-adaptive-music/looping": {
   "concept": "Let reverb tails carry over the loop point.",
@@ -1760,9 +1781,10 @@
  "game-dev/gameplay-and-controls/player-control/camera-input": {
   "concept": "Offer sensitivity, invert and dead zone, and scale by time correctly.",
   "test": "The same swipe turns the same angle at 30 and 144 fps.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/player-control/interactions": {
   "concept": "Pick one target by distance and view angle, and show it before the press.",
@@ -1799,9 +1821,10 @@
  "game-dev/gameplay-and-controls/game-mechanics/state-machines": {
   "concept": "List allowed state changes in one table and reject the rest.",
   "test": "Random input for 10 minutes never reaches an invalid state.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/game-mechanics/abilities": {
   "concept": "Give each ability a cost, cooldown, target rule and cancel rule in data. Source: Values have a lasting base and a temporary current amount, and are not limited automatically. Clamp health and similar values yourself.",
@@ -1850,16 +1873,18 @@
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/items": {
   "concept": "Separate the item type from the owned copy, and give each copy an ID.",
   "test": "Two copies can differ and never merge wrongly.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/inventories": {
   "concept": "Check space and ownership before a move, and do the whole move or none.",
   "test": "A full bag never destroys an item.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/progression": {
   "concept": "Grow choices along with numbers, and simulate the whole curve.",
@@ -1885,9 +1910,10 @@
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy": {
   "concept": "Balance sources against sinks and watch the richest players.",
   "test": "Average wealth stays in range in a 30-day simulation.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation": {
   "concept": "Choosing the next test settings with active learning reached in about 70 samples a level random testing never did. Let results pick the next balance test.",
@@ -1982,9 +2008,10 @@
  "game-dev/single-player-narrative/single-player-narrative/quest-graphs": {
   "concept": "Store quests as conditions and results, not as a script order.",
   "test": "Doing steps in any allowed order still works.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/single-player-narrative/single-player-narrative/branching-dialogue": {
   "concept": "Store choices as named flags and let branches rejoin so content stays manageable. Source: 12 people: stories that visibly reacted to opposite choices gave a stronger sense of agency. Make opposite choices lead to clearly different scenes.",
@@ -2111,9 +2138,10 @@
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/utility-ai": {
   "concept": "Score options on one shared scale and add a bonus for the current choice.",
   "test": "The NPC does not flip choices every second.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes": {
   "concept": "Bake for each body size and mark special links such as jumps and doors. Source: Builds navigation from any level geometry and powers navigation in Unity, Unreal and Godot. Settings learned in one engine carry to the others.",
@@ -2136,16 +2164,18 @@
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/perception": {
   "concept": "Give sight a cone, a distance, a blocked-view check and a short delay before reacting.",
   "test": "An NPC never reacts through a wall.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior": {
   "concept": "Share targets and roles so members do not stack up.",
   "test": "Four NPCs take four different spots.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/npc-ai-and-behavior/simulation-intelligence": {
   "concept": "Simulate only what players can notice, and fake the rest.",
@@ -2312,9 +2342,10 @@
  "game-dev/physics-and-vehicles/vehicles/boats": {
   "concept": "Apply lift at several hull points from wave height, plus drag.",
   "test": "The boat rights itself and rests at the waterline.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/physics-and-vehicles/vehicles/vehicle-entry-exit": {
   "concept": "Reserve the seat on the server, then animate; pick an exit point that is not blocked.",
@@ -2333,9 +2364,10 @@
  "game-dev/physics-and-vehicles/vehicles/arcade-tuning": {
   "concept": "Raise grip, lower the center of mass and help steering when sliding.",
   "test": "Testers finish a lap without spinning out.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/physics-and-vehicles/soft-simulation": {
   "concept": "Fake softness with bones or shaders unless players touch it.",
@@ -2356,9 +2388,10 @@
  "game-dev/physics-and-vehicles/soft-simulation/ropes": {
   "concept": "Use short segments with distance limits and extra sub-steps.",
   "test": "Stretch stays under 2% with a heavy load.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/physics-and-vehicles/soft-simulation/springs": {
   "concept": "Soft contacts are implicit springs set by frequency and damping, 4 sub-steps by default; fast spin with lasting contact is a weak spot. Tune contact softness by frequency, and test spinning objects.",
@@ -2432,18 +2465,20 @@
   "updated": "2026-12-25"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/interpolation": {
-  "concept": "Draw others slightly in the past between two known states.",
-  "test": "Movement is smooth with one lost packet.",
-  "status": "draft",
+  "concept": "Draw others slightly in the past between two known states. Size that delay from the gaps you measure: a fixed 0.3 s broke when several packets in a row were lost.",
+  "test": "No visible jump with 10% packet loss, including lost bursts.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/prediction": {
   "concept": "Run your own input at once and replay it after a correction.",
   "test": "Local movement responds in the same frame.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/reconciliation": {
   "concept": "Four families: feedback, prediction, time manipulation and world adjustment, split into 11 techniques. Pick a technique per action instead of one for the whole game.",
@@ -2489,9 +2524,10 @@
  "game-dev/multiplayer-and-online/session-lifecycle/matchmaking": {
   "concept": "Start with close skill and ping, then widen with waiting time.",
   "test": "Wait time stays under the limit at low population.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/dedicated-servers": {
   "concept": "Run without graphics, restart cleanly and report health.",
@@ -2503,9 +2539,10 @@
  "game-dev/multiplayer-and-online/session-lifecycle/peer-coordination": {
   "concept": "Elect one host by a fixed rule all peers can compute.",
   "test": "All peers pick the same host.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/reconnect": {
   "concept": "Hold the seat for a time and resend full state on return.",
@@ -2540,9 +2577,10 @@
  "game-dev/multiplayer-and-online/online-safety-and-fairness/server-validation": {
   "concept": "Check speed, distance, cooldown and ownership on every request.",
   "test": "Impossible requests are rejected and logged.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/abuse-reporting": {
   "concept": "Make reporting quick and attach recent chat and match facts.",
@@ -2568,9 +2606,10 @@
  "game-dev/multiplayer-and-online/online-safety-and-fairness/rate-limits": {
   "concept": "Limit requests per player and per type with a short burst allowed.",
   "test": "A flood from one client does not slow others.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/fair-play-design": {
   "concept": "24 players: the advantage depends mostly on the defender's latency and grows with distance from the corner. Check corner fights with a high-latency defender.",
@@ -2605,16 +2644,18 @@
  "game-dev/multiplayer-and-online/online-persistence/transactional-inventory": {
   "concept": "Do trades in one database step with a unique request ID.",
   "test": "Sending a trade twice moves items once.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/online-persistence/conflict-resolution": {
   "concept": "Merge safe data such as unlocks, and ask about the rest.",
   "test": "Unlocks from both devices survive.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/online-persistence/recovery": {
   "concept": "Back up often and practice restoring.",
@@ -5208,5 +5249,149 @@
   "sources": [],
   "updated": "2026-12-25",
   "check": "lab/godot/lab.gd"
+ },
+ "game-dev/gameplay-and-controls/player-control/movement-controllers/input-buffering-and-coyote-time": {
+  "concept": "Accept a jump pressed up to about 0.1 s before landing or after leaving a ledge.",
+  "test": "Presses 90 ms early or late still jump.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/lag-compensation-rewind": {
+  "concept": "Judge a hit where the target was on the shooter's screen: rewind targets by the shooter's delay, with a cap.",
+  "test": "A shot aimed right at 200 ms delay registers.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization": {
+  "concept": "Estimate server time from the reply with the shortest round trip, not the first or the average.",
+  "test": "Clock error stays under 20 ms with uneven delay.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/replication/quantized-state": {
+  "concept": "Send positions as whole numbers with just enough bits for the size of the map and the error you allow.",
+  "test": "17 bits over 1,024 m stays within 5 mm.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/multiplayer-networking/deterministic-simulation": {
+  "concept": "If machines must match exactly, use whole-number math and a fixed order; float sums change with order.",
+  "test": "Shuffled input order gives the same checksum.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/engine-architecture/runtime-systems/fixed-step-accumulator": {
+  "concept": "Save up frame time and run the rules in equal steps, then draw between the last two.",
+  "test": "30 and 120 fps end in the same state.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/spatial-hash-broadphase": {
+  "concept": "Sort objects into grid cells and test each cell with its neighbors, not only its own cell.",
+  "test": "Same contacts as testing every pair, with under 5% of the tests.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin": {
+  "concept": "Keep the world origin near the player, because small moves vanish in 32-bit positions far away.",
+  "test": "200 steps of 2 mm add up correctly 500 km out.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/rigging-and-animation/skeletal-rigging/quaternion-shortest-path": {
+  "concept": "Flip the sign of one rotation when the two point opposite ways, or the joint turns the long way round.",
+  "test": "No blend turns further than the angle between the poses.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/rigging-and-animation/motion-systems/blending/inertialization": {
+  "concept": "Switch clips at once and fade out the leftover offset and speed, so only one clip needs evaluating.",
+  "test": "No jump at the switch, and the offset is gone in half a second.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls/constant-speed-splines": {
+  "concept": "Move along a curve by distance traveled, not by its raw parameter.",
+  "test": "Speed along the path varies by under 10%.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards/shuffle-bag": {
+  "concept": "Draw from a shuffled bag instead of independent rolls when long dry streaks would feel unfair.",
+  "test": "No dry streak is longer than two bags.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/reversed-depth": {
+  "concept": "Store near as 1 and far as 0 in a float depth buffer to keep far surfaces from flickering.",
+  "test": "Surfaces 0.002% apart at 2 to 9 km keep their order.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/dithering": {
+  "concept": "Add noise of one color step before rounding to hide bands in skies, fog and dark scenes.",
+  "test": "Average color of a slow gradient matches within 0.0006.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/audio-and-music/audio-modeling/mixing/equal-power-crossfade": {
+  "concept": "Use sine and cosine fades for unrelated sounds; straight fades dip in the middle.",
+  "test": "Power at the midpoint stays within 12%.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/gameplay-and-controls/player-control/camera-input/radial-dead-zone": {
+  "concept": "Measure the dead zone from the stick's center and rescale; per-axis zones bend the direction.",
+  "test": "Output direction matches the stick within 0.6 degrees.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes/path-search-heuristics": {
+  "concept": "Never let the distance guess exceed the real cost if you need the best path; inflate it only to trade quality for speed.",
+  "test": "Path cost equals a full search on random maps.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/multiplayer-and-online/session-lifecycle/matchmaking/skill-rating": {
+  "concept": "Update rating by result against expectation, with smaller steps later; counting wins rewards playing more.",
+  "test": "Ranking matches true skill at 0.85 or better.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "tools/drill.py (small simulation)"
  }
 }
