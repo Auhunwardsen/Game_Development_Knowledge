@@ -1,6 +1,6 @@
-# Version 2 skill tree
+# Version 3 skill tree
 
-Current taxonomy seed and first real expansion. See training/suite/README.md for gates.
+Current taxonomy with new velocity-aware interpolation branch. See training/suite/README.md for gates.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -330,6 +330,7 @@ Current taxonomy seed and first real expansion. See training/suite/README.md for
     - Replication (`game-dev/multiplayer-and-online/multiplayer-networking/replication`)
     - Relevancy (`game-dev/multiplayer-and-online/multiplayer-networking/relevancy`)
     - Interpolation (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation`)
+      - Velocity-aware interpolation under noisy endpoint estimates (`game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise`)
     - Prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction`)
     - Reconciliation (`game-dev/multiplayer-and-online/multiplayer-networking/reconciliation`)
     - Lag Testing (`game-dev/multiplayer-and-online/multiplayer-networking/lag-testing`)

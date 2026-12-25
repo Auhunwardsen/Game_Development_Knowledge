@@ -1,0 +1,12 @@
+# Batch 0001: Reference research and training pipeline calibration
+
+20 distinct source leads were collected, 17 opened and reviewed at excerpt scope; 3 opens failed and remain leads. No source was approved for direct model training. The tree grew to version 3, 671 nodes, 6,710,000 reference assignments and 5,102,000 formal session targets. The original formal 10,000-per-category gate and previous asset gates remain in force. The synthetic pilot is not a formal completed session.
+
+## Measured pilot
+Original scalar mathematical curves with disjoint generation seeds test a learned two-coefficient residual interpolator. Pretrain 120 updates on simple clean cubics, fine tune 100 on more complex mild-noise trajectories, post tune 100 on noisier trajectories with regularization. Each of three training partitions has 256 trajectory groups with 16 samples per group. Two validation and two holdout sets each have 128 independent groups. Checkpoint and log hashes are recorded. Select candidate exclusively on validation; report tests afterward. Analytic cubic Hermite was selected, not trained weights. On held-out clean/noisy tests its RMSE was 0.024208/0.093915 versus 0.351285/0.333498 for linear and 0.039869/0.095245 for post-tuned. The post-tuned model regressed relative to the analytic baseline; do not deploy it as an improvement. No actual network transport, 3D movement, human motion, physics or visual engine evaluation.
+
+## Practical transfer
+With actual time-stamped snapshots, start from linear interpolation as a basic baseline and cubic Hermite when reliable endpoint velocities exist. Check overshoot and measurement noise; do not assume velocities or later snapshots are available. Separate presentation interpolation from authoritative state, buffer delay, clocks and prediction. Compare on independent complete traces with realistic loss/jitter and test CPU, smoothness and apparent latency in the engine. Do not assume the synthetic units or model transfer to arbitrary games. Preserve best measured candidate, not newest checkpoint.
+
+## Reproduce
+Run `OPENBLAS_NUM_THREADS=1 python pilot/train.py /tmp/suite-pilot-reproduction` from this batch directory. See pilot/report.json, dataset-manifest.json and individual checkpoints and logs; original source references in references.json. Reproduction generates synthetic samples, no downloads. No training rights inferred from public documentation.

@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "root": "game-dev",
-  "target_sessions_minimum": 5101000,
+  "target_sessions_minimum": 5102000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -1208,7 +1208,7 @@
       "parent": "game-dev/rigging-and-animation/motion-systems",
       "title": "Blending",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -1498,7 +1498,7 @@
       "parent": "game-dev/worlds-and-level-development",
       "title": "Procedural generation",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -1568,7 +1568,7 @@
       "parent": "game-dev/worlds-and-level-development",
       "title": "World simulation persistence",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -1658,7 +1658,7 @@
       "parent": "game-dev/materials-and-rendering/materials-shaders",
       "title": "Pbr",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -2058,7 +2058,7 @@
       "parent": "game-dev/audio-and-music",
       "title": "Audio modeling",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7624,
       "reference_wave": 1
@@ -2138,7 +2138,7 @@
       "parent": "game-dev/audio-and-music",
       "title": "Sound design spatial audio",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7624,
       "reference_wave": 1
@@ -2368,7 +2368,7 @@
       "parent": "game-dev/gameplay-and-controls/player-control",
       "title": "Input Abstraction",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -2888,7 +2888,7 @@
       "parent": "game-dev/npc-ai-and-behavior/npc-ai-navigation",
       "title": "Avoidance",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -3258,7 +3258,7 @@
       "parent": "game-dev/multiplayer-and-online/multiplayer-networking",
       "title": "Replication",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -3558,7 +3558,7 @@
       "parent": "game-dev/interfaces-and-accessibility",
       "title": "UI UX accessibility",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -3738,7 +3738,7 @@
       "parent": "game-dev/engine-architecture",
       "title": "Runtime systems",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -3928,7 +3928,7 @@
       "parent": "game-dev/engine-architecture/engine-interoperability",
       "title": "Asset Import",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7624,
       "reference_wave": 1
@@ -4068,7 +4068,7 @@
       "parent": "game-dev/performance-and-platforms/performance-streaming-lod",
       "title": "Frame Pacing",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -4548,7 +4548,7 @@
       "parent": "game-dev/testing-release-and-operations",
       "title": "Release engineering",
       "kind": "category",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -4908,7 +4908,7 @@
       "parent": "game-dev/research-and-model-training/training-and-evaluation",
       "title": "Holdouts",
       "kind": "competency",
-      "status": "planned",
+      "status": "active",
       "reference_increment": 10000,
       "session_target": 7623,
       "reference_wave": 1
@@ -6799,6 +6799,17 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "Maintain and transfer hand anchors on moving and rotating platforms during server authority, prediction, correction, interruptions and reconnects. Test contact error, drift, joint limits, convergence, duplicate-event idempotence and CPU/bandwidth budgets."
+    },
+    {
+      "id": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise",
+      "parent": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation",
+      "title": "Velocity-aware interpolation under noisy endpoint estimates",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Compare linear, analytic cubic Hermite and learned residual interpolation on timestamped positions/velocities; measure held-out interpolation error, overshoot and temporal behavior with noisy measurements, then validate in a real engine before adoption."
     }
   ],
   "legacy_mapping": {
@@ -6921,6 +6932,11 @@
       "a": "game-dev/rigging-and-animation/locomotion-and-traversal/climb/networked-climbing-hand-contact-on-moving-platforms",
       "b": "game-dev/multiplayer-and-online/multiplayer-networking/reconciliation",
       "contract": "networked climbing contact stability"
+    },
+    {
+      "a": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise",
+      "b": "game-dev/multiplayer-and-online/multiplayer-networking/lag-testing",
+      "contract": "lag jitter and loss must be validated independently of interpolator"
     }
   ],
   "note": "Initial proposed taxonomy, not learned capability. Every active non-root node has its own target. Existing quotas never decrease on expansion. Global unique source counts separate from category assignments."

@@ -1,0 +1,4044 @@
+{
+  "tree_version": 3,
+  "summary": {
+    "categories": 671,
+    "reference_assignment_target": 6710000,
+    "reference_assignments_inspected": 17,
+    "global_unique_inspected_source_ids": 17,
+    "sessions_target": 5102000,
+    "sessions_completed": 0,
+    "completed_phase_runs": {},
+    "closed_subtrees": 0,
+    "root_gate_pass": false,
+    "scope": "Declared structural evidence; verify actual files, rights, and independent tests before credit."
+  },
+  "rows": [
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise",
+      "references_remaining": 9998,
+      "sessions_remaining": 1000,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling",
+      "references_remaining": 9999,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio",
+      "references_remaining": 9999,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/asset-import",
+      "references_remaining": 9999,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/input-abstraction",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/pbr",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/replication",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/holdouts",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/blending",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence",
+      "references_remaining": 9999,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/ambientcg",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/ambientcg/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/ambientcg/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/ambientcg/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/gltf",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/gltf/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/gltf/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/gltf/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/opengameart",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/opengameart/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/opengameart/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/opengameart/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/openusd",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/openusd/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/openusd/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/openusd/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/poly-haven",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/poly-haven/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/poly-haven/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/asset-libraries-formats/poly-haven/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/ardour",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/ardour/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/ardour/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/ardour/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/audacity",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/audacity/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/audacity/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/audacity/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/lmms",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/lmms/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/lmms/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/lmms/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/pure-data",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/pure-data/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/pure-data/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/audio-editing/pure-data/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/blender",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/blender/blender",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/blender/blender/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/blender/blender/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/blender/blender/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/colmap",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/colmap/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/colmap/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/colmap/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/freemocap",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/freemocap/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/freemocap/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/freemocap/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/meshroom",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/meshroom/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/meshroom/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/meshroom/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/opencv",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/opencv/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/opencv/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/capture-reconstruction/opencv/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/ci",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/ci/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/ci/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/ci/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/cmake",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/cmake/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/cmake/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/cmake/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/git",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/git/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/git/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/git/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/pytest",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/pytest/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/pytest/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/pytest/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/renderdoc",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/renderdoc/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/renderdoc/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/renderdoc/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/tracy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/tracy/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/tracy/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/development-build-qa/tracy/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/elevenlabs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/elevenlabs/elevenlabs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/elevenlabs/elevenlabs/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/elevenlabs/elevenlabs/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/elevenlabs/elevenlabs/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/fl-studio",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/fl-studio/fl-studio",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/fl-studio/fl-studio/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/fl-studio/fl-studio/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/fl-studio/fl-studio/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/bevy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/bevy/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/bevy/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/bevy/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/godot",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/godot/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/godot/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/godot/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/o3de",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/o3de/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/o3de/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/o3de/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/unreal-engine",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/unreal-engine/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/unreal-engine/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/game-engines/unreal-engine/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/freecad",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/freecad/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/freecad/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/freecad/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/meshlab",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/meshlab/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/meshlab/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/meshlab/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/open3d",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/open3d/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/open3d/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/mesh-cad/open3d/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/gimp",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/gimp/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/gimp/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/gimp/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/inkscape",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/inkscape/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/inkscape/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/inkscape/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/krita",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/krita/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/krita/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/krita/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/material-maker",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/material-maker/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/material-maker/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/textures-materials/material-maker/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/unity",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/unity/unity",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/unity/unity/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/unity/unity/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/unity/unity/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/ffmpeg",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/ffmpeg/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/ffmpeg/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/ffmpeg/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/kdenlive",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/kdenlive/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/kdenlive/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/kdenlive/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/obs-studio",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/obs-studio/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/obs-studio/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/obs-studio/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/shotcut",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/shotcut/interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/shotcut/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/application-toolchains/video-capture-editing/shotcut/workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/compression",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/dynamics",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/edit-and-restore",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/loudness",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/mixing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/sampling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/audio-modeling/signal-processing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/beat-transitions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/interactive-layers",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/looping",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/original-composition",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/original-adaptive-music/stems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/3d-attenuation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/event-routing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/occlusion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/positional-cues",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/reverb-zones",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-design-spatial-audio/voice-priority",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/ambience",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/material-acoustics",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/original-foley",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/sound-variation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/synthesis",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/sound-modeling/transient-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/consented-speech",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/dialogue-editing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/localization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/recording",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/subtitle-timing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/audio-and-music/voice-dialogue/voice-playback",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/asset-dependency-graphs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/configuration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/data-driven-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/save-formats",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/schema-versions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/data-architecture/serialization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/coordinate-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7624,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/format-validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/shader-conversion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/skeletal-exchange",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/engine-interoperability/units",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/entity-component-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/events",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/game-loop",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/job-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/memory",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/resource-lifecycle",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/scene-graphs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/engine-architecture/runtime-systems/scripting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/abilities",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/fail-states",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/fictional-virtual-combat-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/puzzles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/resource-loops",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/rules",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-mechanics/state-machines",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/campaign",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/competitive-objectives",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/cooperative-objectives",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/custom-modes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/racing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/sandbox",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/game-modes/survival",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/crafting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/inventories",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/items",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/progression",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/camera-input",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/feedback",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/interactions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/movement-controllers",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/gameplay-and-controls/player-control/remapping",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/anatomical-proportions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/clothing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/creature-anatomy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/facial-topology",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/hair-and-grooming",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/rig-ready-meshes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/blockout",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/hard-surface-topology",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/organic-sculpting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/retopology",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/direct-3d-modeling/uv-unwrapping",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/fictional-equipment",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/fictional-equipment/cosmetic-effects",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/fictional-equipment/game-only-cooldown-feedback",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/fictional-equipment/nonfunctional-original-prop-silhouettes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/fictional-equipment/virtual-equipment-attachment",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling/multi-view-consistency",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling/proportions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling/silhouette-reconstruction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/image-referenced-modeling/texture-estimation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props/affordances",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props/attachment-points",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props/collisions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props/hinges-and-grips",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/interactive-props/state-variants",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/calibration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/mesh-cleanup",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/multi-view-geometry",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/occlusion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/temporal-consistency",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/geometry-and-asset-modeling/video-modeling/tracking",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/alternative-input",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/hud",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/menus",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/navigation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/accessibility-review",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/assist-settings",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/localization-layouts",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/tutorial-comprehension",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/interfaces-and-accessibility/ux-testing/usability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/camera-controls",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/cinematic-cuts",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/cutscene-transitions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/exposure",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/framing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/lighting-camera-cinematics/motion-comfort",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/color-space",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/decals",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/normal-basis",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/procedural-materials",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/shader-variants",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/texture-maps",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/materials-shaders/transparency",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/global-illumination",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/gpu-compute",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/lighting-buffers",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/rasterization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/reflections",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/rendering-pipeline/shadows",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/decals",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/effect-readability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/emitter-lifecycle",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/lod",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/particle-collisions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/trails",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/materials-and-rendering/vfx-particles/volumetric-effects",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/authority",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/lag-testing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/prediction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/reconciliation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/relevancy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/multiplayer-networking/snapshots",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/account-state",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/cloud-saves",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/conflict-resolution",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/data-migration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/recovery",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-persistence/transactional-inventory",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/abuse-reporting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/fair-play-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/moderation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/privacy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/rate-limits",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/online-safety-and-fairness/server-validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/crossplay",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/dedicated-servers",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/lobbies",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/matchmaking",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/migration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/peer-coordination",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/multiplayer-and-online/session-lifecycle/reconnect",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/goals",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/perception",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/npc-ai-navigation/utility-ai",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/companions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/crowds",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/debugging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/enemy-game-difficulty",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/scheduling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/npc-ai-and-behavior/simulation-intelligence/social-simulation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/bandwidth",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/batching",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/cpu-profiling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/gpu-profiling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/lod",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/occlusion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/performance-streaming-lod/streaming",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/console",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/device-capabilities",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/handheld",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/mobile",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/pc",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/scalable-settings",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/performance-and-platforms/platform-adaptation/vr-and-ar",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/collision-filtering",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/constraints",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/contact",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/game-only-breakage",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/rigid-bodies",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/solver-profiling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/physics-destruction/stability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/cloth",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/fluids",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/physics-animation-blending",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/ragdolls",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/ropes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/soft-simulation/springs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/arcade-tuning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/boats",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/damage-visuals",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/ground-handling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/vehicle-entry-exit",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/physics-and-vehicles/vehicles/wheel-suspension",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/design-pillars",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/feasibility-prototypes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/genre-analysis",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/original-art-direction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/player-personas",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/concept-and-research/scope-and-risk",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/core-loops",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/difficulty-curves",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/game-feel",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/onboarding",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/progression-loops",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/player-experience-design/replayability",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/budgeting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/change-control",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/localization-planning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/milestone-gates",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/roadmaps",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/production-and-design/production-management/task-dependencies",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/annotation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/consent-and-licensing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/dataset-normalization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/deduplication",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/provenance",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/source-catalog",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/data-engineering/split-isolation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/audio-models",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/domain-routing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/gameplay-agents",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/geometry-models",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/language-models",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/motion-models",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/model-families/vision-models",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/authorized-images",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/authorized-mocap",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/authorized-video",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/licensed-audio",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/open-code",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/open-datasets",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/original-experiments",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/research-papers",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/reference-coverage/technical-docs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/ablations",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/calibration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/fine-tuning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/post-tuning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/pre-training",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/regression-monitoring",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/reproducibility",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/research-and-model-training/training-and-evaluation/transfer-learning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/anticipation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/balance",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/multi-phase-transitions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/recovery",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/safe-fictional-impact-response",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/cinematic-stunts/staged-fall",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/carry",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/gaze-and-posture",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/grasp",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/object-manipulation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/reach",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/sit-and-stand",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/everyday-human-motion/social-interaction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/body-language",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/facial-expression",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/gaze",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/gesture-beats",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/lip-sync",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/expressive-emotes/secondary-motion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/contact-free-staging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/reactions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/readable-poses",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/recovery",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/stage-performance",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-fighting-choreography/timing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation/fictional-equip-and-holster",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation/interruption",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation/virtual-effects-synchronization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/fictional-game-combat-animation/windup-and-recovery",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/climb",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/climb/networked-climbing-hand-contact-on-moving-platforms",
+      "references_remaining": 10000,
+      "sessions_remaining": 1000,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/crawl",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/jog",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/sprint",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/terrain-adaptation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/locomotion-and-traversal/walk",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/cloth-and-hair-secondary-motion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/contact-detection",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/motion-capture-cleanup",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/motion-matching",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/procedural-animation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/motion-systems/root-motion",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement/aquatic-movement",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement/quadruped-gait",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement/robotic-joints",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement/stylized-creatures",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/nonhuman-movement/wing-animation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/constraints",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/facial-rigs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/joint-orientation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/retargeting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/rigging-and-animation/skeletal-rigging/skin-weights",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/branching-dialogue",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/campaign-persistence",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/companions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/consequences",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/narrative-structure",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/objectives",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/single-player-narrative/quest-graphs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/character-arcs",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/dialogue-authoring",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/dynamic-events",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/localization",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/scripted-scenes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/single-player-narrative/story-production/worldbuilding",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/community-feedback",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/content-scheduling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/incident-response",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/player-support",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/service-health",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/live-operations/version-compatibility",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/integration-tests",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/multiplayer-network-simulation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/performance-regression",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/playtests",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/save-compatibility",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/unit-tests",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/quality-assurance/visual-regression",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/localization-qa",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/patching",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/platform-packaging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/rollback",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/store-preparation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/testing-release-and-operations/release-engineering/telemetry-privacy",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/asset-validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/build-artifacts",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/dependencies",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/import-automation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/naming-conventions",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/asset-pipeline/version-control",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/camera-tracking",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/consent-and-metadata",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/motion-capture",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/photogrammetry",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/scanning",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/capture-workflow/video-recording",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/batch-operations",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/custom-editors",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/inspectors",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/plugin-integration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/procedural-tools",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/editor-tooling/visual-scripting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/automated-validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/ci",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/crash-reporting",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/debugging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/regression-testing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/biomes",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/foliage",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/interiors",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/roads",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/water",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/accessibility-paths",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/encounter-pacing",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/landmarks",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/puzzles",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/sightlines",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/level-design-puzzles/traversal",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/constraint-solving",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/dungeon-topology",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/placement-rules",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/seeded-generation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/terrain-variation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/procedural-generation/validation",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/chunk-lifecycle",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/day-night",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/ecosystem-abstraction",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/persistent-objects",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/state-migration",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    },
+    {
+      "category_id": "game-dev/worlds-and-level-development/world-simulation-persistence/weather",
+      "references_remaining": 10000,
+      "sessions_remaining": 7623,
+      "training_readiness": "blocked_reference_gate"
+    }
+  ],
+  "note": "Every active node is accounted for. Ordering by reference gap is informational; rotate through main branches and do not starve new nodes."
+}

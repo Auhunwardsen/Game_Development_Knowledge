@@ -7,9 +7,9 @@ class FullSuiteTests(unittest.TestCase):
   self.t=json.loads((root/'training/suite/tree.json').read_text())
  def test_initial(self):
   r=m.assess(self.t,[],[])
-  self.assertEqual(r['categories'],670)
-  self.assertEqual(r['reference_assignment_target'],6700000)
-  self.assertEqual(r['sessions_target'],5101000)
+  self.assertEqual(r['categories'],671)
+  self.assertEqual(r['reference_assignment_target'],6710000)
+  self.assertEqual(r['sessions_target'],5102000)
   self.assertFalse(r['root_gate_pass']);self.assertEqual(r['sessions_completed'],0)
   self.assertEqual(len(self.t['legacy_mapping']),43)
  def test_expansion_monotonic(self):
@@ -17,7 +17,7 @@ class FullSuiteTests(unittest.TestCase):
   p=t['nodes'][1]['id']
   t['nodes'].append({'id':p+'/new-skill','parent':p,'title':'New skill','kind':'competency','status':'planned','reference_increment':10000,'reference_wave':1,'session_target':1000})
   m.validate_tree(t,self.t)
-  self.assertEqual(m.assess(t,[],[])['sessions_target'],5102000)
+  self.assertEqual(m.assess(t,[],[])['sessions_target'],5103000)
   t['nodes'][1]['session_target']-=1
   with self.assertRaises(ValueError):m.validate_tree(t,self.t)
  def test_duplicate_and_uninspected(self):
@@ -39,4 +39,19 @@ class FullSuiteTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'fingerprint'):m.assess(self.t,refs,[s,x])
   x=copy.deepcopy(s);x['phases'][1]['input_checkpoint_sha256']='e'*64
   with self.assertRaisesRegex(ValueError,'checkpoint chain'):m.assess(self.t,refs,[x])
+ def test_batch_0001(self):
+  import hashlib
+  d=json.loads((root/'training/suite/ledger.json').read_text())
+  r=m.assess(self.t,d['references'],d['sessions'])
+  self.assertEqual(r['reference_assignments_inspected'],17);self.assertEqual(r['sessions_completed'],0)
+  p=root/'training/suite/batches/0001/pilot'
+  v=json.loads((p/'report.json').read_text());self.assertEqual(v['total_optimizer_updates'],320)
+  self.assertEqual(v['selection'],'analytic_hermite')
+  prev=p/'initial.json'
+  for a in v['phases']:
+   f=p/(a['stage']+'.json');g=p/(a['stage']+'-log.json')
+   self.assertEqual(hashlib.sha256(prev.read_bytes()).hexdigest(),a['input_checkpoint_sha256'])
+   self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(),a['output_checkpoint_sha256'])
+   self.assertEqual(hashlib.sha256(g.read_bytes()).hexdigest(),a['log_sha256'])
+   prev=f
 if __name__=='__main__':unittest.main()

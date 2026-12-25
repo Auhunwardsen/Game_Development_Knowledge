@@ -1,0 +1,149 @@
+{
+  "status": "pipeline calibration only; formal category gates not satisfied",
+  "phases": [
+    {
+      "stage": "pretraining",
+      "updates": 120,
+      "input_checkpoint_sha256": "1df6b83086b55ba5588af5ef5e8bd250a281f7e5ea7e9bbf67d00fbcf2060534",
+      "output_checkpoint_sha256": "5ce2861e9e7097899990c5ee3fcfcb52ef03273e8d788af252e50b51ca723cb0",
+      "log_sha256": "ec28eb2b51be2c30bbeb67bb318cbde559b836170ae2fc5f67812a17b135cbf2",
+      "learning_rate": 11.87440205097818,
+      "training_partition": "pretrain"
+    },
+    {
+      "stage": "fine_tuning",
+      "updates": 100,
+      "input_checkpoint_sha256": "5ce2861e9e7097899990c5ee3fcfcb52ef03273e8d788af252e50b51ca723cb0",
+      "output_checkpoint_sha256": "6bc54c2a52c35c40a666e11eb0bfa634eb8afa6ff4ad135c13fc3ab699441289",
+      "log_sha256": "36d262c3f78859a7c948d95292b301ac947233e61d5bf7c459fe8cf0795e4169",
+      "learning_rate": 12.420380892846717,
+      "training_partition": "fine"
+    },
+    {
+      "stage": "post_tuning",
+      "updates": 100,
+      "input_checkpoint_sha256": "6bc54c2a52c35c40a666e11eb0bfa634eb8afa6ff4ad135c13fc3ab699441289",
+      "output_checkpoint_sha256": "59b21812053cc9e1a4d296a1a324ed97ed553aa40754c6d069e672c2fccef357",
+      "log_sha256": "e48de1c90dede655afbaa99d0632fc512e12c933ed8d156437ebe7bce30c538c",
+      "learning_rate": 10.679764867578582,
+      "training_partition": "post"
+    }
+  ],
+  "total_optimizer_updates": 320,
+  "validation": {
+    "linear": {
+      "validation_clean": {
+        "rmse": 0.35638285969739875,
+        "p95_absolute_error": 0.7516727201499106
+      },
+      "validation_noisy": {
+        "rmse": 0.3192604981764895,
+        "p95_absolute_error": 0.6917638263603252
+      }
+    },
+    "analytic_hermite": {
+      "validation_clean": {
+        "rmse": 0.021696787899956962,
+        "p95_absolute_error": 0.05091556871417259
+      },
+      "validation_noisy": {
+        "rmse": 0.09166363265866806,
+        "p95_absolute_error": 0.19420957522620116
+      }
+    },
+    "pretraining": {
+      "validation_clean": {
+        "rmse": 0.02169680933464744,
+        "p95_absolute_error": 0.05091551143726481
+      },
+      "validation_noisy": {
+        "rmse": 0.09166361448869914,
+        "p95_absolute_error": 0.19420950108748314
+      }
+    },
+    "fine_tuning": {
+      "validation_clean": {
+        "rmse": 0.02113023637078954,
+        "p95_absolute_error": 0.049047465685053596
+      },
+      "validation_noisy": {
+        "rmse": 0.0934420158440194,
+        "p95_absolute_error": 0.1950959276752043
+      }
+    },
+    "post_tuning": {
+      "validation_clean": {
+        "rmse": 0.03785031829529593,
+        "p95_absolute_error": 0.07882903003905226
+      },
+      "validation_noisy": {
+        "rmse": 0.08680730947781647,
+        "p95_absolute_error": 0.18386010239137543
+      }
+    }
+  },
+  "selection": "analytic_hermite",
+  "tests": {
+    "linear": {
+      "test_clean": {
+        "rmse": 0.3512853524761356,
+        "p95_absolute_error": 0.7387741085901076
+      },
+      "test_noisy": {
+        "rmse": 0.33349800225092013,
+        "p95_absolute_error": 0.7262471063807446
+      }
+    },
+    "analytic_hermite": {
+      "test_clean": {
+        "rmse": 0.02420766447069141,
+        "p95_absolute_error": 0.054933154582223385
+      },
+      "test_noisy": {
+        "rmse": 0.0939152215460846,
+        "p95_absolute_error": 0.2073853256639315
+      }
+    },
+    "pretraining": {
+      "test_clean": {
+        "rmse": 0.024207686786326857,
+        "p95_absolute_error": 0.05493327336554025
+      },
+      "test_noisy": {
+        "rmse": 0.0939152202457666,
+        "p95_absolute_error": 0.20738530894009122
+      }
+    },
+    "fine_tuning": {
+      "test_clean": {
+        "rmse": 0.023267775832279524,
+        "p95_absolute_error": 0.05141188423955121
+      },
+      "test_noisy": {
+        "rmse": 0.09441660806879631,
+        "p95_absolute_error": 0.20750914927411723
+      }
+    },
+    "post_tuning": {
+      "test_clean": {
+        "rmse": 0.039868860663940096,
+        "p95_absolute_error": 0.08333782358309354
+      },
+      "test_noisy": {
+        "rmse": 0.09524458056745944,
+        "p95_absolute_error": 0.2104760950809395
+      }
+    }
+  },
+  "regression_vs_linear_pass": true,
+  "runtime_seconds": 0.03649504100030754,
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5"
+  },
+  "limitations": [
+    "scalar synthetic interpolation only; not live multiplayer, not human behavior; no formal category credit",
+    "endpoint slopes available, time normalized; not network buffering, clock or prediction validation",
+    "selection on validation, test reported once; no proof outside generator family"
+  ]
+}

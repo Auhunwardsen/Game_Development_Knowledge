@@ -1,0 +1,70 @@
+{
+  "generator": "train.py",
+  "origin": "original deterministic math, no external training inputs",
+  "splits": {
+    "pretrain": {
+      "seed": 101,
+      "trajectory_groups": 256,
+      "velocity_noise_std": 0.0,
+      "complexity": 0.0,
+      "sample_count": 4096,
+      "feature_sha256": "76256ca30b140b9cac0694498fdc5e406c02d6f76dce0e90913e438cfbf9321f",
+      "label_sha256": "d494b4f4f4f67ce9552edab0371dffcaa20b151867190d42f8937349c0d197bb"
+    },
+    "fine": {
+      "seed": 203,
+      "trajectory_groups": 256,
+      "velocity_noise_std": 0.15,
+      "complexity": 1.0,
+      "sample_count": 4096,
+      "feature_sha256": "ec1fd1046c0ea4547d4fd73811bfb0367c343b43fe462eb8b23b165dd94d9b62",
+      "label_sha256": "f16e5330df4cfbd55554ebf664191618246fef373c446cc3e593cae015cb7f97"
+    },
+    "post": {
+      "seed": 307,
+      "trajectory_groups": 256,
+      "velocity_noise_std": 0.65,
+      "complexity": 1.0,
+      "sample_count": 4096,
+      "feature_sha256": "7544b1f4878581d1301a95f80d1a9194be9086940378ada05a0eed7a277e2f1f",
+      "label_sha256": "498965cec9b7b79de5774013f0a936cc390c738b4e43f53c97ed550cb39e64ef"
+    },
+    "validation_clean": {
+      "seed": 401,
+      "trajectory_groups": 128,
+      "velocity_noise_std": 0.0,
+      "complexity": 1.0,
+      "sample_count": 2048,
+      "feature_sha256": "0fc7434e4296dc7fe83e17df5554cd4c9b2645abb4d63a30044d92e86fbbfa4a",
+      "label_sha256": "5904cfada66dce8329bcd51f5469af2e27d76846ec992e16af45e1d7129dd25d"
+    },
+    "validation_noisy": {
+      "seed": 409,
+      "trajectory_groups": 128,
+      "velocity_noise_std": 0.65,
+      "complexity": 1.0,
+      "sample_count": 2048,
+      "feature_sha256": "da060b3a0a752a55fd37220cc1eacbbe2fec202849613d12ad801625c75c6625",
+      "label_sha256": "8eb504b49e0cc2b2440d23d6124e35959a0ae67a9a75367e7839f17690f8d513"
+    },
+    "test_clean": {
+      "seed": 503,
+      "trajectory_groups": 128,
+      "velocity_noise_std": 0.0,
+      "complexity": 1.0,
+      "sample_count": 2048,
+      "feature_sha256": "8ba6f973261977c7a91786ae9213bd4450ca090a0a0bf629904f54ba4f18a4ed",
+      "label_sha256": "5d2fac0fa10ed4740700fed07f40b8521fdbe31ff3bcfa661cafc3242f3a5ea3"
+    },
+    "test_noisy": {
+      "seed": 509,
+      "trajectory_groups": 128,
+      "velocity_noise_std": 0.65,
+      "complexity": 1.0,
+      "sample_count": 2048,
+      "feature_sha256": "6f66782cbdb9f281842f1a9efe8af219a2670a7490996bd45238dfaefa9847e1",
+      "label_sha256": "45db72b0ce577332b8856e8c97bbaed8aa1f85a007da3c1367e6adec1e1da9ea"
+    }
+  },
+  "split_isolation": "distinct group-generation seeds, no reused trajectories; same generator family, no real-world holdout"
+}
