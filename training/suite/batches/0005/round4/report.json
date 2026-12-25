@@ -1,0 +1,161 @@
+{
+ "round": 4,
+ "runs_kept": 12,
+ "runs_only_in_curve_log": 30,
+ "optimizer_updates": 1932000,
+ "updates_curve": {
+  "48_8000": 0.166108,
+  "48_16000": 0.163251,
+  "48_32000": 0.161739,
+  "48_64000": 0.160378,
+  "48_128000": 0.158691,
+  "48_256000": 0.158881,
+  "96_8000": 0.163889,
+  "96_16000": 0.162216,
+  "96_32000": 0.159978,
+  "96_64000": 0.158176,
+  "96_128000": 0.156983,
+  "96_256000": 0.157218
+ },
+ "data_curve": {
+  "small": 0.17516,
+  "medium": 0.163496,
+  "large": 0.159978
+ },
+ "seed_curve": [
+  {
+   "runs": 4,
+   "best": 0.157526,
+   "gain_pct": null
+  },
+  {
+   "runs": 8,
+   "best": 0.157289,
+   "gain_pct": 0.15
+  },
+  {
+   "runs": 12,
+   "best": 0.157289,
+   "gain_pct": 0.0
+  }
+ ],
+ "plateau_reached": true,
+ "selected": {
+  "hidden": 96,
+  "fine_updates": 128000,
+  "data": "large",
+  "seed": 106,
+  "phase": "post_tuning",
+  "val_rmse_m": 0.157289,
+  "sha256": "5875239ca53fb4f77eb2b9081282aac712535cc70b9d2ce9e5790dcb79a85edc"
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.2574,
+    "ridge": 0.2217,
+    "current_model": 0.20103,
+    "round3_model": 0.20591,
+    "new_model": 0.18924
+   },
+   "new_vs_current_95ci": [
+    0.9336,
+    0.9487
+   ],
+   "new_vs_line_95ci": [
+    0.7212,
+    0.748
+   ],
+   "new_vs_ridge_95ci": [
+    0.8419,
+    0.8649
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12175,
+    "ridge": 0.10717,
+    "current_model": 0.0764,
+    "round3_model": 0.07586,
+    "new_model": 0.07063
+   },
+   "new_vs_current_95ci": [
+    0.9158,
+    0.9335
+   ],
+   "new_vs_line_95ci": [
+    0.5686,
+    0.592
+   ],
+   "new_vs_ridge_95ci": [
+    0.646,
+    0.6723
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12353,
+    "ridge": 0.10943,
+    "current_model": 0.1111,
+    "round3_model": 0.10367,
+    "new_model": 0.09741
+   },
+   "new_vs_current_95ci": [
+    0.8685,
+    0.8856
+   ],
+   "new_vs_line_95ci": [
+    0.78,
+    0.7979
+   ],
+   "new_vs_ridge_95ci": [
+    0.8805,
+    0.8998
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.73195,
+    "ridge": 0.76171,
+    "current_model": 0.78065,
+    "round3_model": 0.74863,
+    "new_model": 0.75165
+   },
+   "new_vs_current_95ci": [
+    0.9563,
+    0.9692
+   ],
+   "new_vs_line_95ci": [
+    1.0197,
+    1.0342
+   ],
+   "new_vs_ridge_95ci": [
+    0.9821,
+    0.9916
+   ]
+  },
+  "unseen_orbit": {
+   "rmse_m": {
+    "straight_line": 0.35671,
+    "ridge": 0.42811,
+    "current_model": 0.42246,
+    "round3_model": 0.46034,
+    "new_model": 0.54336
+   },
+   "new_vs_current_95ci": [
+    1.2756,
+    1.2984
+   ],
+   "new_vs_line_95ci": [
+    1.5058,
+    1.5409
+   ],
+   "new_vs_ridge_95ci": [
+    1.2591,
+    1.2805
+   ]
+  }
+ },
+ "adopt": false,
+ "seconds": 1077
+}
