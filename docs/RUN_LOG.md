@@ -1,6 +1,14 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-25, hands-on exams requested by the user
+- New: exams/ makes real models, animations, sounds, effects, textures and videos from random briefs, and separate graders read only the finished files. 104 checks, 86 with broken twins.
+- Results: first full round on 10 briefs passed 977 of 980. Three real flaws were fixed in the assets (a foot skimming the floor, a tall character who could not reach a low crate, two footstep takes too alike). Final round on 8 new briefs: 832 of 832, and 688 of 688 planted faults caught.
+- Seen only by looking: a control bone showed through the floor.
+- Recognition: video 270 of 270 on unseen characters and cameras, one picture 77%, shuffled labels 12%. The clips are clean and synthetic. Blind test by Claude: 11 of 12; a dog walk was called a trot.
+- Concepts: 39 moved from draft to verified by exams. Tree: version 7, 12 new skills.
+- Next: harder recognition (cluttered scenes, varied timing), exams for shallow branches in docs/LEARNING_SCOPE.md, and Unreal.
+
 ## 2026-12-25, morning scheduled run
 - Sources: 50 new read across all 18 tree branches, 204 total. Leads: 10. Re-read: 9 of the 10 wanted; the tenth needed permission nobody was there to give. Web budget of 100 calls used up.
 - Concepts: 105 updated, 739 of 739 covered, 283 verified. 14 entries went back to draft because only a talk or forum post supported them; tests now enforce that rule.

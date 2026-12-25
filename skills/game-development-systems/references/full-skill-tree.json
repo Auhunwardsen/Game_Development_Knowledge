@@ -1,7 +1,7 @@
 {
-  "version": 6,
+  "version": 7,
   "root": "game-dev",
-  "target_sessions_minimum": 5170000,
+  "target_sessions_minimum": 5182000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7558,6 +7558,138 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "A failing test makes the command-line run fail."
+    },
+    {
+      "id": "game-dev/rigging-and-animation/motion-systems/whole-frame-cycles",
+      "parent": "game-dev/rigging-and-animation/motion-systems",
+      "title": "Whole frame cycles",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "First and last pose match within 3 mm."
+    },
+    {
+      "id": "game-dev/audio-and-music/audio-modeling/mixing/whole-mix-limiting",
+      "parent": "game-dev/audio-and-music/audio-modeling/mixing",
+      "title": "Whole mix limiting",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Loud and quiet events stay at least 5 dB apart at the target loudness."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/vfx-particles/flipbook-sheets",
+      "parent": "game-dev/materials-and-rendering/vfx-particles",
+      "title": "Flipbook sheets",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The sheet passes the explosion exam at 30 frames per second."
+    },
+    {
+      "id": "game-dev/materials-and-rendering/vfx-particles/danger-area-markers",
+      "parent": "game-dev/materials-and-rendering/vfx-particles",
+      "title": "Danger area markers",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The edge is within 10 cm of the damage radius."
+    },
+    {
+      "id": "game-dev/research-and-model-training/training-and-evaluation/broken-twin-grading",
+      "parent": "game-dev/research-and-model-training/training-and-evaluation",
+      "title": "Broken twin grading",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Every planted fault is caught by its own check on new random briefs."
+    },
+    {
+      "id": "game-dev/geometry-and-asset-modeling/video-modeling/motion-recognition",
+      "parent": "game-dev/geometry-and-asset-modeling/video-modeling",
+      "title": "Motion recognition",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Video beats single pictures on characters and cameras never seen in training."
+    },
+    {
+      "id": "game-dev/geometry-and-asset-modeling/video-modeling/contact-timing-from-video",
+      "parent": "game-dev/geometry-and-asset-modeling/video-modeling",
+      "title": "Contact timing from video",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Landings read from pixels match the step sounds within 70 ms."
+    },
+    {
+      "id": "game-dev/audio-and-music/sound-design-spatial-audio/sound-to-picture-sync",
+      "parent": "game-dev/audio-and-music/sound-design-spatial-audio",
+      "title": "Sound to picture sync",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Middle offset is within 70 ms and pace within 4% in the finished video."
+    },
+    {
+      "id": "game-dev/audio-and-music/sound-design-spatial-audio/distance-sound-delay",
+      "parent": "game-dev/audio-and-music/sound-design-spatial-audio",
+      "title": "Distance sound delay",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The sound arrives within 50 ms of the expected time."
+    },
+    {
+      "id": "game-dev/rigging-and-animation/everyday-human-motion/reach/lower-the-body-to-reach",
+      "parent": "game-dev/rigging-and-animation/everyday-human-motion/reach",
+      "title": "Lower the body to reach",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The hand stays within 2 cm of the grip for tall and short characters."
+    },
+    {
+      "id": "game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams",
+      "parent": "game-dev/research-and-model-training/training-and-evaluation",
+      "title": "Combined concept exams",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "One video passes the motion, sound and timing checks together."
+    },
+    {
+      "id": "game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests",
+      "parent": "game-dev/research-and-model-training/training-and-evaluation",
+      "title": "Blind visual tests",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Answers are saved before the key is opened, and misses are recorded."
     }
   ],
   "legacy_mapping": {

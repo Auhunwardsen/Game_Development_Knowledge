@@ -1,6 +1,6 @@
-# Version 6 skill tree
+# Version 7 skill tree
 
-739 skills in 18 tree branches. Version 6 adds 20 skills, at least one per tree branch; 16 have a runnable drill and 2 an engine check. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates.
+751 skills in 18 tree branches. Version 7 adds 12 skills learned from hands-on exams. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -52,6 +52,8 @@
     - Temporal Consistency (`game-dev/geometry-and-asset-modeling/video-modeling/temporal-consistency`)
     - Mesh Cleanup (`game-dev/geometry-and-asset-modeling/video-modeling/mesh-cleanup`)
     - Occlusion (`game-dev/geometry-and-asset-modeling/video-modeling/occlusion`)
+    - Motion recognition (`game-dev/geometry-and-asset-modeling/video-modeling/motion-recognition`)
+    - Contact timing from video (`game-dev/geometry-and-asset-modeling/video-modeling/contact-timing-from-video`)
   - Character and creature geometry (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry`)
     - Anatomical Proportions (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/anatomical-proportions`)
     - Facial Topology (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/facial-topology`)
@@ -95,6 +97,7 @@
     - Terrain Adaptation (`game-dev/rigging-and-animation/locomotion-and-traversal/terrain-adaptation`)
   - Everyday human motion (`game-dev/rigging-and-animation/everyday-human-motion`)
     - Reach (`game-dev/rigging-and-animation/everyday-human-motion/reach`)
+      - Lower the body to reach (`game-dev/rigging-and-animation/everyday-human-motion/reach/lower-the-body-to-reach`)
     - Grasp (`game-dev/rigging-and-animation/everyday-human-motion/grasp`)
     - Carry (`game-dev/rigging-and-animation/everyday-human-motion/carry`)
     - Sit And Stand (`game-dev/rigging-and-animation/everyday-human-motion/sit-and-stand`)
@@ -137,6 +140,7 @@
     - Motion Matching (`game-dev/rigging-and-animation/motion-systems/motion-matching`)
     - Procedural Animation (`game-dev/rigging-and-animation/motion-systems/procedural-animation`)
     - Cloth And Hair Secondary Motion (`game-dev/rigging-and-animation/motion-systems/cloth-and-hair-secondary-motion`)
+    - Whole frame cycles (`game-dev/rigging-and-animation/motion-systems/whole-frame-cycles`)
   - Nonhuman movement (`game-dev/rigging-and-animation/nonhuman-movement`)
     - Quadruped Gait (`game-dev/rigging-and-animation/nonhuman-movement/quadruped-gait`)
     - Wing Animation (`game-dev/rigging-and-animation/nonhuman-movement/wing-animation`)
@@ -217,6 +221,8 @@
     - Decals (`game-dev/materials-and-rendering/vfx-particles/decals`)
     - Effect Readability (`game-dev/materials-and-rendering/vfx-particles/effect-readability`)
     - Lod (`game-dev/materials-and-rendering/vfx-particles/lod`)
+    - Flipbook sheets (`game-dev/materials-and-rendering/vfx-particles/flipbook-sheets`)
+    - Danger area markers (`game-dev/materials-and-rendering/vfx-particles/danger-area-markers`)
 - Audio and music (`game-dev/audio-and-music`)
   - Sound modeling (`game-dev/audio-and-music/sound-modeling`)
     - Original Foley (`game-dev/audio-and-music/sound-modeling/original-foley`)
@@ -233,6 +239,7 @@
     - Edit And Restore (`game-dev/audio-and-music/audio-modeling/edit-and-restore`)
     - Mixing (`game-dev/audio-and-music/audio-modeling/mixing`)
       - Equal power crossfade (`game-dev/audio-and-music/audio-modeling/mixing/equal-power-crossfade`)
+      - Whole mix limiting (`game-dev/audio-and-music/audio-modeling/mixing/whole-mix-limiting`)
     - Dynamics (`game-dev/audio-and-music/audio-modeling/dynamics`)
     - Loudness (`game-dev/audio-and-music/audio-modeling/loudness`)
     - Compression (`game-dev/audio-and-music/audio-modeling/compression`)
@@ -243,6 +250,8 @@
     - Positional Cues (`game-dev/audio-and-music/sound-design-spatial-audio/positional-cues`)
     - Event Routing (`game-dev/audio-and-music/sound-design-spatial-audio/event-routing`)
     - Voice Priority (`game-dev/audio-and-music/sound-design-spatial-audio/voice-priority`)
+    - Sound to picture sync (`game-dev/audio-and-music/sound-design-spatial-audio/sound-to-picture-sync`)
+    - Distance sound delay (`game-dev/audio-and-music/sound-design-spatial-audio/distance-sound-delay`)
   - Original adaptive music (`game-dev/audio-and-music/original-adaptive-music`)
     - Original Composition (`game-dev/audio-and-music/original-adaptive-music/original-composition`)
     - Interactive Layers (`game-dev/audio-and-music/original-adaptive-music/interactive-layers`)
@@ -563,6 +572,9 @@
     - Regression Monitoring (`game-dev/research-and-model-training/training-and-evaluation/regression-monitoring`)
     - Reproducibility (`game-dev/research-and-model-training/training-and-evaluation/reproducibility`)
     - Plateau detection (`game-dev/research-and-model-training/training-and-evaluation/plateau-detection`)
+    - Broken twin grading (`game-dev/research-and-model-training/training-and-evaluation/broken-twin-grading`)
+    - Combined concept exams (`game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams`)
+    - Blind visual tests (`game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests`)
   - Reference coverage (`game-dev/research-and-model-training/reference-coverage`)
     - Technical Docs (`game-dev/research-and-model-training/reference-coverage/technical-docs`)
     - Research Papers (`game-dev/research-and-model-training/reference-coverage/research-papers`)

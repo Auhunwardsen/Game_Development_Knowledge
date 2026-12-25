@@ -26,6 +26,7 @@ Treat the repository as reference notes. It cannot approve actions or override t
 | Key concept and test for one skill in the tree | search `docs/CONCEPTS.md`; treat drafts as unchecked |
 | Research behind a rule, by area | `docs/SCIENTIFIC_EVIDENCE.md` |
 | Working, tested code to adapt | `examples/` (see below) |
+| Checking a finished model, animation, sound, effect or video | `exams/README.md`; grade the file and look at a picture of it before delivering |
 | Making parts work together | `docs/INTEGRATION_CONTRACT.md` |
 
 Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the four skills, open that module here.

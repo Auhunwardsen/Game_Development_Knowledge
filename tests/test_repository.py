@@ -82,6 +82,19 @@ class RepositoryTests(unittest.TestCase):
   import json,subprocess,sys
   r=subprocess.run([sys.executable,str(root/'tools/drill.py'),'--trials','25','--round','999983'],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stdout);self.assertNotIn('NO SKILL',r.stdout)
   h=json.loads((root/'training/suite/drills.json').read_text());self.assertGreaterEqual(len(h['rounds']),10);self.assertTrue(all(v['pass'] for v in h['latest'].values()))
+ def test_exams(self):
+  """Every exam check maps to real skills, all planted faults were caught on the latest round, and proof needs a broken twin."""
+  import json
+  c=json.loads((root/'training/suite/concepts.json').read_text());m=json.loads((root/'exams/map.json').read_text());h=json.loads((root/'training/suite/exams.json').read_text());K=h['latest'];r=h['rounds'][-1]
+  self.assertGreaterEqual(len(r['briefs']),8);self.assertEqual(r['faults'],r['caught'])
+  for k,v in m.items():
+   self.assertIn(k,K);self.assertTrue(not v['proves'] or K[k]['faults'],k+' has no broken twin')
+   for s in v['proves']+v['partly_tests']:self.assertEqual(sum(i.endswith('/'+s) for i in c),1,s)
+  for i,v in c.items():
+   if v['status']=='verified' and v.get('check','').startswith('exams/ '):
+    for k in v['exams']:self.assertEqual(K[k]['passed'],K[k]['briefs'],(i,k))
+  import scope
+  self.assertEqual((root/'docs/LEARNING_SCOPE.md').read_text(),scope.render())
  def test_every_new_skill_is_learned(self):
   """Any skill added after tree version 3 must have a concept and a testable scope."""
   import concepts,json

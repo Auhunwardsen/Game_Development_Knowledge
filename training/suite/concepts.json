@@ -184,7 +184,10 @@
   "test": "A 1.8 m character fits through every door and over every step.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/real_size"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/hard-surface-topology": {
   "concept": "Support bevels with nearby edges and keep flat faces flat, so shading stays clean. Source: Free automatic remesher that aligns edges to the shape; a commercial modeler uses the same method. Use for quick remeshing, then fix hard edges.",
@@ -193,14 +196,21 @@
   "sources": [
    "a8e5e470596a5cf332e59b77ee97f632219c6433f730bb3f8e0d2cb0af19c40e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/surface_closed"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/organic-sculpting": {
   "concept": "Fix proportions at low resolution before adding fine detail.",
   "test": "Smoothing away fine detail leaves the form intact.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vase/form_survives_smoothing"
+  ],
+  "check": "exams/ vase/form_survives_smoothing"
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/retopology": {
   "concept": "Follow the direction of movement with edge loops and spend polygons at joints and the face. Source: 26 professional artists valued neat quad flow for UVs, bevels and loop edits; automatic tools still miss symmetry and polygon targets. Use automatic quads as a start and fix symmetry by hand.",
@@ -218,7 +228,10 @@
   "sources": [
    "24ee750e15148a8995f01a0e0f97d7c918aa66be2b5fe26e19a0bf467ac49f5c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/texture_even"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking": {
   "concept": "Match smoothing splits to UV seams and use a cage that fully covers the detailed mesh. Source: Creates unique texture coordinates for lightmaps and painting from code. Automate second UV sets for baked light.",
@@ -236,7 +249,11 @@
   "sources": [
    "8804c77a0b4f897ee5f8d4d8ddf143eed3da698a353e4540159761921c0240f6"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "kit/edge_profiles_match",
+   "kit/length_on_grid"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
   "concept": "Put the pivot where the object turns or rests, such as a door hinge or a wheel center.",
@@ -244,14 +261,22 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "door/pivot_on_hinge",
+   "door/scale_applied"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling": {
   "concept": "Use several views with known sizes; one photo cannot tell depth reliably.",
   "test": "Measured proportions stay within 3% of the references.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vase/side_outline_matches"
+  ],
+  "check": "exams/ vase/side_outline_matches"
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/camera-matching": {
   "concept": "Recover focal length from parallel lines before modeling over a photo.",
@@ -264,16 +289,24 @@
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/proportions": {
   "concept": "Measure ratios against one reference length instead of judging by eye.",
   "test": "Five key ratios match within 3%.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vase/key_ratios"
+  ],
+  "check": "exams/ vase/key_ratios"
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/multi-view-consistency": {
   "concept": "Correct front, side and back together, because fixing one view breaks another.",
   "test": "The outline matches in all views at once.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vase/side_outline_matches"
+  ],
+  "check": "exams/ vase/side_outline_matches"
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/silhouette-reconstruction": {
   "concept": "Outlines limit the outer shape but cannot show hollows; mark guessed areas.",
@@ -286,9 +319,13 @@
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling/texture-estimation": {
   "concept": "Remove baked light and shadow from photos before using them as base color.",
   "test": "The texture looks neutral under a rotated light.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "material/no_baked_shadow"
+  ],
+  "check": "exams/ material/no_baked_shadow"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling": {
   "concept": "Slow, overlapping, sharp footage matters more than resolution.",
@@ -332,7 +369,10 @@
   "test": "The mesh is one closed piece.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/surface_closed"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/occlusion": {
   "concept": "Mark hidden areas as unknown rather than inventing detail silently.",
@@ -395,9 +435,14 @@
  "game-dev/geometry-and-asset-modeling/interactive-props": {
   "concept": "Model the working parts separately and name them for the game to find.",
   "test": "Every moving part has its own object and pivot.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/pivot_on_hinge",
+   "runtime/door_works_in_engine"
+  ],
+  "check": "exams/ door/pivot_on_hinge, runtime/door_works_in_engine"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/affordances": {
   "concept": "Shape and highlight usable parts so players see what they can do.",
@@ -409,9 +454,13 @@
  "game-dev/geometry-and-asset-modeling/interactive-props/hinges-and-grips": {
   "concept": "Give doors and handles named sockets for the hinge and each hand.",
   "test": "Hand to handle error stays under 2 cm through the motion.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/hand_sockets_on_grip"
+  ],
+  "check": "exams/ door/hand_sockets_on_grip"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/state-variants": {
   "concept": "Make open, closed, broken and powered versions share pivots and material slots.",
@@ -430,9 +479,14 @@
  "game-dev/geometry-and-asset-modeling/interactive-props/collisions": {
   "concept": "Use a few simple hulls, not the visible mesh, and leave room for hands.",
   "test": "A character never catches on the prop's edges.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "door/collision_fits",
+   "door/collision_simple"
+  ],
+  "check": "exams/ door/collision_fits, door/collision_simple"
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment": {
   "concept": "Keep props clearly invented and non-working, with a readable silhouette for gameplay.",
@@ -458,9 +512,13 @@
  "game-dev/geometry-and-asset-modeling/fictional-equipment/game-only-cooldown-feedback": {
   "concept": "Show readiness with shape, light and sound, not color alone.",
   "test": "A color-blind tester knows when it is ready.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "telegraph/shape_tells_them_apart"
+  ],
+  "check": "exams/ telegraph/shape_tells_them_apart"
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment/cosmetic-effects": {
   "concept": "Keep cosmetics from changing hitboxes, sound or visibility in ways that affect play.",
@@ -488,9 +546,13 @@
  "game-dev/rigging-and-animation/skeletal-rigging/joint-orientation": {
   "concept": "Point one consistent axis down every bone and mirror left and right.",
   "test": "Rotating all fingers on one axis curls them together.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/left_right_axes_match"
+  ],
+  "check": "exams/ biped/left_right_axes_match"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/skin-weights": {
   "concept": "Block in with solid weights, then smooth only near joints. Source: Automatic rigs beat older tools but add extra arm joints and miss fingers and clothing helpers. Always review automatic rigs at arms and hands.",
@@ -514,7 +576,10 @@
   "test": "No joint passes its limit in a random pose test.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/knees_bend_forward"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes": {
   "concept": "Add shapes at bent elbows, knees and shoulders driven by joint angle. Source: Pose-driven corrections reduce collapse at elbows, knees and hips; results depend on training bodies. Add corrective shapes at these three joints first.",
@@ -547,7 +612,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "biped/feet_do_not_slide"
+  ]
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/walk": {
   "concept": "Hips drop on contact and rise at mid-step, and arms oppose legs. Give each character its own speed and sway, and show mood through hip bob, head bob and arm reach.",
@@ -556,21 +624,33 @@
   "sources": [
    "b05557bccc13ecbdd9fdf8585402c0db2118b99fec168fd24002eed9068428db"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/arms_oppose_legs",
+   "biped/walk_hips_rise_twice"
+  ]
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/jog": {
   "concept": "Add a brief flight and more knee lift than a walk, with a softer landing.",
   "test": "Both feet are off the ground for a few frames.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/jog_has_flight"
+  ],
+  "check": "exams/ biped/jog_has_flight"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/sprint": {
   "concept": "Lean forward, drive the arms and shorten ground contact.",
   "test": "Ground contact is shorter than in the jog.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/sprint_shorter_contact_more_lean"
+  ],
+  "check": "exams/ biped/sprint_shorter_contact_more_lean"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn": {
   "concept": "Plant the outside foot and lower the body before changing direction.",
@@ -641,9 +721,13 @@
  "game-dev/rigging-and-animation/everyday-human-motion/sit-and-stand": {
   "concept": "Shift the chest over the feet before the hips lift.",
   "test": "The hips leave the seat only after the lean.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/rises_after_leaning"
+  ],
+  "check": "exams/ biped/rises_after_leaning"
  },
  "game-dev/rigging-and-animation/everyday-human-motion/object-manipulation": {
   "concept": "Let the object follow the hand while held and swap parents exactly at contact. Plan the body first, then correct hands and fingers onto the object as a second pass.",
@@ -652,14 +736,21 @@
   "sources": [
    "379191b4b65870016656d44af580dc44dfad858aebdee6db8f585b5d2b6c5aca"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/object_follows_hand"
+  ]
  },
  "game-dev/rigging-and-animation/everyday-human-motion/gaze-and-posture": {
   "concept": "Turn eyes first, then head, then chest, with blinks on big turns.",
   "test": "Order of start frames is eyes, head, chest.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/eyes_then_head_then_chest"
+  ],
+  "check": "exams/ biped/eyes_then_head_then_chest"
  },
  "game-dev/rigging-and-animation/everyday-human-motion/social-interaction": {
   "concept": "Give talkers and listeners personal distance and small nods or shifts.",
@@ -671,16 +762,23 @@
  "game-dev/rigging-and-animation/cinematic-stunts": {
   "concept": "Plan the takeoff, flight and landing as one path of the body's center.",
   "test": "The center follows a smooth arc in the air.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/jump_follows_gravity"
+  ],
+  "check": "exams/ biped/jump_follows_gravity"
  },
  "game-dev/rigging-and-animation/cinematic-stunts/anticipation": {
   "concept": "Crouch or wind back opposite to the coming move.",
   "test": "The wind-up lasts longer for heavier moves.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/jump_crouches_first"
+  ]
  },
  "game-dev/rigging-and-animation/cinematic-stunts/balance": {
   "concept": "Keep the center over the support area, or show arms and steps recovering it.",
@@ -788,14 +886,21 @@
   "test": "Damage rises with total time in the move table.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "blast/enough_warning"
+  ]
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/virtual-effects-synchronization": {
   "concept": "Fire effects from animation events, never separate timers.",
   "test": "Effect and pose match at half and double speed.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime/effect_matches_pose_at_any_speed"
+  ],
+  "check": "exams/ runtime/effect_matches_pose_at_any_speed"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/interruption": {
   "concept": "Mark which frames can be cancelled and by what.",
@@ -899,7 +1004,10 @@
   "test": "Travel distance matches in both the clip and the game.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime/feet_stay_planted_in_engine"
+  ]
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
   "concept": "Motion matching can work with a small animation set; Epic's sample project shows a sparse setup. Start from the free Game Animation Sample in Unreal.",
@@ -937,9 +1045,14 @@
  "game-dev/rigging-and-animation/nonhuman-movement/quadruped-gait": {
   "concept": "Walk, trot and gallop have different footfall orders; switch by speed.",
   "test": "Footfall order matches the chosen gait.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "quadruped/trot_uses_diagonal_pairs",
+   "quadruped/walk_footfall_order"
+  ],
+  "check": "exams/ quadruped/walk_footfall_order, quadruped/trot_uses_diagonal_pairs"
  },
  "game-dev/rigging-and-animation/nonhuman-movement/wing-animation": {
   "concept": "Spread on the downstroke, fold on the upstroke, and move the body the opposite way.",
@@ -951,9 +1064,14 @@
  "game-dev/rigging-and-animation/nonhuman-movement/aquatic-movement": {
   "concept": "Send a wave from head to tail that grows along the body.",
   "test": "Tail swing is larger than head swing.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "swimmer/tail_swings_more_than_head",
+   "swimmer/wave_travels_to_tail"
+  ],
+  "check": "exams/ swimmer/tail_swings_more_than_head, swimmer/wave_travels_to_tail"
  },
  "game-dev/rigging-and-animation/nonhuman-movement/stylized-creatures": {
   "concept": "Exaggerate one trait and keep weight believable elsewhere.",
@@ -965,9 +1083,14 @@
  "game-dev/rigging-and-animation/nonhuman-movement/robotic-joints": {
   "concept": "Turn one axis per joint with sharp starts, small overshoot and stops.",
   "test": "No joint moves on an axis it lacks.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "robot/mechanical_snap",
+   "robot/one_axis_per_joint"
+  ],
+  "check": "exams/ robot/one_axis_per_joint, robot/mechanical_snap"
  },
  "game-dev/worlds-and-level-development": {
   "concept": "Shape space so players know where to go, what to fear and what to try.",
@@ -995,9 +1118,15 @@
  "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits": {
   "concept": "Fix the grid, wall thickness and door size before modeling kit parts.",
   "test": "A room builds from kit parts with no custom fixes.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "kit/length_on_grid",
+   "kit/pivot_on_grid_corner",
+   "runtime/kit_has_no_gaps_in_engine"
+  ],
+  "check": "exams/ kit/length_on_grid, kit/pivot_on_grid_corner, runtime/kit_has_no_gaps_in_engine"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/roads": {
   "concept": "Follow a smooth curve and flatten the ground beside it.",
@@ -1241,14 +1370,21 @@
    "cf625557d6839cc089c1c5a9436b3bdf7c258894d47da8c547eb69e252c5a2e2",
    "5a54c63b8aff331ba012f31297e864832375cd4544707ad8bc1fe21b2eb8e558"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "material/base_color_in_real_range",
+   "material/metal_is_yes_or_no"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/texture-maps": {
   "concept": "Pack grayscale maps into channels and size them by screen use.",
   "test": "No texture is sharper than the screen can show.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "material/tiles_without_seam"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/color-space": {
   "concept": "Mark color images as sRGB and data maps as linear.",
@@ -1261,9 +1397,13 @@
  "game-dev/materials-and-rendering/materials-shaders/normal-basis": {
   "concept": "Agree on green-channel direction and the tangent method across tools.",
   "test": "Bumps look raised, not dented, with light from above.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "material/bumps_look_raised"
+  ],
+  "check": "exams/ material/bumps_look_raised"
  },
  "game-dev/materials-and-rendering/materials-shaders/transparency": {
   "concept": "Prefer cutout where possible. Blended layers must be drawn from far to near, because any other order gives the wrong color.",
@@ -1421,16 +1561,25 @@
  "game-dev/materials-and-rendering/vfx-particles": {
   "concept": "Show gameplay meaning first, beauty second.",
   "test": "Players read danger areas correctly.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "telegraph/marker_matches_damage_area"
+  ],
+  "check": "exams/ telegraph/marker_matches_damage_area"
  },
  "game-dev/materials-and-rendering/vfx-particles/emitter-lifecycle": {
   "concept": "Every effect needs a start, an end and an owner that cleans it up.",
   "test": "Live effect count returns to zero after a fight.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "explosion/ends_empty",
+   "runtime/effects_clean_up"
+  ],
+  "check": "exams/ explosion/ends_empty, runtime/effects_clean_up"
  },
  "game-dev/materials-and-rendering/vfx-particles/particle-collisions": {
   "concept": "Use depth or simple planes unless the bounce matters to play.",
@@ -1464,9 +1613,13 @@
  "game-dev/materials-and-rendering/vfx-particles/effect-readability": {
   "concept": "Reserve the brightest colors and shapes for danger.",
   "test": "Testers spot the threat in a busy scene.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "telegraph/visible_on_every_ground"
+  ],
+  "check": "exams/ telegraph/visible_on_every_ground"
  },
  "game-dev/materials-and-rendering/vfx-particles/lod": {
   "concept": "Cut spawn rate and lighting with distance before removing effects.",
@@ -1487,7 +1640,10 @@
   "test": "Muting one layer changes the sound in the expected way.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "impact/tail_fades_out"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/original-foley": {
   "concept": "Record the action close up in a quiet space with several objects.",
@@ -1517,9 +1673,14 @@
  "game-dev/audio-and-music/sound-modeling/transient-design": {
   "concept": "The first 20 ms decides punch; shape it apart from the body.",
   "test": "Impacts stay clear on phone speakers.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "impact/fast_attack",
+   "impact/heard_on_phone_speaker"
+  ],
+  "check": "exams/ impact/fast_attack, impact/heard_on_phone_speaker"
  },
  "game-dev/audio-and-music/sound-modeling/ambience": {
   "concept": "Layer a steady bed with random one-off details. Source: 185 listeners: absorption and connection to the storyteller predicted presence more than playback technology. Spend on content before fancy playback.",
@@ -1579,21 +1740,33 @@
   "sources": [
    "a8ed26095d35adc8d61aa774275aa34d9706351359066b3d90c3be56c26085d7"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "mix/speech_over_music"
+  ]
  },
  "game-dev/audio-and-music/audio-modeling/dynamics": {
   "concept": "Compress to control peaks, not to make all sounds equally loud.",
   "test": "Quiet and loud events keep a clear difference.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "mix/loud_and_quiet_stay_different"
+  ],
+  "check": "exams/ mix/loud_and_quiet_stay_different"
  },
  "game-dev/audio-and-music/audio-modeling/loudness": {
   "concept": "Mix to one loudness target and leave peak headroom.",
   "test": "Measured loudness stays within 1 LU of the target.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "mix/loudness_on_target",
+   "mix/true_peak_headroom"
+  ],
+  "check": "exams/ mix/loudness_on_target, mix/true_peak_headroom"
  },
  "game-dev/audio-and-music/audio-modeling/compression": {
   "concept": "Stream long files and keep short frequent sounds ready in memory.",
@@ -1615,9 +1788,13 @@
  "game-dev/audio-and-music/sound-design-spatial-audio/3d-attenuation": {
   "concept": "Set near and far distances per sound type, not one curve for all.",
   "test": "Footsteps fade out before gunshot-level events.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "spatial/each_sound_has_its_range"
+  ],
+  "check": "exams/ spatial/each_sound_has_its_range"
  },
  "game-dev/audio-and-music/sound-design-spatial-audio/occlusion": {
   "concept": "Lower volume and high frequencies when geometry blocks the path, smoothly. Source: Free spatial audio that plugs into Unity, Unreal, FMOD and Wwise on desktop and mobile. Try it before writing custom occlusion.",
@@ -1675,9 +1852,14 @@
  "game-dev/audio-and-music/original-adaptive-music/original-composition": {
   "concept": "Write a short motif and vary its rhythm, harmony and instruments.",
   "test": "The motif is recognizable in three versions.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "music/melody_in_key",
+   "music/motif_returns"
+  ],
+  "check": "exams/ music/melody_in_key, music/motif_returns"
  },
  "game-dev/audio-and-music/original-adaptive-music/interactive-layers": {
   "concept": "Fade layers in and out in time, all at the same length and tempo. Source: In two games, players reported more immersion with music that followed game events than with the original score. Tie music changes to game events.",
@@ -1702,7 +1884,12 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "music/length_is_whole_bars",
+   "music/loop_point_has_no_step",
+   "music/tails_carry_over_loop"
+  ]
  },
  "game-dev/audio-and-music/original-adaptive-music/stems": {
   "concept": "Export all parts from the same start with matching loudness. Source: Intensity sets how many layers play and mood sets which ones. Use one intensity value and one mood value.",
@@ -1711,7 +1898,10 @@
   "sources": [
    "d2d74c5aca960e04c2cdb882531664a276f391ef2a0d182f96ecf7e8bf8cffac"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "music/drums_on_the_beat"
+  ]
  },
  "game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing": {
   "concept": "Force every state change at random times.",
@@ -1746,14 +1936,22 @@
   "test": "Lines from different days sound alike.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "voice/lines_equal_loudness"
+  ]
  },
  "game-dev/audio-and-music/voice-dialogue/subtitle-timing": {
   "concept": "Show text as speech starts and keep it readable long enough.",
   "test": "Reading speed stays within a comfortable limit.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "voice/subtitle_readable",
+   "voice/subtitle_starts_with_speech"
+  ],
+  "check": "exams/ voice/subtitle_starts_with_speech, voice/subtitle_readable"
  },
  "game-dev/audio-and-music/voice-dialogue/localization": {
   "concept": "Leave room for longer languages in timing and mouth animation.",
@@ -2799,7 +2997,10 @@
   "sources": [
    "3b2c6a133d2b9f6b720da23fc3bfd09a2d821a0bf76bd4481ac45649e53e8713"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "telegraph/shape_tells_them_apart"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles": {
   "concept": "Show at most two lines of about 40 characters, name the speaker at each change, and let players scale text to 200% and set the background.",
@@ -3048,7 +3249,10 @@
   "sources": [
    "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime/door_works_in_engine"
+  ]
  },
  "game-dev/engine-architecture/engine-interoperability/shader-conversion": {
   "concept": "Move material values, then rebuild the look in the target engine.",
@@ -3151,7 +3355,11 @@
    "536d55f20b73f0c54a09ea5ef5a06a037baa00fc137572421e517715d4492d86",
    "e649dcf058c83acb1af4e220709ce7e1e953b421f4090d5aa0bef3cac6a8aa81"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vase/detail_levels_cheaper",
+   "vase/detail_levels_keep_outline"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing": {
   "concept": "Measure frame timing trends and drill into profiler; account for collection delay and platform overhead. Small 4-12 ms variations changed perceived smoothness but not aiming time. Fix big spikes before small jitter.",
@@ -5146,7 +5354,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/blender/build_assets.py"
+  "check": "lab/blender/build_assets.py",
+  "exams": [
+   "door/faces_point_outward"
+  ]
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement": {
   "concept": "A network trained on pressure insoles beats height and speed thresholds and tolerates noise better. Treat threshold foot contacts as a draft; verify slide numerically.",
@@ -5156,7 +5367,11 @@
    "400b957d2d6a2af7edb16322a2d7eb453e75bd51b382719ab15d4cd049ffba07"
   ],
   "updated": "2026-12-25",
-  "check": "lab/godot/lab.gd"
+  "check": "lab/godot/lab.gd",
+  "exams": [
+   "biped/feet_do_not_slide",
+   "walking/feet_and_floor_move_together"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale": {
   "concept": "One tester removed the extra bone by converting the FBX to centimeters and naming the armature Armature. Unconfirmed; test on one asset first.",
@@ -5192,7 +5407,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/godot/lab.gd"
+  "check": "lab/godot/lab.gd",
+  "exams": [
+   "footsteps/takes_differ"
+  ]
  },
  "game-dev/gameplay-and-controls/player-control/movement-controllers/tick-rate-independent-jump": {
   "concept": "Jump apex within 1 cm between 30 and 120 Hz physics.",
@@ -5488,7 +5706,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "spatial/pan_keeps_level"
+  ]
  },
  "game-dev/gameplay-and-controls/player-control/camera-input/radial-dead-zone": {
   "concept": "Measure the dead zone from the stick's center and rescale; per-axis zones bend the direction.",
@@ -5638,7 +5859,10 @@
    "34fa7b1746d5a7100fcb90d66806e62db795d4b8c97f42293bb028d8cee94ac2"
   ],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "explosion/no_strobing"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/dialog-focus-containment": {
   "concept": "Move focus to the first control when a dialog opens and switch focus off for everything behind it. In Godot, disable the recursive focus behavior of the background container.",
@@ -5696,5 +5920,135 @@
    "ad4712a572cd749222c24e1814228a6dccab090ab8afaa44419a6f309f9752a1"
   ],
   "updated": "2026-12-25"
+ },
+ "game-dev/rigging-and-animation/motion-systems/whole-frame-cycles": {
+  "concept": "Make every looping clip a whole number of frames long. A 43.2-frame run cycle popped at the loop.",
+  "test": "First and last pose match within 3 mm.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/loops_close"
+  ],
+  "check": "exams/ biped/loops_close"
+ },
+ "game-dev/audio-and-music/audio-modeling/mixing/whole-mix-limiting": {
+  "concept": "Catch peaks with one limiter on the whole mix. Limiting only the effects made loud and quiet ones equally loud.",
+  "test": "Loud and quiet events stay at least 5 dB apart at the target loudness.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "mix/loud_and_quiet_stay_different"
+  ],
+  "check": "exams/ mix/loud_and_quiet_stay_different"
+ },
+ "game-dev/materials-and-rendering/vfx-particles/flipbook-sheets": {
+  "concept": "Start and end a flipbook effect on an empty frame, peak early, fill the cell, and never touch its edge.",
+  "test": "The sheet passes the explosion exam at 30 frames per second.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "explosion/hits_fast",
+   "explosion/stays_inside_cell",
+   "explosion/uses_the_cell"
+  ],
+  "check": "exams/ explosion/hits_fast, explosion/stays_inside_cell, explosion/uses_the_cell"
+ },
+ "game-dev/materials-and-rendering/vfx-particles/danger-area-markers": {
+  "concept": "Draw the danger marker at the exact size of the damage area and give danger and safe areas different shapes.",
+  "test": "The edge is within 10 cm of the damage radius.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "blast/marker_size_in_picture",
+   "telegraph/marker_matches_damage_area"
+  ],
+  "check": "exams/ telegraph/marker_matches_damage_area"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/broken-twin-grading": {
+  "concept": "Test a grader with deliberately broken copies. Each fault must fail the check meant for it, or a passing score means nothing.",
+  "test": "Every planted fault is caught by its own check on new random briefs.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-25"
+ },
+ "game-dev/geometry-and-asset-modeling/video-modeling/motion-recognition": {
+  "concept": "Judge movement from about two seconds of video, not one frame. One picture often cannot tell a walk from a run, or a trot from a walk.",
+  "test": "Video beats single pictures on characters and cameras never seen in training.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "exams/recognize.py, training/suite/recognition.json"
+ },
+ "game-dev/geometry-and-asset-modeling/video-modeling/contact-timing-from-video": {
+  "concept": "Read foot landings from the moment the legs are widest near the floor, then check them against sound and floor speed.",
+  "test": "Landings read from pixels match the step sounds within 70 ms.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "walking/step_sounds_match_feet"
+  ],
+  "check": "exams/ walking/step_sounds_match_feet"
+ },
+ "game-dev/audio-and-music/sound-design-spatial-audio/sound-to-picture-sync": {
+  "concept": "Trigger each step sound from the foot landing in the clip, so sound and picture keep one pace at any speed.",
+  "test": "Middle offset is within 70 ms and pace within 4% in the finished video.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "walking/sound_pace_matches_picture",
+   "walking/step_sounds_match_feet"
+  ],
+  "check": "exams/ walking/step_sounds_match_feet, walking/sound_pace_matches_picture"
+ },
+ "game-dev/audio-and-music/sound-design-spatial-audio/distance-sound-delay": {
+  "concept": "Delay the sound of far events by distance divided by 343 meters per second; the flash comes first.",
+  "test": "The sound arrives within 50 ms of the expected time.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "blast/sound_arrives_after_distance"
+  ],
+  "check": "exams/ blast/sound_arrives_after_distance"
+ },
+ "game-dev/rigging-and-animation/everyday-human-motion/reach/lower-the-body-to-reach": {
+  "concept": "If the arm cannot reach the target, crouch or step in before the hand arrives. A tall character missed a low crate until its hips dropped.",
+  "test": "The hand stays within 2 cm of the grip for tall and short characters.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "biped/object_follows_hand"
+  ],
+  "check": "exams/ biped/object_follows_hand"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams": {
+  "concept": "After testing concepts alone, test them together in one finished result, because sound, motion and timing can each pass and still not match.",
+  "test": "One video passes the motion, sound and timing checks together.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "exams": [
+   "blast/marker_size_in_picture",
+   "blast/sound_arrives_after_distance",
+   "walking/feet_and_floor_move_together",
+   "walking/sound_pace_matches_picture",
+   "walking/step_sounds_match_feet"
+  ],
+  "check": "exams/ walking/step_sounds_match_feet, walking/sound_pace_matches_picture, walking/feet_and_floor_move_together, blast/marker_size_in_picture, blast/sound_arrives_after_distance"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests": {
+  "concept": "Look at the result with labels hidden and answer before opening the key. Pictures show faults that numbers miss, such as a control bone poking through the floor.",
+  "test": "Answers are saved before the key is opened, and misses are recorded.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "exams/recognize.py --blind: 11 of 12 on 2026-12-25; a dog walk was called a trot from 8 sparse frames"
  }
 }

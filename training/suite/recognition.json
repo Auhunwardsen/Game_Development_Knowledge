@@ -1,0 +1,70 @@
+{
+ "classes": [
+  "biped walk",
+  "biped jog",
+  "biped sprint",
+  "biped jump",
+  "biped stand",
+  "biped grab",
+  "quadruped walk",
+  "quadruped trot",
+  "quadruped gallop"
+ ],
+ "train_characters": 30,
+ "test_characters": 10,
+ "results": {
+  "video": {
+   "accuracy": 1.0,
+   "trained_on_shuffled_labels": 0.1185,
+   "tested": 270,
+   "per_class": {
+    "biped walk": 1.0,
+    "biped jog": 1.0,
+    "biped sprint": 1.0,
+    "biped jump": 1.0,
+    "biped stand": 1.0,
+    "biped grab": 1.0,
+    "quadruped walk": 1.0,
+    "quadruped trot": 1.0,
+    "quadruped gallop": 1.0
+   },
+   "confused": []
+  },
+  "single picture": {
+   "accuracy": 0.7667,
+   "trained_on_shuffled_labels": 0.1593,
+   "tested": 270,
+   "per_class": {
+    "biped walk": 0.767,
+    "biped jog": 0.633,
+    "biped sprint": 0.6,
+    "biped jump": 0.967,
+    "biped stand": 1.0,
+    "biped grab": 0.933,
+    "quadruped walk": 0.733,
+    "quadruped trot": 0.433,
+    "quadruped gallop": 0.833
+   },
+   "confused": [
+    "biped walk taken for biped jog: 1",
+    "biped walk taken for biped stand: 5",
+    "biped walk taken for biped grab: 1",
+    "biped jog taken for biped walk: 9",
+    "biped jog taken for biped sprint: 2",
+    "biped sprint taken for biped walk: 1",
+    "biped sprint taken for biped jog: 3",
+    "biped sprint taken for biped stand: 6",
+    "biped sprint taken for biped grab: 2",
+    "biped jump taken for biped stand: 1",
+    "biped grab taken for biped walk: 1",
+    "biped grab taken for biped sprint: 1",
+    "quadruped walk taken for quadruped trot: 4",
+    "quadruped walk taken for quadruped gallop: 4",
+    "quadruped trot taken for quadruped walk: 8",
+    "quadruped trot taken for quadruped gallop: 9",
+    "quadruped gallop taken for quadruped walk: 3",
+    "quadruped gallop taken for quadruped trot: 2"
+   ]
+  }
+ }
+}

@@ -1,0 +1,27 @@
+# Learning scope
+
+Each skill is counted once, at the deepest level it has reached. The aim is to move skills to the right. Unreal is not covered yet: engine checks run in Godot.
+
+| Tree branch | Skills | Written | Read | Practiced | Made | In engine | Combined |
+|---|---|---|---|---|---|---|---|
+| Production and design | 24 | 17 | 6 | 1 | 0 | 0 | 0 |
+| Geometry and asset modeling | 46 | 20 | 5 | 6 | 13 | 1 | 1 |
+| Rigging and animation | 75 | 40 | 11 | 8 | 14 | 1 | 1 |
+| Worlds and level development | 35 | 16 | 10 | 8 | 0 | 1 | 0 |
+| Materials and rendering | 41 | 19 | 6 | 9 | 5 | 1 | 1 |
+| Audio and music | 43 | 12 | 13 | 4 | 12 | 0 | 2 |
+| Gameplay and controls | 38 | 16 | 11 | 11 | 0 | 0 | 0 |
+| Single player narrative | 18 | 7 | 8 | 3 | 0 | 0 | 0 |
+| NPC AI and behavior | 20 | 9 | 4 | 7 | 0 | 0 | 0 |
+| Physics and vehicles | 30 | 5 | 13 | 12 | 0 | 0 | 0 |
+| Multiplayer and online | 42 | 14 | 11 | 17 | 0 | 0 | 0 |
+| Interfaces and accessibility | 22 | 5 | 11 | 4 | 2 | 0 | 0 |
+| Engine architecture | 27 | 12 | 7 | 7 | 0 | 1 | 0 |
+| Performance and platforms | 21 | 11 | 7 | 2 | 1 | 0 | 0 |
+| Tools and content pipeline | 32 | 24 | 6 | 2 | 0 | 0 | 0 |
+| Testing release and operations | 25 | 16 | 6 | 3 | 0 | 0 | 0 |
+| Research and model training | 44 | 30 | 4 | 9 | 0 | 0 | 1 |
+| Application Toolchains | 168 | 134 | 25 | 9 | 0 | 0 | 0 |
+| **Total** | 751 | 407 | 164 | 122 | 47 | 5 | 6 |
+
+Next: the tree branches with the smallest share practiced or better are Production and design, Application Toolchains, Tools and content pipeline, Testing release and operations.

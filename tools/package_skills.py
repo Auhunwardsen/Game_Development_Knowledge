@@ -30,6 +30,9 @@ def package_combined(out):
   z.write(R/'docs/SCIENTIFIC_EVIDENCE.md',n+'/docs/SCIENTIFIC_EVIDENCE.md')
   z.write(R/'docs/CONCEPTS.md',n+'/docs/CONCEPTS.md')
   z.write(R/'docs/FULL_SKILL_TREE.md',n+'/docs/FULL_SKILL_TREE.md')
+  for f in sorted((R/'exams').iterdir()):
+   if f.is_file():z.write(f,n+'/exams/'+f.name)
+  z.write(R/'docs/LEARNING_SCOPE.md',n+'/docs/LEARNING_SCOPE.md')
   for f in ('godot/rover.gd','godot/net_door.gd','godot/remote_predictor.gd','godot/lab.gd','godot/gated_predictor.gd','godot/assets/movement_model.json','godot/assets/movement_gate.json','tool_checks.py','blender/build_assets.py'):z.write(R/'lab'/f,n+'/examples/'+f.split('/')[-1])
   for f in sorted((R/'docs/domains').glob('*.md')):
    z.writestr(n+'/docs/domains/'+f.name,re.sub(r'\[([^\]]+)\]\(\.\./\.\./[^)]+\)',r'\1 (in the repository)',f.read_text()))

@@ -1,6 +1,6 @@
 """Concept record for every skill in the tree. Usage: python3 tools/concepts.py [--write]
 training/suite/concepts.json maps node id -> {concept, test, status, sources, updated}.
-status: verified (an inspected source, a lab check or a drill supports it) or draft (general knowledge, not yet checked).
+status: verified (an inspected source, a lab check, a drill or an exam supports it) or draft (general knowledge, not yet checked).
 Brief a sub-agent: python3 tools/concepts.py --brief "vehicles" (words from a skill, category or tree branch).
 Prints coverage per branch and the next skills due; --write also refreshes docs/CONCEPTS.md."""
 import collections,json,pathlib,re,sys
@@ -23,7 +23,7 @@ def render(t,c):
  title={n['id']:n['title'] for n in t['nodes']};L=['# Concepts by branch','',f"{len(c)} of {len(t['nodes'])-1} skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.",'']
  for b,ti in branches(t):
   k=[n['id'] for n in t['nodes'] if (n['id']==b or n['id'].startswith(b+'/')) and n['id'] in c];tot=sum(n['id'].startswith(b) for n in t['nodes']);L+=[f'## {ti} ({len(k)} of {tot})','']
-  L+=[f"- **{title[i]}** ({c[i]['status']}, {c[i]['updated']}): {c[i]['concept']}"+(f" Test: {c[i]['test']}" if c[i].get('test') else '') for i in k]+['']
+  L+=[f"- **{title[i]}** ({c[i]['status']}, {c[i]['updated']}): {c[i]['concept']}"+(f" Test: {c[i]['test']}" if c[i].get('test') else '')+(f" Exam: {', '.join(c[i]['exams'])}." if c[i].get('exams') else '') for i in k]+['']
  return '\n'.join(L)
 def brief(t,c,words):
  """Recorded concepts whose skill path or title contains every word; verified first."""
