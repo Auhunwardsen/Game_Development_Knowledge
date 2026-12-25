@@ -1,0 +1,521 @@
+{
+ "spring": [
+  {
+   "method": "explicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.06116
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.02437
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.02651
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.02264
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.0119
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.01529
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01007
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.00589
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.0083
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00477
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00293
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 1.5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00434
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.05377
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.03083
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.12412
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.0231
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.02068
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.02493
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01103
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01265
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00992
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00541
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 5,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00716
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.03019
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.03802
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.0218
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.08776
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01633
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01462
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.01763
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.0078
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 10,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.00895
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 30,
+   "stable": true,
+   "rms_error_m": 0.02441
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 60,
+   "stable": true,
+   "rms_error_m": 0.02135
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": false,
+   "rms_error_m": null
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.02688
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 120,
+   "stable": true,
+   "rms_error_m": 0.01542
+  },
+  {
+   "method": "explicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.06206
+  },
+  {
+   "method": "semi_implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.01155
+  },
+  {
+   "method": "implicit",
+   "spring_hz": 20,
+   "damping_ratio": 0.3,
+   "step_hz": 240,
+   "stable": true,
+   "rms_error_m": 0.01034
+  }
+ ],
+ "limits": {
+  "semi_implicit_zeta_0": 3.142,
+  "semi_implicit_zeta_0.3": 4.22,
+  "semi_implicit_zeta_0.7": 6.028,
+  "implicit_zeta_0": null,
+  "implicit_zeta_0.3": null,
+  "implicit_zeta_0.7": null,
+  "semi_implicit_zeta_0_analytic": 3.142,
+  "semi_implicit_zeta_0.3_analytic": 4.222,
+  "semi_implicit_zeta_0.7_analytic": 6.034
+ },
+ "tunneling": [
+  {
+   "speed_mps": 10,
+   "step_hz": 60,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 10,
+   "step_hz": 120,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 10,
+   "step_hz": 240,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 30,
+   "step_hz": 60,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.4063,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 30,
+   "step_hz": 120,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 30,
+   "step_hz": 240,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 50,
+   "step_hz": 60,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.6402,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 50,
+   "step_hz": 120,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.2832,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 50,
+   "step_hz": 240,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.0,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 100,
+   "step_hz": 60,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.8189,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 100,
+   "step_hz": 120,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.6402,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 100,
+   "step_hz": 240,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.2832,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 300,
+   "step_hz": 60,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.9385,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 300,
+   "step_hz": 120,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.8779,
+   "swept_miss": 0.0
+  },
+  {
+   "speed_mps": 300,
+   "step_hz": 240,
+   "radius_m": 0.1,
+   "wall_m": 0.1,
+   "discrete_miss": 0.7627,
+   "swept_miss": 0.0
+  }
+ ]
+}

@@ -15,6 +15,14 @@ Integrate using engine solver; collision filtering, substeps, sleep/activation, 
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Verified guidance (batch 0002)
+- Step physics at a fixed rate, cap catch-up steps per frame and interpolate rendering. Use semi-implicit Euler or the engine solver, never explicit Euler, for springs.
+- Tune springs by frequency and damping ratio. With explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period: 3.1 undamped, 4.2 at z = 0.3, 6.0 at z = 0.7. Add margin, or use an implicit/soft constraint.
+- Discrete collision is safe only while speed / tick rate is at most wall thickness + body diameter. Beyond that use continuous or swept collision; a higher tick rate alone may not be enough.
+- Continuous collision is not complete: check fast-spinning long bodies, joints and moving-vs-moving pairs. Avoid extreme mass ratios.
+- With sub-stepping, treat collision callbacks as repeatable and dedupe by event ID.
+Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Idealized checks, not engine tests.
+
 ## Data contract
 Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.
 

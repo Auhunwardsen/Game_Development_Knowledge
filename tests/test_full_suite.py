@@ -54,4 +54,10 @@ class FullSuiteTests(unittest.TestCase):
    self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(),a['output_checkpoint_sha256'])
    self.assertEqual(hashlib.sha256(g.read_bytes()).hexdigest(),a['log_sha256'])
    prev=f
+ def test_batch_0002(self):
+  b=root/'training/suite/batches/0002';s=importlib.util.spec_from_file_location('ts',b/'timestep_check.py');c=importlib.util.module_from_spec(s);s.loader.exec_module(c)
+  for z in (0,.3,.7):self.assertAlmostEqual(c.limit('semi_implicit',z),c.analytic_limit(z),delta=.02)
+  self.assertIsNone(c.limit('implicit',.3))
+  self.assertEqual(c.tunnel(100,60,.1,.1,True,500),0);self.assertGreater(c.tunnel(100,60,.1,.1,False,500),.7)
+  self.assertEqual(c.main(),json.loads((b/'report.json').read_text()))
 if __name__=='__main__':unittest.main()

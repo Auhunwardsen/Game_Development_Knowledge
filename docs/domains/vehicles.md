@@ -15,6 +15,12 @@ Fixed timestep game vehicle simulation; separate driver input, body dynamics, su
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Verified guidance (batch 0002)
+- Author suspension as frequency and damping ratio, then derive stiffness k = m (2 pi f)^2 and damping c = 2 z m (2 pi f) from the sprung mass at each wheel.
+- Check the step limit in [physics](physics-destruction.md) for the stiffest spring, including tire contact, before tuning feel.
+- Unreal Chaos Vehicles: enable the plugin, set wheel class and bone per wheel, and share a wheel Blueprint only when dimensions and suspension limits match. Unreal lengths are in centimeters; convert once.
+Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Not yet tested in Unreal.
+
 ## Data contract
 Vehicle mesh, mass/inertia proxy, wheel/hover anchors, steering and suspension bounds, seat sockets, state and controls.
 
