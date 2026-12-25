@@ -11,4 +11,4 @@ Reconcile each lab’s recursive-tree updates and unique reference/session ledge
 3. Pick the least-covered categories. Open real sources and add only those actually read, with every required ledger field. Never add a search result that was not opened, and never log a training session that did not run.
 4. Turn verified findings into small edits to the domain documents or skills. Keep the copies in `skills/` and `training/suite/` identical where they mirror each other.
 5. Re-run step 2, commit, and push the new branch. Never push to `main`, force push, delete branches, or change repository visibility. If nothing useful was found, push nothing.
-6. If a skill changed, run `python3 tools/package_skills.py OUTPUT_DIR`. An installed skill does not update from Git; the owner saves the new package.
+6. If a skill or domain document changed, run `python3 tools/package_skills.py OUTPUT_DIR` and deliver only `game-development-suite.skill`. An installed skill does not update from Git; the owner saves the new package.

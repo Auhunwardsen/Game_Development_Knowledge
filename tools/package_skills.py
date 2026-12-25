@@ -16,5 +16,19 @@ def package(out):
     if f.is_file() and r.parts[0]!='agents' and '__pycache__' not in r.parts:z.write(f,pathlib.Path(d.name)/r)
   made.append(dest)
  return made
+def package_combined(out):
+ """One installable skill holding every module. Module SKILL.md files become GUIDE.md so only one SKILL.md exists."""
+ out=pathlib.Path(out).resolve();out.mkdir(parents=True,exist_ok=True);n='game-development-suite';dest=out/(n+'.skill')
+ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
+  z.write(R/'skills-combined/SKILL.md',n+'/SKILL.md')
+  for d in sorted((R/'skills').iterdir()):
+   for f in sorted(d.rglob('*')):
+    r=f.relative_to(d)
+    if not f.is_file() or r.parts[0]=='agents' or '__pycache__' in r.parts:continue
+    z.write(f,pathlib.Path(n)/'modules'/d.name/('GUIDE.md' if str(r)=='SKILL.md' else r))
+  z.write(R/'docs/INTEGRATION_CONTRACT.md',n+'/docs/INTEGRATION_CONTRACT.md')
+  for f in sorted((R/'docs/domains').glob('*.md')):
+   z.writestr(n+'/docs/domains/'+f.name,re.sub(r'\[([^\]]+)\]\(\.\./\.\./[^)]+\)',r'\1 (in the repository)',f.read_text()))
+ return dest
 if __name__=='__main__':
- a=argparse.ArgumentParser();a.add_argument('output');[print(p) for p in package(a.parse_args().output)]
+ a=argparse.ArgumentParser();a.add_argument('output');o=a.parse_args().output;[print(p) for p in package(o)+[package_combined(o)]]

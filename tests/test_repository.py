@@ -53,4 +53,14 @@ class RepositoryTests(unittest.TestCase):
   s=root/'skills/game-development-systems';t=root/'training/suite'
   for a,b in ((s/'references/full-skill-tree.json',t/'tree.json'),(s/'references/full-training-suite.md',t/'README.md'),(s/'scripts/suite_gate.py',t/'suite_gate.py')):
    self.assertEqual(a.read_bytes(),b.read_bytes(),a.name)
+ def test_combined_package(self):
+  import re,tempfile,zipfile,posixpath
+  from package_skills import package_combined
+  with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(package_combined(d)) as z:
+   names=set(z.namelist());self.assertEqual([n for n in names if n.endswith('SKILL.md')],['game-development-suite/SKILL.md'])
+   self.assertEqual(len([n for n in names if n.endswith('GUIDE.md')]),len([x for x in (root/'skills').iterdir() if x.is_dir()]))
+   for n in names:
+    if n.endswith('GUIDE.md') or '/docs/' in n:
+     for l in re.findall(r'\]\(([^)#:]+)\)',z.read(n).decode()):self.assertIn(posixpath.normpath(posixpath.join(posixpath.dirname(n),l)),names,n)
+   for l in re.findall(r'`((?:modules|docs)/[^`]+\.md)`',z.read('game-development-suite/SKILL.md').decode()):self.assertIn('game-development-suite/'+l,names)
 if __name__=='__main__':unittest.main()
