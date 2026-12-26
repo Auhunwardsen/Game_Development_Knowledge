@@ -2,7 +2,7 @@
  "impact": {
   "area": "audio",
   "make": "one original impact sound",
-  "file": "mono 48 kHz 16-bit .wav, about 1.4 s",
+  "file": "mono 48 kHz 16-bit .wav, about 1.4 s. decay_s is the time for the body to fall to 37%",
   "words": "impact hit sound attack body tail punch small phone speaker peak"
  },
  "footsteps": {
@@ -14,7 +14,7 @@
  "mix": {
   "area": "audio",
   "make": "a 12 s dialogue mix",
-  "file": "3-channel 48 kHz .wav: speech stand-in, music after ducking, effects; the sum is the mix. Speech and events happen at the brief's times (event = [time, strength])",
+  "file": "3-channel 48 kHz .wav: speech stand-in, music after ducking, effects; the sum is the mix. Speech and events happen at the brief's times (event = [time, strength]), and strength 1 is a full hit",
   "words": "mix dialogue music ducking loudness peak limiter dynamics"
  },
  "explosion": {
@@ -32,7 +32,7 @@
  "material": {
   "area": "effects",
   "make": "a tiling worn-paint metal material",
-  "file": "RGB .png, four square panels left to right: base color, normal (green up), occlusion/roughness/metal, height",
+  "file": "RGB .png, four square panels left to right: base color, normal (green up), occlusion/roughness/metal, height. paint is the stored pixel color from 0 to 1, bump is the height range as a share of the tile width",
   "words": "texture material normal map metal roughness tile base color"
  },
  "door": {

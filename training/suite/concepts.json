@@ -6175,9 +6175,10 @@
  "game-dev/research-and-model-training/agent-harness-learning": {
   "concept": "Learning has two steps. The tree and exams build knowledge; the harness then hands an agent the right part of it, grades the result strictly, and keeps only lessons that prove themselves.",
   "test": "Agents with the context pack pass more new briefs than agents without it.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "check": "harness/experiments/context-1: 19 of 24 files with the pack, 10 of 24 without, p = 0.006"
  },
  "game-dev/research-and-model-training/agent-harness-learning/checked-example-sets": {
   "concept": "Train on examples you can trace: the source's own words, one exact answer, a fixed version and an open license. Write none of them with a model.",
@@ -6216,5 +6217,24 @@
   "sources": [],
   "updated": "2026-12-25",
   "check": "harness/learn_reference.py, harness/reference_finder.json"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/paired-agent-trials": {
+  "concept": "Test help for agents with matched pairs: same brief, one with the help and one without. Save the plan first, hide the grader, count every file, and check whether one task carries the whole result.",
+  "test": "The plan is in Git before the first result.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "harness/compare.py, harness/experiments/context-1"
+ },
+ "game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps/matched-hit-loudness": {
+  "concept": "Match the loudness of each take over its first 150 ms, where the hit is. Matching the peak or the whole slot leaves some takes 2 to 3 dB louder.",
+  "test": "Takes stay within 1.5 dB over the first 150 ms.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-25",
+  "check": "harness/ablate.py: 61 to 200 of 200 briefs",
+  "exams": [
+   "footsteps/takes_equal_loudness"
+  ]
  }
 }

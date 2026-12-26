@@ -79,5 +79,6 @@
  "blast/marker_size_in_picture": {"proves": ["vfx-particles/danger-area-markers", "combined-concept-exams"], "partly_tests": []},
  "blast/enough_warning": {"proves": [], "partly_tests": ["fictional-game-combat-animation/windup-and-recovery"]},
  "blast/sound_arrives_after_distance": {"proves": ["distance-sound-delay", "combined-concept-exams"], "partly_tests": []},
- "biped/control_bones_hidden": {"proves": [], "partly_tests": ["training-and-evaluation/blind-visual-tests"]}
+ "biped/control_bones_hidden": {"proves": [], "partly_tests": ["training-and-evaluation/blind-visual-tests"]},
+ "footsteps/takes_equal_loudness": {"proves": ["non-repeating-footsteps/matched-hit-loudness"], "partly_tests": []}
 }

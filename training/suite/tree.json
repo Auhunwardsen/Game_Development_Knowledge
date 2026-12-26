@@ -1,7 +1,7 @@
 {
-  "version": 9,
+  "version": 10,
   "root": "game-dev",
-  "target_sessions_minimum": 5197000,
+  "target_sessions_minimum": 5199000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -7855,6 +7855,28 @@
       "reference_wave": 1,
       "session_target": 1000,
       "scope": "The learned settings fix clearly more held-out questions than they break, and no tree branch gets worse."
+    },
+    {
+      "id": "game-dev/research-and-model-training/agent-harness-learning/paired-agent-trials",
+      "parent": "game-dev/research-and-model-training/agent-harness-learning",
+      "title": "Paired agent trials",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The plan is in Git before the first result."
+    },
+    {
+      "id": "game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps/matched-hit-loudness",
+      "parent": "game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps",
+      "title": "Matched hit loudness",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Takes stay within 1.5 dB over the first 150 ms."
     }
   ],
   "legacy_mapping": {

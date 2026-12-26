@@ -1,0 +1,127 @@
+{
+ "usage": {
+  "451831": {
+   "context": true,
+   "tokens": 85537,
+   "tool_calls": 13,
+   "seconds": 700
+  },
+  "42f2a2": {
+   "context": false,
+   "tokens": 77193,
+   "tool_calls": 10,
+   "seconds": 883
+  },
+  "378ec7": {
+   "context": false,
+   "tokens": 79310,
+   "tool_calls": 13,
+   "seconds": 834
+  },
+  "b56a29": {
+   "context": true,
+   "tokens": 81711,
+   "tool_calls": 11,
+   "seconds": 837
+  },
+  "b1c17a": {
+   "context": false,
+   "tokens": 69898,
+   "tool_calls": 13,
+   "seconds": 712
+  },
+  "45135a": {
+   "context": false,
+   "tokens": 93397,
+   "tool_calls": 8,
+   "seconds": 608
+  },
+  "22b118": {
+   "context": true,
+   "tokens": 87936,
+   "tool_calls": 15,
+   "seconds": 902
+  },
+  "ba3777": {
+   "context": true,
+   "tokens": 99590,
+   "tool_calls": 18,
+   "seconds": 829
+  }
+ },
+ "average_tokens": {
+  "with_context": 88694,
+  "without": 79950
+ },
+ "pairs": [
+  {
+   "pair": 0,
+   "with_context": 5,
+   "without": 3,
+   "of": 6
+  },
+  {
+   "pair": 1,
+   "with_context": 5,
+   "without": 3,
+   "of": 6
+  },
+  {
+   "pair": 2,
+   "with_context": 4,
+   "without": 2,
+   "of": 6
+  },
+  {
+   "pair": 3,
+   "with_context": 5,
+   "without": 2,
+   "of": 6
+  }
+ ],
+ "without_one_kind": {
+  "explosion": {
+   "fixed": 6,
+   "broke": 1,
+   "p": 0.0625
+  },
+  "impact": {
+   "fixed": 7,
+   "broke": 0,
+   "p": 0.0078
+  },
+  "material": {
+   "fixed": 9,
+   "broke": 1,
+   "p": 0.0107
+  },
+  "telegraph": {
+   "fixed": 8,
+   "broke": 1,
+   "p": 0.0195
+  },
+  "mix": {
+   "fixed": 10,
+   "broke": 1,
+   "p": 0.0059
+  },
+  "footsteps": {
+   "fixed": 10,
+   "broke": 1,
+   "p": 0.0059
+  }
+ },
+ "agents_said": [
+  "decay_s, bump and paint could be read two ways; tasks.json now defines them",
+  "no agent could listen to its sounds; all judged by numbers",
+  "several scripts were stopped by the shared machine and rerun; all files came from finished runs",
+  "every agent named real doubts, and none claimed a pass"
+ ],
+ "limits": [
+  "four agents per group; files by one agent are not independent, and counting whole agents (4 of 4 pairs better) gives p = 0.0625",
+  "the notes and the grader come from the same project, so part of the gain is knowing the house standard, such as an empty first frame",
+  "the result depends on explosions: without them p = 0.0625",
+  "agent logs could not be read; the graders were moved away and the scripts left behind touch only their own folder",
+  "one model, one day, sounds and images only; no 3D, animation or engine work"
+ ]
+}

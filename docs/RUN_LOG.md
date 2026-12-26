@@ -1,6 +1,13 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-25, agent comparison requested by the user
+- Eight agents, 24 matched files: 19 passed every check with the context pack, 10 without (p = 0.006), for about 11% more tokens. Limits are in harness/experiments/context-1/README.md; the main one is that the result leans on explosions.
+- All eight failed footstep loudness. New lesson: match the hit, 61 to 200 of 200 briefs. The older lesson compare-takes is now proven too, 182 to 200 of 200.
+- Unclear brief wording found by the agents was fixed.
+- Tree: version 10, 2 new skills.
+- Next: repeat the comparison on new kinds (door, wall kit, vase, animation), and drop pack parts that did not help, such as the mix.
+
 ## 2026-12-25, training data for the harness, requested by the user
 - Data: 14,400 checked examples, 800 per tree branch, from 23 openly licensed official sources. 400 of 400 sampled examples match their source. About 40,000 more are in reserve.
 - Learned: the reference finder improved on 3,227 held-out questions, first place 25.6% to 32.6% and first eight 54.6% to 61.1%. Adopted.

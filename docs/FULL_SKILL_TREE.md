@@ -1,6 +1,6 @@
-# Version 9 skill tree
+# Version 10 skill tree
 
-766 skills in 18 tree branches. Version 9 adds 4 skills on training data. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+768 skills in 18 tree branches. Version 10 adds 2 skills from the first agent comparison. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -233,6 +233,7 @@
     - Ambience (`game-dev/audio-and-music/sound-modeling/ambience`)
     - Sound Variation (`game-dev/audio-and-music/sound-modeling/sound-variation`)
       - Non repeating footsteps (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps`)
+        - Matched hit loudness (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps/matched-hit-loudness`)
   - Audio modeling (`game-dev/audio-and-music/audio-modeling`)
     - Sampling (`game-dev/audio-and-music/audio-modeling/sampling`)
     - Signal Processing (`game-dev/audio-and-music/audio-modeling/signal-processing`)
@@ -600,6 +601,7 @@
     - Steady data growth (`game-dev/research-and-model-training/agent-harness-learning/steady-data-growth`)
     - Benchmark contamination (`game-dev/research-and-model-training/agent-harness-learning/benchmark-contamination`)
     - Reference finding (`game-dev/research-and-model-training/agent-harness-learning/reference-finding`)
+    - Paired agent trials (`game-dev/research-and-model-training/agent-harness-learning/paired-agent-trials`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

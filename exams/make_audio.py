@@ -28,7 +28,7 @@ def footsteps(r,b,F=None):
   if F=='same_take_repeated' and one is not None:x=one.copy()
   else:
    for _ in range(30): # record another take if this one sounds too much like an earlier one
-    n=int(.35*SR);h=np.sin(2*np.pi*r.uniform(60,125)*np.arange(n)/SR)*env(n,.003,.03);g=filt(r.normal(size=n),[r.uniform(400,900),r.uniform(3000,7000)],'bandpass')*env(n,.002,r.uniform(.02,.05));k=int(r.uniform(.06,.11)*SR);toe=np.r_[np.zeros(k),g[:n-k]]*r.uniform(.3,.6);x=h+g/abs(g).max()+toe/abs(g).max();x=fade(x);x*=.09/np.sqrt((x[:int(.15*SR)]**2).mean())
+    n=int(.35*SR);h=np.sin(2*np.pi*r.uniform(60,125)*np.arange(n)/SR)*env(n,.003,.03);g=filt(r.normal(size=n),[r.uniform(400,900),r.uniform(3000,7000)],'bandpass')*env(n,.002,r.uniform(.02,.05));k=int(r.uniform(.06,.11)*SR);toe=np.r_[np.zeros(k),g[:n-k]]*r.uniform(.3,.6);x=h+g/abs(g).max()+toe/abs(g).max();x=fade(x);x*=.4/abs(x).max() if OFF('match-hit-loudness') else .09/np.sqrt((x[:int(.15*SR)]**2).mean()) # match the hit itself, not the peak or the whole slot
     if OFF('compare-takes') or all(same(x,q)<.7 for q in out):break
   one=x
   if F=='one_take_louder' and i==2:x=x*2.2
@@ -101,6 +101,7 @@ def srt(b,F=None):
   if F=='text_too_fast':e0=s0+len(s)/40
   o.append(f'{i+1}\n{f(s0)} --> {f(e0)}\n{s}\n')
  return '\n'.join(o)
+ONLY=os.environ.get('ONLY_KIND')
 MAKE=dict(impact=impact,footsteps=footsteps,music=music,mix=mix,spatial=spatial,voice=voice)
 def main(O,seed):
  import grade_audio as G
@@ -109,6 +110,7 @@ def main(O,seed):
  B=dict(impact=dict(pitch_hz=u(70,180),decay_s=u(.08,.2)),footsteps=dict(takes=6),music=dict(bpm=int(r.integers(80,140)),bars=4,root_hz=u(200,280),motif=[0]+[int(x) for x in r.choice([1,2,3,4,5],3,False)]),mix=dict(target_lufs=-16,speech_s=[[a,a+3],[a+5.,a+8]],events=[[a+3.7,1.],[a+4.4,.25],[a+8.8,1.],[a+9.5,.25]]),spatial=dict(distances_m=[2,10,30,60,120]),voice=dict(lines=L,length_s=round(T+.6,2)))
  (O/'audio.json').write_text(json.dumps(B,indent=1))
  for k,f in MAKE.items():
+  if ONLY and k!=ONLY:continue
   for F in (None,*G.FAULTS[k]):
    p=O/(k+('--'+F if F else '')+'.wav');save(p,f(np.random.default_rng([seed,4]),B[k],F))
    if k=='voice':p.with_suffix('.srt').write_text(srt(B[k],F))
