@@ -90,3 +90,7 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 - `tools/install_global_agents.py` links or copies `skills/*` for five agents and keeps one marked block in three instruction files. Flags: `--agents`, `--mode`, `--home`, `--dry-run`, `--uninstall`.
 - `tests/test_install_global_agents.py`: 15 tests in temporary homes. The first check found ways to lose or misread user files; all are fixed and tested. Covers dry run, both modes, running twice, uninstall, name clashes, edited copies, blocked links, moved clones.
 - Tested on Linux with Python 3.13 only. Not run on Windows or macOS, and not loaded inside the five agents themselves. README has the steps.
+
+## Phase 5A: characters and motion, 7 guides and the animation skill (2026-12-25)
+- Rewritten to one layout: look up first, rules and budgets, engine differences, failures, checks, links, limits. Every rule is tagged tested, documented or starting point.
+- Gate: audit 0 errors, repository tests pass.

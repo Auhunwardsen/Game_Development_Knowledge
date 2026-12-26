@@ -1,40 +1,39 @@
 # Fictional fighting choreography
+Covers staged, non-contact exchanges between characters for the camera. Primary category: `fictional-fighting-choreography`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `fictional-fighting-choreography`.
+## Look up first
+`python3 tools/concepts.py --brief "staged fight choreography anticipation"`
 
-## Mechanisms and design intent
-Stage performance, readable intent, anticipation, contact-free choreography and recovery; distinguish character pose from real-world fighting technique.
+## Rules and budgets
+- Animate both performers together from shared key poses in one scene on one timeline. [D] ([in-betweening study](https://arxiv.org/html/2510.00314v1))
+- The reaction starts within 2 frames of the contact beat. [S]
+- Keep a 5 to 15 cm gap between bodies and hide it with the camera angle; 0 frames of mesh overlap. [S]
+- Hold strong key poses 3 to 8 frames at 60 fps before and after fast moves. [S]
+- Reactions travel through the body: head, chest, then hips, 2 to 4 frames apart. [S]
+- Vary rhythm: beat spacing changes by at least 30% somewhere in every 4 beats. [S]
+- Each exchange ends within 0.3 s of blend of a ready stance, so exchanges chain. [S]
+- Planted feet drift under 1 cm and a looped exchange closes within 2 mm for both performers. [T] ([batch 0003](../../training/suite/batches/0003/README.md), single rigs)
 
-## Implementation approach
-Create original phase sequences and partner timing, check safe virtual separation; use event markers for fictional feedback and transition back to locomotion.
+## Across engines
+- Author both actors relative to one shared origin and store each start offset and facing. Separate origins drift apart on import. [S]
+- Forward differs: Godot -Z, Unreal +X (Z up, cm), Unity +Z (left-handed), glTF +Z. A wrong turn or mirror swaps who stands where. [S]
+- Start both clips on the same tick and use one time source; independent state machines slip by frames. [S]
+- Root motion on two actors accumulates error. Snap to the shared origin at the start of each exchange. [S]
+- In Blender, export each armature as its own clip over the same frame range; check FBX root scale 100. [S]
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+## Common failures
+- Reaction looks early or late -> clips trimmed differently -> same frame range and a shared contact marker.
+- Arms cross through a torso -> retarget to other proportions -> recheck gaps per character pair.
+- Move reads as nothing -> performer between camera and contact -> restage for the chosen view.
+- Metronome feel -> equal beats -> add pauses and quick bursts.
+- Gap visible on a free camera -> staged for one angle -> limit the camera or close the gap with IK.
 
-## Data contract
-Character rig, action phase, virtual target zone, inter-character transforms, contact proxy, interruption/recovery.
+## Checks
+No exam measures two performers. Tier A checks that cover one rig at a time: `biped/loops_close`, `biped/knees_bend_forward`, `mocap/root_motion_continuous`, `mocap/foot_slide`, `runtime/effect_matches_pose_at_any_speed`.
+Grade one rig with `python3 exams/run.py --file KIND FILE BRIEF.json`; review the pair by eye from the game camera and a side view.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [game combat](fictional-game-combat-animation.md), [cameras](lighting-camera-cinematics.md), [emotes](expressive-emotes.md). Needed: both rigs and heights, camera path, contact markers, interruption rule.
 
-## Example and acceptance tests
-Noncontact theatrical duel or dance-like exchange; test timing, interpenetration, posed silhouette, interruption and loop reset.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Human movement, camera, fictional equipment, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No real-world attack or training instructions; game-only visual choreography.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Safety: visual choreography for games only. No real-world attack or training instructions. Pair spacing, sync and readability are untested here.
