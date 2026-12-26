@@ -1,40 +1,39 @@
 # Stunt animation
+Covers staged vaults, falls, impacts and recoveries for games and cinematics. Primary category: `cinematic-stunts`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `cinematic-stunts`.
+## Look up first
+`python3 tools/concepts.py --brief "cinematic stunt takeoff landing"`
 
-## Mechanisms and design intent
-Intent, preparation, support transitions, impact, recovery; key whole-body constraints before secondary motion.
+## Rules and budgets
+- Takeoff, flight and landing form one path of the body center; airborne height fits a parabola with 8.3 to 11.3 m/s2 downward. [T] (exam threshold)
+- Flight time matches height: about 0.45 s up and down for a 0.25 m rise, 0.64 s for 0.5 m (t = 2 x sqrt(2h/9.81)). [S]
+- Crouch at least 8 cm before takeoff and absorb at least 6 cm on landing. [T] (exam threshold)
+- A planted hand or foot drifts under 1 cm while it carries weight; only walking feet were measured. [S]
+- Bone lengths stay constant within 1 mm through contact and IK. [S]
+- A fall lands in sequence over 3 or more frames (for example hip, back, shoulder), never all at once. [S]
+- Recovery is about as long as the fall or longer: find support, lift the chest, then rise. [S]
+- Blend from a ragdoll back to animation over 0.2 to 0.4 s from a matched pose, within joint limits. [S]
 
-## Implementation approach
-Plan root and COM trajectory; schedule feet/hand contacts, solve IK; blend FK and dynamic reaction; use pose-space safety and reject impossible contact.
+## Across engines
+- Gravity defaults differ in units: 9.8 m/s2 in Godot and about 9.81 in Unity, 980 cm/s2 in Unreal. A clip must match the game's value, not Earth's, if the game changes it. [S]
+- For root-driven stunts keep the root path in the clip; for physics-driven ones, export in place and let the capsule fly. Never both. [S]
+- Unreal needs a root bone with motion data and root motion enabled per asset. [D] ([root motion](https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine))
+- Ledge height and grab points convert with the axes: Y up (Godot, Unity, glTF), Z up (Unreal). [S]
+- glTF keeps meters; after FBX export check the root for scale 100 before trusting distances. [S]
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+## Common failures
+- Floaty jump -> evenly spaced keys in the air -> fit height to gravity.
+- Stiff landing -> no knee and hip give -> add the dip and follow-through.
+- Character snaps through a ledge -> one clip for all heights -> warp the root to the measured ledge, or pick by height range.
+- Ragdoll explodes on blend -> pose starts inside geometry or past limits -> resolve overlap first.
+- Camera hides the contact -> staged for one view -> review from 3 views.
 
-## Data contract
-Morphology, support geometry, surface normal, phase graph, contact anchors, root curve, joint limits, body proxy.
+## Checks
+Tier A: `biped/jump_follows_gravity`, `biped/jump_crouches_first`, `biped/landing_absorbs`, `biped/knees_bend_forward`, `mocap/root_motion_continuous`, `mocap/foot_slide`, `replay/fixed_step_independent`.
+Build with `BPY_PYTHON exams/make_animations.py /tmp/stunt/1 1`, grade with `python3 exams/run.py /tmp/stunt animations`. Engine runs: `python3 exams/run.py --tier b`.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [locomotion](locomotion-traversal.md), [physics](physics-destruction.md), [cameras](lighting-camera-cinematics.md), [environments](environments-architecture-terrain.md). Needed: support geometry, surface normal, body proxy, game gravity, camera path.
 
-## Example and acceptance tests
-Crouch to brace, controlled fictional vault, fall recovery; compare stance continuity, grounded contacts, penetration, angular acceleration and playback from three views.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Locomotion, physics, cameras, environments. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No measured injury/force inference; avoid copying a stunt recording; complex acrobatics need physical validation.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Game animation only: it gives no real stunt, injury or force advice. Do not copy a recorded stunt. Vaults, falls and ragdoll recovery have no exam.

@@ -5,6 +5,7 @@ Recordings resolved by relative_path in the provenance manifest. Requires NumPy,
 import argparse, ctypes, hashlib, json, subprocess, time
 from pathlib import Path
 import numpy as np
+import sys;sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parents[3]/'skills/human-animation/scripts')) # the one shared copy
 from learn_motion_prior import canonical_windows, scores, predict, NAMES
 BASE=Path(__file__).resolve().parent.parent
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()

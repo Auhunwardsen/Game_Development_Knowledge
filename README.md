@@ -1,30 +1,100 @@
-# Game Development Knowledge Repository
-A private, portable, model- and agent-readable source of reusable game-development skills, original prototypes and auditable research. Separate from other projects.
+# Game Development Knowledge
+An open, vendor-neutral knowledge base for making 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
-## What is here today
-- Four account skill snapshots: Natural Human Animation, Game Development Systems, Multimodal Modeling, and Game Creation Toolchain.
-- 26 domain specifications, a shared integration contract, source and experiment governance, and agent onboarding instructions.
-- Historical human-motion experiment: 33 actual recordings (not bundled), 14,616 indexed clip metadata rows (not source animation), earlier 1,000-fit results, 1,000,000 readout updates and 10,000 post updates. The measured stronger previous model was retained; the catalogs are rights-gated.
-- First original human animation batch: 12 editable BVH prototypes numerically tested, not visually approved or training-approved. No other completed category assets are implied.
-- Additional five-specialty modeling research and fine/post-tuning plan: [multimodal modeling](docs/MULTIMODAL_MODELING.md); separate reference and training gates.
-- Research and cumulative wave gate: 26 categories, 5,000 new approved items per category per each of 3 initial waves, 500 additional per category in later waves, with at least 10,000 new deduplicated references per wave. New independent fits require appropriate datasets and compute; 130,000 per wave is a target, not executed training.
+## For people
+| You want | Go to |
+|---|---|
+| The topics | [docs/INDEX.md](docs/INDEX.md) |
+| The skill tree | [docs/FULL_SKILL_TREE.md](docs/FULL_SKILL_TREE.md), with a rule and a test for each skill in [docs/CONCEPTS.md](docs/CONCEPTS.md) |
+| What is tested and what is not | [docs/LEARNING_SCOPE.md](docs/LEARNING_SCOPE.md) |
+| Research behind the rules | [docs/SCIENTIFIC_EVIDENCE.md](docs/SCIENTIFIC_EVIDENCE.md) |
+| Working examples | `lab/godot/`, `lab/blender/` |
+| Tools and how they connect | [docs/GAME_CREATION_TOOLCHAIN.md](docs/GAME_CREATION_TOOLCHAIN.md) |
+| What changed, run by run | [docs/RUN_LOG.md](docs/RUN_LOG.md) |
 
-- [Game creation toolchain](docs/GAME_CREATION_TOOLCHAIN.md): 12-track application coverage, separate training targets and an actual Blender/Godot/FFmpeg smoke test.
+`main` is the reviewed version. `learned/latest` is the newest one that passed every check.
 
-## Fast agent onboarding
-Read AGENTS.md, then docs/INDEX.md. Select the category specification and skills relevant to your task; read full evidence for empirical claims. Do not load every large file into context. Use tools/search_knowledge.py for targeted retrieval, tools/audit_repository.py for local consistency; run python -m unittest discover -s tests. Use skills/game-development-systems/scripts/wave_gate.py for declared gate only. Review original file sources and tests. Do not equate document text, synthetic prototypes, training steps, or index records with learned validated abilities.
+**What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
 
-## Git usage
-This repository can be cloned from its exported Git bundle, e.g. `git clone Game_Development_Knowledge.bundle game-development-knowledge`. It contains actual Git history and can be independently hosted on a new private remote once authorized. The ZIP also contains an ordinary source snapshot for users who do not use Git. To update a previously cloned repo using a later bundle: `git fetch /path/to/Game_Development_Knowledge.bundle main && git merge --ff-only FETCH_HEAD`. If the local branch diverged, stop and review differences rather than force-pushing or resetting work.
+## For any AI agent
+1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
+2. Ask for only what you need: `python3 tools/concepts.py --brief "vehicles"` or `python3 tools/search_knowledge.py "physics timestep"`.
+3. Check your result: `python3 exams/run.py --tier a`, then `--tier b` for the tools you have. Missing tools are reported as `SKIPPED`.
+
+Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional: `lab/run_lab.sh APPS_DIR` and `lab/install_tools.sh APPS_DIR` install most of them.
+
+## Global Cross-Agent Setup
+Installs the four skills and a short pointer to this repository for every AI coding agent on your computer, once. Needs Git and Python 3.11 or later.
+
+**macOS or Linux**
+```bash
+# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest && git pull)
+git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git ~/Game_Development_Knowledge
+cd ~/Game_Development_Knowledge
+# 2. Preview. This changes nothing.
+python3 tools/install_global_agents.py --dry-run
+# 3. Install for all agents. To choose agents, or copy instead of linking, use this line instead:
+#    python3 tools/install_global_agents.py --agents claude,codex --mode copy
+python3 tools/install_global_agents.py
+# 4. Check: running the same command again should say "nothing to do"
+python3 tools/install_global_agents.py
+ls -l ~/.agents/skills ~/.claude/skills; grep -A3 "Game_Development_Knowledge:START" ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/GEMINI.md
+```
+
+**Windows (PowerShell).** If `python3` is not found, type `py` instead.
+```powershell
+# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest; git pull)
+git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git "$HOME\Game_Development_Knowledge"
+cd "$HOME\Game_Development_Knowledge"
+# 2. Preview. This changes nothing.
+python3 tools/install_global_agents.py --dry-run
+# 3. Install for all agents. To choose agents, or copy instead of linking, use this line instead:
+#    python3 tools/install_global_agents.py --agents claude,codex --mode copy
+python3 tools/install_global_agents.py
+# 4. Check: running the same command again should say "nothing to do"
+python3 tools/install_global_agents.py
+Get-ChildItem "$HOME\.agents\skills", "$HOME\.claude\skills"
+Select-String "Game_Development_Knowledge:START" "$HOME\.claude\CLAUDE.md", "$HOME\.codex\AGENTS.md", "$HOME\.gemini\GEMINI.md"
+```
+
+| Agent | Skills go to | Pointer goes in |
+|---|---|---|
+| `agents` (shared) | `~/.agents/skills/` | none |
+| `claude` | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
+| `codex` | `~/.agents/skills/`, and `~/.codex/skills/` if it exists | `~/.codex/AGENTS.md` |
+| `gemini` | `~/.gemini/skills/` | `~/.gemini/GEMINI.md` |
+| `copilot` | `~/.copilot/skills/` | none |
+
+- **Restart** or reload each agent, terminal session or editor afterwards, so it reads the new files.
+- **Updating:** links follow the clone, so `git pull` is enough. In copy mode, run the same install command again after `git pull`. Keep the clone where it is; if you move it, run the installer again.
+- **Windows links** need Developer Mode or an administrator window. Without them the installer says so and copies instead.
+- **Your files are safe.** Only the marked block is written in instruction files. A skill of yours with the same name, or a copy you have edited, is left alone and reported.
+- An agent that reads both its own folder and `~/.agents/skills/` may list a skill twice. Leave `agents` out of `--agents` to avoid it.
+- The pointer makes those agents read this repository's instructions for game work, including later versions you pull.
+
+**5. Uninstall** (same on every system): `python3 tools/install_global_agents.py --uninstall`. An instruction file that held only the block stays, empty.
+
+## Worker roles
+| Role | Work |
+|---|---|
+| [game-specialist](agents/roles/game-specialist.md) | gameplay, physics, AI, multiplayer, levels, UI, story, performance |
+| [asset-toolchain](agents/roles/asset-toolchain.md) | models, textures, shaders, sound, export and import |
+| [human-animation](agents/roles/human-animation.md) | motion, rigs, BVH |
+| [qa-grader](agents/roles/qa-grader.md) | read-only checking |
+
+Workers never push or change the learning record. They end with `Retrain candidates`, which the curator uses.
+
+## Retraining loop (curator only)
+[retrain-curator](agents/roles/retrain-curator.md) runs it: pull, learn from failures and new sources, test, record, push. Its numbers and limits are in that file. Background: [training suite](training/suite/README.md), [harness](harness/README.md), [exams](exams/README.md), [maintenance](docs/MAINTENANCE.md).
+
+To start a run, give an agent this:
+> Act as agents/roles/retrain-curator.md. Start with python3 harness/sync.py start retrain/batch-next. Ingest all Retrain candidates from recent worker runs, target the shallowest branches in docs/LEARNING_SCOPE.md, satisfy all numerical contracts, regenerate docs/FULL_SKILL_TREE.md and sync mirrors if tree.json changed, pass all gates and ablations with zero regressions, run one final 3-agent release audit, log to docs/RUN_LOG.md, and push via python3 harness/sync.py finish.
 
 ## Scope and rights
-Private research copy. External sources, model weights, and included factual index have distinct provenance; training permissions and redistribution permissions are separate. Do not publicly publish without auditing rights and user authorization. See docs/RESEARCH_AND_TRAINING.md and source attribution manifests. No raw mocap data included. No actual 400-game survey claimed. The domain specifications are engineering guidance, not 26 implemented or validated game subsystems. No foundation-model weights are altered.
-
-## Full recursive training suite
-[Skill family tree](docs/FULL_SKILL_TREE.md) and [training contract](training/suite/README.md): 18 top-level branches, 671 non-root nodes after two expansions, 10,000 fresh reference assignments per node per wave, 5,102,000 independent end-to-end retraining-session target. First batch: 17 inspected source excerpts, 3 unverified leads, 320 real optimizer updates in a synthetic pipeline-only experiment; zero formal completed sessions. Existing program evidence remains separate.
-
-Batch 0002 (2026-12-25): [physics timestep and tunneling check](training/suite/batches/0002/README.md), 9 inspected sources, no training sessions.
-
-Batch 0003 (2026-12-25): [engine lab and retraining](training/suite/batches/0003/README.md). Blender and Godot run from `lab/run_lab.sh`; 18 gameplay checks pass on two physics engines; 224 real training runs. Tree version 4 has 699 skills. [Evidence by branch](docs/SCIENTIFIC_EVIDENCE.md) covers all 18 branches. Branch `learned/latest` always holds the newest verified knowledge.
-
-Batch 0004 (2026-12-25): [51 new sources, round 3 retraining and physics limits](training/suite/batches/0004/README.md). Every retraining must now add at least 50 new inspected sources.
+- **This repository is public.** Anyone can read it.
+- **No license has been chosen for the original work here** (guides, scripts, examples, synthetic assets). Until the owner adds a `LICENSE` file, normal copyright applies: being able to read it is not permission to reuse it.
+- **Third-party text keeps its own license.** `harness/datasets/items/` quotes short passages from open-source projects, credited with license links in [harness/datasets/NOTICE.md](harness/datasets/NOTICE.md). GPL, LGPL and Creative Commons terms still apply to those passages.
+- **Research sources** in `training/suite/ledger.json` and `docs/SCIENTIFIC_EVIDENCE.md` are links with short findings in our own words. The works belong to their authors.
+- **Motion data.** No raw recordings are included. The HumanML3D index is a list of file names from [its official repository](https://github.com/EricGuo5513/HumanML3D), not motion. Derived results credit HOLD and G1 Moves (CC BY 4.0) in [training/human-motion/README.md](training/human-motion/README.md).
+- **Training on a source and redistributing it are separate permissions.** Neither follows from a page being public. See [docs/RESEARCH_AND_TRAINING.md](docs/RESEARCH_AND_TRAINING.md).
+- Never commit secrets, personal data, or recordings of people without consent.

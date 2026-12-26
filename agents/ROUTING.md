@@ -1,0 +1,43 @@
+# Pick one role
+Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
+
+| The task is about | Role | Tier | Permission |
+|---|---|---|---|
+| Gameplay, physics, AI, multiplayer, levels, UI, story, saves, performance | [game-specialist](roles/game-specialist.md) | `primary-builder` | `scoped-write` |
+| Models, textures, shaders, sound, music, export, import, engine and tool pipelines | [asset-toolchain](roles/asset-toolchain.md) | `primary-builder` | `scoped-write` |
+| Human or creature motion, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
+| Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
+| Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
+
+If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
+
+## Tiers
+Names describe ability, not a product. Map them to whatever models you have.
+- `primary-builder`: a strong model. Design, building, hard fixes.
+- `fast-readonly-verifier`: a fast, cheap model. Running checks, finding files, formatting.
+- `curator`: the strongest model available. Changes what every later agent will read.
+
+## Permissions
+- `read-only`: changes no tracked file. Scratch files go outside the repository.
+- `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and never push.
+- `retrain-write`: may change the learning record, through `harness/sync.py` only.
+
+Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you changed, and `harness/sync.py` refuses any role but the curator.
+
+## Stop and report, for every role
+- More than **10** tests fail.
+- A headless engine run takes longer than **300 s**.
+- A **required** tool is missing. A missing optional tool is `SKIPPED (<binary/env var> not available)`; carry on.
+- The same check still fails after **3** attempts. Mark it `UNCHECKED`.
+
+## Retrain candidates
+Every worker report ends with this block. Write `none` if there is nothing.
+```
+Retrain candidates
+- skill: <closest tree path, or NEW under <parent path>>
+  failed: <check or behavior that failed, with the measured value>
+  cause: <what was wrong>
+  rule: <the concrete rule that fixed it>
+  check: <how to test it, and a broken version that must fail>
+  source: <page, paper or engine run that supports it, or "observed only">
+```

@@ -1,48 +1,39 @@
 # Gameplay progression/inventory
+Items, resources, cooldowns, progression, economy and transactions in a game. Primary category: `gameplay-progression-inventory`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `gameplay-progression-inventory`.
+## Look up first
+`python3 tools/concepts.py --brief "gameplay progression inventory"`
 
-## Mechanisms and design intent
-Game-only resources, inventory ownership, ability cooldowns, progression, economy balance and transactions.
+## Rules and budgets
+- Fuzz trades and crafting with repeated request IDs and assert total value is unchanged: 20,000 random requests passed. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Log every gain and loss of a resource; the log finds the exact step of a leak, the total only shows there is one. [T] ([0006](../../training/suite/batches/0006/README.md))
+- A move checks space and ownership first and then happens completely or not at all: 0 items destroyed by a full bag. [S]
+- Reject non-positive or over-cap quantities on the authority side (1 <= n <= stack cap). [S]
+- Each command has a unique ID and applies once; persist applied IDs with the save. [S]
+- Use integers for currency and counts; 0 floating-point money. [S]
+- Cooldowns use simulation ticks, not wall-clock time, so pause and time changes are fair. [S]
+- Random rewards: a shuffle bag or a pity limit (guarantee within N draws, state N). [S]
+- Simulate at least 1,000 sessions for economy balance, then confirm with people; simulated balancing helped unevenly across levels. Session count [S]; study [D] ([CoG 2024](https://arxiv.org/pdf/2407.11396)).
 
-## Implementation approach
-Use atomic state changes, idempotent command IDs, invariants and validation, deterministic scenario tests; expose UI projection only.
+## Across engines
+- Keep item definitions in data with stable string IDs: Godot Resources or JSON, Unreal DataTables or data assets, Unity ScriptableObjects. [S]
+- Never save an engine object reference or asset path as the item identity; renames break saves. [S]
+- Unreal ships an ability system for costs and cooldowns; check built-ins before writing one ([D](https://dev.epicgames.com/documentation/unreal-engine/gameplay-systems-in-unreal-engine?lang=en-US)).
+- ScriptableObjects and Godot Resources are shared instances: keep per-player state outside them. [S]
+- World pickups use the engine's units (cm in Unreal, m in Godot and Unity); inventory logic should not depend on them. [S]
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+## Common failures
+- Duplicated item -> drop and save race, or retried request -> one transaction, idempotent ID.
+- Negative balance -> check and spend in separate steps -> atomic update on the authority.
+- One player's upgrade changes all -> shared data asset mutated -> copy into instance state.
+- Old save loses items -> item ID renamed -> alias table and migration.
+- Screen disagrees with truth -> UI holds its own counts -> render from state.
 
-## Engine-tested guidance (batch 0003)
-- Fuzz trades with repeated request IDs and check total value never changes. 20,000 random requests passed.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Checks
+`session/server_owns_state` (duplicate event IDs apply once, out-of-range requests rejected) and `session/save_round_trip` (Tier A). Engine lab `t_inventory` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
 
-## Tested guidance (batch 0006)
-- Log every gain and loss of a resource. The log finds the exact step of a leak; the total only shows there is one.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: item and ability IDs, caps, award events. Related: [narrative](single-player-narrative.md), [networking](multiplayer-networking.md), [persistence](world-simulation-persistence.md), [UI](ui-ux-accessibility.md), [props](interactive-props.md).
 
-## Data contract
-Item/ability IDs, counts/caps, cost and award rules, event IDs, state version, balance metrics.
-
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Craft original utility component and exchange through co-op inventory; test duplication, rollback, insufficient resources and accessibility.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Networking, narrative, props, animation. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Virtual game system only; not real-world financial or gambling advice.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Balance, fun and long-term economy are untested; no real players. Virtual game systems only, not real-world financial or gambling advice; follow platform and local rules for paid random items.

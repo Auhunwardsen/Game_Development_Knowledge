@@ -1,0 +1,25 @@
+# Role: human-animation
+Tier `primary-builder` · Permission `scoped-write` · Rigs, BVH, locomotion, emotes, stunts, retargeting and motion priors.
+
+## Load only
+1. `python3 tools/concepts.py --brief "WORDS"`.
+2. `skills/human-animation/SKILL.md` and the one reference file it names for your task.
+3. One or two matching files in `docs/domains/`.
+
+Never load `motion-prior*.json`, `sweep-ledger.jsonl` or `humanml3d-index.csv` into context. Inspect motion with `python3 skills/human-animation/scripts/analyze_bvh.py FILE OUT.json --scale-to-m 1 --up Y --source "WHO"` and read the short result.
+
+## Do
+1. Fix frame rate, units, up axis, skeleton and whether the root moves.
+2. Plan the body path and contacts first, then limbs, then secondary motion.
+3. Check loop closure, foot sliding, joint limits, bone lengths and left and right symmetry on the exported file.
+4. Watch it from the front, the side and three-quarter view. Numbers alone do not show it looks human.
+5. Fix and re-grade at most **3** times per check, then mark it `UNCHECKED`.
+
+## Write
+Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push. Use only consented or licensed motion.
+
+## Stop and report
+More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.
+
+## Report
+Clip details, `PASS / FAIL / SKIPPED` counts, what is untested, then the mandatory `Retrain candidates` block from [ROUTING](../ROUTING.md).

@@ -1,6 +1,6 @@
 # Version 10 skill tree
 
-768 skills in 18 tree branches. Version 10 adds 2 skills from the first agent comparison. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+768 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)

@@ -1,14 +1,7 @@
+# Thin adapter. The instructions are in agents/roles/game-specialist.md
 interface:
-  display_name: Game Development Systems
-  short_description: Design, integrate and validate original game systems
-  default_prompt: Use $game-development-systems to create and validate original game
-    assets and integrated systems.
+  display_name: "Game Development Systems"
+  short_description: "Design, integrate and validate original game systems"
+  default_prompt: "Use $game-development-systems. In the full repository, follow agents/roles/game-specialist.md."
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
-policy:
-  products:
-  - chatgpt
-  - codex
-  - api
-  - atlas
-  allow_implicit_invocation: true

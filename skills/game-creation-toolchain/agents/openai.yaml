@@ -1,4 +1,5 @@
+# Thin adapter. The instructions are in agents/roles/asset-toolchain.md
 interface:
   display_name: "Game Creation Toolchain"
   short_description: "Build and validate cross-application game pipelines"
-  default_prompt: "Use $game-creation-toolchain to create and validate an interoperable original game asset pipeline."
+  default_prompt: "Use $game-creation-toolchain. In the full repository, follow agents/roles/asset-toolchain.md."

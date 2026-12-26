@@ -11,6 +11,21 @@ Concepts are checked on finished files, not on descriptions. A maker builds an a
 | Runtime | effect cleanup, effects on animation events, door, wall kit, planted feet | played in Godot |
 | Recognition | naming nine movements from video, and from one picture | `.mp4` |
 
+## Six test tracks, two tiers
+`python3 exams/run.py --tier a` runs offline with Python, NumPy, SciPy and Pillow: a fresh random brief, every check, and a broken twin for each new check. `--tier b` runs real programs and prints `SKIPPED (<name> not available)` for missing ones; `--all` runs both. `--tools` lists what was found, and `lab/install_tools.sh APPS_DIR` installs most of it. Programs are found through PATH, `APPS_DIR`, or variables such as `GODOT_BIN` and `UE_ROOT`. A broken twin that is not caught is a FAIL.
+
+| Track | Tier A graders | Tier B |
+|---|---|---|
+| 1 Unreal compatibility | `grade_unreal.py` (scale, axes, names, collision, detail levels, packed textures, FBX settings) | Blender FBX export; Unreal automation in `lab/unreal/`, judged only by a fresh `index.json` |
+| 2 Audio and music | `grade_audio.py`, `grade_audiotech.py` (format, true peak, LUFS, DC offset, tail, loop click, phase) | Pure Data, FluidSynth, FFmpeg, SoX, Godot audio, in `lab/audio/` |
+| 3 Geometry, rigging, motion | `grade_interchange.py` for any `.glb` or `.bvh`; `grade_models.py` and `grade_animations.py` for the Blender-made sets | glTF validator, glTF Transform, OpenUSD, assimp, Blender, Godot |
+| 4 Shaders and materials | `grade_shaders.py`, `grade_effects.py` (a style lint, not a compiler; texture and KTX2 checks) | glslang with spirv-val, naga, dxc, Godot compile and a picture compared with the formula, in `lab/shaders/` |
+| 5 Physics, gameplay, multiplayer | `grade_systems.py` (fixed step, replay hash, tunneling, server authority, saves) | the full lab on Jolt and Godot Physics |
+| 6 Performance and streaming | `grade_performance.py` (triangles, bones, texture memory, draw calls) | Godot load test, CPU and memory only, in `lab/performance/` |
+
+Tier A outcomes of each recorded round are in `training/suite/exams.json`. The latest Tier B table is `lab/report_tier_b.json`.
+
+## The hands-on set
 Run all: `lab/run_lab.sh APPS_DIR`, then `exams/run_all.sh APPS_DIR WORK_DIR FIRST_SEED COUNT` with seeds not used before (see training/suite/exams.json).
 Grade your own asset: `python3 exams/run.py --file door my_door.glb brief.json`. The grader expects the part names used in `make_models.py`, such as `Door`, `Frame` and `Socket_Hand_Out`; copy the brief layout from that maker.
 Recognition: make clips with `make_animations.py OUT SEED good`, then `python3 exams/recognize.py CLIPS --write`. For a blind test use `--blind OUT N`, write answers, then `--score KEY ANSWERS`. Do not open the key first.
@@ -22,4 +37,4 @@ Rules
 - Every new check needs a broken twin before it can prove a concept.
 - Look at the pictures too (`preview.py`). The first round passed with a control bone showing through the floor.
 
-Limits: assets are simple and synthetic, made by our own scripts, and the same author wrote makers and graders. Passing shows the technique works to a stated tolerance. It does not show that a player will like the result. Voices are buzz tones, not speech. Recognition covers nine clean, single-character movements. Nothing here has run in Unreal.
+Limits: assets are simple and synthetic, made by our own scripts, and the same author wrote makers and graders. Passing shows the technique works to a stated tolerance. It does not show that a player will like the result. Voices are buzz tones, not speech. Recognition covers nine clean, single-character movements. Nothing here has run in the Unreal editor, and the project in `lab/unreal/` has never been built.

@@ -1,44 +1,44 @@
 # VFX and particles
+Gameplay effects: lifetime, pools, readability, flipbooks, transparency and budgets. Primary category: `vfx-particles` (unchanged). Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `vfx-particles`.
+## Look up first
+`python3 tools/concepts.py --brief "particle emitter effect readability"`
 
-## Mechanisms and design intent
-Readable effects, lifetime, emissions, spatial triggers, transparency and resource budgets.
+## Rules and budgets
+- Effects live in a capped pool: a lab burst stayed at 64 live and dropped 140 overflow. [T] ([lab report](../../lab/report_jolt.json))
+- Flipbook: first frame under 5% of peak opacity, last under 2%, brightest within the first 20%, cell edge under 2%, coverage over 45%. [T] (`explosion/*` limits at 30 fps)
+- At most 3 flashes in any second. [T] (`explosion/no_strobing`; not a certification)
+- Danger marker edge is within 10 cm of the damage radius and has at least 3:1 contrast on dirt, sand, grass and snow. [T] (`telegraph/*`)
+- Every emitter has an end and an owner; live count returns to 0 after a fight. [T] (`runtime/effects_clean_up`)
+- Budget: at most 4 layers of screen-filling overdraw and 2,000 live CPU particles on low tier. [S]
+- Far LOD costs under a quarter of near. [S]
 
-## Implementation approach
-Event-driven emitters with deterministic seed and bounded pool, allocate by tier; use particle motion, color/opacity curve and collision only where justified.
+## Across engines
+| | Godot | Unreal | Unity |
+|---|---|---|---|
+| System | `GPUParticles3D` / `CPUParticles3D` | Niagara | Particle System / VFX Graph |
+| Gravity | -9.8 on Y, m | -980 on Z, cm | -9.81 on Y, m |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- Velocities, sizes and radii are 100 times larger in Unreal. [S]
+- Flipbook row order and UV origin differ between tools: play frames 0, 1 and 8 on a numbered sheet first. [S]
+- GPU particle results can differ by device: do not let gameplay depend on them. [S]
+- Ship sheets as PNG or KTX2; keep alpha and premultiply before filtering. [T] ([batch 0006](../../training/suite/batches/0006/README.md))
 
-## Engine-tested guidance (batch 0003)
-- Pool effects with a hard cap. A burst test stayed at 64 live effects and dropped the overflow.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- Effect pops in or out -> no ramp on first or last frame -> fade with a lifetime curve.
+- Square edges visible -> particles cut by the cell -> add padding.
+- Leaked emitters -> no finished signal handling -> return to pool on finish.
+- Effect culled while visible -> bounds too small -> enlarge the visibility box.
+- Fringes on smoke -> straight alpha filtering -> premultiplied alpha.
+- Desync at slow motion -> own timer -> fire from animation events.
 
-## Data contract
-Event ID, origin/orientation, emitter config, seed, lifetime, LOD, accessibility variant, budget.
+## Checks
+- Tier A: `explosion/hits_fast` `explosion/ends_empty` `explosion/stays_inside_cell` `explosion/uses_the_cell` `explosion/no_strobing` `telegraph/marker_matches_damage_area` `telegraph/visible_on_every_ground` `texture_set/sprite_alpha_bounds`.
+- Engine: `runtime/effects_clean_up` `runtime/effect_matches_pose_at_any_speed`; Tier B `python3 exams/run.py --tier b`.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [materials](materials-shaders.md), [sound](sound-design-spatial-audio.md), [gameplay](gameplay-progression-inventory.md), [performance](performance-streaming-lod.md).
+Hand to others: event ID, origin, radius, start and peak times, lifetime, reduced-flash variant.
 
-## Example and acceptance tests
-Stylized spark burst or cloud of dust; test pool cap, lifecycle cleanup, deterministic replay, reduced-flash option and performance.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Materials, gameplay, audio, lighting, network. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Measure actual GPU performance; no flashing accessibility certification without testing.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+GPU cost was not measured. Niagara and Unity systems were not run. The flash count is a simple brightness test, not an accessibility certification.

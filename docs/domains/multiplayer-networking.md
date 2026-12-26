@@ -1,59 +1,49 @@
 # Multiplayer and networking
+Authority, transport, prediction and sessions. Primary category: `multiplayer-networking`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `multiplayer-networking`.
+## Look up first
+`python3 tools/concepts.py --brief "multiplayer networking"`
 
-## Mechanisms and design intent
-Authoritative game state, prediction/reconciliation, interpolation, replication relevancy, latency and session lifecycle.
+## Rules and budgets
+- The server owns authoritative state; clients send commands, which it validates for range, rate (30 per s) and ownership. Rate value [S].
+- Key ownership to a persistent player ID: the transport peer ID changed after reconnect. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Give each request a unique ID: 20 competing requests gave 1 commit. [T] (0003)
+- Send snapshots at 20 to 30 Hz and render remote objects about 2 to 3 intervals behind. Size the delay from measured packet gaps: a fixed 0.3 s failed on bursts of loss. Rates [S]; failure [T] ([0005](../../training/suite/batches/0005/README.md)).
+- Lag compensation: rewind targets by the shooter's delay with a cap (about 200 ms). [S]
+- Send dashes and teleports as events; on sudden dashes a straight line beat every model by 5 to 6%. [T] ([0006](../../training/suite/batches/0006/README.md))
+- On a full connection rank objects by priority x time since last sent. [T] (0006)
+- Test with delay, jitter, loss and reorder; in Unreal script `NetEmulation.PktLag`, `PktJitter`, `PktLoss`, `PktOrder`. [D] ([UE](https://dev.epicgames.com/documentation/unreal-engine/console-commands-for-network-debugging-in-unreal-engine?lang=en-US))
 
-## Implementation approach
-Use explicit client commands and server ownership validation; state snapshots/revisions, event IDs, reconciliation and reconnect; test latency/loss without trusting client authority.
+## Across engines
+| Choice | Facts |
+|---|---|
+| ENet | UDP with optional reliability, fragmentation, independently sequenced channels [D] ([features](http://enet.bespin.org/Features.html)); add encryption and NAT traversal yourself [S] |
+| GameNetworkingSockets | Reliable and unreliable messages, AES-GCM-256, ICE traversal; the Steam relay is not part of the open library [D] ([README](https://raw.githubusercontent.com/ValveSoftware/GameNetworkingSockets/master/README.md)) |
+| WebRTC | Data channels for browsers; needs a signaling server and usually a TURN fallback [S] |
+| Protobuf / FlatBuffers | Protobuf field numbers must never be reused; reserve deleted ones [D] ([proto3](https://protobuf.dev/programming-guides/proto3/)). FlatBuffers reads without unpacking; append fields only [S] |
+| Rollback (GGPO) | Needs full state save/load and identical advance from equal state and inputs; RNG inside the state, no wall clock; run the sync test. Input delay about 1 frame for fighting games, 4 to 5 tolerable for puzzles [D] ([guide](https://raw.githubusercontent.com/pond3r/ggpo/master/doc/DeveloperGuide.md)) |
+| Godot / Unreal / Unity | Godot: high-level RPC and synchronizers over ENet, WebSocket or WebRTC. Unreal: server replication, centimeters. Unity: Netcode packages; convert units on any cross-engine protocol [S] |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+Exact cross-machine sync needs fixed or integer math and a fixed order; float sums depend on order. [S]
 
-## Engine-tested guidance (batch 0003)
-- Key ownership to a persistent player ID. After a reconnect the transport peer ID changed, so ownership by peer ID was lost.
-- Give each request a unique ID and commit once on the server: 20 competing requests produced exactly 1 commit.
-- A small trained predictor cut position error 22% for walking and 38% for vehicles against straight-line prediction. The first version, trained only on walking, was 10 times worse on vehicles. Never apply it to a movement style it was not tested on. See lab/godot/remote_predictor.gd.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- Item duplicated -> retry applied twice -> idempotent request IDs.
+- Player loses belongings on rejoin -> keyed by peer ID -> persistent ID and a state snapshot.
+- Rubber-banding -> client predicts with other rules or step -> share fixed-step code, replay unacknowledged inputs.
+- Remote actors stutter -> interpolation buffer shorter than packet gaps -> adapt the delay.
+- Rollback desync -> state outside the save (RNG, timers) -> sync test and per-frame checksum.
 
-## Tested guidance (batch 0004)
-- Prediction cannot foresee sudden dashes; no model beat a straight line. Send dash and teleport events directly.
-- Round 3 of the predictor is better for gliding movement, round 2 for walking. Batch 0006 below replaced both as the default.
-Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
+## Checks
+`session/server_owns_state`, `session/save_round_trip`, `replay/hash_matches` (Tier A). Engine lab `t_network` ([`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`) covers contention and reconnect on localhost ENet, with no added loss.
 
-## Tested guidance (batch 0006)
-- The default predictor is now two trained networks and a gate that reads how shaky the last 8 snapshots are. It beat the round 2 model on 10 of 11 movement styles and tied on dashes, then beat it on all 11 in a larger repeat. Use lab/godot/gated_predictor.gd.
-- It costs about 4 times as much per player (roughly 0.27 ms against 0.07 ms in GDScript here). Keep remote_predictor.gd for many players or slow devices.
-- On sudden dashes a straight line is still 5 to 6% better. Send dashes as events.
-- With a full connection, rank objects by priority times time since last sent, so nothing waits forever.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Predictor (tested in Godot)
+- A small trained predictor cut position error 22% walking and 38% on vehicles against a straight line; the walk-only first version was 10 times worse on vehicles. Never use it on untested movement. [T] (0003, [`remote_predictor.gd`](../../lab/godot/remote_predictor.gd))
+- Round 3 was better at gliding, round 2 at walking; no model foresaw dashes. [T] ([0004](../../training/suite/batches/0004/README.md))
+- Default now: two networks and a gate on the last 8 snapshots ([`gated_predictor.gd`](../../lab/godot/gated_predictor.gd)). It beat round 2 on 10 of 11 styles (tied dashes), then all 11 in a larger repeat. Cost about 0.27 against 0.07 ms per player in GDScript; keep the small one for many players. [T] (0006)
+- Test learned prediction on jittery positions too. [T] (0005)
 
-## Data contract
-Session/player IDs, sequence/tick, object ownership, authoritative revision, bandwidth and replay state.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [physics](physics-destruction.md), [persistence](world-simulation-persistence.md). Others need: player IDs, tick, event IDs, ownership.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Two-player co-op door interaction; concurrent commands commit once, state converges after jitter, reconnect restores object state.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Gameplay, props, AI, vehicles, save, UI. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Size the interpolation delay from measured packet gaps; a fixed 0.3 s fails when several packets in a row are lost. Test learned prediction with jittery positions as well as clean ones (batch 0005).
-No real-world intrusion or exploits; validate with actual simulated or connected clients.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Predictor data is simulated movement, not real players or networks. No internet, NAT or Unreal test. No real-world intrusion or exploits; test only your own clients and servers.

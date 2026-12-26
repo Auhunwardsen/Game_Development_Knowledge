@@ -5,7 +5,33 @@ from audit_repository import audit
 from search_knowledge import search
 class RepositoryTests(unittest.TestCase):
  def test_audit(self):self.assertEqual(audit()['errors'],[])
- def test_search(self):self.assertTrue(search('multiplayer networking authority'))
+ def test_search(self):
+  """Default search shows short passages from the guides only; archives need a flag."""
+  import search_knowledge as K
+  for q,want in (('multiplayer networking authority','docs/domains/multiplayer-networking.md'),('physics timestep','docs/domains/physics-destruction.md'),('navmesh agent radius','docs/domains/npc-ai-navigation.md')):
+   r=search(q);self.assertIn(want,[x['path'] for x in r][:3],q);self.assertLessEqual(len(r),6)
+   for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
+  self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','assets/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
+ def test_mirror_sync_is_atomic(self):
+  """--sync repairs a mirror and the tree page, and changes nothing if the tree is broken."""
+  import json,shutil,tempfile,package_skills as P,audit_repository as A
+  with tempfile.TemporaryDirectory() as d:
+   d=pathlib.Path(d)
+   for f in {x for m in A.MIRRORS for x in m}|{'docs/FULL_SKILL_TREE.md'}:(d/f).parent.mkdir(parents=True,exist_ok=True);shutil.copy(root/f,d/f)
+   old,P.R=P.R,d
+   try:
+    self.assertEqual(P.sync(),[]);m=d/A.MIRRORS[1][1];m.write_text('stale');(d/'docs/FULL_SKILL_TREE.md').write_text('stale');self.assertEqual(len(P.sync()),2);self.assertEqual(m.read_bytes(),(d/A.MIRRORS[1][0]).read_bytes())
+    t=json.loads((d/A.MIRRORS[0][0]).read_text());t['nodes'].append(dict(t['nodes'][-1]));(d/A.MIRRORS[0][0]).write_text(json.dumps(t));m.write_text('stale')
+    with self.assertRaises(ValueError):P.sync()
+    self.assertEqual(m.read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
+    shutil.copy(root/A.MIRRORS[0][0],d/A.MIRRORS[0][0]);(d/'docs/FULL_SKILL_TREE.md').write_text('stale');import unittest.mock as k;real=P.os.replace;n=[0]
+    def fail(a,b):
+     n[0]+=1
+     if n[0]==2:raise OSError('disk')
+     real(a,b)
+    with k.patch.object(P.os,'replace',fail),self.assertRaises(OSError):P.sync()
+    self.assertEqual(m.read_text(),'stale');self.assertEqual((d/'docs/FULL_SKILL_TREE.md').read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
+   finally:P.R=old
  def test_gate(self):
   p=root/'skills/game-development-systems/scripts/wave_gate.py'
   spec=importlib.util.spec_from_file_location('wave_gate',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -77,6 +103,41 @@ class RepositoryTests(unittest.TestCase):
   for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
   a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
   self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
+  R=sorted((root/'agents/roles').glob('*.md'));self.assertEqual(len(R),5)
+  for p in R:self.assertIn('--brief',p.read_text(),p.name)
+ def test_neutral_identity(self):
+  """Commits use the caller's name: environment, then Git settings, then a neutral default."""
+  import os,unittest.mock as k
+  sys.path.insert(0,str(root/'harness'));import sync
+  with k.patch.dict(os.environ,{'AGENT_GIT_NAME':'Ada','AGENT_GIT_EMAIL':'ada@example.org'}):self.assertEqual(sync.identity(),['-c','user.name=Ada','-c','user.email=ada@example.org'])
+  E={x:v for x,v in os.environ.items() if not x.startswith('AGENT_GIT')}
+  with k.patch.dict(os.environ,E,clear=True),k.patch.object(sync,'g',lambda *a,ok=True:k.Mock(stdout='')):self.assertEqual(sync.identity(),['-c','user.name=GameDev-Agent','-c','user.email=agent@localhost'])
+  with k.patch.dict(os.environ,{'AGENT_ROLE':'game-specialist'}),self.assertRaises(SystemExit):sync.main(['finish','x'])
+ def test_write_limits(self):
+  sys.path.insert(0,str(root/'harness'));import gate
+  F=['exams/x.py','training/suite/tree.json','harness/playbook.json','docs/domains/vehicles.md','a/ledger.json']
+  self.assertEqual(gate.boundary('asset-toolchain',F),['a/ledger.json','harness/playbook.json','training/suite/tree.json']);self.assertEqual(len(gate.boundary('qa-grader',F)),5);self.assertEqual(gate.boundary('retrain-curator',F),[]);self.assertTrue(gate.boundary('nobody',[]))
+ def test_record_schemas(self):
+  import json,audit_repository as A
+  S=json.loads((root/'schemas/reference-record.schema.json').read_text());g=dict(id='a',url='https://x',title='t',type='paper',inspection='opened',training_rights='unverified',redistribution_rights='unverified')
+  self.assertEqual(A.conform(g,S),[]);self.assertTrue(A.conform({**g,'type':'rumor'},S));self.assertTrue(A.conform({k:v for k,v in g.items() if k!='url'},S));self.assertTrue(A.conform({**g,'sha256':'zz'},S))
+  S=json.loads((root/'schemas/asset-record.schema.json').read_text());self.assertTrue(A.conform({'id':''},S))
+  f=root/'schemas/asset-records.json'
+  try:
+   for bad in ('{}','{"a":1}','[{"id":"x"}]'):f.write_text(bad);self.assertTrue(A.schemas(),bad)
+  finally:f.unlink()
+ def test_brief_walks_the_tree(self):
+  """Parent and leaf with status, test and linked IDs; no sibling dump; everyday requests also find skills."""
+  import concepts
+  t,c,l=concepts.load();b=concepts.brief(t,c,'foot slide measurement')
+  for w in ('3D Game Development\n','  Rigging and animation','parent rule:','- [verified] ','foot-slide-measurement)','Rule: ','Test: ','biped/feet_do_not_slide'):self.assertIn(w,b)
+  self.assertEqual(b.count('- ['),1);b=concepts.brief(t,c,'vehicles');self.assertLessEqual(b.count('- ['),6);self.assertLess(len(b),4500);self.assertTrue(all('/vehicles' in x for x in b.splitlines() if '- [' in x))
+  P={n['id']:n['parent'] for n in t['nodes']};ti={n['id']:n['title'] for n in t['nodes']}
+  for q in ['vehicles',*ti.values()]: # the parent rule of every printed skill is there, once
+   ids=concepts.find(t,c,q)[0];o=concepts.outline(t,c,ids)
+   for p in {P[i] for i in ids}-set(ids):
+    if p in c:self.assertEqual(sum(x.strip().startswith(ti[p]+' [') and 'parent rule: '+c[p]['concept'] in x for x in o)>=1,True,(q,p))
+  self.assertIn('- [',concepts.brief(t,c,'the character slides when walking'));self.assertIn('No skill matches',concepts.brief(t,c,'zzqqxx'))
  def test_concept_drills(self):
   """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""
   import json,subprocess,sys

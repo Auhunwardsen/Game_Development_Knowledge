@@ -1,40 +1,42 @@
 # Level design and puzzles
+Objectives, layout, gating, pacing, sightlines and traversal. Primary category: `level-design-puzzles`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `level-design-puzzles`.
+## Look up first
+`python3 tools/concepts.py --brief "level design puzzles"`
 
-## Mechanisms and design intent
-Objective clarity, topology, gating, pacing, sightlines, alternate routes, accessible traversal.
+## Rules and budgets
+- Set every gap and ledge from the measured jump: required jumps use at most 80% of maximum distance and height. [S]
+- Door openings wider than 2 x agent radius plus 2 navmesh cells, because baking removes the radius on both sides: at least 1.5 m wide x 2.1 m high for a 0.5 m radius at 0.25 m cells. [S]
+- Build on one module grid (1 m or 4 m) with pivots at grid corners, 0 gaps in engine. Checked by the kit exams; size [S].
+- Keys before locks: search all puzzle states; every state must still reach the exit (0 softlocks). Same method found 2 planted softlocks in a small quest. [T] ([0003](../../training/suite/batches/0003/README.md)); levels [S].
+- No dead end longer than about 10 s of walking without a reward; offer 1 clear main path plus loops. [S]
+- Teach an idea safely, test it, then twist it: 1 new idea at a time. [S]
+- Provide a route with 0 precise jumps, fast timing or color-only clues. [S]
+- Let players review goals, see progress counts and get hints when stuck. [D] ([XAG 109](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/109))
+- Playtest greybox with about 5 people before art; record where each gets stuck over 2 minutes. [S]
 
-## Implementation approach
-Blockout graph, validate navigation and objective dependencies, place hints, offer fallback paths; playtest multiple styles before detail art.
+## Across engines
+| Engine | Blockout notes |
+|---|---|
+| Godot | CSG nodes or GridMap for blockout; meters, Y up, -Z forward [S] |
+| Unreal | Modeling tools or cube meshes; centimeters, Z up, +X forward, so a 4 m wall is 400 units [S] |
+| Unity | ProBuilder; meters, Y up, +Z forward [S] |
+| Exchange | glTF is Y up, meters, +Z forward; apply scale and check one door's size after import [S] |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+In Unreal, walls at least 10 cm thick avoid Lumen light leaks, and walls, floors and ceilings should be separate meshes. [D] ([Lumen](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine))
 
-## Data contract
-Graph and objective IDs, colliders, nav annotations, checkpoint flags, puzzle predicates, hint rules.
+## Common failures
+- Softlock after a consumed item -> no state search -> respawn the item or add a second route.
+- NPC or player cannot pass a door -> opening not wider than 2 x radius plus cell rounding -> widen, rebake.
+- Player lost -> no landmark or sightline to the goal -> one tall distinct shape per area, framed from the entry.
+- Puzzle solved only by the designer -> goal not visible, no feedback on wrong tries -> show goal and response.
+- Jump fails at low frame rate -> movement tied to frames -> fixed step ([physics](physics-destruction.md)).
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Checks
+`kit/length_on_grid`, `kit/edge_profiles_match`, `kit/pivot_on_grid_corner`, `runtime/kit_has_no_gaps_in_engine`, `door/real_size`, `runtime/door_works_in_engine`, `telegraph/shape_tells_them_apart` (color is not the only cue). No check covers puzzle logic or pacing.
 
-## Example and acceptance tests
-Original station exploration puzzle, two routes and cooperative option; verify no softlock, objective reachability, usability and performance.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Needs: player and agent sizes, jump numbers. Gives: objective graph, checkpoints, triggers. Related: [environments](environments-architecture-terrain.md), [navigation](npc-ai-navigation.md), [narrative](single-player-narrative.md), [procedural](procedural-generation.md), [traversal](locomotion-traversal.md).
 
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Environment, NPC, narrative, procedural, UI. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No copying specific game levels; procedural maps need human playtesting.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Layout numbers are starting points; no level was playtested here. Do not copy specific game levels; generated maps still need human playtests.

@@ -1,66 +1,41 @@
 # Physics and destruction
+Fixed-step bodies, collision, constraints and breakage for games. Primary category: `physics-destruction`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `physics-destruction`.
+## Look up first
+`python3 tools/concepts.py --brief "physics destruction"`
 
-## Mechanisms and design intent
-Fixed timestep, rigid body constraints, contact event semantics, stable game-only breakage and resource budgets.
+## Rules and budgets
+- Run a fixed physics timestep (start at 60 Hz), cap catch-up at about 8 steps per frame and interpolate rendering between the last two states. [S] ([method](https://gafferongames.com/post/fix_your_timestep/))
+- Springs: use semi-implicit Euler or the engine solver, never explicit Euler, which gains energy. With explicit damping, use more than pi / (sqrt(1 + z^2) - z) steps per period: 3.1 at z = 0, 4.2 at 0.3, 6.0 at 0.7. Add margin. A 14 Hz, z = 0.7 spring exploded at 60 Hz and was exact at 240 Hz. [T] ([0002](../../training/suite/batches/0002/README.md), [0003](../../training/suite/batches/0003/README.md))
+- Speed / tick rate <= wall thickness + body diameter is needed for discrete collision, but it is not a guarantee: in Godot Physics about 32% of balls passed at 10 m/s and 60 Hz, inside that limit. At 30 m/s and 60 Hz, 75 to 85% passed a 10 cm wall in both engines. CCD stopped all of them, so use CCD for anything fast. [T] ([0003](../../training/suite/batches/0003/README.md), [reports](../../lab/report_godot_physics.json))
+- CCD is not complete: test spinning long bodies, joints and moving-against-moving pairs. [D] ([Box2D](https://box2d.org/documentation/md_loose__ends.html), [Jolt](https://jrouwe.github.io/JoltPhysics/_motion_quality_8h.html))
+- Spend budget on sub-steps before solver iterations: at equal cost, sub-steps left roughly 10 to 40 times less stretch. [T] ([0004](../../training/suite/batches/0004/README.md))
+- 8-box stack with a heavier top box: at 60 Hz Jolt held 20x and Godot Physics 10x; at 240 Hz 100x and 20x. Keep mass ratios under about 10x. [T] ([0004](../../training/suite/batches/0004/README.md))
+- Remove debris 1 s after it sleeps: 80 of 80 pieces cleared, none while moving; without the rule all 80 stayed. [T] ([0006](../../training/suite/batches/0006/README.md))
+- With sub-stepping, dedupe collision callbacks by event ID so damage applies once per hit. [D] ([UE 4.26 sub-stepping](https://docs.unrealengine.com/4.26/en-US/InteractiveExperiences/Physics/Substepping))
 
-## Implementation approach
-Integrate using engine solver; collision filtering, substeps, sleep/activation, constraint/impulse limits; pool fragments and persist abstract breakage state.
+## Across engines
+| Engine or library | What differs |
+|---|---|
+| Godot 4 | Jolt or Godot Physics; meters, Y up. `continuous_cd` per RigidBody3D. With Jolt, areas ignore static bodies by default and some joint limits are unsupported ([D](https://docs.godotengine.org/uk/4.4/_sources/tutorials/physics/using_jolt_physics.rst.txt)) |
+| Unreal 5 | Chaos replaces PhysX ([D](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-migration-guide)); centimeters, Z up, so gravity is about 980 cm/s2. Retune and retest after moving from PhysX [S] |
+| Unity | PhysX for GameObjects; default fixed step 0.02 s (50 Hz), set it on purpose; CCD mode is per Rigidbody [S] |
+| Bullet, custom | Bullet needs CCD thresholds set per body [S]. For custom rotation keep angular momentum and renormalize the quaternion each step [T] ([0006](../../training/suite/batches/0006/README.md)) |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+Never assume equal results across engines, builds or CPUs. Replays need recorded states or a simulation you control. [S] In Unreal, merge tiny pieces and draw chips as particles. [S]
 
-## Verified guidance (batch 0002)
-- Step physics at a fixed rate, cap catch-up steps per frame and interpolate rendering. Use semi-implicit Euler or the engine solver, never explicit Euler, for springs.
-- Tune springs by frequency and damping ratio. With explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period: 3.1 undamped, 4.2 at z = 0.3, 6.0 at z = 0.7. Add margin, or use an implicit/soft constraint.
-- Discrete collision is safe only while speed / tick rate is at most wall thickness + body diameter. Beyond that use continuous or swept collision; a higher tick rate alone may not be enough.
-- Continuous collision is not complete: check fast-spinning long bodies, joints and moving-vs-moving pairs. Avoid extreme mass ratios.
-- With sub-stepping, treat collision callbacks as repeatable and dedupe by event ID.
-Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Idealized checks, not engine tests.
+## Common failures
+- Bullet-like object passes a wall -> step distance exceeds thickness + size -> CCD or a swept cast, then more ticks.
+- Spring or suspension explodes -> too few steps per period -> raise rate or soften.
+- Stack sinks or jitters -> mass ratio -> even the masses, add sub-steps.
+- Jump height changes with frame rate -> velocity integrated per render frame -> fixed step; midpoint velocity for the arc. [S]
+- Frame time spirals -> uncapped catch-up -> cap steps and let the game slow down.
 
-## Engine-tested guidance (batch 0003)
-- Confirmed in two engines: a 14 Hz spring at 60 Hz physics with damping ratio 0.7 explodes, as the step limit predicts; at 240 Hz it is exact.
-- Discrete balls at 30 m/s passed a 10 cm wall 75-85% of the time at 60 Hz. Continuous collision stopped all of them.
-- A stack of 8 boxes with a top box 100 times heavier collapsed in both engines. See the measured limits in batch 0004 below.
-- Spend budget on sub-steps before solver iterations.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Checks
+`replay/fixed_step_independent`, `replay/hash_matches`, `replay/no_tunneling` (Tier A, a replay file re-simulated from inputs). Tier B `replay/godot_physics_and_jolt`: `python3 exams/run.py --tier b`. Engine lab: [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR` runs tunneling, stacking, rover and debris on Jolt and Godot Physics.
 
-## Tested guidance (batch 0004)
-- For equal cost, sub-steps left roughly 10 to 40 times less stretch than extra iterations.
-- Stack limits, 8 boxes, heavier top box: at 60 Hz Jolt held 20 times and Godot Physics 10 times. At 240 Hz Jolt held 100 times and Godot Physics 20 times.
-Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: collision shapes and layers, fixed step rate, contact event IDs, breakage state for saves and replication. Related: [vehicles](vehicles.md), [interactive props](interactive-props.md), [networking](multiplayer-networking.md).
 
-## Tested guidance (batch 0006)
-- Removing pieces one second after they settle cleared 80 of 80 pieces in Godot and none that were moving; without the rule all 80 stayed.
-- For custom rotation, store angular momentum and renormalize the quaternion each step. A fixed turn rate is wrong for uneven shapes.
-- In Unreal, merge tiny pieces and draw chips as particles. This part is from the documentation, not tested here.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
-
-## Data contract
-Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.
-
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Original breakaway crate or pendulum; bounded state, no tunneling under tested timestep, performance, authoritative event dedupe.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Vehicles, props, NPC, environment, network. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Simulation parameters not structural engineering advice; actual tests engine-specific.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Engine results are from Godot 4.8 only; nothing tested in Unreal or Unity. Game simulation settings are not structural engineering advice.

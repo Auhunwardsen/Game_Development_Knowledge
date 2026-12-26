@@ -270,7 +270,8 @@
   "check": "tools/drill.py (small simulation)",
   "exams": [
    "door/pivot_on_hinge",
-   "door/scale_applied"
+   "door/scale_applied",
+   "prop/pivot_at_base"
   ]
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling": {
@@ -490,7 +491,8 @@
   "updated": "2026-12-25",
   "exams": [
    "door/collision_fits",
-   "door/collision_simple"
+   "door/collision_simple",
+   "ue_pack/ucx_collision"
   ],
   "check": "exams/ door/collision_fits, door/collision_simple"
  },
@@ -547,7 +549,10 @@
   "sources": [
    "9cffb9555c7000c84993213163d10d4be0d892a86eaee12b5529380aa10e5bb8"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "mocap/hierarchy_complete"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/joint-orientation": {
   "concept": "Point one consistent axis down every bone and mirror left and right.",
@@ -603,7 +608,11 @@
   "sources": [
    "7139e363d5923a52722c9ccc4341e99d4fcd48f8d4563b96b63b8124ea7207bb"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "mocap/hierarchy_complete",
+   "mocap/root_motion_continuous"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/facial-rigs": {
   "concept": "Combine small muscle-based shapes rather than one shape per emotion.",
@@ -1355,7 +1364,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "session/save_round_trip"
+  ]
  },
  "game-dev/materials-and-rendering": {
   "concept": "Consistent light and material rules matter more than any single effect.",
@@ -1392,7 +1404,10 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "material/tiles_without_seam"
+   "material/tiles_without_seam",
+   "texture_set/compressed_format",
+   "texture_set/orm_packing",
+   "texture_set/power_of_two"
   ]
  },
  "game-dev/materials-and-rendering/materials-shaders/color-space": {
@@ -1410,7 +1425,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "material/bumps_look_raised"
+   "material/bumps_look_raised",
+   "texture_set/normal_y_direction"
   ],
   "check": "exams/ material/bumps_look_raised"
  },
@@ -1726,7 +1742,10 @@
   "sources": [
    "cfb179cd42e4ba4dad0724230f5fe1f559c94c5b64843d8f03731b1930d9e74c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "sfx/sample_format"
+  ]
  },
  "game-dev/audio-and-music/audio-modeling/signal-processing": {
   "concept": "Cut problem frequencies before boosting pleasant ones.",
@@ -1741,7 +1760,12 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "loop/no_click",
+   "sfx/no_dc_offset",
+   "sfx/tail_trimmed"
+  ]
  },
  "game-dev/audio-and-music/audio-modeling/mixing": {
   "concept": "Rank sounds by importance and lower the rest when key ones play. Give music, voice, effects, ambience and chat separate volume sliders, plus a mono switch.",
@@ -1752,6 +1776,7 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "loop/stereo_in_phase",
    "mix/speech_over_music"
   ]
  },
@@ -1774,7 +1799,9 @@
   "updated": "2026-12-25",
   "exams": [
    "mix/loudness_on_target",
-   "mix/true_peak_headroom"
+   "mix/true_peak_headroom",
+   "sfx/loudness_range",
+   "sfx/true_peak"
   ],
   "check": "exams/ mix/loudness_on_target, mix/true_peak_headroom"
  },
@@ -1896,6 +1923,7 @@
   "updated": "2026-12-25",
   "check": "tools/drill.py (small simulation)",
   "exams": [
+   "loop/no_click",
    "music/length_is_whole_bars",
    "music/loop_point_has_no_step",
    "music/tails_carry_over_loop"
@@ -2544,7 +2572,10 @@
    "0bf73c3a05d8bb0bddf32610081e3e2191731a69fc4b8b839d39e94ff378c909",
    "b959ef1cea4abc562168b044f806d733dad1beb97bbcc3c7b33820eafe6a40bb"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "replay/no_tunneling"
+  ]
  },
  "game-dev/physics-and-vehicles/physics-destruction/game-only-breakage": {
   "concept": "Pre-cut pieces, swap at a force limit, merge tiny pieces and remove settled ones after a few seconds. Draw dust and chips as particles, not physics bodies.",
@@ -2726,7 +2757,10 @@
   "sources": [
    "1bc56aaed6ced537faa4acf7acaf67e122b4dd4cfe2997b8eed581c438523bc2"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "session/server_owns_state"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/replication": {
   "concept": "Replicate authority-owned configured properties; peer-specific IDs and resource objects are not portable state.",
@@ -3219,7 +3253,10 @@
   "test": "Old files load with safe defaults.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "session/save_round_trip"
+  ]
  },
  "game-dev/engine-architecture/data-architecture/asset-dependency-graphs": {
   "concept": "Track what uses what, all the way down, and load that full set and nothing more. Direct uses alone miss the parts of parts.",
@@ -3259,7 +3296,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "prop/meters_y_up",
+   "ue_pack/centimeter_scale",
+   "ue_pack/fbx_settings",
+   "ue_pack/z_up_x_forward"
+  ]
  },
  "game-dev/engine-architecture/engine-interoperability/units": {
   "concept": "Moving objects behave best from 0.1 to 10 m and up to about 500 m/s; precision holds to about 5 km from the origin. Keep SI units and re-center large worlds.",
@@ -3287,7 +3330,12 @@
   "test": "Side by side renders match under one light.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "shader_set/precision_declared",
+   "shader_set/syntax",
+   "shader_set/uniforms_declared"
+  ]
  },
  "game-dev/engine-architecture/engine-interoperability/skeletal-exchange": {
   "concept": "Send rest pose, names and scale first, then animation.",
@@ -3319,7 +3367,10 @@
   "sources": [
    "85129032580f125ac1ea68692f6d1cb99a8043ccf74d30b37330c0cf8ba7c3f4"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lod_set/bone_cap"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/cpu-profiling": {
   "concept": "31 players: single spikes of 150 ms or more caused failed precise jumps, and enjoyment fell steadily with spike length. Hunt single long frames first, especially near precise actions.",
@@ -3342,7 +3393,10 @@
   "test": "Peak use stays under 85% of the limit.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lod_set/texture_memory"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/bandwidth": {
   "concept": "Quantize positions, send changes only, limit by area of interest, and skip updates while the receiver's prediction is still close enough.",
@@ -3358,7 +3412,11 @@
   "test": "Draw calls stay flat when copies are added.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lod_set/draw_calls",
+   "prop/material_slots"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/occlusion": {
   "concept": "Test big blockers first and check that hiding costs less than drawing.",
@@ -3385,6 +3443,8 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "lod_set/triangle_budget",
+   "ue_pack/lod_group",
    "vase/detail_levels_cheaper",
    "vase/detail_levels_keep_outline"
   ]
@@ -3538,7 +3598,10 @@
   "test": "A wrongly named file fails the import check.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ue_pack/name_prefixes"
+  ]
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/asset-validation": {
   "concept": "Fail on errors, warn on style, and say how to fix it.",
@@ -4171,7 +4234,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/tool_checks.py"
+  "check": "lab/tool_checks.py",
+  "exams": [
+   "prop/meters_y_up"
+  ]
  },
  "game-dev/application-toolchains/blender/blender/validation": {
   "concept": "Run a script that rejects unapplied scale, open meshes and missing UVs before export.",
@@ -4179,7 +4245,11 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/tool_checks.py"
+  "check": "lab/tool_checks.py",
+  "exams": [
+   "prop/closed_and_clean",
+   "prop/uv_coverage"
+  ]
  },
  "game-dev/application-toolchains/unity": {
   "concept": "Engine with C# scripts and a large asset store; check current license terms.",
@@ -4346,14 +4416,22 @@
   "test": "A test file survives the round trip unchanged in size, axes and names.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ue_pack/centimeter_scale",
+   "ue_pack/fbx_settings"
+  ]
  },
  "game-dev/application-toolchains/game-engines/unreal-engine/validation": {
   "concept": "Check imported assets in Unreal for scale, bone count, collision and missing materials.",
   "test": "The import report shows zero warnings.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ue_pack/centimeter_scale",
+   "ue_pack/ucx_collision"
+  ]
  },
  "game-dev/application-toolchains/game-engines/o3de": {
   "concept": "Enable only the Gems you need and expect long first builds. Source: Free engine for high-end 3D with no fees; needs Git LFS for its files. Install Git LFS before cloning.",
@@ -4607,7 +4685,11 @@
   "test": "A deliberately broken file fails this check.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "prop/closed_and_clean",
+   "prop/normals_outward"
+  ]
  },
  "game-dev/application-toolchains/mesh-cad/open3d": {
   "concept": "Script point cloud cleanup, alignment and meshing. Source: C++ and Python tools for point clouds and meshes with a parallel backend. Script repeated scan cleanup with it.",
@@ -5120,7 +5202,11 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/tool_checks.py"
+  "check": "lab/tool_checks.py",
+  "exams": [
+   "prop/meters_y_up",
+   "ue_pack/orm_packing"
+  ]
  },
  "game-dev/application-toolchains/asset-libraries-formats/gltf/validation": {
   "concept": "The official validator reports zero errors. Source: Reports invalid numbers, wrong references and unsupported image features as a JSON file. Run it in the build and fail on any error.",
@@ -5387,7 +5473,9 @@
   "updated": "2026-12-25",
   "check": "lab/blender/build_assets.py",
   "exams": [
-   "door/faces_point_outward"
+   "door/faces_point_outward",
+   "prop/closed_and_clean",
+   "prop/uv_coverage"
   ]
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement": {
@@ -5401,6 +5489,7 @@
   "check": "lab/godot/lab.gd",
   "exams": [
    "biped/feet_do_not_slide",
+   "mocap/foot_slide",
    "walking/feet_and_floor_move_together"
   ]
  },
@@ -5557,7 +5646,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/godot/lab.gd"
+  "check": "lab/godot/lab.gd",
+  "exams": [
+   "session/save_round_trip"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/frame-pacing/frame-rate-floor-budget": {
   "concept": "33 players, 3 games: the 95% frame-rate floor predicted experience best (R2 0.97). Budget the slow frames, not the average.",
@@ -5657,7 +5749,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "replay/hash_matches"
+  ]
  },
  "game-dev/engine-architecture/runtime-systems/fixed-step-accumulator": {
   "concept": "Save up frame time and run the rules in equal steps, then draw between the last two.",
@@ -5665,7 +5760,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "replay/fixed_step_independent"
+  ]
  },
  "game-dev/physics-and-vehicles/physics-destruction/spatial-hash-broadphase": {
   "concept": "Sort objects into grid cells and test each cell with its neighbors, not only its own cell.",
@@ -5961,7 +6059,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "biped/loops_close"
+   "biped/loops_close",
+   "mocap/loop_closes"
   ],
   "check": "exams/ biped/loops_close"
  },
@@ -5985,7 +6084,8 @@
   "exams": [
    "explosion/hits_fast",
    "explosion/stays_inside_cell",
-   "explosion/uses_the_cell"
+   "explosion/uses_the_cell",
+   "texture_set/sprite_alpha_bounds"
   ],
   "check": "exams/ explosion/hits_fast, explosion/stays_inside_cell, explosion/uses_the_cell"
  },

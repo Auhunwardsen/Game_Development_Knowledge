@@ -27,7 +27,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 - **Benchmarks** (`benchmarks.json`) stay sealed. GameDevBench has 333 tasks made from tutorial videos and graded by hidden scripts. Its authors zip the tasks so answers do not leak; do not open them for training.
 - **Videos:** `datasets/video_queue.json`. Only a transcript, slides or article that was read counts.
 
-First results: on 3,227 held-out questions the learned finder put the right entry first 32.6% of the time against 25.6%, and in the first eight 61.1% against 54.6% (381 fixed, 171 broken). Claude answered 36 of 40 default-value questions from memory; the pack held the answer for all 40, which is not yet a proven difference (p = 0.06). Dictionary synonyms and a learned word model made results worse or no better and were refused. Production questions come from one source only.
+First results: on 3,227 held-out questions the learned finder put the right entry first 32.6% of the time against 25.6%, and in the first eight 61.1% against 54.6% (381 fixed, 171 broken). An agent answered 36 of 40 default-value questions from memory; the pack held the answer for all 40, which is not yet a proven difference (p = 0.06). Dictionary synonyms and a learned word model made results worse or no better and were refused. Production questions come from one source only.
 
 ## Pass or fail
 1. One failed check fails the task. There are no partial passes and no retries on the same brief.

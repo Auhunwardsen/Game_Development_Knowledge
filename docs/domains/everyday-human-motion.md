@@ -1,46 +1,44 @@
 # Everyday movement
+Covers reaching, carrying, sitting, standing, looking and handling objects. Primary category: `everyday-human-motion`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `everyday-human-motion`.
+## Look up first
+`python3 tools/concepts.py --brief "everyday motion sit reach carry"`
 
-## Mechanisms and design intent
-Reach, carry, sit, stand, look, open, manipulate and social timing.
+## Rules and budgets
+- After contact the hand stays within 2 cm of the grip, and the object moves under 2 m/s on the grab frame (no teleport). [T] (exam threshold)
+- Plan the body first, then correct hands onto the object: one study raised hand contact from 61% to 100% and cut penetration to 0.29 cm. [D] ([paper](https://arxiv.org/html/2406.17840v1), noted in [batch 0006](../../training/suite/batches/0006/README.md))
+- To stand up, the chest leans at least 0.3 rad, starting 0.1 s or more before the hips rise. [T] (exam threshold)
+- At seat-off the weight is no more than 25 cm behind the ankles (1.8 m body; scale with height). [T] (exam threshold)
+- A look starts eyes, then head, then chest, each on a later frame. [T] (exam threshold)
+- Hand speed on a reach has 1 peak, near the middle of a 0.4 to 1.0 s move. [S]
+- Blend between idle and action over 0.15 to 0.3 s. [S]
+- Feet planted through that blend drift under 1 cm; only the plain walk was measured. [S]
+- Judge a clip with several measures plus a viewer: 7 measures together predicted 48 people's realism ratings, no single one did. [D] ([paper](https://arxiv.org/html/2505.23301v1), 2 motions only)
+- Mood shows mostly in pelvis bob, head bob and reach; speed and sway belong to the person. [D] ([MotionPersona](https://arxiv.org/html/2506.00173))
 
-## Implementation approach
-Resolve affordance, contact and support; sequence gaze, posture, wrist reach and grip; object ownership transition; replan on target movement.
+## Across engines
+| Topic | Godot | Unreal | Unity |
+| --- | --- | --- | --- |
+| Hand target data | meters, Y up, right-handed | centimeters, Z up, left-handed | meters, Y up, left-handed |
+| Forward | -Z | +X | +Z |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- Store grip and seat sockets on the object, not as world points. Convert position and rotation together; flipping one axis without the rotation mirrors the grip. [S]
+- glTF (meters, Y up, +Z forward) carries sockets as named child nodes. Recheck their axes after FBX export, which may add a rotation or scale 100. [S]
+- Run final hand and foot IK after retargeting, because a new arm length moves every contact. [S]
 
-## Tested guidance (batch 0006)
-- Plan the body first, then correct hands onto the object. In one study this raised hand contact from 61% to 100% of the time.
-- No single number predicted how real a clip looked to 48 viewers. Combine several measures with a viewer check.
-- Mood shows mostly in hip bob, head bob and arm reach; speed and sway belong to the person.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Common failures
+- Short character's hand stops short of a low crate -> only the arm moves -> crouch or step in before the hand arrives.
+- Object pops into the hand -> parented on a fixed frame at a distance -> attach when the gap is under 2 cm, blending the offset over 3 to 6 frames.
+- Sitting looks like a lift rising -> hips move before the chest -> lean first.
+- Carried load looks weightless -> no counter-lean or shorter steps -> keep body plus load center over the feet.
+- Head snaps like a turret -> head, chest and eyes start together -> stagger them.
 
-## Data contract
-Target transform, approximate size/weight, affordance anchors, stance, hand occupancy, trajectory.
+## Checks
+Tier A: `biped/object_follows_hand`, `biped/rises_after_leaning`, `biped/eyes_then_head_then_chest`, `biped/loops_close`, `mocap/foot_slide`.
+Build with `BPY_PYTHON exams/make_animations.py /tmp/ev/1 1`, grade with `python3 exams/run.py /tmp/ev animations`. Engine runs: `python3 exams/run.py --tier b`.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [interactive props](interactive-props.md), [emotes](expressive-emotes.md), [rigs](creatures-character-rigs.md). Needed from others: object size and weight, grip and seat anchors, hand occupancy, floor height. Game rules own who holds the object; animation only shows it.
 
-## Example and acceptance tests
-Seat approach and sit; lift imaginary object then return; test foot and hand anchors, support, object state, anatomical range and visual playback.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Props, NPC, environments, physics. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Toy skeleton approximates anatomy; actual objects and grasp need separate collision tests.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Exam skeletons are simplified: no finger grasp, soft seat or real load test. Passing numbers does not prove the motion looks human.

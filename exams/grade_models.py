@@ -59,3 +59,4 @@ FAULTS={'door':{'pivot_in_middle':'pivot_on_hinge','hole_in_mesh':'surface_close
 'kit':{'piece_too_short':'length_on_grid','edge_profile_differs':'edge_profiles_match','pivot_off_grid':'pivot_on_grid_corner'},
 'vase':{'side_view_ignored':'side_outline_matches','too_wide':'key_ratios','lod_not_reduced':'detail_levels_cheaper','lod_ruins_outline':'detail_levels_keep_outline','detail_breaks_the_form':'form_survives_smoothing'}}
 GRADE={'door':door,'kit':kit,'vase':vase}
+from grade_interchange import prop as portable_prop # Track 3, Tier A: checks for any .glb, from Blender or elsewhere; run.py lists them under their own area

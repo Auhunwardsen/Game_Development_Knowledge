@@ -1,51 +1,44 @@
 # Vehicle simulation
+Ground, hover and water vehicle control: fixed-step body, suspension, tire grip, seats and presentation. Primary category: `vehicles` (unchanged). Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `vehicles`.
+## Look up first
+`python3 tools/concepts.py --brief "vehicle suspension tire friction"`
 
-## Mechanisms and design intent
-Arcade or physical control, wheel/surface contact, damping, inertia, steering, water or air game abstractions, entry/exit.
+## Rules and budgets
+- Author suspension as frequency f and damping ratio z; derive k = m(2 pi f)^2 and c = 2 z m (2 pi f) from the sprung mass per wheel. [D] ([batch 0002](../../training/suite/batches/0002/README.md))
+- Explicit damping needs more steps: semi-implicit Euler needs at least 3.14, 4.22, 6.03 steps per spring period at z = 0, 0.3, 0.7. Use a margin. [T] (same batch)
+- A 14 Hz, z 0.7 suspension blew up at 60 Hz (ride height 14.2 m) and was stable at 240 Hz. [T] ([lab report](../../lab/report_jolt.json))
+- Ride height at rest = rest length + wheel radius - g/(2 pi f)^2 + mount offset, within 1 cm. [T] ([rover.gd](../../lab/godot/rover.gd))
+- Friction from velocity alone lets a parked vehicle creep downhill (an early lab version did; no report was kept). A contact anchor on parked wheels kept creep at 0 cm in the lab; accept under 5 cm. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- Ride height differs by under 5 mm between 60 and 120 Hz. [T] (lab check)
+- Interpolate the rendered body between the last two physics states. [S]
 
-## Implementation approach
-Fixed timestep game vehicle simulation; separate driver input, body dynamics, suspension and presentation; clamp constraints and interpolate presentation.
+## Across engines
+| | Godot | Unreal Chaos | Unity |
+|---|---|---|---|
+| Forward / up | -Z / Y | +X / Z | +Z / Y |
+| Length | m | cm | m |
+| Wheels | raycasts or `VehicleBody3D` | wheel class + bone per wheel | `WheelCollider` |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- Chaos Vehicles needs its plugin; share a wheel Blueprint only when size and suspension limits match. [D] ([setup](https://dev.epicgames.com/documentation/unreal-engine/how-to-set-up-vehicles-in-unreal-engine))
+- Spring constants from meters are 100 times off if a length stays in cm: convert once at the boundary.
+- A glTF car faces +Z; in Godot turn the visual child 180 degrees, not the physics body. [S]
+- Triangulate n-gons before exporting tangents; Blender refused wheel caps until then. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
 
-## Verified guidance (batch 0002)
-- Author suspension as frequency and damping ratio, then derive stiffness k = m (2 pi f)^2 and damping c = 2 z m (2 pi f) from the sprung mass at each wheel.
-- Check the step limit in [physics](physics-destruction.md) for the stiffest spring, including tire contact, before tuning feel.
-- Unreal Chaos Vehicles: enable the plugin, set wheel class and bone per wheel, and share a wheel Blueprint only when dimensions and suspension limits match. Unreal lengths are in centimeters; convert once.
-Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Not yet tested in Unreal.
+## Common failures
+- Bouncing or launch -> spring too stiff for the step -> lower f or add sub-steps.
+- Parked car slides -> velocity friction only -> contact anchor.
+- Flips in turns -> center of mass too high -> set it low explicitly.
+- Wheels sink or hover -> visual offset differs from ray length -> derive both from one value.
+- Fast car passes a thin wall -> discrete collision -> enable continuous detection; in the lab it missed 0% at 100 m/s versus 85% discrete at 60 Hz ([report](../../lab/report_jolt.json)).
 
-## Engine-tested guidance (batch 0003)
-- Velocity-only tire friction creeps downhill: a parked rover slid 0.42 m in 5 s on a 15 degree slope. Hold each parked wheel to a contact anchor and creep is zero. See lab/godot/rover.gd.
-- Ride height should equal rest length + wheel radius - g / (2 pi f)^2 plus the mount offset. Use that as an automatic test.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Checks
+- Tier A: `replay/fixed_step_independent` `replay/no_tunneling` `replay/hash_matches` `lod_set/triangle_budget` `lod_set/draw_calls`.
+- Tier B: `python3 exams/run.py --tier b`; lab: [run_lab.sh](../../lab/run_lab.sh) `APPS_DIR` runs the rover on Jolt and Godot Physics.
 
-## Data contract
-Vehicle mesh, mass/inertia proxy, wheel/hover anchors, steering and suspension bounds, seat sockets, state and controls.
+## Workflow and links
+[Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [physics](physics-destruction.md) (step limits), [environments](environments-architecture-terrain.md), [networking](multiplayer-networking.md), [sound](sound-design-spatial-audio.md).
+Hand to others: wheel and seat sockets, speed and surface for audio and VFX, authoritative state fields.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Original rover traverses slope and parks; verify bounded state, frame-rate independence, contact, camera, boarding and multiplayer ownership.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Terrain, human rig, physics, audio, networking. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Game simulation not real vehicle engineering; no performance claim absent measured tests.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Game simulation, not vehicle engineering. Tested in Godot 4.8 only; Chaos and Unity not run. Water and air handling have small drills only, no engine test.

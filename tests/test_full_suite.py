@@ -15,8 +15,17 @@ class FullSuiteTests(unittest.TestCase):
  def test_expansion_monotonic(self):
   t=copy.deepcopy(self.t);t['version']+=1;t['target_sessions_minimum']+=1000
   p=t['nodes'][1]['id']
-  t['nodes'].append({'id':p+'/new-skill','parent':p,'title':'New skill','kind':'competency','status':'planned','reference_increment':10000,'reference_wave':1,'session_target':1000})
+  t['nodes'].append({'id':p+'/new-skill','parent':p,'title':'New skill','kind':'competency','status':'planned','reference_increment':10000,'reference_wave':1,'session_target':1000,'added_in_version':t['version'],'concept':'Keep the step fixed at 60 Hz.','failure_mode':'Springs explode when frames are slow.','verification_check':'Energy stays flat; a variable step fails.','source_ref':'batch:0002'})
   m.validate_tree(t,self.t)
+  for k in ('concept','failure_mode','verification_check','source_ref'): # a hollow leaf is refused, with and without the previous tree
+   h=copy.deepcopy(t);del h['nodes'][-1][k]
+   for prev in (self.t,None):
+    with self.assertRaisesRegex(ValueError,'hollow'):m.validate_tree(h,prev)
+  h=copy.deepcopy(t);del h['nodes'][-1]['added_in_version'];u=copy.deepcopy(t);u['version']-=1
+  for x,why in ((h,'hollow'),(u,'raise the tree version')): # leaving out the marker or the version bump does not help
+   for prev in (self.t,None):
+    with self.assertRaises(ValueError):m.validate_tree(x,prev)
+   with self.assertRaisesRegex(ValueError,why):m.validate_tree(x)
   self.assertEqual(m.assess(t,[],[])['sessions_target'],m.assess(self.t,[],[])['sessions_target']+1000)
   t['nodes'][1]['session_target']-=1
   with self.assertRaises(ValueError):m.validate_tree(t,self.t)

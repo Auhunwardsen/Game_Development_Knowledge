@@ -1,14 +1,7 @@
+# Thin adapter. The instructions are in agents/roles/human-animation.md
 interface:
-  display_name: Natural Human Animation
-  short_description: Create and validate realistic human 3D motion
-  default_prompt: Use $human-animation to create a natural, physically grounded 3D
-    human animation.
+  display_name: "Natural Human Animation"
+  short_description: "Create and validate realistic human 3D motion"
+  default_prompt: "Use $human-animation. In the full repository, follow agents/roles/human-animation.md."
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
-policy:
-  products:
-  - chatgpt
-  - codex
-  - api
-  - atlas
-  allow_implicit_invocation: true

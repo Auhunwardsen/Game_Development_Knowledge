@@ -10,7 +10,7 @@ def depth(c,drills):
  return o
 def render():
  t=json.loads((S/'tree.json').read_text());c=json.loads((S/'concepts.json').read_text());d=depth(c,json.loads((S/'drills.json').read_text())['latest']);B=[n for n in t['nodes'] if n['parent']==t['root']];rows=[]
- L=['# Learning scope','','Each skill is counted once, at the deepest level it has reached. The aim is to move skills to the right. Unreal is not covered yet: engine checks run in Godot.','','| Tree branch | Skills | '+' | '.join(x.capitalize() for x in LEVELS)+' |','|---|'+'---|'*(len(LEVELS)+1)]
+ L=['# Learning scope','','Each skill is counted once, at the deepest level it has reached. The aim is to move skills to the right. Engine checks run in Godot. For Unreal, only file conventions are checked, offline (`ue_pack/...`); nothing has run in the Unreal editor yet.','','| Tree branch | Skills | '+' | '.join(x.capitalize() for x in LEVELS)+' |','|---|'+'---|'*(len(LEVELS)+1)]
  for b in B:
   k=[i for i in c if i==b['id'] or i.startswith(b['id']+'/')];n=[sum(d[i]==x for i in k) for x in range(6)];rows.append((sum(n[2:])/len(k),b['title']));L.append(f"| {b['title']} | {len(k)} | "+' | '.join(map(str,n))+' |')
  n=[sum(v==x for v in d.values()) for x in range(6)];L+=[f"| **Total** | {len(d)} | "+' | '.join(map(str,n))+' |','','Next: the tree branches with the smallest share practiced or better are '+', '.join(x for _,x in sorted(rows)[:4])+'.','']

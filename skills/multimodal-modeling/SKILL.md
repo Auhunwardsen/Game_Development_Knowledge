@@ -5,21 +5,41 @@ description: Learn from authorized multimodal references and create, reconstruct
 
 # Multimodal Modeling
 
-Interpret "references" broadly: open-source code/assets/datasets, research, technical documentation, images, diagrams, video, animation, audio, recordings, examples and other relevant evidence. Distinguish metadata, inspected content, downloaded verified files and authorized training material. Public availability is not a license. Reference facts, generic techniques and original outputs rather than protected expressive elements. Use user-provided personal recordings only with authorization, consent, and appropriate privacy retention.
+"References" means code, assets, datasets, research, documentation, images, video, audio and recordings. Separate metadata, inspected content, downloaded verified files and authorized training material: public availability is not a license. Use facts and techniques for original outputs, not protected expression. Personal recordings need authorization, consent and suitable retention.
 
 ## Workflow
-1. Specify the deliverable, target engine/DCC, format, axes/units, scene or audio sample rate, reference access, license, and quality goal. Preserve the existing creative pipeline. Ask for missing source media when needed.
-2. Use [domain mechanics](references/mechanics.md) for five specialties: direct 3D modeling; image-referenced modeling; video-based modeling and temporal reconstruction; sound-effect/acoustic modeling; audio processing/spatial/audio production. Use the human-animation skill for human skeletal motion and game-development-systems for runtime integration. 
-3. For source research, consult [source and rights policy](references/reference-policy.md). Record canonical source ID, author, edition/hash, source family, modality, inspection scope, license, training approval and redistribution approval. Deduplicate segments and editions by source and content.
-4. Prefer practical editable artifacts, original geometry/textures/audio, tested procedures, and measured evaluation. Use source-derived observations as constraints, not invention of missing views or unseen motion. Clearly label estimated/inferred shape and motion.
-5. Use an original-music tool available in the host by default (if none exists, say so) and respect user workflow where an alternative is established; never reproduce protected music or fetch it externally. For audio editing, use authorized supplied material only. Study non-reproducing concepts from protected media (e.g. general soundscape, mix, staging, geometry principles) without reconstructing protected game assets or distinctive music.
-6. For external model training, maintain separate modality-appropriate datasets and independent holdouts; use [training plan](references/training-plan.json) and `python scripts/reference_gate.py ledger.json` to check declared reference coverage before training. This is a bookkeeping gate, not proof of quality or rights. Validate actual files and training permission independently, preserve earlier checkpoints if evaluation degrades, and report completed fits separately from optimizer updates. Fine-tune with controlled learning rate, data balance, ablation and early stopping. Post-tune on domain-specific quality constraints, never the final test; compare baseline, fine-tuned and post-tuned candidates before promoting. Report quality, convergence, failures and actual steps.
-7. Save reusable evidence and verified mechanics in appropriate personal skills and the Game Development Knowledge Repository. Keep personal/private raw inputs out of shared repositories unless explicitly authorized. Never claim ongoing training between scheduled tasks, or that this skill alters the assistant's foundation weights.
+1. Fix the deliverable, target engine or DCC, format, axes, units, sample rate, reference access, license and quality goal. Keep the existing creative pipeline. Ask for missing source media.
+2. Use [domain mechanics](references/mechanics.md) for direct 3D, image-referenced, video-based, sound-effect and audio-processing work. Use the human-animation skill for human motion and game-development-systems for runtime integration.
+3. For source research follow the [source and rights policy](references/reference-policy.md): record source ID, author, hash or edition, modality, inspection scope, license and training and redistribution approval; deduplicate.
+4. Deliver editable originals and measured checks. Label estimated or inferred shape and motion; never invent unseen views.
+5. For music use the host's original-music tool (say so if none) and respect an established user workflow. Never reproduce or fetch protected music or rebuild protected game assets; edit only supplied, authorized audio.
+6. Grade, then fix: run the matching checks, fix only the failures, grade again, at most 3 tries; then report what still fails with values. Never loosen a limit.
+7. External model training: separate datasets and holdouts per modality; [training plan](references/training-plan.json) and `python scripts/reference_gate.py ledger.json` check declared coverage (bookkeeping, not proof of quality or rights). Compare baseline, fine-tuned and post-tuned on validation, never tune on the final test, keep earlier checkpoints, and report completed fits apart from optimizer updates.
+8. Keep private raw inputs out of shared repositories. Never claim training between scheduled tasks or changes to foundation weights.
+
+## Rules with numbers
+Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting point, not checked.
+1. Photo scans: each surface in at least 3 photos, textured, even light, high overlap; 3 known camera positions set true scale. [D]
+2. Apply scale (1, 1, 1) before export; meters inside the pipeline. [T]
+3. Compare sorted geometry, not file hashes: 1 model came out with the same triangles in another order. [T]
+4. Aim for few large UV pieces; artists preferred about 20 over 57 in 81% of choices. [D]
+5. A 2048 BC7 texture with mips is about 5.3 MiB; RGBA8 is about 21.3 MiB. [S]
+6. Audio: state sample rate (48 kHz default) and channel layout; true peak at or below -1 dBTP. [S]
+7. At most 4 bone influences per vertex for game export. [S]
+8. Monocular video gives no metric depth: take 1 measured length and mark inferred parts. [S]
 
 ## Mesh gate before export
-
 Reject a prop unless it is a closed solid with no zero-area faces, applied scale, UVs in range and no faces above 4 sides. Terrain may be open at its border. After import, confirm size in meters, tangents, normal map and glTF channels (roughness green, metallic blue).
 
-## Unified full retraining suite
+## Axis and unit traps
+glTF: right-handed, Y up, +Z forward, meters, normal maps +Y. Godot: Y up, -Z forward, m. Unreal: left-handed, Z up, +X forward, cm, expects -Y normal maps. Unity: left-handed, Y up, +Z forward, m. Convert once and check a known size.
 
-For game-development research and model experiments, use the personal `game-development-systems` master skill and its full skill tree, phase/evidence contract and suite gate. Use the latest maintained repository taxonomy when available; map specialist work to a canonical category and propose meaningful new children when needed. Preserve existing specialist quotas and stricter asset/data gates. Every new category receives 10,000 fresh inspected reference assignments per wave and independent session targets within the expanding 5.1-million-session program. Count a completed external-model retraining session only after actual pre-training/continued pre-training, fine-tuning, post-tuning, checkpoint lineage and held-out validation, not from prompts, documentation, optimizer steps or scheduled triggers. Keep actual evidence, unique credit, provenance, baseline quality and resource limits. Record blocked work honestly; no changes to the assistant's foundation weights. Keep unrelated projects separate.
+## Exam checks
+`python3 exams/run.py --file KIND FILE BRIEF.json`, `--tier b` for engine and tool runs (SKIPPED is not a pass).
+- Meshes: `prop/closed_and_clean`, `prop/normals_outward`, `prop/uv_coverage`, `prop/meters_y_up`, `vase/side_outline_matches` (image reference).
+- Textures: `material/tiles_without_seam`, `texture_set/normal_y_direction`, `texture_set/orm_packing`.
+- Motion from video or mocap: `mocap/hierarchy_complete`, `mocap/loop_closes`, `mocap/foot_slide`.
+- Audio: `sfx/true_peak`, `sfx/loudness_range`, `sfx/no_dc_offset`, `loop/no_click`, `mix/loudness_on_target`.
+
+## Finding rules and reporting back
+Run `python3 tools/concepts.py --brief "WORDS"` in the repository for the matching rules and tests. End with a `Retrain candidates` block (`agents/ROUTING.md`). Growing the skill tree, reference quotas and model retraining belong to `agents/roles/retrain-curator.md`; this work never counts as a completed training session and never changes an assistant's own weights.

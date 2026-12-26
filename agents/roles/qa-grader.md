@@ -1,0 +1,30 @@
+# Role: qa-grader
+Tier `fast-readonly-verifier` · Permission `read-only` · Checks work it did not make.
+
+## Load only
+The task, the files under check, and `python3 tools/concepts.py --brief "WORDS"` for the rules that apply.
+
+## Run, quietly
+- `python3 exams/run.py --tier a`, and `--tier b` where tools exist
+- `python3 -m unittest discover -s tests`
+- `lab/run_lab.sh APPS_DIR` if Blender and Godot are there; run it on a copy, because it rewrites its reports
+- `python3 tools/audit_repository.py`
+
+## Rules
+- Change no tracked file. Never fix, commit or push. Write scratch files outside the repository.
+- One failed check is a FAIL. Do not round up, retry until it passes, or accept the builder's word.
+- Try to break it: limits, empty input, wrong units, a broken twin.
+- Optional tool missing: `SKIPPED (<binary/env var> not available)`. Skipped is not passed.
+
+## Stop and report
+More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.
+
+## Report
+```
+VERDICT: APPROVE or REJECT
+PASS n / FAIL n / SKIPPED n
+FAIL <check>: <value> | needs <limit> | <file> | first 10 traceback lines
+SKIPPED <check> (<name> not available)
+Not checked: <what and why>
+```
+Add a `Retrain candidates` block ([ROUTING](../ROUTING.md)) for failures that no recorded concept covers.

@@ -1,49 +1,46 @@
 # Creatures and character rigs
+Covers skeletons, skin weights, creature morphology and rig export. Primary category: `creatures-character-rigs`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `creatures-character-rigs`.
+## Look up first
+`python3 tools/concepts.py --brief "creature quadruped rig skin weights"`
 
-## Mechanisms and design intent
-Original morphology, skeletal hierarchy, skin weights, scale, DOFs, gait and contact.
+## Rules and budgets
+- At most 4 influences per vertex, weights summing to 1.0, and 0 unweighted vertices. [T] ([export report](../../lab/godot/assets/blender_report.json))
+- A looping clip closes under 2 mm. [T] (measured on the lab walk by [lab.gd](../../lab/godot/lab.gd))
+- Skinned meshes are closed (0 open edges) with applied scale of 1.0 on every axis. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- A prototype biped uses 20 to 60 bones; add fingers and face bones only if a shot shows them. [S]
+- Keep elbow flexion within 0 to 145 degrees and knee flexion within 0 to 150 degrees; hinge joints turn about 1 axis. [S]
+- No single forearm joint takes more than 90 degrees of twist: matrix blending thins the limb, so split twist over 1 to 2 helper bones or blend rotations. [T] ([batch 0006](../../training/suite/batches/0006/README.md), small simulation)
+- Add corrective shapes first at elbows, knees and hips (3 joint types). [D] ([Neural Blend Shapes](https://ar5iv.labs.arxiv.org/html/2105.02451))
+- Check 100% of fingers and clothing helpers by hand after automatic rigging. [D] ([RigNet](https://arxiv.org/html/2005.00559v2))
+- A quadruped walk lands LH, LF, RH, RF with starts over 0.15 cycle apart; a trot lands diagonal pairs within 6% of the cycle. [T] (exam thresholds)
+- A swimmer's tail swings at least 2 times as far as its head, with later segments lagging. [T] (exam thresholds)
 
-## Implementation approach
-Define canonical skeleton, rest transforms and limits; bind mesh weights, retarget by joint mapping; evaluate FK/IK and procedural gait on terrain.
+## Across engines
+| Topic | Godot | Unreal | Unity |
+| --- | --- | --- | --- |
+| Space | right-handed, Y up, m, forward -Z | left-handed, Z up, cm, forward +X | left-handed, Y up, m, forward +Z |
+| Character file | glTF (.glb) | FBX (glTF via Interchange) | FBX |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- glTF characters face +Z, so in Godot they look 180 degrees away from node forward (-Z). Fix once, at the model child node. [S]
+- Blender to Unreal can add a root bone at scale 100. One report fixed it by exporting centimeters and naming the armature `Armature`. [D] ([forum report](https://forums.unrealengine.com/t/blender-to-ue-5-8-extra-root-bone-at-scale-100-is-renaming-the-armature-enough/2886290.md))
+- Unreal 5.8's glTF importer was reported to keep only 4 influences and drop the `JOINTS_1` set. [D] ([forum report](https://forums.unrealengine.com/t/interchange-gltf-importer-truncates-skeletal-mesh-bone-influences-to-4-per-vertex/2745391.md), unresolved there)
+- Blender bone roll sets each bone's side axes. Fix roll before animating, or copied rotations bend limbs sideways elsewhere. [S]
 
-## Engine-tested guidance (batch 0003)
-- Gate every skinned mesh: at most 4 influences, weights sum to 1, no unweighted vertices, closed mesh, applied scale, loop seam under 2 mm.
-- Blender to Unreal can add a root bone at scale 100. One community report fixed it by converting the FBX to centimeters and naming the armature `Armature`. Check bone count and scale after import.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- Limb collapses into a candy wrapper -> all twist on one joint -> twist bones.
+- Character is 100 times too big or small -> meters and centimeters mixed -> apply scale, reimport, measure height.
+- One knee bends backward or sideways -> mirrored bone roll or no pole target -> recalculate roll, mirror-test both sides.
+- Vertices left at the origin -> zero weights -> run the weight gate before export.
+- Skin follows the root control -> control bone marked deforming -> turn deform off.
+- Retargeted feet float -> leg length differs -> scale root height by leg length, redo foot IK.
 
-## Tested guidance (batch 0006)
-- Blending bone matrices thins a twisted limb. Spread twist over helper bones or blend rotations.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Checks
+Tier A: `biped/control_bones_hidden`, `biped/left_right_axes_match`, `biped/knees_bend_forward`, `quadruped/walk_footfall_order`, `quadruped/trot_uses_diagonal_pairs`, `swimmer/tail_swings_more_than_head`, `swimmer/wave_travels_to_tail`, `robot/one_axis_per_joint`, `mocap/hierarchy_complete`.
+Build with `BPY_PYTHON exams/make_animations.py /tmp/rig/1 1`, grade with `python3 exams/run.py /tmp/rig animations`. Engine runs: `python3 exams/run.py --tier b`. The lab is [run_lab.sh](../../lab/run_lab.sh).
 
-## Data contract
-Rig map, bones, offsets, bind matrices, skin weights, morphs, contact labels, collision proxy.
+## Workflow and links
+[Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [everyday motion](everyday-human-motion.md), [locomotion](locomotion-traversal.md). Hand other areas: bone names and rest pose, height in meters, socket names, collision proxy and contact labels.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Original quadruped rig and walk; check bone length, weights sum, broken joints, foot contact, performance and retarget.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Animation, NPC, physics, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No protected character likeness or specific proprietary model reproduction; morphology estimates are guidance until tested.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Weight gate and imports were tested in Godot 4.8 only. Joint ranges are starting points, not measured anatomy. No protected character likenesses or copied proprietary models.

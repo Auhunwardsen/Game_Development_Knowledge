@@ -1,8 +1,66 @@
 # Game creation toolchain
 Read the [skill](../skills/game-creation-toolchain/SKILL.md), [workflows](../skills/game-creation-toolchain/references/workflows.md), [official source leads](../skills/game-creation-toolchain/references/sources.md), [registry](../research/toolchain-registry.json) and [training plan](../research/toolchain-training-plan.json).
-The 12 tracks span Blender, Unity, FL Studio, ElevenLabs, other engines, capture and reconstruction, mesh and CAD, textures and materials, audio editing, capture/video editing, asset libraries and formats, and build/QA.
-Unity, FL Studio and ElevenLabs are proprietary; Unreal is source-available under its own terms. Inspect license, version, dependencies, output rights and source consent, especially for speech and commercial assets. Publicly visible references are not automatic training permission.
-Target: two initial waves of 3,000 new inspected references per track (36,000 assigned per wave; 72,000 across two), then 500 per track per later wave. Deduplicate globally and report actual inspections. Additional program-wide target: 2.1 million optimizer updates and 60,000 post-tuning update/rerun target; count independent runs separately. This does not modify the assistant or commercial applications. No new model tuning has been executed in this initial toolchain batch.
-Three scheduled daily sessions: acquire permitted evidence, implement original workflows, test and compare, write a manifest, and integrate passing work. Use compatible rights-cleared examples and compute only; reject regression and stop ineffective repetitions.
+
+The registry has 12 `tracks` (application families) and an `ecosystem` list (the matrix below). Headless tools can be run and checked by a script. Reference items are documents or hand-off specs: listing one does not mean it was run here.
+
+## Ecosystem matrix
+| Domain | Headless tools (Tier A/B) | Reference and hand-off specs | Guides |
+|---|---|---|---|
+| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5 `UnrealEditor-Cmd -NullRHI` | Unity (left-handed Y-up m, C# Jobs, Burst, ECS parity); coordinate matrix below | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
+| 3D assets and interchange | Blender `--background`; glTF Validator; `gltf-transform` (meshopt, Draco, KTX2); `usdchecker`; `assimp info` | glTF 2.0 PBR extensions; OpenUSD layering; KTX2/Basis; Houdini and Geometry Nodes | [materials](domains/materials-shaders.md), [props](domains/interactive-props.md) |
+| Shaders and graphics APIs | `glslangValidator`; `spirv-val`; `dxc`; `naga`; Godot and Unreal headless shader compile | Vulkan, DX12, Metal, WebGPU binding and barriers; RenderDoc | [materials](domains/materials-shaders.md) |
+| Audio and spatial sound | `pd -nogui`; FluidSynth; FFmpeg/ffprobe; SoX; Godot headless `AudioServer` | FMOD and Wwise naming and buses; Steam Audio and OpenAL Soft HRTF and occlusion; FL Studio, Ardour, Audacity export specs | [sound](domains/sound-design-spatial-audio.md) |
+| Physics, AI, navigation | GodotPhysics and Jolt (`lab/run_lab.sh`); Chaos (Unreal; no check yet); deterministic replay | Recast and Detour; PhysX and Bullet parity; fixed step, sub-steps, CCD | [physics](domains/physics-destruction.md), [navigation](domains/npc-ai-navigation.md) |
+| Multiplayer | State-hash and reconciliation drills (`tools/drill.py`) | ENet; SteamNetworkingSockets; WebRTC; FlatBuffers, Protobuf; snapshot interpolation; lag compensation; rollback (GGPO) | [networking](domains/multiplayer-networking.md) |
+| UI, accessibility, localization | Contrast, layout and schema checks | WCAG; Xbox Accessibility Guidelines; ICU, gettext, Fluent; right-to-left | [UI](domains/ui-ux-accessibility.md) |
+| Build, profiling, operations | `tools/audit_repository.py`; `unittest`; `suite_gate.py` | Tracy, Perfetto, Superluminal; Git LFS; CMake, SCons; crash telemetry and soak tests | [build](domains/tooling-build-qa.md), [performance](domains/performance-streaming-lod.md) |
+
+## Coordinates and units
+| Format or tool | Handedness | Up | Forward (model front) | Unit | From glTF (x, y, z) |
+|---|---|---|---|---|---|
+| glTF 2.0 | right | +Y | +Z | m | (x, y, z) |
+| Godot | right | +Y | -Z (camera and `look_at` forward) | m | (x, y, z); front faces +Z, so yaw 180 degrees to face -Z |
+| Unity | left | +Y | +Z | m | (-x, y, z) |
+| Unreal | left | +Z | +X | cm | (100z, -100x, 100y) |
+| Blender | right | +Z | -Y (front view) | m by default | (x, -z, y) |
+| USD | right | Y or Z, read `upAxis` | set by the asset | read `metersPerUnit` | Y-up: (x, y, z); Z-up: (x, -z, y), then divide by `metersPerUnit` |
+
+- A new stage made with `usd-core` here reported `upAxis` Y and `metersPerUnit` 0.01, so set both explicitly.
+- The last column is the mathematical mapping. Importers can add their own yaw or mirror, so import an asymmetric marker and measure it.
+- Going to Unity or Unreal flips handedness: triangle winding and yaw direction reverse.
+- Unreal expects DirectX normal maps (-Y); glTF, Godot and Unity use +Y.
+
+## Install the free tools
+Use a separate folder for applications and pin versions.
+
+```sh
+export APPS_DIR="$HOME/labapps"
+python3 -m venv "$APPS_DIR/bpy" && "$APPS_DIR/bpy/bin/pip" install bpy numpy
+python3 -m venv "$APPS_DIR/usd" && "$APPS_DIR/usd/bin/pip" install usd-core
+npm install --prefix "$APPS_DIR/node" gltf-validator @gltf-transform/cli
+# or all at once: lab/install_tools.sh APPS_DIR
+sudo apt install glslang-tools spirv-tools fluidsynth puredata-core sox assimp-utils ffmpeg
+cargo install naga-cli --root "$APPS_DIR/naga"
+```
+
+[`lab/run_lab.sh`](../lab/run_lab.sh) `"$APPS_DIR"` downloads Godot 4.8 with a checksum check and installs the pinned `bpy` (needs Python 3.13). `gltf-transform` KTX2 commands also need KTX-Software installed. FluidSynth also needs a SoundFont with a clear license. `dxc` and Unreal are separate installs.
+
+## Environment variables
+| Variable | Meaning |
+|---|---|
+| `APPS_DIR` | folder holding the tools above |
+| `UE_ROOT` | Unreal install root; without it Unreal checks are `SKIPPED` |
+| `GODOT_BIN` | path to the Godot binary |
+| `BLENDER_PYTHON` | a Python that can import `bpy` |
+
+## Run the exams
+`python3 exams/run.py --tier b` runs the engine and tool checks. A missing program prints `SKIPPED`, never a pass. Offline asset checks are Tier A; see the [exam guide](../exams/README.md). For Unreal, pass a fresh empty report folder and judge only from `index.json` (`failed`, `notRun`, `inProcess` all 0, `total` at least 1).
+
+## Rights
+Unity, FL Studio, ElevenLabs, FMOD, Wwise, Houdini and Superluminal are proprietary; Unreal is source-available under its own terms. Check license, version, dependencies, output rights and source consent, especially for speech and commercial assets. Publicly visible material is not automatic training permission. No protected music fetching or reconstruction.
+
+## Research and training targets
+Two initial waves of 3,000 new inspected references per track (36,000 per wave, 72,000 across two), then 500 per track per later wave, deduplicated and reported as actual inspections. Program targets: 2.1 million optimizer updates and 60,000 post-tuning update or rerun target, with independent runs counted separately. None of this changes an assistant or a commercial application. No model tuning ran in the initial toolchain batch.
+
 ## Evidence
-[Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from GLB. FFmpeg converted a nonmusical audio test fixture to 44.1 kHz; ffprobe confirmed duration. Original sources and logs included. No visual rendering, full gameplay validation or execution of Unity, FL Studio, ElevenLabs or Unreal. This is an interoperability smoke test, not an evaluated trained model.
+[Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported an original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from the GLB. FFmpeg converted a nonmusical audio fixture to 44.1 kHz and ffprobe confirmed duration. No visual rendering, full gameplay validation, or run of Unity, FL Studio, ElevenLabs or Unreal. It is an interoperability smoke test, not an evaluated trained model.

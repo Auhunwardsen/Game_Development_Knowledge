@@ -1,44 +1,43 @@
 # Lighting, camera, cinematics
+Readable light, exposure, camera control and collision, cuts and motion comfort. Primary category: `lighting-camera-cinematics` (unchanged). Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `lighting-camera-cinematics`.
+## Look up first
+`python3 tools/concepts.py --brief "camera exposure framing cuts"`
 
-## Mechanisms and design intent
-Light readability, exposure, camera framing, obstacle avoidance, cuts and player control.
+## Rules and budgets
+- Camera arm uses a swept shape and margin: in the lab a 4 m arm shortened to 1.7 m at a wall and returned to 4.0 m clear (margin 0.1 m, sphere radius 0.2 m). [T] ([lab report](../../lab/report_jolt.json))
+- Speed along a camera path varies by under 10% (reparameterize the spline by length). [T] ([drill](../../tools/drill.py))
+- At very long view distance use reversed depth: surfaces 0.002% apart at 2 to 9 km kept their order. [T] (drill, not an engine)
+- Dither slow dark gradients: average color stays within 0.0006. [T] (drill)
+- Avoid shake, blur, head bob and speed lines, or let players turn each off, and make field of view adjustable; a 0 to 100% slider is one way. [D] ([XAG 117](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/117))
+- Follow smoothing uses `1 - exp(-rate*dt)`, so it matches at 30 and 144 fps; input turns the camera the same frame. [S]
+- Cutscenes can be skipped and always return control, camera and input map. [S]
 
-## Implementation approach
-Use scene light hierarchy and camera state machine, damping/time-based interpolation, collision query, cutscene ownership and skip/recover path.
+## Across engines
+| | Godot | Unreal | Unity |
+|---|---|---|---|
+| Camera looks along | -Z | +X | +Z |
+| Arm | `SpringArm3D` | Spring Arm component | script cast or camera package |
+| Distance unit | m | cm | m |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- Light intensity units and exposure defaults differ: never copy numbers between engines; match a gray card by eye and by pixel value. [S]
+- glTF cameras look along -Z even though glTF models face +Z. [D] ([glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html))
+- Lumen needs walls 10 cm or thicker. [D] ([Lumen](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine))
 
-## Engine-tested guidance (batch 0003)
-- Use a swept-shape camera arm with a margin so the camera pulls in before a wall, and test both blocked and clear lengths.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- Camera inside walls -> ray instead of swept shape -> use shape and margin, exclude the player.
+- Jerky follow at low fps -> fixed lerp factor per frame -> exponential with dt.
+- Black room after outdoors -> unbounded auto exposure -> clamp minimum and maximum.
+- Imported cutscene faces backwards -> forward-axis difference -> rotate the camera node.
+- Player stuck after skip -> cleanup only at sequence end -> run it on every exit path.
 
-## Data contract
-Transform, lens, target, lighting layer, exposure, camera collision, sequence timing, accessibility flags.
+## Checks
+- Tier A: no dedicated lighting or camera exam. Related pixel checks: `telegraph/visible_on_every_ground`, `explosion/no_strobing`.
+- Engine: camera check in [lab.gd](../../lab/godot/lab.gd), run with [run_lab.sh](../../lab/run_lab.sh) `APPS_DIR`. Tier B: `python3 exams/run.py --tier b`.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [materials](materials-shaders.md), [environments](environments-architecture-terrain.md), [narrative](single-player-narrative.md), [UI and accessibility](ui-ux-accessibility.md).
+Hand to others: sequence timing, camera and input ownership events, exposure range, comfort settings.
 
-## Example and acceptance tests
-Original station approach cinematic then player camera; test obstruction, no abrupt discontinuities, skip and return, reduced motion.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Environments, animation, narrative, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No specific existing film/game shot recreation; performance differs per render path.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Exposure, light placement and framing are unmeasured here. Screenshots on a headless machine are not proof of final looks. Do not recreate specific film or game shots.

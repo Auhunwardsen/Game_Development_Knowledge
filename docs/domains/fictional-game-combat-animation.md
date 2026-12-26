@@ -1,40 +1,43 @@
 # Fictional game combat animation
+Covers combat animation states, warnings, cancel windows, reactions, fictional props and effect events. Primary category: `fictional-game-combat-animation`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `fictional-game-combat-animation`.
+## Look up first
+`python3 tools/concepts.py --brief "fictional game combat animation"`
 
-## Mechanisms and design intent
-Readability, fictional equipment equip/holster, virtual effects, animation state, reactions, recovery and input timing.
+## Rules and budgets
+- Fire effects from animation events, not separate timers: the event lands within 0.05 s of clip time from the marked pose at 0.5, 1 and 2 times speed. [T] (exam threshold)
+- After a fight ends or is interrupted, 0 effect emitters remain. [T] (exam threshold)
+- A large area attack shows its warning at least 0.7 s before it lands. [T] (exam threshold for one blast scene)
+- A warning marker edge is within 10 cm of the real radius. [T] (exam threshold)
+- A small fast move has 6 to 12 frames of windup at 60 fps; a heavy one 20 or more, with longer recovery. [S]
+- Game rules own state and damage; a dropped animation event never blocks them, and a repeated event ID applies 0 extra times. [S]
+- Mark every move's cancel window as frame ranges in data; outside them, inputs are buffered for at most 0.15 s. [S]
+- Move a prop between holster and hand sockets on a frame where the hand covers it. [S]
+- Announced attacks with reliable hits let players blame their own mistakes. [D] ([review study](https://arxiv.org/html/2604.15318), dedicated players only)
 
-## Implementation approach
-Use abstract state machine and cancel windows; telegraph effects, drive virtual abilities through authority-controlled events; IK aligns cosmetic props.
+## Across engines
+| Topic | Godot | Unreal | Unity |
+| --- | --- | --- | --- |
+| Events | call method or signal track | anim notify, notify state | animation event |
+| Layering | AnimationTree state machine | montage with sections | Animator states and layers |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- Events near a blend can be skipped or fire on a fading clip in any engine: end states by rule as well as by event. [S]
+- Sockets carry axes: Unreal is Z up in cm and +X forward, Godot -Z forward and Unity +Z forward in meters. Test one prop after import. [S]
+- FBX sockets can arrive scaled by 100; glTF keeps them as meter-scale child nodes. [S]
 
-## Data contract
-Animation state, cooldown, event IDs, nonfunctional prop socket, transition graph, authority.
+## Common failures
+- Effect early at high attack speed -> timer in code -> animation event.
+- Stuck trail or invulnerability -> end event skipped by an interrupt -> clear on state exit.
+- Hit looks weightless -> no reaction or hold -> react within 2 frames of contact.
+- Prop jumps on equip -> different socket offsets -> match world transforms on the swap frame.
+- Remote player plays twice -> event replayed after resync -> dedupe by event ID.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Checks
+Tier A: `runtime/effect_matches_pose_at_any_speed`, `runtime/effects_clean_up`, `blast/enough_warning`, `blast/marker_size_in_picture`, `telegraph/marker_matches_damage_area`, `session/server_owns_state`.
+Grade one file with `python3 exams/run.py --file KIND FILE BRIEF.json`. Engine runs: `python3 exams/run.py --tier b`.
 
-## Example and acceptance tests
-Original fantasy ability flourish and reset; test duplicate events, interruption, rig compatibility, remote playback and visual clarity.
+## Workflow and links
+[Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [choreography](fictional-fighting-choreography.md), [equipment](fictional-weapons-equipment.md), [effects](vfx-particles.md), [networking](multiplayer-networking.md). Needed: move table (windup, active, recovery frames), event IDs, sockets, authority owner.
 
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Equipment, networking, VFX, gameplay. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Game-only abstractions, no real-world attack mechanics or weapon operation.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Safety: game-only abstractions. No real attack technique or weapon operation. Frame counts are starting points; tune them with playtests.

@@ -1,51 +1,40 @@
 # Optimization and streaming
+Frame, memory and bandwidth budgets, LOD, streaming and profiling. Primary category: `performance-streaming-lod`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `performance-streaming-lod`.
+## Look up first
+`python3 tools/concepts.py --brief "performance streaming lod"`
 
-## Mechanisms and design intent
-CPU/GPU/memory/bandwidth budgets, frame pacing, asset LOD, visibility, pooling, streaming and profiling.
+## Rules and budgets
+- Frame budget: 33.3 ms at 30 fps, 16.7 ms at 60, 8.3 ms at 120; set it per target device and measure on it. [S]
+- Budget the slowest 5% of frames: the 95% frame-rate floor predicted player experience best. [D] ([CHI 2023](https://web.cs.wpi.edu/~claypool/papers/frame-variation-chi-23/paper.pdf), noted in [0003](../../training/suite/batches/0003/README.md))
+- Load ahead by speed x load time + margin; a fixed distance left gaps in about 70% of drill cases. [T] ([drill.py](../../tools/drill.py))
+- Switch to lower detail farther away than you restore it (about 10% gap), at most 2 switches in 15 s of swaying. Rule [T] (0006); numbers [S].
+- Each LOD has at most 60% of the triangles of the one before; keep bounds within 5%. [S]
+- At most 4 bone influences per vertex; lower bone counts on far LODs. [S]
+- Texture memory: width x height x bytes per pixel x 4/3 with mips; RGBA8 is 4, BC7 1, BC1 0.5. A 2048 BC7 map is about 5.3 MiB. [S] (arithmetic)
+- Typed GDScript loops ran about 2.3x faster than untyped; at 1,600 active boxes Jolt used about 30 to 55% of Godot Physics time across runs on a shared 2-core machine. [T] ([lab reports](../../lab/report_jolt.json))
 
-## Implementation approach
-Measure representative baseline, isolate bottlenecks, choose LOD/culling/caching, async loading and object pools; regression test changes.
+## Across engines
+- Godot: imports generate mesh LODs; hand-made levels can use visibility ranges; MultiMeshInstance3D for many copies. [S]
+- Unreal: use Nanite for dense repeated scenery, not for see-through materials or morph targets [S] (documentation; [0006](../../training/suite/batches/0006/README.md)). World Partition loads cells by distance, 256 m by default [D] ([docs](https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine?lang=en-US)). Units are cm.
+- Unity: LODGroup switches by screen height, not distance; Addressables for async content. [S]
+- glTF has no standard LOD switch: ship LOD0 to LOD3 as separate files or meshes plus a distance table. [S]
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+## Profilers
+Tracy: CPU and GPU frame zones ([D](https://raw.githubusercontent.com/wolfpld/tracy/HEAD/README.md)); Perfetto: traces, in-app SDK on desktop and system traces on Android and Linux ([D](https://perfetto.dev/docs/)); RenderDoc: one captured frame, draw by draw ([D](https://renderdoc.org/docs/getting_started/quick_start.html)); Superluminal: sampling on Windows [S]. Profile release-like builds.
 
-## Engine-tested guidance (batch 0003)
-- Budget the slowest 5% of frames. In a university study the 95% frame-rate floor predicted player experience best.
-- Typed GDScript loops ran about 2.3 times faster than untyped ones. At 1,600 active boxes Jolt used roughly a third to 40% of Godot Physics time in this lab.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- Hitch on entering an area -> synchronous load -> async load and predictive distance.
+- Popping or flicker -> one switch distance -> hysteresis, or cross-fade.
+- Memory climbs each level -> nothing freed or pool unbounded -> cap pools; soak and compare after 10 loops.
+- Low fps with few triangles -> draw calls or overdraw -> merge materials, instance, shrink transparent particles.
+- Fast in editor, slow on device -> measured on the wrong hardware -> test the target.
 
-## Tested guidance (batch 0006)
-- Load ahead by speed times load time plus a margin. A fixed distance left gaps in about two thirds of drill cases.
-- Drop detail at a farther distance than you restore it, so models do not flicker.
-- In Unreal, use Nanite for dense, repeated scenery, not for see-through materials or morph targets (documentation, not tested here).
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Checks
+`lod_set/triangle_budget`, `lod_set/bone_cap`, `lod_set/texture_memory`, `lod_set/draw_calls` (Tier A, a folder with LOD0 to LOD3). Tier B `lod_set/godot_load_memory` (`python3 exams/run.py --tier b`) is headless: CPU and memory only, no GPU. Engine lab: `t_performance`, `t_pooling` in [`lab.gd`](../../lab/godot/lab.gd) via [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
 
-## Data contract
-Hardware/renderer config, workload, frame time distributions, allocations, network bytes, LOD/stream cells.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Art needs from here: triangle, bone, texture and draw budgets per asset. Related: [environments](environments-architecture-terrain.md), [VFX](vfx-particles.md), [tooling](tooling-build-qa.md).
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Original populated outpost scene; compare profiling before/after, no missing collisions or interaction state, measure frame-time tails.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Environments, VFX, NPC, multiplayer, tooling. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No fixed FPS promise without hardware and measured scene evidence.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Lab timings came from 2 shared cloud cores, headless: compare ratios only. No GPU, console or phone was measured. Promise no frame rate without hardware and a measured scene.

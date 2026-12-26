@@ -5,20 +5,47 @@ description: Design, build, integrate and validate original game assets and mech
 
 # Game Development Systems
 
-Build actual original editable assets or executable prototypes when requested. Study high-level genre and game mechanics, not copies of existing proprietary characters, levels, interfaces, music, or distinctive assets. Keep user projects separate unless explicitly connected. Treat weapon assets as fictional nonfunctional visual/gameplay props, not real-world weapon design or operation.
+Build original editable assets or working prototypes when asked. Study genre mechanics, never copy existing characters, levels, interfaces, music or distinctive assets. Keep user projects separate unless connected. Weapons are fictional, nonfunctional game props, not real weapon design or operation.
 
 ## Workflow
+1. Fix player goal, loop, mode (local, co-op, online), platform, engine and version, art direction, input and accessibility, budgets and rights. Prefer the user's pipeline.
+2. Read [system integration](references/integration.md) for architecture and domain mechanics and [research policy](references/research.md) for licenses and ranking. Use the human-animation skill for skeletal motion, and official documentation for version-specific behavior.
+3. Design data first: stable IDs, units and axes, pivots, mesh/material/rig references, collision layers, LOD, animation events, input ownership, replication state, save version, sound and VFX triggers, provenance. A file extension never proves engine compatibility.
+4. Build one playable vertical slice: intent, movement and physics, interaction, camera, feedback, then authority, save/resume, streaming, accessibility and failure states where relevant.
+5. Grade, then fix: run the matching checks, fix only what failed, grade again, at most 3 tries. Then report the remaining failures with their numbers. Never loosen a limit to pass.
+6. Profile before optimizing. Hand over editable source, reproduction steps, test output and limits, and name every test that did not run.
+7. Save only verified, transferable mechanics with their evidence. Writing notes does not change model weights; never promise work between runs.
 
-1. Establish player goals, gameplay loop, mode (local, co-op, online), platform, engine/version, art direction, input and accessibility, performance budget, data and distribution rights. Prefer user's existing pipeline.
-2. Consult [system integration](references/integration.md) for architecture and domain mechanics, and [research policy](references/research.md) for license and ranking methodology. Use the separate human-animation skill for realistic skeletal motion. For version-specific engine behavior consult official documentation.
-3. Design data interfaces first: stable asset ID, semantic role, coordinate and unit contract, transforms/pivots, mesh/material/rig references, collision layers/shape, LOD, animation events and contact anchors, input/action ownership, replication state, persistence version, sound/VFX triggers, dependencies, provenance, test evidence. Never imply engine compatibility based only on file extension.
-4. Prototype a playable vertical slice coupling player intent, movement/physics, interactions, camera and feedback; include single-player or multiplayer authority, save/resume, streaming, accessibility and failure state as relevant. Design original assets; use authorized reference captures as appropriate, not tracing distinctive assets. Verify using actual tests, engine imports/playback when available, and disclose missing tests.
-5. Track correctness, visual quality, CPU/GPU/memory/bandwidth, accessibility and platform-specific budgets. Profile before optimization. Provide editable source, data, documented reproduction, tests and clear limitations; save deliverables through appropriate file or artifact tools in the host.
-6. For recurring research use [category registry](references/category-registry.json), [research policy](references/research.md), and `python scripts/wave_gate.py manifest.json` to evaluate declared eligibility. Verify actual source provenance, hashes, visual review and tests before setting approval fields, as the gate script is a ledger check rather than an independent quality audit. Keep existing checkpoints and never count repeated/pruned/failed assets as newly approved.
-7. Persist verified transferable mechanics as modular personal skills, source references, testable scripts and evaluation evidence. Training is an external model experiment, not modification to the assistant's own weights. Keep separate measured counts of actual independent fits and optimizer updates; never train until wave and domain-specific evidence gates pass. Preserve the best held-out validation model, not merely the newest. Never promise work between scheduled runs.
+## Rules with numbers
+Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting point, not checked.
+1. Fixed physics step, about 60 Hz, at most 8 catch-up steps, interpolated rendering. [S]
+2. Use continuous collision for anything fast. Speed / tick rate <= thickness + diameter is necessary but not enough: 30 m/s balls passed a 10 cm wall 75-85% of the time at 60 Hz, and in Godot Physics about 32% passed even at 10 m/s. [T]
+3. Keep stacked mass ratios under about 10x at 60 Hz; prefer sub-steps to iterations. [T]
+4. The server owns state; 20 competing requests must give 1 commit; key ownership to a player ID, not a peer ID. [T]
+5. Saves: version, checksum, temp file plus backup; IDs above 2^53 as strings. [T]
+6. Navmesh cell = agent radius / 2 or / 3; wait for the map update after a rebake. Sizing [D], waiting [T].
+7. Text contrast 4.5:1 (large 3:1); 18 px PC and 26 px console at 1080p. [D]
+8. Budget the 95% frame-rate floor (16.7 ms frames at 60 fps), not the average. [D]
 
-## Recursive full development training suite
+## Axis and unit traps
+| Space | Hand, up, forward, unit |
+|---|---|
+| Godot | right, Y, -Z, m |
+| Unreal | left, Z, +X, cm |
+| Unity | left, Y, +Z, m |
+| glTF | right, Y, +Z, m; normal maps +Y, roughness green, metallic blue |
 
-Use [full skill tree](references/full-skill-tree.json) as the canonical initial taxonomy for game-development tasks across single-player, multiplayer, human animation, multimodal modeling and application toolchains. Read [training suite](references/full-training-suite.md) for phase definitions, evidence and expansion. Route to a canonical node and consult human-animation, multimodal-modeling or game-creation-toolchain for specialized work. Apply the same reference, pre-training, fine-tuning, post-tuning and validation contract to all newly discovered descendants. The latest repository tree supersedes this snapshot when available. Use `scripts/suite_gate.py tree.json ledger.json --summary` to audit declared progress, never infer actual training from the taxonomy. Keep independent end-to-end sessions separate from individual optimizer updates, previous experimental results, and separate asset quotas. Require 10,000 new inspected reference assignments per non-root category per wave, genuine independent validation, and at least 5.1 million aggregate session targets (not a claim of completion); increase rather than reduce targets when adding branches. Use bounded resources; report zero where no experiments have run. Keep this distinct from unrelated projects.
+Unreal expects -Y (DirectX) normal maps by default. Gravity is 9.8 m/s2 or about 980 cm/s2. Convert at import once, never twice, and check one known size.
 
-For a new model pipeline, consult [interpolation calibration](references/interpolation-pilot.md). Run `python scripts/interpolation_pilot.py /tmp/unique-pilot-output` only for synthetic pipeline calibration, not formal category training. Use the original generator and independent groups, record checkpoint lineage, compare linear and analytic cubic baselines against learned candidates, select on validation and report held-out results separately. In the first pilot the analytic baseline won; do not promote weaker post-tuned weights or claim real networking/animation performance. Formal reference/asset gates still apply. Use current tree v3 or later repository version.
+## Exam checks
+Run `python3 exams/run.py --file KIND FILE BRIEF.json` or the area's runner; `--tier b` runs engine and tool checks, which report SKIPPED (not passed) when a tool is missing.
+- Simulation: `replay/fixed_step_independent`, `replay/hash_matches`, `replay/no_tunneling`.
+- Network and saves: `session/server_owns_state`, `session/save_round_trip`.
+- Performance: `lod_set/triangle_budget`, `lod_set/bone_cap`, `lod_set/texture_memory`, `lod_set/draw_calls`.
+- Assets in engine: `door/*`, `kit/*`, `runtime/*`, `material/*`, `telegraph/*`, `voice/*`, `explosion/*`.
+
+## Finding the right skill
+Run `python3 tools/concepts.py --brief "WORDS"` in the repository. It prints only the matching part of the skill tree, with each rule, test and linked exam. Do not open the tree, the training suite or the ledger for normal work. New rules reach them through your `Retrain candidates` block.
+
+## Curator only
+The canonical taxonomy is [full skill tree](references/full-skill-tree.json), with [training suite](references/full-training-suite.md) for phases, evidence and expansion, and `scripts/suite_gate.py tree.json ledger.json --summary` for declared progress. Only `agents/roles/retrain-curator.md` uses them. Newer copies in the repository win over this snapshot. For recurring research use [category registry](references/category-registry.json), [research policy](references/research.md) and `python scripts/wave_gate.py manifest.json`; the gate is a ledger check, not a quality audit, so verify provenance, hashes, review and tests first. Never count repeated or failed assets. Quotas are goals: report zero where nothing ran, keep sessions separate from optimizer updates, and raise targets, never lower them, when adding branches. Keep the best held-out model, not the newest. For a new model pipeline see [interpolation calibration](references/interpolation-pilot.md) and `scripts/interpolation_pilot.py`: a synthetic check in which the analytic baseline won, not evidence of networking or animation quality.

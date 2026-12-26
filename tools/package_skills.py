@@ -1,6 +1,33 @@
-"""Package each skill folder as NAME.skill (zip). Omits host-specific agents/ metadata."""
-import argparse,pathlib,re,zipfile
+"""Package each skill folder as NAME.skill (zip). Omits host-specific agents/ metadata.
+Usage: package_skills.py OUTPUT_DIR | package_skills.py --sync     --sync copies the three mirrored files and rewrites docs/FULL_SKILL_TREE.md, all or nothing"""
+import argparse,json,os,pathlib,re,sys,zipfile
 R=pathlib.Path(__file__).resolve().parent.parent
+def tree_page(t):
+ """docs/FULL_SKILL_TREE.md, drawn from tree.json."""
+ kids={}
+ for n in t['nodes']:kids.setdefault(n['parent'],[]).append(n)
+ L=[f"# Version {t['version']} skill tree",'',f"{len(t['nodes'])-1} skills in {len(kids[t['root']])} tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.",'']
+ def walk(k,d):
+  for n in kids.get(k,[]):L.append('  '*d+f"- {n['title']} (`{n['id']}`)");walk(n['id'],d+1)
+ walk(t['root'],0);return '\n'.join(L)+'\n'
+def sync():
+ """Check the tree first, write every target to a temporary file, then swap them in, so a failure leaves nothing half done."""
+ from audit_repository import MIRRORS
+ sys.path.insert(0,str(R/'training/suite'));import suite_gate
+ t=json.loads((R/'training/suite/tree.json').read_text());suite_gate.validate_tree(t);W={R/b:(R/a).read_bytes() for a,b in MIRRORS};W[R/'docs/FULL_SKILL_TREE.md']=tree_page(t).encode();T=[]
+ try:
+  for p,b in W.items():
+   if p.exists() and p.read_bytes()==b:continue
+   q=p.with_name(p.name+'.new');T.append((q,p));q.write_bytes(b)
+  old={p:p.read_bytes() if p.exists() else None for _,p in T}
+  try:
+   for q,p in T:os.replace(q,p)
+  except OSError: # put back whatever was already swapped
+   for p,b in old.items():p.write_bytes(b) if b is not None else p.unlink(missing_ok=True)
+   raise
+ finally:
+  for q,_ in T:q.unlink(missing_ok=True)
+ return [str(p.relative_to(R)) for _,p in T]
 def package(out):
  out=pathlib.Path(out).resolve();out.mkdir(parents=True,exist_ok=True);made=[]
  for d in sorted((R/'skills').iterdir()):
@@ -26,6 +53,7 @@ def package_combined(out):
     r=f.relative_to(d)
     if not f.is_file() or r.parts[0]=='agents' or '__pycache__' in r.parts:continue
     z.write(f,pathlib.Path(n)/'modules'/d.name/('GUIDE.md' if str(r)=='SKILL.md' else r))
+  for f in (R/'agents/ROUTING.md',*sorted((R/'agents/roles').glob('*.md'))):z.writestr(n+'/'+f.relative_to(R).as_posix(),re.sub(r'\[([^\]]+)\]\((?:\.\./)+AGENTS\.md\)',r'\1 (in the repository)',f.read_text()))
   z.write(R/'docs/INTEGRATION_CONTRACT.md',n+'/docs/INTEGRATION_CONTRACT.md')
   z.write(R/'docs/SCIENTIFIC_EVIDENCE.md',n+'/docs/SCIENTIFIC_EVIDENCE.md')
   z.write(R/'docs/CONCEPTS.md',n+'/docs/CONCEPTS.md')
@@ -38,4 +66,5 @@ def package_combined(out):
    z.writestr(n+'/docs/domains/'+f.name,re.sub(r'\[([^\]]+)\]\(\.\./\.\./[^)]+\)',r'\1 (in the repository)',f.read_text()))
  return dest
 if __name__=='__main__':
+ if sys.argv[1:]==['--sync']:print('updated:',', '.join(sync()) or 'nothing, all in step');raise SystemExit
  a=argparse.ArgumentParser();a.add_argument('output');o=a.parse_args().output;[print(p) for p in package(o)+[package_combined(o)]]

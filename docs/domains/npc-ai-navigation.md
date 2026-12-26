@@ -1,50 +1,42 @@
 # NPC AI and navigation
+Decisions, sensing, navmesh paths, avoidance and failure handling. Primary category: `npc-ai-navigation`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `npc-ai-navigation`.
+## Look up first
+`python3 tools/concepts.py --brief "navigation meshes"` and `--brief "npc ai behavior"`
 
-## Mechanisms and design intent
-Goal selection, sensing, navigation, reservations, path following, interaction failure.
+## Rules and budgets
+- Navmesh cell size: start at agent radius / 2 or / 3, cell height at half the cell size; about 0.05 m is the practical floor. [D] ([Recast rcConfig](https://recastnav.com/structrcConfig.html))
+- Recast takes agent sizes in voxels: radius `ceil(r / cs)`, height `ceil(h / ch)` (at least 3), climb in cell heights. Passing meters is wrong. [D] (same page)
+- Budget bake time: in Godot, 0.10 m cells took about 6 times longer than 0.25 m, and 0.05 m about 20 to 26 times. [T] ([0003](../../training/suite/batches/0003/README.md))
+- After a runtime rebake, wait for the map iteration to advance before querying. An early query returned nothing or the old route. [T] (0003)
+- A sealed goal returns a partial path: treat it as unreachable when the last point is over 0.5 m (tune) from the goal. Partial path [T] (0003); distance [S].
+- Shorten paths by jumping to the farthest point in clear line. Skipping points blindly cut through walls. [T] ([0006](../../training/suite/batches/0006/README.md))
+- Bake from simple collision shapes on a background thread, not visual meshes. [D] ([Godot](https://docs.godotengine.org/uk/4.4/_sources/tutorials/navigation/navigation_optimizing_performance.rst.txt))
+- Think at 5 to 10 Hz, stagger agents across frames, give every action a timeout (about 10 s) and a fallback. [S]
+- Small fixed NPCs: state machine. Growing logic: behavior tree; in one simulation, edits stayed constant for trees and grew for state machines (6 against 26 changes). [D] ([study](https://arxiv.org/html/2209.07392v1))
 
-## Implementation approach
-Behavior tree or utility selection with intent arbitration; navmesh/graph for routes, obstacle updates, arrival tests and reservations; bounded ticks and fallback state.
+## Across engines
+| Engine | Navmesh differences |
+|---|---|
+| Godot | Meters. Defaults: cell 0.25, cell height 0.25, agent radius 0.5, height 1.5, max climb 0.25, slope 45 deg; radius and height round up to whole cells, climb rounds down [D] ([NavigationMesh](https://raw.githubusercontent.com/godotengine/godot/master/doc/classes/NavigationMesh.xml)) |
+| Unreal | Recast-based, centimeters; set agents in project navigation settings and check the capsule fits [S] |
+| Unity | Meters; agent types and area costs; rebuild surfaces for runtime changes [S] |
+| Recast and Detour | Recast builds the mesh, Detour queries it, DetourCrowd steers groups ([D](https://raw.githubusercontent.com/recastnavigation/recastnavigation/HEAD/README.md)). Crowd capacity and max agent radius are fixed at init [S] |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+Pathfinding and local avoidance are separate systems. [D] ([Godot avoidance](https://docs.godotengine.org/en/4.0/tutorials/navigation/navigation_using_agent_avoidance.html), old version)
 
-## Engine-tested guidance (batch 0003)
-- After changing a navigation mesh, wait for the map iteration to advance before querying. An early query returned nothing or the old route.
-- A sealed goal returns a partial path. Compare the last point with the goal.
-- Baking took about 6 times longer at 0.10 m cells than at 0.25 m, and about 20 times longer at 0.05 m.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Common failures
+- NPC hugs or clips walls -> baked radius smaller than the body -> bake per body size.
+- Empty or stale path after a door closes -> queried before the update -> wait for the iteration.
+- NPC walks to a wall and waits -> partial path read as success -> compare the end point.
+- Stairs not walkable -> step above max climb after rounding -> make climb a whole number of cells.
+- Two NPCs stuck in a doorway -> no reservation or avoidance -> reserve the slot, repath after a timeout.
 
-## Tested guidance (batch 0006)
-- Straighten paths by jumping to the farthest point in clear line. Skipping points blindly cut through walls.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Checks
+No exam file checks navigation yet. The engine lab (`t_navigation` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`) covers reroute, sealed goals and bake time. A headless pass says nothing about whether behavior looks sensible.
 
-## Data contract
-Agent footprint, nav area, goals/priority, observed state, path, action ID, cooldown/reservation.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: agent radius and height (level design), action events (animation), authority and action IDs ([networking](multiplayer-networking.md)). Related: [level design](level-design-puzzles.md), [world simulation](world-simulation-persistence.md).
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-NPC retrieves fictional object and returns when obstacle changes; check path reachability, fairness, deadlocks, interruption and scalability.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Props, world simulation, animation, networking. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Do not assume true human cognition; behavior evaluated by scenario outcomes.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Tested in Godot 4.8 only. Crowds, jump links and Unreal or Unity behavior are untested. Judge behavior by scenario results, not by claims of human-like thinking.

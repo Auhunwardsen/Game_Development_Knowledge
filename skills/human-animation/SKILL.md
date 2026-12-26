@@ -5,34 +5,51 @@ description: Create, edit, retarget, validate, and export realistic original 3D 
 
 # Natural Human Animation
 
-Produce actual editable animation assets when asked, not merely descriptions. Use the most reliable available source of motion: authorized mocap/video, a licensed model, an existing user-provided rig/clip, or original procedural/keyframed motion. Do not recreate protected game-specific assets. Never claim to have trained a model or captured movement when only procedural synthesis or research was performed.
+Deliver editable animation assets, not descriptions. Use the best authorized source: mocap or video with consent, a licensed model, the user's rig or clip, or original keyframed or procedural motion. Never copy protected game assets. Never claim training or capture when you only synthesized or researched.
+
+Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented, **[S]** starting point, not checked.
+
+## Rules
+1. Before posing, fix action, proportions, props, duration, fps (30 or 60), loop or one-shot, axes, units, rig and format. State defaults. Keep the existing rig. [S]
+2. Skin: at most 4 influences per vertex, weights sum to 1, 0 unweighted vertices, constant bone lengths. [T] (batch 0003 in `training/suite/batches/`)
+3. Loops: seam under 2 mm over a whole number of frames per cycle. [T] (batch 0003)
+4. Planted feet: drift under 1 cm at the authored ground speed, measured after engine import. [T] (batch 0003)
+5. Grabs: after contact the hand stays within 2 cm of the grip; the object never jumps. [T] (exam)
+6. Jumps: crouch 8 cm or more, fly at 8.3 to 11.3 m/s2, absorb 6 cm or more. [T] (exam)
+7. Looks: eyes, then head, then chest. Standing up: chest leans 0.1 s or more before the hips rise. [T] (exam)
+8. Blend between clips over 0.15 to 0.3 s, matching phase and locking planted feet. [S]
+9. Treat speed or height threshold contact labels as drafts. [D] ([UnderPressure](https://arxiv.org/abs/2208.04598))
+
+## Engine axis and unit traps
+- Godot: right-handed, Y up, meters, forward -Z. glTF characters face +Z, so turn the model child 180 degrees once.
+- Unreal: left-handed, Z up, centimeters, forward +X. Root motion needs a root bone and per-asset enabling. Blender FBX can add a root at scale 100: check bone count and size.
+- Unity: left-handed, Y up, meters, forward +Z.
+- BVH stores no units or up axis: record both. glTF is meters, Y up.
+- Root motion or in place, never both at once. Re-solve hand and foot IK after retargeting.
 
 ## Workflow
-
-1. Establish action, intent, character proportions, props/terrain, duration, frame rate, loop or one-shot, coordinate axes, units, target rig and output format. Infer sensible defaults for a prototype; state them. Preserve existing rig and workflow.
-2. Read [movement principles](references/movement.md) for motion breakdowns and [sources](references/sources.md) for research, tools and rights. Read [production and validation](references/production.md) when generating files, integrating a model or retargeting. For advanced actions, read [complex motion](references/complex-motion.md); use its measured real-reference profiles and [machine-readable reference summaries](references/complex-profiles.json). For iterative motion learning and unseen actions, read [learning and transfer](references/learning-and-transfer.md), the current [1,000-fit learning expansion](references/sweep-learning.md), the saved [latest evaluation](references/sweep-summary.json), and use the trained local [motion prior](references/motion-prior.json) only as a short-horizon optional proposal. For advanced multi-contact, full-body planning and unseen movements, read [AI motion engine specification](references/ai-motion-engine.md). Treat the full solver architecture as design guidance, not implemented code. Use official docs for current APIs.
-3. Break action into anticipation, initiation, contact/support, follow-through and recovery. Plan root trajectory and support/contact anchors before limbs. Solve feet/hands with IK, constrain joint angles, align gaze/head and add subtle secondary motion. Maintain bone lengths and avoid uniform sinusoidal motion across body parts.
-4. For source capture, retain raw data, confidence and provenance; normalize axes/scale, fill short gaps, smooth without destroying impacts, solve inverse kinematics, retarget and correct contact. Use a multiview capture when practical. Use consented footage and authorized motion assets only.
-5. Generate candidate clips using appropriate tools. For no external models or captures, use Blender Python, procedural analytic IK and hand-authored curves. For a baseline only, run:
+1. Run `python3 tools/concepts.py --brief "WORDS"` for the rules and tests that match the action.
+2. Read [movement principles](references/movement.md) and [sources](references/sources.md). For files, models or retargeting read [production and validation](references/production.md). For advanced actions read [complex motion](references/complex-motion.md) and its [measured profiles](references/complex-profiles.json); for unseen actions [learning and transfer](references/learning-and-transfer.md), the [sweep notes](references/sweep-learning.md) and [latest evaluation](references/sweep-summary.json). The [motion prior](references/motion-prior.json) is only an optional short-horizon proposal. The [motion engine specification](references/ai-motion-engine.md) is design guidance, not code.
+3. Phase the action: anticipation, initiation, support, follow-through, recovery. Plan root and contacts before limbs, then IK, joint limits, gaze and secondary motion.
+4. For captures keep raw data and provenance, normalize axes and scale, fill short gaps, smooth without flattening impacts, retarget, fix contacts.
+5. Baselines (simplified skeletons, not realistic animation):
    ```bash
    python scripts/generate_walk.py /absolute/path/walk.bvh --cycles 3 --fps 60
+   python scripts/generate_lift.py /absolute/path/lift.bvh --fps 60
+   python scripts/analyze_bvh.py reference.bvh descriptors.json --scale-to-m 1 --up Y --source "source/author"
    ```
-   This produces a simplified original walking skeleton and JSON diagnostics, not a trained or photoreal human animation. For an unseen multi-phase manipulation prototype run `python scripts/generate_lift.py /absolute/path/lift.bvh --fps 60`; it demonstrates contact-aware phase composition with two-hand targets, and generates an imaginary prop center track. Refine with reference footage, more anatomical DOFs, character-specific rig and review. Never label a numerical check alone as evidence of human realism.
-6. Analyze authorized BVH references with `python scripts/analyze_bvh.py reference.bvh descriptors.json --scale-to-m 1 --up Y --source "source/author"` (NumPy required); set scale and axis from source, and compare action windows, joint speeds and contact candidates rather than copying global averages. The included six motion-capture profiles were actually downloaded and analyzed; retrieve original files via the recorded source URLs when needed. Validate with FK/contact checks, joint limits, timing, root speed, continuity, foot sliding, penetrations, and visual playback from front/side/three-quarter views. Review each contact and transitions at normal speed and slow motion. For loops check seam pose and velocity; for root-motion distinguish cumulative translation from in-place cycles.
-7. Deliver the actual artifact (e.g. .blend, BVH, FBX, glTF) plus brief diagnostics and visual preview when feasible. Clearly distinguish prototype vs production-ready, tested vs untested engine import, and measured issues vs subjective review.
+   The last needs NumPy; take scale and up axis from the source. The six included profiles come from recordings at the listed source URLs.
+6. Review from front, side and three-quarter views at normal and slow speed. Numbers alone never prove realism.
+7. Deliver the file (.blend, BVH, FBX or glTF), diagnostics and a preview when possible. Say prototype or production, and which engine imports were tested.
 
-## Import checks that caught real faults
+## Grade, then fix
+Exam checks that apply: `biped/feet_do_not_slide`, `biped/loops_close`, `biped/knees_bend_forward`, `biped/object_follows_hand`, `biped/jump_follows_gravity`, `biped/rises_after_leaning`, `biped/eyes_then_head_then_chest`, `biped/control_bones_hidden`, `mocap/hierarchy_complete`, `mocap/loop_closes`, `mocap/root_motion_continuous`, `mocap/foot_slide`.
+Grade one file from the repository root: `python3 exams/run.py --file KIND FILE BRIEF.json`. Fix the first failing cause, then grade again. Stop after 3 tries and report the failing values. Do not loosen a limit to pass.
 
-After exporting to an engine, measure rather than assume: bone count, at most 4 influences per vertex with weights summing to 1, loop seam under 2 mm, planted-foot drift under 1 cm at the authored ground speed, and constant bone lengths. Threshold-based foot contact labels are a draft; learned contact detection is more robust in published work. For Blender to Unreal, confirm there is no extra root bone at scale 100.
+## Learning and rights
+- A skill is written procedure; it does not change model weights. Model training needs the user's authorization and records of data, consent, license, compute and held-out results.
+- Code licenses do not cover weights, data or sample clips. Keep unknown or research-only assets out of shipped work. Never scrape against a site's terms.
+- The active motion prior was picked from a 1,000-configuration sweep on 25 recordings (15 train, 5 validation, 5 test). A later run of 1,000,000 SGD steps plus 10,000 contact steps did not improve validation, so it stays: see the [experiment report](references/mega-training-report.json) and [catalog](references/mega-catalog-summary.json). Index entries are not downloads. Use mechanics and IK for unfamiliar actions, never the prior alone for long clips.
 
-## Source and learning guardrails
-
-- A skill is persistent procedural knowledge, not a modification of the assistant's underlying weights. No background training is implied. For user-authorized model training, document data, weights, consent, license, compute, held-out evaluation and reproducibility.
-- Open source code is not a blanket grant over weights, training data, sample clips or meshes. Track separate permissions and exclude unknown/research-only assets from commercial training and shipment unless licensed. Prefer original procedural work or user-owned recordings. Never scrape a database against its terms.
-- Use new sources to improve the workflow on an explicit skill-update request; record concrete changed practices and tested results. The active learned predictor has actual trained weights selected after a 1,000-configuration sweep over 25 recordings (15 train, 5 validation, 5 test), but limited data; use mechanics/IK for unfamiliar actions, and select against baselines using held-out reference clips and visual review. Never rely on the learned prior alone for long animation generation. Do not self-modify without user authorization.
-
-- The subsequent million-update experiment actually ran 1,000,000 single-window readout SGD steps and 10,000 contact-proxy post steps on 25 training captures, with eight newly acquired validation/test recordings; neither stage improved validation. Keep the original active prior. See [experiment evidence](references/mega-training-report.json) and [reference catalog metadata](references/mega-catalog-summary.json). Do not mistake index entries for downloaded motion recordings or optimization steps for independent model retraining.
-
-## Unified full retraining suite
-
-For game-development research and model experiments, use the personal `game-development-systems` master skill and its full skill tree, phase/evidence contract and suite gate. Use the latest maintained repository taxonomy when available; map specialist work to a canonical category and propose meaningful new children when needed. Preserve existing specialist quotas and stricter asset/data gates. Every new category receives 10,000 fresh inspected reference assignments per wave and independent session targets within the expanding 5.1-million-session program. Count a completed external-model retraining session only after actual pre-training/continued pre-training, fine-tuning, post-tuning, checkpoint lineage and held-out validation, not from prompts, documentation, optimizer steps or scheduled triggers. Keep actual evidence, unique credit, provenance, baseline quality and resource limits. Record blocked work honestly; no changes to the assistant's foundation weights. Keep unrelated projects separate.
+## Finding rules and reporting back
+Run `python3 tools/concepts.py --brief "WORDS"` in the repository for the matching rules and tests. End with a `Retrain candidates` block (`agents/ROUTING.md`). Growing the skill tree, reference quotas and model retraining belong to `agents/roles/retrain-curator.md`; this work never counts as a completed training session and never changes an assistant's own weights.

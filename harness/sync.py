@@ -3,20 +3,27 @@
 start: needs a clean copy, fetches, and begins from the newest learned/latest.
 finish: runs every check, commits, fetches again, merges learned/latest if another run moved it, re-checks, then pushes the branch and moves learned/latest forward.
 It never forces, never touches main and never deletes. If any check fails, only the new Git branch is pushed and learned/latest stays put."""
-import pathlib,subprocess,sys
+import os,pathlib,subprocess,sys
 R=pathlib.Path(__file__).resolve().parent.parent
 def g(*a,ok=True):
  r=subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True)
  if ok and r.returncode:raise SystemExit(f"git {' '.join(a)} failed: {(r.stderr or r.stdout).strip()}")
  return r
+def identity():
+ """Who commits: AGENT_GIT_NAME and AGENT_GIT_EMAIL, else this copy's Git settings, else a neutral name."""
+ o=[]
+ for k,v,d in (('user.name','AGENT_GIT_NAME','GameDev-Agent'),('user.email','AGENT_GIT_EMAIL','agent@localhost')):o+=['-c',f"{k}={os.environ.get(v) or g('config','--get',k,ok=False).stdout.strip() or d}"]
+ return o
 def remote():
  n=g('remote').stdout.split();return 'github' if 'github' in n else 'origin' if 'origin' in n else (_ for _ in ()).throw(SystemExit('no remote'))
 def checks():
  bad=[]
- for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py']):
+ for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py'],['harness/gate.py']):
   if subprocess.run([sys.executable,*c],cwd=R,capture_output=True).returncode:bad.append(' '.join(c))
  return bad
 def main(a):
+ role=os.environ.get('AGENT_ROLE','retrain-curator')
+ if role!='retrain-curator':raise SystemExit(f'{role} may not start or push a run; only retrain-curator does (agents/ROUTING.md)')
  o=remote();latest=f'{o}/learned/latest'
  if a[0]=='start':
   if g('status','--porcelain').stdout.strip():raise SystemExit('uncommitted work here; finish or commit it first')
@@ -24,10 +31,10 @@ def main(a):
  b=g('branch','--show-current').stdout.strip()
  if b in ('main','learned/latest',''):raise SystemExit('work on a run branch, not '+(b or 'a detached commit'))
  bad=checks();g('add','-A')
- if g('diff','--cached','--quiet',ok=False).returncode:g('-c','user.name=Claude','-c','user.email=noreply@anthropic.com','commit','-qm',a[1])
+ if g('diff','--cached','--quiet',ok=False).returncode:g(*identity(),'commit','-qm',a[1])
  g('fetch',o)
  if g('merge-base','--is-ancestor',latest,'HEAD',ok=False).returncode:
-  m=g('-c','user.name=Claude','-c','user.email=noreply@anthropic.com','merge','--no-edit',latest,ok=False)
+  m=g(*identity(),'merge','--no-edit',latest,ok=False)
   if m.returncode:g('merge','--abort',ok=False);bad.append('merge with newer learned/latest needs a person or agent to resolve')
   else:bad=checks()
  g('push',o,f'HEAD:refs/heads/{b}');print('pushed',b)
