@@ -37,11 +37,12 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 
 ## Phase 2: vendor-neutral setup, roles, rights, guardrails (2026-12-25)
 - `harness/sync.py`: name from `AGENT_GIT_NAME`/`AGENT_GIT_EMAIL`, then Git settings, then `GameDev-Agent <agent@localhost>`. Refuses non-curator roles. `finish` also runs `harness/gate.py`.
-- `AGENTS.md`: 8,611 to about 4,100 bytes, with the precedence block and routing link. Curator rules moved to `agents/roles/retrain-curator.md`.
+- `AGENTS.md`: 8,611 to about 5,000 bytes, with the precedence block and routing link. Curator rules moved to `agents/roles/retrain-curator.md`.
 - New: `agents/ROUTING.md`, five role files, five `.claude/agents` pointers, four small `openai.yaml` pointers, `.githooks/pre-commit` (optional).
 - Guardrails in `tools/audit_repository.py` and `harness/gate.py`: mirrors, tree page, record schemas (required from batch 0009), neutrality, write limits by role.
 - `tools/package_skills.py --sync` was built here because the guardrails need it; Phase 3 checks it.
 - Rights: README and NOTICE now say the repository is public, no license is chosen for original work, and third-party passages keep their licenses.
 - Gate: 0 matches for the old address in `harness/`; audit 0 errors; unittest 43 of 43.
+- First check refused it: skill guides sent workers to forbidden files, asset records had no fixed name, and six old rules were dropped. All fixed, with four smaller points.
 - Open for the owner: choose a `LICENSE`.
 - README and roles already name `exams/run.py --tier` and `--tools`; Phase 6 adds them.

@@ -32,7 +32,9 @@ def schemas():
  for kind in ('reference','asset'):
   S=json.loads((R/f'schemas/{kind}-record.schema.json').read_text())
   for p in sorted(R.rglob(f'{kind}-records.json')):
-   rows=json.loads(p.read_text());n=p.relative_to(R).as_posix();ids=[x.get('id') for x in rows]
+   rows=json.loads(p.read_text());n=p.relative_to(R).as_posix()
+   if not isinstance(rows,list) or not rows or not all(isinstance(x,dict) for x in rows):e.append(n+' is not a non-empty list of records');continue
+   ids=[x.get('id') for x in rows]
    if len(set(ids))!=len(ids):e.append(n+' repeats an id')
    for x in rows:e+=[f"{n} {x.get('id')}: {m}" for m in conform(x,S)]
  for b in sorted((R/'training/suite/batches').iterdir()):
@@ -57,9 +59,9 @@ def neutral():
   t=p.read_text();m=re.findall(r'agents/roles/([a-z-]+)\.md',t);n=p.relative_to(R).as_posix()
   if not m or set(m)-set(ROLES):e.append(n+' does not point to a role')
   if len(t)>900:e.append(n+' is not a thin adapter')
- for d in ('harness','exams','tools','lab','agents'):
-  for p in (R/d).rglob('*'):
-   if p.suffix in ('.py','.sh','.gd','.md') and 'experiments' not in p.parts and 'datasets' not in p.parts and re.search('noreply@'+'anthropic|user.name=C'+'laude',p.read_text(errors='replace')):e.append(p.relative_to(R).as_posix()+' has a vendor identity')
+ for d in ('harness','exams','tools','lab','agents','skills','skills-combined','.claude','.githooks','README.md','AGENTS.md','docs/MAINTENANCE.md','docs/INDEX.md','docs/GAME_CREATION_TOOLCHAIN.md'):
+  for p in [R/d] if (R/d).is_file() else (R/d).rglob('*'):
+   if p.is_file() and (p.suffix in ('.py','.sh','.gd','.md','.yaml') or p.parent.name=='.githooks') and not {'experiments','datasets'}&set(p.parts) and re.search('noreply@'+'anthropic|user.name=C'+'laude|(?<![./])\\b(C'+'laude Code|Chat'+'GPT|private Git'+'Hub)',p.read_text(errors='replace')):e.append(p.relative_to(R).as_posix()+' has vendor-only or outdated wording')
  return e
 def audit():
  errors=[*mirrors(),*schemas(),*neutral()]

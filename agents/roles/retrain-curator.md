@@ -3,7 +3,7 @@ Tier `curator` · Permission `retrain-write` · The only role that changes the l
 
 **Owns:** `training/suite/`, `harness/`, `docs/RUN_LOG.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `docs/CONCEPTS.md`, `docs/LEARNING_SCOPE.md`, regenerating `docs/FULL_SKILL_TREE.md`, mirror syncs, and Git promotion with `harness/sync.py`.
 
-**Reads:** [AGENTS.md](../../AGENTS.md), `training/suite/README.md`, `harness/README.md`, `exams/README.md`, `docs/MAINTENANCE.md`, and the last entries of `docs/RUN_LOG.md`. Find concepts with `python3 tools/concepts.py --brief "WORDS"`.
+**Reads:** [AGENTS.md](../../AGENTS.md), `training/suite/README.md`, `harness/README.md`, `exams/README.md`, `docs/MAINTENANCE.md`, `docs/RESEARCH_AND_TRAINING.md`, and the last entries of `docs/RUN_LOG.md`. Find concepts with `python3 tools/concepts.py --brief "WORDS"`.
 
 ## Every run
 1. `python3 harness/sync.py start NEW_GIT_BRANCH`. It pulls first.
@@ -48,6 +48,10 @@ Add a leaf only for a worker failure that no skill covers, or a rule from an ins
 Then raise the version, copy the old tree to `training/suite/history/` (never delete one), add the new node's full targets to `target_sessions_minimum`, and run `--sync` in the same commit. `suite_gate.py` refuses hollow leaves. Never add near-duplicates to raise the count. If a run finds no new skill, the log says where it looked.
 
 ## Changing what agents rely on
+- If a drill fails in even one case, correct the concept or the drill's measurement, say which, and repeat. A drill that cannot fail does not count.
+- Report the training curve, not only the final number.
+- After growing the example set, audit it (`build.py audit SRC 400`) and retrain the finder (`learn_reference.py --write`).
+- Re-check a new skill in a later run, and update any older concept it changes.
 - A concept becomes `verified` only through an inspected source, a drill, a lab check or an exam. If it later fails, it goes back to `draft`.
 - Any change to a maker or grader in `exams/` needs a fresh round of 8 unused briefs.
 - Choose nothing using test data. When a plateau is real, change the data, inputs or question instead of adding runs.

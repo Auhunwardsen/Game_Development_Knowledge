@@ -13,7 +13,7 @@ Blender, Godot, Unreal export preparation, glTF and USD validators, shader compi
 2. Export, then check the exported file, not the scene it came from.
 3. Run the matching Tier A checks, then any Tier B tool present. Look at a rendered picture; listen to or plot sound.
 4. Fix and re-grade at most **3** times per check, then mark it `UNCHECKED`.
-5. Record new assets in the form of `schemas/asset-record.schema.json`, with rights and a hash.
+5. Record new assets in a file named `asset-records.json` beside them: a list of entries in the form of `schemas/asset-record.schema.json`, with rights and a hash. The audit checks every file of that name.
 
 ## Write
 Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push. Nothing downloaded is run before its checksum or publisher is confirmed.

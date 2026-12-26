@@ -96,6 +96,10 @@ class RepositoryTests(unittest.TestCase):
   S=json.loads((root/'schemas/reference-record.schema.json').read_text());g=dict(id='a',url='https://x',title='t',type='paper',inspection='opened',training_rights='unverified',redistribution_rights='unverified')
   self.assertEqual(A.conform(g,S),[]);self.assertTrue(A.conform({**g,'type':'rumor'},S));self.assertTrue(A.conform({k:v for k,v in g.items() if k!='url'},S));self.assertTrue(A.conform({**g,'sha256':'zz'},S))
   S=json.loads((root/'schemas/asset-record.schema.json').read_text());self.assertTrue(A.conform({'id':''},S))
+  f=root/'schemas/asset-records.json'
+  try:
+   for bad in ('{}','{"a":1}','[{"id":"x"}]'):f.write_text(bad);self.assertTrue(A.schemas(),bad)
+  finally:f.unlink()
  def test_concept_drills(self):
   """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""
   import json,subprocess,sys
