@@ -1,0 +1,260 @@
+[
+ [
+  "the hero slides along the ground instead of stepping",
+  [
+   "walk/foot-slide-measurement",
+   "motion-systems/root-motion"
+  ]
+ ],
+ [
+  "jogging clip hitches once every cycle",
+  [
+   "motion-systems/whole-frame-cycles"
+  ]
+ ],
+ [
+  "gate opens around the wrong spot",
+  [
+   "direct-3d-modeling/scale-and-pivots",
+   "interactive-props/hinges-and-grips"
+  ]
+ ],
+ [
+  "I can see daylight between two corridor sections",
+  [
+   "direct-3d-modeling/modular-design",
+   "environments-architecture-terrain/architecture-kits"
+  ]
+ ],
+ [
+  "my gunshot effect has no punch",
+  [
+   "sound-modeling/transient-design"
+  ]
+ ],
+ [
+  "people keep turning my game down in the headphones",
+  [
+   "audio-modeling/loudness"
+  ]
+ ],
+ [
+  "the narrator gets drowned out by the soundtrack",
+  [
+   "audio-modeling/mixing"
+  ]
+ ],
+ [
+  "every step makes exactly the same noise",
+  [
+   "non-repeating-footsteps"
+  ]
+ ],
+ [
+  "my friend's character hops around instead of moving smoothly on my screen",
+  [
+   "multiplayer-networking/interpolation"
+  ]
+ ],
+ [
+  "there is a wait before my character moves when I play online",
+  [
+   "multiplayer-networking/prediction"
+  ]
+ ],
+ [
+  "my shots land on my computer but do no damage",
+  [
+   "multiplayer-networking/lag-compensation-rewind"
+  ]
+ ],
+ [
+  "I pressed jump right after leaving the cliff and just fell",
+  [
+   "input-buffering-and-coyote-time"
+  ]
+ ],
+ [
+  "the game runs in fast forward on my new gaming PC",
+  [
+   "runtime-systems/fixed-step-accumulator"
+  ]
+ ],
+ [
+  "after a long drive the car starts trembling",
+  [
+   "world-partition/floating-origin"
+  ]
+ ],
+ [
+  "the sunset has visible rings of color",
+  [
+   "rendering-pipeline/dithering"
+  ]
+ ],
+ [
+  "two walls in the distance fight and blink",
+  [
+   "rendering-pipeline/reversed-depth"
+  ]
+ ],
+ [
+  "I opened fifty chests and still no good sword",
+  [
+   "rewards/shuffle-bag"
+  ]
+ ],
+ [
+  "the maze sometimes has no way out",
+  [
+   "procedural-generation/dungeon-topology",
+   "procedural-generation/connectivity-repair",
+   "procedural-generation/validation"
+  ]
+ ],
+ [
+  "buying something with bad wifi charged me two times",
+  [
+   "online-persistence/transactional-inventory"
+  ]
+ ],
+ [
+  "a player is flying through the map at impossible speed",
+  [
+   "online-safety-and-fairness/server-validation"
+  ]
+ ],
+ [
+  "my progress was wiped when the laptop battery died",
+  [
+   "save-formats/integer-safe-atomic-saves",
+   "save-formats/corruption-detection"
+  ]
+ ],
+ [
+  "the gamepad cannot get to the settings button",
+  [
+   "controller-focus/automatic-focus-reachability",
+   "ui-ux-accessibility/controller-focus"
+  ]
+ ],
+ [
+  "French words run outside the box",
+  [
+   "localization-layouts/pseudo-localization-width",
+   "ux-testing/localization-layouts"
+  ]
+ ],
+ [
+  "horse gallop looks wrong",
+  [
+   "nonhuman-movement/quadruped-gait"
+  ]
+ ],
+ [
+  "the coin floats next to the fingers",
+  [
+   "everyday-human-motion/object-manipulation",
+   "everyday-human-motion/grasp"
+  ]
+ ],
+ [
+  "wooden tower wobbles and falls without being touched",
+  [
+   "physics-destruction/stability",
+   "stability/substeps-versus-iterations",
+   "stability/extreme-mass-ratio-stacks"
+  ]
+ ],
+ [
+  "a fast ball goes right through the goalkeeper",
+  [
+   "physics-destruction/contact"
+  ]
+ ],
+ [
+  "the bridge cable gets too long under the truck",
+  [
+   "soft-simulation/ropes"
+  ]
+ ],
+ [
+  "enemies know where I am even when I hide",
+  [
+   "npc-ai-navigation/perception"
+  ]
+ ],
+ [
+  "the guard walks in a silly zigzag instead of a straight line",
+  [
+   "navigation-meshes/path-string-pulling"
+  ]
+ ],
+ [
+  "everything slows to a crawl when the whole city is in view",
+  [
+   "performance-streaming-lod/lod",
+   "performance-streaming-lod/occlusion",
+   "performance-streaming-lod/batching"
+  ]
+ ],
+ [
+  "brick pattern is squashed on one side of the tower",
+  [
+   "direct-3d-modeling/uv-unwrapping"
+  ]
+ ],
+ [
+  "players had no idea the boss was about to slam that spot",
+  [
+   "vfx-particles/danger-area-markers",
+   "fictional-game-combat-animation/windup-and-recovery"
+  ]
+ ],
+ [
+  "late in the game nobody needs gold anymore",
+  [
+   "gameplay-progression-inventory/game-economy"
+  ]
+ ],
+ [
+  "the text under the cutscene disappears too soon",
+  [
+   "voice-dialogue/subtitle-timing",
+   "ui-ux-accessibility/subtitles"
+  ]
+ ],
+ [
+  "I see the lightning and hear it at the same time from miles away",
+  [
+   "sound-design-spatial-audio/distance-sound-delay"
+  ]
+ ],
+ [
+  "the game freezes for a blink now and then",
+  [
+   "performance-streaming-lod/frame-pacing",
+   "frame-pacing/frame-rate-floor-budget"
+  ]
+ ],
+ [
+  "turning the camera makes me want to throw up",
+  [
+   "lighting-camera-cinematics/motion-comfort"
+  ]
+ ],
+ [
+  "beginners get destroyed by experts every match",
+  [
+   "session-lifecycle/matchmaking",
+   "matchmaking/skill-rating"
+  ]
+ ],
+ [
+  "the bow stretches the elbow into a thin noodle",
+  [
+   "skin-weights/twist-volume-preservation",
+   "skeletal-rigging/skin-weights"
+  ]
+ ]
+]
