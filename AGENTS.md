@@ -37,3 +37,4 @@
 20. The example set in harness/datasets must grow by at least 2% on every rerun, in every tree branch that has material left, and never drop below 10,000. Use only openly licensed official sources or published datasets whose license allows it, keep the credit, and never write examples with a model or repeat them to raise the count. After growing, audit and retrain the finder.
 21. Published benchmarks are sealed exams. Never open their tasks or answers for training, context or concepts.
 22. Tutorial videos and talks count only when a transcript, slides or article was actually read. They can suggest a rule; a paper, official document, test or exam has to confirm it.
+23. Compare agents only with harness/compare.py: push the plan before any result, keep the graders out of reach, count every file, and report what the result depends on. Start agents only when the user has asked for that comparison. Never put material from harness/experiments into a context pack.

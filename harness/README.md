@@ -13,6 +13,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 | `sync.py` | `start` pulls the newest `learned/latest`; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
 | `context.py` | Finds the few concepts and lessons a task needs. |
 | `loop.py`, `tasks.json` | Hands out random briefs, grades one submission per brief, logs it in `attempts.jsonl`. |
+| `compare.py`, `experiments/` | Matched agent trials with a plan saved first. |
 | `playbook.json` | One small entry per lesson, each tied to the failure it came from. |
 | `ablate.py` | Builds the same briefs with and without each lesson. |
 | `gate.py` | The arithmetic that decides. |
@@ -38,9 +39,9 @@ First results: on 3,227 held-out questions the learned finder put the right entr
 6. A sealed test is used once. After that, write new tasks.
 
 ## Where it stands
-- Lessons: see `playbook.json`. In the first test on 40 briefs, 5 were adopted. 3 stayed candidates: they fixed every failure, but failures were too rare to rule out luck.
+- Lessons: see `playbook.json`. In the first test on 40 briefs, 5 were adopted and 3 stayed candidates because their failures were too rare to rule out luck. With 200 more briefs one of those, `compare-takes`, was adopted, and so was a new one from the agent comparison.
 - Finding context, second sealed test: 18 of 40 (`requests.json`). Two sealed sets are now used up.
 - Finding context, first test: `retrieval.json`. A right concept was in the first 8 for 17 of 28 sealed requests. Learning field weights did not help and was refused. Misses are mostly everyday words that the concepts do not use. Goal: 90%.
-- Agents with and without the context pack: not measured yet. `loop.py report` compares them once both have attempts. Until then nobody may claim that the pack makes agents better.
+- Agents with and without the context pack: 19 of 24 files against 10 of 24, p = 0.006, for about 11% more tokens. Read the limits in `experiments/context-1/README.md` before quoting it.
 
 Based on published work listed under Research and model training in docs/SCIENTIFIC_EVIDENCE.md. Most are preprints, and one is an industry article.

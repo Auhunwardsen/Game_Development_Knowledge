@@ -159,24 +159,24 @@
    "when": "footsteps, repeated sound, variations",
    "do": "Compare each new take with the earlier ones and redo it if they sound too alike.",
    "came_from": "Two of six footstep takes matched at 0.80.",
-   "status": "candidate",
-   "decision": "not proven on held-out briefs (p=0.5)",
+   "status": "adopted",
+   "decision": "fixes 9 held-out briefs, breaks 0 (p=0.002)",
    "evidence": {
     "seeds": [
-     401,
-     440
+     601,
+     800
     ],
-    "without": "37/40",
-    "with_lesson": "40/40",
+    "without": "182/200",
+    "with_lesson": "200/200",
     "dev": {
-     "fixed": 2,
+     "fixed": 9,
      "broke": 0,
-     "p": 0.25
+     "p": 0.001953125
     },
     "held_out": {
-     "fixed": 1,
+     "fixed": 9,
      "broke": 0,
-     "p": 0.5
+     "p": 0.001953125
     },
     "regressions": []
    }
@@ -237,6 +237,36 @@
      "fixed": 12,
      "broke": 0,
      "p": 0.000244140625
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "match-hit-loudness",
+   "area": "audio",
+   "check": "footsteps/takes_equal_loudness",
+   "switch": true,
+   "when": "footsteps, takes, variations, loudness",
+   "do": "Match the loudness of each take over its first 150 ms, where the hit is. Matching the peak or the whole slot leaves some takes 2 to 3 dB louder.",
+   "came_from": "All eight agents in the first comparison failed this, with and without the context pack.",
+   "status": "adopted",
+   "decision": "fixes 71 held-out briefs, breaks 0 (p=4.2e-22)",
+   "evidence": {
+    "seeds": [
+     601,
+     800
+    ],
+    "without": "61/200",
+    "with_lesson": "200/200",
+    "dev": {
+     "fixed": 68,
+     "broke": 0,
+     "p": 3.3881317890172014e-21
+    },
+    "held_out": {
+     "fixed": 71,
+     "broke": 0,
+     "p": 4.235164736271502e-22
     },
     "regressions": []
    }

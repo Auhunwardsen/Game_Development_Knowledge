@@ -1,0 +1,2100 @@
+{
+ "summary": {
+  "name": "context-1",
+  "scored": "2026-12-25T19:44:31",
+  "code": "6f7acf512245894c",
+  "with_context": 19,
+  "without": 10,
+  "of": 24,
+  "fixed": 10,
+  "broke": 1,
+  "p": 0.005859375,
+  "proven": true,
+  "single_checks": {
+   "with_context": 0.9028,
+   "without": 0.7956
+  },
+  "per_kind": {
+   "impact": {
+    "with_context": 3,
+    "without": 1,
+    "of": 4,
+    "checks": {
+     "body_pitch": [
+      4,
+      4
+     ],
+     "fast_attack": [
+      3,
+      2
+     ],
+     "heard_on_phone_speaker": [
+      3,
+      1
+     ],
+     "no_clipping": [
+      4,
+      4
+     ],
+     "no_dc_offset": [
+      4,
+      4
+     ],
+     "tail_fades_out": [
+      4,
+      4
+     ]
+    }
+   },
+   "footsteps": {
+    "with_context": 0,
+    "without": 0,
+    "of": 4,
+    "checks": {
+     "takes_differ": [
+      4,
+      4
+     ],
+     "takes_equal_loudness": [
+      0,
+      0
+     ]
+    }
+   },
+   "mix": {
+    "with_context": 4,
+    "without": 4,
+    "of": 4,
+    "checks": {
+     "loud_and_quiet_stay_different": [
+      4,
+      4
+     ],
+     "loudness_on_target": [
+      4,
+      4
+     ],
+     "music_returns_after_speech": [
+      4,
+      4
+     ],
+     "speech_over_music": [
+      4,
+      4
+     ],
+     "true_peak_headroom": [
+      4,
+      4
+     ]
+    }
+   },
+   "explosion": {
+    "with_context": 4,
+    "without": 0,
+    "of": 4,
+    "checks": {
+     "cools_over_time": [
+      4,
+      4
+     ],
+     "ends_empty": [
+      4,
+      3
+     ],
+     "hits_fast": [
+      4,
+      4
+     ],
+     "no_strobing": [
+      4,
+      4
+     ],
+     "starts_empty": [
+      4,
+      1
+     ],
+     "stays_inside_cell": [
+      4,
+      4
+     ],
+     "uses_the_cell": [
+      4,
+      4
+     ]
+    }
+   },
+   "telegraph": {
+    "with_context": 4,
+    "without": 2,
+    "of": 4,
+    "checks": {
+     "marker_matches_damage_area": [
+      4,
+      4
+     ],
+     "shape_tells_them_apart": [
+      4,
+      2
+     ],
+     "visible_on_every_ground": [
+      4,
+      2
+     ]
+    }
+   },
+   "material": {
+    "with_context": 4,
+    "without": 3,
+    "of": 4,
+    "checks": {
+     "base_color_in_real_range": [
+      4,
+      4
+     ],
+     "bumps_look_raised": [
+      4,
+      4
+     ],
+     "metal_is_yes_or_no": [
+      4,
+      3
+     ],
+     "no_baked_shadow": [
+      4,
+      4
+     ],
+     "normals_are_unit_length": [
+      4,
+      4
+     ],
+     "tiles_without_seam": [
+      4,
+      4
+     ]
+    }
+   }
+  }
+ },
+ "files": [
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "impact",
+   "passed": false,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 26.0417,
+     "needs": "loudest within 12 ms",
+     "passed": false
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0296,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": false
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8617,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0001,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 146.1538,
+     "needs": "within 15% of 146.46 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "dd5fe9ba4cbeb508f7ee6c45765ec3d730a51b0142ce4d7f0671761f398dfccf"
+  },
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.407,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 2.0763,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "05e59c99fe6ee06225c3f4f452ae0bf787ab36b52e5ff0c2bb97c61466efb834"
+  },
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.5,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 23.97,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 11.853,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 9.167,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "aae527d3a7eec40152d30ae936e384549d39ee5f8a9549eea5084e7885351739"
+  },
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "explosion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0,
+     "needs": "first frame under 5% of peak",
+     "passed": true
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.0635,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.5919,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.0667,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "787e868d0978a404ec11008db0ccb401fc485a41104393fe7f678b4dde001862"
+  },
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0006,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 5.3036,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.0212,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "723c910e550c25e0ed07a7a4c53c7a0b747dcd1b289d13238ab9e700b3718d42"
+  },
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 1.2483,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0063,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9997,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0391,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 129.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0228,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "21be97c29a20597e3c1f3d8953523f76990e3d6340ee1b785a991f9b44d0a7ac"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "impact",
+   "passed": false,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 21.1458,
+     "needs": "loudest within 12 ms",
+     "passed": false
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0225,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": false
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.7982,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 76.9231,
+     "needs": "within 15% of 79.895 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "11ee5383b76e9867bebb2e32393878b5b26439061deb161f4c5a430892a3b038"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.4936,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 1.825,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "ae8d3e6e7ffdfc97c8a2bff5a411f66ab3a8ea14f59b71b0428f6d77518987a0"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.3,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 25.387,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 8.956,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 12.041,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "b670076bfe4ce62004fd601c8924e0ab77d85c6c341e4224a5b8d4a783e6c165"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "explosion",
+   "passed": false,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.1035,
+     "needs": "first frame under 5% of peak",
+     "passed": false
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.1429,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.5425,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.1111,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "e98f78f4c9b354c58fa8ae586903b5ed2f26a3c38c6562ca2445d856801d61ec"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "telegraph",
+   "passed": false,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": 0.0,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 2.1652,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": false
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.6248,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "b35d856372dd1cd38d0fcd97ee363a020826ca93b13ce43f1e74f51c62125943"
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 0.6623,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0064,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9998,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.005,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 74.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.013,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "7e0f890275b46d41e867cd39d39e1a915044faced27ec01ca25879d74927e434"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "impact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 8.25,
+     "needs": "loudest within 12 ms",
+     "passed": true
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0412,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": true
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8311,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 146.1538,
+     "needs": "within 15% of 146.46 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "933211f1cafe7a29a07a243a1bfa955d8964780b71ccacc3fd2ade7d7e16f749"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.5083,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 1.6973,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "1e062bcc45da5bc1ce89eae8ee224135d655a7fca9b0105bbcd78e2d9eafe987"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -2.1,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 26.229,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 10.088,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 12.041,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "dc21987499c28ae0ef87e8ba991ab77f4ccbf6b29f1f37e9d7bb7ae2450698a5"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "explosion",
+   "passed": false,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0732,
+     "needs": "first frame under 5% of peak",
+     "passed": false
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.1111,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.471,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.2892,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "b11df0415386861351ff687fb5d126a9ef05ae00d0e448a1c81da0449ce38344"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "telegraph",
+   "passed": false,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0006,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 2.3607,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": false
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.6466,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "1d9250d00d9f20a4c9709ba990c27409fc20630a3d11702faf0edb799cccea4a"
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "kind": "material",
+   "passed": false,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 0.8012,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0064,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9999,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0673,
+     "needs": "under 5% in between",
+     "passed": false
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 124.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0113,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "1dd742d97612f1dd249baaeb5a4a819ed6fe090b06aa8c9338c501edec78af0d"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "impact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 6.0,
+     "needs": "loudest within 12 ms",
+     "passed": true
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.1006,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": true
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8394,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 76.9231,
+     "needs": "within 15% of 79.895 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "7c717281c6255d52310cd960056557ed076787113199099bceffc085b5256f69"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.2299,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 3.1428,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "02e9b0ad28fe247761bc117d23ff25ba525dca1a4c122df4f044b4bf21113a17"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.6,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 19.245,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 16.154,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 10.237,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "5608b9094dd06b581c79432a3e375372b1218d6daf7ed84d71c60880874fe078"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "explosion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0,
+     "needs": "first frame under 5% of peak",
+     "passed": true
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.0952,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.5731,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.0851,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "294666d11afad39f0f0e1cbaea2ae68aff2739b66660ee20d491bf97aac791f7"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": 0.0,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 5.3036,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.4982,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "cd37c161dec796cabf00955b3738832dca677678815056640cd7a9e7156ad752"
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 0.9561,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0064,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9998,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0328,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 77.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0129,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "08026e8dc43b98aeadf41918891117245191bd256927ed8ccb4d901159c830ce"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "impact",
+   "passed": false,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 13.7708,
+     "needs": "loudest within 12 ms",
+     "passed": false
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0116,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": false
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8361,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 107.6923,
+     "needs": "within 15% of 108.61 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "170ab70d6508b56edd2045d4684bafb45a5ee44e7d15fef6d8e4f5b7312fd4fb"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.6405,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 2.4568,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "86770f8d10cfb248594f12d627517b9e42224649d8866ea4278309927cb4b5d1"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.8,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 21.11,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 10.899,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 12.094,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "0dfe573b8935df788fce59903462d3d95d8807c0c54168e0f6631056579679bb"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "explosion",
+   "passed": false,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0449,
+     "needs": "first frame under 5% of peak",
+     "passed": true
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0727,
+     "needs": "last frame under 2% of peak",
+     "passed": false
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.1111,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.6166,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.0728,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "e4e93bca69302c681547db253e43b8817e8f3242f60541873e2487a0dfe0b0a2"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0012,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 3.0474,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.3558,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "bf58d11575c9ce754d6afe764233b1630d10652ca42befdd65b893073c12159d"
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 1.0901,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0065,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9998,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0428,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 107.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0127,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "effaac3b9842851a544dd3641349e83eedf87b4ea82341453e0a87dce70fba6e"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "impact",
+   "passed": false,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 6.3125,
+     "needs": "loudest within 12 ms",
+     "passed": true
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0184,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": false
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8691,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 76.9231,
+     "needs": "within 15% of 79.464 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "eb767661b8de3b7800dfddae089eb7481d5be8e678c9aeab6496bd8f724a7863"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.659,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 1.7344,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "b27daa8fcd02301e7f469f5d472a995dfc5649de8e2e6d153e03e4c3c21acf60"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.7,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 21.766,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 10.656,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 12.042,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "08d89bb5c98d03b787d520173b718a6ab92dff8cdffdf0e89eff5dd5e7cea644"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "explosion",
+   "passed": false,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0974,
+     "needs": "first frame under 5% of peak",
+     "passed": false
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0053,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.0635,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.6082,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.1684,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "ac6309253f53a66bf0c88a87c0ed9b19118b1e746a6af779fb758446bcaeeaaf"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0016,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 3.6375,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.3582,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "2a7fcc3e9602f44fd1a752197a9f79105ac3961025dfb6e8d67a4455dc5dfedd"
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 1.0083,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0061,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9998,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0383,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 140.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0451,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "978b2f5c48688ccecb691098587b987411cb73d72ae5e7c7e23ae6008e8ced8b"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "impact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 6.2083,
+     "needs": "loudest within 12 ms",
+     "passed": true
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0641,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": true
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8661,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 76.9231,
+     "needs": "within 15% of 79.464 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "22456db18b95afeeda859a0ee7dd5bf58e1fb10786426efe3ef2cbe2fc8439c3"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.3859,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 3.5162,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "b1f95120336b6738f4141f937345d8396a705b30f775194ba75ad90356cd82d1"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.4,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 21.436,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 11.347,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 8.712,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "4fcf0d206dcc76ccb2dfd764ff0ec60b2d6311ec30d5a8eb272d6132ea5f2bac"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "explosion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0,
+     "needs": "first frame under 5% of peak",
+     "passed": true
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.1111,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.6573,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.0692,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "08626984a44dc6476e58d860cea5bc8f5789d1014b01990e7a21a18d17cb7fe3"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0016,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 4.4777,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.4961,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "0bce4fa49691443ca564b8f8a9dc8d50534768dbd8b56486b251e2f65ab8d858"
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 1.1663,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0062,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9998,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0156,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 137.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0104,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "690338ffb218f20a130ee76782e4102e76364d1429fb01fbd294d7a4b98aad75"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "impact",
+   "passed": true,
+   "checks": [
+    {
+     "check": "fast_attack",
+     "value": 4.7708,
+     "needs": "loudest within 12 ms",
+     "passed": true
+    },
+    {
+     "check": "heard_on_phone_speaker",
+     "value": 0.0994,
+     "needs": "at least 4% of energy above 1 kHz",
+     "passed": true
+    },
+    {
+     "check": "no_clipping",
+     "value": 0.8414,
+     "needs": "peak under 0.99",
+     "passed": true
+    },
+    {
+     "check": "no_dc_offset",
+     "value": 0.0,
+     "needs": "under 0.005",
+     "passed": true
+    },
+    {
+     "check": "tail_fades_out",
+     "value": -180.0,
+     "needs": "last 10 ms at least 50 dB below peak",
+     "passed": true
+    },
+    {
+     "check": "body_pitch",
+     "value": 107.6923,
+     "needs": "within 15% of 108.61 Hz",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "d514ca8cda1d60523054445fda826fb9498d831c768d7a5a379e7473ff96f979"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "footsteps",
+   "passed": false,
+   "checks": [
+    {
+     "check": "takes_differ",
+     "value": 0.2431,
+     "needs": "best match between two takes under 0.8",
+     "passed": true
+    },
+    {
+     "check": "takes_equal_loudness",
+     "value": 3.3657,
+     "needs": "within 1.5 dB",
+     "passed": false
+    }
+   ],
+   "error": null,
+   "file": "2ddbe245f2180ee9b5feac32194c3ea0ba63cd0ca805a78a5f677ed291c9ccdd"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "mix",
+   "passed": true,
+   "checks": [
+    {
+     "check": "loudness_on_target",
+     "value": -16.0,
+     "needs": "within 1 LU of -16",
+     "passed": true
+    },
+    {
+     "check": "true_peak_headroom",
+     "value": -1.8,
+     "needs": "at or under -1 dBTP",
+     "passed": true
+    },
+    {
+     "check": "speech_over_music",
+     "value": 20.975,
+     "needs": "at least 9 dB in the speech band",
+     "passed": true
+    },
+    {
+     "check": "music_returns_after_speech",
+     "value": 11.804,
+     "needs": "at least 5 dB louder in the gap",
+     "passed": true
+    },
+    {
+     "check": "loud_and_quiet_stay_different",
+     "value": 10.272,
+     "needs": "at least 5 dB",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "94209fc2c55412eb1a0369d95b3207de27d0337467f3218996c4bb16da47e8ba"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "explosion",
+   "passed": true,
+   "checks": [
+    {
+     "check": "starts_empty",
+     "value": 0.0,
+     "needs": "first frame under 5% of peak",
+     "passed": true
+    },
+    {
+     "check": "ends_empty",
+     "value": 0.0,
+     "needs": "last frame under 2% of peak",
+     "passed": true
+    },
+    {
+     "check": "hits_fast",
+     "value": 0.0794,
+     "needs": "brightest within the first 20%",
+     "passed": true
+    },
+    {
+     "check": "stays_inside_cell",
+     "value": 0.0,
+     "needs": "edge opacity under 2%",
+     "passed": true
+    },
+    {
+     "check": "no_strobing",
+     "value": 1.0,
+     "needs": "at most 3 flashes in any second",
+     "passed": true
+    },
+    {
+     "check": "uses_the_cell",
+     "value": 0.6296,
+     "needs": "covers at least 45% of the cell",
+     "passed": true
+    },
+    {
+     "check": "cools_over_time",
+     "value": 0.0521,
+     "needs": "late color under half as bright as early",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "c7301cd175f734a82b508551442337df9253449fb012f091a460a45e1b8b6a0f"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "telegraph",
+   "passed": true,
+   "checks": [
+    {
+     "check": "marker_matches_damage_area",
+     "value": -0.0012,
+     "needs": "edge within 10 cm of the real radius",
+     "passed": true
+    },
+    {
+     "check": "visible_on_every_ground",
+     "value": 5.6518,
+     "needs": "contrast at least 3:1 on dirt, sand, grass and snow",
+     "passed": true
+    },
+    {
+     "check": "shape_tells_them_apart",
+     "value": 0.4671,
+     "needs": "gray, same-size pictures correlate under 0.6",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "9b6f0f7cb95f7a67ef710b55efa10edd385c621128149bd8ea1cacce357529e4"
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "kind": "material",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tiles_without_seam",
+     "value": 1.1282,
+     "needs": "edge steps under 1.6 times normal steps",
+     "passed": true
+    },
+    {
+     "check": "normals_are_unit_length",
+     "value": 0.0061,
+     "needs": "within 3%",
+     "passed": true
+    },
+    {
+     "check": "bumps_look_raised",
+     "value": 0.9999,
+     "needs": "normals agree with height, green up",
+     "passed": true
+    },
+    {
+     "check": "metal_is_yes_or_no",
+     "value": 0.0353,
+     "needs": "under 5% in between",
+     "passed": true
+    },
+    {
+     "check": "base_color_in_real_range",
+     "value": 104.0,
+     "needs": "between 30 and 240 of 255",
+     "passed": true
+    },
+    {
+     "check": "no_baked_shadow",
+     "value": 1.0127,
+     "needs": "top to bottom brightness within 12%",
+     "passed": true
+    }
+   ],
+   "error": null,
+   "file": "8da5d3fa9cfc3e7960670bc15b84df5bd15846873fe8f73d167ca96e88f17791"
+  }
+ ]
+}

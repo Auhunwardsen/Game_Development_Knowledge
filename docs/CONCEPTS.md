@@ -1,6 +1,6 @@
 # Concepts by branch
 
-766 of 766 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+768 of 768 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (24 of 24)
 
@@ -238,7 +238,7 @@
 - **Flipbook sheets** (verified, 2026-12-25): Start and end a flipbook effect on an empty frame, peak early, fill the cell, and never touch its edge. Test: The sheet passes the explosion exam at 30 frames per second. Exam: explosion/hits_fast, explosion/stays_inside_cell, explosion/uses_the_cell.
 - **Danger area markers** (verified, 2026-12-25): Draw the danger marker at the exact size of the damage area and give danger and safe areas different shapes. Test: The edge is within 10 cm of the damage radius. Exam: blast/marker_size_in_picture, telegraph/marker_matches_damage_area.
 
-## Audio and music (43 of 43)
+## Audio and music (44 of 44)
 
 - **Audio and music** (draft, 2026-12-25): Sound tells players what happened, where, and how serious it is. Test: Testers place key events with eyes closed.
 - **Sound modeling** (draft, 2026-12-25): Build each sound from attack, body and tail layers. Test: Muting one layer changes the sound in the expected way. Exam: impact/tail_fades_out.
@@ -283,6 +283,7 @@
 - **Whole mix limiting** (verified, 2026-12-25): Catch peaks with one limiter on the whole mix. Limiting only the effects made loud and quiet ones equally loud. Test: Loud and quiet events stay at least 5 dB apart at the target loudness. Exam: mix/loud_and_quiet_stay_different.
 - **Sound to picture sync** (verified, 2026-12-25): Trigger each step sound from the foot landing in the clip, so sound and picture keep one pace at any speed. Test: Middle offset is within 70 ms and pace within 4% in the finished video. Exam: walking/sound_pace_matches_picture, walking/step_sounds_match_feet.
 - **Distance sound delay** (verified, 2026-12-25): Delay the sound of far events by distance divided by 343 meters per second; the flash comes first. Test: The sound arrives within 50 ms of the expected time. Exam: blast/sound_arrives_after_distance.
+- **Matched hit loudness** (verified, 2026-12-25): Match the loudness of each take over its first 150 ms, where the hit is. Matching the peak or the whole slot leaves some takes 2 to 3 dB louder. Test: Takes stay within 1.5 dB over the first 150 ms. Exam: footsteps/takes_equal_loudness.
 
 ## Gameplay and controls (38 of 38)
 
@@ -589,7 +590,7 @@
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
 - **Staged rollout buckets** (verified, 2026-12-25): Hash a fixed player ID with a release name into 100 buckets and raise the limit. A new random draw at each stage moves players in and out. Test: Everyone in the 5% group is still in the 25% group.
 
-## Research and model training (59 of 59)
+## Research and model training (60 of 60)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
@@ -635,7 +636,7 @@
 - **Broken twin grading** (draft, 2026-12-25): Test a grader with deliberately broken copies. Each fault must fail the check meant for it, or a passing score means nothing. Test: Every planted fault is caught by its own check on new random briefs.
 - **Combined concept exams** (verified, 2026-12-25): After testing concepts alone, test them together in one finished result, because sound, motion and timing can each pass and still not match. Test: One video passes the motion, sound and timing checks together. Exam: blast/marker_size_in_picture, blast/sound_arrives_after_distance, walking/feet_and_floor_move_together, walking/sound_pace_matches_picture, walking/step_sounds_match_feet.
 - **Blind visual tests** (verified, 2026-12-25): Look at the result with labels hidden and answer before opening the key. Pictures show faults that numbers miss, such as a control bone poking through the floor. Test: Answers are saved before the key is opened, and misses are recorded. Exam: biped/control_bones_hidden.
-- **Agent harness learning** (draft, 2026-12-25): Learning has two steps. The tree and exams build knowledge; the harness then hands an agent the right part of it, grades the result strictly, and keeps only lessons that prove themselves. Test: Agents with the context pack pass more new briefs than agents without it.
+- **Agent harness learning** (verified, 2026-12-25): Learning has two steps. The tree and exams build knowledge; the harness then hands an agent the right part of it, grades the result strictly, and keeps only lessons that prove themselves. Test: Agents with the context pack pass more new briefs than agents without it.
 - **Lesson playbook** (verified, 2026-12-25): Keep lessons as small separate entries, each tied to a real failure. Add or fix one at a time; never rewrite the whole list. Test: Every adopted lesson names its failure, check and evidence.
 - **Separate grader** (verified, 2026-12-25): Never let the maker decide it passed. A separate grader reads only the finished file, and one failed check fails the task. Test: A broken file is refused even when the maker says it is fine.
 - **Sealed test split** (verified, 2026-12-25): Learn on development tasks, choose on validation, and open the test once for the final candidate. A test you have looked at is no longer a test. Test: The report lists all three splits, and a new test set replaces a used one.
@@ -650,6 +651,7 @@
 - **Steady data growth** (verified, 2026-12-25): Grow the example set by at least 2% on every run, in every tree branch, and add a new source before one runs dry. Test: The growth log shows at least 2% for every run after the first.
 - **Benchmark contamination** (verified, 2026-12-25): Keep published benchmarks sealed. Once their tasks or answers enter the context, a score on them means nothing. Test: No benchmark task text appears in the example set.
 - **Reference finding** (verified, 2026-12-25): Rank official pages by name first and by text second. Learn the weights on one set of classes and test them on classes never used. Test: The learned settings fix clearly more held-out questions than they break, and no tree branch gets worse.
+- **Paired agent trials** (verified, 2026-12-25): Test help for agents with matched pairs: same brief, one with the help and one without. Save the plan first, hide the grader, count every file, and check whether one task carries the whole result. Test: The plan is in Git before the first result.
 
 ## Application Toolchains (168 of 168)
 
