@@ -7634,7 +7634,7 @@
       "reference_increment": 10000,
       "reference_wave": 1,
       "session_target": 1000,
-      "scope": "Landings read from pixels match the step sounds within 70 ms."
+      "scope": "Landings read from pixels match the step sounds within 40 ms."
     },
     {
       "id": "game-dev/audio-and-music/sound-design-spatial-audio/sound-to-picture-sync",
@@ -7645,7 +7645,7 @@
       "reference_increment": 10000,
       "reference_wave": 1,
       "session_target": 1000,
-      "scope": "Middle offset is within 70 ms and pace within 4% in the finished video."
+      "scope": "Middle offset is within 40 ms and pace within 4% in the finished video."
     },
     {
       "id": "game-dev/audio-and-music/sound-design-spatial-audio/distance-sound-delay",

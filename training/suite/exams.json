@@ -192,6 +192,27 @@
    "caught": 1344,
    "newly_verified": 0,
    "sent_back_to_draft": 3
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "841",
+    "842",
+    "843",
+    "844",
+    "845",
+    "846",
+    "847",
+    "848"
+   ],
+   "checks": 153,
+   "checks_with_broken_twins": 135,
+   "passed": 1224,
+   "graded": 1224,
+   "faults": 1344,
+   "caught": 1344,
+   "newly_verified": 3,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -761,13 +782,13 @@
   },
   "walking/step_sounds_match_feet": {
    "briefs": 8,
-   "passed": 7,
+   "passed": 8,
    "faults": 8,
    "caught": 8
   },
   "walking/sound_pace_matches_picture": {
    "briefs": 8,
-   "passed": 7,
+   "passed": 8,
    "faults": 8,
    "caught": 8
   },

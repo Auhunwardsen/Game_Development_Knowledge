@@ -111,7 +111,9 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 ## Phase 6: six two-tier test tracks (2026-12-25)
 - New: `exams/run.py --tier a|b`, `--all`, `--tools`, `--save`; `exams/toolbox.py`; graders and makers for `unreal`, `interchange`, `audiotech`, `shaders`, `systems`, `performance`; `lab/unreal`, `lab/audio`, `lab/shaders`, `lab/performance`, `lab/install_tools.sh`; `tests/test_tracks.py`.
 - The first check refused it: hand-made bad files got past seven graders (clipped loops, a rigged starting state, junk extra meshes, hidden vertices and others), and a missing FFmpeg failed instead of skipping. A second check got past two more (a clipped sound with noise added, a texture hidden inside a mesh). Every case is now a broken twin or a test.
-- Recorded round after all fixes, seeds 821-828: 153 checks, 1,222 of 1,224 passed, 1,344 of 1,344 broken twins caught.
+- Fresh round 821-828 failed twice on brief 826: a short, fast walker lifted a foot early (steps now fit leg length), and a smooth texture was called a seam (the edge is now compared with the rows beside it; clean textures reach 1.03, planted seams start at 9.9, limit 1.6).
+- Round 831-838 then failed twice in the walking video: step sounds were compared with the middle of the widest pose instead of the landing, and a double step was taken for a single one. Both measurements were corrected and the offset limit tightened from 70 to 40 ms (32 older videos now read within 16 ms).
+- Recorded round after all fixes, seeds 841-848: 153 checks, 1,224 of 1,224 passed, 1,344 of 1,344 broken twins caught.
 
 | Track | Tier A checks (PASS/FAIL) | Twins caught | Tier B (PASS/FAIL/SKIPPED) |
 |---|---|---|---|

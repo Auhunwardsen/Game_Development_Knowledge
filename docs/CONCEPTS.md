@@ -76,7 +76,7 @@
 - **Engine ready mesh gates** (verified, 2026-12-25): Automated gate: closed solids, no zero-area faces, applied scale, valid UVs, no n-gons above quads before tangent export. Test: A deliberately open mesh is rejected. Exam: door/faces_point_outward, prop/closed_and_clean, prop/uv_coverage.
 - **Triangulation-independent normals** (verified, 2026-12-25): Weight each face by its corner angle when averaging vertex normals. Plain averaging changes the shading when a tool picks another diagonal. Test: Splitting the same quad along its other diagonal leaves every vertex normal unchanged.
 - **Motion recognition** (verified, 2026-12-25): Judge movement from about two seconds of video, not one frame. One picture often cannot tell a walk from a run, or a trot from a walk. Test: Video beats single pictures on characters and cameras never seen in training.
-- **Contact timing from video** (verified, 2026-12-25): Read foot landings from the moment the legs are widest near the floor, then check them against sound and floor speed. Test: Landings read from pixels match the step sounds within 70 ms. Exam: walking/step_sounds_match_feet.
+- **Contact timing from video** (verified, 2026-12-25): Read foot landings from the moment the legs are widest near the floor, then check them against sound and floor speed. Test: Landings read from pixels match the step sounds within 40 ms. Exam: walking/step_sounds_match_feet.
 
 ## Rigging and animation (75 of 75)
 
@@ -281,7 +281,7 @@
 - **Equal power crossfade** (verified, 2026-12-25): Use sine and cosine fades for unrelated sounds; straight fades dip in the middle. Test: Power at the midpoint stays within 12%. Exam: spatial/pan_keeps_level.
 - **Band-limited oscillators** (verified, 2026-12-25): Round off the jump in saw and square waves over one sample on each side. Plain jumps fold high tones back as sour low ones. Test: False tones below the note drop by at least 15 dB against a plain saw wave.
 - **Whole mix limiting** (verified, 2026-12-25): Catch peaks with one limiter on the whole mix. Limiting only the effects made loud and quiet ones equally loud. Test: Loud and quiet events stay at least 5 dB apart at the target loudness. Exam: mix/loud_and_quiet_stay_different.
-- **Sound to picture sync** (verified, 2026-12-25): Trigger each step sound from the foot landing in the clip, so sound and picture keep one pace at any speed. Test: Middle offset is within 70 ms and pace within 4% in the finished video. Exam: walking/sound_pace_matches_picture, walking/step_sounds_match_feet.
+- **Sound to picture sync** (verified, 2026-12-25): Trigger each step sound from the foot landing in the clip, so sound and picture keep one pace at any speed. Test: Middle offset is within 40 ms and pace within 4% in the finished video. Exam: walking/sound_pace_matches_picture, walking/step_sounds_match_feet.
 - **Distance sound delay** (verified, 2026-12-25): Delay the sound of far events by distance divided by 343 meters per second; the flash comes first. Test: The sound arrives within 50 ms of the expected time. Exam: blast/sound_arrives_after_distance.
 - **Matched hit loudness** (verified, 2026-12-25): Match the loudness of each take over its first 150 ms, where the hit is. Matching the peak or the whole slot leaves some takes 2 to 3 dB louder. Test: Takes stay within 1.5 dB over the first 150 ms. Exam: footsteps/takes_equal_loudness.
 

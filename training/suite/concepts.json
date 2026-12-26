@@ -6125,24 +6125,26 @@
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/contact-timing-from-video": {
   "concept": "Read foot landings from the moment the legs are widest near the floor, then check them against sound and floor speed.",
-  "test": "Landings read from pixels match the step sounds within 70 ms.",
-  "status": "draft",
+  "test": "Landings read from pixels match the step sounds within 40 ms.",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
    "walking/step_sounds_match_feet"
-  ]
+  ],
+  "check": "exams/ walking/step_sounds_match_feet"
  },
  "game-dev/audio-and-music/sound-design-spatial-audio/sound-to-picture-sync": {
   "concept": "Trigger each step sound from the foot landing in the clip, so sound and picture keep one pace at any speed.",
-  "test": "Middle offset is within 70 ms and pace within 4% in the finished video.",
-  "status": "draft",
+  "test": "Middle offset is within 40 ms and pace within 4% in the finished video.",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
    "walking/sound_pace_matches_picture",
    "walking/step_sounds_match_feet"
-  ]
+  ],
+  "check": "exams/ walking/step_sounds_match_feet, walking/sound_pace_matches_picture"
  },
  "game-dev/audio-and-music/sound-design-spatial-audio/distance-sound-delay": {
   "concept": "Delay the sound of far events by distance divided by 343 meters per second; the flash comes first.",
@@ -6168,7 +6170,7 @@
  "game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams": {
   "concept": "After testing concepts alone, test them together in one finished result, because sound, motion and timing can each pass and still not match.",
   "test": "One video passes the motion, sound and timing checks together.",
-  "status": "draft",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
@@ -6177,7 +6179,8 @@
    "walking/feet_and_floor_move_together",
    "walking/sound_pace_matches_picture",
    "walking/step_sounds_match_feet"
-  ]
+  ],
+  "check": "exams/ walking/step_sounds_match_feet, walking/sound_pace_matches_picture, walking/feet_and_floor_move_together, blast/marker_size_in_picture, blast/sound_arrives_after_distance"
  },
  "game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests": {
   "concept": "Look at the result with labels hidden and answer before opening the key. Pictures show faults that numbers miss, such as a control bone poking through the floor.",
