@@ -21,8 +21,8 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Tools and content pipeline | 33 | 16 | 7 | 3 | 7 | 0 | 0 |
 | Testing release and operations | 26 | 8 | 11 | 6 | 1 | 0 | 0 |
 | Research and model training | 64 | 24 | 17 | 21 | 1 | 0 | 1 |
-| Application Toolchains | 185 | 76 | 41 | 55 | 13 | 0 | 0 |
-| **Total** | 817 | 247 | 232 | 227 | 100 | 5 | 6 |
+| Application Toolchains | 188 | 76 | 44 | 55 | 13 | 0 | 0 |
+| **Total** | 820 | 247 | 235 | 227 | 100 | 5 | 6 |
 
 Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
 

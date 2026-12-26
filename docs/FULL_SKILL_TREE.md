@@ -1,6 +1,6 @@
-# Version 13 skill tree
+# Version 14 skill tree
 
-817 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+820 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -677,6 +677,9 @@
       - Interoperability (`game-dev/application-toolchains/game-engines/unreal-engine/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/game-engines/unreal-engine/validation`)
       - Changed Defaults In 5.5 (`game-dev/application-toolchains/game-engines/unreal-engine/changed-defaults-in-5-5`)
+      - Ray Tracing Switches In 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/ray-tracing-switches-in-5-9`)
+      - Tone Curve Default In 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/tone-curve-default-in-5-9`)
+      - Build Tools For 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/build-tools-for-5-9`)
     - O3DE (`game-dev/application-toolchains/game-engines/o3de`)
       - Authoring workflow (`game-dev/application-toolchains/game-engines/o3de/workflow`)
       - Interoperability (`game-dev/application-toolchains/game-engines/o3de/interoperability`)

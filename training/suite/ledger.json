@@ -5084,12 +5084,12 @@
       "rights": "public reference; training and redistribution rights not independently verified",
       "training_approved": false,
       "status": "inspected",
-      "inspection_evidence": "Opened 2026-12-25; read through an extracted summary of the first part only",
+      "inspection_evidence": "Opened 2026-12-25 and 2026-12-26; read through extracted summaries of the first 200,000 of 210,459 characters. The Chaos, Substrate, MetaSounds and Nanite parts were not reported by the reader.",
       "title": "Unreal Engine 5.9 Release Notes",
-      "finding": "The new animation framework, Mass character replication, Gaussian splats and web builds are experimental; markerless motion capture is beta, one performer and Windows only; the gamepad input thread is off by default.",
+      "finding": "The new animation framework, Mass character replication, Gaussian splats and web builds are experimental; markerless motion capture is beta, one performer and Windows only; the gamepad input thread is off by default. Old ray tracing passes are off unless their .Supported setting is on; new post process volumes use the project tone curve; Python is 3.13.17; Windows needs Visual Studio 2022 17.14 or newer; the file system cache is deprecated.",
       "evidence_tier": "official documentation",
-      "applied": "Do not build a shipping feature on parts marked experimental.",
-      "last_checked": "2026-12-25"
+      "applied": "Do not build a shipping feature on parts marked experimental. Skills: Ray Tracing Switches In 5.9, Tone Curve Default In 5.9, Build Tools For 5.9.",
+      "last_checked": "2026-12-26"
     },
     {
       "category_id": "game-dev/single-player-narrative/story-production/worldbuilding",

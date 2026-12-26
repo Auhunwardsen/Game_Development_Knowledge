@@ -1,6 +1,6 @@
 # Concepts by branch
 
-817 of 817 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+820 of 820 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (26 of 26)
 
@@ -685,7 +685,7 @@
 - **Copying experts into one model** (verified, 2026-12-25): One network can learn the answers of several and cost half as much, and it learns better from their answers than from the raw truth. It still lost up to 7% on unseen movement, even with three times the data, so keep the experts and their gate unless every unseen style holds. Test: No unseen style is more than 0.5% worse than the experts.
 - **Graders attacked by others** (verified, 2026-12-26): Before trusting a new grader, have someone who did not write it hand-make bad files that should fail, and turn every one that passes into a broken twin. Test: Each new grader is attacked with at least two hand-made bad files; none passes, and every earlier escape is now a planted fault.
 
-## Application Toolchains (185 of 185)
+## Application Toolchains (188 of 188)
 
 - **Application Toolchains** (draft, 2026-12-25): Pick the fewest tools that cover the job, and prove files pass between them. Free options exist for most jobs, such as Blockbench, LDtk and Yarn Spinner. Test: One asset travels the full chain with no manual fix.
 - **Blender** (draft, 2026-12-25): Free 3D tool for modeling, rigging, animation and scripted export. Test: The scripted build makes the same assets each time.
@@ -872,3 +872,6 @@
 - **V Starts At The Top** (verified, 2026-12-26): glTF measures V from the top of the picture and Blender from the bottom: v_gltf = 1 - v_blender. The exporter does it for you, so never flip twice. Test: V 0.9 in Blender is 0.1 in the file.
 - **Mirrored Nodes Turn Faces** (verified, 2026-12-26): A node with a negative scale on one or three axes turns the front side of its triangles around. Apply the mirror to the mesh, or make sure your own importer flips the order. Test: det(world matrix) is positive for every mesh node, or the importer flips the triangles when it is not.
 - **Changed Defaults In 5.5** (verified, 2026-12-26): After moving to Unreal 5.5 check three things: Vulkan ray tracing is on, Control Rig tracks added later now run after the existing ones, and vr.PixelDensity became xr.SecondaryScreenPercentage.HMDRenderTarget (100 is normal). Test: The three settings are read in the upgraded project and written down.
+- **Ray Tracing Switches In 5.9** (verified, 2026-12-26): Unreal 5.9 turns the old ray tracing passes off unless you allow them in the project config: r.RayTracing.AmbientOcclusion.Supported, r.RayTracing.Translucency.Supported and r.RayTracing.Skylight.Supported. Prefer MegaLights over old ray-traced shadows, which are deprecated. Test: For each old pass the project still uses, its .Supported setting is 1; the same view before and after the upgrade matches.
+- **Tone Curve Default In 5.9** (verified, 2026-12-26): In Unreal 5.9 new post process volumes and cameras use the tone curve of the project; existing content keeps Filmic. Pick one curve in the project settings before you set lights and colors. Test: Every volume and camera in a level names the same tone curve, or leaves it to the project.
+- **Build Tools For 5.9** (verified, 2026-12-26): For C++ in Unreal 5.9 on Windows use Visual Studio 2026, or 2022 from 17.14, with MSVC 14.38 or newer (14.50 recommended). Editor Python is 3.13.17, so rebuild Python add-ons made for 3.11. Move a file system cache (DDC) to Zen Storage; it is deprecated. Test: A clean build of the empty lab project succeeds, and sys.version in the editor starts with 3.13.

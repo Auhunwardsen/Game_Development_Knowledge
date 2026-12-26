@@ -7317,5 +7317,35 @@
   ],
   "updated": "2026-12-26",
   "said_as": "unreal upgrade 5.5 slower vulkan ray tracing control rig pose changed vr resolution"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/ray-tracing-switches-in-5-9": {
+  "concept": "Unreal 5.9 turns the old ray tracing passes off unless you allow them in the project config: r.RayTracing.AmbientOcclusion.Supported, r.RayTracing.Translucency.Supported and r.RayTracing.Skylight.Supported. Prefer MegaLights over old ray-traced shadows, which are deprecated.",
+  "test": "For each old pass the project still uses, its .Supported setting is 1; the same view before and after the upgrade matches.",
+  "status": "verified",
+  "sources": [
+   "212dd41c178c32d0de749ca98f8f5e255354c5b7cdade9dec9fe01f785ad2023"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "rtao translucency reflections skylight ray tracing gone missing after upgrade 5.9"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/tone-curve-default-in-5-9": {
+  "concept": "In Unreal 5.9 new post process volumes and cameras use the tone curve of the project; existing content keeps Filmic. Pick one curve in the project settings before you set lights and colors.",
+  "test": "Every volume and camera in a level names the same tone curve, or leaves it to the project.",
+  "status": "verified",
+  "sources": [
+   "212dd41c178c32d0de749ca98f8f5e255354c5b7cdade9dec9fe01f785ad2023"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "colors contrast look different new camera post process volume filmic 5.9"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/build-tools-for-5-9": {
+  "concept": "For C++ in Unreal 5.9 on Windows use Visual Studio 2026, or 2022 from 17.14, with MSVC 14.38 or newer (14.50 recommended). Editor Python is 3.13.17, so rebuild Python add-ons made for 3.11. Move a file system cache (DDC) to Zen Storage; it is deprecated.",
+  "test": "A clean build of the empty lab project succeeds, and sys.version in the editor starts with 3.13.",
+  "status": "verified",
+  "sources": [
+   "212dd41c178c32d0de749ca98f8f5e255354c5b7cdade9dec9fe01f785ad2023"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "visual studio version compile error unreal 5.9 python package not loading ddc warning"
  }
 }

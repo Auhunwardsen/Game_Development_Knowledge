@@ -1,6 +1,12 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, Unreal target set to 5.9
+- On the user's request Unreal answers now target 5.9 (AGENTS.md, toolchain guide, `lab/unreal`).
+- New rule: always the newest stable version of each tool, unless a known bug makes it unusable. Blender 5.3.1 and Godot 4.8 are current; the table is in the toolchain guide.
+- 3 new skills from Epic's 5.9 notes: ray tracing switches, tone curve default, build tools. Tree version 14. They rest on documentation; nothing was run in Unreal.
+- The reader gave no Chaos, Substrate, MetaSounds or Nanite entries from those notes, so these are still open.
+
 ## 2026-12-26, deep expansion, first part
 - Batch 0013: 18 stress checks, 20 drafts rewritten (9 verified), 22 new skills (tree version 13), 10 new checks with 27 broken twins, 6 more twins for old graders, 9 drills (144 in total), 7 new sources, 8 candidate lessons. 542 of 817 skills verified.
 - Seeds 951-958 on the final code: 198 checks, 1,584 of 1,584 passed, 2,112 of 2,112 broken twins caught.
