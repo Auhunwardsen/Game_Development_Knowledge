@@ -91,6 +91,7 @@ class InstallTests(unittest.TestCase):
                 for k, v in before.items():
                     self.assertEqual(after[k], v + b'\n' if k == FILES[1] else v, k)
                 self.assertEqual({k for k, v in after.items() if v is not None}, {k for k, v in before.items() if v is not None})
+                self.assertFalse(any(I.START.encode() in v for v in after.values() if isinstance(v, bytes)))
                 self.assertTrue((ROOT / 'skills' / SKILLS[0] / 'SKILL.md').is_file())
 
     def test_text_above_and_below_the_block_is_kept(self):
@@ -132,6 +133,64 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.run_it('--uninstall'), 1)
         self.assertEqual(f.read_text(), 'my notes')
         self.assertFalse((self.home / '.agents/skills' / SKILLS[1]).exists())
+
+    def test_folder_or_link_added_to_a_copy_counts_as_an_edit(self):
+        self.run_it('--agents', 'agents', '--mode', 'copy')
+        extra = self.home / '.agents/skills' / SKILLS[0] / 'my folder'
+        extra.mkdir()
+        self.assertEqual(self.run_it('--uninstall'), 1)
+        self.assertTrue(extra.is_dir())
+
+    def test_existing_empty_and_linked_files_survive(self):
+        for d in ('.gemini', '.claude'):
+            (self.home / d).mkdir()
+        (self.home / FILES[2]).write_bytes(b'')
+        if self.links:
+            (self.home / 'dot').write_bytes(b'')
+            os.symlink(self.home / 'dot', self.home / FILES[0])
+        before = snapshot(self.home)
+        self.run_it('--mode', 'copy')
+        self.run_it('--uninstall')
+        after = snapshot(self.home)
+        for k, v in before.items():
+            self.assertEqual(after[k], v, k)
+
+    def test_quoted_markers_and_utf16(self):
+        f = self.home / FILES[0]
+        f.parent.mkdir(parents=True)
+        for text in (f'I use {I.START} my notes {I.END} here\n', f'keep {I.START}\n'):
+            f.write_bytes(text.encode())
+            self.assertEqual(self.run_it('--agents', 'claude', '--mode', 'copy'), 0)
+            self.assertTrue(f.read_text().startswith(text))
+            self.run_it('--agents', 'claude', '--uninstall')
+            self.assertEqual(f.read_bytes(), text.encode())
+        data = '\ufeffhello\r\n'.encode('utf-16-le')
+        f.write_bytes(data)
+        self.run_it('--agents', 'claude', '--mode', 'copy')
+        self.assertEqual(f.read_bytes().decode('utf-16').count(I.START), 1)
+        self.assertEqual(self.run_it('--agents', 'claude', '--mode', 'copy'), 0)
+        self.assertEqual(self.lines, ['nothing to do'])
+        self.run_it('--agents', 'claude', '--uninstall')
+        self.assertEqual(f.read_bytes(), data)
+        f.write_bytes(b'a\0b')
+        self.assertEqual(self.run_it('--agents', 'claude'), 1)
+        self.assertEqual(f.read_bytes(), b'a\0b')
+
+    def test_one_bad_folder_does_not_stop_the_rest(self):
+        (self.home / '.claude').mkdir()
+        (self.home / '.claude/skills').write_text('a file')
+        self.assertEqual(self.run_it('--mode', 'copy'), 1)
+        self.assertEqual((self.home / '.claude/skills').read_text(), 'a file')
+        self.assertTrue((self.home / '.gemini/skills' / SKILLS[0] / 'SKILL.md').is_file())
+
+    def test_shared_folder_is_kept_while_another_agent_needs_it(self):
+        shared = self.home / '.agents/skills' / SKILLS[0]
+        for first, second in (('codex', 'agents'), ('agents', 'codex')):
+            self.run_it('--mode', 'copy')
+            self.run_it('--uninstall', '--agents', first)
+            self.assertTrue(shared.exists())
+            self.run_it('--uninstall', '--agents', 'agents,codex')
+            self.assertFalse(shared.exists())
 
     def test_falls_back_to_copy_with_one_notice(self):
         with mock.patch.object(I.os, 'symlink', side_effect=OSError('privilege not held')):

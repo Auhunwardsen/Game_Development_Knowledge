@@ -40,10 +40,11 @@ def block(newline='\n'):
 def digest(folder):
     """One hash for a copied skill, without the marker and Python caches."""
     h = hashlib.sha256()
-    for f in sorted(p for p in folder.rglob('*') if p.is_file()):
+    for f in sorted(folder.rglob('*')):
         name = f.relative_to(folder).as_posix()
-        if name != MARK and '__pycache__' not in f.parts:
-            h.update(name.encode() + b'\0' + f.read_bytes() + b'\0')
+        if name != MARK and '__pycache__' not in f.relative_to(folder).parts:
+            what = b'link ' + os.readlink(f).encode() if f.is_symlink() else b'folder' if f.is_dir() else f.read_bytes()
+            h.update(name.encode() + b'\0' + what + b'\0')
     return h.hexdigest()
 
 
@@ -97,27 +98,33 @@ def copy(source, dest):
         shutil.rmtree(temporary, ignore_errors=True)
 
 
+LINE = r'(?m:^|(?<=\ufeff))%s(?m:(?=[ \t]*\r?$))'  # a marker counts only on a line of its own, not when quoted in a sentence
+OPEN, CLOSE = LINE % re.escape(START), LINE % re.escape(END)
+
+
 def edit(data, uninstall):
     """New bytes for an instruction file. Text outside the block is kept byte for byte."""
-    text = data.decode('utf-8', 'surrogateescape')
-    if text.count(START) != text.count(END):
+    code = next((c for b, c in ((b'\xff\xfe', 'utf-16-le'), (b'\xfe\xff', 'utf-16-be')) if data.startswith(b)), 'utf-8')  # old PowerShell writes UTF-16
+    if code == 'utf-8' and b'\0' in data:
+        raise ValueError('it is not a text file in a known encoding')
+    errors = 'surrogateescape' if code == 'utf-8' else 'surrogatepass'
+    text = data.decode(code, errors)
+    order = [m.group() for m in re.finditer(f'{OPEN}|{CLOSE}', text)]
+    if order != [START, END] * (len(order) // 2):
         raise ValueError('its Game_Development_Knowledge markers do not pair up')
     newline = '\r\n' if '\r\n' in text else '\n'
-    found = re.compile(re.escape(START) + r'.*?' + re.escape(END), re.S)
-    blocks = found.findall(text)
-    if len(blocks) != text.count(START) or any(b.count(START) > 1 for b in blocks):
-        raise ValueError('its Game_Development_Knowledge markers are out of order')
-    whole = r'(?:(?<=\n)\r?\n)?' + re.escape(START) + r'.*?' + re.escape(END) + r'(?:\r?\n)?'
+    found = re.compile(OPEN + r'(?s:.*?)' + CLOSE)
+    whole = r'(?:(?<=\n)\r?\n)?' + found.pattern + r'[ \t]*(?:\r?\n)?'
     if uninstall:
-        text = re.sub(whole, '', text, flags=re.S)
-    elif blocks:
+        text = re.sub(whole, '', text)
+    elif order:
         first = found.search(text)
-        rest = re.sub(whole, '', text[first.end():], flags=re.S) if len(blocks) > 1 else text[first.end():]
+        rest = re.sub(whole, '', text[first.end():]) if len(order) > 2 else text[first.end():]
         text = text[:first.start()] + block(newline) + rest
     else:
         gap = '' if not text.strip('\ufeff') else newline if text.endswith('\n') else newline * 2
         text += gap + block(newline) + newline
-    return text.encode('utf-8', 'surrogateescape')
+    return text.encode(code, errors)
 
 
 def write(path, data):
@@ -205,12 +212,7 @@ class Installer:
             return
         if new == data:
             return
-        if self.uninstall and not new.strip():
-            self.say(f'delete {path}, which held only the block')
-            if not self.dry:
-                path.unlink()
-            return
-        self.say(f"{'remove the block from' if self.uninstall else 'update the block in' if START.encode() in data else 'add the block to' if data else 'create'} {path}")
+        self.say(f"{'remove the block from' if self.uninstall else 'update the block in' if START.encode() in data.replace(b'\0', b'') else 'add the block to' if data else 'create'} {path}")
         if not self.dry:
             write(path, new)
 
@@ -228,8 +230,10 @@ class Installer:
                 if relative in done:
                     continue
                 done.add(relative)
-                if not self.uninstall:
-                    self.folder(folder)
+                if self.uninstall and relative == '.agents/skills' and self.shared():
+                    continue
+                if not self.uninstall and not self.step(self.folder, folder):
+                    continue
                 for source in sources:
                     self.step(self.skill, source, folder / source.name)
             if instructions:
@@ -237,11 +241,25 @@ class Installer:
         self.out(f"{'dry run, nothing changed: ' if self.dry else ''}{self.changes} change(s), {self.problems} left alone" if self.changes or self.problems else 'nothing to do')
         return 1 if self.problems else 0
 
+    def shared(self):
+        """~/.agents/skills serves both `agents` and `codex`. Keep it while the other one may still use it."""
+        if 'agents' in self.agents:
+            f = self.home / TARGETS['codex'][2]
+            keep = 'codex' not in self.agents and f.is_file() and START.encode() in f.read_bytes().replace(b'\0', b'')
+        else:
+            keep = any(owner(p, p.name) in ('link', 'copy') for p in (self.home / '.agents/skills').glob('*'))
+        if keep:
+            other = 'codex' if 'agents' in self.agents else 'agents'
+            self.out(f'kept {self.home / ".agents/skills"}, which `{other}` also uses; add {other} to --agents to remove it')
+        return keep
+
     def step(self, action, *paths):
         try:
             action(*paths)
+            return True
         except OSError as error:
             self.warn(f'{paths[-1]}: {error}')
+            return False
 
 
 def agent_list(text):

@@ -33,10 +33,10 @@ git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Developme
 cd ~/Game_Development_Knowledge
 # 2. Preview. This changes nothing.
 python3 tools/install_global_agents.py --dry-run
-# 3. Install for all agents, or choose agents, or copy instead of linking
+# 3. Install for all agents. To choose agents, or copy instead of linking, use this line instead:
+#    python3 tools/install_global_agents.py --agents claude,codex --mode copy
 python3 tools/install_global_agents.py
-python3 tools/install_global_agents.py --agents claude,codex --mode copy
-# 4. Check: the second run should say "nothing to do"
+# 4. Check: running the same command again should say "nothing to do"
 python3 tools/install_global_agents.py
 ls -l ~/.agents/skills ~/.claude/skills; grep -A3 "Game_Development_Knowledge:START" ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/GEMINI.md
 ```
@@ -48,10 +48,10 @@ git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Developme
 cd "$HOME\Game_Development_Knowledge"
 # 2. Preview. This changes nothing.
 python3 tools/install_global_agents.py --dry-run
-# 3. Install for all agents, or choose agents, or copy instead of linking
+# 3. Install for all agents. To choose agents, or copy instead of linking, use this line instead:
+#    python3 tools/install_global_agents.py --agents claude,codex --mode copy
 python3 tools/install_global_agents.py
-python3 tools/install_global_agents.py --agents claude,codex --mode copy
-# 4. Check: the second run should say "nothing to do"
+# 4. Check: running the same command again should say "nothing to do"
 python3 tools/install_global_agents.py
 Get-ChildItem "$HOME\.agents\skills", "$HOME\.claude\skills"
 Select-String "Game_Development_Knowledge:START" "$HOME\.claude\CLAUDE.md", "$HOME\.codex\AGENTS.md", "$HOME\.gemini\GEMINI.md"
@@ -72,7 +72,7 @@ Select-String "Game_Development_Knowledge:START" "$HOME\.claude\CLAUDE.md", "$HO
 - An agent that reads both its own folder and `~/.agents/skills/` may list a skill twice. Leave `agents` out of `--agents` to avoid it.
 - The pointer makes those agents read this repository's instructions for game work, including later versions you pull.
 
-**5. Uninstall** (same on every system): `python3 tools/install_global_agents.py --uninstall`
+**5. Uninstall** (same on every system): `python3 tools/install_global_agents.py --uninstall`. An instruction file that held only the block stays, empty.
 
 ## Worker roles
 | Role | Work |
