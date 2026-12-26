@@ -310,6 +310,26 @@
    "do": "Shorten the walk cycle until the stride is at most three quarters of body height.",
    "came_from": "Brief 826: 1.60 m tall at 1.44 m/s had two frames with both feet in the air.",
    "status": "candidate"
+  },
+  {
+   "id": "no-curve-over-landing",
+   "area": "animations",
+   "check": "drill motion-systems/motion-capture-cleanup",
+   "switch": false,
+   "when": "motion capture gap, missing marker, foot landing, impact, fill",
+   "do": "Do not fill a gap over a foot landing with a smooth curve; use another take or set the contact by hand.",
+   "came_from": "Drill trial: with the gap over a landing, peak speed was off by up to 27% in 41 of 1,500 cases.",
+   "status": "candidate"
+  },
+  {
+   "id": "load-after-import",
+   "area": "models",
+   "check": "godot_scene/broken_file_check (Tier B)",
+   "switch": false,
+   "when": "Godot import script, build check, broken glb, exit code",
+   "do": "Load every imported scene and stop the build on null.",
+   "came_from": "Godot 4.8 --import returned exit code 0 with a cut-off .glb.",
+   "status": "candidate"
   }
  ]
 }

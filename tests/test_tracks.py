@@ -3,7 +3,7 @@ import contextlib,io,json,pathlib,random,sys,tempfile,unittest
 from unittest import mock
 root=pathlib.Path(__file__).resolve().parent.parent;sys.path.insert(0,str(root/'exams'))
 import run,toolbox
-NEW=('unreal','interchange','audiotech','shaders','systems','performance','pipeline')
+NEW=('unreal','interchange','audiotech','shaders','systems','performance','pipeline','mesh3d')
 class Tracks(unittest.TestCase):
  def test_tier_a_on_a_fresh_brief(self):
   R=run.tier_a(random.randrange(10**6,10**9));M=json.loads((root/'exams/map.json').read_text());self.assertEqual(len(R),6)

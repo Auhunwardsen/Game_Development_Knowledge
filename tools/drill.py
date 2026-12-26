@@ -877,6 +877,73 @@ def _(r):
         for _ in range(int(round(T*fps))):c+=(1-c)*(1-math.exp(-s/fps) if safe else s/60) # a blend tuned by eye at 60 fps
         return 1-c
     g=lambda safe:abs(left(30,safe)-left(120,safe));return g(True)<.01,g(False)<.01
+@drill('interactive-props/state-variants')
+def _(r):
+    w,h=r.uniform(.6,1.2),r.uniform(1.8,2.4);a=np.radians(r.uniform(30,110));shut=np.array([[0,0],[w,0],[w,.04],[0,.04]]);R=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]);wide=shut@R.T;at=r.uniform(-5,5,2)
+    def jump(pivot):return float(np.linalg.norm((at+shut[0]-pivot(shut))-(at+wide[0]-pivot(wide)))) # where the hinge corner stands before and after the swap
+    return jump(lambda v:np.zeros(2))<1e-9,jump(lambda v:(v.min(0)+v.max(0))/2)<.01 # both states keep the hinge as origin, or each got its own middle
+@drill('interactive-props/attachment-points')
+def _(r):
+    def turn():q=r.normal(size=4);q/=np.linalg.norm(q);w,x,y,z=q;return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+    S=[(turn(),r.uniform(-1,1,3)) for _ in range(4)];ok=[True,True]
+    for _ in range(5):
+        G,g=turn(),r.uniform(-.3,.3,3);tip=G@np.array([0,0,.5])+g # an item modelled anywhere, with its grip at g turned by G
+        for A,p in S:
+            want=p+A@np.array([0,0,.5]);ok[0]&=np.linalg.norm(p+A@(G.T@(tip-g))-want)<1e-6;ok[1]&=np.linalg.norm(p+A@tip-want)<.01
+    return bool(ok[0]),bool(ok[1]) # the grip frame is baked to the origin before export, or the item is attached as modelled
+@drill('skeletal-rigging/constraints')
+def _(r):
+    a,b=r.uniform(.35,.5,2);k=np.radians(r.uniform(5,140));h=r.uniform(-.8,.8);L=lambda h,k:np.array([a*np.sin(h)+b*np.sin(h-k),-a*np.cos(h)-b*np.cos(h-k)]);goal=L(h,k);lim=np.radians([0,145])
+    d=np.linalg.norm(goal);kk=np.arccos(np.clip((d*d-a*a-b*b)/(2*a*b),-1,1));hh=np.arctan2(goal[0],-goal[1])+np.arctan2(b*np.sin(kk),a+b*np.cos(kk)) # the solution that bends the allowed way
+    H,K=r.uniform(-1,1),r.uniform(-1.5,1.5)
+    for _ in range(300): # free solver, joint limit applied once at the end
+        p=L(H,K);e=goal-p;J=np.c_[(L(H+1e-5,K)-p)/1e-5,(L(H,K+1e-5)-p)/1e-5];s=np.linalg.solve(J.T@J+1e-4*np.eye(2),J.T@e);H,K=H+s[0],K+s[1]
+    K=float(np.clip(np.arctan2(np.sin(K),np.cos(K)),*lim));good=lambda h,k:bool(np.linalg.norm(L(h,k)-goal)<.01 and lim[0]-1e-9<=k<=lim[1]+1e-9);return good(hh,kk),good(H,K)
+@drill('motion-systems/root-motion')
+def _(r):
+    v,c,T=r.uniform(1,3),r.uniform(1,3),r.uniform(1,4) # wanted speed, speed the clip was made at, seconds
+    def go(rate,code,clip):travel=v*T*code+c*rate*T*clip;ground=c*rate*T;return abs(travel/(v*T)-1)<.01 and abs(ground/travel-1)<.01 # goes the right distance, and the feet cover the same ground
+    return go(v/c,1,0) and go(v/c,0,1),go(1,1,1) # one owner with the clip played at v/c, or code and clip both moving the body
+@drill('motion-systems/motion-capture-cleanup')
+def _(r):
+    n,f=240,120;t=np.arange(n)/f;T=r.uniform(.5,.7);z=np.stack([.18*np.abs(np.sin(np.pi*(t/T+o))) for o in (0,.5)],1);x=np.tile([-.1,.1],(n,1));true=np.stack([x,z],2);m=true+r.normal(0,.0004,true.shape)
+    low=np.flatnonzero((z>.05).all(1));i=int(r.choice(low[(low>20)&(low<n-60)]));m[i:i+30]=m[i:i+30,::-1].copy();q=[k for k in range(15,n-15) if (k<i-12 or k>i+42) and z[k-3:k+8].min()>.03];j=int(r.choice(q));gap=np.arange(j,j+4);m[gap]=np.nan # two markers change names for 30 frames, and a short dropout away from the landings; a gap over a landing cannot be filled by a smooth curve (peak speed off by up to 27%)
+    def fill(y):
+        y=y.copy()
+        for a in range(2):
+            for b in range(2):k=np.isfinite(y[:,a,b]);near=k&(np.abs(np.arange(n)-gap.mean())<8);y[~k,a,b]=np.polyval(np.polyfit(np.arange(n)[near]-gap[0],y[near,a,b],3),np.arange(n)[~k]-gap[0])
+        return y
+    def names(y):
+        y=y.copy();p=y[0]
+        for a in range(1,n):
+            if np.isnan(y[a]).any():continue
+            if np.linalg.norm(y[a]-p,axis=1).sum()>np.linalg.norm(y[a,::-1]-p,axis=1).sum():y[a]=y[a,::-1].copy()
+            p=y[a]
+        return y
+    def smooth(y,w):e=np.pad(y,((w,w),(0,0),(0,0)),'edge');K=np.hanning(2*w+3)[1:-1];K/=K.sum();return sum(k*e[i:i+n] for i,k in enumerate(K))
+    peak=lambda y:float(np.abs(np.diff(y[5:-5,:,1],axis=0)).max()*f);good=smooth(fill(names(m)),1);bad=names(smooth(fill(m),12));fit=lambda y:bool(abs(peak(y)/peak(true)-1)<.15 and np.abs(y-true)[5:-5].max()<.02);return fit(good),fit(bad) # names, gaps, light smoothing; or strong smoothing first
+@drill('locomotion-and-traversal/terrain-adaptation')
+def _(r):
+    g=np.tan(np.radians(r.uniform(-20,20,2)));A,W=r.uniform(.002,.004),r.uniform(.05,.1);ph=r.uniform(0,6.28,2);H=lambda x,y:g[0]*x+g[1]*y+A*np.sin(6.283*x/W+ph[0])*np.sin(6.283*y/W+ph[1]);foot=lambda n,m:np.stack(np.meshgrid(np.linspace(-.125,.125,n),np.linspace(-.045,.045,m)),-1).reshape(-1,2)
+    def fit(p):s=np.linalg.lstsq(np.c_[p,np.ones(len(p))],H(*p.T),rcond=None)[0];return np.r_[-s[:2],1]/np.linalg.norm(np.r_[-s[:2],1])
+    true=np.r_[-g,1]/np.linalg.norm(np.r_[-g,1]);e=1e-4;one=np.array([-(H(e,0)-H(-e,0))/2/e,-(H(0,e)-H(0,-e))/2/e,1]);one/=np.linalg.norm(one);ang=lambda n:np.degrees(np.arccos(np.clip(n@true,-1,1)));return bool(ang(fit(foot(5,3)))<5),bool(ang(one)<5) # a plane through 15 rays under the sole, or the surface normal of one ray at the ankle; bumps up to 4 mm, at 5 mm 1 case in 500 went over 5 degrees
+@drill('environments-architecture-terrain/foliage')
+def _(r):
+    S,C,far=200,20,80;p=r.uniform(0,S,(6000,2));cam=r.uniform(30,S-30,2);a=r.uniform(0,6.28);half=np.radians(35);L=np.array([[np.cos(a+s*half),np.sin(a+s*half)] for s in (-1,1)])
+    def seen(q,rad):d=q-cam;l=np.hypot(*d.T);return (l<far+rad)&(d[:,0]*L[0,1]-d[:,1]*L[0,0]<rad)&(d[:,1]*L[1,0]-d[:,0]*L[1,1]<rad)
+    need=int(seen(p,0).sum());cell=(p//C).astype(int);k=cell[:,0]*100+cell[:,1];ids=np.unique(k);mid=np.c_[ids//100,ids%100]*C+C/2;v=seen(mid,C*.71);drawn=int(np.isin(k,ids[v]).sum());ok=lambda calls,n:calls<=60 and n<=max(3*need,.1*len(p))
+    return ok(int(v.sum()),drawn),ok(1,len(p)) or ok(need,need) # one instanced mesh per 20 m cell; or one for the whole field, or one node per plant. Drawn plants stay under 3 times the visible ones, or a tenth of the field when hardly any are in view
+@drill('environments-architecture-terrain/terrain')
+def _(r):
+    q=r.uniform(.05,.4,3),r.uniform(0,6.28,3),r.uniform(.3,2,3);h=lambda y:sum(k*np.sin(w*y+p) for w,p,k in zip(*q));m=int(r.choice([2,4]));fine=np.linspace(0,32,33);coarse=fine[::m];edge=np.interp(fine,coarse,h(coarse));hole=lambda y:float(np.abs(y-edge).max());return hole(np.interp(fine,coarse,h(coarse)))<1e-9,hole(h(fine))<.01 # border points of the fine tile moved onto the coarse neighbour's edge, or left at their own height
+@drill('quality-assurance/performance-regression')
+def _(r):
+    n=1800;slow=r.choice(n,int(n*r.uniform(.05,.07)),False);cost=r.uniform(22,30,len(slow));worse=bool(r.random()<.5);k=r.uniform(1.25,1.5)
+    def runs(f):
+        o=[]
+        for _ in range(3):x=r.normal(12,.5,n);x[slow]=cost*f+r.normal(0,.7,len(slow));o.append(x)
+        return o
+    A,B=runs(1),runs(k if worse else 1);tail=lambda R:np.median([np.sort(x)[-n//20:].mean() for x in R]);mean=lambda R:np.median([x.mean() for x in R]);flag=lambda f:bool(f(B)/f(A)>1.1);return flag(tail)==worse,flag(mean)==worse # the slowest 5% of the frames, or the average
 def run(rnd,trials):
     out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60}
     for i,(s,f) in enumerate(D.items()):

@@ -17,6 +17,8 @@ Reproducible builds, version control, asset validation, tests, crash data and re
 - Check the finished package: names, contents list, leftovers, every language, credits and private paths. [T] ([0009](../../training/suite/batches/0009/README.md))
 - Test from a fresh clone. Files you forgot to add still work on your own machine. [T] ([0009](../../training/suite/batches/0009/README.md))
 - Link build targets by name; a raw linker flag failed from an empty folder. [T] ([0009](../../training/suite/batches/0009/README.md))
+- `godot --headless --import` returned 0 with a broken `.glb`; load each scene and fail on null. [T] ([0012](../../training/suite/batches/0012/README.md))
+- Zero glTF validator errors only means a well-formed file: it passed models that were inside out or in centimeters. [T] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 | Engine | Build and repo notes |

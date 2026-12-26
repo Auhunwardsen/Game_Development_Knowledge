@@ -318,6 +318,27 @@
    "caught": 1640,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "921",
+    "922",
+    "923",
+    "924",
+    "925",
+    "926",
+    "927",
+    "928"
+   ],
+   "checks": 187,
+   "checks_with_broken_twins": 169,
+   "passed": 1496,
+   "graded": 1496,
+   "faults": 1800,
+   "caught": 1800,
+   "newly_verified": 2,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1354,6 +1375,60 @@
    "caught": 24
   },
   "game_project/binaries_in_lfs": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "uv_sheet/islands_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "uv_sheet/gap_between_islands": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "uv_sheet/even_texel_density": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "skin_loop/bind_matches_rest": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "skin_loop/loop_has_no_hitch": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "godot_scene/engine_name_suffixes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "godot_scene/scale_is_applied": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lod_switch/switch_error_below_a_pixel": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lod_switch/each_level_saves_triangles": {
    "briefs": 8,
    "passed": 8,
    "faults": 16,

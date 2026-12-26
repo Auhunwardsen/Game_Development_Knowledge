@@ -17,6 +17,7 @@ Covers walking, running, stopping, turning, jumping, stairs, slopes and climbing
 - Blend walk and run over 0.15 to 0.3 s with both clips at the same cycle phase. [S]
 - Set the hips from the lower foot on stairs. Climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52 (20 young men, going up only). [D] ([0009](../../training/suite/batches/0009/README.md))
 - Scale hip travel by hip height when a clip moves to another body, or planted feet slide. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Tilt the foot to a plane fitted through about 15 rays under the sole; one ray at the ankle was right in 1 case of 9 on small bumps. [T] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 - Root motion versus in place is one decision per clip. Moving both the root and the capsule doubles the speed. [S]

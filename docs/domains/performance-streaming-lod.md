@@ -15,6 +15,8 @@ Frame, memory and bandwidth budgets, LOD, streaming and profiling. Primary categ
 - Typed GDScript loops ran about 2.3x faster than untyped; at 1,600 active boxes Jolt used about 30 to 55% of Godot Physics time across runs on a shared 2-core machine. [T] ([lab reports](../../lab/report_jolt.json))
 - Load every mesh, material and effect with the level; what is first seen in play can cause a hitch (Godot). [D] ([0009](../../training/suite/batches/0009/README.md))
 - Size memory from the worst scene plus headroom, not the average. [T] ([0009](../../training/suite/batches/0009/README.md))
+- LOD switch distance = gap to LOD0 x screen height / (2 x tan(vertical view angle / 2) x allowed pixels). [T] ([0012](../../training/suite/batches/0012/README.md))
+- Compare builds by the slowest 5% of frames, three runs of one route; the average missed every slowdown of heavy frames. [T] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 - Godot: imports generate mesh LODs; hand-made levels can use visibility ranges; MultiMeshInstance3D for many copies. [S]

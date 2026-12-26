@@ -1,6 +1,13 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, cloud 3D sprint 1 of 3
+- 15 drafts verified in mesh export, rigging, engine rules and budgets; 516 of 795 verified. New exam `mesh3d` (9 checks, 18 broken twins), 8 real-program checks, 9 drills (140 in total). Batch 0012.
+- Seeds 921-928: 187 checks, 1,496 of 1,496 passed, 1,800 of 1,800 broken twins caught.
+- Learned: a clean glTF validator report says nothing about size, winding, UVs or holes; Godot's import returns success with a broken file; Blender's default FBX armature has scale 100.
+- Three drills failed at first; the rules now state those limits. No new sources or data (see shortfall).
+- Next: the user's deep expansion, which covers sprints 2 and 3.
+
 ## 2026-12-26, first run with the new procedure
 - Sources: 60 new, 379 in total, over 11 tree branches; 10 more were dropped as already read. 11 older ones read again.
 - Concepts: 24 drafts verified and 2 skills added (steps that fit the leg, graders attacked by others); 501 of 795 verified, tree version 12. The audit sent four back to draft and had 13 shortened to what their source says.

@@ -274,7 +274,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
-   "door/texture_even"
+   "door/texture_even",
+   "uv_sheet/even_texel_density",
+   "uv_sheet/gap_between_islands",
+   "uv_sheet/islands_do_not_overlap"
   ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking": {
@@ -511,18 +514,20 @@
   "check": "exams/ door/hand_sockets_on_grip"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/state-variants": {
-  "concept": "Make open, closed, broken and powered versions share pivots and material slots.",
-  "test": "Swapping states causes no visible jump.",
-  "status": "draft",
+  "concept": "Give every state of a prop (open, closed, broken) the same origin and the same order of material slots. For a door or lid the origin is the hinge; letting each state use its own middle makes it jump when swapped.",
+  "test": "Swap the states: the hinge corner moves less than 0.01 mm. With each state centered on itself it moves by more than 1 cm.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/attachment-points": {
-  "concept": "Name sockets by purpose and keep one axis rule for all of them.",
-  "test": "Any item fits any matching socket without extra rotation.",
-  "status": "draft",
+  "concept": "Before export, move and turn each held item so its grip sits at the origin with one fixed axis rule. Then item world transform = socket transform, with no offset per item.",
+  "test": "Any item on any socket lands within 0.001 mm of its place with no offset; items attached as modelled miss by more than 1 cm.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/collisions": {
   "concept": "Use a few simple hulls, not the visible mesh, and leave room for hands.",
@@ -613,7 +618,11 @@
   "sources": [
    "b95885db031d475992fdff0a876e0575938235c224400b70f8f136f1a4e30f61"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "skin_loop/bind_matches_rest",
+   "skin_loop/loop_has_no_hitch"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik": {
   "concept": "Use IK for hands and feet that touch things and FK for free swings, with matching switches.",
@@ -626,14 +635,15 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/constraints": {
-  "concept": "Limit joints to human ranges and keep the constraint order documented.",
-  "test": "No joint passes its limit in a random pose test.",
-  "status": "draft",
+  "concept": "Give each elbow and knee its own bend limit inside the solver (0 to 145 degrees in our test), and choose the bend side from that limit. A free solver with the limit applied afterwards misses the target or bends the wrong way in about half the cases.",
+  "test": "For any target reached by a legal pose, the hand is within 1 cm and the joint stays in range.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "biped/knees_bend_forward"
-  ]
+  ],
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes": {
   "concept": "Add shapes at bent elbows, knees and shoulders driven by joint angle. Source: Pose-driven corrections reduce collapse at elbows, knees and hips; results depend on training bodies. Add corrective shapes at these three joints first.",
@@ -743,11 +753,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/terrain-adaptation": {
-  "concept": "Cast rays under each foot and tilt the foot to the slope within limits.",
-  "test": "Soles match the slope within 5 degrees.",
-  "status": "draft",
+  "concept": "Set the foot angle from a plane fitted through about 15 rays under the whole sole, not from one ray at the ankle. Small bumps turn the normal of a single ray far more than the foot.",
+  "test": "On slopes to 20 degrees per axis with bumps up to 4 mm the sole is within 5 degrees. One ray was within 5 degrees in about 1 case of 9.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/everyday-human-motion": {
   "concept": "People look, shift weight, then move; skipping these looks robotic.",
@@ -1045,11 +1056,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/motion-systems/motion-capture-cleanup": {
-  "concept": "Fix swaps and gaps first, then smooth lightly, then lock the feet.",
-  "test": "Impacts keep their peak speed.",
-  "status": "draft",
+  "concept": "Clean in this order: swapped markers, short gaps, then light smoothing (3 frames at 120 fps). A smooth curve cannot rebuild a gap over a foot landing; take that from another take or set the contact by hand.",
+  "test": "Peak landing speed stays within 15% and position within 2 cm of the truth. Strong smoothing before the swap is fixed fails both.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/motion-systems/contact-detection": {
   "concept": "Combine foot height, speed and a minimum duration to avoid flicker.",
@@ -1070,14 +1082,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/motion-systems/root-motion": {
-  "concept": "Pick one owner of movement, animation or code, for each action.",
-  "test": "Travel distance matches in both the clip and the game.",
-  "status": "draft",
+  "concept": "Let one owner move the body, code or clip, never both. When code moves it, play the clip at wanted speed / clip speed, or the feet slide.",
+  "test": "Travel is within 1% of speed x time and the feet cover the same ground; with both owners the body goes too far.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "runtime/feet_stay_planted_in_engine"
-  ]
+  ],
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
   "concept": "Match foot positions and velocities, hip velocity and a few future path points against stored poses, and jump only when a clearly better match exists. Memory grows with every clip added.",
@@ -1183,13 +1196,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain": {
-  "concept": "Large terrain scaled from phones to PCs by virtualizing more than textures; layered materials replace fixed types. Stream terrain in tiles.",
-  "test": "No visible holes when crossing tiles at top speed.",
-  "status": "draft",
+  "concept": "Where a fine terrain tile meets a coarser one, move the extra border points onto the coarse edge: height = straight line between the coarse points. Otherwise holes open along the seam.",
+  "test": "The seam gap is 0 at every border point; left alone it reached more than 1 cm in over 99% of cases.",
+  "status": "verified",
   "sources": [
    "e2f21562a8f3e27daa1f98f9e9f3b9a6022b741bd5c4558548cf586f7a1644fd"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits": {
   "concept": "Fix the grid, wall thickness and door size before modeling kit parts.",
@@ -1219,13 +1233,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/foliage": {
-  "concept": "Meshes become 128-triangle clusters chosen by on-screen error; grass, leaves and tiny instances are the weak cases. Use Nanite for solid objects and test foliage separately.",
-  "test": "Profile a dense foliage view against normal LODs.",
-  "status": "draft",
+  "concept": "Draw plants as instances, one instanced mesh per tile (20 m worked for an 80 m view), because an instanced mesh is drawn all or nothing. One for the whole field draws every plant; one node per plant costs a draw call each.",
+  "test": "At most 60 draw calls, and plants drawn stay under 3 times those in view, or under a tenth of the field.",
+  "status": "verified",
   "sources": [
+   "b88aaa54334bed66fc48c1b6d0c18663504979f59cb0f63727ba8d397ebd2676",
    "da40771ae901e714af936d826daef576342a58a58a1bfe750f7eac2145d06695"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/water": {
   "concept": "Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water.",
@@ -3407,7 +3423,7 @@
    "ed988ed4552cc5fad39d065af77ff452642f63edd85a8e54d73d128120f5ffdc"
   ],
   "updated": "2026-12-26",
-  "check": "tools/drill.py data-architecture/schema-versions",
+  "check": "tools/drill.py (small simulation)",
   "exams": [
    "session/save_round_trip"
   ]
@@ -3503,13 +3519,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/engine-architecture/engine-interoperability/format-validation": {
-  "concept": "The glTF validator and online viewer catch export mistakes before engine import. Run the validator on every glTF export.",
-  "test": "Zero validator errors in the build.",
-  "status": "draft",
+  "concept": "Run the glTF validator on every export and require zero errors, then check the model itself. The validator only proves the file is well formed: it reported 0 errors for a model in centimeters, inside out, with collapsed UVs or with a hole.",
+  "test": "A cut-off file and one with a wrong index give errors; size, winding, UV and closure have their own checks.",
+  "status": "verified",
   "sources": [
    "613e7b0d110a705a7d27d45b6049bdc33530cb296918818ea24ae45d4a9624b4"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "exams/run.py --tier b mesh3d/gltf_validator"
  },
  "game-dev/performance-and-platforms": {
   "concept": "Measure on the weakest target first, then fix the largest cost.",
@@ -3617,6 +3634,8 @@
   "exams": [
    "lod_set/triangle_budget",
    "lod_set/vertex_budget",
+   "lod_switch/each_level_saves_triangles",
+   "lod_switch/switch_error_below_a_pixel",
    "ue_pack/lod_group",
    "vase/detail_levels_cheaper",
    "vase/detail_levels_keep_outline"
@@ -3767,13 +3786,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/import-automation": {
-  "concept": "Apply presets by folder and asset type. Start by scripting the one step repeated most; a team of three handled about 800 scenes this way.",
-  "test": "Two people importing get identical settings.",
-  "status": "draft",
+  "concept": "Commit the .import file next to each asset and ignore the .godot folder. The settings live in the .import file: deleting the cache kept them, deleting that file brought back the defaults.",
+  "test": "Set root scale 2, delete .godot and import again: the size stays doubled.",
+  "status": "verified",
   "sources": [
    "52c14cb8cb6b5a56347f7de23f8ad159c7c6dc57264b5e89df98dcb51e54b9c6"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "exams/run.py --tier b godot_scene/import_settings"
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/naming-conventions": {
   "concept": "Use one prefix per asset type, lower case file names, and check names at import; mixed case breaks exports on some systems.",
@@ -4025,11 +4045,12 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/testing-release-and-operations/quality-assurance/performance-regression": {
-  "concept": "Replay one fixed route each build and compare slow-frame time, not only the average.",
-  "test": "Fail when the slowest 5% gets 10% worse.",
-  "status": "draft",
+  "concept": "Replay one fixed route three times per build and compare the mean of the slowest 5% of frames. The average hides it when only the heavy frames get slower.",
+  "test": "Fail at 10% worse: slow frames 25 to 50% heavier are always flagged and an unchanged build never is; the average missed every such case.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/testing-release-and-operations/release-engineering": {
   "concept": "Validate target architecture and packaged runtime rather than shipping editor binaries.",
@@ -4465,11 +4486,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/blender/blender": {
-  "concept": "Keep one source file per asset and export by script. Export glTF or FBX with scale applied and check axes in the engine.",
-  "test": "The asset opens in the engine at the right size.",
-  "status": "draft",
+  "concept": "Apply scale before export (Ctrl+A), so every node has scale 1 and none is mirrored. A collider left at scale 2, 1, 1 arrived in Godot as a physics body with that uneven scale.",
+  "test": "No node in the .glb has a scale other than 1, and the collider is within 2 cm of the body.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "exams": [
+   "godot_scene/scale_is_applied"
+  ],
+  "check": "exams/ godot_scene/scale_is_applied"
  },
  "game-dev/application-toolchains/blender/blender/workflow": {
   "concept": "Keep one source file per asset and export by script. Simple models export byte for byte the same; a beveled model came back with the same triangles in another order, so compare geometry, not file hashes.",
@@ -4634,23 +4659,29 @@
   ]
  },
  "game-dev/application-toolchains/game-engines/godot/interoperability": {
-  "concept": "Import glTF, using name suffixes for loops and collision. Blender Studio moved characters, animation and whole levels this way in a 4-month project.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
+  "concept": "Name parts for Godot in the source file: -convcolonly for a hidden convex collider, -col for exact static collision, a clip name ending in loop or cycle to repeat. Case, _ and .001 are tolerated. UCX_ means nothing to Godot and is drawn, and a one-shot clip whose name ends in loop will repeat.",
+  "test": "Godot loads one static body, no collider mesh that is drawn, and only the wanted clips loop.",
+  "status": "verified",
   "sources": [
    "b827e475e74612d28121b23644492b831535337acf0dd9b899415a5c9004baf3"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "exams": [
+   "godot_scene/engine_name_suffixes",
+   "godot_scene/scale_is_applied"
+  ],
+  "check": "exams/ godot_scene/engine_name_suffixes"
  },
  "game-dev/application-toolchains/game-engines/godot/validation": {
-  "concept": "Run headless tests and an export check on each change.",
-  "test": "A deliberately broken file fails this check.",
-  "status": "draft",
+  "concept": "After godot --headless --import, load every imported scene and fail on null. Do not trust the exit code: Godot 4.8 returned 0 with a broken .glb and only wrote \"Error importing\" to the log.",
+  "test": "A cut-off .glb makes the load return null and the build fails; a good one loads.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "game_project/paths_resolve"
-  ]
+  ],
+  "check": "exams/run.py --tier b godot_scene/broken_file_check"
  },
  "game-dev/application-toolchains/game-engines/unreal-engine": {
   "concept": "UE 5.8 adds reusable Dataflow templates for physics and destruction assets; Epic compares Nanite with normal LODs. Use Dataflow templates for repeated destructible props.",
@@ -5878,13 +5909,14 @@
   ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/blender-to-unreal-root-scale": {
-  "concept": "One tester removed the extra bone by converting the FBX to centimeters and naming the armature Armature. Unconfirmed; test on one asset first.",
-  "test": "Import a Blender character into Unreal with bone count unchanged and every bone at scale 1.",
-  "status": "draft",
+  "concept": "With default settings Blender writes the armature into FBX at scale 100 and adds an end bone per chain. Set the scene unit scale to 0.01, model in centimeters and turn leaf bones off: scale 1, bone count unchanged. Import into Unreal was not tested here.",
+  "test": "In the FBX file the armature has scale 1, 1, 1 and the bone count equals the rig.",
+  "status": "verified",
   "sources": [
    "6865a3c861e62c7374dd8ac859163f84f5ede7b6317ef7b333998219710c65ba"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "exams/run.py --tier b skin_loop/blender_fbx_root_scale"
  },
  "game-dev/worlds-and-level-development/procedural-generation/connectivity-repair": {
   "concept": "Of 86 papers, most used computed features or human play; only 11 compared with earlier systems. Report a baseline and held-out seeds for any generator.",

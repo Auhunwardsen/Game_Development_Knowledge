@@ -66,3 +66,9 @@ Two initial waves of 3,000 new inspected references per track (36,000 per wave, 
 [Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported an original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from the GLB. FFmpeg converted a nonmusical audio fixture to 44.1 kHz and ffprobe confirmed duration. No visual rendering, full gameplay validation, or run of Unity, FL Studio, ElevenLabs or Unreal. It is an interoperability smoke test, not an evaluated trained model.
 
 [Checks of real programs](../lab/report_apps.json), 2026-12-25: 36 paired checks of OpenCV, Open3D, MeshLab, OpenUSD, COLMAP, GIMP, Krita, Pure Data, LMMS, MLT, FFmpeg, the glTF validator, CMake, Git and pytest. Setup and usage are at the top of `lab/app_checks.py`. Unity, FL Studio, ElevenLabs and Unreal are still untested.
+
+## Measured hand-off rules (batch 0012, Blender 5.3.1 module and Godot 4.8)
+- **Blender to FBX:** default settings give the armature scale 100 and one extra end bone per chain. Scene unit scale 0.01 with centimeter modelling and no leaf bones gives scale 1 and the same bone count. Unreal itself was not run.
+- **Names for Godot:** `-convcolonly` (hidden convex collider), `-col` (exact static collision), clips starting or ending in `loop` or `cycle`. Case, `_`, `$` and `.001` are accepted. `UCX_` is drawn as a normal mesh, `-looping` does not loop, and a one-shot clip ending in `loop` does.
+- **Scale:** a collider node at scale 2, 1, 1 becomes a physics body with that scale. Apply scale before export.
+- **Import settings** live in the `.import` file, not in `.godot/`. A settings change within the same second as the last import was missed; wait or touch the file again.
