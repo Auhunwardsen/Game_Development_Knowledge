@@ -13,6 +13,8 @@ Authority, transport, prediction and sessions. Primary category: `multiplayer-ne
 - Send dashes and teleports as events; on sudden dashes a straight line beat every model by 5 to 6%. [T] ([0006](../../training/suite/batches/0006/README.md))
 - On a full connection rank objects by priority x time since last sent. [T] (0006)
 - Test with delay, jitter, loss and reorder; in Unreal script `NetEmulation.PktLag`, `PktJitter`, `PktLoss`, `PktOrder`. [D] ([UE](https://dev.epicgames.com/documentation/unreal-engine/console-commands-for-network-debugging-in-unreal-engine?lang=en-US))
+- Create shots on the player side at once and match them to the server copy by owner and tick; remove those never confirmed. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Refuse account changes based on an old version number. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Choice | Facts |

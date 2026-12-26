@@ -1,0 +1,218 @@
+{
+ "round": 9,
+ "test_seed": 591000,
+ "test_tracks_per_style": 8000,
+ "runs": 12,
+ "optimizer_updates": 732000,
+ "validation_pair": 0.198152,
+ "target_choice": {
+  "truth": 0.206218,
+  "half": 0.203543,
+  "teacher": 0.202224
+ },
+ "updates_curve": {
+  "32000": 0.202224,
+  "64000": 0.20134
+ },
+ "seed_curve": [
+  0.201314,
+  0.200723,
+  0.200722
+ ],
+ "updates_plateau": true,
+ "seeds_plateau": false,
+ "selected": {
+  "hidden": 96,
+  "fine_updates": 64000,
+  "data": "teacher",
+  "seed": 903,
+  "phase": "post_tuning",
+  "val_rmse_m": 0.200722,
+  "sha256": "e4cca13ca8298daf9bbcfa2c82e37bd74a8a9b716e00ab6f47e178dd144fb90f"
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.26193,
+    "pair": 0.19907,
+    "student": 0.20209
+   },
+   "student_vs_pair_95ci": [
+    1.0124,
+    1.0183
+   ],
+   "student_vs_line_95ci": [
+    0.7625,
+    0.7811
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12271,
+    "pair": 0.06719,
+    "student": 0.07012
+   },
+   "student_vs_pair_95ci": [
+    1.0392,
+    1.0475
+   ],
+   "student_vs_line_95ci": [
+    0.5643,
+    0.5787
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12344,
+    "pair": 0.09261,
+    "student": 0.09553
+   },
+   "student_vs_pair_95ci": [
+    1.0283,
+    1.035
+   ],
+   "student_vs_line_95ci": [
+    0.7678,
+    0.7794
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.73074,
+    "pair": 0.77348,
+    "student": 0.77353
+   },
+   "student_vs_pair_95ci": [
+    0.9977,
+    1.0026
+   ],
+   "student_vs_line_95ci": [
+    1.0551,
+    1.0624
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.35723,
+    "pair": 0.32381,
+    "student": 0.32093
+   },
+   "student_vs_pair_95ci": [
+    0.9893,
+    0.9932
+   ],
+   "student_vs_line_95ci": [
+    0.894,
+    0.903
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.5218,
+    "pair": 0.37909,
+    "student": 0.40711
+   },
+   "student_vs_pair_95ci": [
+    1.066,
+    1.0811
+   ],
+   "student_vs_line_95ci": [
+    0.7752,
+    0.7854
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.09028,
+    "pair": 0.06971,
+    "student": 0.07134
+   },
+   "student_vs_pair_95ci": [
+    1.019,
+    1.0273
+   ],
+   "student_vs_line_95ci": [
+    0.7831,
+    0.7983
+   ]
+  },
+  "strafing": {
+   "rmse_m": {
+    "straight_line": 0.39973,
+    "pair": 0.28552,
+    "student": 0.2923
+   },
+   "student_vs_pair_95ci": [
+    1.0212,
+    1.0262
+   ],
+   "student_vs_line_95ci": [
+    0.7249,
+    0.7372
+   ]
+  },
+  "knockback": {
+   "rmse_m": {
+    "straight_line": 0.37227,
+    "pair": 0.335,
+    "student": 0.33509
+   },
+   "student_vs_pair_95ci": [
+    0.9972,
+    1.0032
+   ],
+   "student_vs_line_95ci": [
+    0.8941,
+    0.9064
+   ]
+  },
+  "spiral": {
+   "rmse_m": {
+    "straight_line": 0.10983,
+    "pair": 0.04383,
+    "student": 0.04675
+   },
+   "student_vs_pair_95ci": [
+    1.062,
+    1.0709
+   ],
+   "student_vs_line_95ci": [
+    0.4194,
+    0.4325
+   ]
+  },
+  "jittery_strafing": {
+   "rmse_m": {
+    "straight_line": 0.45552,
+    "pair": 0.39884,
+    "student": 0.39829
+   },
+   "student_vs_pair_95ci": [
+    0.9968,
+    1.0007
+   ],
+   "student_vs_line_95ci": [
+    0.8701,
+    0.879
+   ]
+  },
+  "peeking": {
+   "rmse_m": {
+    "straight_line": 0.26835,
+    "pair": 0.25658,
+    "student": 0.25938
+   },
+   "student_vs_pair_95ci": [
+    1.0087,
+    1.0131
+   ],
+   "student_vs_line_95ci": [
+    0.9601,
+    0.9734
+   ]
+  }
+ },
+ "adopt": false,
+ "wall_seconds": 255,
+ "processes": 2
+}

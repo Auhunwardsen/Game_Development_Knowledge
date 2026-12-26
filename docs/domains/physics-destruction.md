@@ -13,6 +13,7 @@ Fixed-step bodies, collision, constraints and breakage for games. Primary catego
 - 8-box stack with a heavier top box: at 60 Hz Jolt held 20x and Godot Physics 10x; at 240 Hz 100x and 20x. Keep mass ratios under about 10x. [T] ([0004](../../training/suite/batches/0004/README.md))
 - Remove debris 1 s after it sleeps: 80 of 80 pieces cleared, none while moving; without the rule all 80 stayed. [T] ([0006](../../training/suite/batches/0006/README.md))
 - With sub-stepping, dedupe collision callbacks by event ID so damage applies once per hit. [D] ([UE 4.26 sub-stepping](https://docs.unrealengine.com/4.26/en-US/InteractiveExperiences/Physics/Substepping))
+- Hash every body position at the end of a fixed scene and compare it in each build; a change of one part in ten million shows. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Engine or library | What differs |

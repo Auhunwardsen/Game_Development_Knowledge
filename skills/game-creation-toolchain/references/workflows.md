@@ -15,3 +15,13 @@ Use only user-requested authorized purposes and accessible service/API; no unreq
 COLMAP feature matching → SfM camera poses/sparse point cloud → dense multiview reconstruction → mesh cleanup/retopology/UV. Single-view ambiguity remains. FreeMoCap/OpenCV: calibrated camera geometry, synchronization, source FPS and consent, confidence/occlusion, pose tracking and retarget contact validation. OBS: record permitted reference footage with timestamp/quality and separate audio tracks; FFmpeg/ffprobe: inspect stream codec, frame rate, sample rate, rotation and duration, perform permitted conversion and measure sync; Kdenlive or Shotcut for non-destructive video edits. Krita/GIMP/Inkscape/Material Maker: original concept, masks, texture channels, color space and export. Audit rights for external image/audio/video inputs, never protected music fetching or asset copying. MeshLab/Open3D/FreeCAD: inspect scan or parametric geometry, source dimensions, topology and engine-compatible export.
 ## Pipeline QA and integration
 Record source versions, tool executable/version, environment/OS, input/output paths/digests, source rights, CLI flags, timings, return codes and actual evidence. A sample original prop can be authored in Blender, exported GLB/FBX, checked in Godot and optionally Unity/Unreal where installed, and enhanced with an original short mechanical sound effect, verified by ffprobe, routed via engine event. Capture/edit proof only for authorized material. Good results in one engine don't prove compatibility elsewhere. Gate any actual external tool-policy model learning on representative authorized trajectories, separate task/family splits, objective execution success, artifact inspection and uncertainty. Fine-tune on compatible evidence, post-tune on failure types, keep baseline when degraded; never bypass vendor access, alter proprietary product weights or count check reruns as model fits.
+
+## Checked with the real programs (lab/app_checks.py, 2026-12-25)
+- OpenCV: calibrate with at least 10 pictures of a tilted board. Boards held flat gave a focal length 60% wrong with a low error.
+- Swap red and blue before OpenCV saves a picture. Flip Y and Z for Blender or glTF cameras.
+- MeshLab: merge duplicate points before closing holes.
+- OpenUSD: units, up axis and default object come only from the layer you open. Without them a 1 m box arrived in Blender as 1 cm.
+- Krita and GIMP: export PNG, keep the layered file, and read packed channels back.
+- LMMS: render loops with the loop option; a normal render added 2 seconds.
+- Pure Data: limit both the game value and the output.
+- FFmpeg, glTF validator, CMake, Git and pytest: each has one passing and one failing example in the script.

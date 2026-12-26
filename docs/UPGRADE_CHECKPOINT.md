@@ -39,7 +39,7 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 - `harness/sync.py`: name from `AGENT_GIT_NAME`/`AGENT_GIT_EMAIL`, then Git settings, then `GameDev-Agent <agent@localhost>`. Refuses non-curator roles. `finish` also runs `harness/gate.py`.
 - `AGENTS.md`: 8,611 to about 5,000 bytes, with the precedence block and routing link. Curator rules moved to `agents/roles/retrain-curator.md`.
 - New: `agents/ROUTING.md`, five role files, five `.claude/agents` pointers, four small `openai.yaml` pointers, `.githooks/pre-commit` (optional).
-- Guardrails in `tools/audit_repository.py` and `harness/gate.py`: mirrors, tree page, record schemas (required from batch 0009), neutrality, write limits by role.
+- Guardrails in `tools/audit_repository.py` and `harness/gate.py`: mirrors, tree page, record schemas (required from batch 0010), neutrality, write limits by role.
 - `tools/package_skills.py --sync` was built here because the guardrails need it; Phase 3 checks it.
 - Rights: README and NOTICE now say the repository is public, no license is chosen for original work, and third-party passages keep their licenses.
 - Gate: 0 matches for the old address in `harness/`; audit 0 errors; unittest 43 of 43.
@@ -142,4 +142,14 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 | Tier B with real programs | none | 21 PASS, 0 FAIL, 2 SKIPPED |
 | Tree | version 10, 339 verified, 429 draft | unchanged |
 
-Batch record: `training/suite/batches/0009`. Agent A (builder): done.
+Batch record: `training/suite/batches/0010`. Agent A (builder): done.
+
+## Merge of the scheduled evening run (2026-12-25)
+The scheduled run finished during this upgrade and pushed its own batch 0009 to `learned/latest`. Pull request 5 then brought this branch to `main` without that content. This merge restores it and keeps both sides.
+- Kept from the run: 80 sources (319 in total), 25 skills (tree version 11, 793 skills), the `release` and `plans` exams, `lab/app_checks.py`, everyday wording, and its lessons and examples. Its findings were added to 18 topic guides in the new layout.
+- The upgrade's batch record moved from 0009 to 0010. The rule for reference records starts at batch 0010.
+- The 25 new skills now have all required fields. Their failure modes were written during this merge and are descriptions, not test results.
+- `grade_video.py`: both sides fixed the same measurement; the version with the 40 ms limit stayed.
+- Recorded round, seeds 851-858: 172 checks, 1,376 of 1,376 passed, 1,488 of 1,488 broken twins caught. Tier B again 21 PASS, 0 FAIL, 2 SKIPPED (Unreal, dxc).
+- The open request scores now read 92/92 and 40/40 in `context.py` because the everyday wording was learned from those same requests. That is memory, not better finding. The fair number is the sealed test: 15 of 40, up from 9.
+- Concepts now: 793, 475 verified, 318 draft. Leaves: 606, 371 verified, 235 hollow.

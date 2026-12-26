@@ -14,6 +14,9 @@ Reproducible builds, version control, asset validation, tests, crash data and re
 - Soak a build for at least 4 hours of bot play; memory after loop 10 within 5% of loop 2. [S]
 - Crash reports carry build ID, symbols, OS, GPU and last 50 log lines; no personal data, ask consent. [S]
 - Pin exact engine, tool and dependency versions (1 lock file). [S]
+- Check the finished package: names, contents list, leftovers, every language, credits and private paths. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Test from a fresh clone. Files you forgot to add still work on your own machine. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Link build targets by name; a raw linker flag failed from an empty folder. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Engine | Build and repo notes |

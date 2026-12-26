@@ -1,2 +1,0 @@
-# Shortfall
-This batch is the architecture upgrade, not a learning run. New inspected sources: 0 of 50. Sources re-checked: 0 of 10. Example set growth: 0% of 2%. Drill rounds: 0 of 10. Drafts converted: 0 of 10. The first learning run after the upgrade (batch 0010) carries these targets. Official pages opened while rewriting the guides are linked in the guides and are not counted as sources here.

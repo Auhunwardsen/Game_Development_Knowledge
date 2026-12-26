@@ -13,6 +13,7 @@ Seeded levels and geometry that are connected, legal and reproducible. Primary c
 - Store seed plus generator version in every save; a version change must not silently alter old worlds (0 changed cells for old saves). [S]
 - Use one RNG stream per system (layout, loot, decoration), so 1 added draw does not shift the others. [S]
 - Bound retries (about 20), then fall back to a hand-made layout. [S]
+- Place plants by height, slope and moisture rules, not by chance alone. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 - Godot: set `RandomNumberGenerator.seed`; build meshes with ArrayMesh using correctly typed arrays ([D](https://docs.godotengine.org/en/stable/tutorials/3d/procedural_geometry/arraymesh.html)). Meters, Y up, -Z forward.

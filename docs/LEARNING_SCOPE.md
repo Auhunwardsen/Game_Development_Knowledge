@@ -4,26 +4,26 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 
 | Tree branch | Skills | Written | Read | Practiced | Made | In engine | Combined |
 |---|---|---|---|---|---|---|---|
-| Production and design | 24 | 14 | 9 | 1 | 0 | 0 | 0 |
-| Geometry and asset modeling | 46 | 20 | 5 | 6 | 13 | 1 | 1 |
-| Rigging and animation | 75 | 41 | 9 | 8 | 15 | 1 | 1 |
-| Worlds and level development | 35 | 15 | 11 | 7 | 1 | 1 | 0 |
-| Materials and rendering | 41 | 19 | 6 | 9 | 5 | 1 | 1 |
-| Audio and music | 44 | 12 | 12 | 3 | 15 | 0 | 2 |
-| Gameplay and controls | 38 | 15 | 12 | 11 | 0 | 0 | 0 |
-| Single player narrative | 18 | 6 | 9 | 3 | 0 | 0 | 0 |
-| NPC AI and behavior | 20 | 8 | 5 | 7 | 0 | 0 | 0 |
-| Physics and vehicles | 30 | 5 | 12 | 12 | 1 | 0 | 0 |
-| Multiplayer and online | 42 | 14 | 10 | 16 | 2 | 0 | 0 |
-| Interfaces and accessibility | 22 | 5 | 11 | 4 | 2 | 0 | 0 |
-| Engine architecture | 27 | 12 | 7 | 4 | 3 | 1 | 0 |
-| Performance and platforms | 21 | 11 | 6 | 2 | 2 | 0 | 0 |
-| Tools and content pipeline | 32 | 24 | 6 | 2 | 0 | 0 | 0 |
-| Testing release and operations | 25 | 16 | 6 | 3 | 0 | 0 | 0 |
-| Research and model training | 60 | 30 | 11 | 17 | 1 | 0 | 1 |
-| Application Toolchains | 168 | 134 | 25 | 6 | 3 | 0 | 0 |
-| **Total** | 768 | 401 | 172 | 121 | 63 | 5 | 6 |
+| Production and design | 26 | 10 | 10 | 0 | 6 | 0 | 0 |
+| Geometry and asset modeling | 47 | 18 | 5 | 8 | 14 | 1 | 1 |
+| Rigging and animation | 76 | 36 | 11 | 11 | 16 | 1 | 1 |
+| Worlds and level development | 36 | 8 | 15 | 11 | 1 | 1 | 0 |
+| Materials and rendering | 43 | 14 | 10 | 12 | 5 | 1 | 1 |
+| Audio and music | 45 | 9 | 14 | 5 | 15 | 0 | 2 |
+| Gameplay and controls | 39 | 10 | 14 | 15 | 0 | 0 | 0 |
+| Single player narrative | 19 | 4 | 10 | 4 | 1 | 0 | 0 |
+| NPC AI and behavior | 22 | 4 | 8 | 10 | 0 | 0 | 0 |
+| Physics and vehicles | 31 | 3 | 13 | 14 | 1 | 0 | 0 |
+| Multiplayer and online | 43 | 10 | 10 | 21 | 2 | 0 | 0 |
+| Interfaces and accessibility | 23 | 4 | 13 | 4 | 2 | 0 | 0 |
+| Engine architecture | 28 | 5 | 10 | 8 | 4 | 1 | 0 |
+| Performance and platforms | 23 | 7 | 9 | 3 | 4 | 0 | 0 |
+| Tools and content pipeline | 33 | 17 | 8 | 2 | 6 | 0 | 0 |
+| Testing release and operations | 26 | 12 | 8 | 5 | 1 | 0 | 0 |
+| Research and model training | 63 | 24 | 17 | 20 | 1 | 0 | 1 |
+| Application Toolchains | 170 | 92 | 24 | 50 | 4 | 0 | 0 |
+| **Total** | 793 | 287 | 209 | 203 | 83 | 5 | 6 |
 
 Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
 
-Next: the tree branches with the smallest share practiced or better are Production and design, Application Toolchains, Tools and content pipeline, Testing release and operations.
+Next: the tree branches with the smallest share practiced or better are Production and design, Testing release and operations, Tools and content pipeline, Interfaces and accessibility.

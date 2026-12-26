@@ -2,12 +2,27 @@
 Newest first. One entry per rerun, including runs that found nothing.
 
 ## 2026-12-25, agent-agnostic upgrade requested by the user
-- Seven phases, each checked by a separate read-only agent before the next. Every first check except Phase 1 found real faults; all were fixed. Handoffs: docs/UPGRADE_CHECKPOINT.md. Batch 0009.
+- Seven phases, each checked by a separate read-only agent before the next. Every first check except Phase 1 found real faults; all were fixed. Handoffs: docs/UPGRADE_CHECKPOINT.md. Batch 0010.
 - Lookup: `concepts.py --brief` finds a right skill for 51 of 92 and 16 of 40 open everyday requests, up from 0. `context.py` is unchanged at 56 and 19.
 - Exams: 153 checks in the recorded round, 1,224 of 1,224 passed, 1,344 of 1,344 broken twins caught. Real tools: 21 passed, 2 skipped because Unreal and dxc are not installed.
 - Also added on request: a global installer for five agents, and higher working targets for machines with 8 or more cores.
-- Not done: nothing has run in the Unreal editor; no new sources, drills or data (batch 0009 shortfall). No license is chosen for the original work.
+- Not done: nothing has run in the Unreal editor; no new sources, drills or data (batch 0010 shortfall). No license is chosen for the original work.
 - Next: first learning run on the new setup, shallowest branches first: production and design, application toolchains, tools and content pipeline, testing and release.
+
+## 2026-12-25, evening scheduled run
+- Sources: 80 new read across all 18 tree branches, 319 total; 7 leads. 9 of the 80 are talks or lectures read as slides or transcripts. 12 older ones read again. 78 of 100 web calls used. The Blender manual does not allow automatic reading and one arXiv paper hit a fetch limit twice; both stay leads.
+- Concepts: 144 existing skills updated (at least 2 per tree branch) and 25 added; 475 of 793 verified (339 of 768 before). 318 are still drafts.
+- Drills: 40 new, 131 in total. Ten counted rounds; one of them failed 1 case in 200, was fixed, and seven clean rounds followed. Corrected: crafting prices, error budget limit, camera follow, choice of the last training checkpoint.
+- Real programs: new `lab/app_checks.py`, 36 paired checks in 15 programs, all right ways pass and all wrong ways fail. Found: OpenUSD units come only from the opened layer; a flat calibration board gives a low error and a wrong lens.
+- Exams: new release pack and production plan, 18 checks with broken twins. First round 991 of 992: the video grader timed landings by the widest frame, which noise decides. The measurement was wrong and now uses the start of the widest stance; the limit is unchanged. Fresh round on 8 new briefs: 992 of 992, 840 of 840 planted faults caught. Blind picture test: 12 of 12.
+- Training: rounds 9 and 10 tried one network in place of the adopted pair. Both refused: 7% worse at weaving, which it never saw. Plateau reached for updates and seeds. Learning from the pair beat learning from the truth by 2%.
+- Examples: 360 added, 33 vague ones dropped, 14,727 in total (2.3% net growth). New sources: 18F methods, Open Source Guides, Cesium for Unreal and an Unreal style guide. 400 of 400 match their source. Finder retrained: first eight 61.1% against 54.3% for plain search.
+- Quiz: 36 of 40 from memory, 40 of 40 with the pack; pooled 72 against 80 of 80 (p = 0.004), now proven.
+- Everyday wording: first change refused, because it lost one request (9 to 23 of 40). Second change adopted on another sealed set: 9 to 15 of 40, none lost (p = 0.016). Far below the 90% goal.
+- Lessons: search-many-orders adopted (587 to 600 of 600). lower-body-to-reach adopted after 300 more briefs (271 to 300). lift-foot-first stays a candidate: its failure showed once in 300.
+- Tree: version 11, 25 new skills, at least one per tree branch.
+- Not done: nothing here has run in Unreal; no agent comparison, because nobody asked for one.
+- Next: everyday requests from real users, a small predictor that also gets the gate's roughness numbers, exams for performance and testing, and a new example source for audio (344 left) and performance (342 left).
 
 ## 2026-12-25, agent comparison requested by the user
 - Eight agents, 24 matched files: 19 passed every check with the context pack, 10 without (p = 0.006), for about 11% more tokens. Limits are in harness/experiments/context-1/README.md; the main one is that the result leans on explosions.

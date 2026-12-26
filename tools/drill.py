@@ -600,6 +600,283 @@ def _(r):
 def _(r):
     import hashlib
     ids=r.integers(0,10**9,800);s=int(r.integers(1e6));b=np.array([int.from_bytes(hashlib.sha256(f'{s}:{i}'.encode()).digest()[:4],'big')%100 for i in ids]);a,c=b<5,b<25;x,y=r.random(800)<.05,r.random(800)<.25;return bool((~a|c).all()) and .15<c.mean()<.35,bool((~x|y).all())
+# ---- added 2026-12-25 evening ----
+@drill('gameplay-progression-inventory/crafting')
+def _(r):
+    # recipes turn a bundle of items into one item; free value exists if any chain of buy, craft and sell makes money
+    n=10;R=[(list(map(int,r.choice(i,2,False))),i,int(r.integers(1,4))) for i in range(2,n) for _ in range(2)]
+    def gains(price):
+        cost=np.array(price,float)
+        for _ in range(n):
+            for ins,o,k in R:cost[o]=min(cost[o],k*cost[ins].sum())
+        return bool((np.array(price)*.5>cost+1e-9).any()) # shops buy back at half price
+    base=[5.,8.]+[1e9]*(n-2)
+    for i in range(2,n):base[i]=min(k*sum(base[j] for j in ins) for ins,o,k in R if o==i)
+    p=[5.,8.]+[x*r.uniform(1.,1.6) for x in base[2:]] # price set from the full cost in raw materials; pricing step by step from marked-up parts failed 72 of 100
+    q=[5.,8.]+[float(x) for x in r.uniform(10,400,n-2)] # price typed in by feel
+    return not gains(p),not gains(q)
+@drill('gameplay-progression-inventory/rewards')
+def _(r):
+    w=r.dirichlet(np.ones(5)*2)*100;luck=np.array([1,1,1,r.uniform(1.5,3),r.uniform(2,4)]);real=w*luck;real/=real.sum();d=np.bincount(r.choice(5,10000,p=real),minlength=5)/10000;se=np.sqrt(real*(1-real)/10000)
+    return bool((abs(d-real)<=4.5*se+1e-4).all()),bool((abs(d-w/100)<=4.5*se+1e-4).all()) # shown odds: from the final table, or from the table before the luck bonus
+@drill('gameplay-progression-inventory/progression')
+def _(r):
+    g=r.uniform(1.12,1.3);b=r.uniform(20,60);L=np.arange(1,41);need=100*g**L;t1=need/(b*g**L*r.uniform(.8,1.2,40));t2=need/(b+r.uniform(5,15)*L);ok=lambda t:bool((t[1:]/t[:-1]<=2).all() and t[-1]<=4*t[0]);return ok(t1),ok(t2)
+@drill('simulation-intelligence/scheduling')
+def _(r):
+    P=int(r.integers(3,7));day=[(h,int(r.integers(P)),int(r.integers(P))) for h in range(0,24,4)];home=P;shut=r.random((24,P))<.3
+    def place(h,safe):
+        s=day[h//4]
+        for q in (s[1:] if safe else s[1:2]):
+            if not shut[h,q]:return q
+        return home if safe else s[1]
+    ok=lambda safe:all(place(h,safe)==home or not shut[h,place(h,safe)] for h in range(24));return ok(True),ok(False)
+@drill('session-lifecycle/reconnect')
+def _(r):
+    hold=60;seats={f'p{i}':dict(items=int(r.integers(1,50)),left=None) for i in range(4)};want={k:v['items'] for k,v in seats.items()};away={k:float(r.uniform(1,55)) for k in list(seats)[:2]};joiner=float(r.uniform(5,50))
+    def back(keep):
+        S={k:dict(v) for k,v in seats.items()}
+        for k in away:
+            if not keep:del S[k]
+        if len(S)<4 and joiner<max(away.values()):S['new']=dict(items=0)
+        return all(k in S and S[k]['items']==want[k] and len(S)<=4 for k in away)
+    return back(True) and max(away.values())<hold,back(False)
+@drill('online-persistence/cloud-saves')
+def _(r):
+    base=3;a=base+int(r.integers(1,5));b=base+int(r.integers(1,5));skew=r.uniform(-7200,7200);ta,tb=r.uniform(0,3600,2);hours={'a':a*1.5,'b':b*1.5}
+    ask=a>base and b>base # both moved on from the last shared version, so the player chooses
+    kept=max(hours,key=hours.get) if ask else 'a';newest='a' if ta+skew>tb else 'b';return hours[kept]==max(hours.values()),hours[newest]==max(hours.values())
+@drill('online-persistence/data-migration')
+def _(r):
+    rows=[{'gold':int(x)} for x in r.integers(0,999,6)];old=lambda q:q['gold'];new=lambda q:q.get('coins',q.get('gold'))
+    def works(D):
+        try:return all(old(q)==new(q) for q in D)
+        except KeyError:return False
+    step=[dict(q) for q in rows];ok=works(step)
+    for i in r.permutation(6):step[i]['coins']=step[i]['gold'];ok&=works(step) # add, then copy; the old field goes only after old servers are gone
+    ren=[dict(q) for q in rows];bad=True
+    for i in r.permutation(6):ren[i]['coins']=ren[i].pop('gold');bad&=works(ren)
+    return ok,bad
+@drill('data-architecture/schema-versions')
+def _(r):
+    v1={1:'hp',2:'mana'};old={1:int(r.integers(1,100)),2:int(r.integers(1,100))};good={1:'hp',2:'mana',3:'armor'};bad={1:'hp',2:'armor'};default=dict(hp=100,mana=0,armor=0)
+    load=lambda S,rec:{**{n:default[n] for n in S.values()},**{S[k]:x for k,x in rec.items() if k in S}};a=load(good,old);b=load(bad,old);return a=={'hp':old[1],'mana':old[2],'armor':0},b['armor']==0
+@drill('data-architecture/serialization')
+def _(r):
+    import struct,zlib
+    names=[r.bytes(int(r.integers(1,12))) for _ in range(6)];body=struct.pack('<HH',2,len(names))+b''.join(struct.pack('<H',len(n))+n for n in names);f=body+struct.pack('<I',zlib.crc32(body));b=bytearray(f)
+    for i in r.integers(0,len(f),3):b[i]^=int(r.integers(1,256))
+    b=bytes(b)[:int(r.integers(4,len(f)+1))]
+    def read(x,safe):
+        if safe and (len(x)<8 or struct.unpack('<I',x[-4:])[0]!=zlib.crc32(x[:-4]) or struct.unpack('<H',x[:2])[0]>2):return None
+        n=struct.unpack_from('<H',x,2)[0];p=4;o=[]
+        for _ in range(n):k=struct.unpack_from('<H',x,p)[0];o.append(x[p+2:p+2+k]);p+=2+k
+        return o
+    def fine(safe):
+        try:q=read(b,safe)
+        except struct.error:return False
+        return q is None or q==names
+    return fine(True) and read(f,True)==names,fine(False)
+@drill('editor-tooling/batch-operations')
+def _(r):
+    n=20;A=r.integers(0,99,n).tolist();boom=int(r.integers(1,n))
+    def go(copy):
+        W=A[:];O=W[:] if copy else W
+        try:
+            for i in range(n):
+                if i==boom:raise RuntimeError
+                O[i]+=1000
+            W[:]=O
+        except RuntimeError:pass
+        return W==A
+    return go(True),go(False)
+@drill('live-operations/content-scheduling')
+def _(r):
+    start=int(r.integers(0,10**6))*3600;end=start+int(r.integers(24,96))*3600;zones=r.integers(-11,13,8)*3600;now=int(r.integers(start-43200,end+43200));t=[start<=now<end for _ in zones];local=[start<=now+z<end for z in zones];return len(set(t))==1 and t[0]==(start<=now<end),all(x==(start<=now<end) for x in local)
+@drill('runtime-systems/job-systems')
+def _(r):
+    x=(r.normal(size=4096)*10.**r.uniform(-6,6,4096)).astype(np.float32);parts=np.array_split(x,16);s=[q.sum(dtype=np.float32) for q in parts]
+    def add(o):
+        t=np.float32(0)
+        for i in o:t=np.float32(t+s[i])
+        return t
+    one=add(range(16));return all(add(range(16))==one for _ in range(4)),all(add(r.permutation(16))==one for _ in range(4)) # join in a fixed order, or in the order jobs happen to finish
+@drill('performance-streaming-lod/memory-budgets')
+def _(r):
+    use=r.gamma(4,60,30);limit=float(use.max()/r.uniform(.6,.84));cap_avg=float(use.mean()*1.2);later=use*r.uniform(.95,1.05,30);return bool(later.max()<.9*limit),bool(later.max()<cap_avg) # memory sized from the worst scene plus headroom, or from the average scene
+@drill('online-persistence/account-state')
+def _(r):
+    def go(check):
+        rec=dict(v=0,gold=0,xp=0);dev=[dict(rec),dict(rec)];want=dict(gold=0,xp=0)
+        for _ in range(12):
+            i=int(r.integers(2));k=('gold','xp')[i];
+            if check and dev[i]['v']!=rec['v']:dev[i]=dict(rec) # refused: read again, then apply the change
+            dev[i][k]+=5;want[k]+=5
+            dev[i]['v']=rec['v']+1;rec=dict(dev[i])
+        return all(rec[k]==want[k] for k in want)
+    return go(True),go(False)
+@drill('locomotion-and-traversal/stairs-and-slopes')
+def _(r):
+    leg=r.uniform(.8,1.);h=r.uniform(.12,.35,2)*np.array([0,1]);x=r.uniform(-.25,.25,2);need=lambda p:np.hypot(x,p-h);low=min(h[i]+np.sqrt(leg**2-x[i]**2) for i in (0,1))-.01;return bool((need(low)<=leg).all()),bool((need(h.mean()+leg*.985)<=leg).all()) # hips set from the lower foot, or from the average of both
+@drill('story-production/dynamic-events')
+def _(r):
+    E=8;last=np.full(E,-1e9);t=0.;ok=True;ls=np.full(E,-1e9);bad=True
+    for _ in range(30):
+        t+=float(r.uniform(9,16));free=np.flatnonzero(t-last>=60)
+        if len(free):i=int(r.choice(free));ok&=t-last[i]>=60;last[i]=t
+        j=int(r.integers(E));bad&=t-ls[j]>=60;ls[j]=t
+    return bool(ok),bool(bad)
+@drill('voice-dialogue/voice-playback')
+def _(r):
+    T=np.sort(r.uniform(0,20,8));d=r.uniform(1,4,8);end=0.;Q=[]
+    for a,x in zip(T,d):s=max(a,end);Q.append((s,s+x));end=s+x
+    clash=lambda q:any(b>c for (_,b),(c,_) in zip(q,q[1:]));return not clash(Q),not clash([(a,a+x) for a,x in zip(T,d)])
+@drill('world-simulation-persistence/day-night')
+def _(r):
+    server=float(r.uniform(5e3,9e4));day=1200.;late=float(r.uniform(10,600));fps=r.uniform(25,144,2);hour=lambda t:t%day/day*24;a=[hour(server+late)]*2
+    b=[]
+    for i,f in enumerate(fps):n=int((late if i==0 else late-float(r.uniform(1,9)))*f);b.append(hour(server*(i==0)+n*round(1/f,3))) # each client counts its own frames from when it joined
+    gap=lambda x:min(abs(x[0]-x[1]),24-abs(x[0]-x[1]));return gap(a)<.05,gap(b)<.05
+@drill('world-simulation-persistence/ecosystem-abstraction')
+def _(r):
+    n0=int(r.integers(20,60));D=[int(x) for x in r.integers(0,5,8)]
+    def total(move):
+        far=n0;dead=0
+        for d in D: # the region loads eight animals, some die, then it unloads
+            k=min(far,8);far-=k if move else 0;d=min(d,k);dead+=d;far+=k-d if move else 0
+        return far+dead==n0
+    return total(True),total(False) or sum(D)==0
+@drill('world-simulation-persistence/persistent-objects')
+def _(r):
+    lvl={i:int(x) for i,x in enumerate(r.integers(0,99,30))};mv={int(i):int(x) for i,x in zip(r.choice(30,4,False),r.integers(100,200,4))};now={**lvl,**mv};diff={k:v for k,v in now.items() if lvl[k]!=v};patch=dict(lvl);patch[int(r.choice([i for i in range(30) if i not in mv]))]=-5;patch[99]=7 # an update fixes one object and adds another
+    want={**patch,**mv};return {**patch,**diff}==want,now=={**want}
+@drill('environments-architecture-terrain/biomes')
+def _(r):
+    h=r.random((24,24))
+    for _ in range(3):h=(h+np.roll(h,1,0)+np.roll(h,1,1)+np.roll(h,-1,0)+np.roll(h,-1,1))/5
+    gy,gx=np.gradient(h);sl=np.hypot(gx,gy);sea,steep=np.quantile(h,.3),np.quantile(sl,.8);good=(h>sea)&(sl<steep)&(r.random(h.shape)<.4);bad=r.random(h.shape)<.2;f=lambda t:bool(t.any() and not (t&((h<=sea)|(sl>=steep))).any());return f(good),f(bad)
+@drill('runtime-systems/game-loop')
+def _(r):
+    v=r.uniform(2,9);h=1/60;f=r.uniform(75,165);t=np.arange(1,90)/f+r.uniform(0,h);k=np.floor(t/h);latest=v*k*h;blend=v*((k-1)*h+(t-k*h));wob=lambda x:np.std(np.diff(x))/np.mean(np.diff(x));return bool(wob(blend)<.01),bool(wob(latest)<.01)
+@drill('expressive-emotes/gaze')
+def _(r):
+    e=np.array([[-.032,0,0],[.032,0,0]]);t=np.array([r.uniform(-.3,.3),r.uniform(-.2,.2),r.uniform(.3,1.5)])
+    def miss(D):
+        w=[]
+        for p,d in zip(e,D):d=d/np.linalg.norm(d);w.append(np.linalg.norm(np.cross(t-p,d)))
+        return max(w)
+    return miss(t-e)<.005,miss(np.tile(t,(2,1)))<.005 # each eye aims itself, or both copy the head's direction
+@drill('game-modes/racing')
+def _(r):
+    skill=r.uniform(.93,.97)
+    def race(help_):
+        x=np.zeros(2);v=np.array([1.,skill])
+        for _ in range(300):b=np.array([0.,help_*(x[1]<x[0])]);x+=v*(1+b)*(1+r.normal(0,.05,2))
+        return x[0]>x[1]
+    w=lambda c:np.mean([race(c) for _ in range(15)])>.6;return bool(w(.015)),bool(w(.15)) # the better driver should win most races
+@drill('lighting-camera-cinematics/cinematic-cuts')
+def _(r):
+    d=r.uniform(0,6.28);m=np.array([np.cos(d),np.sin(d)]);side=np.array([-m[1],m[0]])
+    def shot(s):c=side*s*r.uniform(3,8)+m*r.uniform(-2,2);look=-c/np.linalg.norm(c);right=np.array([look[1],-look[0]]);return np.sign(m@right)
+    return shot(1)==shot(1),shot(1)==shot(float(r.choice([-1,1]))) # both cameras on one side of the line of action, or anywhere
+@drill('vehicles/vehicle-entry-exit')
+def _(r):
+    t=r.uniform(0,.1,2);lag=r.uniform(.02,.15,2);seat=None;got=[]
+    for i in np.argsort(t+lag):
+        if seat is None:seat=int(i);got.append(int(i))
+    local=[int(i) for i in range(2) if not any(j!=i and t[j]+lag[j]+lag[i]<t[i] for j in range(2))];return len(got)==1,len(local)==1 # the server gives the seat, or each player takes it if it looks empty
+@drill('data-engineering/dataset-normalization')
+def _(r):
+    x=dict(unit=str(r.choice(['cm','m'])),v=r.normal(0,100,8).round(3))
+    def good(q):return q if q['unit']=='m' else dict(unit='m',v=q['v']/100)
+    def bad(q):return dict(unit=q['unit'],v=q['v']/100)
+    s=lambda f:bool(np.array_equal(f(f(x))['v'],f(x)['v']));return s(good),s(bad)
+@drill('training-and-evaluation/post-tuning')
+def _(r):
+    def loss(pick): # share of the possible gain thrown away, over five training runs; a single noisy run failed in 1 of 10,000 cases
+        o=[]
+        for _ in range(5):
+            true=1/np.arange(1,40)**.5+np.linspace(0,r.uniform(.25,.6),39)+r.normal(0,.02,39);val=true+r.normal(0,.005,39);i=pick(val);o.append((true[i]-true.min())/max(true[-1]-true.min(),1e-9))
+        return np.mean(o)
+    return bool(loss(np.argmin)<.2),bool(loss(lambda v:-1)<.2)
+@drill('story-production/localization')
+def _(r):
+    W={'en':('{who} gives {n} coins to {to}',('who','n','to')),'de':('{who} gibt {to} {n} Münzen',('who','to','n')),'ja':('{who}は{to}に{n}枚渡す',('who','to','n'))};v=dict(who='Mira',n=str(int(r.integers(2,99))),to='Tarn');l=str(r.choice(list(W)));s=W[l][0].format(**v);p=[s.index(v[k]) for k in W[l][1]];pieces=v['who']+' '+dict(en='gives',de='gibt',ja='渡す')[l]+' '+v['n']+' '+v['to'];return p==sorted(p),[pieces.index(v[k]) for k in W[l][1]]==sorted(pieces.index(v[k]) for k in W[l][1]) # named places in a whole sentence, or pieces joined in English order
+@drill('skeletal-rigging/retargeting/stride-scaled-by-hip-height')
+def _(r):
+    a,b=r.uniform(.7,1.1),r.uniform(.4,1.3);th=np.radians(r.uniform(18,28));t=np.linspace(0,1,30);ang=th-2*th*t;src=-a*np.tan(ang);foot=lambda move:move+b*np.tan(ang);sl=lambda x:float(np.ptp(x))/b;return sl(foot(-b/a*0+(src-src[0])*b/a))<.01,sl(foot(src-src[0]))<.01 # planted foot while the hips travel
+@drill('normal-basis/slope-space-detail-blending')
+def _(r):
+    s1,s2=r.uniform(-1.2,1.2,(2,2));N=lambda s:np.r_[-s,1]/np.sqrt(1+s@s);a,b=N(s1),N(s2);true=N(s1+s2);d=lambda n:-n[:2]/n[2];good=N(d(a)+d(b));bad=(a+b)/np.linalg.norm(a+b);g=lambda n:np.degrees(np.arccos(np.clip(n@true,-1,1)));return bool(g(good)<.5),bool(g(bad)<5) # the true surface is the sum of both height maps
+@drill('sound-design-spatial-audio/audible-playback-clock')
+def _(r):
+    chunk=int(r.choice([512,1024,2048]))/48000;out=r.uniform(.01,.08);T=np.sort(r.uniform(1,20,40));mix=np.floor(T/chunk)*chunk;real=T-out;good=mix+(T-mix)-out;e=lambda x:float(abs(x-real).max());return e(good)<.005,e(mix)<.005 # position plus time since the last mix minus output delay, or the raw position
+@drill('behavior-trees/guards-rechecked-while-running')
+def _(r):
+    n=30;drop=int(r.integers(3,20));cond=np.arange(n)<drop
+    def go(each):
+        run=False
+        for t in range(n):
+            if not run:run=bool(cond[t])
+            elif each and not cond[t]:run=False
+            if run and not cond[t]:return False # still attacking a target that is gone
+        return True
+    return go(True),go(False)
+@drill('multiplayer-networking/prediction/predicted-spawn-matching')
+def _(r):
+    n=int(r.integers(3,8));tick=np.sort(r.choice(200,n,False));lost=r.random(n)<.25;mine={(int(t),0):i for i,t in enumerate(tick)}
+    def world(match):
+        W=dict(mine) if match else {('local',i):i for i in range(n)}
+        for i,t in enumerate(tick):
+            if not lost[i]:W[(int(t),0)]=i # the server's copy arrives with its tick and owner
+        if match:W={k:v for k,v in W.items() if not lost[v]} # never confirmed: timed out
+        return len(W)==int((~lost).sum())
+    return world(True),world(False)
+@drill('live-operations/error-budget')
+def _(r):
+    slo=.995;N=10000;bad=0;frozen=False;b2=0
+    for d in range(28):
+        ship=r.random()<.4;hurt=ship and r.random()<.3;f=int(r.integers(5,12))
+        if not frozen:bad+=f+(int(r.integers(150,400)) if hurt else 0)
+        else:bad+=f
+        b2+=f+(int(r.integers(150,400)) if hurt else 0);frozen=bad+400+12*(27-d)>(1-slo)*N*28 # stop while one more bad release still fits; stopping at 70% spent overran in 2 of 300 months
+    return bad<=(1-slo)*N*28,b2<=(1-slo)*N*28
+@drill('performance-streaming-lod/memory-budgets/texture-memory-arithmetic')
+def _(r):
+    s=int(r.choice([512,1024,2048,4096]));bpp=float(r.choice([4,8]));true=sum(max(4,s>>k)**2 for k in range(int(math.log2(s))+1))*bpp/8;disk=s*s*3*r.uniform(.1,.6);est=s*s*bpp/8*4/3;return abs(est/true-1)<.01,abs(disk/true-1)<.2 # size on the GPU, or the size of the PNG on disk
+@drill('physics-destruction/stability/state-hash-regression')
+def _(r):
+    import hashlib
+    def sim(g,k):
+        x=np.random.default_rng(k).uniform(1,5,(20,3));v=np.zeros_like(x)
+        for _ in range(120):v[:,1]-=g/60;x+=v/60;h=x[:,1]<0;x[h,1]*=-1;v[h]*=-.8
+        return x
+    k=int(r.integers(1e9));a=sim(9.81,k);b=sim(9.81*(1+1e-7),k);H=lambda x:hashlib.sha256(x.tobytes()).hexdigest();same=H(a)==H(sim(9.81,k));return same and H(a)!=H(b),not bool(np.allclose(a,b,atol=.01)) # find a tiny change in results: hash of the full state, or comparing by eye
+@drill('simulation-intelligence/crowds/simulation-detail-tiers')
+def _(r):
+    n=400;p=r.uniform(-150,150,(n,2));c=np.zeros(2);near=set();cap=60;flips=0;prev=None;b=0;over=False
+    for t in range(40):
+        c=c+r.normal(0,2,2);d=np.hypot(*(p-c).T);o=np.argsort(d-np.array([6. if i in near else 0. for i in range(n)]));new=set(o[:cap].tolist());flips+=len(new^near) if t else 0;near=new;cut=set(np.flatnonzero(d<70).tolist());over|=len(cut)>cap;b+=len(cut^prev) if prev is not None else 0;prev=cut
+    return len(near)<=cap and flips<b,not over # a fixed number of full characters, nearest first, with a margin; or a fixed distance
+@drill('job-systems/deferred-scene-changes')
+def _(r):
+    def go(defer):
+        L=list(range(30));Q=[];seen=[];i=0;kill=set(r.choice(30,8,False).tolist())
+        while i<len(L):
+            x=L[i];seen.append(x)
+            if x in kill:Q.append(x) if defer else L.remove(x)
+            i+=1
+        for x in Q:L.remove(x)
+        return seen==list(range(30)) and not kill&set(L)
+    return go(True),go(False)
+@drill('lighting-camera-cinematics/camera-controls')
+def _(r):
+    s=r.uniform(4,12);T=float(r.integers(2,8))/10
+    def left(fps,safe): # part of the way still to go after the target jumps; behind a steadily moving target the lag still differs by up to 15%
+        c=0.
+        for _ in range(int(round(T*fps))):c+=(1-c)*(1-math.exp(-s/fps) if safe else s/60) # a blend tuned by eye at 60 fps
+        return 1-c
+    g=lambda safe:abs(left(30,safe)-left(120,safe));return g(True)<.01,g(False)<.01
 def run(rnd,trials):
     out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60}
     for i,(s,f) in enumerate(D.items()):

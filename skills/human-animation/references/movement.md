@@ -31,3 +31,9 @@ Physics-based imitation: simulator plus reference poses and velocities; reward t
 - Smooth tracks forward and backward in time. One-way smoothing makes contacts late.
 - Judge realism with several measures plus viewers; no single number was enough in a 48-person study.
 - Sources are in docs/SCIENTIFIC_EVIDENCE.md under Rigging and animation.
+
+## Findings added 2026-12-25, evening
+- Carrying a heavy pack at a steady speed leaves step length alone and raises the time with both feet down from about 29 to 38%. One-handed loads add sideways sway (8 and 19 people).
+- Aim each eye at the target separately; one shared direction looks past near objects.
+- Set the hips from the lower foot on stairs. Climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52 (20 young men, going up only).
+- Scale hip travel by hip height when a clip moves to another body, or planted feet slide.

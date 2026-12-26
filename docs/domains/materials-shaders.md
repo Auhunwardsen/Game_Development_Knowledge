@@ -12,6 +12,9 @@ PBR channels, color space, normals, texture compression and shader portability. 
 - Multiply color by alpha before filtering, and draw blended layers far to near. [T] ([batch 0006](../../training/suite/batches/0006/README.md))
 - KTX2: identifier is 12 bytes, levelCount counts mips, ETC1S and UASTC use vkFormat 0; ETC1S must use BasisLZ (scheme 1), UASTC may use Zstandard (2). [D] ([KTX 2.0](https://registry.khronos.org/KTX/specs/2.0/ktxspec.v2.html))
 - Power-of-two textures with full mips; ETC1S for color, UASTC for normals and ORM. [S]
+- Add bumps as slopes, not as averaged normals. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Blend two ground materials separately at three to five detail scales to hide the seam. [D] ([0009](../../training/suite/batches/0009/README.md))
+- Texture memory is width times height times bits per pixel, plus a third. PNG size on disk says nothing about it. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | API | Binding | Barriers / notes |

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Does each lesson earn its place? Build the same briefs with and without one lesson and compare every check.
 Usage: ablate.py BPY_PYTHON WORK FIRST_SEED COUNT      first half is development, second half held out; writes lesson status to playbook.json
-       ... FIRST_SEED COUNT KIND LESSON...      many more briefs of one audio kind, for rare failures"""
+       ... FIRST_SEED COUNT KIND LESSON...      many more briefs of one kind, for rare failures"""
 import json,multiprocessing,os,pathlib,shutil,subprocess,sys
 H=pathlib.Path(__file__).resolve().parent;E=H.parent/'exams';sys.path[:0]=[str(H),str(E)]
 import gate
 ONLY=sys.argv[5] if len(sys.argv)>5 else None;PICK=sys.argv[6:]
-KINDS={'animations':('biped','quadruped','swimmer','robot'),'audio':('impact','footsteps','music','mix','spatial','voice')}
+KINDS={'animations':('biped','quadruped','swimmer','robot'),'audio':('impact','footsteps','music','mix','spatial','voice'),'plans':('plan',)}
 def one(j):
  """All checks of one area for one seed, with a lesson removed or not."""
  import run
@@ -14,6 +14,8 @@ def one(j):
  if c.exists():return json.loads(c.read_text())
  d=pathlib.Path(work)/f'{area}_{lesson}_{seed}';d.mkdir(parents=True,exist_ok=True);env=dict(os.environ,DROP_LESSON=lesson if lesson!='all' else '',ONLY_KIND=ONLY or '',OPENBLAS_NUM_THREADS='1')
  if area=='animations':subprocess.run([bpy,str(E/'make_animations.py'),str(d),str(seed),'good'],env=env,check=True,capture_output=True);import grade_animations as G;x='.glb'
+ elif area=='plans':
+  subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{str(E)!r});import make_plans as A,grade_plans as G,pathlib;[v.clear() for v in G.FAULTS.values()];A.main(pathlib.Path({str(d)!r}),{seed})"],env=env,check=True,capture_output=True);import grade_plans as G;x='.csv'
  else:
   subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{str(E)!r});import make_audio as A,grade_audio as G,pathlib;[v.clear() for v in G.FAULTS.values()];A.main(pathlib.Path({str(d)!r}),{seed})"],env=env,check=True,capture_output=True);import grade_audio as G;x='.wav'
  b=json.loads((d/f'{area}.json').read_text());o={f'{k}/{c[0]}':bool(c[3]) for k in ([ONLY] if ONLY else KINDS[area]) for c in G.GRADE[k](d/(k+x),b[k])};shutil.rmtree(d);c.write_text(json.dumps(o));return o
