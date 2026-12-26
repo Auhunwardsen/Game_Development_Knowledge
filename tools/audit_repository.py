@@ -63,8 +63,16 @@ def neutral():
   for p in [R/d] if (R/d).is_file() else (R/d).rglob('*'):
    if p.is_file() and (p.suffix in ('.py','.sh','.gd','.md','.yaml') or p.parent.name=='.githooks') and not {'experiments','datasets'}&set(p.parts) and re.search('noreply@'+'anthropic|user.name=C'+'laude|(?<![./])\\b(C'+'laude Code|Chat'+'GPT|private Git'+'Hub)',p.read_text(errors='replace')):e.append(p.relative_to(R).as_posix()+' has vendor-only or outdated wording')
  return e
+def checksums():
+ """Finished batches are frozen: every file listed in their SHA256SUMS.txt must be unchanged."""
+ e=[]
+ for s in sorted(R.glob('assets/batches/*/SHA256SUMS.txt')):
+  for l in s.read_text().splitlines():
+   d,n=l.split(maxsplit=1);f=s.parent/n.lstrip('*')
+   if not f.is_file() or digest(f)!=d:e.append(f'{s.parent.name}/{n} differs from its checksum')
+ return e
 def audit():
- errors=[*mirrors(),*schemas(),*neutral()]
+ errors=[*mirrors(),*checksums(),*schemas(),*neutral()]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
  reg=json.loads((R/'research/category-registry.json').read_text());cats={x['id'] for x in reg['categories']}

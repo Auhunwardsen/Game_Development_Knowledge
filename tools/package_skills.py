@@ -19,7 +19,12 @@ def sync():
   for p,b in W.items():
    if p.exists() and p.read_bytes()==b:continue
    q=p.with_name(p.name+'.new');T.append((q,p));q.write_bytes(b)
-  for q,p in T:os.replace(q,p)
+  old={p:p.read_bytes() if p.exists() else None for _,p in T}
+  try:
+   for q,p in T:os.replace(q,p)
+  except OSError: # put back whatever was already swapped
+   for p,b in old.items():p.write_bytes(b) if b is not None else p.unlink(missing_ok=True)
+   raise
  finally:
   for q,_ in T:q.unlink(missing_ok=True)
  return [str(p.relative_to(R)) for _,p in T]

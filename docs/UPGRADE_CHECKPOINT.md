@@ -52,4 +52,5 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 - Kept: `assets/batches/human-0001/tools/`, because its checksums record the exact code that made that batch. The three required mirrors stay identical.
 - `tools/package_skills.py --sync`: validates the tree, writes temporary files, then swaps them in. Tested to change nothing when the tree is broken.
 - `tools/search_knowledge.py`: top 6 passages as `file:line text`, at most about 240 characters each. Leaves out training, datasets, experiments, assets, logs and generated pages. `--include-archives` adds them back.
+- First check refused it: one added line broke a frozen batch's checksum. Reverted, and the audit now checks every batch checksum. Sync also rolls back if a swap fails.
 - Gate: "physics timestep" has 0 hits from `history/` or `harness/datasets/`; audit 0 errors; unittest 44 of 44.

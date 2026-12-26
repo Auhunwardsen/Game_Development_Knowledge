@@ -24,6 +24,13 @@ class RepositoryTests(unittest.TestCase):
     t=json.loads((d/A.MIRRORS[0][0]).read_text());t['nodes'].append(dict(t['nodes'][-1]));(d/A.MIRRORS[0][0]).write_text(json.dumps(t));m.write_text('stale')
     with self.assertRaises(ValueError):P.sync()
     self.assertEqual(m.read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
+    shutil.copy(root/A.MIRRORS[0][0],d/A.MIRRORS[0][0]);(d/'docs/FULL_SKILL_TREE.md').write_text('stale');import unittest.mock as k;real=P.os.replace;n=[0]
+    def fail(a,b):
+     n[0]+=1
+     if n[0]==2:raise OSError('disk')
+     real(a,b)
+    with k.patch.object(P.os,'replace',fail),self.assertRaises(OSError):P.sync()
+    self.assertEqual(m.read_text(),'stale');self.assertEqual((d/'docs/FULL_SKILL_TREE.md').read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
    finally:P.R=old
  def test_gate(self):
   p=root/'skills/game-development-systems/scripts/wave_gate.py'
