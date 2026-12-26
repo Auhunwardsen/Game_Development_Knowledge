@@ -12,15 +12,15 @@ def words(s):
    if w.endswith(e) and len(w)-len(e)>=3:w=w[:-len(e)]+('y' if e=='ies' else '');break
   o.append(w[:-1] if len(w)>4 and w[-1]=='e' else w)
  return o
-FIELDS=('name','path','concept','test','lesson')
+FIELDS=('name','path','concept','test','lesson','fails')
 class Index:
  def __init__(s):
   c=json.loads((R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
   for l in s.P:
    for k in M.get(l['check'],{}).get('proves',[])+M.get(l['check'],{}).get('partly_tests',[]):L[k]+=f" {l['when']} {l['do']}"
-  s.ids=list(c);s.F={}
+  s.ids=list(c);s.F={};fails={n['id']:n.get('failure_mode','') for n in json.loads((R/'training/suite/tree.json').read_text())['nodes']} # how the mistake looks, plus the everyday words people use for it
   for f in FIELDS:
-   T=[words({'name':i.split('/')[-1].replace('-',' '),'path':' '.join(i.split('/')[1:-1]).replace('-',' '),'concept':c[i]['concept'],'test':c[i]['test'],'lesson':next((v for k,v in L.items() if i.endswith('/'+k)),'')}[f]) for i in s.ids];D=collections.Counter(w for t in T for w in set(t));a=sum(map(len,T))/len(T) or 1;n=len(T);inv=collections.defaultdict(list)
+   T=[words({'name':i.split('/')[-1].replace('-',' '),'path':' '.join(i.split('/')[1:-1]).replace('-',' '),'concept':c[i]['concept'],'test':c[i]['test'],'lesson':next((v for k,v in L.items() if i.endswith('/'+k)),''),'fails':fails.get(i,'')+' '+c[i].get('said_as','')}[f]) for i in s.ids];D=collections.Counter(w for t in T for w in set(t));a=sum(map(len,T))/len(T) or 1;n=len(T);inv=collections.defaultdict(list)
    for j,t in enumerate(T):
     for w,k in collections.Counter(t).items():inv[w].append((j,math.log(1+(n-D[w]+.5)/(D[w]+.5))*k*2.2/(k+1.2*(.25+.75*len(t)/a))))
    s.F[f]=inv
@@ -36,7 +36,7 @@ class Index:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [(s.ids[j],o[j]) for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
-def weights():p=H/'retrieval.json';return json.loads(p.read_text())['weights'] if p.exists() else {f:1. for f in FIELDS}
+def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text())['weights'] if p.exists() else {})}
 class Everyday:
  """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
  def __init__(s,x,d,skip=()):
@@ -57,10 +57,10 @@ class Everyday:
    c=sum(I(k)**2 for k in K&P)
    if c:
     for i in G:o[i]+=s.d['strength']['phrases']*c/math.sqrt(n*sum(I(k)**2 for k in P))
-  k=s.d['strength'].get('keep',0);first=x.rank(q,w)[:k];new=[i for i in sorted(o,key=lambda i:(-o[i],i)) if i not in first];return new[:8-k]+first+new[8-k:] # the best plain matches always stay in the first eight
+  k=s.d['strength'].get('keep',0);first=x.rank(q,w)[:k];new=[i for i in sorted(o,key=lambda i:(-o[i],i)) if i not in first];return sorted(new[:8-k]+first,key=lambda i:(-o[i],i))+new[8-k:] # the best plain matches always stay in the first eight, and those eight are in order of score
 def everyday(x):
  p=H/'phrases.json';d=json.loads(p.read_text()) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
-def weights():p=H/'retrieval.json';return json.loads(p.read_text())['weights'] if p.exists() else {f:1. for f in FIELDS}
+def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text())['weights'] if p.exists() else {})}
 def references(q,n=4):
  """Entries from the checked example set, ranked with the settings that passed the held-out test."""
  p=H/'reference_finder.json';D=H/'datasets/items'

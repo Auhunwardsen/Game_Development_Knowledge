@@ -1,6 +1,12 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, deep expansion, first part
+- Batch 0013: 18 stress checks, 20 drafts hardened, 22 new skills (tree version 13), 10 new checks with 20 broken twins, 6 more twins for old graders, 20 drills (160 in total), 7 new sources, 8 candidate lessons. 558 of 817 skills verified.
+- Seeds 931-938: 197 checks, 1,576 of 1,576 passed, 2,008 of 2,008 broken twins caught.
+- Lookup with messy prompts: 5 to 19 of 25 on a set opened once.
+- Fewer drafts than asked: 20 instead of 50 to 60. 16 drills were thrown away because they could not fail. See the shortfall.
+
 ## 2026-12-26, unattended loop runner
 - New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and 10 tests with stand-in agents. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
 - `tests/__init__.py` was added because `python3 -m unittest` alone found 0 tests before.

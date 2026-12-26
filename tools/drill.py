@@ -944,8 +944,131 @@ def _(r):
         for _ in range(3):x=r.normal(12,.5,n);x[slow]=cost*f+r.normal(0,.7,len(slow));o.append(x)
         return o
     A,B=runs(1),runs(k if worse else 1);tail=lambda R:np.median([np.sort(x)[-n//20:].mean() for x in R]);mean=lambda R:np.median([x.mean() for x in R]);flag=lambda f:bool(f(B)/f(A)>1.1);return flag(tail)==worse,flag(mean)==worse # the slowest 5% of the frames, or the average
+@drill('character-and-creature-geometry/clothing')
+def _(r):
+    n=60;y=np.linspace(-.4,.4,n);a=np.radians(r.uniform(40,90));R=r.uniform(.04,.06);gap=r.uniform(.004,.008);w=np.clip(.5+y/r.uniform(.15,.25),0,1);wide=np.clip(.5+y/r.uniform(.4,.8),0,1)
+    def bend(x,w):th=w*0;p=np.c_[x,y];M=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]);return p*(1-w)[:,None]+(p@M.T)*w[:,None]
+    def out(w2): # does any cloth point end up inside the skin line, on either side of the limb
+        o=0
+        for s in (-1,1):
+            b,c=bend(np.full(n,s*R),w),bend(np.full(n,s*(R+gap)),w2);t=np.gradient(b,axis=0);nrm=np.c_[t[:,1],-t[:,0]]*s;nrm/=np.linalg.norm(nrm,axis=1,keepdims=True)+1e-12;o=max(o,float(-((c-b)*nrm).sum(1).min()))
+        return o
+    return out(w)<1e-4,out(wide)<1e-4 # bend zone longer than limb radius times bend angle, or the inside folds through itself (14 of 600 cases); cloth with the skin's own weights, or with its own softer ones
+@drill('video-modeling/tracking')
+def _(r):
+    n=40;T=30;v=r.normal(0,1,(T,2)).cumsum(0);p=r.uniform(0,500,(n,2));bad=r.random(n)<.3;drift=np.where(bad[:,None],r.choice([-1,1],(n,2))*r.uniform(4,12,(n,2)),0);go=p+v[-1]+drift+r.normal(0,.2,(n,2));back=go-v[-1]+drift*r.uniform(-.3,.3,(n,1))+r.normal(0,.2,(n,2));keep=np.linalg.norm(back-p,axis=1)<1.5;m=lambda k:float(np.linalg.norm((go-p)[k].mean(0)-v[-1]));return m(keep)<.3,m(np.ones(n,bool))<.3 # points that return to their start when tracked backwards, or all points
+@drill('fictional-equipment/virtual-equipment-attachment')
+def _(r):
+    A,B=r.uniform(-1,1,(2,3));N=int(r.integers(8,16));s=lambda u:u*u*(3-2*u);d=float(np.linalg.norm(B-A));step=lambda P:float(np.linalg.norm(np.diff(P,axis=0),axis=1).max());P=np.array([A+(B-A)*s(min(1,k/N)) for k in range(N+3)]);Q=np.array([A if k<N//2 else B for k in range(N+3)]);return step(P)<=1.5*d/N+1e-9,step(Q)<=1.5*d/N+1e-9 # a smoothstep blend over 8 to 15 frames moves at most 1.5 times the even step; a switch jumps the whole way
+@drill('locomotion-and-traversal/stop-and-turn')
+def _(r):
+    v,a=r.uniform(2,7),r.uniform(6,14);D=v*v/2/a;dt=1/60;x=0;q=v
+    while q>0:x+=q*dt-.5*a*dt*dt if q>a*dt else q*q/2/a;q=max(0,q-a*dt)
+    clip=r.uniform(.4,1.6);slide=lambda c:abs(c-x);return slide(clip*(D/clip))<.02,slide(clip)<.02 # the stop clip stretched to v*v/(2a), or played as made
+@drill('cinematic-stunts/balance')
+def _(r):
+    L=r.uniform(.8,1.1);w=np.sqrt(9.81/L);x,v=r.uniform(-.05,.05),r.uniform(-.8,.8);xi=x+v/w;foot=np.array([-.1,.18]);falls=lambda x,v:abs(x*np.cosh(w*1.5)+v/w*np.sinh(w*1.5)-np.clip(x+v/w,*foot)*(np.cosh(w*1.5)-1))>.6;real=not(foot[0]<=xi<=foot[1]);com=not(foot[0]<=x<=foot[1]);t=falls(x,v) if abs(min(xi-foot[0],foot[1]-xi))>.02 else real;return bool(real==t),bool(com==t) # the center plus speed / sqrt(g / leg length) must stay over the foot, or only the center
+@drill('expressive-emotes/secondary-motion')
+def _(r):
+    w=r.uniform(8,16);T=2.5;fps=float(r.choice([30,60,120]));v=r.uniform(.5,1.5)
+    def go(z):
+        x,q=0.,v;o=[];c,s=2*z*w,w*w
+        for _ in range(int(T*fps)):
+            for _ in range(int(240/fps)):q+=(-c*q-s*x)/240;x+=q/240
+            o.append(x)
+        o=np.abs(o);k=np.flatnonzero(o>.05*o.max());return (k[-1]+1)/fps
+    return go(r.uniform(.45,.7))<1,go(r.uniform(.03,.08))<1 # a spring with 45 to 70% of critical damping, or one that barely loses energy
+@drill('fictional-game-combat-animation/interruption')
+def _(r):
+    def go(clean):
+        fx=0;st='idle'
+        for _ in range(60):
+            if st=='idle' and r.random()<.3:st='attack';fx+=1;left=int(r.integers(5,15))
+            elif st=='attack':
+                left-=1
+                if r.random()<.1:
+                    st='idle'
+                    if clean:fx-=1 # one exit function, whatever ended the move
+                elif left==0:st='idle';fx-=1
+        if st=='attack':fx-=1
+        return fx==0
+    return go(True),go(False)
+@drill('materials-shaders/decals')
+def _(r):
+    a=np.radians(r.uniform(0,88));stretch=1/np.cos(a);fade=float(np.clip((np.cos(a)-.35)/.3,0,1));seen=lambda f:stretch if f>.01 else 0;return seen(fade)<3,seen(1)<3 # faded out between 50 and 70 degrees off the surface, or always drawn
+@drill('rendering-pipeline/anti-aliasing')
+def _(r):
+    n=160;v=int(r.integers(1,5));edge=lambda t,x:(((x-v*t)%40)<20).astype(float);x=np.arange(n)
+    def run(motion):
+        h=edge(0,x)
+        for t in range(1,30):old=np.roll(h,v) if motion else h;h=.9*old+.1*edge(t,x)
+        return float(np.abs(h-edge(29,x)).mean())
+    return run(True)<.02,run(False)<.02 # history moved by the motion vector, or read at the same pixel
+@drill('rendering-pipeline/gpu-compute')
+def _(r):
+    w,h=r.integers(100,3000,2);g=8;cover=lambda a,b:a*g>=w and b*g>=h;return bool(cover((w+g-1)//g,(h+g-1)//g)),bool(cover(w//g,h//g)) # group count rounded up, or rounded down
+@drill('lighting-camera-cinematics/exposure')
+def _(r):
+    L=np.exp(r.normal(np.log(r.uniform(.05,5)),.8,4000));sun=r.random(4000)<.01;L[sun]*=5000;key=.18;e=lambda m:key/m;mid=float(np.median(L)*1);lg=e(np.exp(np.log(L).mean()));ar=e(L.mean());ok=lambda x:.09<=x*mid<=.36;return ok(lg),ok(ar) # exposure from the average of the logarithm, or of the light itself, with 1% of pixels on the sun
+@drill('lighting-camera-cinematics/cutscene-transitions')
+def _(r):
+    a,b=r.uniform(-np.pi,np.pi,2);d=(b-a+np.pi)%(2*np.pi)-np.pi;u=np.linspace(0,1,31);turn=lambda y:float(np.abs(np.diff(y)).sum());return turn(a+d*u)<=np.pi+1e-9,turn(a+(b-a)*u)<=np.pi+1e-9 # the short way round, or plain blending of the angles
+@drill('audio-modeling/signal-processing')
+def _(r):
+    n=4096;f=np.fft.rfftfreq(n,1/48000);x=r.normal(0,.12,n)+.5*np.sin(2*np.pi*r.uniform(200,400)*np.arange(n)/48000);X=np.fft.rfft(x);bump=lambda c,g:10**(g/20*np.exp(-(np.log2(np.maximum(f,1)/c)/.5)**2));want=float(r.uniform(6,9));cut=np.fft.irfft(X*bump(300,-want));boost=np.fft.irfft(X*bump(3000,want)*bump(9000,want));return float(np.abs(cut).max())<=float(np.abs(x).max())*1.1,float(np.abs(boost).max())<=float(np.abs(x).max())*1.1 # a clearer sound by cutting the low mud, or by boosting the highs: the boost needs headroom
+@drill('original-adaptive-music/adaptive-score-testing')
+def _(r):
+    bar=2.;S=['calm','tense','fight'];bug=[(a,b) for a in S for b in S if a!=b][int(r.integers(6))];late=r.uniform(1.6,1.9)
+    def finds(times):
+        cur='calm'
+        for t,n in times:
+            if n!=cur:
+                if (cur,n)==bug and t%bar>late:return True
+                cur=n
+        return False
+    T=np.sort(r.uniform(0,20000,12000));return finds([(t,S[int(r.integers(3))]) for t in T]),finds([(10*k,S[k%3]) for k in range(12)]) # a fault that shows only for one pair of states late in the bar: random times and pairs, or a short fixed walk through the states
+@drill('vehicles/ground-handling')
+def _(r):
+    m,k,I=r.uniform(250,400),r.uniform(6e4,9e4),r.uniform(.8,1.2);v=r.uniform(3,8);R=.33
+    def go(hz):
+        w=v/R*.7;dt=1/hz;last=0;flip=0
+        for _ in range(int(.5*hz)):s=(v-w*R)/v;F=np.clip(k*s,-1.1*m*9.81,1.1*m*9.81);w+=F*R/I*dt;d=v-w*R;flip+=d*last<0 and abs(d)>1e-6;last=d
+        return abs(v-w*R)<.05*v and flip<=2
+    return go(1.2*k*R*R/(I*v)),go(60) # steps a second above stiffness x radius squared / (wheel inertia x speed), or one step per 60 Hz frame
+@drill('vehicles/fictional-aircraft-controls')
+def _(r):
+    def go(limit):
+        yaw=roll=0.;aim=r.uniform(-2.5,2.5);top=0
+        for _ in range(1500):
+            e=(aim-yaw+np.pi)%(2*np.pi)-np.pi;want=2.5*e;want=np.clip(want,-1.05,1.05) if limit else want*1.5;roll+=(want-roll)*3/60;yaw+=.9*np.tan(np.clip(roll,-1.5,1.5))/60;top=max(top,abs(roll))
+        return abs((aim-yaw+np.pi)%(2*np.pi)-np.pi)<.05 and top<=1.06
+    return go(True),go(False) # bank toward the target, at most 60 degrees, or as far as it asks
+@drill('multiplayer-networking/snapshots')
+def _(r):
+    dt=.05;n=60;x=lambda t:np.sin(1.3*t)*4;T=np.arange(n)*dt;late=T+.08+r.uniform(0,.045,n);delay=.2;P=np.arange(1,2.6,1/60);err=[]
+    for stamp in (True,False):
+        e=[]
+        for t in P:
+            k=late<=t+.0;S=(T if stamp else late-.08)[k];X=x(T[k]);q=t-delay;o=np.argsort(S);e.append(abs(np.interp(q,S[o],X[o])-x(q)))
+        err.append(max(e))
+    return err[0]<.02,err[1]<.02 # states placed at the server time written in them, or at the time they arrived
+@drill('climb/networked-climbing-hand-contact-on-moving-platforms')
+def _(r):
+    v,w,lag=r.uniform(1,4),r.uniform(-1,1),r.uniform(.05,.15);g=r.uniform(-1,1,2);t=r.uniform(1,3);R=lambda a:np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]);out=lambda t,p:np.array([v*t,0])+R(w*t)@p;into=lambda t,p:R(w*t).T@(p-np.array([v*t,0]))
+    hand=out(t-lag,g);q=lambda p:np.round(p,3);edge=out(t,g);return float(np.linalg.norm(out(t,q(into(t-lag,hand)))-edge))<.01,float(np.linalg.norm(q(hand)-edge))<.01 # the grip turned into the platform's space when sent and back on arrival, to 1 mm; or a world position 50 to 150 ms old
+@drill('data-architecture/data-driven-design')
+def _(r):
+    rows=[dict(id=f'i{k}',cost=int(r.integers(1,100)),drop=f'i{int(r.integers(0,30))}') for k in range(30)];b=int(r.integers(30));kind=int(r.integers(4))
+    if kind==0:rows[b]['cost']=-5
+    if kind==1:rows[b]['drop']='i99'
+    if kind==2:rows[b]['id']=rows[(b+1)%30]['id']
+    if kind==3:rows[b]['cost']=str(rows[b]['cost'])
+    ids=[x['id'] for x in rows];good=len(set(ids))<30 or any(type(x['cost']) is not int or x['cost']<0 or x['drop'] not in ids for x in rows);used=set(r.choice(30,8,False).tolist());return bool(good),b in used # every row checked at build: type, range, unique ID and links; or found only if a tester meets that row
+@drill('ux-testing/responsive-layouts')
+def _(r):
+    W,H=[(1280,720),(1920,1080),(2560,1080),(3440,1440),(1280,800),(2340,1080)][int(r.integers(6))];safe=.05;k=H/1080;w,h=300*k,80*k;good=(W*(1-safe)-w,H*(1-safe)-h);bad=(1524,946);inside=lambda p,w,h:p[0]>=W*safe and p[1]>=H*safe and p[0]+w<=W*(1-safe)+1 and p[1]+h<=H*(1-safe)+1 and p[0]+w>=W*(1-safe)-.03*W;return bool(inside(good,w,h)),bool(inside(bad,300,80)) # anchored to the lower right safe corner and scaled by height, or placed at 1524, 946
 def run(rnd,trials):
-    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60}
+    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'vehicles/fictional-aircraft-controls':60}
     for i,(s,f) in enumerate(D.items()):
         n=min(trials,slow.get(s,trials));r=np.random.default_rng([rnd,i]);R=np.array([[bool(v) for v in f(r)] for _ in range(n)])
         out[s]={'cases':n,'with_concept':int(R[:,0].sum()),'without_concept':int(R[:,1].sum()),'pass':bool(R[:,0].all() and not R[:,1].all())}

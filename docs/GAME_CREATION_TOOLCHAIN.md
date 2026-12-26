@@ -72,3 +72,12 @@ Two initial waves of 3,000 new inspected references per track (36,000 per wave, 
 - **Names for Godot:** `-convcolonly` (hidden convex collider), `-col` (exact static collision), clips starting or ending in `loop` or `cycle`. Case, `_`, `$` and `.001` are accepted. `UCX_` is drawn as a normal mesh, `-looping` does not loop, and a one-shot clip ending in `loop` does.
 - **Scale:** a collider node at scale 2, 1, 1 becomes a physics body with that scale. Apply scale before export.
 - **Import settings** live in the `.import` file, not in `.godot/`. A settings change within the same second as the last import was missed; wait or touch the file again.
+
+## Measured in stress tasks (batch 0013)
+Each line is a check in `lab/stress.py`; the wrong way really fails there.
+- **Blender 5.3.1 export:** first key on frame 0; at most 4 bones per point; occlusion only through a node group named "glTF Material Output"; V is flipped for you.
+- **Blender scripts:** `action.fcurves`, `armature.layers`, `calc_normals_split` and `BLENDER_EEVEE_NEXT` are gone.
+- **Audio files:** WAV, FLAC and Ogg Vorbis keep the sample count. MP3 without its length tag added 1,920 samples, AAC 256.
+- **Shaders:** one binding for each texture and sampler (only naga objected to a shared one); array elements in uniform blocks take 16 bytes; no loose uniforms for Vulkan.
+- **Godot 4.8 with Jolt:** the same creation order and tick rate give the same state; name the physics engine in `project.godot`; `Plane(UP, d)` sits at y = +d.
+- **glTF:** byte weights add to 255, and key times always rise.

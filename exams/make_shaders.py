@@ -117,6 +117,7 @@ def texture_set(d,r,b,F=None):
  dx=(np.roll(H,-1,1)-np.roll(H,1,1))*n/2*.03;dy=(np.roll(H,-1,0)-np.roll(H,1,0))*n/2*.03 # rows run down
  green=1 if b['normal_convention']=='opengl' else -1
  if F=='normal_green_flipped':green=-green
+ if F=='green_flipped_on_a_quarter':green=np.full_like(H,green,float);green[:len(H)//2,:len(H)//2]*=-1
  N=np.dstack([-dx,dy*green,np.ones_like(H)]);N/=np.linalg.norm(N,axis=2,keepdims=True)
  metal=(H>np.quantile(H,1-b['metal_fraction'])).astype(float);orm=u8(np.dstack([.6+.4*H,b['roughness']+.05*(H-H.mean()),metal]))
  if F=='orm_channels_swapped':orm=orm[...,::-1]

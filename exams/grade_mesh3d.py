@@ -104,7 +104,7 @@ def lod_switch(path,b):
  t=[len(f) for _,f in L];add(LS[1],t,f"each level at most {b['max_triangle_share']:.0%} of the one before",t[-1]>0 and all(y<=b['max_triangle_share']*x for x,y in zip(t,t[1:])));return C
 GRADE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch)
 EXT=dict(uv_sheet='.glb',skin_loop='.glb',godot_scene='.glb',lod_switch='')
-FAULTS=dict(uv_sheet=dict(islands_stacked=UV[0],islands_overlap_by_a_sliver=UV[0],no_gap_between_islands=UV[1],gap_two_texels_short=UV[1],one_island_three_times_smaller=UV[2],one_island_squeezed_one_way=UV[2]),
+FAULTS=dict(uv_sheet=dict(islands_stacked=UV[0],islands_overlap_by_a_sliver=UV[0],half_a_percent_overlap=UV[0],no_gap_between_islands=UV[1],gap_two_texels_short=UV[1],one_island_three_times_smaller=UV[2],one_island_squeezed_one_way=UV[2]),
  skin_loop=dict(bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
  godot_scene=dict(collider_without_suffix=GS[0],collider_named_for_unreal=GS[0],loop_misspelled=GS[0],one_shot_ends_in_loop=GS[0],scale_left_on_the_collider=GS[1],part_mirrored_by_scale=GS[1]),
  lod_switch=dict(switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]))

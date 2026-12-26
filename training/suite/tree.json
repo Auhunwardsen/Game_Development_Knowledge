@@ -1,7 +1,7 @@
 {
-  "version": 12,
+  "version": 13,
   "root": "game-dev",
-  "target_sessions_minimum": 5226000,
+  "target_sessions_minimum": 5248000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -421,7 +421,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Slow drift on repeated patterns. 2. A point slides along an edge. 3. A point jumps to a similar spot when hidden."
     },
     {
       "id": "game-dev/geometry-and-asset-modeling/video-modeling/multi-view-geometry",
@@ -511,7 +512,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Skin pokes through at the elbow: weights differ. 2. Inner fold collapses: bend zone too short. 3. Cloth clips at rest: offset under 4 mm."
     },
     {
       "id": "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/creature-anatomy",
@@ -621,7 +623,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. The item pops: parent switched in one frame. 2. It floats: the blend ends before the hand arrives. 3. It lags: blended in world space while the body moves."
     },
     {
       "id": "game-dev/geometry-and-asset-modeling/fictional-equipment/game-only-cooldown-feedback",
@@ -781,7 +784,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Feet slide at the end: clip travel differs. 2. The body snaps back: clip is longer. 3. Stops look weightless: braking above about 14 m/s2 (starting point)."
     },
     {
       "id": "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes",
@@ -931,7 +935,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. A fast lean is held impossibly long. 2. A recovery step lands under the hips instead of ahead of them. 3. A slow lean is made to fall although it could be held."
     },
     {
       "id": "game-dev/rigging-and-animation/cinematic-stunts/staged-fall",
@@ -1091,7 +1096,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. A trail or loop sound stays on. 2. The next move starts with the old speed. 3. The hit area stays active after a cancel."
     },
     {
       "id": "game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions",
@@ -1161,7 +1167,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Wobbles for seconds: damping too low. 2. Looks glued: damping over 1. 3. Explodes at low frame rates: stepped once per frame."
     },
     {
       "id": "game-dev/rigging-and-animation/expressive-emotes/lip-sync",
@@ -1711,7 +1718,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Smears on corners: no angle fade. 2. Decal appears on the far side of a thin wall: box too deep. 3. Decals pile up: no cap or lifetime."
     },
     {
       "id": "game-dev/materials-and-rendering/materials-shaders/procedural-materials",
@@ -1801,7 +1809,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Trails behind moving things: no motion vector. 2. Shimmer on foliage: wind not in the vectors. 3. Smears after a cut: history not cleared."
     },
     {
       "id": "game-dev/materials-and-rendering/rendering-pipeline/gpu-compute",
@@ -1811,7 +1820,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. A strip at the right or bottom edge is never written. 2. Writes outside the image: no size check in the shader. 3. Flicker: the next pass reads without a barrier."
     },
     {
       "id": "game-dev/materials-and-rendering/lighting-camera-cinematics",
@@ -1831,7 +1841,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Everything goes dark when the sun appears: plain average. 2. Pumping: no slow adaptation. 3. Night looks like day: no lower limit."
     },
     {
       "id": "game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement",
@@ -1891,7 +1902,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. The camera spins around before the scene. 2. Roll flips when looking straight up or down. 3. The view jumps when a skipped scene ends."
     },
     {
       "id": "game-dev/materials-and-rendering/vfx-particles",
@@ -2081,7 +2093,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7624,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Clipping after a boost. 2. Hollow sound: cut too wide or deep. 3. \"Better\" only because it is louder: levels not matched before comparing."
     },
     {
       "id": "game-dev/audio-and-music/audio-modeling/edit-and-restore",
@@ -2271,7 +2284,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7624,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. A stinger plays twice near the bar line. 2. A layer stays muted after a fast change. 3. The next section starts one bar late."
     },
     {
       "id": "game-dev/audio-and-music/voice-dialogue",
@@ -3091,7 +3105,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Wheels jitter at low speed. 2. The car creeps when parked: use a brake constraint near standstill. 3. Grip changes with frame rate."
     },
     {
       "id": "game-dev/physics-and-vehicles/vehicles/wheel-suspension",
@@ -3111,7 +3126,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. The craft rolls over and circles. 2. It swings around the target: bank follows too slowly. 3. It turns the long way: heading error not wrapped."
     },
     {
       "id": "game-dev/physics-and-vehicles/vehicles/boats",
@@ -3321,7 +3337,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Others jitter with the network. 2. Movement stops: the drawing delay is shorter than delay plus two snapshots. 3. Objects slide back: old packets not dropped."
     },
     {
       "id": "game-dev/multiplayer-and-online/session-lifecycle",
@@ -3711,7 +3728,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7623,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. Off screen on small windows. 2. Floating in the middle on wide screens. 3. Tiny on 4K: not scaled."
     },
     {
       "id": "game-dev/interfaces-and-accessibility/ux-testing/assist-settings",
@@ -3851,7 +3869,8 @@
       "status": "planned",
       "reference_increment": 10000,
       "session_target": 7624,
-      "reference_wave": 1
+      "reference_wave": 1,
+      "failure_mode": "1. A number stored as text sorts wrongly. 2. A renamed ID leaves dead links. 3. A negative price gives money."
     },
     {
       "id": "game-dev/engine-architecture/data-architecture/schema-versions",
@@ -6798,7 +6817,8 @@
       "reference_increment": 10000,
       "reference_wave": 1,
       "session_target": 1000,
-      "scope": "Maintain and transfer hand anchors on moving and rotating platforms during server authority, prediction, correction, interruptions and reconnects. Test contact error, drift, joint limits, convergence, duplicate-event idempotence and CPU/bandwidth budgets."
+      "scope": "Maintain and transfer hand anchors on moving and rotating platforms during server authority, prediction, correction, interruptions and reconnects. Test contact error, drift, joint limits, convergence, duplicate-event idempotence and CPU/bandwidth budgets.",
+      "failure_mode": "1. The hand trails behind the ledge. 2. It jumps when the platform turns: rotation left out. 3. It holds air: the platform was removed."
     },
     {
       "id": "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise",
@@ -8309,6 +8329,358 @@
       "failure_mode": "The grader passes every planted fault its author thought of and still accepts files that are clearly broken.",
       "verification_check": "Each new grader is attacked with at least two hand-made bad files; none passes, and every earlier escape is now a planted fault.",
       "source_ref": "batch:0010"
+    },
+    {
+      "id": "game-dev/rigging-and-animation/motion-systems/loops-start-at-frame-zero",
+      "parent": "game-dev/rigging-and-animation/motion-systems",
+      "title": "Loops Start At Frame Zero",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The file has keys from 0.000 to 1.000 s; starting on frame 1 gave 0.033 to 1.033 s.",
+      "added_in_version": 13,
+      "concept": "Put the first key of an exported clip on frame 0 and the last on frame N, so a 30-frame loop at 30 fps lasts exactly 1.000 s. Blender starts scenes at frame 1.",
+      "failure_mode": "The loop holds its first pose for one frame and hitches at every repeat.",
+      "verification_check": "The file has keys from 0.000 to 1.000 s; starting on frame 1 gave 0.033 to 1.033 s.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/rigging-and-animation/skeletal-rigging/skin-weights/cut-to-four-bones-before-export",
+      "parent": "game-dev/rigging-and-animation/skeletal-rigging/skin-weights",
+      "title": "Cut To Four Bones Before Export",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Posed the same way, the file matches Blender within 1 mm; points with 6 bones were off by 13 mm.",
+      "added_in_version": 13,
+      "concept": "Run Limit Total 4 and Normalize All in Blender before you judge a pose. The glTF exporter keeps only the 4 largest weights of each point and rescales them.",
+      "failure_mode": "The character looks right in Blender and dents in the engine.",
+      "verification_check": "Posed the same way, the file matches Blender within 1 mm; points with 6 bones were off by 13 mm.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/materials-and-rendering/materials-shaders/occlusion-export-group",
+      "parent": "game-dev/materials-and-rendering/materials-shaders",
+      "title": "Occlusion Export Group",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The exported material has occlusionTexture; without the group it has none.",
+      "added_in_version": 13,
+      "concept": "To export ambient occlusion from Blender, connect the red channel to a node group named \"glTF Material Output\" with an input named Occlusion.",
+      "failure_mode": "Occlusion is missing in the engine and no error is shown.",
+      "verification_check": "The exported material has occlusionTexture; without the group it has none.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/materials-and-rendering/materials-shaders/one-binding-per-resource",
+      "parent": "game-dev/materials-and-rendering/materials-shaders",
+      "title": "One Binding Per Resource",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "glslang, spirv-val and naga all accept the shader. With a texture and sampler on one number only naga objected.",
+      "added_in_version": 13,
+      "concept": "Give every uniform block, texture and sampler its own set and binding number, and put loose uniforms in a block. OpenGL allows both, Vulkan does not allow loose ones.",
+      "failure_mode": "It compiles with one tool and fails in another, or the texture reads as black.",
+      "verification_check": "glslang, spirv-val and naga all accept the shader. With a texture and sampler on one number only naga objected.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/materials-and-rendering/materials-shaders/uniform-array-stride",
+      "parent": "game-dev/materials-and-rendering/materials-shaders",
+      "title": "Uniform Array Stride",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "glslang reports ArrayStride 16, and the offsets the program writes to are the same.",
+      "added_in_version": 13,
+      "concept": "In a uniform block every array element takes 16 bytes, so float[4] is 64 bytes. Use vec4 arrays and write one value per 16 bytes from the program. WGSL refuses array<f32>.",
+      "failure_mode": "Every value after the first is wrong, or zero.",
+      "verification_check": "glslang reports ArrayStride 16, and the offsets the program writes to are the same.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/audio-and-music/audio-modeling/loop-length-through-codecs",
+      "parent": "game-dev/audio-and-music/audio-modeling",
+      "title": "Loop Length Through Codecs",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "96,000 samples in, 96,000 out.",
+      "added_in_version": 13,
+      "concept": "Ship loops as WAV, FLAC or Ogg Vorbis and compare the decoded sample count with the source. MP3 without its length tag added 1,920 samples (40 ms) and AAC added 256.",
+      "failure_mode": "A short gap or bump at every repeat that is not in the source file.",
+      "verification_check": "96,000 samples in, 96,000 out.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/physics-and-vehicles/physics-destruction/stability/fixed-spawn-order",
+      "parent": "game-dev/physics-and-vehicles/physics-destruction/stability",
+      "title": "Fixed Spawn Order",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "24 boxes end in the same state hash at 60 and 144 frames per second; reversed order or 120 ticks gave another one.",
+      "added_in_version": 13,
+      "concept": "For repeatable physics keep three things fixed: the order in which bodies are created, the tick rate and the engine named in the project file. Sort by ID before creating them.",
+      "failure_mode": "A replay or a second computer drifts away from the first although the inputs are the same.",
+      "verification_check": "24 boxes end in the same state hash at 60 and 144 frames per second; reversed order or 120 ticks gave another one.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/physics-engine-for-old-projects",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Physics Engine For Old Projects",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "ProjectSettings returns the engine you expect at start; without the line it returned DEFAULT and the end state differed.",
+      "added_in_version": 13,
+      "concept": "Write physics/3d/physics_engine into project.godot. Since 4.6 only new projects start with Jolt; upgraded or hand-made project files keep the older engine.",
+      "failure_mode": "Two copies of one game fall, stack and bounce differently.",
+      "verification_check": "ProjectSettings returns the engine you expect at start; without the line it returned DEFAULT and the end state differed.",
+      "source_ref": "source:c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/boundary-plane-sign",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Boundary Plane Sign",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "With d = 1 a 0.5 m box rests with its center near y = 1.25.",
+      "added_in_version": 13,
+      "concept": "From Godot 4.7 with Jolt, WorldBoundaryShape3D with Plane(UP, d) has its surface at y = +d. Projects from 4.6 must flip the sign.",
+      "failure_mode": "Everything falls through the floor, or floats above it.",
+      "verification_check": "With d = 1 a 0.5 m box rests with its center near y = 1.25.",
+      "source_ref": "source:049ff049414ba748f78290dee0f453de21e27e355f3e50b569fafe35f13a59fc"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/mesh-skeleton-path",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Mesh Skeleton Path",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A new MeshInstance3D has an empty skeleton path, and the setup code sets it.",
+      "added_in_version": 13,
+      "concept": "Set MeshInstance3D.skeleton yourself when you build a character in code. Since 4.6 its default is empty; before it was the parent node.",
+      "failure_mode": "The mesh stays in its rest pose while the bones move.",
+      "verification_check": "A new MeshInstance3D has an empty skeleton path, and the setup code sets it.",
+      "source_ref": "source:c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/skeleton-import-version",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Skeleton Import Version",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "After the upgrade every node path used by scripts still resolves.",
+      "added_in_version": 13,
+      "concept": "Keep the .import file when you upgrade past 4.5: known 3D files keep the old skeleton layout, files without one get the new layout. Change Naming Version on purpose, one file at a time.",
+      "failure_mode": "Node paths in scripts and animations break for some characters and not for others.",
+      "verification_check": "After the upgrade every node path used by scripts still resolves.",
+      "source_ref": "source:5fd68e209e21ff2ab6ca62692a8536b1566630025a9fd87362eccfd66267360d"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/areas-report-static-bodies",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Areas Report Static Bodies",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "An area on the floor whose mask leaves out the world layer reports nothing.",
+      "added_in_version": 13,
+      "concept": "From 4.5 with Jolt, Area3D always reports static bodies. Choose what triggers it with collision layers and masks.",
+      "failure_mode": "Triggers fire at once because they touch the floor.",
+      "verification_check": "An area on the floor whose mask leaves out the world layer reports nothing.",
+      "source_ref": "source:5fd68e209e21ff2ab6ca62692a8536b1566630025a9fd87362eccfd66267360d"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/reversed-depth-in-shaders",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Reversed Depth In Shaders",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "A depth test shader shows near objects bright and the sky at 0.",
+      "added_in_version": 13,
+      "concept": "From 4.3 depth is 1 near the camera and 0 far away. Fix every shader that writes POSITION or compares the depth texture.",
+      "failure_mode": "Full-screen effects disappear or fog covers the near objects.",
+      "verification_check": "A depth test shader shows near objects bright and the sky at 0.",
+      "source_ref": "source:8867705bfa0a71dfed1868ed12e77105aed00922b4718f7601ddffb37194ff1e"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/godot/glow-and-fog-after-upgrade",
+      "parent": "game-dev/application-toolchains/game-engines/godot",
+      "title": "Glow And Fog After Upgrade",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The same view before and after the upgrade is compared side by side and matches the look you want.",
+      "added_in_version": 13,
+      "concept": "After moving to 4.6 set glow and volumetric fog again: glow now blends with Screen and both look brighter.",
+      "failure_mode": "Highlights wash out and distant scenery turns white.",
+      "verification_check": "The same view before and after the upgrade is compared side by side and matches the look you want.",
+      "source_ref": "source:c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+    },
+    {
+      "id": "game-dev/application-toolchains/blender/f-curves-live-in-slots",
+      "parent": "game-dev/application-toolchains/blender",
+      "title": "F-curves Live In Slots",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The script finds the curves of an animated object in the installed version.",
+      "added_in_version": 13,
+      "concept": "In Blender 5 read curves with bpy_extras.anim_utils.action_get_channelbag_for_slot(action, slot).fcurves. action.fcurves and action.groups are gone.",
+      "failure_mode": "AttributeError in every older animation or retargeting script.",
+      "verification_check": "The script finds the curves of an animated object in the installed version.",
+      "source_ref": "source:06b614812e50a8260ec13e12d5e5d31a0bf092005cda0fef13b15146c29a4539"
+    },
+    {
+      "id": "game-dev/application-toolchains/blender/removed-mesh-and-bone-calls",
+      "parent": "game-dev/application-toolchains/blender",
+      "title": "Removed Mesh And Bone Calls",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Both calls work in the installed version and the old ones fail.",
+      "added_in_version": 13,
+      "concept": "Use mesh.corner_normals instead of calc_normals_split, and armature.collections instead of armature.layers.",
+      "failure_mode": "Export scripts written for Blender 3 stop with an AttributeError.",
+      "verification_check": "Both calls work in the installed version and the old ones fail.",
+      "source_ref": "lab:stress.py"
+    },
+    {
+      "id": "game-dev/application-toolchains/blender/renderer-name",
+      "parent": "game-dev/application-toolchains/blender",
+      "title": "Renderer Name",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The script picks a name from the list the installed version offers.",
+      "added_in_version": 13,
+      "concept": "Ask Blender for the renderer name instead of writing it down: it was BLENDER_EEVEE_NEXT in some 4.x versions and is BLENDER_EEVEE in 5.0 and later.",
+      "failure_mode": "Preview scripts stop with \"enum not found\".",
+      "verification_check": "The script picks a name from the list the installed version offers.",
+      "source_ref": "source:06b614812e50a8260ec13e12d5e5d31a0bf092005cda0fef13b15146c29a4539"
+    },
+    {
+      "id": "game-dev/application-toolchains/asset-libraries-formats/gltf/byte-weights-add-to-255",
+      "parent": "game-dev/application-toolchains/asset-libraries-formats/gltf",
+      "title": "Byte Weights Add To 255",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+      "added_in_version": 13,
+      "concept": "When weights are stored as bytes, round down and give the rest to the largest one, so the four add to exactly 255.",
+      "failure_mode": "The validator reports ACCESSOR_WEIGHTS_NON_NORMALIZED and the skin shrinks a little.",
+      "verification_check": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+      "source_ref": "source:0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+    },
+    {
+      "id": "game-dev/application-toolchains/asset-libraries-formats/gltf/key-times-always-rise",
+      "parent": "game-dev/application-toolchains/asset-libraries-formats/gltf",
+      "title": "Key Times Always Rise",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "0 validator errors; two keys at one time gave ACCESSOR_ANIMATION_INPUT_NON_INCREASING.",
+      "added_in_version": 13,
+      "concept": "Every key time must be later than the one before it. For an instant change use STEP or put the second key one frame later.",
+      "failure_mode": "Some programs refuse the clip, others jump or divide by zero.",
+      "verification_check": "0 validator errors; two keys at one time gave ACCESSOR_ANIMATION_INPUT_NON_INCREASING.",
+      "source_ref": "source:0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+    },
+    {
+      "id": "game-dev/application-toolchains/asset-libraries-formats/gltf/v-starts-at-the-top",
+      "parent": "game-dev/application-toolchains/asset-libraries-formats/gltf",
+      "title": "V Starts At The Top",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "V 0.9 in Blender is 0.1 in the file.",
+      "added_in_version": 13,
+      "concept": "glTF measures V from the top of the picture and Blender from the bottom: v_gltf = 1 - v_blender. The exporter does it for you, so never flip twice.",
+      "failure_mode": "Textures are upside down, or only the symmetric ones look right.",
+      "verification_check": "V 0.9 in Blender is 0.1 in the file.",
+      "source_ref": "source:0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+    },
+    {
+      "id": "game-dev/application-toolchains/asset-libraries-formats/gltf/mirrored-nodes-turn-faces",
+      "parent": "game-dev/application-toolchains/asset-libraries-formats/gltf",
+      "title": "Mirrored Nodes Turn Faces",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "det(world matrix) is positive for every mesh node, or the importer flips the triangles when it is not.",
+      "added_in_version": 13,
+      "concept": "A node with a negative scale on one or three axes turns the front side of its triangles around. Apply the mirror to the mesh, or make sure your own importer flips the order.",
+      "failure_mode": "Mirrored parts are invisible or lit from the inside.",
+      "verification_check": "det(world matrix) is positive for every mesh node, or the importer flips the triangles when it is not.",
+      "source_ref": "source:0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+    },
+    {
+      "id": "game-dev/application-toolchains/game-engines/unreal-engine/changed-defaults-in-5-5",
+      "parent": "game-dev/application-toolchains/game-engines/unreal-engine",
+      "title": "Changed Defaults In 5.5",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "The three settings are read in the upgraded project and written down.",
+      "added_in_version": 13,
+      "concept": "After moving to Unreal 5.5 check three things: Vulkan ray tracing is on, Control Rig tracks added later now run after the existing ones, and vr.PixelDensity became xr.SecondaryScreenPercentage.HMDRenderTarget (100 is normal).",
+      "failure_mode": "Higher GPU cost on Vulkan, changed poses, and a headset setting that no longer works.",
+      "verification_check": "The three settings are read in the upgraded project and written down.",
+      "source_ref": "source:1b413325e37a679d52298ec10898881c421c34469af40a820266b5aed93f71c9"
     }
   ],
   "legacy_mapping": {

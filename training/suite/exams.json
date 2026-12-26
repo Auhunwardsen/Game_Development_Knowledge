@@ -339,6 +339,27 @@
    "caught": 1800,
    "newly_verified": 2,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "931",
+    "932",
+    "933",
+    "934",
+    "935",
+    "936",
+    "937",
+    "938"
+   ],
+   "checks": 197,
+   "checks_with_broken_twins": 179,
+   "passed": 1576,
+   "graded": 1576,
+   "faults": 2008,
+   "caught": 2008,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1107,8 +1128,8 @@
   "prop/normals_outward": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "prop/uv_coverage": {
    "briefs": 8,
@@ -1227,8 +1248,8 @@
   "loop/no_click": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "loop/stereo_in_phase": {
    "briefs": 8,
@@ -1269,8 +1290,8 @@
   "texture_set/normal_y_direction": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "texture_set/compressed_format": {
    "briefs": 8,
@@ -1329,14 +1350,14 @@
   "lod_set/bone_cap": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "lod_set/draw_calls": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "lod_set/texture_memory": {
    "briefs": 8,
@@ -1383,8 +1404,8 @@
   "uv_sheet/islands_do_not_overlap": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "uv_sheet/gap_between_islands": {
    "briefs": 8,
@@ -1429,6 +1450,66 @@
    "caught": 16
   },
   "lod_switch/each_level_saves_triangles": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lightmap_mesh/second_uv_is_unique": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lightmap_mesh/lightmap_gap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "rig_clip/weights_capped_and_whole": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "rig_clip/clip_spans_whole_frames": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "shader_bind/one_binding_each": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "shader_bind/cpu_layout_matches": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "stem_set/stems_same_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "stem_set/stems_add_up_to_the_mix": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "rule_tables/layers_agree_both_ways": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "rule_tables/level_can_be_finished": {
    "briefs": 8,
    "passed": 8,
    "faults": 16,

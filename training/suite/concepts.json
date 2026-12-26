@@ -275,6 +275,8 @@
   "updated": "2026-12-25",
   "exams": [
    "door/texture_even",
+   "lightmap_mesh/lightmap_gap",
+   "lightmap_mesh/second_uv_is_unique",
    "uv_sheet/even_texel_density",
    "uv_sheet/gap_between_islands",
    "uv_sheet/islands_do_not_overlap"
@@ -392,11 +394,13 @@
   "check": "lab/app_checks.py"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/tracking": {
-  "concept": "Track many small high-contrast points and drop any that drift.",
-  "test": "Tracks survive a forward and backward check.",
-  "status": "draft",
+  "concept": "Track every point forward and then backward, and drop points that miss their start by more than 1.5 pixels before you average the motion.",
+  "test": "With 30% of the points drifting by 4 to 12 pixels, the camera motion is right within 0.3 pixels; with all points kept it was right in 1 case of 11.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "tracked points drift slide footage camera solve"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/multi-view-geometry": {
   "concept": "Depth needs the camera to move sideways, not only rotate.",
@@ -461,11 +465,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/clothing": {
-  "concept": "Copy body weights to clothes and remove hidden body faces under them.",
-  "test": "No skin pokes through in the walk and crouch tests.",
-  "status": "draft",
+  "concept": "Copy the body weights to cloth that lies on the skin, offset 4 to 8 mm outward. Keep the bend zone longer than limb radius x bend angle in radians (6 cm x 1.57 = 9.4 cm), or the inside folds through itself.",
+  "test": "Bend to 90 degrees: no cloth point goes under the skin. Cloth with its own softer weights goes under every time.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "shirt jacket pants clip through skin pokes out when arm bends clothes"
  },
  "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/creature-anatomy": {
   "concept": "Borrow joint layout from a real animal with similar size and movement.",
@@ -519,7 +525,8 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "door chest jumps shifts when swapped open closed model broken version"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/attachment-points": {
   "concept": "Before export, move and turn each held item so its grip sits at the origin with one fixed axis rule. Then item world transform = socket transform, with no offset per item.",
@@ -527,7 +534,8 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "every weapon needs own offset hand socket grip rotated wrong"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/collisions": {
   "concept": "Use a few simple hulls, not the visible mesh, and leave room for hands.",
@@ -557,11 +565,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment/virtual-equipment-attachment": {
-  "concept": "Attach by hand and back sockets with a short blend between them.",
-  "test": "The item never pops or floats when equipped.",
-  "status": "draft",
+  "concept": "Move an item between sockets with an ease u*u*(3-2u) over 8 to 15 frames at 60 fps. The fastest frame then covers 1.5 / frames of the way.",
+  "test": "No frame moves the item more than 1.5 times the even step. Switching the parent in one frame moves it the whole way.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "sword gun item pops snaps teleports into hand from back"
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment/game-only-cooldown-feedback": {
   "concept": "Show readiness with shape, light and sound, not color alone.",
@@ -620,6 +630,7 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "rig_clip/weights_capped_and_whole",
    "skin_loop/bind_matches_rest",
    "skin_loop/loop_has_no_hitch"
   ]
@@ -643,7 +654,8 @@
   "exams": [
    "biped/knees_bend_forward"
   ],
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "knee elbow bends backwards ik flips hyperextend"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes": {
   "concept": "Add shapes at bent elbows, knees and shoulders driven by joint angle. Source: Pose-driven corrections reduce collapse at elbows, knees and hips; results depend on training bodies. Add corrective shapes at these three joints first.",
@@ -722,11 +734,13 @@
   "check": "exams/ biped/sprint_shorter_contact_more_lean"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn": {
-  "concept": "Plant the outside foot and lower the body before changing direction.",
-  "test": "Stopping distance matches the controller.",
-  "status": "draft",
+  "concept": "Stopping distance is speed x speed / (2 x braking): 5 m/s with 10 m/s2 takes 1.25 m. Scale the stop clip travel to that number.",
+  "test": "The clip ends within 2 cm of the controller. A clip played as made was right in 1 case of 47.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "slides on ice when stopping keeps moving after letting go brake distance skid"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes": {
   "concept": "Set the hips from the lower foot, then place each foot with IK. As a guide, climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52.",
@@ -758,7 +772,8 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "foot tilted wrong rocks uneven ground slope feet"
  },
  "game-dev/rigging-and-animation/everyday-human-motion": {
   "concept": "People look, shift weight, then move; skipping these looks robotic.",
@@ -857,11 +872,13 @@
   ]
  },
  "game-dev/rigging-and-animation/cinematic-stunts/balance": {
-  "concept": "Keep the center over the support area, or show arms and steps recovering it.",
-  "test": "Off-balance frames always lead to a recovery or fall.",
-  "status": "draft",
+  "concept": "A body stays up if its center plus speed / sqrt(9.81 / leg length) is over the foot. Position alone is not enough: at 0.5 m/s and 0.95 m legs that point is 16 cm ahead.",
+  "test": "Predicts whether a body falls within 1.5 s. Looking only at the center was right in 56% of cases, close to guessing. Cases within 2 cm of the edge are not counted.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "leans too far should fall over looks fake off balance"
  },
  "game-dev/rigging-and-animation/cinematic-stunts/staged-fall": {
   "concept": "Land in sequence along the body to spread the fall.",
@@ -979,11 +996,13 @@
   "check": "exams/ runtime/effect_matches_pose_at_any_speed"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/interruption": {
-  "concept": "Mark which frames can be cancelled and by what.",
-  "test": "Interrupts never leave a stuck effect or state.",
-  "status": "draft",
+  "concept": "Give every move one exit function that stops its effects and sounds, and call it for each way out: finished, cancelled, hit or removed.",
+  "test": "After 60 random frames with cancels, the count of running effects is 0. Cleaning up only at the normal end left some in 99% of runs.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "effect fire trail sound keeps playing after attack cancelled stuck"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions": {
   "concept": "Let the game rules own the state and the animation follow it.",
@@ -1031,11 +1050,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/expressive-emotes/secondary-motion": {
-  "concept": "Let loose parts follow late and settle after the body stops.",
-  "test": "Overlap ends within a second of stopping.",
-  "status": "draft",
+  "concept": "Drive loose parts with a spring of 8 to 16 rad/s and 45 to 70% of critical damping: x\"= -w*w*x - 2*z*w*x'. Step it at 240 Hz or more.",
+  "test": "After the body stops the part is under 5% of its swing within 1 s. With 3 to 8% damping it never was.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "hair cape tail antenna wobble jiggle forever never settles stiff"
  },
  "game-dev/rigging-and-animation/expressive-emotes/lip-sync": {
   "concept": "Always close the lips for M, B and P, and when unsure make the mouth move slightly too much rather than too little.",
@@ -1061,7 +1082,8 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "mocap markers swap gaps noisy jitter clean order"
  },
  "game-dev/rigging-and-animation/motion-systems/contact-detection": {
   "concept": "Combine foot height, speed and a minimum duration to avoid flicker.",
@@ -1090,7 +1112,8 @@
   "exams": [
    "runtime/feet_stay_planted_in_engine"
   ],
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "moves twice too fast root and code both move character slides"
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
   "concept": "Match foot positions and velocities, hip velocity and a few future path points against stored poses, and jump only when a clearly better match exists. Memory grows with every clip added.",
@@ -1203,7 +1226,8 @@
    "e2f21562a8f3e27daa1f98f9e9f3b9a6022b741bd5c4558548cf586f7a1644fd"
   ],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "cracks holes gaps between terrain chunks tiles far away lod seam"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits": {
   "concept": "Fix the grid, wall thickness and door size before modeling kit parts.",
@@ -1241,7 +1265,8 @@
    "da40771ae901e714af936d826daef576342a58a58a1bfe750f7eac2145d06695"
   ],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "trees grass forest lag thousands draw calls slow"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/water": {
   "concept": "Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water.",
@@ -1365,7 +1390,10 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "rule_tables/level_can_be_finished"
+  ]
  },
  "game-dev/worlds-and-level-development/procedural-generation/terrain-variation": {
   "concept": "Mix large, medium and small noise and mask it by region.",
@@ -1522,11 +1550,13 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/materials-shaders/decals": {
-  "concept": "Fade by angle and distance, and cap how many exist.",
-  "test": "No stretching on corners and the cap holds.",
-  "status": "draft",
+  "concept": "Fade a decal by the angle between its direction and the surface: full below 49 degrees, gone at about 69 degrees (cosine 0.65 to 0.35). Stretch is 1 / cosine.",
+  "test": "No visible decal is stretched 3 times or more. Without the fade 1 in 5 was.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "bullet hole decal stretched smeared corner wall"
  },
  "game-dev/materials-and-rendering/materials-shaders/procedural-materials": {
   "concept": "Fixes energy loss and dark rings in rough matte materials at about 3 times the evaluation cost. Consider it for clay, dust and stone.",
@@ -1597,20 +1627,24 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing": {
-  "concept": "Temporal methods need correct motion data for everything that moves.",
-  "test": "No ghost trails behind a fast object.",
-  "status": "draft",
+  "concept": "Temporal smoothing must read the old image where the point was: old position = position - motion vector. Every moving object, bone and scrolling material must write one.",
+  "test": "An edge moving 1 to 4 pixels per frame with 90% history is off by under 2% on average; without motion vectors every case was over.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "ghosting trails smear behind moving objects TAA blurry"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/gpu-compute": {
-  "concept": "Per-pixel ray budgets kept quality steady, and giving an upscaler less to solve improved quality and cost. Set a fixed GPU budget and let detail vary.",
-  "test": "GPU time stays within budget during fast camera turns.",
-  "status": "draft",
+  "concept": "Dispatch (size + group - 1) / group groups in whole numbers, for each axis. For 1080 rows and groups of 8 that is 135; for 1081 it is 136.",
+  "test": "Every pixel is covered for any size. Rounding down covered everything in 1 of 70 random sizes.",
+  "status": "verified",
   "sources": [
    "8ecea79bb860f2c3307c70a11c74318989b25ea799021a0fbd68797202850b47"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "compute shader black strip edge missing pixels right bottom"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics": {
   "concept": "Light the subject and the path, and move the camera only for a reason.",
@@ -1622,11 +1656,13 @@
   "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/exposure": {
-  "concept": "Fix exposure limits so moving from dark to bright stays readable.",
-  "test": "Key objects stay visible 1 s after leaving a dark room.",
-  "status": "draft",
+  "concept": "Meter the average of the logarithm of the light, not of the light itself: exposure = 0.18 / exp(mean(log(L))).",
+  "test": "With 1% of the picture on the sun, the middle of the scene stays within one stop of mid gray. The plain average made it too dark every time.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "screen goes dark bright sun in view auto exposure too dark eye adaptation"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement": {
   "concept": "Use key, fill and rim, and give each light a visible source.",
@@ -1670,11 +1706,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/cutscene-transitions": {
-  "concept": "Blend from gameplay pose and camera, and allow skipping.",
-  "test": "Skipping leaves the same game state as watching.",
-  "status": "draft",
+  "concept": "Blend camera angles the short way: difference = ((b - a + 180) mod 360) - 180 degrees.",
+  "test": "No blend turns more than 180 degrees. Plain blending of the angles went the long way in 1 case of 4.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "cutscene camera spins around rotates wrong way long way"
  },
  "game-dev/materials-and-rendering/vfx-particles": {
   "concept": "Show gameplay meaning first, beauty second.",
@@ -1853,11 +1891,13 @@
   ]
  },
  "game-dev/audio-and-music/audio-modeling/signal-processing": {
-  "concept": "Cut problem frequencies before boosting pleasant ones.",
-  "test": "Bypass at equal loudness still prefers the result.",
-  "status": "draft",
+  "concept": "To make a sound clearer, cut the problem range first (often 200 to 500 Hz). A boost of 6 to 9 dB needs that much free headroom.",
+  "test": "A cut keeps the peak within 10% of before. The same clarity by boosting 3 and 9 kHz raised it by more in 98% of cases.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "eq boost clips distorts muddy boxy sound"
  },
  "game-dev/audio-and-music/audio-modeling/edit-and-restore": {
   "concept": "Cut at zero crossings with tiny fades and keep the raw file.",
@@ -2054,11 +2094,13 @@
   ]
  },
  "game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing": {
-  "concept": "Force every state change at random times.",
-  "test": "No silence, overlap or stuck layer in 10 minutes.",
-  "status": "draft",
+  "concept": "Test adaptive music by changing state at thousands of random times and between random pairs. Faults hide in one pair of states at one moment of the bar.",
+  "test": "12,000 random changes found a planted fault that needs one of 6 pairs in the last 0.1 to 0.4 s of a 2 s bar in all 300 runs; a fixed walk through the states never did.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "music bug only sometimes combat starts transition random"
  },
  "game-dev/audio-and-music/voice-dialogue": {
   "concept": "Record clean, name each file by the ID of its written line, plan for subtitles and let players mute single voices.",
@@ -2756,13 +2798,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/vehicles/ground-handling": {
-  "concept": "A racing simulator runs custom C++ physics at 1,000 Hz beside Godot for tire and steering detail. Run tire physics faster than the main loop when handling matters.",
-  "test": "Lap times match at 60 and 144 fps.",
-  "status": "draft",
+  "concept": "Step wheel spin at least stiffness x radius x radius / (wheel inertia x speed) times per second: 80,000 x 0.33 x 0.33 / (1 x 5) = 1,740 per second. The need rises as the car slows down.",
+  "test": "At 1.2 times that rate the wheel settles within 5% of rolling speed without swinging. At 60 steps it never did.",
+  "status": "verified",
   "sources": [
    "c176603cb0778d583ccad84a0c7054073d19b51ad6d08eb1d7a991fcdd6368b5"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "car wheels jitter shake vibrate slow speed parked creep tire"
  },
  "game-dev/physics-and-vehicles/vehicles/wheel-suspension": {
   "concept": "Helpers compute damping from spring rate, sprung mass and damping ratio, and distribute sprung mass across springs.",
@@ -2774,11 +2818,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls": {
-  "concept": "Steer toward where the player points and limit roll.",
-  "test": "New players fly through a ring within a minute.",
-  "status": "draft",
+  "concept": "Bank toward the target in proportion to the heading error and stop at 60 degrees. Let the bank make the turn.",
+  "test": "The heading settles within 3 degrees in 25 s and bank stays under 61 degrees. Without the limit that held in 1 case of 4.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "plane ship flips rolls over circles target chase"
  },
  "game-dev/physics-and-vehicles/vehicles/boats": {
   "concept": "Apply lift at several hull points from wave height, plus drag.",
@@ -2961,13 +3007,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/snapshots": {
-  "concept": "The speaker calls shared time between players the most important multiplayer concept. Stamp every snapshot with synchronized time.",
-  "test": "Clock error between clients stays under half a tick.",
-  "status": "draft",
+  "concept": "Write the server time into every snapshot, draw 200 ms in the past for 20 snapshots a second, and place each state at its own time, not at its arrival.",
+  "test": "With 80 to 125 ms delay, the drawn position is within 2 cm. Placing states at arrival time failed every time.",
+  "status": "verified",
   "sources": [
    "5726ad123635aab6ecd5998cfc1c30dc9c82576b3966b18e653dbee89664dbae"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "other players stutter lag ping jittery teleport"
  },
  "game-dev/multiplayer-and-online/session-lifecycle": {
   "concept": "Plan join, leave, crash and return as normal events.",
@@ -3288,11 +3336,13 @@
   "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts": {
-  "concept": "Anchor to edges and safe areas, not pixel positions.",
-  "test": "Layout holds from 16:10 to 32:9.",
-  "status": "draft",
+  "concept": "Anchor each element to the nearest safe corner or edge (5% inside the screen) and scale it by screen height / 1080.",
+  "test": "At six sizes from 1280 x 720 to 3440 x 1440 the element is inside the safe area and at its corner. Fixed pixel positions were right at 1920 x 1080 only.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "ui hud off screen ultrawide 4k tiny buttons cut off resolution"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/assist-settings": {
   "concept": "Let players change difficulty at any time without losing progress, with about four levels and separate help for each kind of challenge. Use respectful names.",
@@ -3409,11 +3459,13 @@
   "check": "tools/drill.py data-architecture/serialization"
  },
  "game-dev/engine-architecture/data-architecture/data-driven-design": {
-  "concept": "Validate data on save and at build.",
-  "test": "A bad value fails the build with its file and field.",
-  "status": "draft",
+  "concept": "Check every row at build time: type, range, unique ID and that each link points to an existing ID. Stop the build on the first fault.",
+  "test": "A planted fault of any of the four kinds is always found. Testing 8 of 30 rows by playing found it in 1 case of 4.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "spreadsheet table wrong number typo broke items shop json csv"
  },
  "game-dev/engine-architecture/data-architecture/schema-versions": {
   "concept": "Only add fields between versions, and never reuse a number.",
@@ -3526,7 +3578,8 @@
    "613e7b0d110a705a7d27d45b6049bdc33530cb296918818ea24ae45d4a9624b4"
   ],
   "updated": "2026-12-26",
-  "check": "exams/run.py --tier b mesh3d/gltf_validator"
+  "check": "exams/run.py --tier b mesh3d/gltf_validator",
+  "said_as": "validator says ok no errors but model wrong size inside out"
  },
  "game-dev/performance-and-platforms": {
   "concept": "Measure on the weakest target first, then fix the largest cost.",
@@ -3793,7 +3846,8 @@
    "52c14cb8cb6b5a56347f7de23f8ad159c7c6dc57264b5e89df98dcb51e54b9c6"
   ],
   "updated": "2026-12-26",
-  "check": "exams/run.py --tier b godot_scene/import_settings"
+  "check": "exams/run.py --tier b godot_scene/import_settings",
+  "said_as": "import settings reset lost for teammate clone different computer git"
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/naming-conventions": {
   "concept": "Use one prefix per asset type, lower case file names, and check names at import; mixed case breaks exports on some systems.",
@@ -4050,7 +4104,8 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "got slower new build average fps same stutter compare builds"
  },
  "game-dev/testing-release-and-operations/release-engineering": {
   "concept": "Validate target architecture and packaged runtime rather than shipping editor binaries.",
@@ -4494,7 +4549,8 @@
   "exams": [
    "godot_scene/scale_is_applied"
   ],
-  "check": "exams/ godot_scene/scale_is_applied"
+  "check": "exams/ godot_scene/scale_is_applied",
+  "said_as": "collider stretched wrong scale not applied ctrl a"
  },
  "game-dev/application-toolchains/blender/blender/workflow": {
   "concept": "Keep one source file per asset and export by script. Simple models export byte for byte the same; a beveled model came back with the same triangles in another order, so compare geometry, not file hashes.",
@@ -4670,7 +4726,8 @@
    "godot_scene/engine_name_suffixes",
    "godot_scene/scale_is_applied"
   ],
-  "check": "exams/ godot_scene/engine_name_suffixes"
+  "check": "exams/ godot_scene/engine_name_suffixes",
+  "said_as": "collision mesh visible box shows animation does not loop suffix ucx"
  },
  "game-dev/application-toolchains/game-engines/godot/validation": {
   "concept": "After godot --headless --import, load every imported scene and fail on null. Do not trust the exit code: Godot 4.8 returned 0 with a broken .glb and only wrote \"Error importing\" to the log.",
@@ -4681,7 +4738,8 @@
   "exams": [
    "game_project/paths_resolve"
   ],
-  "check": "exams/run.py --tier b godot_scene/broken_file_check"
+  "check": "exams/run.py --tier b godot_scene/broken_file_check",
+  "said_as": "import says ok success but model missing broken file build script exit code"
  },
  "game-dev/application-toolchains/game-engines/unreal-engine": {
   "concept": "UE 5.8 adds reusable Dataflow templates for physics and destruction assets; Epic compares Nanite with normal LODs. Use Dataflow templates for repeated destructible props.",
@@ -5248,7 +5306,10 @@
   "sources": [
    "3f2e566976983782c5809f7a8a9a5bb553282d9b597d638c20d69d510b13e304"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "stem_set/stems_same_length"
+  ]
  },
  "game-dev/application-toolchains/audio-editing/ardour/validation": {
   "concept": "Normalize exports to a LUFS target with a true-peak ceiling, and never trim silence on stems, which would shift them.",
@@ -5257,7 +5318,10 @@
   "sources": [
    "8b5883ba80519a3562f8efb1cc8ce8d084dfb0624fa899554dafa4325b1b5671"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "stem_set/stems_add_up_to_the_mix"
+  ]
  },
  "game-dev/application-toolchains/audio-editing/lmms": {
   "concept": "Compose loops with built-in instruments. Source: Free music workstation with piano roll, beat sequencer and over 15 built-in synthesizers. Compose original loops without paid plugins.",
@@ -5846,11 +5910,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/climb/networked-climbing-hand-contact-on-moving-platforms": {
-  "concept": "Send grips in the platform's local space with the platform's ID.",
-  "test": "Hands stay on the ledge under 150 ms of delay.",
-  "status": "draft",
+  "concept": "Send a grip as platform ID plus position in the platform's own space, rounded to 1 mm. The receiver turns it back with the platform position it has now.",
+  "test": "At 50 to 150 ms delay and 1 to 4 m/s the hand is within 1 cm of the ledge. World positions missed every time.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)",
+  "said_as": "hand floats off ledge moving platform other player online"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise": {
   "concept": "Linear blends and vector cubic interpolation are distinct mathematical options. Buffered presentation deliberately lags authoritative simulation to smooth arrival jitter.",
@@ -5916,7 +5982,8 @@
    "6865a3c861e62c7374dd8ac859163f84f5ede7b6317ef7b333998219710c65ba"
   ],
   "updated": "2026-12-26",
-  "check": "exams/run.py --tier b skin_loop/blender_fbx_root_scale"
+  "check": "exams/run.py --tier b skin_loop/blender_fbx_root_scale",
+  "said_as": "armature 100 times too big scale 100 fbx unreal tiny huge root bone"
  },
  "game-dev/worlds-and-level-development/procedural-generation/connectivity-repair": {
   "concept": "Of 86 papers, most used computed features or human play; only 11 compared with earlier systems. Report a baseline and held-out seeds for any generator.",
@@ -7030,5 +7097,240 @@
   "sources": [],
   "updated": "2026-12-26",
   "check": "training/suite/batches/0010: seven graders were fooled by hand-made files, then fixed"
+ },
+ "game-dev/rigging-and-animation/motion-systems/loops-start-at-frame-zero": {
+  "concept": "Put the first key of an exported clip on frame 0 and the last on frame N, so a 30-frame loop at 30 fps lasts exactly 1.000 s. Blender starts scenes at frame 1.",
+  "test": "The file has keys from 0.000 to 1.000 s; starting on frame 1 gave 0.033 to 1.033 s.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py loop_keys_start_at_frame_zero",
+  "said_as": "walk loop hitch stutter split second repeats blender export timeline frame 1",
+  "exams": [
+   "rig_clip/clip_spans_whole_frames"
+  ]
+ },
+ "game-dev/rigging-and-animation/skeletal-rigging/skin-weights/cut-to-four-bones-before-export": {
+  "concept": "Run Limit Total 4 and Normalize All in Blender before you judge a pose. The glTF exporter keeps only the 4 largest weights of each point and rescales them.",
+  "test": "Posed the same way, the file matches Blender within 1 mm; points with 6 bones were off by 13 mm.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py at_most_four_bones_before_export",
+  "said_as": "elbow knee shoulder caves in dents collapses looks fine in blender but wrong in engine weights influences",
+  "exams": [
+   "rig_clip/weights_capped_and_whole"
+  ]
+ },
+ "game-dev/materials-and-rendering/materials-shaders/occlusion-export-group": {
+  "concept": "To export ambient occlusion from Blender, connect the red channel to a node group named \"glTF Material Output\" with an input named Occlusion.",
+  "test": "The exported material has occlusionTexture; without the group it has none.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py occlusion_needs_its_own_output",
+  "said_as": "AO ambient occlusion missing not showing gone after export ORM gltf"
+ },
+ "game-dev/materials-and-rendering/materials-shaders/one-binding-per-resource": {
+  "concept": "Give every uniform block, texture and sampler its own set and binding number, and put loose uniforms in a block. OpenGL allows both, Vulkan does not allow loose ones.",
+  "test": "glslang, spirv-val and naga all accept the shader. With a texture and sampler on one number only naga objected.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py one_binding_for_each_resource",
+  "said_as": "bindings conflict naga vulkan compile error sampler texture same slot black texture wgsl",
+  "exams": [
+   "shader_bind/one_binding_each"
+  ]
+ },
+ "game-dev/materials-and-rendering/materials-shaders/uniform-array-stride": {
+  "concept": "In a uniform block every array element takes 16 bytes, so float[4] is 64 bytes. Use vec4 arrays and write one value per 16 bytes from the program. WGSL refuses array<f32>.",
+  "test": "glslang reports ArrayStride 16, and the offsets the program writes to are the same.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py uniform_arrays_step_16_bytes",
+  "said_as": "garbage wrong values uniform buffer array lights padding alignment std140 ubo first value only",
+  "exams": [
+   "shader_bind/cpu_layout_matches"
+  ]
+ },
+ "game-dev/audio-and-music/audio-modeling/loop-length-through-codecs": {
+  "concept": "Ship loops as WAV, FLAC or Ogg Vorbis and compare the decoded sample count with the source. MP3 without its length tag added 1,920 samples (40 ms) and AAC added 256.",
+  "test": "96,000 samples in, 96,000 out.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py loop_length_survives_the_codec",
+  "said_as": "music loop gap click silence mp3 ogg aac seamless"
+ },
+ "game-dev/physics-and-vehicles/physics-destruction/stability/fixed-spawn-order": {
+  "concept": "For repeatable physics keep three things fixed: the order in which bodies are created, the tick rate and the engine named in the project file. Sort by ID before creating them.",
+  "test": "24 boxes end in the same state hash at 60 and 144 frames per second; reversed order or 120 ticks gave another one.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py same_spawn_order_same_result",
+  "said_as": "replay desync out of sync different every run physics not deterministic boxes land"
+ },
+ "game-dev/application-toolchains/game-engines/godot/physics-engine-for-old-projects": {
+  "concept": "Write physics/3d/physics_engine into project.godot. Since 4.6 only new projects start with Jolt; upgraded or hand-made project files keep the older engine.",
+  "test": "ProjectSettings returns the engine you expect at start; without the line it returned DEFAULT and the end state differed.",
+  "status": "verified",
+  "sources": [
+   "c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py name_the_physics_engine",
+  "said_as": "jolt upgrade physics feels different after update stacks fall"
+ },
+ "game-dev/application-toolchains/game-engines/godot/boundary-plane-sign": {
+  "concept": "From Godot 4.7 with Jolt, WorldBoundaryShape3D with Plane(UP, d) has its surface at y = +d. Projects from 4.6 must flip the sign.",
+  "test": "With d = 1 a 0.5 m box rests with its center near y = 1.25.",
+  "status": "verified",
+  "sources": [
+   "049ff049414ba748f78290dee0f453de21e27e355f3e50b569fafe35f13a59fc"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py boundary_plane_sits_at_plus_d",
+  "said_as": "falls through floor ground plane after upgrade world boundary jolt"
+ },
+ "game-dev/application-toolchains/game-engines/godot/mesh-skeleton-path": {
+  "concept": "Set MeshInstance3D.skeleton yourself when you build a character in code. Since 4.6 its default is empty; before it was the parent node.",
+  "test": "A new MeshInstance3D has an empty skeleton path, and the setup code sets it.",
+  "status": "verified",
+  "sources": [
+   "c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "t-pose stuck character not animating mesh does not follow bones created in code"
+ },
+ "game-dev/application-toolchains/game-engines/godot/skeleton-import-version": {
+  "concept": "Keep the .import file when you upgrade past 4.5: known 3D files keep the old skeleton layout, files without one get the new layout. Change Naming Version on purpose, one file at a time.",
+  "test": "After the upgrade every node path used by scripts still resolves.",
+  "status": "verified",
+  "sources": [
+   "5fd68e209e21ff2ab6ca62692a8536b1566630025a9fd87362eccfd66267360d"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "node paths broken after upgrade bones renamed missing reimport"
+ },
+ "game-dev/application-toolchains/game-engines/godot/areas-report-static-bodies": {
+  "concept": "From 4.5 with Jolt, Area3D always reports static bodies. Choose what triggers it with collision layers and masks.",
+  "test": "An area on the floor whose mask leaves out the world layer reports nothing.",
+  "status": "verified",
+  "sources": [
+   "5fd68e209e21ff2ab6ca62692a8536b1566630025a9fd87362eccfd66267360d"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "trigger area fires at start touches floor ground jolt body entered",
+  "exams": [
+   "rule_tables/layers_agree_both_ways"
+  ]
+ },
+ "game-dev/application-toolchains/game-engines/godot/reversed-depth-in-shaders": {
+  "concept": "From 4.3 depth is 1 near the camera and 0 far away. Fix every shader that writes POSITION or compares the depth texture.",
+  "test": "A depth test shader shows near objects bright and the sky at 0.",
+  "status": "verified",
+  "sources": [
+   "8867705bfa0a71dfed1868ed12e77105aed00922b4718f7601ddffb37194ff1e"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "post effect fullscreen quad gone vanished depth texture inverted fog upgrade"
+ },
+ "game-dev/application-toolchains/game-engines/godot/glow-and-fog-after-upgrade": {
+  "concept": "After moving to 4.6 set glow and volumetric fog again: glow now blends with Screen and both look brighter.",
+  "test": "The same view before and after the upgrade is compared side by side and matches the look you want.",
+  "status": "verified",
+  "sources": [
+   "c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "bloom too bright washed out white glow fog after update"
+ },
+ "game-dev/application-toolchains/blender/f-curves-live-in-slots": {
+  "concept": "In Blender 5 read curves with bpy_extras.anim_utils.action_get_channelbag_for_slot(action, slot).fcurves. action.fcurves and action.groups are gone.",
+  "test": "The script finds the curves of an animated object in the installed version.",
+  "status": "verified",
+  "sources": [
+   "06b614812e50a8260ec13e12d5e5d31a0bf092005cda0fef13b15146c29a4539",
+   "f7822021d78f7f237200dd1ffb3dbea48816e86da0365857fd87097ddf1dd31b"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py blender_api_curves",
+  "said_as": "AttributeError Action object has no attribute fcurves keyframes script python 5.0 slotted actions"
+ },
+ "game-dev/application-toolchains/blender/removed-mesh-and-bone-calls": {
+  "concept": "Use mesh.corner_normals instead of calc_normals_split, and armature.collections instead of armature.layers.",
+  "test": "Both calls work in the installed version and the old ones fail.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py blender_api_normals",
+  "said_as": "AttributeError calc_normals_split auto smooth armature layers old add-on script broken"
+ },
+ "game-dev/application-toolchains/blender/renderer-name": {
+  "concept": "Ask Blender for the renderer name instead of writing it down: it was BLENDER_EEVEE_NEXT in some 4.x versions and is BLENDER_EEVEE in 5.0 and later.",
+  "test": "The script picks a name from the list the installed version offers.",
+  "status": "verified",
+  "sources": [
+   "06b614812e50a8260ec13e12d5e5d31a0bf092005cda0fef13b15146c29a4539"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py blender_api_engine",
+  "said_as": "EEVEE_NEXT enum not found render engine script"
+ },
+ "game-dev/application-toolchains/asset-libraries-formats/gltf/byte-weights-add-to-255": {
+  "concept": "When weights are stored as bytes, round down and give the rest to the largest one, so the four add to exactly 255.",
+  "test": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+  "status": "verified",
+  "sources": [
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py byte_weights_add_to_255",
+  "said_as": "validator skin weights not normalized error quantized"
+ },
+ "game-dev/application-toolchains/asset-libraries-formats/gltf/key-times-always-rise": {
+  "concept": "Every key time must be later than the one before it. For an instant change use STEP or put the second key one frame later.",
+  "test": "0 validator errors; two keys at one time gave ACCESSOR_ANIMATION_INPUT_NON_INCREASING.",
+  "status": "verified",
+  "sources": [
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py key_times_always_rise",
+  "said_as": "two keyframes same time validator error animation input"
+ },
+ "game-dev/application-toolchains/asset-libraries-formats/gltf/v-starts-at-the-top": {
+  "concept": "glTF measures V from the top of the picture and Blender from the bottom: v_gltf = 1 - v_blender. The exporter does it for you, so never flip twice.",
+  "test": "V 0.9 in Blender is 0.1 in the file.",
+  "status": "verified",
+  "sources": [
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/stress.py v_axis_is_flipped_on_export",
+  "said_as": "texture upside down flipped vertically uv"
+ },
+ "game-dev/application-toolchains/asset-libraries-formats/gltf/mirrored-nodes-turn-faces": {
+  "concept": "A node with a negative scale on one or three axes turns the front side of its triangles around. Apply the mirror to the mesh, or make sure your own importer flips the order.",
+  "test": "det(world matrix) is positive for every mesh node, or the importer flips the triangles when it is not.",
+  "status": "verified",
+  "sources": [
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "mirrored part invisible inside out see through backface culling negative scale"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/changed-defaults-in-5-5": {
+  "concept": "After moving to Unreal 5.5 check three things: Vulkan ray tracing is on, Control Rig tracks added later now run after the existing ones, and vr.PixelDensity became xr.SecondaryScreenPercentage.HMDRenderTarget (100 is normal).",
+  "test": "The three settings are read in the upgraded project and written down.",
+  "status": "verified",
+  "sources": [
+   "1b413325e37a679d52298ec10898881c421c34469af40a820266b5aed93f71c9"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "unreal upgrade 5.5 slower vulkan ray tracing control rig pose changed vr resolution"
  }
 }

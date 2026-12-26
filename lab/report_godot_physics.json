@@ -160,9 +160,9 @@
    "frames_until_map_updated": 1,
    "end_gap_m": 6.75
   },
-  "bake_ms_cell_0.25": 0.9,
-  "bake_ms_cell_0.10": 5.4,
-  "bake_ms_cell_0.05": 22.7
+  "bake_ms_cell_0.25": 1.8,
+  "bake_ms_cell_0.10": 10.3,
+  "bake_ms_cell_0.05": 43.3
  },
  "camera": {
   "blocked_length_m": 1.69,
@@ -228,12 +228,12 @@
  "predictor": {
   "cases": 20,
   "max_difference_from_training_code_m": 0.000028,
-  "microseconds_per_player": 63.5
+  "microseconds_per_player": 112.5
  },
  "gated": {
   "cases": 20,
   "max_difference_from_training_code_m": 0.000009,
-  "microseconds_per_player": 264.5
+  "microseconds_per_player": 476.5
  },
  "debris": {
   "left_after_15_s_without_rule": 80,
@@ -252,14 +252,14 @@
  },
  "performance": {
   "note": "2 shared cloud CPU cores, headless; compare ratios only",
-  "typed_loop_ms": 26.371,
-  "untyped_loop_ms": 60.473,
-  "physics_ms_per_step_100_boxes": 0.302,
-  "after_sleep_100": 0.004,
-  "physics_ms_per_step_400_boxes": 1.054,
-  "after_sleep_400": 0.004,
-  "physics_ms_per_step_1600_boxes": 6.081,
-  "after_sleep_1600": 0.095
+  "typed_loop_ms": 31.802,
+  "untyped_loop_ms": 85.273,
+  "physics_ms_per_step_100_boxes": 0.423,
+  "after_sleep_100": 0.006,
+  "physics_ms_per_step_400_boxes": 1.295,
+  "after_sleep_400": 0.005,
+  "physics_ms_per_step_1600_boxes": 8.883,
+  "after_sleep_1600": 0.107
  },
  "failures": []
 }

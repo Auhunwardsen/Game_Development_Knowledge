@@ -45,6 +45,7 @@ def uv_sheet(path,b,r,F=None):
   g=np.stack(np.meshgrid(np.linspace(0,1,n+1),np.linspace(0,1,n+1)),-1).reshape(-1,2);v=np.array(p)+g[:,:1]*a*np.array(ux)+g[:,1:]*c*np.array(uy);sx=sy=k;x0,y0=ox,oy
   if F=='islands_stacked' and i==5:x0,y0=at[4]
   if F=='islands_overlap_by_a_sliver' and i==1:x0-=pad+3
+  if F=='half_a_percent_overlap' and i==5:x0-=pad+.005*T*T/(d*k)
   if F=='no_gap_between_islands' and i:x0-=pad*(i%4 if i<4 else i-4)
   if F=='gap_two_texels_short' and i==1:x0-=3
   if F=='one_island_three_times_smaller' and i==4:sx=sy=k/3

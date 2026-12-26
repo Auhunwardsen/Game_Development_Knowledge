@@ -57,7 +57,7 @@ def safe(f,names):
   try:return f(p,b)
   except Exception as e:return [(n,str(e)[:80],'a readable file',False) for n in names]
  return g
-FAULTS=dict(sfx={'wrong_sample_rate':'sample_format','intersample_over':'true_peak','too_quiet':'loudness_range','dc_offset':'no_dc_offset','dead_tail_left_on':'tail_trimmed','silence_before_the_sound':'starts_at_once','clipped_then_turned_down':'not_clipped'},loop={'wrong_sample_rate':'sample_format','clipped':'true_peak','too_loud':'loudness_range','dc_offset':'no_dc_offset','cut_mid_cycle':'no_click','one_side_inverted':'stereo_in_phase'})
+FAULTS=dict(sfx={'wrong_sample_rate':'sample_format','intersample_over':'true_peak','too_quiet':'loudness_range','dc_offset':'no_dc_offset','dead_tail_left_on':'tail_trimmed','silence_before_the_sound':'starts_at_once','clipped_then_turned_down':'not_clipped'},loop={'wrong_sample_rate':'sample_format','clipped':'true_peak','too_loud':'loudness_range','dc_offset':'no_dc_offset','cut_mid_cycle':'no_click','two_ms_cut_at_the_seam':'no_click','one_side_inverted':'stereo_in_phase'})
 GRADE={k:safe(f,list(dict.fromkeys(FAULTS[k].values()))) for k,f in dict(sfx=sfx,loop=loop).items()}
 EXT=dict(sfx='.wav',loop='.wav')
 # ---- Tier B: real programs ----
