@@ -1,0 +1,637 @@
+{
+ "files": {
+  "SFX_Grenade_Explode.wav": {
+   "length_and_format": {
+    "value": [
+     ".wav",
+     48000,
+     1,
+     72000
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 72000 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -1.5,
+     0.0,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.0,
+     0.0,
+     0.082
+    ],
+    "limit": "starts and ends in silence (under 1% of the peak), loudest within 0.12 s",
+    "passed": true
+   }
+  },
+  "SFX_Grenade_PinPull.wav": {
+   "length_and_format": {
+    "value": [
+     ".wav",
+     48000,
+     1,
+     14400
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 14400 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -3.0,
+     0.0,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.0,
+     0.0,
+     0.087
+    ],
+    "limit": "starts and ends in silence (under 1% of the peak), loudest within 0.15 s",
+    "passed": true
+   }
+  },
+  "SFX_Rifle_Mag_Click.wav": {
+   "length_and_format": {
+    "value": [
+     ".wav",
+     48000,
+     1,
+     12000
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 12000 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -3.0,
+     0.0,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.0,
+     0.0,
+     0.074
+    ],
+    "limit": "starts and ends in silence (under 1% of the peak), loudest within 0.1 s",
+    "passed": true
+   }
+  },
+  "SFX_Rifle_Shot_Dry.wav": {
+   "length_and_format": {
+    "value": [
+     ".wav",
+     48000,
+     1,
+     19200
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 19200 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -1.5,
+     0.0,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.0,
+     0.0,
+     0.019
+    ],
+    "limit": "starts and ends in silence (under 1% of the peak), loudest within 0.02 s",
+    "passed": true
+   }
+  },
+  "SFX_Truck_Engine_Idle_Loop.ogg": {
+   "length_and_format": {
+    "value": [
+     ".ogg",
+     48000,
+     1,
+     192000
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 192000 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -5.35,
+     1e-05,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.05,
+     0.51,
+     -17.9
+    ],
+    "limit": "step at the seam at most 1.5 times a usual large one, no 30 ms hole around it (over 0.25 of the usual level), -18 LUFS within 0.5",
+    "passed": true
+   }
+  },
+  "SFX_Truck_Engine_Idle_Loop.wav": {
+   "length_and_format": {
+    "value": [
+     ".wav",
+     48000,
+     1,
+     192000
+    ],
+    "limit": "WAV or Ogg Vorbis, 48 kHz mono, exactly 192000 samples",
+    "passed": true
+   },
+   "true_peak_and_dc": {
+    "value": [
+     -5.44,
+     0.0,
+     0
+    ],
+    "limit": "true peak at most -1 dBTP, mean under 0.001, no clipped sample",
+    "passed": true
+   },
+   "clean_ends": {
+    "value": [
+     0.05,
+     0.51,
+     -18.0
+    ],
+    "limit": "step at the seam at most 1.5 times a usual large one, no 30 ms hole around it (over 0.25 of the usual level), -18 LUFS within 0.5",
+    "passed": true
+   }
+  },
+  "SK_FragGrenade.glb": {
+   "triangle_budgets": {
+    "value": [
+     3332,
+     1558,
+     676
+    ],
+    "limit": "LOD0 at most 3500, LOD1 at most 50% and LOD2 at most 25% of it",
+    "passed": true
+   },
+   "size_and_ground": {
+    "value": [
+     0.061,
+     0.1,
+     0.067,
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "limit": "meters within [(0.05, 0.09), (0.09, 0.11), (0.05, 0.09)]; lowest point of LOD0 within 2 mm of 0, LOD1 and LOD2 within 15 mm",
+    "passed": true
+   },
+   "closed_solids": {
+    "value": [
+     [
+      0,
+      157.2
+     ],
+     [
+      0,
+      154.6
+     ],
+     [
+      0,
+      150.3
+     ]
+    ],
+    "limit": "0 open edges and a positive volume at every detail level",
+    "passed": true
+   },
+   "flat_faces_shade_flat": {
+    "value": 7.9,
+    "limit": "degrees between corner normals and the face, at most 17 on every face wider than 3 mm; narrower ones are bevels and round shoulders",
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": [
+     39.19,
+     44.57,
+     49.18
+    ],
+    "limit": "pixels per cm (3%, middle, 97% of the surface): middle within (20, 80), the others within 20% of it",
+    "passed": true
+   },
+   "bones_and_weights": {
+    "value": [
+     1,
+     0.0
+    ],
+    "limit": "the bones of the brief, 1 to 4 influences per point, weights that add to 1",
+    "passed": true
+   },
+   "joint_axes": {
+    "value": "ok",
+    "limit": "every joint has X left, Y up, Z forward within 0.1 degrees; wheels turn around their own middle",
+    "passed": true
+   },
+   "orm_with_occlusion": {
+    "value": [
+     1024,
+     [
+      113.6,
+      46.4,
+      122.8
+     ]
+    ],
+    "limit": "1024 px, one ORM picture for occlusion, roughness and metal, each channel with content",
+    "passed": true
+   },
+   "metal_is_on_or_off": {
+    "value": [
+     0.0,
+     0.336,
+     0.0
+    ],
+    "limit": "share of the surface with half metal (at most 0.02), with metal (0.002 to 0.8), and mirror smooth (at most 0.02)",
+    "passed": true
+   },
+   "clip_frames": {
+    "value": "ok",
+    "limit": "first key on frame 0, last key on frame 30 at 30 fps",
+    "passed": true
+   },
+   "moving_parts": {
+    "value": "ok",
+    "limit": "pin leaves along its own axis, and the lever opens only after it is 30 mm out",
+    "passed": true
+   },
+   "collision_hull": {
+    "value": [
+     1,
+     -0.6
+    ],
+    "limit": "UCX_SK_FragGrenade: closed, convex, and the body no more than 4 mm outside",
+    "passed": true
+   }
+  },
+  "SK_Rifle_Carbine.glb": {
+   "triangle_budgets": {
+    "value": [
+     10820,
+     4644,
+     740
+    ],
+    "limit": "LOD0 at most 18000, LOD1 at most 50% and LOD2 at most 25% of it",
+    "passed": true
+   },
+   "size_and_ground": {
+    "value": [
+     0.056,
+     0.342,
+     0.839
+    ],
+    "limit": "width, height, length in meters within [(0.04, 0.08), (0.25, 0.4), (0.7, 0.95)]; the grip or receiver holds the origin",
+    "passed": true
+   },
+   "closed_solids": {
+    "value": [
+     [
+      0,
+      2883.5
+     ],
+     [
+      0,
+      2885.9
+     ],
+     [
+      0,
+      2828.6
+     ]
+    ],
+    "limit": "0 open edges and a positive volume at every detail level",
+    "passed": true
+   },
+   "flat_faces_shade_flat": {
+    "value": 0.0,
+    "limit": "degrees between corner normals and the face, at most 17 on every face wider than 8.5 mm; narrower ones are bevels and round shoulders",
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": [
+     18.23,
+     18.23,
+     18.27
+    ],
+    "limit": "pixels per cm (3%, middle, 97% of the surface): middle within (10.24, 20.48), the others within 20% of it",
+    "passed": true
+   },
+   "bones_and_weights": {
+    "value": [
+     1,
+     0.0
+    ],
+    "limit": "the bones of the brief, 1 to 4 influences per point, weights that add to 1",
+    "passed": true
+   },
+   "joint_axes": {
+    "value": "ok",
+    "limit": "every joint has X left, Y up, Z forward within 0.1 degrees; wheels turn around their own middle",
+    "passed": true
+   },
+   "orm_with_occlusion": {
+    "value": [
+     2048,
+     [
+      105.8,
+      48.6,
+      90.2
+     ]
+    ],
+    "limit": "2048 px, one ORM picture for occlusion, roughness and metal, each channel with content",
+    "passed": true
+   },
+   "metal_is_on_or_off": {
+    "value": [
+     0.0,
+     0.156,
+     0.0
+    ],
+    "limit": "share of the surface with half metal (at most 0.02), with metal (0.002 to 0.8), and mirror smooth (at most 0.02)",
+    "passed": true
+   },
+   "clip_frames": {
+    "value": "ok",
+    "limit": "first key on frame 0, last key on frame 6, 60 at 30 fps",
+    "passed": true
+   },
+   "moving_parts": {
+    "value": "ok",
+    "limit": "bolt goes back 50 mm or more within 2 frames and returns; magazine leaves and returns, then the bolt is released",
+    "passed": true
+   },
+   "socket_alignment": {
+    "value": "ok",
+    "limit": "three empty nodes under the receiver, Z forward and Y up within 0.25 degrees, on the end of the barrel, the top rail and the underside",
+    "passed": true
+   }
+  },
+  "SK_TacticalTruck.glb": {
+   "triangle_budgets": {
+    "value": [
+     17932,
+     8036,
+     3372
+    ],
+    "limit": "LOD0 at most 25000, LOD1 at most 50% and LOD2 at most 25% of it",
+    "passed": true
+   },
+   "size_and_ground": {
+    "value": [
+     2.03,
+     2.854,
+     4.845,
+     [
+      1.1,
+      0.5,
+      11.5
+     ]
+    ],
+    "limit": "meters within [(1.8, 2.2), (1.9, 3.0), (4.6, 5.0)]; lowest point of LOD0 within 2 mm of 0, LOD1 and LOD2 within 15 mm",
+    "passed": true
+   },
+   "closed_solids": {
+    "value": [
+     [
+      0,
+      7411887.7
+     ],
+     [
+      0,
+      7950856.3
+     ],
+     [
+      0,
+      8006537.2
+     ]
+    ],
+    "limit": "0 open edges and a positive volume at every detail level",
+    "passed": true
+   },
+   "flat_faces_shade_flat": {
+    "value": 0.0,
+    "limit": "degrees between corner normals and the face, at most 17 on every face wider than 60 mm; narrower ones are bevels and round shoulders",
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": [
+     1.61,
+     1.62,
+     1.63
+    ],
+    "limit": "pixels per cm (3%, middle, 97% of the surface): middle within (1, 8), the others within 20% of it",
+    "passed": true
+   },
+   "bones_and_weights": {
+    "value": [
+     1,
+     0.0
+    ],
+    "limit": "the bones of the brief, 1 to 4 influences per point, weights that add to 1",
+    "passed": true
+   },
+   "joint_axes": {
+    "value": "ok",
+    "limit": "every joint has X left, Y up, Z forward within 0.1 degrees; wheels turn around their own middle",
+    "passed": true
+   },
+   "orm_with_occlusion": {
+    "value": [
+     2048,
+     [
+      93.4,
+      50.6,
+      77.2
+     ]
+    ],
+    "limit": "2048 px, one ORM picture for occlusion, roughness and metal, each channel with content",
+    "passed": true
+   },
+   "metal_is_on_or_off": {
+    "value": [
+     0.0,
+     0.041,
+     0.001
+    ],
+    "limit": "share of the surface with half metal (at most 0.02), with metal (0.002 to 0.8), and mirror smooth (at most 0.02)",
+    "passed": true
+   },
+   "clip_frames": {
+    "value": "ok",
+    "limit": "first key on frame 0, last key on frame 30 at 30 fps",
+    "passed": true
+   },
+   "moving_parts": {
+    "value": "ok",
+    "limit": "each wheel turns 12 degrees forward every frame, ends where it began and never sinks under the ground",
+    "passed": true
+   },
+   "collision_hull": {
+    "value": [
+     5,
+     71.6
+    ],
+    "limit": "UCX_SK_TacticalTruck_00 and on: closed, convex, and the body no more than 80 mm outside (axles, mirrors, air intake and aerial are left out on purpose)",
+    "passed": true
+   }
+  }
+ },
+ "programs": {
+  "gltf_validator": {
+   "result": "PASS",
+   "detail": {
+    "SK_Rifle_Carbine": "0 errors, 6 warnings ['MESH_PRIMITIVE_GENERATED_TANGENT_SPACE', 'NODE_EMPTY', 'NODE_SKINNED_MESH_NON_ROOT']",
+    "SK_FragGrenade": "0 errors, 6 warnings ['MESH_PRIMITIVE_GENERATED_TANGENT_SPACE', 'NODE_SKINNED_MESH_NON_ROOT']",
+    "SK_TacticalTruck": "0 errors, 6 warnings ['MESH_PRIMITIVE_GENERATED_TANGENT_SPACE', 'NODE_SKINNED_MESH_NON_ROOT']"
+   }
+  },
+  "blender_reimport": {
+   "result": "PASS",
+   "detail": {
+    "SK_Rifle_Carbine.glb": [
+     0.056,
+     0.8392,
+     0.3423,
+     [
+      "Rifle_Fire_Cycle",
+      [
+       0.0,
+       6.0
+      ]
+     ],
+     [
+      "Rifle_Reload_Tactical",
+      [
+       0.0,
+       60.0
+      ]
+     ]
+    ],
+    "SK_FragGrenade.glb": [
+     0.0605,
+     0.0669,
+     0.1004,
+     [
+      "Grenade_PullPin",
+      [
+       0.0,
+       30.0
+      ]
+     ]
+    ],
+    "SK_TacticalTruck.glb": [
+     2.03,
+     4.845,
+     2.8539,
+     [
+      "Truck_Wheel_Spin_Loop",
+      [
+       0.0,
+       30.0
+      ]
+     ]
+    ]
+   }
+  },
+  "godot_import_and_playback": {
+   "result": "PASS",
+   "detail": "bones, sockets, clips, collision shapes and detail levels all work with the import script"
+  },
+  "godot_without_the_script": {
+   "result": "PASS",
+   "detail": {
+    "collision_hulls_drawn": 5,
+    "detail_levels_drawn_at_once": 3,
+    "clip_names": [
+     "Rifle_Fire",
+     "Rifle_Reload_Tactical",
+     "Truck_Wheel_Spin"
+    ],
+    "fire_clip_loops": true
+   }
+  },
+  "ffmpeg_loudness_and_true_peak": {
+   "result": "PASS",
+   "detail": {
+    "SFX_Grenade_Explode.wav": [
+     -1.5
+    ],
+    "SFX_Grenade_PinPull.wav": [
+     -3.0
+    ],
+    "SFX_Rifle_Mag_Click.wav": [
+     -3.0
+    ],
+    "SFX_Rifle_Shot_Dry.wav": [
+     -1.5
+    ],
+    "SFX_Truck_Engine_Idle_Loop.ogg": [
+     -5.4,
+     -17.9
+    ],
+    "SFX_Truck_Engine_Idle_Loop.wav": [
+     -5.4,
+     -18.0
+    ]
+   }
+  },
+  "sox_peak_offset_length": {
+   "result": "PASS",
+   "detail": {
+    "SFX_Grenade_Explode.wav": [
+     -2.09,
+     0.0,
+     72000
+    ],
+    "SFX_Grenade_PinPull.wav": [
+     -3.23,
+     0.0,
+     14400
+    ],
+    "SFX_Rifle_Mag_Click.wav": [
+     -3.01,
+     -0.0,
+     12000
+    ],
+    "SFX_Rifle_Shot_Dry.wav": [
+     -1.96,
+     -0.0,
+     19200
+    ],
+    "SFX_Truck_Engine_Idle_Loop.wav": [
+     -5.88,
+     0.0,
+     192000
+    ]
+   }
+  },
+  "unreal_import": {
+   "result": "SKIPPED (UE_ROOT not available)",
+   "detail": ""
+  }
+ }
+}
