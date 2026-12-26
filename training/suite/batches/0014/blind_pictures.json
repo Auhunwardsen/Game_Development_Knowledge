@@ -1,0 +1,32 @@
+{
+ "key": {
+  "1": "quadruped trot",
+  "2": "quadruped trot",
+  "3": "biped jog",
+  "4": "biped walk",
+  "5": "biped jump",
+  "6": "biped walk",
+  "7": "biped grab",
+  "8": "quadruped trot",
+  "9": "quadruped gallop",
+  "10": "quadruped gallop",
+  "11": "biped jog",
+  "12": "biped grab"
+ },
+ "answers": {
+  "1": "quadruped walk",
+  "2": "quadruped trot",
+  "3": "biped jog",
+  "4": "biped walk",
+  "5": "biped jump",
+  "6": "biped walk",
+  "7": "biped grab",
+  "8": "quadruped walk",
+  "9": "quadruped gallop",
+  "10": "quadruped gallop",
+  "11": "biped jog",
+  "12": "biped grab"
+ },
+ "right": 10,
+ "of": 12
+}

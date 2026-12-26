@@ -1,0 +1,282 @@
+[
+ [
+  "when my guy puts the brakes on he slides a bit past where the anim ends",
+  [
+   "stop-and-turn",
+   "foot-slide-measurement"
+  ]
+ ],
+ [
+  "sword floats next to the hand instead of in it",
+  [
+   "virtual-equipment-attachment",
+   "interactive-props/attachment-points",
+   "hinges-and-grips"
+  ]
+ ],
+ [
+  "the crowd voices all talk over each other",
+  [
+   "voice-playback",
+   "voice-priority"
+  ]
+ ],
+ [
+  "people cant find the exit in my level",
+  [
+   "navigation-layout",
+   "sightlines",
+   "landmarks"
+  ]
+ ],
+ [
+  "every goblin takes the same route and they bunch up",
+  [
+   "group-behavior",
+   "avoidance"
+  ]
+ ],
+ [
+  "my car flips when i take a corner too fast",
+  [
+   "ground-handling",
+   "wheel-suspension",
+   "arcade-tuning"
+  ]
+ ],
+ [
+  "cape goes through the characters back",
+  [
+   "cloth-and-hair-secondary-motion",
+   "soft-simulation/cloth"
+  ]
+ ],
+ [
+  "game freezes for a split second the first time a spell goes off",
+  [
+   "pipeline-warm-up",
+   "resource-lifecycle"
+  ]
+ ],
+ [
+  "friend quits and the whole session dies",
+  [
+   "session-lifecycle/migration",
+   "reconnect"
+  ]
+ ],
+ [
+  "somebody duplicated their gold by trading fast",
+  [
+   "transactional-inventory",
+   "server-validation"
+  ]
+ ],
+ [
+  "save from last month wont open anymore",
+  [
+   "save-compatibility",
+   "schema-versions",
+   "state-migration"
+  ]
+ ],
+ [
+  "letters are too tiny on the tv",
+  [
+   "readable-typography"
+  ]
+ ],
+ [
+  "i get sick when the view bobs",
+  [
+   "motion-comfort",
+   "reduced-motion"
+  ]
+ ],
+ [
+  "metal looks like grey plastic",
+  [
+   "materials-shaders/pbr"
+  ]
+ ],
+ [
+  "puddles and rain dont turn on together",
+  [
+   "world-simulation-persistence/weather"
+  ]
+ ],
+ [
+  "same three trees over and over, looks copy pasted",
+  [
+   "foliage",
+   "placement-rules"
+  ]
+ ],
+ [
+  "dungeon has rooms you cant get into",
+  [
+   "connectivity-repair",
+   "dungeon-topology",
+   "procedural-generation/validation"
+  ]
+ ],
+ [
+  "the music stops dead when a fight starts",
+  [
+   "interactive-layers",
+   "beat-transitions"
+  ]
+ ],
+ [
+  "explosion heard at the same time as i see it even from far off",
+  [
+   "distance-sound-delay"
+  ]
+ ],
+ [
+  "reverb in the cave is the same as outside",
+  [
+   "reverb-zones"
+  ]
+ ],
+ [
+  "rope wobbles like jelly and stretches",
+  [
+   "ropes",
+   "substeps-versus-iterations"
+  ]
+ ],
+ [
+  "pile of crates never stops shaking",
+  [
+   "stability",
+   "rigid-bodies",
+   "extreme-mass-ratio-stacks"
+  ]
+ ],
+ [
+  "guard sees me through the wall",
+  [
+   "perception"
+  ]
+ ],
+ [
+  "shopkeeper stands there forever at night",
+  [
+   "scheduling",
+   "npc-ai-navigation/goals"
+  ]
+ ],
+ [
+  "final boss just has more hp on hard, its boring",
+  [
+   "enemy-game-difficulty",
+   "difficulty-curves"
+  ]
+ ],
+ [
+  "players dont know what to do in the first five minutes",
+  [
+   "onboarding",
+   "tutorial-comprehension"
+  ]
+ ],
+ [
+  "i always promise way more than i can finish",
+  [
+   "scope-and-risk",
+   "production-management/roadmaps"
+  ]
+ ],
+ [
+  "the german text runs out of the button",
+  [
+   "localization-layouts",
+   "pseudo-localization-width"
+  ]
+ ],
+ [
+  "cant play with just a controller, menu gets stuck",
+  [
+   "controller-focus",
+   "automatic-focus-reachability"
+  ]
+ ],
+ [
+  "red and green team look the same to my brother",
+  [
+   "color-contrast",
+   "ui-ux-accessibility/hud"
+  ]
+ ],
+ [
+  "patch broke everything, how do i go back",
+  [
+   "release-engineering/rollback"
+  ]
+ ],
+ [
+  "what pictures do i need for my steam page",
+  [
+   "store-preparation"
+  ]
+ ],
+ [
+  "mean people in chat, how do i handle it",
+  [
+   "moderation",
+   "abuse-reporting"
+  ]
+ ],
+ [
+  "photo scan came out with holes and floating bits",
+  [
+   "mesh-cleanup",
+   "photogrammetry",
+   "video-modeling/occlusion"
+  ]
+ ],
+ [
+  "scanned rock is the wrong size",
+  [
+   "scanning",
+   "engine-interoperability/units"
+  ]
+ ],
+ [
+  "my robot arm bends the wrong way halfway through",
+  [
+   "quaternion-shortest-path",
+   "robotic-joints",
+   "skeletal-rigging/constraints"
+  ]
+ ],
+ [
+  "bullets go through thin doors",
+  [
+   "contact",
+   "collision-filtering",
+   "rigid-bodies"
+  ]
+ ],
+ [
+  "the ai grades its own homework and says its fine",
+  [
+   "separate-grader"
+  ]
+ ],
+ [
+  "one test run said model b is better, is that enough",
+  [
+   "repeats-from-a-power-rule",
+   "pass-streak-reliability",
+   "strict-acceptance-gate"
+  ]
+ ],
+ [
+  "how many clips do two people need to label the same way",
+  [
+   "data-engineering/annotation"
+  ]
+ ]
+]

@@ -5,7 +5,7 @@
   build.py grow SRC [PERCENT]       add at least PERCENT (default 2) new examples, in every tree branch that still has some
   build.py check                    rules that must always hold
   build.py audit SRC N              pick N examples at random and require the same question and answer in the source"""
-import collections,datetime,hashlib,json,math,pathlib,random,subprocess,sys
+import collections,datetime,hashlib,json,math,pathlib,random,re,shutil,subprocess,sys,zipfile
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H));I=H/'items';G=H/'growth.json';SO=H/'sources.json'
 MIN_TOTAL,MIN_BRANCH,MIN_GROWTH,FACTS=10000,500,2.,.25
 def load():return {p.stem:[json.loads(l) for l in p.read_text().splitlines()] for p in sorted(I.glob('*.jsonl'))}
@@ -30,10 +30,12 @@ def pools(S,have):
  import extract
  P=collections.defaultdict(list)
  for x in extract.pool(S):
-  if x['id'] not in have:P[x['branch']].append(x)
+  if x['id'] not in have and not re.search(r'this this|deprecated|internal use|twisted',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
  return {b:order(v) for b,v in P.items()}
-def note(before,D,left):
- g=json.loads(G.read_text()) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,sources={k:v['version'] for k,v in json.loads(SO.read_text()).items()}));G.write_text(json.dumps(g,indent=1)+'\n');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
+def note(before,D,left,missing=()):
+ g=json.loads(G.read_text()) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,**({'not_downloaded':sorted(missing)} if missing else {}),sources={k:v['version'] for k,v in json.loads(SO.read_text()).items()}));G.write_text(json.dumps(g,indent=1)+'\n');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
+def absent(S):
+ return [k for k,v in json.loads(SO.read_text()).items() if not (pathlib.Path(S)/('blender.jsonl' if k=='blender' else v['folder'])).exists()]
 def grow(S,pc):
  D=load();n=sum(map(len,D.values()));P=pools(S,{x['id'] for v in D.values() for x in v});seen={x['q'] for v in D.values() for x in v};add=0
  for b,v in D.items():
@@ -42,7 +44,7 @@ def grow(S,pc):
  for b in sorted(P,key=lambda b:-len(P[b])): # a branch that ran out is made up elsewhere, and named above
   while add<math.ceil(n*pc/100) and P[b]:D[b].append(P[b].pop(0));add+=1
  if add<math.ceil(n*pc/100):raise SystemExit(f'only {add} new examples left; add sources before this run can count')
- save(D);note(n,D,{b:len(P.get(b,[])) for b in D})
+ save(D);note(n,D,{b:len(P.get(b,[])) for b in D},absent(S))
 def check():
  e=[];D=load();S=json.loads(SO.read_text());g=json.loads(G.read_text());n=sum(map(len,D.values()));A=[x for v in D.values() for x in v]
  import extract
@@ -58,6 +60,9 @@ def fetch(S,newest):
  S=pathlib.Path(S);S.mkdir(parents=True,exist_ok=True);J=json.loads(SO.read_text())
  for k,v in J.items():
   if k=='blender':print('blender: run BPY_PYTHON harness/datasets/extract_blender.py',S/'blender.jsonl');continue
+  if v['repo'].startswith('pip:'): # a published package: unpacked and parsed, never installed or run
+   n=v['repo'][4:].split('==')[0];w=S/'wheels'/n;w.mkdir(parents=True,exist_ok=True);subprocess.run([sys.executable,'-m','pip','download','-q','--no-deps','--only-binary',':all:','-d',str(w),n if newest else f"{n}=={v['version']}"],check=True)
+   f=max(w.glob('*.whl'),key=lambda f:f.stat().st_mtime);v['version']=f.name.split('-')[1];v['repo']=f"pip:{n}=={v['version']}";shutil.rmtree(S/v['folder'],ignore_errors=True);zipfile.ZipFile(f).extractall(S/v['folder']);print(k,v['version']);continue
   d=S/v['folder'];r=lambda *a:subprocess.run(['git','-C',str(d),*a],check=True,capture_output=True,text=True).stdout.strip()
   if not d.exists():
    d.mkdir();r('init','-q');r('config','gc.auto','0');r('remote','add','origin',v['repo']);r('config','remote.origin.promisor','true');r('config','remote.origin.partialclonefilter','blob:none');r('sparse-checkout','set','--no-cone',*v['sparse'])
@@ -72,5 +77,7 @@ def main(a):
  elif a[0]=='check':e=check();print('OK' if not e else '\n'.join(e));return bool(e)
  elif a[0]=='audit':
   import extract
-  P={x['id']:x for x in extract.pool(a[1])};A=random.sample([x for v in load().values() for x in v],int(a[2]));bad=[x['id'] for x in A if x['id'] not in P or P[x['id']]['answer']!=x['answer']];print(f'{len(A)-len(bad)} of {len(A)} match their source');return bool(bad)
+  P={x['id']:x for x in extract.pool(a[1])};J=json.loads(SO.read_text());here=set(J)-set(absent(a[1]));L=[x for v in load().values() for x in v];K=[x for x in L if x['source'] in here];A=random.sample(K,min(int(a[2]),len(K)))
+  if len(K)<len(L):print(f'NOT CHECKED: {len(L)-len(K)} of {len(L)} examples, because these sources are not downloaded: '+', '.join(sorted(set(J)-here)))
+  bad=[x['id'] for x in A if x['id'] not in P or P[x['id']]['answer']!=x['answer']];print(f'{len(A)-len(bad)} of {len(A)} match their source');return bool(bad)
 if __name__=='__main__':raise SystemExit(main(sys.argv[1:]))

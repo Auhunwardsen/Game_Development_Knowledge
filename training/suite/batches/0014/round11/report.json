@@ -1,0 +1,249 @@
+{
+ "round": 11,
+ "inputs": 26,
+ "test_seed": 791000,
+ "test_tracks_per_style": 8000,
+ "runs": 10,
+ "optimizer_updates": 970000,
+ "training_samples": 1758000,
+ "validation_pair": 0.229865,
+ "input_choice": {
+  "plain": 0.232156,
+  "rough": 0.228779
+ },
+ "updates_curve": {
+  "64000": 0.228779,
+  "128000": 0.229134
+ },
+ "seed_curve": [
+  0.228634,
+  0.228634,
+  0.228634
+ ],
+ "updates_plateau": true,
+ "seeds_plateau": true,
+ "selected": {
+  "hidden": 96,
+  "fine_updates": 64000,
+  "data": "rough",
+  "seed": 1,
+  "phase": "fine_tuning",
+  "val_rmse_m": 0.228634,
+  "sha256": "5ee5a691cb39ebf953dbcf0f61d86c46c263f4766d35461ba48c75b8abd7cc2c"
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.2631,
+    "pair": 0.20109,
+    "student": 0.20329
+   },
+   "student_vs_pair_95ci": [
+    1.0084,
+    1.0134
+   ],
+   "student_vs_line_95ci": [
+    0.764,
+    0.7814
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12234,
+    "pair": 0.067,
+    "student": 0.06803
+   },
+   "student_vs_pair_95ci": [
+    1.0121,
+    1.019
+   ],
+   "student_vs_line_95ci": [
+    0.5488,
+    0.5635
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12319,
+    "pair": 0.09264,
+    "student": 0.0929
+   },
+   "student_vs_pair_95ci": [
+    0.9994,
+    1.0056
+   ],
+   "student_vs_line_95ci": [
+    0.7478,
+    0.76
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.73436,
+    "pair": 0.77577,
+    "student": 0.75137
+   },
+   "student_vs_pair_95ci": [
+    0.9665,
+    0.9704
+   ],
+   "student_vs_line_95ci": [
+    1.0202,
+    1.0261
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.35747,
+    "pair": 0.32171,
+    "student": 0.31665
+   },
+   "student_vs_pair_95ci": [
+    0.9822,
+    0.9864
+   ],
+   "student_vs_line_95ci": [
+    0.8817,
+    0.8899
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.52405,
+    "pair": 0.38169,
+    "student": 0.3756
+   },
+   "student_vs_pair_95ci": [
+    0.9773,
+    0.9904
+   ],
+   "student_vs_line_95ci": [
+    0.7112,
+    0.7225
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.08933,
+    "pair": 0.06911,
+    "student": 0.06979
+   },
+   "student_vs_pair_95ci": [
+    1.0049,
+    1.0146
+   ],
+   "student_vs_line_95ci": [
+    0.7732,
+    0.789
+   ]
+  },
+  "strafing": {
+   "rmse_m": {
+    "straight_line": 0.39775,
+    "pair": 0.2853,
+    "student": 0.28512
+   },
+   "student_vs_pair_95ci": [
+    0.997,
+    1.0016
+   ],
+   "student_vs_line_95ci": [
+    0.7102,
+    0.7229
+   ]
+  },
+  "knockback": {
+   "rmse_m": {
+    "straight_line": 0.37154,
+    "pair": 0.33718,
+    "student": 0.33406
+   },
+   "student_vs_pair_95ci": [
+    0.9878,
+    0.9936
+   ],
+   "student_vs_line_95ci": [
+    0.8931,
+    0.905
+   ]
+  },
+  "spiral": {
+   "rmse_m": {
+    "straight_line": 0.10858,
+    "pair": 0.04366,
+    "student": 0.04588
+   },
+   "student_vs_pair_95ci": [
+    1.0455,
+    1.056
+   ],
+   "student_vs_line_95ci": [
+    0.4159,
+    0.4288
+   ]
+  },
+  "jittery_strafing": {
+   "rmse_m": {
+    "straight_line": 0.45661,
+    "pair": 0.40039,
+    "student": 0.39678
+   },
+   "student_vs_pair_95ci": [
+    0.9885,
+    0.9932
+   ],
+   "student_vs_line_95ci": [
+    0.8648,
+    0.8731
+   ]
+  },
+  "peeking": {
+   "rmse_m": {
+    "straight_line": 0.26696,
+    "pair": 0.25563,
+    "student": 0.25542
+   },
+   "student_vs_pair_95ci": [
+    0.9971,
+    1.0012
+   ],
+   "student_vs_line_95ci": [
+    0.9501,
+    0.964
+   ]
+  },
+  "grappling": {
+   "rmse_m": {
+    "straight_line": 0.29789,
+    "pair": 0.22375,
+    "student": 0.22468
+   },
+   "student_vs_pair_95ci": [
+    1.0017,
+    1.0064
+   ],
+   "student_vs_line_95ci": [
+    0.7484,
+    0.7603
+   ]
+  },
+  "wall_slide": {
+   "rmse_m": {
+    "straight_line": 0.26562,
+    "pair": 0.27029,
+    "student": 0.26757
+   },
+   "student_vs_pair_95ci": [
+    0.9865,
+    0.9933
+   ],
+   "student_vs_line_95ci": [
+    1.0007,
+    1.0141
+   ]
+  }
+ },
+ "adopt": false,
+ "wall_seconds": 725,
+ "processes": 2
+}

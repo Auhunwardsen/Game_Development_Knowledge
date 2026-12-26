@@ -302,7 +302,7 @@ def _(r):
     v,lat=r.uniform(3,7)*r.choice([-1,1]),r.uniform(.08,.2);T=np.arange(0,3,1/60);X=v*T;t=r.uniform(1,2);aim=v*(t-lat);back=np.interp(t-lat+r.normal(0,.004),T,X);return abs(back-aim)<.3,abs(v*t-aim)<.3
 @drill('multiplayer-networking/clock-synchronization')
 def _(r):
-    off=r.uniform(-5,5);u=.03+r.exponential(.03,40);d=.03+r.exponential(.03,40)*r.uniform(1,3);e=off+(u-d)/2;b=int((u+d).argmin());return abs(e[b]-off)<.02,abs(e[0]-off)<.02
+    off=r.uniform(-5,5);u=.03+r.exponential(.03,100);d=.03+r.exponential(.03,100)*r.uniform(1,3);e=off+(u-d)/2;b=int((u+d).argmin());return abs(e[b]-off)<.02,abs(e[0]-off)<.02
 @drill('multiplayer-networking/replication/quantized-state')
 def _(r):
     R=512.;x=r.uniform(-R,R,500);q=lambda b:np.round((x+R)/(2*R)*(2**b-1))/(2**b-1)*2*R-R;return np.abs(q(17)-x).max()<.005,np.abs(q(10)-x).max()<.005
@@ -902,10 +902,10 @@ def _(r):
     true=np.r_[-g,1]/np.linalg.norm(np.r_[-g,1]);e=1e-4;one=np.array([-(H(e,0)-H(-e,0))/2/e,-(H(0,e)-H(0,-e))/2/e,1]);one/=np.linalg.norm(one);ang=lambda n:np.degrees(np.arccos(np.clip(n@true,-1,1)));return bool(ang(fit(foot(5,3)))<5),bool(ang(one)<5) # a plane through 15 rays under the sole, or the surface normal of one ray at the ankle; bumps up to 4 mm, at 5 mm 1 case in 500 went over 5 degrees
 @drill('environments-architecture-terrain/foliage')
 def _(r):
-    S,C,far=200,20,80;p=r.uniform(0,S,(6000,2));cam=r.uniform(30,S-30,2);a=r.uniform(0,6.28);half=np.radians(35);L=np.array([[np.cos(a+s*half),np.sin(a+s*half)] for s in (-1,1)])
+    S,C,far=200,16,80;p=r.uniform(0,S,(6000,2));cam=r.uniform(30,S-30,2);a=r.uniform(0,6.28);half=np.radians(35);L=np.array([[np.cos(a+s*half),np.sin(a+s*half)] for s in (-1,1)])
     def seen(q,rad):d=q-cam;l=np.hypot(*d.T);return (l<far+rad)&(d[:,0]*L[0,1]-d[:,1]*L[0,0]<rad)&(d[:,1]*L[1,0]-d[:,0]*L[1,1]<rad)
     need=int(seen(p,0).sum());cell=(p//C).astype(int);k=cell[:,0]*100+cell[:,1];ids=np.unique(k);mid=np.c_[ids//100,ids%100]*C+C/2;v=seen(mid,C*.71);drawn=int(np.isin(k,ids[v]).sum());ok=lambda calls,n:calls<=60 and n<=max(3*need,.1*len(p))
-    return ok(int(v.sum()),drawn),ok(1,len(p)) or ok(need,need) # one instanced mesh per 20 m cell; or one for the whole field, or one node per plant. Drawn plants stay under 3 times the visible ones, or a tenth of the field when hardly any are in view
+    return ok(int(v.sum()),drawn),ok(1,len(p)) or ok(need,need) # one instanced mesh per 16 m cell (20 m drew too many in 5 of 6,000 cases); or one for the whole field, or one node per plant. Drawn plants stay under 3 times the visible ones, or a tenth of the field when hardly any are in view
 @drill('quality-assurance/performance-regression')
 def _(r):
     n=1800;slow=r.choice(n,int(n*r.uniform(.05,.07)),False);cost=r.uniform(22,30,len(slow));worse=bool(r.random()<.5);k=r.uniform(1.25,1.5)
@@ -985,8 +985,87 @@ def _(r):
             k=late<=t+.0;S=(T if stamp else late-.08)[k];X=x(T[k]);q=t-delay;o=np.argsort(S);e.append(abs(np.interp(q,S[o],X[o])-x(q)))
         err.append(max(e))
     return err[0]<.02,err[1]<.02 # states placed at the server time written in them, or at the time they arrived
+# ---- batch 0014 ----
+@drill('game-modes/competitive-objectives')
+def _(r):
+    fair=r.random(8)<.5;p=np.where(fair,.5,.6);judge=lambda n:np.array_equal(r.binomial(n,p)/n<=.55,fair)
+    return judge(3000),judge(50)
+@drill('data-engineering/annotation')
+def _(r):
+    n=600;q=r.uniform(.9,.96) # nine in ten clips show the same thing
+    def pair(careful,share):
+        true=r.random(n)<share;f=(lambda:np.where(r.random(n)<.02,~true,true)) if careful else (lambda:r.random(n)<q);return f(),f()
+    def kappa(p):a,b=p;po=(a==b).mean();pe=a.mean()*b.mean()+(1-a.mean())*(1-b.mean());return (po-pe)/(1-pe)
+    m=r.uniform(.4,.7);return kappa(pair(True,m))>=.6 and kappa(pair(False,m))<.6,(lambda c,g:(c[0]==c[1]).mean()>=.8 and (g[0]==g[1]).mean()<.8)(pair(True,q),pair(False,q))
+@drill('capture-workflow/scanning')
+def _(r):
+    size=r.uniform(.3,1.5);e=.0007 # each end of the marker is read with about 0.7 mm of error
+    def scan(marker):read=marker+r.normal(0,e,2)@[1,-1];return abs(size*marker/read/size-1)<.01
+    return all(scan(.5) for _ in range(3)),all(scan(.05) for _ in range(3))
+@drill('capture-workflow/photogrammetry')
+def _(r):
+    w=1.;P=r.uniform(3,17,400)
+    def views(o):
+        c=np.arange(0,20,w*(1-o));c=c+r.normal(0,.03*w,len(c));return min(int((abs(c-p)<=w/2).sum()) for p in P) # photos that see each point
+    return views(.7)>=2,views(.4)>=2
+@drill('training-and-evaluation/fine-tuning')
+def _(r):
+    f=lambda x:np.where(x<.8,x,.8-3*(x-.8));B=lambda x:np.stack([np.ones_like(x)]+[np.maximum(0,x-k) for k in np.arange(0,1,.1)],1)
+    def go(rare):x=np.r_[r.uniform(0,.8,380),r.uniform(.8,1,20 if rare else 0)];A=B(x);W=np.linalg.solve(A.T@A+1e-3*np.eye(A.shape[1]),A.T@(f(x)+r.normal(0,.02,len(x))));t=r.uniform(.8,1,200);return np.sqrt(((B(t)@W-f(t))**2).mean())<.06
+    return go(True),go(False)
+@drill('training-and-evaluation/pre-training')
+def _(r):
+    d=30;w=r.normal(0,1,d);near=w+r.normal(0,.3,d) # weights learned earlier on a related task
+    def gain(n):
+        o=[]
+        for _ in range(12):X=r.normal(0,1,(n,d));y=X@w+r.normal(0,.5,n);s=lambda p:np.linalg.norm(p+np.linalg.solve(X.T@X+1*np.eye(d),X.T@(y-X@p))-w);o.append((s(near),s(np.zeros(d))))
+        a,b=np.mean(o,0);return 1-a/b
+    few,many=gain(15),gain(3000);return few>.3 and many<.05,many>.05
+@drill('locomotion-and-traversal/crawl')
+def _(r):
+    hw,L=r.uniform(.14,.2),r.uniform(.45,.65);com=np.array([r.normal(0,.01),r.uniform(-.06,.06)]) # hands at +L/2, knees at -L/2
+    def off(a,b):u=(b-a)/np.linalg.norm(b-a);q=com-a;return abs(q[0]*u[1]-q[1]*u[0])
+    h=lambda s,f:np.array([s*hw,f*L/2]);return off(h(-1,1),h(1,-1))<.08,off(h(-1,1),h(-1,-1))<.08
+@drill('cinematic-stunts/staged-fall')
+def _(r):
+    m=r.dirichlet(np.full(5,30.));t=np.arange(0,1,1/600);w=.06;pulse=lambda s:np.where((t>=s)&(t<s+w),np.sin(np.pi*(t-s)/w),0)*np.pi/2/w # feet, knees, hip, side, shoulder: each stops in 60 ms
+    peak=lambda s:sum(k*pulse(a) for k,a in zip(m,s)).max()/(np.pi/2/w);return peak(.1+np.cumsum(r.uniform(.04,.09,5)))<.5,peak(.1+r.uniform(0,1/30,5))<.5
+@drill('testing-release-and-operations/live-operations')
+def _(r):
+    n=3*1440;t=np.arange(n);norm=1000*(1+.6*np.sin(2*np.pi*t/1440+r.uniform(0,6)));x=norm*np.exp(r.normal(0,.05,n));T=int(r.integers(1440,n-60));y=x.copy();y[T:]*=.5;m=lambda a:np.convolve(a,np.ones(5)/5)[:n]
+    def ok(limit):a=m(y)<limit;a[:5]=False;return not a[:T].any() and a[T:T+10].any()
+    return ok(m(norm)*.7),ok(np.full(n,norm.mean()*.7))
+@drill('agent-harness-learning/repeats-from-a-power-rule')
+def _(r):
+    sd=r.uniform(.005,.02);d=sd*r.uniform(.4,.9);n=math.ceil(2*(1.96+.84)**2*(sd/d)**2);k=400
+    def found(n):a=r.normal(0,sd,(k,n)).mean(1);b=r.normal(d,sd,(k,n)).mean(1);return ((b-a)>1.96*sd*math.sqrt(2/n)).mean()
+    return found(n)>.7,found(3)>.7
+@drill('competitive-objectives/cyclic-counter-window')
+def _(r):
+    a=r.uniform(.54,.66,3);b=np.r_[r.uniform(.505,.52),r.uniform(.7,.85,2)]
+    def mix(p): # long-run share of each choice when players keep moving toward what wins
+        M=np.zeros((3,3));M[0,1],M[1,2],M[2,0]=p-.5;M-=M.T;x=np.full(3,1/3);s=np.zeros(3)
+        for i in range(20000):x=x*np.exp(.02*M@x);x/=x.sum();s+=x
+        return s/s.sum()
+    return mix(a).min()>.09,mix(b).min()>.09
+@drill('soft-simulation/physics-animation-blending')
+def _(r):
+    dt=1/60;w=2*math.pi*r.uniform(1.5,3);hit=r.uniform(.5,1.2)*r.choice([-1,1]) # shoulder knocked by up to 1.2 rad while the clip keeps moving it
+    def go(z):
+        t=np.arange(0,2,dt);clip=.3*np.sin(2*math.pi*.8*t+r.uniform(0,6));x=clip[0]+hit;v=0.;e=[]
+        for i in range(1,len(t)):cv=(clip[i]-clip[i-1])/dt;v+=(-w*w*(x-clip[i])-2*z*w*(v-cv))*dt;x+=v*dt;e.append((x-clip[i])*np.sign(hit))
+        e=np.array(e);return -e.min()<.1*abs(hit) and abs(e[int(.8/dt):]).max()<.08
+    return go(1.),go(.2)
+@drill('vehicles/fictional-aircraft-controls')
+def _(r):
+    v=r.uniform(50,120);roll=math.radians(r.uniform(60,120));goal=math.radians(r.uniform(40,170))*r.choice([-1,1]);cap=math.radians(60);dt=1/60
+    def go(f):
+        h=b=0.;H=[]
+        for _ in range(int(40/dt)):want=f(goal-h);b+=np.clip(want-b,-roll*dt,roll*dt);h+=9.81*math.tan(b)/v*dt;H.append(goal-h)
+        return max(abs(x) for x in H[-int(5/dt):])<math.radians(3) and -min(x*np.sign(goal) for x in H)<math.radians(5)
+    return go(lambda e:np.clip(e*v/(9.81*4),-cap,cap)),go(lambda e:cap*np.sign(e))
 def run(rnd,trials):
-    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80}
+    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80,'competitive-objectives/cyclic-counter-window':40,'training-and-evaluation/pre-training':60}
     for i,(s,f) in enumerate(D.items()):
         n=min(trials,slow.get(s,trials));r=np.random.default_rng([rnd,i]);R=np.array([[bool(v) for v in f(r)] for _ in range(n)])
         out[s]={'cases':n,'with_concept':int(R[:,0].sum()),'without_concept':int(R[:,1].sum()),'pass':bool(R[:,0].all() and not R[:,1].all())}

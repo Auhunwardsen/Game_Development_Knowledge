@@ -42,6 +42,9 @@ For CPU parity in Unity, Burst `FloatMode.Deterministic` targets equal results o
 ## Checks
 All Tier A exams (`python3 exams/run.py`), Tier B with `--tier b` (SKIPPED when a tool is missing, never PASS), `runtime/effects_clean_up` for leaks. Lab: [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
 
+- **[T]** Watch live numbers against the usual value for that hour, not a fixed limit, which fails at night.
+- **[D]** Unreal patches need the [named release version](https://dev.epicgames.com/documentation/unreal-engine/using-the-project-launcher-in-unreal-engine) of the shipped build, so create and keep it.
+
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). All areas depend on build IDs and test reports. Related: [performance](performance-streaming-lod.md), [persistence](world-simulation-persistence.md).
 

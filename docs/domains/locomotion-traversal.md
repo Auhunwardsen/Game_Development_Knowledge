@@ -37,6 +37,9 @@ Covers walking, running, stopping, turning, jumping, stairs, slopes and climbing
 Tier A: `biped/feet_do_not_slide`, `biped/loops_close`, `biped/walk_hips_rise_twice`, `biped/arms_oppose_legs`, `biped/jog_has_flight`, `biped/sprint_shorter_contact_more_lean`, `biped/jump_follows_gravity`, `runtime/feet_stay_planted_in_engine` (under 3 cm), `mocap/loop_closes`, `mocap/root_motion_continuous`, `mocap/foot_slide`.
 Build with `BPY_PYTHON exams/make_animations.py /tmp/loco/1 1`, grade with `python3 exams/run.py /tmp/loco animations`. Engine: [run_lab.sh](../../lab/run_lab.sh) or `python3 exams/run.py --tier b`.
 
+- **[T]** Stop clip: travel = speed x speed / (2 x braking) - speed x step time / 2, because the controller slows down before it moves. Without the last part exported clips ended about 5 cm off (`lab/asset_checks.py`).
+- **[T]** Crawl: opposite hand and knee move together, so the two supports form a diagonal under the body.
+
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [rigs](creatures-character-rigs.md), [stunts](cinematic-stunts.md), [environments](environments-architecture-terrain.md), [NPC navigation](npc-ai-navigation.md). Needed: requested speed, surface normal, step height, capsule size, leg length.
 

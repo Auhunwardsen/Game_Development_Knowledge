@@ -309,7 +309,27 @@
    "when": "walk cycle, short or fast character, stride too long, foot lifts early",
    "do": "Shorten the walk cycle until the stride is at most three quarters of body height.",
    "came_from": "Brief 826: 1.60 m tall at 1.44 m/s had two frames with both feet in the air.",
-   "status": "candidate"
+   "status": "adopted",
+   "decision": "fixes 6 held-out briefs, breaks 0 (p=0.016)",
+   "evidence": {
+    "seeds": [
+     21000,
+     21399
+    ],
+    "without": "389/400",
+    "with_lesson": "400/400",
+    "dev": {
+     "fixed": 5,
+     "broke": 0,
+     "p": 0.03125
+    },
+    "held_out": {
+     "fixed": 6,
+     "broke": 0,
+     "p": 0.015625
+    },
+    "regressions": []
+   }
   },
   {
    "id": "no-curve-over-landing",
@@ -409,6 +429,66 @@
    "when": "Godot upgrade, Jolt, physics differs",
    "do": "Write the physics engine into project.godot.",
    "came_from": "Stress task: a project without the setting ran another engine.",
+   "status": "candidate"
+  },
+  {
+   "id": "half-step-in-stops",
+   "area": "animations",
+   "check": "lab/asset_checks.py stop_clip_matches_controller",
+   "switch": false,
+   "when": "stop clip, braking, foot slides at the end",
+   "do": "Take half a step of travel (speed x step time / 2) off the stopping distance.",
+   "came_from": "A stop clip made from the textbook formula ended 48 to 56 mm away from the controller.",
+   "status": "candidate"
+  },
+  {
+   "id": "read-every-animation",
+   "area": "toolchain",
+   "check": "lab/asset_checks.py stop_clip_matches_controller",
+   "switch": false,
+   "when": "Blender glTF export, several moving objects, animation missing",
+   "do": "Look through every animation in the file: Blender writes one for each moving object.",
+   "came_from": "A checker read only the first animation and stopped on the second object.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-both-ends",
+   "area": "recognition",
+   "check": "exams/recognize.py --blind",
+   "switch": false,
+   "when": "dog or horse gait from pictures, walk or trot",
+   "do": "To tell a trot from a walk, compare the timing of the legs that are diagonal to each other over the whole strip, not the look of one picture.",
+   "came_from": "Two of five four-legged clips were called a walk and were a trot.",
+   "status": "candidate"
+  },
+  {
+   "id": "bank-with-speed",
+   "area": "gameplay",
+   "check": "drill vehicles/fictional-aircraft-controls",
+   "switch": false,
+   "when": "plane turns, autopilot, bank, slow to line up",
+   "do": "Scale the bank command with speed.",
+   "came_from": "A fixed bank factor had not lined up after 35 s in 1 of 200 cases, at high speed.",
+   "status": "candidate"
+  },
+  {
+   "id": "mixed-set-for-agreement",
+   "area": "research",
+   "check": "drill data-engineering/annotation",
+   "switch": false,
+   "when": "two people label clips, kappa, agreement",
+   "do": "Measure agreement on a set where the rare kind is at least a third.",
+   "came_from": "Careful labelers scored under 0.4 on a set where nine in ten clips were the same.",
+   "status": "candidate"
+  },
+  {
+   "id": "check-low-long-thumps",
+   "area": "audio",
+   "check": "impact/heard_on_phone_speaker",
+   "switch": false,
+   "when": "impact, thump, low and long, phone speaker, attack too weak",
+   "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
+   "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
    "status": "candidate"
   }
  ]
