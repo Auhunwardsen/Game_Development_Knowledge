@@ -1,48 +1,38 @@
 # Narrative and quests
+Quest graphs, branching outcomes, dialogue, recovery and persistence. Primary category: `single-player-narrative`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `single-player-narrative`.
+## Look up first
+`python3 tools/concepts.py --brief "quest graphs"` and `--brief "single player narrative"`
 
-## Mechanisms and design intent
-Quest state graphs, conditions, branching outcomes, pacing, quest failure/recovery, persistence.
+## Rules and budgets
+- Model quests as states with needs and blocks, then search every state for a reachable ending. The checker found 2 softlocks planted in a small quest and 0 in the good version. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Choose word forms with each language's own plural rule; Russian needs 3 forms. [T] ([0006](../../training/suite/batches/0006/README.md))
+- Store story facts in 1 place as named flags; scenes read them and never keep private copies. [S]
+- Save facts and choices, with a version, not the current dialogue node alone. [S]
+- Every quest has a fail or recovery path: 0 states where a lost item or dead NPC blocks progress. [S]
+- Each line has a stable ID; 0 hard-coded user text in scripts. [S]
+- Subtitles: at most 2 lines of about 40 characters, speaker named at each change. [D] ([XAG 104](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/104))
+- Chart 10 to 15 story beats for pacing, not every encounter. [D] ([PaceMaker](https://arxiv.org/html/2408.15001))
+- Count actions per mission against games you compare with: one study of 2,191 missions averaged 15.7 (main) and 11.7 (side). [D] ([preprint](https://arxiv.org/pdf/2603.18398), partly read)
 
-## Implementation approach
-Generate original narrative graph and declarative predicates; validate reachability and branch coverage; support save/restore and alternate accessible paths.
+## Across engines
+- Ink is engine-neutral script; Dialogic is a Godot add-on needing 4.5 or later ([D](https://github.com/dialogic-godot/dialogic)); Unreal and Unity need a chosen plugin or your own data tables. [S]
+- Keep quest logic as data (JSON, resources or tables) so one checker reads it without the engine. [S]
+- Unreal localizes `FText`, not `FString`; Godot uses `tr()` with CSV or gettext files. [S]
+- Data layers in Unreal can switch quest sets; preload before activating ([D](https://dev.epicgames.com/documentation/unreal-engine/world-partition-data-layers-in-unreal-engine)).
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+## Common failures
+- Quest cannot finish -> order assumed -> store conditions, run the state search.
+- Old save shows the wrong ending -> flags renamed -> migrate with fixtures.
+- Reward given twice -> replayed event -> event IDs applied once.
+- Grammar breaks in translation -> sentences built from pieces -> whole messages with variables and plural selectors.
+- Subtitle cut off -> fixed box -> wrap and test a longer pseudo-translation.
 
-## Engine-tested guidance (batch 0003)
-- Model quests as states with needs and blocks, then search every state for a reachable ending. The checker found 2 softlocks planted in a small quest and none in the good version.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+## Checks
+`session/save_round_trip`, `voice/subtitle_starts_with_speech`, `voice/subtitle_readable`, `voice/lines_equal_loudness`. Engine lab `t_quests` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`. No check judges story quality.
 
-## Tested guidance (batch 0006)
-- Choose word forms with each language's own plural rule. Russian needs three forms.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: flags, trigger IDs, line IDs and voice files, rewards. Related: [level design](level-design-puzzles.md), [inventory](gameplay-progression-inventory.md), [UI](ui-ux-accessibility.md), [sound](sound-design-spatial-audio.md), [persistence](world-simulation-persistence.md).
 
-## Data contract
-Quest/node IDs, condition flags, inventory/location checks, dialogue event, rewards and progression, migration version.
-
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
-
-## Example and acceptance tests
-Original rescue-or-repair station quest; test alternative endings, missing dependencies, save/resume and softlocks.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Level design, NPC, inventory, UI, audio. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-No copying existing story/characters; text and voice rights separate.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Only a small quest was checked; large state spaces need abstraction ([D](https://searchworks.jioinstitute.edu.in/articles/edsair__edsair.doi...........76902ee879d7025fe4ded4581f0221f3)). No player testing of story. Do not copy existing stories or characters; text and voice rights are separate.

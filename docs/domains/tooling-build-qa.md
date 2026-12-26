@@ -1,51 +1,44 @@
 # Tools, builds and QA
+Reproducible builds, version control, asset validation, tests, crash data and release. Primary category: `tooling-build-qa`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `tooling-build-qa`.
+## Look up first
+`python3 tools/concepts.py --brief "quality assurance"` and `--brief "build"`
 
-## Mechanisms and design intent
-Deterministic build, source versioning, asset import validation, reproducible tests, regression tracking and rollout.
+## Rules and budgets
+- Two builds of one commit give identical hashes: a Godot pack did; make it a release check. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Run gameplay checks headless on every change with `lab/run_lab.sh`; 0 new failures. [T] (0003)
+- Compare sorted geometry, not file hashes: Blender wrote 1 beveled model with the same triangles in another order. [T] ([0006](../../training/suite/batches/0006/README.md))
+- Rebuild from content hashes, not dates, and put a checksum in every save. [T] (0006)
+- Reject unapplied scale, open meshes and missing UVs before export with [`lab/tool_checks.py`](../../lab/tool_checks.py). [T] (0006)
+- Git LFS: track patterns in `.gitattributes` before the first binary (`*.psd`, `*.fbx`, `*.glb`, `*.png`, `*.wav`, `*.uasset`, `*.umap`); `git lfs migrate` rewrites history; in CI run `git lfs fsck --pointers`. [D] ([LFS FAQ](https://raw.githubusercontent.com/git-lfs/git-lfs/main/docs/man/git-lfs-faq.adoc)) Lock unmergeable files. [S]
+- Soak a build for at least 4 hours of bot play; memory after loop 10 within 5% of loop 2. [S]
+- Crash reports carry build ID, symbols, OS, GPU and last 50 log lines; no personal data, ask consent. [S]
+- Pin exact engine, tool and dependency versions (1 lock file). [S]
 
-## Implementation approach
-Version-pin dependencies, test fixtures and schema validator, continuous integration scripts and artifacts, package verification and rollback.
+## Across engines
+| Engine | Build and repo notes |
+|---|---|
+| Godot | `--headless` with `--export-release` or `-s script.gd`; commit `.import` and `.uid` files, ignore `.godot/`; engine extensions build with SCons [S] |
+| Unreal | BuildCookRun for CI; ignore `Intermediate/`, `Saved/`, `DerivedDataCache/`; assets are binary, so lock them [S] |
+| Unity | `-batchmode` builds; commit `.meta` files, ignore `Library/` [S] |
+| Native C++ | CMake with presets or SCons; keep debug symbols for every shipped build [S] |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+Profilers: [Tracy](https://raw.githubusercontent.com/wolfpld/tracy/HEAD/README.md), [Perfetto](https://perfetto.dev/docs/), [RenderDoc](https://renderdoc.org/docs/getting_started/quick_start.html) [D]; Superluminal on Windows [S]. Capture only your own programs.
 
-## Engine-tested guidance (batch 0003)
-- Two builds of the same Godot pack gave identical hashes. Make this a release check.
-- Run gameplay checks headless on every change with lab/run_lab.sh and fail on any regression.
-Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+For CPU parity in Unity, Burst `FloatMode.Deterministic` targets equal results on 64-bit platforms and covers only Burst-compiled code; default is Strict. [D] ([Burst](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/compilation-burstcompile.html)) Before porting a loop to Jobs, Burst or ECS, assert the same outputs as the old code on recorded inputs. [S]
 
-## Tested guidance (batch 0006)
-- Compare sorted geometry, not file hashes: Blender wrote one beveled model with the same triangles in another order.
-- Rebuild from content hashes, not dates. Put a checksum in every save file.
-- lab/tool_checks.py rejects unapplied scale, open meshes and missing UVs before export.
-Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+## Common failures
+- Works on one machine -> unpinned tool or ignored file -> clean-clone build in CI.
+- Repository balloons -> binaries committed before LFS tracking -> migrate, then enforce in CI.
+- Crash stack unreadable -> symbols not kept -> archive per build ID.
+- Flaky test -> real time or random order -> fixed step, fixed seed.
+- Missing assets only in export -> path loaded by string -> run the exported build.
 
-## Data contract
-Build/version IDs, dependency lock, test case/environment, logs, checksums, output manifest, provenance.
+## Checks
+All Tier A exams (`python3 exams/run.py`), Tier B with `--tier b` (SKIPPED when a tool is missing, never PASS), `runtime/effects_clean_up` for leaks. Lab: [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Workflow and links
+[Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). All areas depend on build IDs and test reports. Related: [performance](performance-streaming-lod.md), [persistence](world-simulation-persistence.md).
 
-## Example and acceptance tests
-CLI validates batch assets and performs import smoke tests; prove failure on malformed or duplicate data, reproduce build, verify archive.
-
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-All categories. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Do not imply CI or engine test ran when only local checks executed.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+No soak test, crash service, console build or Unreal or Unity pipeline was run here. Do not imply CI or an engine test ran when only local checks did.

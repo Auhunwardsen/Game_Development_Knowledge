@@ -102,3 +102,7 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 ## Phase 5C: simulation, AI and multiplayer, 6 guides and the systems skill (2026-12-25)
 - Rewritten to one layout: look up first, rules and budgets, engine differences, failures, checks, links, limits. Every rule is tagged tested, documented or starting point.
 - Gate: audit 0 errors, repository tests pass.
+
+## Phase 5D: gameplay, UX, story and QA, 5 guides and the multimodal skill (2026-12-25)
+- Rewritten to one layout: look up first, rules and budgets, engine differences, failures, checks, links, limits. Every rule is tagged tested, documented or starting point.
+- Gate: audit 0 errors, repository tests pass.
