@@ -21,6 +21,11 @@ class FullSuiteTests(unittest.TestCase):
    h=copy.deepcopy(t);del h['nodes'][-1][k]
    for prev in (self.t,None):
     with self.assertRaisesRegex(ValueError,'hollow'):m.validate_tree(h,prev)
+  h=copy.deepcopy(t);del h['nodes'][-1]['added_in_version'];u=copy.deepcopy(t);u['version']-=1
+  for x,why in ((h,'hollow'),(u,'raise the tree version')): # leaving out the marker or the version bump does not help
+   for prev in (self.t,None):
+    with self.assertRaises(ValueError):m.validate_tree(x,prev)
+   with self.assertRaisesRegex(ValueError,why):m.validate_tree(x)
   self.assertEqual(m.assess(t,[],[])['sessions_target'],m.assess(self.t,[],[])['sessions_target']+1000)
   t['nodes'][1]['session_target']-=1
   with self.assertRaises(ValueError):m.validate_tree(t,self.t)

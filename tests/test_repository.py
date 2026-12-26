@@ -132,6 +132,11 @@ class RepositoryTests(unittest.TestCase):
   t,c,l=concepts.load();b=concepts.brief(t,c,'foot slide measurement')
   for w in ('3D Game Development\n','  Rigging and animation','parent rule:','- [verified] ','foot-slide-measurement)','Rule: ','Test: ','biped/feet_do_not_slide'):self.assertIn(w,b)
   self.assertEqual(b.count('- ['),1);b=concepts.brief(t,c,'vehicles');self.assertLessEqual(b.count('- ['),6);self.assertLess(len(b),4500);self.assertTrue(all('/vehicles' in x for x in b.splitlines() if '- [' in x))
+  P={n['id']:n['parent'] for n in t['nodes']};ti={n['id']:n['title'] for n in t['nodes']}
+  for q in ['vehicles',*ti.values()]: # the parent rule of every printed skill is there, once
+   ids=concepts.find(t,c,q)[0];o=concepts.outline(t,c,ids)
+   for p in {P[i] for i in ids}-set(ids):
+    if p in c:self.assertEqual(sum(x.strip().startswith(ti[p]+' [') and 'parent rule: '+c[p]['concept'] in x for x in o)>=1,True,(q,p))
   self.assertIn('- [',concepts.brief(t,c,'the character slides when walking'));self.assertIn('No skill matches',concepts.brief(t,c,'zzqqxx'))
  def test_concept_drills(self):
   """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""

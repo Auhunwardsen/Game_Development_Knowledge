@@ -2,6 +2,7 @@
 import argparse, collections, hashlib, json, pathlib, re
 STAGES=('pretraining','fine_tuning','post_tuning')
 LEAF_CONTRACT_FROM=11 # tree version from which every added skill must be complete
+OLDER_SKILLS='af06f44cd16a4ad32097d997aadb6eb2aa851541b56e0a19b1df99c9bb94408a' # hash of the 769 IDs of tree version 10, the only ones allowed without the new fields
 def hollow(n):
  """What a new skill still lacks. Add skills only for an uncovered worker failure or an inspected batch source."""
  text=lambda k:isinstance(n.get(k),str) and len(n[k].split())>=4
@@ -16,8 +17,11 @@ def validate_tree(t, previous=None):
  if len(nodes)!=len(t['nodes']):raise ValueError('duplicate node')
  root=t['root']
  if root not in nodes or nodes[root]['parent'] is not None:raise ValueError('bad root')
+ old=[k for k,n in nodes.items() if n.get('added_in_version',0)<LEAF_CONTRACT_FROM]
+ if t['version']>=LEAF_CONTRACT_FROM-1 and hashlib.sha256('\n'.join(sorted(old)).encode()).hexdigest()!=OLDER_SKILLS:raise ValueError('hollow or removed skill: every skill added after tree version 10 needs added_in_version and the full contract')
  for k,n in nodes.items():
   if k==root:continue
+  if n.get('added_in_version',0)>t['version']:raise ValueError('raise the tree version before adding '+k)
   p=n['parent']
   if p not in nodes or k.rsplit('/',1)[0]!=p or not k.startswith(root+'/'):raise ValueError('bad parent '+k)
   if type(n['session_target']) is not int or n['session_target']<t['new_node_minimum_sessions']:raise ValueError('bad target '+k)

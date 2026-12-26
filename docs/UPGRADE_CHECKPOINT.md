@@ -56,9 +56,10 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 - Gate: "physics timestep" has 0 hits from `history/` or `harness/datasets/`; audit 0 errors; unittest 44 of 44.
 
 ## Phase 4: tree lookup, leaf density, growth contract (2026-12-25)
-- `tools/concepts.py --brief` prints Root > Branch > Sub-branch > Leaf: parent rule, status, rule, test, linked exam and drill IDs, at most 6 skills (`-n` for more). "vehicles" went from 9,035 to about 2,600 characters.
-- It now also handles whole requests, through the same ranking as `harness/context.py`; the context pack uses the same layout. Right skill found: 0/92 to 53/92 and 0/40 to 16/40 on open requests. `context.py` itself is unchanged at 56/92 and 19/40.
-- `suite_gate.py` refuses new skills from tree version 11 on that lack `parent_id`, `concept`, `failure_mode`, `test`/`verification_check` or `source_ref`; `concepts.py` checks that `source_ref` resolves and that both records agree. Existing skills were not rewritten.
+- `tools/concepts.py --brief` prints Root > Branch > Sub-branch > Leaf: parent rule, status, rule, test, linked exam and drill IDs, at most 6 skills (`-n` for more). "vehicles" went from 9,035 to about 2,500 characters.
+- It now also handles whole requests, through the same ranking as `harness/context.py`; the context pack uses the same layout. Right skill found: 0/92 to 51/92 and 0/40 to 16/40 on open requests. `context.py` itself is unchanged at 56/92 and 19/40.
+- `suite_gate.py` refuses new skills from tree version 11 on that lack `parent_id`, `concept`, `failure_mode`, `test`/`verification_check` or `source_ref`; `concepts.py` checks that `source_ref` resolves and that both records agree. Existing skills were not rewritten: the gate holds a hash of their 768 IDs, so anything else must meet the contract.
+- First check refused it: parent rules were missing for some skills, and a new skill without a version marker slipped through. Both fixed and tested. Known limit: everyday wording still brings in some unrelated skills.
 - Gate: hollow test leaf refused with and without the older tree; audit 0 errors; unittest 45 of 45.
 
 Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.py --density` repeats this table.

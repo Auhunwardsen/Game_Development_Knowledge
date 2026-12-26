@@ -37,7 +37,7 @@ def tests_for():
  m=json.loads((R/'exams/map.json').read_text());D=json.loads((S/'drills.json').read_text())['latest'];return m,D
 def outline(t,c,ids):
  """The given skills in tree order, Root > Branch > Sub-branch > Leaf. Each parent's rule appears once; no siblings."""
- N={n['id']:n for n in t['nodes']};M,D=tests_for();ids=[i for i in ids if i in c];best={}
+ N={n['id']:n for n in t['nodes']};M,D=tests_for();ids=[i for i in ids if i in c];best={};direct={N[i]['parent'] for i in ids}
  kids={n['parent'] for n in t['nodes']}
  def chain(i):
   o=[]
@@ -47,17 +47,17 @@ def outline(t,c,ids):
   for a in chain(i):best.setdefault(a,r)
  L=[];seen=set()
  for i in sorted(ids,key=lambda i:[(best[a],a) for a in chain(i)]):
-  C=chain(i);par=C[-2]
+  C=chain(i)
   for d,a in enumerate(C[:-1]):
    if a in seen:continue
    seen.add(a);x=f"{'  '*d}{N[a]['title']}"
-   if a in c and a not in ids and a==par:x+=f" [{c[a]['status']}] parent rule: {c[a]['concept']}"
+   if a in c and a not in ids and a in direct:x+=f" [{c[a]['status']}] parent rule: {c[a]['concept']}"
    if a not in ids:L.append(x)
   seen.add(i);v=c[i];e='  '*(len(C)-1);ex=v.get('exams',[]) or sorted(k for k,m in M.items() if any(i.endswith('/'+z) for z in m['proves']+m['partly_tests']))
   L.append(f"{e}- [{v['status']}] {N[i]['title']}{'' if i not in kids else ' (group)'} ({i})");L.append(f"{e}  Rule: {v['concept']}")
   if N[i].get('failure_mode'):L.append(f"{e}  Fails as: {N[i]['failure_mode']}")
   if v.get('test'):L.append(f"{e}  Test: {v['test']}")
-  L.append(f"{e}  Linked: exams {', '.join(ex) or 'none'}; drill {i.split('/')[-1] if i in D else 'none'}")
+  L.append(f"{e}  Linked: exams {', '.join(ex) or 'none'}; drill {i if i in D else 'none'}")
  return L
 def find(t,c,words,n=6):
  """Skills for a query, and how many more matched. Names first: every word in the skill's own title or its group's. Otherwise the ranked search of harness/context.py."""
@@ -70,7 +70,7 @@ def find(t,c,words,n=6):
   lead=[i for i in top if i not in kids];leaf=lead+[i for i in leaf if i not in lead and i not in kids];return leaf[:n],max(0,len(leaf)-n)
  near=[i for i in c if w and w<=norm(i)]
  if near:near.sort(key=order);return near[:n],max(0,len(near)-n)
- top=x.ranked(words,context.weights());return [i for i,v in top if v>=.5*top[0][1]][:n],0
+ top=x.ranked(words,context.weights());return [i for i,v in top if v>=.6*top[0][1]][:n],0
 def brief(t,c,words,n=6):
  ids,more=find(t,c,words,n)
  if not ids:return f"No skill matches '{words}'. Try other technical words."
@@ -84,7 +84,11 @@ def density(t,c):
 if __name__=='__main__':
  if '--brief' in sys.argv:
   a=sys.argv[sys.argv.index('--brief')+1:];n=6
-  if '-n' in a:k=a.index('-n');n=int(a[k+1]);del a[k:k+2]
+  if '-n' in a:
+   k=a.index('-n')
+   if len(a)<k+2 or not a[k+1].isdigit() or int(a[k+1])<1:raise SystemExit('-n needs a whole number of 1 or more')
+   n=int(a[k+1]);del a[k:k+2]
+  if not a:raise SystemExit('--brief needs words, for example --brief "vehicles"')
   t,c,l=load();print(brief(t,c,' '.join(a),n));raise SystemExit
  if '--density' in sys.argv:t,c,l=load();print(density(t,c));raise SystemExit
  t,c,l=load();e=validate(t,c,l)
