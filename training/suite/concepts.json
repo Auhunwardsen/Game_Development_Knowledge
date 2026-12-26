@@ -322,7 +322,8 @@
   "exams": [
    "door/pivot_on_hinge",
    "door/scale_applied",
-   "prop/pivot_at_base"
+   "prop/pivot_at_base",
+   "unity_pack/applied_scale"
   ]
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling": {
@@ -1536,7 +1537,8 @@
    "pack/texture_sizes_fit_the_gpu",
    "texture_set/compressed_format",
    "texture_set/orm_packing",
-   "texture_set/power_of_two"
+   "texture_set/power_of_two",
+   "unity_pack/mask_map_channels"
   ]
  },
  "game-dev/materials-and-rendering/materials-shaders/color-space": {
@@ -4696,7 +4698,10 @@
   "sources": [
    "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "unity_pack/applied_scale"
+  ]
  },
  "game-dev/application-toolchains/unity/unity/validation": {
   "concept": "Run edit and play tests in batch mode; the build has no errors.",

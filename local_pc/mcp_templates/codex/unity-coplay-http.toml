@@ -1,0 +1,5 @@
+# Unity, the same Coplay server started from the window in Unity.
+# Off by default, so the unattended loop never reaches a live editor. Set enabled = true for a live session, then turn it off again.
+[mcp_servers.unity-coplay-http]
+enabled = false
+url = "http://localhost:8080/mcp"

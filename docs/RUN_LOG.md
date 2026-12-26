@@ -1,6 +1,16 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, loop runner v2, Unity check, local PC setup (user request)
+- `tools/run_auto_loop.sh` v2 works in place, with a lock, time limits, limits on changed files and deleted lines, retries for rate limits, `logs/STOP_LOOP`, and a saved copy in Git before every undo. A run without a change counts as a failure, as the user asked. The 25 runs were not started.
+- `tools/pick_random_prompt.py`: five weighted kinds of task, a 10-run pause per skill, more weight on areas that failed lately. `tools/loop_dashboard.py` reads the history.
+- `exams/grade_unity.py`: HDRP mask map channels and applied scale, 2 broken twins. No Unity was run. Twins made by the loop go in `exams/twins/`.
+- `local_pc/`: settings for Blender, Unity, Godot and Unreal 5.9 servers, and a read-only tool check. Tested with an imitated Windows layout, not on a real PC; no server was started.
+- Chance failures found and fixed in our own makers: overlapping melody notes (56 of 4,000 briefs), low impacts too dull (47 of 4,000), a mix over its true peak (1 of 40), a planted UV fault that was not always one (2.5%). The limits stayed the same.
+- Exams: a first round on seeds 1301-1308 missed 2 of 2,128 faults (that UV one) and was not counted. After the fix: 1,600 of 1,600 on seeds 1311-1318, 2,128 of 2,128 caught.
+- 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: spec resolver and look-dev, then mesh graders.
+
 ## 2026-12-26, shooter asset pack (user request)
 - New golden pack in `exams/golden/fps_slice`: rifle, grenade, truck and five sounds, with a grader, 26 broken twins and a Godot import script. Report: `lab/report_fps_slice.json`.
 - Result: 36 of 36 model checks and 18 of 18 sound checks pass; 26 of 26 twins fail the check meant for them. Blender, Godot, the glTF validator, FFmpeg and SoX pass. Unreal: `SKIPPED (UE_ROOT not available)`.

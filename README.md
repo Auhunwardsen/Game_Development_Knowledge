@@ -94,18 +94,19 @@ To start a run, give an agent this:
 Runs up to 25 small skill tasks in a row. Each run gets a fresh agent, one random draft or shallow skill, and one read-only researcher.
 
 ```bash
-git switch -c my-loop                                   # never on main
+git worktree add ../gdk-loop -b my-loop && cd ../gdk-loop   # its own folder, never on main
 tools/run_auto_loop.sh --dry-run --runs 3               # only shows the prompts
 tools/run_auto_loop.sh --agent codex --runs 25          # or claude, gemini
 ```
 
-- After each run it checks the audit, the tests and the harness. Pass: one commit. Fail: that run is undone. It stops after 3 failures in a row.
-- It works in its own folder next to this one, on a new branch `auto-loop/DATE` made from your last commit. Your folder and your unsaved work are never touched.
-- A run that changes the tests, the gates or `harness/benchmarks.json` is refused.
-- It never pushes. At the end it says how to look at the work, merge it and share it.
-- Options: `--seed N`, `--branch rigging`, `--max-fails N`. Each run may take up to an hour (`RUN_TIMEOUT` in seconds) and uses your own agent account and its limits.
-- Agents keep their own permission limits, so a run can fail because a command was not allowed. Add options with `AGENT_ARGS`. Gemini's edit mode may refuse shell commands this way.
-- It needs Bash (on Windows: WSL or Git Bash).
+- It works in this folder on the current branch, so give it its own folder as above. It refuses `main` and uncommitted changes.
+- Five kinds of task: harden a draft (30%), repair dirty files (25%), one style for three engines (20%), a new broken twin (15%), a search drill (10%). Skills from the last 10 runs are skipped, and areas that failed lately come up more often.
+- After each run it checks the audit, the tests and the harness. Pass: one commit. Fail or no change: the work is saved under `refs/auto-loop/` and undone; `logs/last_failure.log` says why and how to get it back. It stops after 3 failures in a row.
+- A run that changes the tests, the gates or other protected files, loses verified skills or lessons, or changes too much is refused.
+- Stop after the current run: `touch logs/STOP_LOOP`. Results: `python3 tools/loop_dashboard.py`. Review: `git diff $(cat logs/session_start_sha)..HEAD --stat`.
+- Limits: 12 minutes per agent, 10 per check, 180 per session. All options: `--help`.
+- It never pushes. It needs Bash (on Windows: WSL or Git Bash).
+- Live editors and a tool check for your PC: [local_pc/README.md](local_pc/README.md).
 
 ## Scope and rights
 - **This repository is public.** Anyone can read it.

@@ -21,7 +21,7 @@ Concepts are checked on finished files, not on descriptions. A maker builds an a
 | 1 Unreal compatibility | `grade_unreal.py` (scale, axes, names, collision, detail levels, packed textures, FBX settings) | Blender FBX export; Unreal automation in `lab/unreal/`, judged only by a fresh `index.json` |
 | 2 Audio and music | `grade_audio.py`, `grade_audiotech.py` (format, true peak, LUFS, DC offset, tail, loop click, phase) | Pure Data, FluidSynth, FFmpeg, SoX, Godot audio, in `lab/audio/` |
 | 3 Geometry, rigging, motion | `grade_interchange.py` for any `.glb` or `.bvh`; `grade_depth.py` for lightmap UVs, rigged clips, shader bindings and block layout, music stems, and collision and key tables; `grade_mesh3d.py` for UV layout, skinned loops, Godot scene names and LOD switch distances; `grade_pipeline.py` for hand-off packages (USDZ layout, and a Godot project folder: names, paths, ignore rules, LFS); `grade_models.py` and `grade_animations.py` for the Blender-made sets | glTF validator, glTF Transform, OpenUSD, assimp, Blender, Godot import, the `.bvh` played in Godot after a trip through Blender, a USDZ opened by OpenUSD, the project run in Godot, a box unwrapped and LODs reduced in Blender, the scale in a Blender FBX, and what Godot's importer really makes of names, broken files and settings |
-| 4 Shaders and materials | `grade_shaders.py`, `grade_effects.py` (a style lint, not a compiler; texture and KTX2 checks) | glslang with spirv-val, naga, dxc, Godot compile and a picture compared with the formula, in `lab/shaders/` |
+| 4 Shaders and materials | `grade_unity.py` (HDRP mask map channels, applied scale; no Unity run), `grade_shaders.py`, `grade_effects.py` (a style lint, not a compiler; texture and KTX2 checks) | glslang with spirv-val, naga, dxc, Godot compile and a picture compared with the formula, in `lab/shaders/` |
 | 5 Physics, gameplay, multiplayer | `grade_systems.py` (fixed step, replay hash, tunneling, server authority, saves), plus every drill in `tools/drill.py` | the gameplay lab that `lab/run_lab.sh` runs, on Jolt and Godot Physics |
 | 6 Performance and streaming | `grade_performance.py` (triangles, vertices, bones, texture memory from the declared format, draw calls) | Godot load test, CPU and memory only, in `lab/performance/` |
 
@@ -29,6 +29,9 @@ Tier A outcomes of each recorded round are in `training/suite/exams.json`. The l
 
 ## Golden shooter pack
 `golden/fps_slice` holds a rifle, a grenade, a truck and five sounds that pass every check. `python3 exams/grade_fps_slice.py [FOLDER] [--tools]` grades them, or your own files with the same names; `make_fps_twins.py OUT` makes 26 broken copies. How they are built and what is still missing: [lab/fps_slice](../lab/fps_slice/README.md).
+
+## Twins from the learning loop
+Small broken copies in [`twins/`](twins/README.md), run by `tests/test_twins.py`. A twin marked `missed` is a known gap in a grader, not a caught fault.
 
 ## The hands-on set
 Run all: `lab/run_lab.sh APPS_DIR`, then `exams/run_all.sh APPS_DIR WORK_DIR FIRST_SEED COUNT` with seeds not used before (see training/suite/exams.json).

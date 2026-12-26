@@ -173,5 +173,7 @@
  "stem_set/stems_add_up_to_the_mix": {"proves": [], "partly_tests": ["ardour/validation"]},
  "rule_tables/layers_agree_both_ways": {"proves": [], "partly_tests": ["godot/areas-report-static-bodies"]},
  "rule_tables/level_can_be_finished": {"proves": [], "partly_tests": ["procedural-generation/dungeon-topology"]},
- "godot_scene/clips_move_their_part": {"proves": [], "partly_tests": ["game-engines/godot/interoperability"]}
+ "godot_scene/clips_move_their_part": {"proves": [], "partly_tests": ["game-engines/godot/interoperability"]},
+ "unity_pack/mask_map_channels": {"proves": [], "partly_tests": ["materials-shaders/texture-maps"]},
+ "unity_pack/applied_scale": {"proves": [], "partly_tests": ["direct-3d-modeling/scale-and-pivots", "unity/unity/interoperability"]}
 }

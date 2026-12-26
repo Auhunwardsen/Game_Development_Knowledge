@@ -485,7 +485,7 @@
    "id": "check-low-long-thumps",
    "area": "audio",
    "check": "impact/heard_on_phone_speaker",
-   "switch": false,
+   "switch": true,
    "when": "impact, thump, low and long, phone speaker, attack too weak",
    "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
    "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
@@ -569,6 +569,46 @@
    "when": "Blender glTF import, clip length wrong, 24 fps, frame count",
    "do": "Set the Blender scene to the clip frame rate before importing a glTF file.",
    "came_from": "Imported into a scene at 24 fps, the 30-frame wheel loop became 24 frames.",
+   "status": "candidate"
+  },
+  {
+   "id": "normal-green-direction",
+   "area": "models",
+   "check": "exams/twins/normal_green_inverted.py",
+   "switch": false,
+   "when": "normal map, green channel, OpenGL, DirectX, dents look like bumps",
+   "do": "Measure the green direction of a normal map before export: OpenGL is green up, DirectX is green down.",
+   "came_from": "A rifle with its green channel inverted passed every check of the shooter pack.",
+   "status": "candidate"
+  },
+  {
+   "id": "one-voice-melody",
+   "area": "audio",
+   "check": "music/motif_returns",
+   "switch": false,
+   "when": "melody, notes ring over each other, lead line, muddy motif, fast tempo",
+   "do": "In a one-voice melody stop each note when the next begins; let only the quieter echo ring on.",
+   "came_from": "Our music maker let notes overlap, and in 56 of 4,000 random briefs the old note hid the new one.",
+   "status": "candidate"
+  },
+  {
+   "id": "limit-between-samples",
+   "area": "audio",
+   "check": "mix/true_peak_headroom",
+   "switch": false,
+   "when": "limiter, true peak, dBTP, peak over the limit after export",
+   "do": "Drive the limiter from the signal at 4 times the sample rate; the loudest point can lie between two samples.",
+   "came_from": "A mix limited to -2.9 dB on its samples reached -0.9 dBTP in 1 of 40 briefs.",
+   "status": "candidate"
+  },
+  {
+   "id": "scale-the-planted-fault",
+   "area": "research",
+   "check": "lightmap_mesh/second_uv_is_unique",
+   "switch": false,
+   "when": "broken twin, planted fault slips through sometimes, random briefs, flaky test",
+   "do": "Size a planted fault from the brief, just past the limit it must break; then try it on 1,000 briefs.",
+   "came_from": "A side squashed to a fixed 3% still had enough detail on some boxes, so 2.5% of the twins were not broken.",
    "status": "candidate"
   }
  ]

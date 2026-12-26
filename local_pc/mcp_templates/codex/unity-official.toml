@@ -1,0 +1,7 @@
+# Unity's own relay, open beta, needs Unity 6000.0 or newer. Put your Windows user name in the path.
+# Off by default, so the unattended loop never reaches a live editor. Set enabled = true for a live session, then turn it off again.
+[mcp_servers.unity-official]
+enabled = false
+command = "C:/Users/YOUR_NAME/.unity/relay/relay_win.exe"
+args = ["--mcp"]
+startup_timeout_sec = 60

@@ -423,6 +423,27 @@
    "caught": 2112,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1311",
+    "1312",
+    "1313",
+    "1314",
+    "1315",
+    "1316",
+    "1317",
+    "1318"
+   ],
+   "checks": 200,
+   "checks_with_broken_twins": 182,
+   "passed": 1600,
+   "graded": 1600,
+   "faults": 2128,
+   "caught": 2128,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1583,6 +1604,18 @@
    "passed": 8,
    "faults": 24,
    "caught": 24
+  },
+  "unity_pack/mask_map_channels": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "unity_pack/applied_scale": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,
