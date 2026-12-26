@@ -35,6 +35,7 @@ Ground, hover and water vehicle control: fixed-step body, suspension, tire grip,
 ## Checks
 - Tier A: `replay/fixed_step_independent` `replay/no_tunneling` `replay/hash_matches` `lod_set/triangle_budget` `lod_set/draw_calls`.
 - Tier B: `python3 exams/run.py --tier b`; lab: [run_lab.sh](../../lab/run_lab.sh) `APPS_DIR` runs the rover on Jolt and Godot Physics.
+- **[T]** Planes: bank = heading error x speed / (9.81 x 4 s), at most 60 degrees. A fixed factor was too slow at high speed.
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [physics](physics-destruction.md) (step limits), [environments](environments-architecture-terrain.md), [networking](multiplayer-networking.md), [sound](sound-design-spatial-audio.md).

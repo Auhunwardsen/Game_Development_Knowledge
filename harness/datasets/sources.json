@@ -344,5 +344,77 @@
   "kind": "the guide's own repository; one studio's Unreal conventions, not Epic rules",
   "folder": "uestyle",
   "version": "198a8550947de91f19362dabf57fbd1f1cdf0904"
+ },
+ "arcade": {
+  "repo": "pip:arcade==3.3.3",
+  "license": "MIT",
+  "credit": "Paul Vincent Craven and the Arcade contributors",
+  "kind": "docstrings of the published package",
+  "folder": "arcade",
+  "version": "3.3.3"
+ },
+ "librosa": {
+  "repo": "pip:librosa==1.1.0",
+  "license": "ISC",
+  "credit": "Brian McFee and the librosa development team",
+  "kind": "docstrings of the published package",
+  "folder": "librosa",
+  "version": "1.1.0"
+ },
+ "tcod": {
+  "repo": "pip:tcod==21.2.5",
+  "license": "BSD-2-Clause",
+  "credit": "Kyle Benesch and the libtcod contributors",
+  "kind": "docstrings of the published package",
+  "folder": "tcod",
+  "version": "21.2.5"
+ },
+ "locust": {
+  "repo": "pip:locust==2.48.0",
+  "license": "MIT",
+  "credit": "Jonatan Heyman, Lars Holmberg and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "locust",
+  "version": "2.48.0"
+ },
+ "pytest": {
+  "repo": "pip:pytest==9.2.0",
+  "license": "MIT",
+  "credit": "Holger Krekel and the pytest contributors",
+  "kind": "docstrings of the published package",
+  "folder": "pytest",
+  "version": "9.2.0"
+ },
+ "textual": {
+  "repo": "pip:textual==8.2.8",
+  "license": "MIT",
+  "credit": "Will McGugan and Textualize",
+  "kind": "docstrings of the published package",
+  "folder": "textual",
+  "version": "8.2.8"
+ },
+ "pymunk": {
+  "repo": "pip:pymunk==7.4.0",
+  "license": "MIT",
+  "credit": "Victor Blomqvist",
+  "kind": "docstrings of the published package",
+  "folder": "pymunk",
+  "version": "7.4.0"
+ },
+ "trimesh": {
+  "repo": "pip:trimesh==5.2.6",
+  "license": "MIT",
+  "credit": "Michael Dawson-Haggerty and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "trimesh",
+  "version": "5.2.6"
+ },
+ "pettingzoo": {
+  "repo": "pip:pettingzoo==1.28.0",
+  "license": "MIT",
+  "credit": "Farama Foundation and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "pettingzoo",
+  "version": "1.28.0"
  }
 }

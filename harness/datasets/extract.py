@@ -25,7 +25,7 @@ def make(src,br,name,text,path,extra='',kind='lookup'):
  S=sentences(clean(text));
  if not S:return None
  q=hide(S[0],name);W=re.findall(r'[A-Za-z]{2,}',q)
- if not (40<=len(q)<=260 and len(W)>=7) or q.count('this')>3 or POINTER.match(q) or re.match(r'(deprecated|see also|see |note:|warning|returns this|for example|internal|todo)',q,re.I) or re.search(r'https?://|\{\{|::$|[|{}<>]{2}|:$|AUTOTITLE|\{%|For more information',q):return None
+ if not (40<=len(q)<=260 and len(W)>=7) or q.count('this')>3 or POINTER.match(q) or re.match(r'(deprecated|see also|see |note:|warning|returns this|for example|internal|todo)',q,re.I) or q.count('<')!=q.count('>') or re.search(r'https?://|\{\{|::$|[|{}<>]{2}|:$|AUTOTITLE|\{%|For more information',q):return None
  return dict(branch=B[br],kind=kind,q=q,answer=name,text=(extra+' '+' '.join(S[1:]))[:320].strip(),source=src,path=path)
 def fact(src,br,owner,name,val,typ,path):
  v=str(val).strip()
@@ -104,6 +104,31 @@ def python(R):
   for n in ast.walk(t):
    if isinstance(n,(ast.ClassDef,ast.FunctionDef)) and not n.name.startswith('_') and ast.get_docstring(n):
     q=ast.get_docstring(n).split('\n\n');yield make('scikit-learn','ml',f"{p[:-3].replace('/','.')}.{n.name}",' '.join(x for x in q[:3] if not re.search(r'^\s*-{3,}',x,re.M)),p)
+WHEELS={ # published Python packages: (tree branch by module path, first match wins; None leaves the module out)
+ 'arcade':[(None,r'/(examples|experimental|future|resources|tests|perf_graph|__)|/gl/enums'),('ui','/gui/|/text|/shape_list'),('audio','/sound|/audio'),('world','/tilemap|/path|/hitbox'),('phys','/physics|/pymunk'),('play','/input|/controller|/joystick|/camera|/window|/view|/application'),('mat','/gl/|/sprite|/texture|/particles|/draw|/color|/types|/shadertoy|/atlas'),('core','')],
+ 'librosa':[(None,'/(util/exceptions|_cache|_typing|version)'),('audio','')],
+ 'tcod':[(None,'/(cffi|_internal|libtcodpy|constants|tcod)[^/]*$'),('ai','/path'),('world','/(noise|bsp|map|random|heightmap)'),('audio','/sdl/audio'),('play','/event|/sdl/(joystick|mouse)'),('ui','')],
+ 'locust':[(None,'/(test|debug|util/deprec|webui)'),('perf','')],
+ 'pytest':[(None,'/(py|_pytest/(_|compat|deprecated|config/(compat|exc)))'),('test','')],
+ 'textual':[(None,'/(demo|_tree_sitter|_xterm|drivers|rlock|_[a-z])'),('ui','')],
+ 'pymunk':[(None,'/(tests|examples|_|vec2d|cp)'),('phys','')],
+ 'trimesh':[(None,'/(resources|util|viewer|scene/lighting)'),('geo','')],
+ 'pettingzoo':[(None,'/(test|classic|atari|butterfly|__)'),('ai','')]}
+def wheel(src,R):
+ """Docstrings of a published Python package. The files are only parsed, never imported or run."""
+ import ast
+ for f in sorted(R.glob('**/*.py')):
+  p=str(f.relative_to(R));b=next((k for k,z in WHEELS[src] if re.search(z,'/'+p)),None)
+  if not b or '.dist-info' in p:continue
+  try:t=ast.parse(f.read_text(errors='ignore'))
+  except SyntaxError:continue
+  def visit(n,own):
+   for c in n.body:
+    if isinstance(c,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and not c.name.startswith('_'):
+     d=ast.get_docstring(c);nm=f'{own}.{c.name}'
+     if d:yield make(src,b,nm,re.sub(r':(?:py:)?\w+:`~?\.?([^`]+)`',lambda m:m[1].split('.')[-1],d.split('\n\n')[0]),p,'class' if isinstance(c,ast.ClassDef) else 'function')
+     if isinstance(c,ast.ClassDef):yield from visit(c,nm)
+  yield from visit(t,p[:-3].replace('/','.').removesuffix('.__init__'))
 def texi(R):
  for f in ('filters.texi','codecs.texi','encoders.texi','formats.texi','muxers.texi','demuxers.texi','protocols.texi','ffmpeg.texi','bitstream_filters.texi','resampler.texi'):
   z=R/'doc'/f
@@ -146,6 +171,7 @@ def everything(S):
  yield from sections('gut',S/'gut',['documentation/**/*.md'],lambda p:'test',False);yield from sections('github-docs',S/'ghdocs',['content/**/*.md'],gh,False);yield from python(S/'sklearn');yield from sections('scikit-learn',S/'sklearn',['doc/modules/*.rst'],lambda p:'ml',True)
  yield from sections('terrain3d',S/'terrain3d',['doc/**/*.md'],lambda p:'world',False);yield from texi(S/'ffmpeg');yield from sections('obs',S/'obs',['docs/sphinx/*.rst'],lambda p:'apps',True)
  yield from cards(S/'methods18f');yield from sections('opensource-guide',S/'osguide',['_articles/*.md'],lambda p:None if 'getting-paid' in p else 'test' if 'security' in p else 'ui' if 'accessib' in p else 'prod',False)
+ for k in WHEELS:yield from wheel(k,S/k)
  yield from headers('cesium-unreal',S/'cesiumue',['Source/CesiumRuntime/Public/*.h'],'world');yield from sections('cesium-unreal',S/'cesiumue',['Documentation/*.md'],lambda p:'perf' if 'perf' in p else 'apps',False);yield from sections('ue-style-guide',S/'uestyle',['README.md'],lambda p:'tools',False)
 def pool(S):
  """All usable examples: exact repeats and questions with two different answers are dropped."""

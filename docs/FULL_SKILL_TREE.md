@@ -1,6 +1,6 @@
-# Version 14 skill tree
+# Version 15 skill tree
 
-820 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+829 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -143,6 +143,7 @@
     - Blending (`game-dev/rigging-and-animation/motion-systems/blending`)
       - Inertialization (`game-dev/rigging-and-animation/motion-systems/blending/inertialization`)
     - Root Motion (`game-dev/rigging-and-animation/motion-systems/root-motion`)
+      - Named Warp Window (`game-dev/rigging-and-animation/motion-systems/root-motion/named-warp-window`)
     - Motion Matching (`game-dev/rigging-and-animation/motion-systems/motion-matching`)
     - Procedural Animation (`game-dev/rigging-and-animation/motion-systems/procedural-animation`)
     - Cloth And Hair Secondary Motion (`game-dev/rigging-and-animation/motion-systems/cloth-and-hair-secondary-motion`)
@@ -168,6 +169,7 @@
       - Floating origin (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin`)
   - Level design puzzles (`game-dev/worlds-and-level-development/level-design-puzzles`)
     - Navigation Layout (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout`)
+      - Signs Only Where Paths Split (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout/signs-only-where-paths-split`)
     - Encounter Pacing (`game-dev/worlds-and-level-development/level-design-puzzles/encounter-pacing`)
     - Puzzles (`game-dev/worlds-and-level-development/level-design-puzzles/puzzles`)
     - Traversal (`game-dev/worlds-and-level-development/level-design-puzzles/traversal`)
@@ -212,6 +214,7 @@
     - Lighting Buffers (`game-dev/materials-and-rendering/rendering-pipeline/lighting-buffers`)
     - Shadows (`game-dev/materials-and-rendering/rendering-pipeline/shadows`)
     - Global Illumination (`game-dev/materials-and-rendering/rendering-pipeline/global-illumination`)
+      - Settled Reference Render (`game-dev/materials-and-rendering/rendering-pipeline/global-illumination/settled-reference-render`)
     - Reflections (`game-dev/materials-and-rendering/rendering-pipeline/reflections`)
     - Anti-Aliasing (`game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing`)
     - Gpu Compute (`game-dev/materials-and-rendering/rendering-pipeline/gpu-compute`)
@@ -320,6 +323,7 @@
     - Racing (`game-dev/gameplay-and-controls/game-modes/racing`)
     - Cooperative Objectives (`game-dev/gameplay-and-controls/game-modes/cooperative-objectives`)
     - Competitive Objectives (`game-dev/gameplay-and-controls/game-modes/competitive-objectives`)
+      - Counter Strength Window (`game-dev/gameplay-and-controls/game-modes/competitive-objectives/cyclic-counter-window`)
     - Custom Modes (`game-dev/gameplay-and-controls/game-modes/custom-modes`)
 - Single player narrative (`game-dev/single-player-narrative`)
   - Single player narrative (`game-dev/single-player-narrative/single-player-narrative`)
@@ -336,6 +340,7 @@
     - Worldbuilding (`game-dev/single-player-narrative/story-production/worldbuilding`)
     - Character Arcs (`game-dev/single-player-narrative/story-production/character-arcs`)
     - Dialogue Authoring (`game-dev/single-player-narrative/story-production/dialogue-authoring`)
+      - Most Specific Line Wins (`game-dev/single-player-narrative/story-production/dialogue-authoring/most-specific-line-wins`)
     - Scripted Scenes (`game-dev/single-player-narrative/story-production/scripted-scenes`)
     - Dynamic Events (`game-dev/single-player-narrative/story-production/dynamic-events`)
     - Localization (`game-dev/single-player-narrative/story-production/localization`)
@@ -415,6 +420,7 @@
     - Deterministic simulation (`game-dev/multiplayer-and-online/multiplayer-networking/deterministic-simulation`)
   - Session lifecycle (`game-dev/multiplayer-and-online/session-lifecycle`)
     - Lobbies (`game-dev/multiplayer-and-online/session-lifecycle/lobbies`)
+      - Lobby Outlives The Match (`game-dev/multiplayer-and-online/session-lifecycle/lobbies/lobby-outlives-the-match`)
     - Matchmaking (`game-dev/multiplayer-and-online/session-lifecycle/matchmaking`)
       - Skill rating (`game-dev/multiplayer-and-online/session-lifecycle/matchmaking/skill-rating`)
     - Dedicated Servers (`game-dev/multiplayer-and-online/session-lifecycle/dedicated-servers`)
@@ -634,6 +640,8 @@
     - Reference finding (`game-dev/research-and-model-training/agent-harness-learning/reference-finding`)
     - Paired agent trials (`game-dev/research-and-model-training/agent-harness-learning/paired-agent-trials`)
     - Report the harness (`game-dev/research-and-model-training/agent-harness-learning/report-the-harness`)
+    - Repeats From A Power Rule (`game-dev/research-and-model-training/agent-harness-learning/repeats-from-a-power-rule`)
+    - Drop Old Output Before Summarizing (`game-dev/research-and-model-training/agent-harness-learning/drop-old-output-before-summarizing`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)
@@ -677,6 +685,7 @@
       - Interoperability (`game-dev/application-toolchains/game-engines/unreal-engine/interoperability`)
       - Validation and performance (`game-dev/application-toolchains/game-engines/unreal-engine/validation`)
       - Changed Defaults In 5.5 (`game-dev/application-toolchains/game-engines/unreal-engine/changed-defaults-in-5-5`)
+      - Material Usage Flags (`game-dev/application-toolchains/game-engines/unreal-engine/material-usage-flags`)
       - Ray Tracing Switches In 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/ray-tracing-switches-in-5-9`)
       - Tone Curve Default In 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/tone-curve-default-in-5-9`)
       - Build Tools For 5.9 (`game-dev/application-toolchains/game-engines/unreal-engine/build-tools-for-5-9`)

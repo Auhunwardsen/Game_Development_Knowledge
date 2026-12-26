@@ -4,8 +4,19 @@ Newest first. One entry per rerun, including runs that found nothing.
 ## 2026-12-26, Unreal target set to 5.9
 - On the user's request Unreal answers now target 5.9 (AGENTS.md, toolchain guide, `lab/unreal`).
 - New rule: always the newest stable version of each tool, unless a known bug makes it unusable. Blender 5.3.1 and Godot 4.8 are current; the table is in the toolchain guide.
-- 3 new skills from Epic's 5.9 notes: ray tracing switches, tone curve default, build tools. Tree version 14. They rest on documentation; nothing was run in Unreal.
+- 3 new skills from Epic's 5.9 notes: ray tracing switches, tone curve default, build tools. Tree version 15. They rest on documentation; nothing was run in Unreal.
 - The reader gave no Chaos, Substrate, MetaSounds or Nanite entries from those notes, so these are still open.
+
+## 2026-12-26, morning scheduled run
+- Batch 0014. Sources: 50 new over 17 tree branches, 436 in total, 13 leads, all 100 web calls used. 3 older ones read again instead of 10.
+- Concepts: 79 updated, at least 2 per tree branch, and 9 new skills (tree version 14). 592 of 826 skills verified, 234 drafts.
+- Drills: 13 new, 157 in total. Early rounds failed single cases in five drills; three new rules (planes, labels, win rates) and two old ones (server clock, plant tiles) were corrected, then ten clean rounds.
+- Real files: new `lab/asset_checks.py`, 4 checks in Blender, all hold and each wrong way fails. Found: the textbook stopping distance is about 5 cm too long.
+- Exams: practice round on seeds 961-968 without Godot, 1,544 of 1,544 passed and 2,072 of 2,072 broken twins caught. Not counted: Godot could not be installed, so no exam code was changed and no exam check added. Blind pictures: 10 of 12.
+- Training: rounds 11 and 12 gave the single network the gate's roughness numbers. Weaving is fixed, but smooth movement is up to 5% worse, so both were refused. Updates no longer help.
+- Examples: 309 added, 1 dropped, 15,341 in total (2.05% net), nine Python packages as new sources. The 27 GitHub sources were not refreshed. Finder retrained and adopted.
+- Harness: step-fits-leg adopted (389 to 400 of 400). A larger everyday word list was refused (26 to 27 of 40, p = 0.5).
+- Shortfalls: see the batch. Next: allow the lab to fetch Godot and the example sources, or keep copies where the run can reach them; then exam checks for story, interfaces and production, and smooth slow tracks for the predictor.
 
 ## 2026-12-26, deep expansion, first part
 - Batch 0013: 18 stress checks, 20 drafts rewritten (9 verified), 22 new skills (tree version 13), 10 new checks with 27 broken twins, 6 more twins for old graders, 9 drills (144 in total), 7 new sources, 8 candidate lessons. 542 of 817 skills verified.
