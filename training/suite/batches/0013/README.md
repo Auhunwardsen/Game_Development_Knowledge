@@ -16,7 +16,7 @@ Requested by the user in four stages. Small machine, no Unreal, no graphics card
 - **Lookup:** right skill in the first three went from 3 to 20 of 25 on the prompts used for tuning and from 5 to 19 of 25 on a second set opened once. Both sets and the word lists have one author, so expect less in real use.
 
 ## What the independent check changed
-- It refused the first version. Claims: 16 skills (5 from batch 0012, 11 from this one) went back to draft; the clothing rule was wrong (bend zone at 1.0 times radius x angle fails in one case of eight, now 1.3); the balance rule is now tested against a real swinging body instead of its own model; the 255 rule quoted 325 faults because of a wrong test, the honest number is 65.
+- It refused the first version. Claims: 16 skills (5 from batch 0012, 11 from this one) went back to draft; the clothing rule was wrong (a bend zone of exactly 1.0 times radius x angle always fails and 1.25 still fails in 6%; it is now 1.3, with 0 of 3,000 failing); the balance rule is now tested against a real swinging body instead of its own model; the 255 rule quoted 325 faults because of a wrong test, the honest number is 65.
 - Graders: 12 realistic broken files got through and 5 valid ones were refused. All are fixed, as twins or tests. Known limits: a mirrored UV island, a loop that eases to a stop, and a lightmap face squashed up to 16 times one way still pass.
 - **Loop runner:** a failed run could delete files that the user saved in the folder meanwhile. It now works in its own folder and branch.
 

@@ -9,7 +9,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 - Fewer drafts than asked: 20 instead of 50 to 60. 27 of 36 drills were thrown away because they could not fail. See the shortfall.
 
 ## 2026-12-26, unattended loop runner
-- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and 12 tests with stand-in agents. Since batch 0013 it works in its own folder. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
+- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and tests with stand-in agents. Since batch 0013 it works in its own folder. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
 - `tests/__init__.py` was added because `python3 -m unittest` alone found 0 tests before.
 - 531 leaves are drafts or shallow (no number, or resting on a source only).
 
