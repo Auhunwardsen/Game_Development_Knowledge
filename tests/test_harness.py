@@ -31,7 +31,7 @@ class Harness(unittest.TestCase):
     subprocess.run(['git','clone','-q',str(d/'r'),str(d/n)],check=True,capture_output=True);return d/n
    a=clone('a')
    for p in ('tests','tools','harness'):(a/p).mkdir()
-   (a/'harness/sync.py').write_text((root/'harness/sync.py').read_text());(a/'tools/audit_repository.py').write_text('');(a/'harness/verify.py').write_text('');ok='import unittest\nclass T(unittest.TestCase):\n def test(self):self.assertTrue(%s)\n';(a/'tests/test_x.py').write_text(ok%'True')
+   (a/'harness/sync.py').write_text((root/'harness/sync.py').read_text());(a/'tools/audit_repository.py').write_text('');(a/'harness/verify.py').write_text('');(a/'harness/gate.py').write_text('');ok='import unittest\nclass T(unittest.TestCase):\n def test(self):self.assertTrue(%s)\n';(a/'tests/test_x.py').write_text(ok%'True')
    (a/'.gitignore').write_text('__pycache__/\n');g(a,'add','-A');g(a,'commit','-qm','x');g(a,'push','-q','origin','HEAD:refs/heads/learned/latest','HEAD:refs/heads/main');b=clone('b');s=lambda w,*q:subprocess.run([sys.executable,str(w/'harness/sync.py'),*q],capture_output=True,text=True)
    for w,n in ((a,'run-a'),(b,'run-b')):
     if w==b:g(b,'checkout','-q','-B','learned/latest','origin/learned/latest')

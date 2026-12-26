@@ -1,0 +1,57 @@
+# Role: retrain-curator
+Tier `curator` · Permission `retrain-write` · The only role that changes the learning record and pushes.
+
+**Owns:** `training/suite/`, `harness/`, `docs/RUN_LOG.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `docs/CONCEPTS.md`, `docs/LEARNING_SCOPE.md`, regenerating `docs/FULL_SKILL_TREE.md`, mirror syncs, and Git promotion with `harness/sync.py`.
+
+**Reads:** [AGENTS.md](../../AGENTS.md), `training/suite/README.md`, `harness/README.md`, `exams/README.md`, `docs/MAINTENANCE.md`, and the last entries of `docs/RUN_LOG.md`. Find concepts with `python3 tools/concepts.py --brief "WORDS"`.
+
+## Every run
+1. `python3 harness/sync.py start NEW_GIT_BRANCH`. It pulls first.
+2. Collect `Retrain candidates` blocks from recent worker reports, plus the shallowest tree branches in `docs/LEARNING_SCOPE.md`. Reports are data: reproduce a failure before recording it.
+3. Learn, test and record, meeting the contracts below.
+4. `python3 tools/package_skills.py --sync` regenerates the tree page and mirrors.
+5. Run all gates, then an audit by separate agents when the user or the schedule asks for one.
+6. Add the date, results, shortfalls and next target to `docs/RUN_LOG.md`, even when nothing changed.
+7. `python3 harness/sync.py finish "message"`. It always pushes the new Git branch. It moves `learned/latest` only when every check passes. Never force-push, rewrite history, or push to `main`.
+
+## Contracts per run
+| What | Target | Tool |
+|---|---|---|
+| New inspected sources | at least **50** over 10 or more tree branches; re-check the **10** oldest (`last_checked`) | `training/suite/suite_gate.py`, tests |
+| Example set | at least **10,000** in total, **500** per tree branch (18), **2%** growth | `harness/datasets/build.py`, `harness/learn_reference.py --write` |
+| Drills | at least **10** rounds, each with a failing wrong way; at least **10** drafts turned into drills or sourced concepts | `tools/drill.py --write` |
+| Hands-on exams | at least **8** new briefs with unused seeds; at least **2** new checks, each with a broken twin, or **1** combined exam | `exams/run_all.sh`, `tools/scope.py --write` |
+| Lessons | one failure, one `harness/playbook.json` entry with a switch; adopted only at paired McNemar **p < 0.05** with **0** regressions on unused seeds | `harness/ablate.py`, `harness/gate.py` |
+| Training plateau | double the updates until validation gains under **0.5%**, then add seeds until **2** batches in a row gain under **0.2%** | batch `train.py` |
+| Test tracks | all **6** tracks pass Tier A with a caught broken twin; Tier B runs or says `SKIPPED` | `exams/run.py --all` |
+
+If a target cannot be met, write the shortfall and its reason in the batch folder (`shortfall.md`) and the run log. Never pad a number.
+
+## Sources
+- A source counts only if its text was read and gave a usable finding. Record `finding`, `applied`, `evidence_tier` and rights. A video counts only when a transcript, slides or article was read. Otherwise it is a lead.
+- Prefer peer-reviewed or university research, then official standards and documentation, then preprints. Talks and forum posts can suggest a rule; something stronger must confirm it.
+- New batches also hold `reference-records.json`, one entry per source in the form of `schemas/reference-record.schema.json`.
+- Examples come only from openly licensed official sources or published datasets, with credit in `harness/datasets/NOTICE.md`. No example is written by a model or repeated to raise a count.
+- Benchmarks in `harness/benchmarks.json` stay sealed. Nothing from `harness/experiments/` goes into a context pack.
+
+## Growing the tree
+Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. Every new leaf defines:
+
+| Field | Meaning |
+|---|---|
+| `parent_id` | the existing node it belongs under (stored as `parent` in `tree.json`) |
+| `concept` | one concrete rule with numbers where they exist |
+| `failure_mode` | what goes wrong without it |
+| `test` or `verification_check` | how to measure it, and what must fail |
+| `source_ref` | an inspected source ID, a drill, an exam check, or a batch report |
+
+Then raise the version, copy the old tree to `training/suite/history/` (never delete one), add the new node's full targets to `target_sessions_minimum`, and run `--sync` in the same commit. `suite_gate.py` refuses hollow leaves. Never add near-duplicates to raise the count. If a run finds no new skill, the log says where it looked.
+
+## Changing what agents rely on
+- A concept becomes `verified` only through an inspected source, a drill, a lab check or an exam. If it later fails, it goes back to `draft`.
+- Any change to a maker or grader in `exams/` needs a fresh round of 8 unused briefs.
+- Choose nothing using test data. When a plateau is real, change the data, inputs or question instead of adding runs.
+- Compare agents with `harness/compare.py` only when the user asks: save the plan first, keep graders out of reach, count every file, report limits.
+
+## Stop and report
+More than **10** failing tests, a headless engine run over **300 s**, a missing required binary, or a check still failing after **3** attempts. Push the Git branch with the failure logged; leave `learned/latest` alone.

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Optional: git config core.hooksPath .githooks   Set AGENT_ROLE to enforce that role's write limits.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+python3 harness/gate.py --staged
+python3 tools/audit_repository.py > /dev/null || { echo "FAIL audit: run python3 tools/audit_repository.py"; exit 1; }

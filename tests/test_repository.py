@@ -77,6 +77,25 @@ class RepositoryTests(unittest.TestCase):
   for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
   a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
   self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
+  R=sorted((root/'agents/roles').glob('*.md'));self.assertEqual(len(R),5)
+  for p in R:self.assertIn('--brief',p.read_text(),p.name)
+ def test_neutral_identity(self):
+  """Commits use the caller's name: environment, then Git settings, then a neutral default."""
+  import os,unittest.mock as k
+  sys.path.insert(0,str(root/'harness'));import sync
+  with k.patch.dict(os.environ,{'AGENT_GIT_NAME':'Ada','AGENT_GIT_EMAIL':'ada@example.org'}):self.assertEqual(sync.identity(),['-c','user.name=Ada','-c','user.email=ada@example.org'])
+  E={x:v for x,v in os.environ.items() if not x.startswith('AGENT_GIT')}
+  with k.patch.dict(os.environ,E,clear=True),k.patch.object(sync,'g',lambda *a,ok=True:k.Mock(stdout='')):self.assertEqual(sync.identity(),['-c','user.name=GameDev-Agent','-c','user.email=agent@localhost'])
+  with k.patch.dict(os.environ,{'AGENT_ROLE':'game-specialist'}),self.assertRaises(SystemExit):sync.main(['finish','x'])
+ def test_write_limits(self):
+  sys.path.insert(0,str(root/'harness'));import gate
+  F=['exams/x.py','training/suite/tree.json','harness/playbook.json','docs/domains/vehicles.md','a/ledger.json']
+  self.assertEqual(gate.boundary('asset-toolchain',F),['a/ledger.json','harness/playbook.json','training/suite/tree.json']);self.assertEqual(len(gate.boundary('qa-grader',F)),5);self.assertEqual(gate.boundary('retrain-curator',F),[]);self.assertTrue(gate.boundary('nobody',[]))
+ def test_record_schemas(self):
+  import json,audit_repository as A
+  S=json.loads((root/'schemas/reference-record.schema.json').read_text());g=dict(id='a',url='https://x',title='t',type='paper',inspection='opened',training_rights='unverified',redistribution_rights='unverified')
+  self.assertEqual(A.conform(g,S),[]);self.assertTrue(A.conform({**g,'type':'rumor'},S));self.assertTrue(A.conform({k:v for k,v in g.items() if k!='url'},S));self.assertTrue(A.conform({**g,'sha256':'zz'},S))
+  S=json.loads((root/'schemas/asset-record.schema.json').read_text());self.assertTrue(A.conform({'id':''},S))
  def test_concept_drills(self):
   """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""
   import json,subprocess,sys

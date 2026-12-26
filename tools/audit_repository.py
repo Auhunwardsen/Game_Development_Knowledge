@@ -1,9 +1,68 @@
 """Validate known local files and claims; not visual, legal or game-engine acceptance."""
-import csv,json,hashlib,pathlib
+import csv,json,hashlib,pathlib,re
 R=pathlib.Path(__file__).resolve().parent.parent
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+MIRRORS=(('training/suite/tree.json','skills/game-development-systems/references/full-skill-tree.json'),('training/suite/README.md','skills/game-development-systems/references/full-training-suite.md'),('training/suite/suite_gate.py','skills/game-development-systems/scripts/suite_gate.py'))
+ROLES={'game-specialist':'scoped-write','asset-toolchain':'scoped-write','human-animation':'scoped-write','qa-grader':'read-only','retrain-curator':'retrain-write'}
+FIRST_BATCH_WITH_RECORDS='0009' # older batches keep their original form
+def mirrors():
+ import package_skills as P
+ e=[f'{b} differs from {a}' for a,b in MIRRORS if (R/a).read_bytes()!=(R/b).read_bytes()]
+ if (R/'docs/FULL_SKILL_TREE.md').read_text()!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text())):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
+ return e
+def conform(v,s,at='record'):
+ """The parts of JSON Schema that schemas/ uses, without a dependency."""
+ T={'object':dict,'array':list,'string':str,'boolean':bool};e=[]
+ if s.get('type') in T and not isinstance(v,T[s['type']]):return [f"{at} is not {s['type']}"]
+ if 'enum' in s and v not in s['enum']:e.append(f'{at}: {v!r} not allowed')
+ if isinstance(v,str):
+  if len(v)<s.get('minLength',0):e.append(f'{at} is empty')
+  if 'pattern' in s and not re.search(s['pattern'],v):e.append(f'{at} has the wrong form')
+ if isinstance(v,list):
+  if s.get('uniqueItems') and len({json.dumps(x,sort_keys=True) for x in v})!=len(v):e.append(f'{at} repeats an item')
+  for i,x in enumerate(v):e+=conform(x,s.get('items',{}),f'{at}[{i}]')
+ if isinstance(v,dict):
+  e+=[f'{at} lacks {k}' for k in s.get('required',[]) if k not in v]
+  for k,x in s.get('properties',{}).items():
+   if k in v:e+=conform(v[k],x,f'{at}.{k}')
+ return e
+def schemas():
+ """Every file named reference-records.json or asset-records.json must match its schema; new batches must have one."""
+ e=[]
+ for kind in ('reference','asset'):
+  S=json.loads((R/f'schemas/{kind}-record.schema.json').read_text())
+  for p in sorted(R.rglob(f'{kind}-records.json')):
+   rows=json.loads(p.read_text());n=p.relative_to(R).as_posix();ids=[x.get('id') for x in rows]
+   if len(set(ids))!=len(ids):e.append(n+' repeats an id')
+   for x in rows:e+=[f"{n} {x.get('id')}: {m}" for m in conform(x,S)]
+ for b in sorted((R/'training/suite/batches').iterdir()):
+  if b.name>=FIRST_BATCH_WITH_RECORDS and (b/'references.json').exists():
+   if not (b/'reference-records.json').exists():e.append(f'batch {b.name} has no reference-records.json');continue
+   if {x['canonical_source_id'] for x in json.loads((b/'references.json').read_text())}!={x['id'] for x in json.loads((b/'reference-records.json').read_text())}:e.append(f'batch {b.name}: records and references differ')
+ return e
+def neutral():
+ """One set of instructions for every agent: small root file, five roles, thin adapters, no vendor identity in the tools."""
+ e=[];a=(R/'AGENTS.md').read_text()
+ if len(a.encode())>=20480:e.append('AGENTS.md is 20 KiB or more')
+ if 'Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md' not in a:e.append('AGENTS.md lacks the precedence block')
+ if 'agents/ROUTING.md' not in a[:600]:e.append('AGENTS.md does not link ROUTING near the top')
+ have={p.stem for p in (R/'agents/roles').glob('*.md')}
+ if have!=set(ROLES):e.append('roles differ: '+', '.join(sorted(have^set(ROLES))))
+ for r,perm in ROLES.items():
+  p=R/f'agents/roles/{r}.md';t=p.read_text() if p.exists() else ''
+  for w in ('--brief','`'+perm+'`','## Stop and report','300 s','**10**'):
+   if w not in t:e.append(f'role {r} lacks {w}')
+  if perm=='scoped-write' and ('Retrain candidates' not in t or '**3**' not in t):e.append(f'role {r} lacks the retry limit or Retrain candidates')
+ for p in [*(R/'.claude/agents').glob('*.md'),*R.glob('skills/*/agents/openai.yaml')]:
+  t=p.read_text();m=re.findall(r'agents/roles/([a-z-]+)\.md',t);n=p.relative_to(R).as_posix()
+  if not m or set(m)-set(ROLES):e.append(n+' does not point to a role')
+  if len(t)>900:e.append(n+' is not a thin adapter')
+ for d in ('harness','exams','tools','lab','agents'):
+  for p in (R/d).rglob('*'):
+   if p.suffix in ('.py','.sh','.gd','.md') and 'experiments' not in p.parts and 'datasets' not in p.parts and re.search('noreply@'+'anthropic|user.name=C'+'laude',p.read_text(errors='replace')):e.append(p.relative_to(R).as_posix()+' has a vendor identity')
+ return e
 def audit():
- errors=[]
+ errors=[*mirrors(),*schemas(),*neutral()]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
  reg=json.loads((R/'research/category-registry.json').read_text());cats={x['id'] for x in reg['categories']}
