@@ -16,6 +16,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 - Training: rounds 11 and 12 gave the single network the gate's roughness numbers. Weaving is fixed, but smooth movement is up to 5% worse, so both were refused. Updates no longer help.
 - Examples: 309 added, 1 dropped, 15,341 in total (2.05% net), nine Python packages as new sources. The 27 GitHub sources were not refreshed. Finder retrained and adopted.
 - Harness: step-fits-leg adopted (389 to 400 of 400). A larger everyday word list was refused (26 to 27 of 40, p = 0.5).
+- Known fault, not fixed: the impact sound maker misses its brightness limit in 47 of 4,000 briefs, so the test suite fails by chance about once in 85 runs. The fix changes exam code and needs a counted round with Godot.
 - Shortfalls: see the batch. Next: allow the lab to fetch Godot and the example sources, or keep copies where the run can reach them; then exam checks for story, interfaces and production, and smooth slow tracks for the predictor.
 
 ## 2026-12-26, deep expansion, first part

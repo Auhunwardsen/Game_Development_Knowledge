@@ -6,3 +6,4 @@
 - **100 of 100 web calls used.** 13 pages gave no usable text and stay leads.
 - **No new model adopted**; see the README.
 - **Real programs:** Unreal, Godot, SoX, glslang, naga, dxc, OpenUSD, assimp and the glTF validator were not available, so nearly all Tier B checks were skipped.
+- **Known fault left in place:** our impact sound maker misses its own limit (4% of energy above 1 kHz) in 47 of 4,000 random briefs, so the test suite fails by chance about once in 85 runs. It was found after the first push. A louder click (1.4 instead of 1.1) leaves 1 in 4,000; measuring and raising the click would close it. The maker is exam code, so the fix has to wait for a run with Godot and a fresh counted round. The limit was not touched.
