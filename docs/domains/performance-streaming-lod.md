@@ -12,7 +12,7 @@ Frame, memory and bandwidth budgets, LOD, streaming and profiling. Primary categ
 - Each LOD has at most 60% of the triangles of the one before; keep bounds within 5%. [S]
 - At most 4 bone influences per vertex; lower bone counts on far LODs. [S]
 - Texture memory: width x height x bytes per pixel x 4/3 with mips; RGBA8 is 4, BC7 1, BC1 0.5. A 2048 BC7 map is about 5.3 MiB. [S] (arithmetic)
-- Typed GDScript loops ran about 2.3x faster than untyped; at 1,600 active boxes Jolt used about a third to 40% of Godot Physics time. [T] (0003)
+- Typed GDScript loops ran about 2.3x faster than untyped; at 1,600 active boxes Jolt used about 30 to 55% of Godot Physics time across runs on a shared 2-core machine. [T] ([lab reports](../../lab/report_jolt.json))
 
 ## Across engines
 - Godot: imports generate mesh LODs; hand-made levels can use visibility ranges; MultiMeshInstance3D for many copies. [S]

@@ -19,8 +19,8 @@ Fix engine and tool versions, OS, input and output formats, target platform, lic
 1. Scale: a 1 m cube must measure 1 m after import (100 in Unreal units). [S]
 2. Apply transforms before export; node scale error under 0.0001 (`door/scale_applied`). [T]
 3. Triangulate n-gons before exporting tangents. [T]
-4. Audio: 44.1 or 48 kHz, 16 or 24 bit, true peak at most -1 dBTP. [T] (`mix/true_peak_headroom` limit)
-5. Textures: power of two, roughness G and metallic B for glTF, data maps linear. [D]
+4. Audio: true peak at most -1 dBTP. [T] (`mix/true_peak_headroom`) Deliver at 44.1 or 48 kHz, 16 or 24 bit. [S] (`sfx/sample_format` checks it)
+5. Textures: roughness in green, metallic in blue, data maps linear. [D] ([glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)) Power-of-two sizes are an engine habit, not a glTF rule. [S]
 6. A headless engine run over 300 s is a failure; a missing tool is `SKIPPED`, never a pass. [S]
 7. Unreal automation: fresh empty report folder; pass only when `index.json` has failed 0, notRun 0, inProcess 0 and total at least 1, not from the exit code. [S]
 

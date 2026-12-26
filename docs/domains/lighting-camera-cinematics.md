@@ -9,7 +9,7 @@ Readable light, exposure, camera control and collision, cuts and motion comfort.
 - Speed along a camera path varies by under 10% (reparameterize the spline by length). [T] ([drill](../../tools/drill.py))
 - At very long view distance use reversed depth: surfaces 0.002% apart at 2 to 9 km kept their order. [T] (drill, not an engine)
 - Dither slow dark gradients: average color stays within 0.0006. [T] (drill)
-- Shake, blur, head bob and speed lines each get a 0 to 100% control; field of view is adjustable. [D] ([XAG 117](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/117))
+- Avoid shake, blur, head bob and speed lines, or let players turn each off, and make field of view adjustable; a 0 to 100% slider is one way. [D] ([XAG 117](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/117))
 - Follow smoothing uses `1 - exp(-rate*dt)`, so it matches at 30 and 144 fps; input turns the camera the same frame. [S]
 - Cutscenes can be skipped and always return control, camera and input map. [S]
 

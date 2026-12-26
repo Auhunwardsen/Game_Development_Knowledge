@@ -5,12 +5,12 @@ Reproducible builds, version control, asset validation, tests, crash data and re
 `python3 tools/concepts.py --brief "quality assurance"` and `--brief "build"`
 
 ## Rules and budgets
-- Two builds of one commit give identical hashes: a Godot pack did; make it a release check. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Two builds of one commit should give identical hashes; make it a release check. [S] The lab's glTF export gave the same bytes twice. [T] ([report](../../lab/report_tools.json))
 - Run gameplay checks headless on every change with `lab/run_lab.sh`; 0 new failures. [T] (0003)
 - Compare sorted geometry, not file hashes: Blender wrote 1 beveled model with the same triangles in another order. [T] ([0006](../../training/suite/batches/0006/README.md))
 - Rebuild from content hashes, not dates, and put a checksum in every save. [T] (0006)
 - Reject unapplied scale, open meshes and missing UVs before export with [`lab/tool_checks.py`](../../lab/tool_checks.py). [T] (0006)
-- Git LFS: track patterns in `.gitattributes` before the first binary (`*.psd`, `*.fbx`, `*.glb`, `*.png`, `*.wav`, `*.uasset`, `*.umap`); `git lfs migrate` rewrites history; in CI run `git lfs fsck --pointers`. [D] ([LFS FAQ](https://raw.githubusercontent.com/git-lfs/git-lfs/main/docs/man/git-lfs-faq.adoc)) Lock unmergeable files. [S]
+- Git LFS: `git lfs migrate` rewrites history, so track patterns in `.gitattributes` (`*.psd`, `*.fbx`, `*.glb`, `*.png`, `*.wav`, `*.uasset`, `*.umap`) before the first binary; in CI run `git lfs fsck --pointers`. [D] ([LFS FAQ](https://raw.githubusercontent.com/git-lfs/git-lfs/main/docs/man/git-lfs-faq.adoc)) Lock unmergeable files. [S]
 - Soak a build for at least 4 hours of bot play; memory after loop 10 within 5% of loop 2. [S]
 - Crash reports carry build ID, symbols, OS, GPU and last 50 log lines; no personal data, ask consent. [S]
 - Pin exact engine, tool and dependency versions (1 lock file). [S]

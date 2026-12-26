@@ -12,7 +12,7 @@ Covers reaching, carrying, sitting, standing, looking and handling objects. Prim
 - A look starts eyes, then head, then chest, each on a later frame. [T] (exam threshold)
 - Hand speed on a reach has 1 peak, near the middle of a 0.4 to 1.0 s move. [S]
 - Blend between idle and action over 0.15 to 0.3 s. [S]
-- Feet planted through that blend drift under 1 cm. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- Feet planted through that blend drift under 1 cm; only the plain walk was measured. [S]
 - Judge a clip with several measures plus a viewer: 7 measures together predicted 48 people's realism ratings, no single one did. [D] ([paper](https://arxiv.org/html/2505.23301v1), 2 motions only)
 - Mood shows mostly in pelvis bob, head bob and reach; speed and sway belong to the person. [D] ([MotionPersona](https://arxiv.org/html/2506.00173))
 

@@ -5,7 +5,8 @@ Covers skeletons, skin weights, creature morphology and rig export. Primary cate
 `python3 tools/concepts.py --brief "creature quadruped rig skin weights"`
 
 ## Rules and budgets
-- At most 4 influences per vertex, weights summing to 1.0 (within 0.001), and 0 unweighted vertices. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- At most 4 influences per vertex, weights summing to 1.0, and 0 unweighted vertices. [T] ([export report](../../lab/godot/assets/blender_report.json))
+- A looping clip closes under 2 mm. [T] (measured on the lab walk by [lab.gd](../../lab/godot/lab.gd))
 - Skinned meshes are closed (0 open edges) with applied scale of 1.0 on every axis. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
 - A prototype biped uses 20 to 60 bones; add fingers and face bones only if a shot shows them. [S]
 - Keep elbow flexion within 0 to 145 degrees and knee flexion within 0 to 150 degrees; hinge joints turn about 1 axis. [S]

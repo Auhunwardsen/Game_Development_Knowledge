@@ -19,7 +19,7 @@ Build original editable assets or working prototypes when asked. Study genre mec
 ## Rules with numbers
 Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting point, not checked.
 1. Fixed physics step, about 60 Hz, at most 8 catch-up steps, interpolated rendering. [S]
-2. Discrete collision is safe only while speed / tick rate <= thickness + diameter; 30 m/s balls passed a 10 cm wall 75-85% of the time at 60 Hz. [T]
+2. Use continuous collision for anything fast. Speed / tick rate <= thickness + diameter is necessary but not enough: 30 m/s balls passed a 10 cm wall 75-85% of the time at 60 Hz, and in Godot Physics about 32% passed even at 10 m/s. [T]
 3. Keep stacked mass ratios under about 10x at 60 Hz; prefer sub-steps to iterations. [T]
 4. The server owns state; 20 competing requests must give 1 commit; key ownership to a player ID, not a peer ID. [T]
 5. Saves: version, checksum, temp file plus backup; IDs above 2^53 as strings. [T]

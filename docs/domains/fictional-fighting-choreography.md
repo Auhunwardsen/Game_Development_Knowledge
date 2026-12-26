@@ -12,7 +12,7 @@ Covers staged, non-contact exchanges between characters for the camera. Primary 
 - Reactions travel through the body: head, chest, then hips, 2 to 4 frames apart. [S]
 - Vary rhythm: beat spacing changes by at least 30% somewhere in every 4 beats. [S]
 - Each exchange ends within 0.3 s of blend of a ready stance, so exchanges chain. [S]
-- Planted feet drift under 1 cm and a looped exchange closes within 2 mm for both performers. [T] ([batch 0003](../../training/suite/batches/0003/README.md), single rigs)
+- Planted feet drift under 1 cm and a looped exchange closes within 2 mm for both performers; measured on a single walking rig only. [S]
 
 ## Across engines
 - Author both actors relative to one shared origin and store each start offset and facing. Separate origins drift apart on import. [S]

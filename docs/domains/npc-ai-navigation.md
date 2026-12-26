@@ -7,7 +7,7 @@ Decisions, sensing, navmesh paths, avoidance and failure handling. Primary categ
 ## Rules and budgets
 - Navmesh cell size: start at agent radius / 2 or / 3, cell height at half the cell size; about 0.05 m is the practical floor. [D] ([Recast rcConfig](https://recastnav.com/structrcConfig.html))
 - Recast takes agent sizes in voxels: radius `ceil(r / cs)`, height `ceil(h / ch)` (at least 3), climb in cell heights. Passing meters is wrong. [D] (same page)
-- Budget bake time: in Godot, 0.10 m cells took about 6 times longer than 0.25 m, and 0.05 m about 20 times. [T] ([0003](../../training/suite/batches/0003/README.md))
+- Budget bake time: in Godot, 0.10 m cells took about 6 times longer than 0.25 m, and 0.05 m about 20 to 26 times. [T] ([0003](../../training/suite/batches/0003/README.md))
 - After a runtime rebake, wait for the map iteration to advance before querying. An early query returned nothing or the old route. [T] (0003)
 - A sealed goal returns a partial path: treat it as unreachable when the last point is over 0.5 m (tune) from the goal. Partial path [T] (0003); distance [S].
 - Shorten paths by jumping to the farthest point in clear line. Skipping points blindly cut through walls. [T] ([0006](../../training/suite/batches/0006/README.md))

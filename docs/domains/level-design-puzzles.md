@@ -6,7 +6,7 @@ Objectives, layout, gating, pacing, sightlines and traversal. Primary category: 
 
 ## Rules and budgets
 - Set every gap and ledge from the measured jump: required jumps use at most 80% of maximum distance and height. [S]
-- Door openings at least 1.0 m wide x 2.1 m high for a 0.5 m radius agent (navmesh erodes the radius on both sides). [S]
+- Door openings wider than 2 x agent radius plus 2 navmesh cells, because baking removes the radius on both sides: at least 1.5 m wide x 2.1 m high for a 0.5 m radius at 0.25 m cells. [S]
 - Build on one module grid (1 m or 4 m) with pivots at grid corners, 0 gaps in engine. Checked by the kit exams; size [S].
 - Keys before locks: search all puzzle states; every state must still reach the exit (0 softlocks). Same method found 2 planted softlocks in a small quest. [T] ([0003](../../training/suite/batches/0003/README.md)); levels [S].
 - No dead end longer than about 10 s of walking without a reward; offer 1 clear main path plus loops. [S]
@@ -27,7 +27,7 @@ In Unreal, walls at least 10 cm thick avoid Lumen light leaks, and walls, floors
 
 ## Common failures
 - Softlock after a consumed item -> no state search -> respawn the item or add a second route.
-- NPC or player cannot pass a door -> opening narrower than radius plus cell rounding -> widen, rebake.
+- NPC or player cannot pass a door -> opening not wider than 2 x radius plus cell rounding -> widen, rebake.
 - Player lost -> no landmark or sightline to the goal -> one tall distinct shape per area, framed from the entry.
 - Puzzle solved only by the designer -> goal not visible, no feedback on wrong tries -> show goal and response.
 - Jump fails at low frame rate -> movement tied to frames -> fixed step ([physics](physics-destruction.md)).

@@ -5,7 +5,7 @@ Covers combat animation states, warnings, cancel windows, reactions, fictional p
 `python3 tools/concepts.py --brief "fictional game combat animation"`
 
 ## Rules and budgets
-- Fire effects from animation events, not separate timers: the event lands within 0.05 of the marked pose at 0.5, 1 and 2 times speed. [T] (exam threshold)
+- Fire effects from animation events, not separate timers: the event lands within 0.05 s of clip time from the marked pose at 0.5, 1 and 2 times speed. [T] (exam threshold)
 - After a fight ends or is interrupted, 0 effect emitters remain. [T] (exam threshold)
 - A large area attack shows its warning at least 0.7 s before it lands. [T] (exam threshold for one blast scene)
 - A warning marker edge is within 10 cm of the real radius. [T] (exam threshold)

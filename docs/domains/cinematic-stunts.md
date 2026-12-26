@@ -8,7 +8,7 @@ Covers staged vaults, falls, impacts and recoveries for games and cinematics. Pr
 - Takeoff, flight and landing form one path of the body center; airborne height fits a parabola with 8.3 to 11.3 m/s2 downward. [T] (exam threshold)
 - Flight time matches height: about 0.45 s up and down for a 0.25 m rise, 0.64 s for 0.5 m (t = 2 x sqrt(2h/9.81)). [S]
 - Crouch at least 8 cm before takeoff and absorb at least 6 cm on landing. [T] (exam threshold)
-- A planted hand or foot drifts under 1 cm while it carries weight. [T] ([batch 0003](../../training/suite/batches/0003/README.md), feet)
+- A planted hand or foot drifts under 1 cm while it carries weight; only walking feet were measured. [S]
 - Bone lengths stay constant within 1 mm through contact and IK. [S]
 - A fall lands in sequence over 3 or more frames (for example hip, back, shoulder), never all at once. [S]
 - Recovery is about as long as the fall or longer: find support, lift the chest, then rise. [S]

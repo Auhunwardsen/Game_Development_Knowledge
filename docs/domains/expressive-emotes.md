@@ -9,9 +9,9 @@ Covers gestures, gaze, posture, facial channels and layered emotes. Primary cate
 - Eyes start a look before the head, and the head before the chest (1 frame or more apart). [T] (exam threshold)
 - One emote carries 1 idea: hold its key pose 0.2 to 0.5 s so it reads. [S]
 - Blend an upper-body layer in and out over 0.15 to 0.3 s. [S]
-- Legs under the layer keep planted-foot drift under 1 cm. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- Legs under the layer keep planted-foot drift under 1 cm; only the plain walk was measured. [S]
 - Offset left and right hands by 2 to 5 frames; exact mirroring looks mechanical. [S]
-- A looping idle closes within 3 mm between first and last pose. [T] (exam threshold)
+- A looping idle closes within 3 mm between first and last pose, the limit the exam uses for walk, jog and sprint. [S]
 - Show mood with pelvis bob, head bob and arm reach before changing speed or sway. [D] ([MotionPersona](https://arxiv.org/html/2506.00173))
 - Facial shape weights stay in 0 to 1, with a blink lasting 0.1 to 0.2 s. [S]
 

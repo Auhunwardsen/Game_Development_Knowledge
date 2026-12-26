@@ -1,13 +1,13 @@
 # Multiplayer and networking
-Multiplayer networking authority, transport, prediction and sessions. Primary category: `multiplayer-networking`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
+Authority, transport, prediction and sessions. Primary category: `multiplayer-networking`. Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
 ## Look up first
 `python3 tools/concepts.py --brief "multiplayer networking"`
 
 ## Rules and budgets
-- The server owns authoritative state; clients send commands, which it validates for range, rate (e.g. 30 per s) and ownership. Rate value [S].
+- The server owns authoritative state; clients send commands, which it validates for range, rate (30 per s) and ownership. Rate value [S].
 - Key ownership to a persistent player ID: the transport peer ID changed after reconnect. [T] ([0003](../../training/suite/batches/0003/README.md))
-- Give each request a unique ID and commit once: 20 competing requests gave exactly 1 commit. [T] (0003)
+- Give each request a unique ID: 20 competing requests gave 1 commit. [T] (0003)
 - Send snapshots at 20 to 30 Hz and render remote objects about 2 to 3 intervals behind. Size the delay from measured packet gaps: a fixed 0.3 s failed on bursts of loss. Rates [S]; failure [T] ([0005](../../training/suite/batches/0005/README.md)).
 - Lag compensation: rewind targets by the shooter's delay with a cap (about 200 ms). [S]
 - Send dashes and teleports as events; on sudden dashes a straight line beat every model by 5 to 6%. [T] ([0006](../../training/suite/batches/0006/README.md))

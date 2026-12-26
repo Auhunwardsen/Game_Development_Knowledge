@@ -10,7 +10,7 @@ Terrain, modular architecture, collision, navigation, occlusion and streaming fo
 - A walkable doorway is at least 0.9 m wide and 2.0 m high. [T] (exam limit)
 - Navigation is queried only after the map has updated: in the lab this took 1 physics frame. A sealed room returned a 5.25 m partial path ending 6.75 m short, so compare the path end with the goal. [T] ([lab report](../../lab/report_jolt.json))
 - For Unreal Lumen, walls are at least 10 cm thick and walls, floors and ceilings are separate meshes. [D] ([Lumen details](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine)), kept from [batch 0006](../../training/suite/batches/0006/README.md)
-- World Partition loading range is set from top speed and disk latency; the documented default is 256 m. [D] ([World Partition](https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine?lang=en-US))
+- World Partition loads 256 m around the player by default. [D] ([World Partition](https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine?lang=en-US)) Set yours from top speed and the slowest disk you support. [S]
 - Grid cell 1 m or 2 m, door module 2 cells, one texel density across the kit. [S]
 
 ## Across engines
