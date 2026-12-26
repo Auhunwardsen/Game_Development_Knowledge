@@ -94,7 +94,7 @@ def mocap(path,b):
  add('foot_slide',round(worst,4),f'planted foot drifts under 1 cm per stance, each foot planted 25% or more (got {planted:.2f})',worst<.01 and planted>=.25);return C
 GRADE=dict(prop=prop,mocap=mocap)
 EXT=dict(prop='.glb',mocap='.bvh')
-FAULTS=dict(prop={'open_hole':'closed_and_clean','zero_area_face':'closed_and_clean','inside_out':'normals_outward','no_normals':'normals_outward','no_uv':'uv_coverage','uv_outside':'uv_coverage','uv_collapsed':'uv_coverage','pivot_in_center':'pivot_at_base','authored_in_centimeters':'meters_y_up','z_up_export':'meters_y_up','too_many_materials':'material_slots'},
+FAULTS=dict(prop={'open_hole':'closed_and_clean','zero_area_face':'closed_and_clean','inside_out':'normals_outward','one_face_turned':'normals_outward','no_normals':'normals_outward','no_uv':'uv_coverage','uv_outside':'uv_coverage','uv_collapsed':'uv_coverage','pivot_in_center':'pivot_at_base','authored_in_centimeters':'meters_y_up','z_up_export':'meters_y_up','too_many_materials':'material_slots'},
  mocap={'missing_hand':'hierarchy_complete','left_and_right_swapped':'hierarchy_complete','loop_pops':'loop_closes','fractional_cycle':'loop_closes','root_teleports':'root_motion_continuous','feet_slide':'foot_slide'})
 
 # ---- Tier B: real programs. Each makes its own input and also feeds a broken one where that makes sense.

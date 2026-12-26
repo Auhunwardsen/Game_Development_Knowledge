@@ -4,7 +4,7 @@
 
 Two tests: `GdkLab.Pass` (engine cube is 100 cm) and `GdkLab.MustFail` (fails on purpose). A good setup passes the first and rejects the second.
 
-Needs an Unreal Engine 5 install, a C++ toolchain it supports, and `UE_ROOT` set to the folder that holds `Engine/`.
+Target: Unreal Engine 5.9. Needs that install, Visual Studio 2022 17.14 or newer on Windows, and `UE_ROOT` set to the folder that holds `Engine/`.
 
 ## Linux
 ```bash
@@ -19,7 +19,7 @@ cat "$OUT/index.json"
 
 ## Windows (PowerShell)
 ```powershell
-$env:UE_ROOT = "C:\Program Files\Epic Games\UE_5.x"   # your version
+$env:UE_ROOT = "C:\Program Files\Epic Games\UE_5.9"
 $P = "$PWD\GdkLab.uproject"
 & "$env:UE_ROOT\Engine\Build\BatchFiles\Build.bat" GdkLabEditor Win64 Development "-Project=$P"
 $OUT = Join-Path $env:TEMP ([guid]::NewGuid()); New-Item -ItemType Directory $OUT | Out-Null

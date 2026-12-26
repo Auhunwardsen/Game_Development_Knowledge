@@ -31,6 +31,7 @@ def loop(r,b,F=None):
  if F=='dc_offset':x=x+.03
  if F=='clipped':m=np.percentile(abs(x),67);x=np.clip(x,-m,m);x*=10**((b['target_lufs']-lufs(x,sr))/20)
  if F=='cut_mid_cycle':x=x+.15*np.cos(2*np.pi*(round(110*T)+.5)/T*t)[:,None]
+ if F=='two_ms_cut_at_the_seam':x=x[:-int(.002*sr)]
  if F=='one_side_inverted':x[:,1]*=-1
  return x
 def main(O,seed):

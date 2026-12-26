@@ -1,26 +1,26 @@
 {
- "entries": 12164,
+ "entries": 12431,
  "split": {
-  "train": 6475,
-  "val": 2391,
-  "test": 3298
+  "train": 6619,
+  "val": 2434,
+  "test": 3378
  },
- "data": "10be2800851452ab",
+ "data": "e890cb0296d85145",
  "plain_search": {
-  "top1": 0.2541,
-  "top8": 0.5434,
-  "mean_reciprocal_rank": 0.3621
+  "top1": 0.2519,
+  "top8": 0.5414,
+  "mean_reciprocal_rank": 0.3595
  },
  "learned": {
-  "top1": 0.3278,
-  "top8": 0.6107,
-  "mean_reciprocal_rank": 0.4342
+  "top1": 0.3253,
+  "top8": 0.6078,
+  "mean_reciprocal_rank": 0.4321
  },
- "chance_top8": 0.00066,
+ "chance_top8": 0.00064,
  "wrong_answers_control": {
   "top1": 0.0,
-  "top8": 0.0009,
-  "mean_reciprocal_rank": 0.0008
+  "top8": 0.0,
+  "mean_reciprocal_rank": 0.0004
  },
  "settings": {
   "w": {
@@ -32,46 +32,46 @@
   "b": 0.75,
   "t": 0.0
  },
- "fixed": 381,
- "broke": 159,
- "p": 2.45e-22,
+ "fixed": 392,
+ "broke": 168,
+ "p": 6.22e-22,
  "branches_worse": [],
  "adopted": true,
  "per_branch": {
   "application-toolchains": {
    "plain": 0.664,
-   "learned": 0.603,
-   "tested": 131
+   "learned": 0.604,
+   "tested": 134
   },
   "audio-and-music": {
-   "plain": 0.503,
-   "learned": 0.532,
-   "tested": 171
+   "plain": 0.497,
+   "learned": 0.531,
+   "tested": 175
   },
   "engine-architecture": {
-   "plain": 0.45,
-   "learned": 0.503,
-   "tested": 171
+   "plain": 0.449,
+   "learned": 0.483,
+   "tested": 178
   },
   "gameplay-and-controls": {
-   "plain": 0.566,
-   "learned": 0.653,
-   "tested": 173
+   "plain": 0.559,
+   "learned": 0.654,
+   "tested": 179
   },
   "geometry-and-asset-modeling": {
    "plain": 0.503,
-   "learned": 0.54,
-   "tested": 189
+   "learned": 0.533,
+   "tested": 195
   },
   "interfaces-and-accessibility": {
-   "plain": 0.602,
-   "learned": 0.72,
-   "tested": 161
+   "plain": 0.618,
+   "learned": 0.715,
+   "tested": 165
   },
   "materials-and-rendering": {
-   "plain": 0.583,
-   "learned": 0.62,
-   "tested": 187
+   "plain": 0.59,
+   "learned": 0.631,
+   "tested": 195
   },
   "multiplayer-and-online": {
    "plain": 0.595,
@@ -79,54 +79,54 @@
    "tested": 131
   },
   "npc-ai-and-behavior": {
-   "plain": 0.571,
-   "learned": 0.643,
-   "tested": 196
+   "plain": 0.573,
+   "learned": 0.638,
+   "tested": 199
   },
   "performance-and-platforms": {
-   "plain": 0.471,
-   "learned": 0.564,
-   "tested": 140
+   "plain": 0.465,
+   "learned": 0.562,
+   "tested": 144
   },
   "physics-and-vehicles": {
-   "plain": 0.568,
-   "learned": 0.645,
-   "tested": 169
+   "plain": 0.563,
+   "learned": 0.632,
+   "tested": 174
   },
   "production-and-design": {
-   "plain": 0.611,
-   "learned": 0.719,
-   "tested": 203
+   "plain": 0.617,
+   "learned": 0.718,
+   "tested": 206
   },
   "research-and-model-training": {
-   "plain": 0.54,
-   "learned": 0.521,
-   "tested": 213
+   "plain": 0.544,
+   "learned": 0.53,
+   "tested": 217
   },
   "rigging-and-animation": {
-   "plain": 0.497,
-   "learned": 0.572,
-   "tested": 173
+   "plain": 0.489,
+   "learned": 0.562,
+   "tested": 178
   },
   "single-player-narrative": {
-   "plain": 0.469,
-   "learned": 0.561,
-   "tested": 303
+   "plain": 0.468,
+   "learned": 0.562,
+   "tested": 308
   },
   "testing-release-and-operations": {
-   "plain": 0.589,
-   "learned": 0.643,
-   "tested": 263
+   "plain": 0.58,
+   "learned": 0.636,
+   "tested": 269
   },
   "tools-and-content-pipeline": {
-   "plain": 0.596,
-   "learned": 0.623,
-   "tested": 151
+   "plain": 0.587,
+   "learned": 0.619,
+   "tested": 155
   },
   "worlds-and-level-development": {
-   "plain": 0.457,
+   "plain": 0.443,
    "learned": 0.699,
-   "tested": 173
+   "tested": 176
   }
  }
 }

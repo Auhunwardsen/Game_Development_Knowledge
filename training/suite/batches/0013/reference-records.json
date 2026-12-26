@@ -1,0 +1,121 @@
+[
+ {
+  "id": "8867705bfa0a71dfed1868ed12e77105aed00922b4718f7601ddffb37194ff1e",
+  "url": "https://github.com/godotengine/godot-docs/blob/a272665d44635ec24da0d73835198b3273c58053/tutorials/migrating/upgrading_to_godot_4.3.rst",
+  "title": "Upgrading from Godot 4.2 to 4.3",
+  "author": "Godot Engine contributors",
+  "version": "4.3",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "The depth buffer is reversed from 4.3 on, and decal color is converted to linear."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "5fd68e209e21ff2ab6ca62692a8536b1566630025a9fd87362eccfd66267360d",
+  "url": "https://github.com/godotengine/godot-docs/blob/a272665d44635ec24da0d73835198b3273c58053/tutorials/migrating/upgrading_to_godot_4.5.rst",
+  "title": "Upgrading from Godot 4.4 to 4.5",
+  "author": "Godot Engine contributors",
+  "version": "4.5",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Old 3D files keep the old skeleton import unless Naming Version is changed; with Jolt, areas now report static bodies."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "c3d859ef7742016576c611e6a4d86857c96438e8414106c7839b2dae28941467",
+  "url": "https://github.com/godotengine/godot-docs/blob/a272665d44635ec24da0d73835198b3273c58053/tutorials/migrating/upgrading_to_godot_4.6.rst",
+  "title": "Upgrading from Godot 4.5 to 4.6",
+  "author": "Godot Engine contributors",
+  "version": "4.6",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Only newly created projects get Jolt and D3D12 by default; MeshInstance3D.skeleton is empty by default; glow uses Screen blending and fog is brighter."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "049ff049414ba748f78290dee0f453de21e27e355f3e50b569fafe35f13a59fc",
+  "url": "https://github.com/godotengine/godot-docs/blob/a272665d44635ec24da0d73835198b3273c58053/tutorials/migrating/upgrading_to_godot_4.7.rst",
+  "title": "Upgrading from Godot 4.6 to 4.7",
+  "author": "Godot Engine contributors",
+  "version": "4.7",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "With Jolt the sign of WorldBoundaryShape3D.plane.d is reversed against 4.6, and a soft body weighs 1 kg in total."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "06b614812e50a8260ec13e12d5e5d31a0bf092005cda0fef13b15146c29a4539",
+  "url": "https://projects.blender.org/blender/blender-developer-docs/raw/branch/main/docs/release_notes/5.0/python_api.md",
+  "title": "Blender 5.0 release notes: Python API",
+  "author": "Blender Foundation",
+  "version": "5.0",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "F-curves moved from the action to a channelbag per slot; the real-time renderer is named BLENDER_EEVEE again."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "f7822021d78f7f237200dd1ffb3dbea48816e86da0365857fd87097ddf1dd31b",
+  "url": "https://docs.blender.org/api/5.0/change_log.html",
+  "title": "Blender Python API change log",
+  "author": "Blender Foundation",
+  "version": "5.0",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Lists fcurves, groups and id_root as removed from Action between 4.5 and 5.0."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "1b413325e37a679d52298ec10898881c421c34469af40a820266b5aed93f71c9",
+  "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-5-release-notes",
+  "title": "Unreal Engine 5.5 release notes",
+  "author": "Epic Games",
+  "version": "5.5",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Vulkan ray tracing and the Zen loader became defaults, later Control Rigs are evaluated after existing ones, and vr.PixelDensity was renamed."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ }
+]

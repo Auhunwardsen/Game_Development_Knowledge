@@ -71,6 +71,6 @@ def godot_load(work):
  ok=g['static_mb_added']<MB and g['frame_ms_p95']<MS and o['static_mb_added']>MB
  return (ok,f"headless, no GPU (CPU and memory only): 400 instances p95 {g['frame_ms_p95']:.1f} ms (<{MS}), +{g['static_mb_added']:.0f} MB (<{MB}); oversized +{o['static_mb_added']:.0f} MB (must exceed)")
 GRADE=dict(lod_set=lod_set)
-FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','unused_vertices':'vertex_budget','unlisted_texture':'texture_memory','texture_hidden_in_mesh':'texture_memory','too_many_bones':'bone_cap','five_influences':'bone_cap','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
+FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','unused_vertices':'vertex_budget','unlisted_texture':'texture_memory','texture_hidden_in_mesh':'texture_memory','too_many_bones':'bone_cap','five_influences':'bone_cap','fifth_bone_on_one_vertex':'bone_cap','one_draw_call_too_many':'draw_calls','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
 EXT=dict(lod_set='')
 TIER_B=[dict(id='lod_set/godot_load_memory',needs='godot',run=godot_load)]

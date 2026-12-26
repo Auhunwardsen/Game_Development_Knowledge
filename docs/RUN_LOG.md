@@ -1,6 +1,39 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, Unreal target set to 5.9
+- On the user's request Unreal answers now target 5.9 (AGENTS.md, toolchain guide, `lab/unreal`).
+- New rule: always the newest stable version of each tool, unless a known bug makes it unusable. Blender 5.3.1 and Godot 4.8 are current; the table is in the toolchain guide.
+- 3 new skills from Epic's 5.9 notes: ray tracing switches, tone curve default, build tools. Tree version 14. They rest on documentation; nothing was run in Unreal.
+- The reader gave no Chaos, Substrate, MetaSounds or Nanite entries from those notes, so these are still open.
+
+## 2026-12-26, deep expansion, first part
+- Batch 0013: 18 stress checks, 20 drafts rewritten (9 verified), 22 new skills (tree version 13), 10 new checks with 27 broken twins, 6 more twins for old graders, 9 drills (144 in total), 7 new sources, 8 candidate lessons. 542 of 817 skills verified.
+- Seeds 951-958 on the final code: 198 checks, 1,584 of 1,584 passed, 2,112 of 2,112 broken twins caught.
+- Lookup with messy prompts: 5 to 19 of 25 on a set opened once.
+- The independent check refused the first version: 16 skills went back to draft, 12 broken files had passed the new graders, and the loop runner could delete files saved while it ran. All corrected; details in the batch.
+- Fewer drafts than asked: 20 instead of 50 to 60. 27 of 36 drills were thrown away because they could not fail. See the shortfall.
+
+## 2026-12-26, unattended loop runner
+- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and tests with stand-in agents. Since batch 0013 it works in its own folder. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
+- `tests/__init__.py` was added because `python3 -m unittest` alone found 0 tests before.
+- 531 leaves are drafts or shallow (no number, or resting on a source only).
+
+## 2026-12-26, cloud 3D sprint 1 of 3
+- 15 drafts verified in mesh export, rigging, engine rules and budgets; 516 of 795 verified (5 went back to draft in batch 0013). New exam `mesh3d` (9 checks, 20 broken twins), 8 real-program checks, 9 drills (140 in total). Batch 0012.
+- Seeds 921-928: 187 checks, 1,496 of 1,496 passed, 1,800 of 1,800 broken twins caught.
+- Learned: a clean glTF validator report says nothing about size, winding, UVs or holes; Godot's import returns success with a broken file; Blender's default FBX armature has scale 100.
+- Three drills failed at first; the rules now state those limits. No new sources or data (see shortfall).
+- Next: the user's deep expansion, which covers sprints 2 and 3.
+
+## 2026-12-26, first run with the new procedure
+- Sources: 60 new, 379 in total, over 11 tree branches; 10 more were dropped as already read. 11 older ones read again.
+- Concepts: 24 drafts verified and 2 skills added (steps that fit the leg, graders attacked by others); 501 of 795 verified, tree version 12. The audit sent four back to draft and had 13 shortened to what their source says.
+- Tests: new `pipeline` exam and three subtle twins. Seeds 911-918 on the final code: 178 checks, 1,424 of 1,424 passed, 1,640 of 1,640 broken twins caught (an earlier round on 901-908 also passed, but the independent check then fooled the new grader seven ways; fixed). 10 drill rounds, 131 of 131 each. Real programs: 23 PASS, 0 FAIL, 2 SKIPPED (Unreal, dxc).
+- Examples: 306 added (2.08%), 15,033 in total.
+- Not done: no model training and no lesson sweep; reasons in `training/suite/batches/0011/shortfall.md`.
+- Next: Sprint 1 of the 3D roadmap, then a new open source for production and design examples.
+
 ## 2026-12-26, merge of the evening run into the upgrade
 - Why: pull request 5 put the upgrade on `main` without the evening run, which had finished meanwhile on `learned/latest`. This merge keeps both. Details: `docs/UPGRADE_CHECKPOINT.md`.
 - Result: tree version 11 with 793 skills (475 verified, 318 draft), 319 sources, 71 tests pass. The upgrade's batch record is now 0010.

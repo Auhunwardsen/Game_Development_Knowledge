@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-26",
+ "checks": {
+  "loop_keys_start_at_frame_zero": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "keys from frame 0: 0.000 to 1.000 s; from frame 1: 0.033 to 1.033 s, so a loop holds its first pose for one frame"
+  },
+  "occlusion_needs_its_own_output": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "the red channel is exported as occlusion only through a node group named \"glTF Material Output\" with an Occlusion input; without it, it is dropped with no error"
+  },
+  "v_axis_is_flipped_on_export": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "V 0.9 in Blender (from the bottom) is 0.10 in glTF (from the top)"
+  },
+  "at_most_four_bones_before_export": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "3 bones per point in Blender: the export differs by 0.00 mm; 6 bones: cut to 4 and it differs by 12.8 mm"
+  },
+  "loop_length_survives_the_codec": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "96000 samples become 96000 as Ogg Vorbis, 97920 as MP3 without its length tag, 96256 as AAC"
+  },
+  "uniforms_live_in_a_block": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "a loose uniform works in OpenGL but does not compile for Vulkan"
+  },
+  "one_binding_for_each_resource": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "a texture and a sampler on one binding: glslang accepts True, spirv-val accepts True, naga accepts False"
+  },
+  "uniform_arrays_step_16_bytes": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "GLSL std140 gives float[4] a step of 16 bytes; WGSL refuses array<f32,4> in a uniform block, so the CPU side must also write one float per 16 bytes"
+  },
+  "same_spawn_order_same_result": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "24 falling boxes end in exactly the same state at 60 and 144 frames per second; created in reversed order they do not"
+  },
+  "tick_rate_is_part_of_the_result": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "60 and 120 physics ticks per second end in different states"
+  },
+  "name_the_physics_engine": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "a project file without the setting runs \"DEFAULT\" and ends in another state"
+  },
+  "boundary_plane_sits_at_plus_d": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "with Plane(UP, 1) a box of 0.5 m rests at y 1.23: the surface is at y = +1 (Godot 4.8, Jolt)"
+  },
+  "blender_api_curves": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "Blender 5.3.1: F-curves are read from the channelbag of an action slot; action.fcurves is gone"
+  },
+  "blender_api_normals": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "Blender 5.3.1: corner normals are read from mesh.corner_normals; calc_normals_split is gone"
+  },
+  "blender_api_bones": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "Blender 5.3.1: bones are grouped in armature.collections; armature.layers is gone"
+  },
+  "blender_api_engine": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "Blender 5.3.1: the real-time renderer is called BLENDER_EEVEE; BLENDER_EEVEE_NEXT is gone"
+  },
+  "key_times_always_rise": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "two keys at the same time: ACCESSOR_ANIMATION_INPUT_NON_INCREASING,ACCESSOR_ANIMATION_INPUT_NON_INCREASING,ACCESSOR_ANIMATION_INPUT_NON_INCREASING,ACCESSOR_ANIMATION_INPUT_NON_INCREASING,ACCESSOR_ANIMATION_INPUT_NON_INCREASING,ACCESSOR_ANIMATION_INPUT_NON_INCREASING"
+  },
+  "byte_weights_add_to_255": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "weights rounded one by one: ACCESSOR_WEIGHTS_NON_NORMALIZED on 65 points; put the remainder on the largest weight"
+  }
+ },
+ "skipped": [],
+ "failures": []
+}

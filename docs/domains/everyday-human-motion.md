@@ -17,6 +17,7 @@ Covers reaching, carrying, sitting, standing, looking and handling objects. Prim
 - Mood shows mostly in pelvis bob, head bob and reach; speed and sway belong to the person. [D] ([MotionPersona](https://arxiv.org/html/2506.00173))
 - Carrying a heavy pack at a steady speed leaves step length alone and raises the time with both feet down from about 29 to 38%. One-handed loads add sideways sway (8 and 19 people). [D] ([0009](../../training/suite/batches/0009/README.md))
 - Aim each eye at the target separately; one shared direction looks past near objects. [D] ([0009](../../training/suite/batches/0009/README.md))
+- Clean capture in order: swapped markers, short gaps, light smoothing. Never fill a gap over a foot landing with a smooth curve. [T] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 | Topic | Godot | Unreal | Unity |

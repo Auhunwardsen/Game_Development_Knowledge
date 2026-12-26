@@ -16,6 +16,7 @@ Covers skeletons, skin weights, creature morphology and rig export. Primary cate
 - A quadruped walk lands LH, LF, RH, RF with starts over 0.15 cycle apart; a trot lands diagonal pairs within 6% of the cycle. [T] (exam thresholds)
 - A swimmer's tail swings at least 2 times as far as its head, with later segments lagging. [T] (exam thresholds)
 - In Unreal, IK solvers run in list order: limbs last, and every goal must be connected to a solver. [D] ([0009](../../training/suite/batches/0009/README.md))
+- Put joint limits inside the solver; limits applied afterwards failed in about half the cases. [S] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 | Topic | Godot | Unreal | Unity |
@@ -25,7 +26,7 @@ Covers skeletons, skin weights, creature morphology and rig export. Primary cate
 
 - glTF characters face +Z, so in Godot they look 180 degrees away from node forward (-Z). Fix once, at the model child node. [S]
 - Blender to Unreal can add a root bone at scale 100. One report fixed it by exporting centimeters and naming the armature `Armature`. [D] ([forum report](https://forums.unrealengine.com/t/blender-to-ue-5-8-extra-root-bone-at-scale-100-is-renaming-the-armature-enough/2886290.md))
-- Unreal 5.8's glTF importer was reported to keep only 4 influences and drop the `JOINTS_1` set. [D] ([forum report](https://forums.unrealengine.com/t/interchange-gltf-importer-truncates-skeletal-mesh-bone-influences-to-4-per-vertex/2745391.md), unresolved there)
+- Unreal 5.8's glTF importer was reported to keep only 4 influences and drop the `JOINTS_1` set. [D] ([forum report](https://forums.unrealengine.com/t/interchange-gltf-importer-truncates-skeletal-mesh-bone-influences-to-4-per-vertex/2745391.md), unresolved there; not checked in 5.9)
 - Blender bone roll sets each bone's side axes. Fix roll before animating, or copied rotations bend limbs sideways elsewhere. [S]
 
 ## Common failures

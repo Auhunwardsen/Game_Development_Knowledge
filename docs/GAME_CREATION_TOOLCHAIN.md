@@ -6,7 +6,7 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 ## Ecosystem matrix
 | Domain | Headless tools (Tier A/B) | Reference and hand-off specs | Guides |
 |---|---|---|---|
-| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5 `UnrealEditor-Cmd -NullRHI` | Unity (left-handed Y-up m, C# Jobs, Burst, ECS parity); coordinate matrix below | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
+| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5.9 `UnrealEditor-Cmd -NullRHI` | Unity (left-handed Y-up m, C# Jobs, Burst, ECS parity); coordinate matrix below | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
 | 3D assets and interchange | Blender `--background`; glTF Validator; `gltf-transform` (meshopt, Draco, KTX2); `usdchecker`; `assimp info` | glTF 2.0 PBR extensions; OpenUSD layering; KTX2/Basis; Houdini and Geometry Nodes | [materials](domains/materials-shaders.md), [props](domains/interactive-props.md) |
 | Shaders and graphics APIs | `glslangValidator`; `spirv-val`; `dxc`; `naga`; Godot and Unreal headless shader compile (no check yet) | Vulkan, DX12, Metal, WebGPU binding and barriers; RenderDoc | [materials](domains/materials-shaders.md) |
 | Audio and spatial sound | `pd -nogui`; FluidSynth; FFmpeg/ffprobe; SoX; Godot headless `AudioServer` | FMOD and Wwise naming and buses; Steam Audio and OpenAL Soft HRTF and occlusion; FL Studio, Ardour, Audacity export specs | [sound](domains/sound-design-spatial-audio.md) |
@@ -66,3 +66,33 @@ Two initial waves of 3,000 new inspected references per track (36,000 per wave, 
 [Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported an original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from the GLB. FFmpeg converted a nonmusical audio fixture to 44.1 kHz and ffprobe confirmed duration. No visual rendering, full gameplay validation, or run of Unity, FL Studio, ElevenLabs or Unreal. It is an interoperability smoke test, not an evaluated trained model.
 
 [Checks of real programs](../lab/report_apps.json), 2026-12-25: 36 paired checks of OpenCV, Open3D, MeshLab, OpenUSD, COLMAP, GIMP, Krita, Pure Data, LMMS, MLT, FFmpeg, the glTF validator, CMake, Git and pytest. Setup and usage are at the top of `lab/app_checks.py`. Unity, FL Studio, ElevenLabs and Unreal are still untested.
+
+## Measured hand-off rules (batch 0012, Blender 5.3.1 module and Godot 4.8)
+- **Blender to FBX:** default settings give the armature scale 100 and one extra end bone per chain. Scene unit scale 0.01 with centimeter modelling and no leaf bones gives scale 1 and the same bone count. Unreal itself was not run.
+- **Names for Godot:** `-convcolonly` (hidden convex collider), `-col` (exact static collision), clips starting or ending in `loop` or `cycle`. Case, `_`, `$` and `.001` are accepted. `UCX_` is drawn as a normal mesh, `-looping` does not loop, and a one-shot clip ending in `loop` does.
+- **Scale:** a collider node at scale 2, 1, 1 becomes a physics body with that scale. Apply scale before export.
+- **Import settings** live in the `.import` file, not in `.godot/`. A settings change within the same second as the last import was missed; wait or touch the file again.
+
+## Measured in stress tasks (batch 0013)
+Each line is a check in `lab/stress.py`; the wrong way really fails there.
+- **Blender 5.3.1 export:** first key on frame 0; at most 4 bones per point; occlusion only through a node group named "glTF Material Output"; V is flipped for you.
+- **Blender scripts:** `action.fcurves`, `armature.layers`, `calc_normals_split` and `BLENDER_EEVEE_NEXT` are gone.
+- **Audio files:** WAV, FLAC and Ogg Vorbis keep the sample count. MP3 without its length tag added 1,920 samples, AAC 256.
+- **Shaders:** one binding for each texture and sampler (only naga objected to a shared one); array elements in uniform blocks take 16 bytes; no loose uniforms for Vulkan.
+- **Godot 4.8 with Jolt:** the same creation order and tick rate give the same state; name the physics engine in `project.godot`; `Plane(UP, d)` sits at y = +d.
+- **glTF:** byte weights add to 255, and key times always rise.
+
+## Versions: newest stable that works
+Look up the newest stable release before a run. Take it, run the lab and the exams, and keep it if they pass. If a bug blocks the work, stay on the newest version that passes and note the bug, its link and the date here. Bugs that do not touch the work are no reason to wait.
+
+| Program | Used here | Newest stable, looked up 2026-12-26 |
+|---|---|---|
+| Blender | 5.3.1 | 5.3.1 |
+| Godot | 4.8 | 4.8 (2026-12-10); C# needs .NET 10 |
+| Unreal Engine | not installed | 5.9 (2026-12-10). Its new known issues concern web builds on iPhones and an old launcher that installs too few parts; no blocker for a Windows game was found |
+| glslang, SPIRV-Tools, FFmpeg, SoX, FluidSynth | 15.1, 2025.1, 6.1.1, 14.4.2, 2.3.4 | not looked up; they come from the system packages and are probably older than the newest |
+
+## Unreal target: 5.9
+The user's game targets Unreal Engine 5.9 (released 2026-12-10). Use 5.9 documentation and settings first. Facts from an older version count for 5.9 only after a second look at the 5.9 page or a test in 5.9.
+- No Unreal check has run here yet: they stay `SKIPPED` until `lab/unreal` runs on a computer with 5.9 and `UE_ROOT` set.
+- Parts Epic marks experimental or beta are fine for trials, not for features the game depends on.

@@ -300,6 +300,116 @@
     },
     "regressions": []
    }
+  },
+  {
+   "id": "step-fits-leg",
+   "area": "animations",
+   "check": "biped/walk_never_leaves_ground",
+   "switch": true,
+   "when": "walk cycle, short or fast character, stride too long, foot lifts early",
+   "do": "Shorten the walk cycle until the stride is at most three quarters of body height.",
+   "came_from": "Brief 826: 1.60 m tall at 1.44 m/s had two frames with both feet in the air.",
+   "status": "candidate"
+  },
+  {
+   "id": "no-curve-over-landing",
+   "area": "animations",
+   "check": "drill motion-systems/motion-capture-cleanup",
+   "switch": false,
+   "when": "motion capture gap, missing marker, foot landing, impact, fill",
+   "do": "Do not fill a gap over a foot landing with a smooth curve; use another take or set the contact by hand.",
+   "came_from": "Drill trial: with the gap over a landing, peak speed was off by up to 27% in 41 of 1,500 cases.",
+   "status": "candidate"
+  },
+  {
+   "id": "load-after-import",
+   "area": "models",
+   "check": "godot_scene/broken_file_check (Tier B)",
+   "switch": false,
+   "when": "Godot import script, build check, broken glb, exit code",
+   "do": "Load every imported scene and stop the build on null.",
+   "came_from": "Godot 4.8 --import returned exit code 0 with a cut-off .glb.",
+   "status": "candidate"
+  },
+  {
+   "id": "first-key-on-zero",
+   "area": "toolchain",
+   "check": "lab/stress.py loop_keys_start_at_frame_zero",
+   "switch": false,
+   "when": "Blender animation export, loop hitch, clip length",
+   "do": "Move the first key to frame 0 before export.",
+   "came_from": "Stress task: a 30-frame loop exported from frame 1 lasted 1.033 s.",
+   "status": "candidate"
+  },
+  {
+   "id": "limit-bones-first",
+   "area": "toolchain",
+   "check": "lab/stress.py at_most_four_bones_before_export",
+   "switch": false,
+   "when": "skin weights, export, dent, more than 4 influences",
+   "do": "Limit every point to 4 bones before you judge the pose.",
+   "came_from": "Stress task: points with 6 bones were off by 13 mm after export.",
+   "status": "candidate"
+  },
+  {
+   "id": "occlusion-group",
+   "area": "toolchain",
+   "check": "lab/stress.py occlusion_needs_its_own_output",
+   "switch": false,
+   "when": "ambient occlusion missing, ORM, Blender export",
+   "do": "Connect occlusion through a node group named glTF Material Output.",
+   "came_from": "Stress task: occlusion was dropped with no message.",
+   "status": "candidate"
+  },
+  {
+   "id": "check-loop-samples",
+   "area": "toolchain",
+   "check": "lab/stress.py loop_length_survives_the_codec",
+   "switch": false,
+   "when": "music loop gap, mp3, ogg, decode",
+   "do": "Compare the decoded sample count of every loop with its source.",
+   "came_from": "Stress task: MP3 without its length tag was 1,920 samples longer.",
+   "status": "candidate"
+  },
+  {
+   "id": "separate-bindings",
+   "area": "toolchain",
+   "check": "lab/stress.py one_binding_for_each_resource",
+   "switch": false,
+   "when": "shader binding, sampler, texture black, Vulkan",
+   "do": "Give each texture and each sampler its own binding.",
+   "came_from": "Stress task: two compilers accepted a shared binding and a third refused it.",
+   "status": "candidate"
+  },
+  {
+   "id": "pad-uniform-arrays",
+   "area": "toolchain",
+   "check": "lab/stress.py uniform_arrays_step_16_bytes",
+   "switch": false,
+   "when": "uniform buffer, array, wrong values, WGSL",
+   "do": "Use 16 bytes for each array element in a uniform block.",
+   "came_from": "Stress task: WGSL refused array<f32,4>, and std140 gives it a step of 16.",
+   "status": "candidate"
+  },
+  {
+   "id": "sort-before-spawn",
+   "area": "toolchain",
+   "check": "lab/stress.py same_spawn_order_same_result",
+   "switch": false,
+   "when": "physics replay, determinism, spawn order",
+   "do": "Sort bodies by ID before you create them.",
+   "came_from": "Stress task: reversed creation order ended in another state.",
+   "status": "candidate"
+  },
+  {
+   "id": "name-physics-engine",
+   "area": "toolchain",
+   "check": "lab/stress.py name_the_physics_engine",
+   "switch": false,
+   "when": "Godot upgrade, Jolt, physics differs",
+   "do": "Write the physics engine into project.godot.",
+   "came_from": "Stress task: a project without the setting ran another engine.",
+   "status": "candidate"
   }
  ]
 }

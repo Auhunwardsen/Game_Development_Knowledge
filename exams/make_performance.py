@@ -23,7 +23,7 @@ def glb(path,prims,joints,height,picture=None):
   blob.extend(b'\0'*(-len(blob)%4));views.append(dict(buffer=0,byteOffset=len(blob),byteLength=len(picture)));blob.extend(picture);j['images']=[dict(bufferView=len(views)-1,mimeType='image/png')];j['buffers']=[dict(byteLength=len(blob))]
  js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4);blob.extend(b'\0'*(-len(blob)%4))
  pathlib.Path(path).write_bytes(struct.pack('<4sII',b'glTF',2,28+len(js)+len(blob))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(blob),0x004E4942)+bytes(blob))
-def tube(sides,rings,radius,height,joints,parts=1,five=False):
+def tube(sides,rings,radius,height,joints,parts=1,five=False,only=None):
  """A skinned column; side counts are multiples of 4 so every LOD keeps the same bounds."""
  a=np.arange(sides+1)*2*math.pi/sides;y=np.linspace(0,height,rings+1);A,Y=np.meshgrid(a,y);R=radius*(1-.25*Y/height)
  v=np.stack([R*np.cos(A),Y,R*np.sin(A)],2).reshape(-1,3);n=np.stack([np.cos(A),np.zeros_like(A),np.sin(A)],2).reshape(-1,3);uv=np.stack([A/(2*math.pi),1-Y/height],2).reshape(-1,2)
@@ -31,6 +31,7 @@ def tube(sides,rings,radius,height,joints,parts=1,five=False):
  t=np.clip(v[:,1]/height*joints-.5,0,joints-1);lo=np.floor(t).astype(int);hi=np.minimum(lo+1,joints-1);u=t-lo;J=np.zeros((len(v),4),int);W=np.zeros((len(v),4));J[:,0]=lo;J[:,1]=np.where(u>0,hi,0);W[:,0]=1-u;W[:,1]=u;skin=[(J,W)]
  if five:
   W=W*.6;W[:,2]=W[:,3]=.1;J[:,2]=(lo+2)%joints;J[:,3]=(lo+3)%joints;J2=np.zeros_like(J);W2=np.zeros_like(W);J2[:,0]=(lo+4)%joints;W2[:,0]=.2;skin=[(J,W),(J2,W2)]
+  if only is not None:k=np.arange(len(v))!=np.flatnonzero((u>.2)&(u<.8))[only%int(((u>.2)&(u<.8)).sum())];K=np.zeros_like(J);Q=np.zeros_like(W);K[:,0]=lo;K[:,1]=np.where(u>0,hi,0);Q[:,0]=1-u;Q[:,1]=u;J[k]=K[k];W[k]=Q[k];J2[k]=0;W2[k]=0
  out=[]
  for c in np.array_split(f,parts):
   used,inv=np.unique(c,return_inverse=True);out.append(dict(v=v[used],n=n[used],uv=uv[used],skin=[(x[used],w[used]) for x,w in skin],f=inv.reshape(-1,3)))
@@ -57,16 +58,17 @@ def lod_set(d,b,F=None):
   if F=='lod0_over_budget' and k==0:rings=int(rings*1.4)
   if F=='last_lod_shrinks' and k==3:rad*=.8
   if F=='too_many_bones' and k==0:joints=J+8
-  if F=='five_influences' and k==0:five=True
+  if F in ('five_influences','fifth_bone_on_one_vertex') and k==0:five=True
   if F=='split_into_materials' and k==0:parts=6
-  P=tube(sides,rings,rad,b['height'],joints,parts,five)
+  if F=='one_draw_call_too_many' and k==3:parts=b['draw_call_cap']+1
+  P=tube(sides,rings,rad,b['height'],joints,parts,five,99 if F=='fifth_bone_on_one_vertex' else None)
   if F=='unused_vertices':P=[dict(p,v=np.repeat(p['v'],4,0),n=np.repeat(p['n'],4,0),uv=np.repeat(p['uv'],4,0),skin=[(np.repeat(x,4,0),np.repeat(w,4,0)) for x,w in p['skin']],f=p['f']*4) for p in P]
   pic=None
   if F=='texture_hidden_in_mesh' and k==0:o=io.BytesIO();Image.new('RGB',(4096,4096)).save(o,'PNG');pic=o.getvalue()
   glb(d/f'LOD{k}.glb',P,joints,b['height'],pic)
  textures(d,b['texture_size'],F)
  if F=='unlisted_texture':Image.new('RGB',(4096,4096)).save(d/'extra.jpg')
-FAULTS=('texture_hidden_in_mesh','unused_vertices','unlisted_texture','lod1_barely_reduced','lod0_over_budget','last_lod_shrinks','too_many_bones','five_influences','left_uncompressed','texture_too_large','split_into_materials')
+FAULTS=('fifth_bone_on_one_vertex','one_draw_call_too_many','texture_hidden_in_mesh','unused_vertices','unlisted_texture','lod1_barely_reduced','lod0_over_budget','last_lod_shrinks','too_many_bones','five_influences','left_uncompressed','texture_too_large','split_into_materials')
 def main(out,seed):
  d=pathlib.Path(out);d.mkdir(parents=True,exist_ok=True);b=brief(np.random.default_rng(seed))
  (d/'performance.json').write_text(json.dumps(dict(lod_set=b))+'\n');lod_set(d/'lod_set',b)

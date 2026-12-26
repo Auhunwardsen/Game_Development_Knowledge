@@ -10,7 +10,9 @@ def walking(O,r,b,F,p):
   im=Image.new('RGB',(W,H),(196,206,214));q=np.asarray(im).copy();q[ground:]=(120,112,100);x=np.arange(W)/px+b['walk_speed']*(1.2 if F=='floor_moves_too_fast' else 1)*i/fps;m=(np.sin(x*7.1)+np.sin(x*11.7+1)+np.sin(x*18.3+2))>.6;q[ground+12:ground+26,m]=(60,54,48);im=Image.fromarray(q);X.draw(im,V[i%(len(V)-1)],a.f,0,px,(W/2,ground),(70,110,190));out.append(np.asarray(im))
  S=np.zeros(int(b['seconds']*A.SR)+A.SR);step=A.footsteps(r,dict(takes=6)).reshape(6,-1);c=(len(V)-1)/fps*(.9 if F=='steps_at_the_wrong_pace' else 1)
  for k in range(int(b['seconds']/(c/2))+1):
-  t=k*c/2+(.18 if F=='sound_is_late' else 0);j=int(t*A.SR);x=step[k%6];S[j:j+len(x)]+=x[:max(0,len(S)-j)]*2.5
+  t=k*c/2+dict(sound_is_late=.18,sound_slightly_late=.07,sound_slightly_early=-.07).get(F,0);j=int(t*A.SR);x=step[k%6]
+  if j<0:x=x[-j:];j=0
+  S[j:j+len(x)]+=x[:max(0,len(S)-j)]*2.5
  with tempfile.NamedTemporaryFile(suffix='.wav') as w:A.save(w.name,S[:int(b['seconds']*A.SR)]);X.write(p,out,fps,w.name)
 def blast(O,r,b,F,p):
  """Seen from above: a danger marker, then the blast, then its sound after the distance delay."""

@@ -1,5 +1,6 @@
 {
 	"FileVersion": 3,
+	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "Minimal project for the GDK automation check. Never built or run.",
 	"Modules": [

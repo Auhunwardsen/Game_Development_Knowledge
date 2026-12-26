@@ -80,7 +80,7 @@ def safe(f,names):
   except Exception as e:return [(n,str(e)[:80],'readable files',False) for n in names]
  return g
 FAULTS=dict(shader_set={'missing_semicolon':'syntax','misspelled_uniform':'uniforms_declared','precision_removed':'precision_declared'},
- texture_set={'not_power_of_two':'power_of_two','orm_channels_swapped':'orm_packing','normal_green_flipped':'normal_y_direction','mip_chain_missing':'compressed_format','sprite_touches_cell_edge':'sprite_alpha_bounds'})
+ texture_set={'not_power_of_two':'power_of_two','orm_channels_swapped':'orm_packing','normal_green_flipped':'normal_y_direction','green_flipped_on_a_quarter':'normal_y_direction','mip_chain_missing':'compressed_format','sprite_touches_cell_edge':'sprite_alpha_bounds'})
 GRADE={k:safe(f,list(FAULTS[k].values())) for k,f in dict(shader_set=shader_set,texture_set=texture_set).items()}
 EXT=dict(shader_set='',texture_set='')
 # ---- Tier B: real compilers and the real engine ----

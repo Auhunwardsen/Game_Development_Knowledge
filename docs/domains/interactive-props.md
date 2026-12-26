@@ -12,6 +12,8 @@ Doors, levers, pickups and consoles: moving parts, sockets, collision, state and
 - One server commit per interaction: 20 duplicated requests produced 1 commit in the lab. [T] ([lab report](../../lab/report_jolt.json))
 - Reconnect restores state, and ownership does not stay with the old peer ID. [T] (same report)
 - State changes come from one allowed-transition table; anything else is rejected. [S]
+- Give every state of a prop one origin (the hinge for doors and lids) and one order of material slots; states centered on themselves jumped by over 1 cm. [S] ([0012](../../training/suite/batches/0012/README.md))
+- Move each held item so its grip is at the origin before export; then any item fits any socket with no offset. [S] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 | | Godot | Unreal | Unity |

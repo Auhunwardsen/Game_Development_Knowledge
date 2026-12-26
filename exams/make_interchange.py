@@ -45,6 +45,7 @@ def prop(path,b,r,F=None):
  for k,(v,f,uv) in enumerate(parts):
   n=normals(v,f)
   if F=='open_hole' and k==2:f=f[:-3]
+  if F=='one_face_turned' and k==0:f=f.copy();f[7]=f[7][::-1]
   if F=='zero_area_face' and k==0:f=np.r_[f,[[0,0,1]]]
   if F=='inside_out':f=f[:,::-1];n=-n
   if F=='no_uv':uv=None
