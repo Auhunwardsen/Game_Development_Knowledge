@@ -112,6 +112,48 @@
   {
    "date": "2026-12-25",
    "briefs": [
+    "1011",
+    "1012",
+    "1013",
+    "1014",
+    "1015",
+    "1016",
+    "1017",
+    "1018"
+   ],
+   "checks": 124,
+   "checks_with_broken_twins": 105,
+   "passed": 991,
+   "graded": 992,
+   "faults": 840,
+   "caught": 840,
+   "newly_verified": 5,
+   "sent_back_to_draft": 3
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "1021",
+    "1022",
+    "1023",
+    "1024",
+    "1025",
+    "1026",
+    "1027",
+    "1028"
+   ],
+   "checks": 124,
+   "checks_with_broken_twins": 105,
+   "passed": 992,
+   "graded": 992,
+   "faults": 840,
+   "caught": 840,
+   "newly_verified": 3,
+   "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
     "801",
     "802",
     "803",
@@ -212,6 +254,27 @@
    "faults": 1344,
    "caught": 1344,
    "newly_verified": 3,
+   "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "851",
+    "852",
+    "853",
+    "854",
+    "855",
+    "856",
+    "857",
+    "858"
+   ],
+   "checks": 172,
+   "checks_with_broken_twins": 153,
+   "passed": 1376,
+   "graded": 1376,
+   "faults": 1488,
+   "caught": 1488,
+   "newly_verified": 0,
    "sent_back_to_draft": 0
   }
  ],
@@ -811,6 +874,120 @@
    "caught": 8
   },
   "blast/sound_arrives_after_distance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/names_follow_the_rules": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/list_matches_contents": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/version_and_commit_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/nothing_left_over": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/same_order_and_time_every_build": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/every_text_in_every_language": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/placeholders_survive_translation": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/texture_sizes_fit_the_gpu": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/outside_assets_are_credited": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "pack/no_private_paths": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/all_work_is_planned": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "plan/work_waits_for_what_it_needs": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/nobody_does_two_things_at_once": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/a_fifth_is_held_back": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/a_fifth_can_be_cut": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/cuts_break_nothing": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/playable_every_two_weeks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/close_to_the_shortest_time": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "plan/risky_work_comes_early": {
    "briefs": 8,
    "passed": 8,
    "faults": 8,

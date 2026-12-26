@@ -15,6 +15,8 @@ Covers reaching, carrying, sitting, standing, looking and handling objects. Prim
 - Feet planted through that blend drift under 1 cm; only the plain walk was measured. [S]
 - Judge a clip with several measures plus a viewer: 7 measures together predicted 48 people's realism ratings, no single one did. [D] ([paper](https://arxiv.org/html/2505.23301v1), 2 motions only)
 - Mood shows mostly in pelvis bob, head bob and reach; speed and sway belong to the person. [D] ([MotionPersona](https://arxiv.org/html/2506.00173))
+- Carrying a heavy pack at a steady speed leaves step length alone and raises the time with both feet down from about 29 to 38%. One-handed loads add sideways sway (8 and 19 people). [D] ([0009](../../training/suite/batches/0009/README.md))
+- Aim each eye at the target separately; one shared direction looks past near objects. [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Topic | Godot | Unreal | Unity |

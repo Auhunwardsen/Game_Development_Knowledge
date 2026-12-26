@@ -14,6 +14,8 @@ Decisions, sensing, navmesh paths, avoidance and failure handling. Primary categ
 - Bake from simple collision shapes on a background thread, not visual meshes. [D] ([Godot](https://docs.godotengine.org/uk/4.4/_sources/tutorials/navigation/navigation_optimizing_performance.rst.txt))
 - Think at 5 to 10 Hz, stagger agents across frames, give every action a timeout (about 10 s) and a fallback. [S]
 - Small fixed NPCs: state machine. Growing logic: behavior tree; in one simulation, edits stayed constant for trees and grew for state machines (6 against 26 changes). [D] ([study](https://arxiv.org/html/2209.07392v1))
+- Check "target is alive" on every tick, not only when the action starts. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Give full simulation to a fixed number of nearest characters with a margin, not to everyone within a distance. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Engine | Navmesh differences |

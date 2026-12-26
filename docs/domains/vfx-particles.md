@@ -12,6 +12,7 @@ Gameplay effects: lifetime, pools, readability, flipbooks, transparency and budg
 - Every emitter has an end and an owner; live count returns to 0 after a fight. [T] (`runtime/effects_clean_up`)
 - Budget: at most 4 layers of screen-filling overdraw and 2,000 live CPU particles on low tier. [S]
 - Far LOD costs under a quarter of near. [S]
+- GPU particles cannot feel game physics; give them their own simple colliders (Godot). [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | | Godot | Unreal | Unity |

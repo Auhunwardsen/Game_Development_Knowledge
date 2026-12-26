@@ -6,7 +6,7 @@ O=pathlib.Path(sys.argv[1]);O.mkdir(parents=True,exist_ok=True);R=np.random.defa
 BR=dict(biped=dict(height=u(1.55,1.95),walk_speed=u(1.0,1.5),jog_speed=u(2.4,3.2),sprint_speed=u(5,7),jump_height=u(.35,.6),crate=[u(.42,.5),u(1.0,1.2)]),quadruped=dict(speed=u(1,2)),swimmer=dict(waves=u(.8,1.2)),robot=dict(target=[u(-1.5,1.5),u(-.9,-.3),u(.6,1.4)]))
 s=BR['biped']['height']/1.8;OFF=lambda lesson:lesson in os.environ.get('DROP_LESSON','').split(',') # harness/ablate.py removes one lesson to see if it matters
 st=lambda x:max(0.,min(1.,x))**2*(3-2*max(0.,min(1.,x)))
-ALL=lambda x:x if len(sys.argv)<4 else (None,)
+ALL=lambda x,kind:() if os.environ.get('ONLY_KIND') not in (None,'',kind) else x if len(sys.argv)<4 else (None,)
 def rig(B,name,F=None):
  """B: bone name -> head, tail, parent. Returns the armature with one simple skinned capsule body."""
  bpy.ops.wm.read_factory_settings(use_empty=True);bpy.context.scene.render.fps=FPS;a=bpy.data.armatures.new(name);o=bpy.data.objects.new(name,a);bpy.context.scene.collection.objects.link(o);bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT')
@@ -122,7 +122,7 @@ def biped(F=None):
  for i in range(91):
   t=i/FPS;c.location=grab_target(max(t,.6))+(Vector((0,-.06*s,.05)) if F=='crate_jumps' and t>=.6 else Vector((0,0,0)));c.keyframe_insert('location',frame=i)
  save('biped'+('--'+F if F else ''))
-for F in ALL((None,*WANT)):biped(F)
+for F in ALL((None,*WANT),'biped'):biped(F)
 # ---- quadruped: footfall order per gait
 Q={'root':((0,0,0),(0,0,.1),None),'body':((0,.4,.7),(0,-.4,.7),'root')}
 for n,x,y in (('LF',.15,-.4),('RF',-.15,-.4),('LH',.15,.4),('RH',-.15,.4)):Q['up.'+n]=((x,y,.7),(x,y,.38),'body');Q['low.'+n]=((x,y,.38),(x,y,.06),'up.'+n);Q['paw.'+n]=((x,y,.06),(x,y-.08,.02),'low.'+n)
@@ -140,7 +140,7 @@ def quad(F=None):
     a,h=step(t/c+off[q],v*(.55 if n=='gallop' else 1),c,duty,.1);h=h-ANK+.06;d=z-h;D=min(math.hypot(a,d),.6399);k=math.acos((.32**2+D*D-.32**2)/(2*.32*D));e=math.pi-math.acos((2*.32**2-D*D)/(2*.32**2));g=math.atan2(a,d)+k;P.turn('up.'+q,'X',-g);P.turn('low.'+q,'X',e);P.turn('paw.'+q,'X',g-e)
   clip(o,n,c,f)
  save('quadruped'+('--'+F if F else ''))
-for F in ALL((None,'pacing_walk','trot_not_diagonal')):quad(F)
+for F in ALL((None,'pacing_walk','trot_not_diagonal'),'quadruped'):quad(F)
 # ---- swimmer: wave from head to tail that grows
 N=10;S={'root':((0,-.6,0),(0,-.7,0),None)};S.update({f'seg{i}':((0,-.5+i*.1,0),(0,-.4+i*.1,0),f'seg{i-1}' if i else 'root') for i in range(N)})
 def swim(F=None):
@@ -151,7 +151,7 @@ def swim(F=None):
   for i in range(N):
    u_=(i+1)/N;amp=(.02+.1*u_*u_) if F!='stiff_tail' else .05*(1.2-u_);sg=-1 if F!='wave_runs_forward' else 1;y=lambda q:((.02+.1*q*q) if F!='stiff_tail' else .05*(1.2-q))*math.sin(2*math.pi*(t+sg*w*q));a=math.atan2(y(u_)-y(u_-1/N),1/N);P.turn(f'seg{i}','Z',-(a-prev));prev=a
  clip(o,'swim',1,f);save('swimmer'+('--'+F if F else ''))
-for F in ALL((None,'stiff_tail','wave_runs_forward')):swim(F)
+for F in ALL((None,'stiff_tail','wave_runs_forward'),'swimmer'):swim(F)
 # ---- robot arm: one axis per joint, quick start, small overshoot
 A={'base':((0,0,0),(0,0,.3),None),'j1':((0,0,.3),(0,0,.5),'base'),'j2':((0,0,.5),(0,0,1.0),'j1'),'j3':((0,0,1.0),(0,0,1.4),'j2')}
 def robot(F=None):
@@ -162,5 +162,5 @@ def robot(F=None):
    x=max(0,t-.1-i*.12);w=1-math.exp(-9*x)*(math.cos(13*x)+9/13*math.sin(13*x)) if F!='floats_to_stop' else st(x/1.0);P.turn(j,ax,G[i]*w)
   if F=='joint_twists_two_ways':q=o.pose.bones['j2'];r=P.rest['j2'];q.rotation_quaternion=q.rotation_quaternion@(r.inverted()@Matrix.Rotation(.3*math.sin(5*t),3,'Z')@r).to_quaternion()
  clip(o,'move',1.6,f);save('robot'+('--'+F if F else ''))
-for F in ALL((None,'joint_twists_two_ways','floats_to_stop')):robot(F)
+for F in ALL((None,'joint_twists_two_ways','floats_to_stop'),'robot'):robot(F)
 (O/'animations.json').write_text(json.dumps(BR,indent=1))

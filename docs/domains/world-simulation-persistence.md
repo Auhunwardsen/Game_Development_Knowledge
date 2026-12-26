@@ -13,6 +13,8 @@ World time, weather, persistent objects, save files and migrations. Primary cate
 - Save facts (IDs, flags, counts), not engine object references or scene paths. [D] ([Godot saving](https://docs.godotengine.org/en/latest/tutorials/io/saving_games.html) on naming persistent state)
 - Advance world time in fixed ticks, apart from frame time; on reload run at most N missed ticks (e.g. 1000), then summarize. [S]
 - Autosave under 1 frame (16.7 ms) on the main thread: copy state, write on a worker. [S]
+- Save only what differs from the original level, so later level fixes still appear. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Derive day and night from one server clock. Clients counting their own frames drift apart. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | Engine | Save differences |

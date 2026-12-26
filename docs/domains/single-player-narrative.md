@@ -14,6 +14,8 @@ Quest graphs, branching outcomes, dialogue, recovery and persistence. Primary ca
 - Subtitles: at most 2 lines of about 40 characters, speaker named at each change. [D] ([XAG 104](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/104))
 - Chart 10 to 15 story beats for pacing, not every encounter. [D] ([PaceMaker](https://arxiv.org/html/2408.15001))
 - Count actions per mission against games you compare with: one study of 2,191 missions averaged 15.7 (main) and 11.7 (side). [D] ([preprint](https://arxiv.org/pdf/2603.18398), partly read)
+- Save at clear resume points and give new values a default; code added in an update does not run for old saves. [D] ([0009](../../training/suite/batches/0009/README.md))
+- Never join sentence pieces; word order changes between languages. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 - Ink is engine-neutral script; Dialogic is a Godot add-on needing 4.5 or later ([D](https://github.com/dialogic-godot/dialogic)); Unreal and Unity need a chosen plugin or your own data tables. [S]

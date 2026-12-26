@@ -14,6 +14,9 @@ Items, resources, cooldowns, progression, economy and transactions in a game. Pr
 - Cooldowns use simulation ticks, not wall-clock time, so pause and time changes are fair. [S]
 - Random rewards: a shuffle bag or a pity limit (guarantee within N draws, state N). [S]
 - Simulate at least 1,000 sessions for economy balance, then confirm with people; simulated balancing helped unevenly across levels. Session count [S]; study [D] ([CoG 2024](https://arxiv.org/pdf/2407.11396)).
+- Price crafted items from the full raw material cost. Pricing from already marked-up parts let players craft for profit in 72 of 100 random recipe sets. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Work out the odds you display after luck bonuses. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Keep catch-up help small: 1.5% kept the better racer ahead, 15% made results a coin toss. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 - Keep item definitions in data with stable string IDs: Godot Resources or JSON, Unreal DataTables or data assets, Unity ScriptableObjects. [S]

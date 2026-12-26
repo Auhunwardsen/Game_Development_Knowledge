@@ -70,7 +70,7 @@ def find(t,c,words,n=6):
   lead=[i for i in top if i not in kids];leaf=lead+[i for i in leaf if i not in lead and i not in kids];return leaf[:n],max(0,len(leaf)-n)
  near=[i for i in c if w and w<=norm(i)]
  if near:near.sort(key=order);return near[:n],max(0,len(near)-n)
- top=x.ranked(words,context.weights());return [i for i,v in top if v>=.6*top[0][1]][:n],0
+ top=x.ranked(words,context.weights());k=len([i for i,v in top if v>=.6*top[0][1]][:n]);y=context.everyday(x);return (y.rank(words,context.weights())[:max(k,min(n,3))] if y else [i for i,_ in top[:k]]),0 # same order as the context pack
 def brief(t,c,words,n=6):
  ids,more=find(t,c,words,n)
  if not ids:return f"No skill matches '{words}'. Try other technical words."

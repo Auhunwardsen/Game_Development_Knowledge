@@ -14,6 +14,8 @@ Menus, HUD, input, text, contrast, subtitles, motion and translation. Primary ca
 - At most about 3 flashes a second or 20% of the screen (swing of 10% or more); shake, blur and head bob sliders reach 0. [D] ([XAG 118](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/118), [117](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/117))
 - Remap everything, avoid required holds or chords, at least 50% sensitivity range. [D] ([XAG 107](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107)) Remapping, subtitles and text size were most used by 230 disabled players. [D] ([study](https://arxiv.org/pdf/1805.11352))
 - Difficulty changes at any time without losing progress ([D](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/108)); vital cues use 2 senses, never color alone ([D](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)).
+- Add a view that prints what the screen reader would say (Ren’Py). [D] ([0009](../../training/suite/batches/0009/README.md))
+- Fake translations 30% longer cover most languages. [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines and text
 - Godot: Control focus neighbors, containers, `tr()`; Unreal: UMG/CommonUI, `FText`; Unity: UI Toolkit or uGUI. Screen reader support differs; test with a real one. [S]

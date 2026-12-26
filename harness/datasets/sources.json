@@ -69,7 +69,7 @@
   "credit": "FFmpeg developers",
   "kind": "official documentation",
   "folder": "ffmpeg",
-  "version": "19653953bcd66b582377f0efd3a326758beeb444"
+  "version": "d978060277bb78370f7c4d101edcbdcdd708d21e"
  },
  "renpy": {
   "repo": "https://github.com/renpy/renpy",
@@ -295,5 +295,54 @@
   "kind": "library reference",
   "folder": "beehave",
   "version": "fe589153fa780a3f88989578ceb5f539afffb7c2"
+ },
+ "18f-methods": {
+  "repo": "https://github.com/18F/methods",
+  "sparse": [
+   "/_methods/*.md",
+   "/LICENSE.md"
+  ],
+  "license": "CC0-1.0",
+  "credit": "18F, U.S. General Services Administration",
+  "kind": "official design and research method cards",
+  "folder": "methods18f",
+  "version": "6628c6f090ff20ad32ae81e25f2743d33e82292d"
+ },
+ "opensource-guide": {
+  "repo": "https://github.com/github/opensource.guide",
+  "sparse": [
+   "/_articles/*.md",
+   "/LICENSE"
+  ],
+  "license": "CC BY 4.0",
+  "credit": "GitHub, Inc. and Open Source Guides contributors",
+  "kind": "official guide to running shared projects",
+  "folder": "osguide",
+  "version": "ac04c253c4f48411560c3961567580143479a0cd"
+ },
+ "cesium-unreal": {
+  "repo": "https://github.com/CesiumGS/cesium-unreal",
+  "sparse": [
+   "/Source/CesiumRuntime/Public/*.h",
+   "/Documentation/*.md",
+   "/LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "credit": "CesiumGS, Inc. and contributors",
+  "kind": "official code reference of an Unreal Engine plugin",
+  "folder": "cesiumue",
+  "version": "97efc4f9592f97345d859320916c4e2e818a3098"
+ },
+ "ue-style-guide": {
+  "repo": "https://github.com/Allar/ue5-style-guide",
+  "sparse": [
+   "/README.md",
+   "/LICENSE"
+  ],
+  "license": "MIT",
+  "credit": "Gamemakin LLC and contributors",
+  "kind": "the guide's own repository; one studio's Unreal conventions, not Epic rules",
+  "folder": "uestyle",
+  "version": "198a8550947de91f19362dabf57fbd1f1cdf0904"
  }
 }

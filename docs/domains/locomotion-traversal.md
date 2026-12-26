@@ -15,6 +15,8 @@ Covers walking, running, stopping, turning, jumping, stairs, slopes and climbing
 - Move jumps with the average of old and new velocity: it lands within 1 mm of exact, while naive 30 Hz steps reached 1.19 m against 1.28 m. [T] ([lab report](../../lab/report_jolt.json))
 - Treat height or speed threshold foot contacts as a draft; a learned detector did better. [D] ([UnderPressure](https://arxiv.org/abs/2208.04598))
 - Blend walk and run over 0.15 to 0.3 s with both clips at the same cycle phase. [S]
+- Set the hips from the lower foot on stairs. Climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52 (20 young men, going up only). [D] ([0009](../../training/suite/batches/0009/README.md))
+- Scale hip travel by hip height when a clip moves to another body, or planted feet slide. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 - Root motion versus in place is one decision per clip. Moving both the root and the capsule doubles the speed. [S]

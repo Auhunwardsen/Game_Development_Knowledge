@@ -12,6 +12,8 @@ Readable light, exposure, camera control and collision, cuts and motion comfort.
 - Avoid shake, blur, head bob and speed lines, or let players turn each off, and make field of view adjustable; a 0 to 100% slider is one way. [D] ([XAG 117](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/117))
 - Follow smoothing uses `1 - exp(-rate*dt)`, so it matches at 30 and 144 fps; input turns the camera the same frame. [S]
 - Cutscenes can be skipped and always return control, camera and input map. [S]
+- Smooth a camera with 1 - exp(-speed * time). A fixed blend per frame changes with frame rate. [T] ([0009](../../training/suite/batches/0009/README.md))
+- Keep both cameras on one side of the action so people keep their screen direction. [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | | Godot | Unreal | Unity |

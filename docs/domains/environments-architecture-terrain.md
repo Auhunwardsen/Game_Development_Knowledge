@@ -12,6 +12,7 @@ Terrain, modular architecture, collision, navigation, occlusion and streaming fo
 - For Unreal Lumen, walls are at least 10 cm thick and walls, floors and ceilings are separate meshes. [D] ([Lumen details](https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine)), kept from [batch 0006](../../training/suite/batches/0006/README.md)
 - World Partition loads 256 m around the player by default. [D] ([World Partition](https://dev.epicgames.com/documentation/unreal-engine/world-partition-in-unreal-engine?lang=en-US)) Set yours from top speed and the slowest disk you support. [S]
 - Grid cell 1 m or 2 m, door module 2 cells, one texel density across the kit. [S]
+- Ground color maps must share one size and format, and so must normal maps, when a terrain stores them as arrays (Terrain3D). [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 | | Godot | Unreal | Unity |

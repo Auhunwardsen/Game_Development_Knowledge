@@ -13,6 +13,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 | `sync.py` | `start` pulls the newest `learned/latest`; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
 | `context.py` | Finds the few concepts and lessons a task needs. |
 | `loop.py`, `tasks.json` | Hands out random briefs, grades one submission per brief, logs it in `attempts.jsonl`. |
+| `learn_phrases.py`, `phrases.json` | Everyday wording: stored requests and a word list, tested on sealed requests. |
 | `compare.py`, `experiments/` | Matched agent trials with a plan saved first. |
 | `playbook.json` | One small entry per lesson, each tied to the failure it came from. |
 | `ablate.py` | Builds the same briefs with and without each lesson. |
@@ -27,7 +28,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 - **Benchmarks** (`benchmarks.json`) stay sealed. GameDevBench has 333 tasks made from tutorial videos and graded by hidden scripts. Its authors zip the tasks so answers do not leak; do not open them for training.
 - **Videos:** `datasets/video_queue.json`. Only a transcript, slides or article that was read counts.
 
-First results: on 3,227 held-out questions the learned finder put the right entry first 32.6% of the time against 25.6%, and in the first eight 61.1% against 54.6% (381 fixed, 171 broken). An agent answered 36 of 40 default-value questions from memory; the pack held the answer for all 40, which is not yet a proven difference (p = 0.06). Dictionary synonyms and a learned word model made results worse or no better and were refused. Production questions come from one source only.
+First results: on 3,227 held-out questions the learned finder put the right entry first 32.6% of the time against 25.6%, and in the first eight 61.1% against 54.6% (381 fixed, 171 broken). An agent answered 36 of 40 default-value questions from memory; the pack held the answer for all 40, which is not yet a proven difference (p = 0.06). Dictionary synonyms and a learned word model made results worse or no better and were refused. Since the evening of 2026-12-25 production questions come from three sources, and two more cover Unreal Engine plugins and conventions.
 
 ## Pass or fail
 1. One failed check fails the task. There are no partial passes and no retries on the same brief.
@@ -39,7 +40,9 @@ First results: on 3,227 held-out questions the learned finder put the right entr
 6. A sealed test is used once. After that, write new tasks.
 
 ## Where it stands
-- Lessons: see `playbook.json`. In the first test on 40 briefs, 5 were adopted and 3 stayed candidates because their failures were too rare to rule out luck. With 200 more briefs one of those, `compare-takes`, was adopted, and so was a new one from the agent comparison.
+- Lessons: see `playbook.json`. In the first test on 40 briefs, 5 were adopted and 3 stayed candidates because their failures were too rare to rule out luck. With 200 more briefs one of those, `compare-takes`, was adopted, and so was a new one from the agent comparison. In the evening run lower-body-to-reach (271 to 300 of 300) and search-many-orders (587 to 600 of 600) were adopted; lift-foot-first is still unproven.
+- Finding context, everyday wording, fourth sealed test: 15 of 40, up from 9, none lost (p = 0.016), adopted. The first version went from 9 to 23 of 40 on the third set but lost one request, so the gate refused it. All four sealed sets are used up. The goal of 90% is far away: most misses use everyday words no stored request has.
+- Exact default values over two quizzes: an agent 72 of 80 from memory, the context pack 80 of 80 (p = 0.004). One of the eight misses was only a rounded number.
 - Finding context, second sealed test: 18 of 40 (`requests.json`). Two sealed sets are now used up.
 - Finding context, first test: `retrieval.json`. A right concept was in the first 8 for 17 of 28 sealed requests. Learning field weights did not help and was refused. Misses are mostly everyday words that the concepts do not use. Goal: 90%.
 - Agents with and without the context pack: 19 of 24 files against 10 of 24, p = 0.006, for about 11% more tokens. Read the limits in `experiments/context-1/README.md` before quoting it.

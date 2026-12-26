@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).resolve().parent.parent
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 MIRRORS=(('training/suite/tree.json','skills/game-development-systems/references/full-skill-tree.json'),('training/suite/README.md','skills/game-development-systems/references/full-training-suite.md'),('training/suite/suite_gate.py','skills/game-development-systems/scripts/suite_gate.py'))
 ROLES={'game-specialist':'scoped-write','asset-toolchain':'scoped-write','human-animation':'scoped-write','qa-grader':'read-only','retrain-curator':'retrain-write'}
-FIRST_BATCH_WITH_RECORDS='0009' # older batches keep their original form
+FIRST_BATCH_WITH_RECORDS='0010' # older batches keep their original form
 def mirrors():
  import package_skills as P
  e=[f'{b} differs from {a}' for a,b in MIRRORS if (R/a).read_bytes()!=(R/b).read_bytes()]

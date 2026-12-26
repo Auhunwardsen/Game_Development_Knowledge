@@ -11,6 +11,7 @@ Effects, footsteps, loops, buses, 3D attenuation, occlusion, middleware naming a
 - Music loop: whole bars within 1 ms, no step bigger than normal sample steps, reverb tail folded to the start. [T] ([batch 0006](../../training/suite/batches/0006/README.md))
 - Separate music, voice, effects, ambience, chat sliders plus mono. [D] ([XAG 105](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/105))
 - Occlusion lowers level and high frequencies over 100 to 300 ms, never a hard switch. [S]
+- For rhythm, add the time since the last audio mix and subtract the output delay from the reported position. [T] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines
 - Godot `AudioStreamPlayer3D` attenuation: inverse distance, inverse square, logarithmic or disabled; distance low-pass cutoff 5,000 Hz by default. [S] (read in the 4.8 class reference; Tier B measures it) Unreal distances are cm; Unity and Godot m.

@@ -64,3 +64,5 @@ Two initial waves of 3,000 new inspected references per track (36,000 per wave, 
 
 ## Evidence
 [Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported an original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from the GLB. FFmpeg converted a nonmusical audio fixture to 44.1 kHz and ffprobe confirmed duration. No visual rendering, full gameplay validation, or run of Unity, FL Studio, ElevenLabs or Unreal. It is an interoperability smoke test, not an evaluated trained model.
+
+[Checks of real programs](../lab/report_apps.json), 2026-12-25: 36 paired checks of OpenCV, Open3D, MeshLab, OpenUSD, COLMAP, GIMP, Krita, Pure Data, LMMS, MLT, FFmpeg, the glTF validator, CMake, Git and pytest. Setup and usage are at the top of `lab/app_checks.py`. Unity, FL Studio, ElevenLabs and Unreal are still untested.

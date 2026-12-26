@@ -1,0 +1,269 @@
+[
+ [
+  "the runner's shoes drift over the road",
+  [
+   "walk/foot-slide-measurement",
+   "motion-systems/root-motion"
+  ]
+ ],
+ [
+  "my idle loop has a tiny jerk at the end",
+  [
+   "motion-systems/whole-frame-cycles"
+  ]
+ ],
+ [
+  "the treasure lid turns around its center instead of the back edge",
+  [
+   "direct-3d-modeling/scale-and-pivots",
+   "interactive-props/hinges-and-grips"
+  ]
+ ],
+ [
+  "tunnel segments do not match up at the ends",
+  [
+   "direct-3d-modeling/modular-design",
+   "environments-architecture-terrain/architecture-kits"
+  ]
+ ],
+ [
+  "hammer hits sound soft and dull",
+  [
+   "sound-modeling/transient-design"
+  ]
+ ],
+ [
+  "trailer music is way quieter than other videos",
+  [
+   "audio-modeling/loudness"
+  ]
+ ],
+ [
+  "I can barely understand what people say during fights",
+  [
+   "audio-modeling/mixing"
+  ]
+ ],
+ [
+  "walking on gravel sounds like a loop",
+  [
+   "non-repeating-footsteps"
+  ]
+ ],
+ [
+  "the other car in the online race stutters forward",
+  [
+   "multiplayer-networking/interpolation"
+  ]
+ ],
+ [
+  "everything I press reacts half a second later on the server",
+  [
+   "multiplayer-networking/prediction"
+  ]
+ ],
+ [
+  "the target moved away before my bullet counted",
+  [
+   "multiplayer-networking/lag-compensation-rewind"
+  ]
+ ],
+ [
+  "jump ignored when I hit the key slightly too early",
+  [
+   "input-buffering-and-coyote-time"
+  ]
+ ],
+ [
+  "the character jumps higher when the frame rate is low",
+  [
+   "movement-controllers/tick-rate-independent-jump",
+   "runtime-systems/fixed-step-accumulator"
+  ]
+ ],
+ [
+  "the plane shivers once it has flown fifty kilometers",
+  [
+   "world-partition/floating-origin"
+  ]
+ ],
+ [
+  "dark sky shows bands instead of a smooth fade",
+  [
+   "rendering-pipeline/dithering"
+  ]
+ ],
+ [
+  "a poster on the wall flashes through the wall when I step back",
+  [
+   "rendering-pipeline/reversed-depth",
+   "materials-shaders/decals"
+  ]
+ ],
+ [
+  "card game keeps dealing me the same bad cards",
+  [
+   "rewards/shuffle-bag"
+  ]
+ ],
+ [
+  "the random castle has rooms nobody can enter",
+  [
+   "procedural-generation/dungeon-topology",
+   "procedural-generation/connectivity-repair",
+   "procedural-generation/validation"
+  ]
+ ],
+ [
+  "trading glitch lets people clone their armor",
+  [
+   "online-persistence/transactional-inventory",
+   "online-persistence"
+  ]
+ ],
+ [
+  "someone gives himself endless health in my online game",
+  [
+   "online-safety-and-fairness/server-validation",
+   "online-safety-and-fairness"
+  ]
+ ],
+ [
+  "the game will not load after it closed during saving",
+  [
+   "save-formats/integer-safe-atomic-saves",
+   "save-formats/corruption-detection"
+  ]
+ ],
+ [
+  "with a joystick I get lost in the options screen",
+  [
+   "ui-ux-accessibility/controller-focus",
+   "controller-focus/automatic-focus-reachability",
+   "controller-focus/dialog-focus-containment"
+  ]
+ ],
+ [
+  "Russian menu labels overlap each other",
+  [
+   "localization-layouts/pseudo-localization-width",
+   "ux-testing/localization-layouts"
+  ]
+ ],
+ [
+  "the cat walks like a table",
+  [
+   "nonhuman-movement/quadruped-gait"
+  ]
+ ],
+ [
+  "the bottle passes through the palm when lifted",
+  [
+   "everyday-human-motion/object-manipulation",
+   "everyday-human-motion/grasp"
+  ]
+ ],
+ [
+  "a pile of barrels never comes to rest",
+  [
+   "physics-destruction/stability",
+   "stability/substeps-versus-iterations",
+   "stability/extreme-mass-ratio-stacks"
+  ]
+ ],
+ [
+  "golf ball ends up inside the hill",
+  [
+   "physics-destruction/contact"
+  ]
+ ],
+ [
+  "the flag tears itself apart in strong wind",
+  [
+   "soft-simulation/cloth"
+  ]
+ ],
+ [
+  "guards never hear me when I run right behind them",
+  [
+   "npc-ai-navigation/perception"
+  ]
+ ],
+ [
+  "two villagers get stuck in a doorway pushing each other",
+  [
+   "npc-ai-navigation/avoidance"
+  ]
+ ],
+ [
+  "the forest makes my game unplayably slow",
+  [
+   "performance-streaming-lod/lod",
+   "performance-streaming-lod/batching",
+   "performance-streaming-lod/occlusion"
+  ]
+ ],
+ [
+  "the pattern on the shirt is much bigger on the sleeve",
+  [
+   "direct-3d-modeling/uv-unwrapping"
+  ]
+ ],
+ [
+  "people die without seeing the attack coming",
+  [
+   "vfx-particles/danger-area-markers",
+   "fictional-game-combat-animation/windup-and-recovery"
+  ]
+ ],
+ [
+  "prices in my shop stop making sense after a few hours",
+  [
+   "gameplay-progression-inventory/game-economy"
+  ]
+ ],
+ [
+  "deaf players miss the footsteps behind them",
+  [
+   "ui-ux-accessibility/subtitles",
+   "sound-design-spatial-audio/positional-cues",
+   "ui-ux-accessibility/hud"
+  ]
+ ],
+ [
+  "the cannon far across the lake booms the moment it fires",
+  [
+   "sound-design-spatial-audio/distance-sound-delay"
+  ]
+ ],
+ [
+  "the game skips when a new kind of monster appears for the first time",
+  [
+   "performance-streaming-lod/pipeline-warm-up",
+   "performance-streaming-lod/streaming",
+   "performance-streaming-lod/frame-pacing"
+  ]
+ ],
+ [
+  "my friend gets a headache from the shaking screen",
+  [
+   "lighting-camera-cinematics/motion-comfort",
+   "ui-ux-accessibility/reduced-motion"
+  ]
+ ],
+ [
+  "new players quit because they do not know what to do",
+  [
+   "player-experience-design/onboarding",
+   "ux-testing/tutorial-comprehension"
+  ]
+ ],
+ [
+  "shoulders cave in when the arms go up",
+  [
+   "skeletal-rigging/skin-weights",
+   "skeletal-rigging/corrective-shapes",
+   "skin-weights/twist-volume-preservation"
+  ]
+ ]
+]
