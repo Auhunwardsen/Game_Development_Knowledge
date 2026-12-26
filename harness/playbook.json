@@ -480,6 +480,16 @@
    "do": "Measure agreement on a set where the rare kind is at least a third.",
    "came_from": "Careful labelers scored under 0.4 on a set where nine in ten clips were the same.",
    "status": "candidate"
+  },
+  {
+   "id": "check-low-long-thumps",
+   "area": "audio",
+   "check": "impact/heard_on_phone_speaker",
+   "switch": false,
+   "when": "impact, thump, low and long, phone speaker, attack too weak",
+   "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
+   "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
+   "status": "candidate"
   }
  ]
 }
