@@ -10,8 +10,8 @@ Usage: run.py DIR AREA...      grade every set in DIR (made by the make_* script
 import datetime,hashlib,importlib,json,pathlib,random,sys,tempfile
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H))
 AREAS={'models':('grade_models','.glb'),'animations':('grade_animations','.glb'),'audio':('grade_audio','.wav'),'effects':('grade_effects','.png'),'video':('grade_video','.mp4'),'release':('grade_release','.zip'),'plans':('grade_plans','.csv'),
- 'unreal':('grade_unreal',''),'interchange':('grade_interchange','.glb'),'audiotech':('grade_audiotech','.wav'),'shaders':('grade_shaders',''),'systems':('grade_systems','.json'),'performance':('grade_performance','')}
-TRACKS=((1,'Unreal compatibility',('unreal',)),(2,'Audio and music',('audiotech','audio')),(3,'Geometry, rigging and motion',('interchange',)),(4,'Shaders and materials',('shaders','effects')),(5,'Physics, gameplay, multiplayer',('systems',)),(6,'Performance and streaming',('performance',)))
+ 'unreal':('grade_unreal',''),'interchange':('grade_interchange','.glb'),'audiotech':('grade_audiotech','.wav'),'shaders':('grade_shaders',''),'systems':('grade_systems','.json'),'performance':('grade_performance',''),'pipeline':('grade_pipeline','')}
+TRACKS=((1,'Unreal compatibility',('unreal',)),(2,'Audio and music',('audiotech','audio')),(3,'Geometry, rigging and motion',('interchange','pipeline')),(4,'Shaders and materials',('shaders','effects')),(5,'Physics, gameplay, multiplayer',('systems',)),(6,'Performance and streaming',('performance',)))
 def grade_set(d,area,show=False):
  """Returns per-check results for one brief."""
  g=importlib.import_module(AREAS[area][0]);B=json.loads((d/f'{area}.json').read_text());out={}

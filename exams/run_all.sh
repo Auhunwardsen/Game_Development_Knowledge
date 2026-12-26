@@ -5,7 +5,7 @@ A=$(cd "$1" && pwd); H=$(cd "$(dirname "$0")" && pwd); mkdir -p "$2"; W=$(cd "$2
 for s in $(seq "$3" $(($3+$4-1))); do
   D="$W/$s"; if [ -f "$W/$s.done" ]; then continue; fi; rm -rf "$D"
   for m in models animations; do "$A/bpy/bin/python" "$H/make_$m.py" "$D" "$s" > "$W/make.log" 2>&1 || { tail -5 "$W/make.log"; exit 1; }; done
-  for m in audio effects video release plans unreal interchange audiotech shaders systems performance; do python3 "$H/make_$m.py" "$D" "$s"; done
+  for m in audio effects video release plans unreal interchange audiotech shaders systems performance pipeline; do python3 "$H/make_$m.py" "$D" "$s"; done
   timeout 300 "$A/godot" --headless --path "$H/../lab/godot" --fixed-fps 60 -s "$H/runtime.gd" -- "$D" "$D/runtime.json" > "$W/runtime.log" 2>&1; touch "$W/$s.done"
 done
 python3 "$H/run.py" --record "$W"

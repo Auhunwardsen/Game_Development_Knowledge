@@ -1,7 +1,7 @@
 {
-  "version": 11,
+  "version": 12,
   "root": "game-dev",
-  "target_sessions_minimum": 5224000,
+  "target_sessions_minimum": 5226000,
   "new_node_minimum_sessions": 1000,
   "reference_increment_per_category": 10000,
   "nodes": [
@@ -8277,6 +8277,38 @@
       "failure_mode": "A 1 m box arrives as 1 cm because the opened layer names no units.",
       "verification_check": "A 1 m box has the same size when any layer of the scene is opened.",
       "source_ref": "lab:app_checks.py"
+    },
+    {
+      "id": "game-dev/rigging-and-animation/locomotion-and-traversal/walk/step-length-fits-the-leg",
+      "parent": "game-dev/rigging-and-animation/locomotion-and-traversal/walk",
+      "title": "Step length fits the leg",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "Walk cycles stay grounded for every body height and speed.",
+      "added_in_version": 12,
+      "concept": "Keep walking stride at or under three quarters of body height; when a character is short or fast, shorten the cycle instead of stretching the stride.",
+      "failure_mode": "The leg cannot reach the end of a long stride, so the foot lifts early and both feet are briefly in the air.",
+      "verification_check": "In a walk at any height and speed no frame has both feet off the ground; a fixed 1.0 s cycle fails for short, fast characters.",
+      "source_ref": "exam:biped/walk_never_leaves_ground"
+    },
+    {
+      "id": "game-dev/research-and-model-training/training-and-evaluation/graders-attacked-by-others",
+      "parent": "game-dev/research-and-model-training/training-and-evaluation",
+      "title": "Graders attacked by others",
+      "kind": "competency",
+      "status": "active",
+      "reference_increment": 10000,
+      "reference_wave": 1,
+      "session_target": 1000,
+      "scope": "New graders reject bad files made by someone other than their author.",
+      "added_in_version": 12,
+      "concept": "Before trusting a new grader, have someone who did not write it hand-make bad files that should fail, and turn every one that passes into a broken twin.",
+      "failure_mode": "The grader passes every planted fault its author thought of and still accepts files that are clearly broken.",
+      "verification_check": "Each new grader is attacked with at least two hand-made bad files; none passes, and every earlier escape is now a planted fault.",
+      "source_ref": "batch:0010"
     }
   ],
   "legacy_mapping": {

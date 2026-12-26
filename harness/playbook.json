@@ -300,6 +300,16 @@
     },
     "regressions": []
    }
+  },
+  {
+   "id": "step-fits-leg",
+   "area": "animations",
+   "check": "biped/walk_never_leaves_ground",
+   "switch": true,
+   "when": "walk cycle, short or fast character, stride too long, foot lifts early",
+   "do": "Shorten the walk cycle until the stride is at most three quarters of body height.",
+   "came_from": "Brief 826: 1.60 m tall at 1.44 m/s had two frames with both feet in the air.",
+   "status": "candidate"
   }
  ]
 }

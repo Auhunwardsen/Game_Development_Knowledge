@@ -146,5 +146,12 @@
  "loop/true_peak": {"proves": [], "partly_tests": ["audio-modeling/loudness"]},
  "loop/loudness_range": {"proves": [], "partly_tests": ["audio-modeling/loudness"]},
  "loop/no_dc_offset": {"proves": [], "partly_tests": ["audio-modeling/edit-and-restore"]},
- "lod_set/vertex_budget": {"proves": [], "partly_tests": ["performance-streaming-lod/lod"]}
+ "lod_set/vertex_budget": {"proves": [], "partly_tests": ["performance-streaming-lod/lod"]},
+ "usdz/stored_and_aligned": {"proves": ["asset-libraries-formats/openusd/interoperability"], "partly_tests": []},
+ "usdz/scene_first_and_complete": {"proves": ["asset-libraries-formats/openusd/interoperability"], "partly_tests": []},
+ "game_project/names_safe_everywhere": {"proves": ["asset-pipeline/naming-conventions"], "partly_tests": ["game-engines/godot/workflow"]},
+ "game_project/paths_resolve": {"proves": [], "partly_tests": ["asset-pipeline/dependencies", "game-engines/godot/validation"]},
+ "game_project/generated_files_kept_out": {"proves": [], "partly_tests": ["asset-pipeline/build-artifacts", "development-build-qa/git/interoperability"]},
+ "game_project/binaries_in_lfs": {"proves": [], "partly_tests": ["development-build-qa/git/workflow", "asset-pipeline/build-artifacts"]},
+ "biped/walk_never_leaves_ground": {"proves": ["walk/step-length-fits-the-leg"], "partly_tests": []}
 }

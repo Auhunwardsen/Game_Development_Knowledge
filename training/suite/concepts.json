@@ -1,12 +1,13 @@
 {
  "game-dev/production-and-design": {
-  "concept": "Decide what the player should feel, then cut every feature that does not serve it.",
-  "test": "Each feature on the list names the feeling it supports.",
-  "status": "draft",
+  "concept": "Decide what the player should feel, work back to the behavior that causes it, then to the rules, and cut every feature that does not serve it.",
+  "test": "Each feature names the feeling and the player behavior it should cause, and play sessions confirm it.",
+  "status": "verified",
   "sources": [
-   "bc355d1db8aa878319ce98a9b4d9586e7986ce6f0c4dc25ced18198a5f59a525"
+   "bc355d1db8aa878319ce98a9b4d9586e7986ce6f0c4dc25ced18198a5f59a525",
+   "fba0b4a4c6cdb92172d4d34fbd234991c74910f71de5e24d8f882a211b2306b5"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/production-and-design/concept-and-research": {
   "concept": "Study what games in the genre share and where players complain, then choose one clear difference.",
@@ -25,11 +26,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/concept-and-research/player-personas": {
-  "concept": "Write two or three player types by skill, time and motive, and check features against them.",
-  "test": "Each level names which player type it is for.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Write two or three player types by skill, time and motive, treat them as moods rather than fixed people, and check them again during the project.",
+  "test": "Personas are re-checked with players at each milestone.",
+  "status": "verified",
+  "sources": [
+   "b8c2212f4774fdf6eb642e5490b7df23ffeaacb4e18cb592a28089bbe2c99ddd"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/production-and-design/concept-and-research/design-pillars": {
   "concept": "Pick three to five short rules that settle arguments about features, and cut even large features that fight them.",
@@ -180,11 +183,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/player-experience-design/onboarding": {
-  "concept": "Teach one action at a time, in play, right when it is needed.",
-  "test": "A new player finishes the first task without reading a page.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Teach in context, right when an action is needed, and do not lock the controls to force it. Simple mechanics may need no tutorial at all.",
+  "test": "Compare levels finished with and without the lesson; keep it only if players get further.",
+  "status": "verified",
+  "sources": [
+   "dd88bacb913500766eff237fdb4e3a7241126b3433d56f92e65042361bf985db"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/production-and-design/player-experience-design/difficulty-curves": {
   "concept": "Most adaptive games change difficulty from gameplay data using simple rules. Start with simple rules from deaths and retries.",
@@ -1022,11 +1027,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/expressive-emotes/lip-sync": {
-  "concept": "Hit closed lips for M, B and P, and blend the rest.",
-  "test": "Lips close on every M, B and P.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Always close the lips for M, B and P, and when unsure make the mouth move slightly too much rather than too little.",
+  "test": "Every M, B and P has a closed-lip frame; a clip at 1.1 to 1.3 times strength is not rated worse.",
+  "status": "verified",
+  "sources": [
+   "5fae57c91bc4939e0fc0308ae20d0d135242aeb7dfdbc775f14074242344c0b5"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/rigging-and-animation/motion-systems": {
   "concept": "Choose between state blends and motion matching by how much animation you have. Judge the result with several measures plus viewers, because no single number predicted realism.",
@@ -1073,14 +1080,15 @@
   ]
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
-  "concept": "Compare a few bones and the future path with stored poses, and jump only when a clearly better match exists. One shipped approach blends over 0.25 s, ignores matches within 0.2 s of the current spot, and keeps the body within 15 cm of the simulated point.",
-  "test": "Direction changes start within 0.2 s and the body stays within 15 cm of the simulated point.",
+  "concept": "Match foot positions and velocities, hip velocity and a few future path points against stored poses, and jump only when a clearly better match exists. Memory grows with every clip added.",
+  "test": "Removing the future path features makes the character miss turns.",
   "status": "draft",
   "sources": [
+   "8e2e77caaa7d14b5f23f98e0abaecf33dcf87a1e29b560be4f8f39e69b669504",
    "a154da2fb4dbb1664921b13e6988ccbcd7d4a3e9c20b6877f6e0c0b603582788",
    "c78aa0e2cd3d2d072d52bede2efaca4dd7f9d5290a6d078d536babc1894c6f5e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/rigging-and-animation/motion-systems/procedural-animation": {
   "concept": "Layer small code-driven changes over clips and limit their strength.",
@@ -1592,8 +1600,10 @@
   "concept": "Light the subject and the path, and move the camera only for a reason.",
   "test": "The eye lands on the subject first in a still.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "91e824a2a6e133a8751d1881c5de40e3647243dd628d8022366841ad5b054d53"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/exposure": {
   "concept": "Fix exposure limits so moving from dark to bright stays readable.",
@@ -1701,11 +1711,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/vfx-particles/decals": {
-  "concept": "Reuse a pool and remove the oldest first.",
-  "test": "Memory stays constant in a long fight.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Reuse a pool, fade decals over time and by surface angle, and remove the oldest first.",
+  "test": "After 1,000 hits the number of decals stays at the limit and none pops off.",
+  "status": "verified",
+  "sources": [
+   "32e45f5f62ed7d4f671a68b4303ffaf90e08ad7820f0d1c8f43791a1f9c35fc4"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/vfx-particles/effect-readability": {
   "concept": "Reserve the brightest colors and shapes for danger.",
@@ -2504,11 +2516,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation": {
-  "concept": "Separate deciding where to go, finding the path and moving along it.",
-  "test": "Each part can be tested alone.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Separate deciding where to go, finding the path and moving along it. Build the navigation mesh from simple collision shapes and bake it on a background thread during play.",
+  "test": "Rebaking during play causes no frame longer than the budget.",
+  "status": "verified",
+  "sources": [
+   "4cae21f9a245b2cab2b627dd24ec8467ae6033ada69cd9d4b75771c7d6909be6"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/goals": {
   "concept": "Pick one goal with a reason and drop it when it becomes impossible.",
@@ -3004,11 +3018,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness": {
-  "concept": "Trust nothing from a client that affects others.",
-  "test": "A modified client gains nothing.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Trust nothing from a client that affects others: allow remote calls only from the authority by default, and check every call that any player may make.",
+  "test": "A modified client that sends another player's action is refused.",
+  "status": "verified",
+  "sources": [
+   "092f5fee015832c8c76406777777bdac14918490105d6a8986a635a558db4603"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/server-validation": {
   "concept": "Check speed, distance, cooldown and ownership on every request.",
@@ -3122,9 +3138,10 @@
   "test": "Every screen works with keyboard or controller alone.",
   "status": "verified",
   "sources": [
+   "1e55576b4454dc5e5948b6acf052743db77f82edde5941708ac8dec79aca1d9c",
    "94f7ab751e72d0a2552c667fa8af43eced9c85f6601c40756b407e2d0e39f3e6"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/hud": {
   "concept": "Give each vital cue two channels, such as icon plus sound, and never color alone. Keep vital info near the center of attention.",
@@ -3249,9 +3266,10 @@
   "test": "No clipping in three test languages.",
   "status": "verified",
   "sources": [
+   "07f45e0e88c75dad7ea80745958d15e272dc4a0600f2a15aeaabeb7f644b1fea",
    "47e35603f3f23eed045d3f0133271e122cf59df6179f54c1509461dc01f7f58e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts": {
   "concept": "Anchor to edges and safe areas, not pixel positions.",
@@ -3385,8 +3403,10 @@
   "concept": "Only add fields between versions, and never reuse a number.",
   "test": "Old files load with safe defaults.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "ed988ed4552cc5fad39d065af77ff452642f63edd85a8e54d73d128120f5ffdc"
+  ],
+  "updated": "2026-12-26",
   "check": "tools/drill.py data-architecture/schema-versions",
   "exams": [
    "session/save_round_trip"
@@ -3492,11 +3512,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms": {
-  "concept": "Measure on the weakest target first, then fix the largest cost.",
-  "test": "Every optimization has a before and after number.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Measure on the weakest target first, fix the largest cost, and measure again. Simple waste, such as loading pictures that are about to be overwritten, often comes first.",
+  "test": "A before and after number exists for every optimization.",
+  "status": "verified",
+  "sources": [
+   "8d7c4d830174131f0a76d8eeb1300029ebb8721a78eff1da78d372663cb84889"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/performance-streaming-lod": {
   "concept": "Set budgets for time and memory per system and track them. In Unreal, use Nanite for dense and repeated scenery, and normal LODs for see-through meshes and morph targets.",
@@ -3520,11 +3542,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/gpu-profiling": {
-  "concept": "Change resolution first: if time drops, pixels are the cost.",
-  "test": "The slowest pass is named before any change.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Shrink the window first: if the frame rate jumps, pixel work is the limit; if not, look at draw calls and vertices.",
+  "test": "The change predicted by the test is the one that raises the frame rate.",
+  "status": "verified",
+  "sources": [
+   "a984ac4affc1f6d96094b8a7ca67650279020904a01e76c7165006c678b57058"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets": {
   "concept": "Plan for the worst scene plus headroom.",
@@ -3554,20 +3578,23 @@
   "test": "Draw calls stay flat when copies are added.",
   "status": "verified",
   "sources": [
-   "7f89c5e6882fb5179e51d51ccb312ea424de24d8531cb09e2838c66021cbe1bb"
+   "7f89c5e6882fb5179e51d51ccb312ea424de24d8531cb09e2838c66021cbe1bb",
+   "b88aaa54334bed66fc48c1b6d0c18663504979f59cb0f63727ba8d397ebd2676"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "lod_set/draw_calls",
    "prop/material_slots"
   ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/occlusion": {
-  "concept": "Test big blockers first and check that hiding costs less than drawing.",
-  "test": "Frame time improves in a real level, not only a demo.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Use occluders for indoor and dense scenes with many small rooms, test the biggest blockers first, and check that hiding costs less than drawing.",
+  "test": "Frame time falls indoors with occluders on, and does not rise in an open field.",
+  "status": "verified",
+  "sources": [
+   "035b82590b3bbfc9b62134fa90200eff00d2cd16e1f6c50c3a27ab348b194b3d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/streaming": {
   "concept": "Load ahead by speed times load time plus a margin, not by a fixed distance.",
@@ -3632,10 +3659,11 @@
   "test": "Hold the frame target for 20 minutes on a warm phone.",
   "status": "verified",
   "sources": [
+   "06c10ad821c8d6975b4a102f7727eac1e0342dbfba31bba44cfeff1be9d3dd5e",
    "419ac45e25633af774f20b0633632723823582ade8fa51e18daf5e1550dd7a3a",
    "8773b44a4bc3afa47d4b489c9c2433b7dab251ef657bce439feca2e26b25a34d"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/platform-adaptation/handheld": {
   "concept": "Raise text size, cap frame rate and save battery.",
@@ -3649,9 +3677,10 @@
   "test": "No missed frames in a 10 minute session.",
   "status": "verified",
   "sources": [
+   "2f845c988c06b369b5b9fe786ea61970ddd0650bca3d053f26a7e5a5828eb121",
    "62b878dd7e1aba80d1c35e92cff143908a5551cd76acf9700c7303bf0a1667e1"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/platform-adaptation/scalable-settings": {
   "concept": "21 players: stutter hurt score and smoothness; graphics quality mostly changed looks. Drop graphics quality before accepting stutter.",
@@ -3667,9 +3696,10 @@
   "test": "Unknown devices get a safe preset.",
   "status": "verified",
   "sources": [
-   "250b4714b0e4bd21f3a052a6c000c5f1b762208151a3fad924ca558f12563989"
+   "250b4714b0e4bd21f3a052a6c000c5f1b762208151a3fad924ca558f12563989",
+   "8271304c87ec9208604548163e01bbe4f883c5a6b5ce0bc8d968ac3a67175269"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline": {
   "concept": "Automate the steps people repeat or forget.",
@@ -3754,6 +3784,7 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "game_project/names_safe_everywhere",
    "pack/names_follow_the_rules",
    "ue_pack/name_prefixes"
   ]
@@ -3785,17 +3816,23 @@
   "sources": [
    "83c012dab5dc70d9ebc9d93228706095fbfcfeaf225c58280e6d3f64f75c7c1f"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "game_project/paths_resolve"
+  ]
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/build-artifacts": {
   "concept": "Name builds by version and commit, keep their logs, and cut releases only from a revision that passed.",
   "test": "Any build traces back to its source.",
   "status": "verified",
   "sources": [
-   "83c012dab5dc70d9ebc9d93228706095fbfcfeaf225c58280e6d3f64f75c7c1f"
+   "83c012dab5dc70d9ebc9d93228706095fbfcfeaf225c58280e6d3f64f75c7c1f",
+   "ed2a364636beffa4aec7bc62be0ba281b2c60f95257a693c776e7f5637ae2436"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
+   "game_project/binaries_in_lfs",
+   "game_project/generated_files_kept_out",
    "pack/version_and_commit_inside"
   ]
  },
@@ -3852,20 +3889,23 @@
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/debugging": {
-  "concept": "Make the bug repeat first, then change one thing at a time.",
-  "test": "Each fix comes with steps that failed before.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Make the bug repeat with a script first. Then git bisect run finds the commit that caused it: exit 0 for good, 1 for bad, 125 to skip a version that cannot be tested.",
+  "test": "For 1,000 commits it finds the cause in about 10 steps.",
+  "status": "verified",
+  "sources": [
+   "1ba23258c36354dd4888292dfb5930c758df2feac5499991115eb53146744495"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/crash-reporting": {
   "concept": "Capture version, call stack and recent actions, with permission, and keep the debug symbols of every shipped build so traces can be read.",
   "test": "A test crash arrives readable.",
   "status": "verified",
   "sources": [
-   "7ef4ecdcdc7fe1830053ce8ca8b066f28618c6dfa0f16d53b33c959a8a47b7ba"
+   "7ef4ecdcdc7fe1830053ce8ca8b066f28618c6dfa0f16d53b33c959a8a47b7ba",
+   "deab7b1ceb16d34092543f0b2471a40d7c6dcf39ff8e1693453f5f6eaf332396"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline/editor-tooling": {
   "concept": "Build tools for the task done fifty times a day.",
@@ -4040,18 +4080,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/release-engineering/rollback": {
-  "concept": "Keep the last good version ready, with save files still readable.",
-  "test": "A practice rollback succeeds.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Tag every error with its release, so a bad version is seen quickly, and keep the last good version ready with save files it can still read.",
+  "test": "The dashboard names the release that raised the error rate.",
+  "status": "verified",
+  "sources": [
+   "eac10e3b8b420227b918ee517fc8421d4332c58c215ecec9ced5fa0354f6aeda"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/release-engineering/telemetry-privacy": {
-  "concept": "Ask first, collect little and allow opting out.",
-  "test": "Opted-out players send nothing.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25",
+  "concept": "Ask first, collect little, allow opting out, and leave the setting that sends personal data off. Check what the crash tool sends by default.",
+  "test": "A captured crash report holds no name, email or network address.",
+  "status": "verified",
+  "sources": [
+   "46ee78ce6fcd1e9ba2ce87e6b2ae54ddcfab4f8f9bb046a09fa4f4266f6d978e"
+  ],
+  "updated": "2026-12-26",
   "exams": [
    "pack/no_private_paths"
   ]
@@ -4068,9 +4112,10 @@
   "test": "A test failure alerts within minutes.",
   "status": "verified",
   "sources": [
-   "71575fb73d81232165cf95e1963246cb63b0a792863901c072270410849f094f"
+   "71575fb73d81232165cf95e1963246cb63b0a792863901c072270410849f094f",
+   "88b0cbba09518c87fd2f729817348da6e7ab34c71cf746126488efd4e2ae07b1"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/live-operations/incident-response": {
   "concept": "Name one lead, tell players early, roll back first, and write a blameless report reviewed by someone else. Decide beforehand what triggers a report.",
@@ -4097,11 +4142,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/live-operations/version-compatibility": {
-  "concept": "State which client and server versions work together.",
-  "test": "Unsupported clients get a clear update message.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "State which client and server versions work together, and load patches or mods only from a trusted, signed source, since a pack can replace any game file.",
+  "test": "A pack with a wrong signature is refused; an old client gets a clear message.",
+  "status": "verified",
+  "sources": [
+   "18d0db60e4a14855e6fa090ce70f787ad5e336904b1da3de61083a9f6573e61d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/live-operations/community-feedback": {
   "concept": "Group feedback by problem, not by suggested fix.",
@@ -4581,7 +4628,10 @@
   "test": "A new person repeats the steps from notes and gets the same result.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "game_project/names_safe_everywhere"
+  ]
  },
  "game-dev/application-toolchains/game-engines/godot/interoperability": {
   "concept": "Import glTF, using name suffixes for loops and collision. Blender Studio moved characters, animation and whole levels this way in a 4-month project.",
@@ -4597,7 +4647,10 @@
   "test": "A deliberately broken file fails this check.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "game_project/paths_resolve"
+  ]
  },
  "game-dev/application-toolchains/game-engines/unreal-engine": {
   "concept": "UE 5.8 adds reusable Dataflow templates for physics and destruction assets; Epic compares Nanite with normal LODs. Use Dataflow templates for repeated destructible props.",
@@ -4648,18 +4701,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/game-engines/o3de/workflow": {
-  "concept": "Enable only the Gems you need and expect long first builds.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Use FBX sources at 1 meter per unit with three- or four-sided faces, enable only the Gems you need, and expect long first builds.",
+  "test": "The asset processor finishes without warnings.",
+  "status": "verified",
+  "sources": [
+   "6b71f9bbf761c5b5f08f81acecf531935bab408310511181b0178464531fdb55"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/game-engines/o3de/interoperability": {
-  "concept": "Process assets through its asset pipeline and watch for warnings.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "O3DE is right-handed with Z up and 1 meter per unit, so convert Y-up and centimeter sources, and watch the asset processor for warnings.",
+  "test": "A 1 m cube with an arrow on its front imports at 1 m and faces forward.",
+  "status": "verified",
+  "sources": [
+   "72211cfea9348a55f434a6935f8f05ddfc6df55b47fe7000244a88a1f69e9a5e"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/game-engines/o3de/validation": {
   "concept": "The asset processor finishes with zero errors.",
@@ -4748,11 +4805,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/capture-reconstruction/freemocap/workflow": {
-  "concept": "Use several cameras, a calibration board and good light.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Synchronize the cameras and make each neighbouring pair see the calibration board at the same moment, in good light.",
+  "test": "A clap or flash lands on the same frame number in every camera.",
+  "status": "verified",
+  "sources": [
+   "649b2d25d3a3f5c29988e0c171bef98321bce6f01f526c40c9e72f3f7eb7d3ca"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/capture-reconstruction/freemocap/interoperability": {
   "concept": "Export to Blender, then retarget to the game rig.",
@@ -4783,9 +4842,10 @@
   "test": "A straight edge near the border is straight within half a pixel.",
   "status": "verified",
   "sources": [
-   "1ef28ad78251a029ce05d8b07fb5f5d8467273c1cded5fbf5f5d524cc6f596f8"
+   "1ef28ad78251a029ce05d8b07fb5f5d8467273c1cded5fbf5f5d524cc6f596f8",
+   "48b22047f2a13c6be4e3329e4ff6fdf1d04ec79fbddf023aad4f4958da794279"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/capture-reconstruction/opencv/interoperability": {
@@ -4800,8 +4860,10 @@
   "concept": "Look at the reprojection error: blurred corners raised it from 0.2 to 4 pixels.",
   "test": "Blurred pictures fail the one-pixel limit.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "cf4ace813b22f1595401dd9f219fc68a97c7f739902a9b5455b155a3f30d1d0b"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/capture-reconstruction/meshroom": {
@@ -4858,11 +4920,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/mesh-cad/freecad/interoperability": {
-  "concept": "Export a mesh with a set tolerance, then make game topology.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "STL and OBJ have no units and FreeCAD writes millimeters, so scale by 0.001 for meters and set the deviation before meshing curves.",
+  "test": "A 1,000 mm part imports as 1 m, and curve error stays under the set deviation.",
+  "status": "verified",
+  "sources": [
+   "b4bb666075579594220b20d43b4ce0a3d632ccd0b1f69434f12984e7031502da"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/mesh-cad/freecad/validation": {
   "concept": "Measured size matches the sketch.",
@@ -4884,8 +4948,10 @@
   "concept": "Clean in order: duplicates, stray pieces, holes, normals.",
   "test": "No open edges remain and one piece is left.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "c9578b2347206ef55c8c8d580922f322786c93b0e8075d4b4c6a7e5de9c9b78d"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/mesh-cad/meshlab/interoperability": {
@@ -4900,8 +4966,10 @@
   "concept": "No open edges or flipped faces remain.",
   "test": "Closing holes before merging duplicates leaves open edges and fails.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "7558ecd45a027d8d5e76304d50141cda624c260629bced86ff1a8188cae72a22"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py",
   "exams": [
    "prop/closed_and_clean",
@@ -4937,8 +5005,10 @@
   "concept": "Log the alignment error and also check the pose, since a wrong pose can still overlap partly.",
   "test": "A bad start is rejected.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "aef79e175214ebe8d1eafd33e757ad8bab54fbedd89c687d9f5063d343de6d1e"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/textures-materials": {
@@ -4960,9 +5030,10 @@
   "test": "The step across the border is no larger than steps inside the picture.",
   "status": "verified",
   "sources": [
-   "3da598ecae563e68860fb58b9490199eb302295c73542193bb5286841e883ca1"
+   "3da598ecae563e68860fb58b9490199eb302295c73542193bb5286841e883ca1",
+   "bdf2d58814e0d89914b4913dbdbb8bd88ac647d3e391b6a900c68aefe445d8ed"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/textures-materials/krita/interoperability": {
@@ -4970,9 +5041,10 @@
   "test": "PNG returns with the same values; JPEG does not.",
   "status": "verified",
   "sources": [
-   "53c52bfee46ed5e67e02d96327f8095c2cf574fa7a13fecd9802a42dd980652c"
+   "53c52bfee46ed5e67e02d96327f8095c2cf574fa7a13fecd9802a42dd980652c",
+   "c7677f0929a023975190584f6780545fd2dd3fd68db6ef7adab5f24c3890e08f"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/textures-materials/krita/validation": {
@@ -4995,16 +5067,20 @@
   "concept": "Edit with layers and masks, and keep the layered source.",
   "test": "The reopened source still has every layer.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "abda84f64b0c36ae5ea4462c31de2280ae84cb297e4aabe8f0fe7f2f79082e46"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/textures-materials/gimp/interoperability": {
   "concept": "Export PNG or TGA for the game and keep the XCF source, because the export holds one flat layer.",
   "test": "The flat file shows the mix and the source keeps two layers.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "0fecfd99a3518a5b24f8242e217e8f9b29214fe6caaa91f20e3bbe2a23054bf2"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/textures-materials/gimp/validation": {
@@ -5025,18 +5101,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/textures-materials/material-maker/workflow": {
-  "concept": "Build materials from nodes and expose a few settings.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Build materials from nodes, expose a few settings, and export every material from the command line so all maps can be rebuilt.",
+  "test": "Deleting the exported maps and running the command brings them all back.",
+  "status": "verified",
+  "sources": [
+   "6569449c7fecabb251afad9a46d47b4012a77ad32186bc79080d7a5d4a59ec7b"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/material-maker/interoperability": {
-  "concept": "Export the full map set for the target engine.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Pick the target engine when exporting, because Material Maker writes the normal map in that engine's direction. For Blender it gives images only.",
+  "test": "A raised bump looks raised in each engine that was exported for.",
+  "status": "verified",
+  "sources": [
+   "3bbc6a5480533ab952803c6298b83f6bda316feecf304cdc452a4c533212ad07"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/material-maker/validation": {
   "concept": "Normal direction and roughness look right in the engine.",
@@ -5090,25 +5170,31 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/audio-editing/audacity/workflow": {
-  "concept": "Keep the raw recording, and edit a copy.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Keep the raw recording and edit a copy. Record a second of room noise, use it as the noise profile, and listen for short random tones after reduction.",
+  "test": "Subtracting the cleaned file from the raw one leaves noise, not speech.",
+  "status": "verified",
+  "sources": [
+   "271e37b726bb584788fbaa4851af80ceef4ee098481ca968997bdd3fe8b37256"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/audacity/interoperability": {
-  "concept": "Export WAV at the project rate and depth.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Do loudness normalization to the project's LUFS target as the last step before exporting WAV; peak normalization does not make files sound equally loud.",
+  "test": "Two files set to the same LUFS sound equal; two set to the same peak do not.",
+  "status": "verified",
+  "sources": [
+   "875e493b4c72442703e490d3ca55cdf4e687c5f31246d012edd53a5e779d76fd"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/audacity/validation": {
-  "concept": "No clipping, clicks or offset.",
-  "test": "A deliberately broken file fails this check.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Remove single clicks with click removal on a selection of 4,096 samples or more, and steady crackle with noise reduction. Then check for clipping and offset.",
+  "test": "No sample jump larger than its surroundings remains, the peak is under full scale and the mean is near zero.",
+  "status": "verified",
+  "sources": [
+   "5203f2b6a95307408b4b9a8be230e4b9f73875bf548fd0d099ca8ae952e0c296"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/ardour": {
   "concept": "Record many tracks and mix with groups.",
@@ -5125,18 +5211,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/audio-editing/ardour/interoperability": {
-  "concept": "Export stems with shared start points.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Export every stem from the session start with its silence kept, and choose on purpose whether effects are printed in.",
+  "test": "All stems have the same length and sum to the mix.",
+  "status": "verified",
+  "sources": [
+   "3f2e566976983782c5809f7a8a9a5bb553282d9b597d638c20d69d510b13e304"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/ardour/validation": {
-  "concept": "Stems align and loudness is on target.",
-  "test": "A deliberately broken file fails this check.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Normalize exports to a LUFS target with a true-peak ceiling, and never trim silence on stems, which would shift them.",
+  "test": "Loudness is within 1 LU, true peak is under the ceiling, and stems still start together.",
+  "status": "verified",
+  "sources": [
+   "8b5883ba80519a3562f8efb1cc8ce8d084dfb0624fa899554dafa4325b1b5671"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/lmms": {
   "concept": "Compose loops with built-in instruments. Source: Free music workstation with piano roll, beat sequencer and over 15 built-in synthesizers. Compose original loops without paid plugins.",
@@ -5278,11 +5368,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/video-capture-editing/kdenlive/workflow": {
-  "concept": "Match project rate to footage and use proxies.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Match the project profile to the footage and edit with proxy clips; the originals are used for the final render.",
+  "test": "The rendered file has the full resolution of the source.",
+  "status": "verified",
+  "sources": [
+   "80ab0b15ffb1dd446f4fc797682fc433d86eb5715f7689740539d3f10b0c4d55"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/video-capture-editing/kdenlive/interoperability": {
   "concept": "Render to a standard format with audio in sync.",
@@ -5295,8 +5387,10 @@
   "concept": "Check frame times and play the export to its end. Tested with its editing engine (MLT), not the window.",
   "test": "An uneven or cut file fails.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "3667297fa41d1654658bd6837844c3f1a4bf31317b81bc64b3fde28bbf5b7c91"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/video-capture-editing/shotcut": {
@@ -5471,24 +5565,34 @@
   "concept": "Put each team’s changes in its own layer on top of a shared base.",
   "test": "The base file is unchanged after an override.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "dfec091137f924b4b575d69b2bb64a17328634665e7536819aff838fee58a7ff"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/asset-libraries-formats/openusd/interoperability": {
   "concept": "Agree on units and up axis. Files with other units are not scaled for you when referenced.",
   "test": "A 1 m box referenced into a centimeter scene is still 1 m.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
-  "check": "lab/app_checks.py"
+  "sources": [
+   "5ba76d73ab57ae131bed6e22722abbf87fac8de06305953394232fbc191ba6a0"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/app_checks.py",
+  "exams": [
+   "usdz/scene_first_and_complete",
+   "usdz/stored_and_aligned"
+  ]
  },
  "game-dev/application-toolchains/asset-libraries-formats/openusd/validation": {
   "concept": "Ask the library for missing layers, then open the scene in a second tool.",
   "test": "A layer that is gone is reported, and Blender shows the same box.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "2d5b474a68254167da7568326705a23967ac1520299b074bc409f518859da4c0"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa": {
@@ -5512,22 +5616,32 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "lab/app_checks.py"
+  "check": "lab/app_checks.py",
+  "exams": [
+   "game_project/binaries_in_lfs"
+  ]
  },
  "game-dev/application-toolchains/development-build-qa/git/interoperability": {
   "concept": "List generated folders in .gitignore before the first commit, and lock binary files.",
   "test": "No generated file is in the list of tracked files.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
-  "check": "lab/app_checks.py"
+  "sources": [
+   "9b76a9904cd7a2ec439ba9d61a140c7e22d585905fee1198123807573a327e4b"
+  ],
+  "updated": "2026-12-26",
+  "check": "lab/app_checks.py",
+  "exams": [
+   "game_project/generated_files_kept_out"
+  ]
  },
  "game-dev/application-toolchains/development-build-qa/git/validation": {
   "concept": "A fresh clone builds and runs.",
   "test": "A clone missing one file fails to start.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "40ab743fa69e700343561dc9d75fb90411649f51f620092de4fa2defc08f056a"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/cmake": {
@@ -5542,16 +5656,20 @@
   "concept": "Link targets by name so libraries are built first. A raw linker flag failed from an empty folder.",
   "test": "The game builds from an empty folder.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "7d415c72efc801d8cb600e980acededc2de52255084f2b2498e56dab4c0185be"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/cmake/interoperability": {
   "concept": "Use presets shared by people and build machines.",
   "test": "The preset gives a release build; without it the build type is empty.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "909cc18c0ce5f2d44f02bd3c3f4af53cc457f9b859b5bd6248c7cebdc1488a2f"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/cmake/validation": {
@@ -5574,24 +5692,30 @@
   "concept": "Give each test its own data through fixtures instead of shared variables.",
   "test": "Tests pass forward and backward.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "c83aba024e0cf42558a5d75f5dfd8faf2abe518baf792d9e64f445cbf42b3be1"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/pytest/interoperability": {
   "concept": "Write a JUnit report file for the build machine.",
   "test": "The report counts one failure when one test fails.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "744abb3a3740493ac91c22b0a86625109f1360bf601db60b636f61af7d5d1675"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/pytest/validation": {
   "concept": "Run the tests in another order.",
   "test": "Tests that share a list fail in reverse order.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "acfc39baf4cbeaa6f4b983f9c71a12365daf7731d320af477229e262f7122975"
+  ],
+  "updated": "2026-12-26",
   "check": "lab/app_checks.py"
  },
  "game-dev/application-toolchains/development-build-qa/renderdoc": {
@@ -5622,11 +5746,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/development-build-qa/renderdoc/validation": {
-  "concept": "The wrong draw call is identified.",
-  "test": "A deliberately broken file fails this check.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "For a wrong pixel, open its history: it lists every draw that touched it and which test failed.",
+  "test": "The draw named by the history, when turned off, removes the fault.",
+  "status": "verified",
+  "sources": [
+   "26310e17742eedc38ede5c4597c294b5557a112af9147d0a8dc40977f385069a"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/development-build-qa/tracy": {
   "concept": "Mark key functions and watch frames live. Source: Real-time frame and sampling profiler for CPU and all major graphics APIs with nanosecond timing. Mark the ten most important functions first.",
@@ -5645,11 +5771,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/development-build-qa/tracy/interoperability": {
-  "concept": "Use the same version for game and viewer.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Use the same Tracy version in the game and the viewer, and turn on on-demand mode, or events fill memory until a viewer connects. A zone costs about 2 ns.",
+  "test": "Memory stays flat over 10 minutes with no viewer attached.",
+  "status": "verified",
+  "sources": [
+   "03edaf405f049e8abed852bbef4efb30df5d006d8042180d2c2f22f6565e160d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/development-build-qa/tracy/validation": {
   "concept": "The slowest function is named, with little added cost.",
@@ -6851,5 +6979,24 @@
   "sources": [],
   "updated": "2026-12-25",
   "check": "lab/app_checks.py"
+ },
+ "game-dev/rigging-and-animation/locomotion-and-traversal/walk/step-length-fits-the-leg": {
+  "concept": "Keep walking stride at or under three quarters of body height; when a character is short or fast, shorten the cycle instead of stretching the stride.",
+  "test": "In a walk at any height and speed no frame has both feet off the ground; a fixed 1.0 s cycle fails for short, fast characters.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "exams": [
+   "biped/walk_never_leaves_ground"
+  ],
+  "check": "exams/ biped/walk_never_leaves_ground"
+ },
+ "game-dev/research-and-model-training/training-and-evaluation/graders-attacked-by-others": {
+  "concept": "Before trusting a new grader, have someone who did not write it hand-make bad files that should fail, and turn every one that passes into a broken twin.",
+  "test": "Each new grader is attacked with at least two hand-made bad files; none passes, and every earlier escape is now a planted fault.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-26",
+  "check": "training/suite/batches/0010: seven graders were fooled by hand-made files, then fixed"
  }
 }

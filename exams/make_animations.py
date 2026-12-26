@@ -51,7 +51,7 @@ def cycle(n):
  """Seconds per cycle, in whole frames. A short or fast walker takes quicker steps: a stride over three quarters of the body height lifts the foot early."""
  return GA[n][0] if n!='walk' or OFF('step-fits-leg') else min(GA[n][0],math.floor(60*.75*1.8*s/BR['biped']['walk_speed'])/60)
 def gait(n,F):
- c,duty,lift,drop,bob,lean,arm=GA[n];v=BR['biped'][n+'_speed'];c=cycle(n)
+ c,duty,lift,drop,bob,lean,arm=GA[n];v=BR['biped'][n+'_speed'];c=cycle(n)*(1.7 if F=='stride_too_long' and n=='walk' else 1)
  if F=='feet_slide' and n=='walk':v*=.8
  if F=='no_flight' and n=='jog':duty=.6;c=24/60
  if F=='sprint_like_jog' and n=='sprint':duty=.38;lean=.08
@@ -107,7 +107,7 @@ def grab(F):
   P.turn('head','X',.3*st((t+.1)/.3) if F!='gaze_late' else .3*st((t-.6)/.3));P.move('hips',(0,0,-low))
   for q in 'LR':leg(q,0,ANK,HIP-low)
  return f
-WANT={'control_bone_shows':'walk','hips_stay_flat':'walk','feet_slide':'walk','loop_pops':'walk','arms_same_side':'walk','no_flight':'jog','sprint_like_jog':'sprint','floaty_jump':'jump','no_anticipation':'jump','stiff_landing':'jump','rises_without_lean':'stand','head_leads_eyes':'look','crate_jumps':'grab','one_axis_flipped':'walk','knees_bend_backward':'walk'}
+WANT={'stride_too_long':'walk','control_bone_shows':'walk','hips_stay_flat':'walk','feet_slide':'walk','loop_pops':'walk','arms_same_side':'walk','no_flight':'jog','sprint_like_jog':'sprint','floaty_jump':'jump','no_anticipation':'jump','stiff_landing':'jump','rises_without_lean':'stand','head_leads_eyes':'look','crate_jumps':'grab','one_axis_flipped':'walk','knees_bend_backward':'walk'}
 def biped(F=None):
  global P
  o=rig(B,'Hero',F)
@@ -115,7 +115,7 @@ def biped(F=None):
   bpy.context.view_layer.objects.active=o;bpy.ops.object.mode_set(mode='EDIT');o.data.edit_bones['shin.R'].roll+=math.pi;bpy.ops.object.mode_set(mode='OBJECT')
  P=Pose(o)
  for n in GA:
-  clip(o,n,cycle(n) if F!='no_flight' or n!='jog' else GA[n][0],gait(n,F))
+  clip(o,n,cycle(n)*(1.7 if F=='stride_too_long' and n=='walk' else 1) if F!='no_flight' or n!='jog' else GA[n][0],gait(n,F))
  f,T=jump(F);clip(o,'jump',T,f);clip(o,'stand',1.5,stand(F));clip(o,'look',1.2,look(F));clip(o,'grab',1.5,grab(F))
  # crate: a separate object that starts on a shelf and follows the grip point after contact
  bm=bmesh.new();bmesh.ops.create_cube(bm,size=.12*s);me=bpy.data.meshes.new('Crate');bm.to_mesh(me);bm.free();c=bpy.data.objects.new('Crate',me);bpy.context.scene.collection.objects.link(c);a=bpy.data.actions.new('crate');a.use_fake_user=True;c.animation_data_create().action=a

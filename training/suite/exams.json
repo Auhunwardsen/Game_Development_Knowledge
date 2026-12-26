@@ -276,6 +276,27 @@
    "caught": 1488,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "901",
+    "902",
+    "903",
+    "904",
+    "905",
+    "906",
+    "907",
+    "908"
+   ],
+   "checks": 178,
+   "checks_with_broken_twins": 160,
+   "passed": 1424,
+   "graded": 1424,
+   "faults": 1592,
+   "caught": 1592,
+   "newly_verified": 1,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -456,8 +477,8 @@
   "biped/walk_never_leaves_ground": {
    "briefs": 8,
    "passed": 8,
-   "faults": 0,
-   "caught": 0
+   "faults": 8,
+   "caught": 8
   },
   "biped/jog_has_flight": {
    "briefs": 8,
@@ -846,8 +867,8 @@
   "walking/step_sounds_match_feet": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 24,
+   "caught": 24
   },
   "walking/sound_pace_matches_picture": {
    "briefs": 8,
@@ -1280,6 +1301,42 @@
    "passed": 8,
    "faults": 32,
    "caught": 32
+  },
+  "usdz/stored_and_aligned": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "usdz/scene_first_and_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "game_project/names_safe_everywhere": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "game_project/paths_resolve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "game_project/generated_files_kept_out": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "game_project/binaries_in_lfs": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

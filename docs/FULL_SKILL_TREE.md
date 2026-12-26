@@ -1,6 +1,6 @@
-# Version 11 skill tree
+# Version 12 skill tree
 
-793 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+795 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -91,6 +91,7 @@
   - Locomotion and traversal (`game-dev/rigging-and-animation/locomotion-and-traversal`)
     - Walk (`game-dev/rigging-and-animation/locomotion-and-traversal/walk`)
       - Foot slide measurement (`game-dev/rigging-and-animation/locomotion-and-traversal/walk/foot-slide-measurement`)
+      - Step length fits the leg (`game-dev/rigging-and-animation/locomotion-and-traversal/walk/step-length-fits-the-leg`)
     - Jog (`game-dev/rigging-and-animation/locomotion-and-traversal/jog`)
     - Sprint (`game-dev/rigging-and-animation/locomotion-and-traversal/sprint`)
     - Stop And Turn (`game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn`)
@@ -598,6 +599,7 @@
     - Combined concept exams (`game-dev/research-and-model-training/training-and-evaluation/combined-concept-exams`)
     - Blind visual tests (`game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests`)
     - Input importance (`game-dev/research-and-model-training/training-and-evaluation/input-importance`)
+    - Graders attacked by others (`game-dev/research-and-model-training/training-and-evaluation/graders-attacked-by-others`)
   - Reference coverage (`game-dev/research-and-model-training/reference-coverage`)
     - Technical Docs (`game-dev/research-and-model-training/reference-coverage/technical-docs`)
     - Research Papers (`game-dev/research-and-model-training/reference-coverage/research-papers`)
