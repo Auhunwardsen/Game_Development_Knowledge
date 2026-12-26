@@ -105,7 +105,7 @@ OPEN, CLOSE = LINE % re.escape(START), LINE % re.escape(END)
 def edit(data, uninstall):
     """New bytes for an instruction file. Text outside the block is kept byte for byte."""
     code = next((c for b, c in ((b'\xff\xfe', 'utf-16-le'), (b'\xfe\xff', 'utf-16-be')) if data.startswith(b)), 'utf-8')  # old PowerShell writes UTF-16
-    if code == 'utf-8' and b'\0' in data:
+    if data[:4] in (b'\xff\xfe\0\0', b'\0\0\xfe\xff') or code == 'utf-8' and b'\0' in data:
         raise ValueError('it is not a text file in a known encoding')
     errors = 'surrogateescape' if code == 'utf-8' else 'surrogatepass'
     text = data.decode(code, errors)
@@ -250,7 +250,7 @@ class Installer:
             keep = any(owner(p, p.name) in ('link', 'copy') for p in (self.home / '.agents/skills').glob('*'))
         if keep:
             other = 'codex' if 'agents' in self.agents else 'agents'
-            self.out(f'kept {self.home / ".agents/skills"}, which `{other}` also uses; add {other} to --agents to remove it')
+            self.out(f'kept {self.home / ".agents/skills"}, which `{other}` may also use; add {other} to --agents to remove it')
         return keep
 
     def step(self, action, *paths):

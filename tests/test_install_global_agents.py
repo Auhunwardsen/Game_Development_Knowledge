@@ -172,9 +172,10 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.lines, ['nothing to do'])
         self.run_it('--agents', 'claude', '--uninstall')
         self.assertEqual(f.read_bytes(), data)
-        f.write_bytes(b'a\0b')
-        self.assertEqual(self.run_it('--agents', 'claude'), 1)
-        self.assertEqual(f.read_bytes(), b'a\0b')
+        for odd in (b'a\0b', '\ufeffhi\n'.encode('utf-32-le')):
+            f.write_bytes(odd)
+            self.assertEqual(self.run_it('--agents', 'claude'), 1)
+            self.assertEqual(f.read_bytes(), odd)
 
     def test_one_bad_folder_does_not_stop_the_rest(self):
         (self.home / '.claude').mkdir()
