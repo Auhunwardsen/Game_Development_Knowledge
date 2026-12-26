@@ -1,6 +1,11 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, unattended loop runner
+- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and 10 tests with stand-in agents. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
+- `tests/__init__.py` was added because `python3 -m unittest` alone found 0 tests before.
+- 531 leaves are drafts or shallow (no number, or resting on a source only).
+
 ## 2026-12-26, cloud 3D sprint 1 of 3
 - 15 drafts verified in mesh export, rigging, engine rules and budgets; 516 of 795 verified. New exam `mesh3d` (9 checks, 18 broken twins), 8 real-program checks, 9 drills (140 in total). Batch 0012.
 - Seeds 921-928: 187 checks, 1,496 of 1,496 passed, 1,800 of 1,800 broken twins caught.

@@ -90,6 +90,22 @@ Workers never push or change the learning record. They end with `Retrain candida
 To start a run, give an agent this:
 > Act as agents/roles/retrain-curator.md. Start with python3 harness/sync.py start retrain/batch-next. Ingest all Retrain candidates from recent worker runs, target the shallowest branches in docs/LEARNING_SCOPE.md, satisfy all numerical contracts, regenerate docs/FULL_SKILL_TREE.md and sync mirrors if tree.json changed, pass all gates and ablations with zero regressions, run one final 3-agent release audit, log to docs/RUN_LOG.md, and push via python3 harness/sync.py finish.
 
+## Unattended loop
+Runs up to 25 small skill tasks in a row. Each run gets a fresh agent, one random draft or shallow skill, and one read-only researcher.
+
+```bash
+git switch -c my-loop                                   # never on main
+tools/run_auto_loop.sh --dry-run --runs 3               # only shows the prompts
+tools/run_auto_loop.sh --agent codex --runs 25          # or claude, gemini
+```
+
+- After each run it checks the audit, the tests and the harness. Pass: one commit. Fail: everything that run changed is deleted. It stops after 3 failures in a row.
+- Commit your own work first; it refuses to start otherwise.
+- It never pushes. Look at `git log`, then run `python3 harness/sync.py finish "Auto loop"`.
+- Options: `--seed N`, `--branch rigging`, `--max-fails N`. Each run may take up to an hour (`RUN_TIMEOUT` in seconds) and uses your own agent account and its limits.
+- Agents keep their own permission limits, so a run can fail because a command was not allowed. Add options with `AGENT_ARGS`. Gemini's edit mode may refuse shell commands this way.
+- It needs Bash (on Windows: WSL or Git Bash).
+
 ## Scope and rights
 - **This repository is public.** Anyone can read it.
 - **No license has been chosen for the original work here** (guides, scripts, examples, synthetic assets). Until the owner adds a `LICENSE` file, normal copyright applies: being able to read it is not permission to reuse it.
