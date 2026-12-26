@@ -107,3 +107,19 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 - Rewritten to one layout: look up first, rules and budgets, engine differences, failures, checks, links, limits. Every rule is tagged tested, documented or starting point.
 - Gate: audit 0 errors, repository tests pass.
 - Two independent checks refused 5A to 5D first: 8 claims were marked tested or documented without enough evidence, and a door width and two physics statements were wrong or misleading. All were corrected or marked as starting points.
+
+## Phase 6: six two-tier test tracks (2026-12-25)
+- New: `exams/run.py --tier a|b`, `--all`, `--tools`, `--save`; `exams/toolbox.py`; graders and makers for `unreal`, `interchange`, `audiotech`, `shaders`, `systems`, `performance`; `lab/unreal`, `lab/audio`, `lab/shaders`, `lab/performance`, `lab/install_tools.sh`; `tests/test_tracks.py`.
+- Recorded round, seeds 801-808: 146 checks, 1,168 of 1,168 passed, 1,192 of 1,192 broken twins caught.
+
+| Track | Tier A checks (PASS/FAIL) | Twins caught | Tier B (PASS/FAIL/SKIPPED) |
+|---|---|---|---|
+| 1 Unreal compatibility | 7/0 | 15/15 | 1/0/1 |
+| 2 Audio and music | 37/0 | 30/30 | 5/0/0 |
+| 3 Geometry, rigging, motion | 10/0 | 15/15 | 6/0/0 |
+| 4 Shaders and materials | 24/0 | 23/23 | 6/0/1 |
+| 5 Physics, gameplay, multiplayer | 5/0 | 9/9 | 1/0/0 |
+| 6 Performance and streaming | 4/0 | 8/8 | 1/0/0 |
+
+- Skipped: Unreal automation (UE_ROOT not available) and dxc. The Unreal project was never built. Tier B performance has no GPU. The shader Tier A check is a lint for our own file style.
+- No concept became verified from the new checks; they are linked as partial tests.

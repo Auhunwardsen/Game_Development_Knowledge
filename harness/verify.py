@@ -21,7 +21,7 @@ def replay(bpy,n):
  for x in random.sample(E,min(n,len(E))):
   with tempfile.TemporaryDirectory() as d:
    d=pathlib.Path(d)/str(x['seed'])
-   for a in ('models','animations','audio','effects','video'):subprocess.run([bpy if a in ('models','animations') else sys.executable,str(R/f'exams/make_{a}.py'),str(d),str(x['seed'])],check=True,capture_output=True)
+   for a in run.AREAS:subprocess.run([bpy if a in ('models','animations') else sys.executable,str(R/f'exams/make_{a}.py'),str(d),str(x['seed'])],check=True,capture_output=True)
    f=sorted(f'{k}/{n_}' for a in run.AREAS for k,o in run.grade_set(d,a).items() for n_,v in o.items() if not v['passed']);same=f==[k for k in x['failed'] if not k.startswith('runtime/')];bad+=not same;print('seed',x['seed'],'same outcome' if same else f'DIFFERENT {f}')
  return bad>0
 if __name__=='__main__':

@@ -12,7 +12,7 @@ Covers walking, running, stopping, turning, jumping, stairs, slopes and climbing
 - Arms oppose legs: hand-to-foot forward correlation under -0.7. [T] (exam threshold)
 - A jog has at least 3 airborne frames at 60 fps; sprint ground contact is under 0.75 of jog, with 3 degrees more lean. [T] (exam threshold)
 - A jump crouches at least 8 cm, flies at 8.3 to 11.3 m/s2 and dips at least 6 cm on landing. [T] (exam threshold)
-- Move jumps with the average of old and new velocity: it lands within 1 mm of exact, while naive 30 Hz steps reached 1.19 m against 1.28 m. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- Move jumps with the average of old and new velocity: it lands within 1 mm of exact, while naive 30 Hz steps reached 1.19 m against 1.28 m. [T] ([lab report](../../lab/report_jolt.json))
 - Treat height or speed threshold foot contacts as a draft; a learned detector did better. [D] ([UnderPressure](https://arxiv.org/abs/2208.04598))
 - Blend walk and run over 0.15 to 0.3 s with both clips at the same cycle phase. [S]
 

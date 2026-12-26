@@ -108,6 +108,27 @@
    "caught": 696,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "801",
+    "802",
+    "803",
+    "804",
+    "805",
+    "806",
+    "807",
+    "808"
+   ],
+   "checks": 146,
+   "checks_with_broken_twins": 128,
+   "passed": 1168,
+   "graded": 1168,
+   "faults": 1192,
+   "caught": 1192,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -710,6 +731,252 @@
    "passed": 8,
    "faults": 8,
    "caught": 8
+  },
+  "ue_pack/centimeter_scale": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ue_pack/z_up_x_forward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ue_pack/name_prefixes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ue_pack/ucx_collision": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "ue_pack/lod_group": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ue_pack/orm_packing": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ue_pack/fbx_settings": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "prop/closed_and_clean": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "prop/normals_outward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "prop/uv_coverage": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "prop/pivot_at_base": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "prop/meters_y_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "prop/material_slots": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "mocap/hierarchy_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "mocap/loop_closes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "mocap/root_motion_continuous": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "mocap/foot_slide": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/sample_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/true_peak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/loudness_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/no_dc_offset": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/tail_trimmed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/no_click": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/stereo_in_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "shader_set/syntax": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "shader_set/uniforms_declared": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "shader_set/precision_declared": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "texture_set/power_of_two": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "texture_set/orm_packing": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "texture_set/normal_y_direction": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "texture_set/compressed_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "texture_set/sprite_alpha_bounds": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "replay/fixed_step_independent": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "replay/hash_matches": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "replay/no_tunneling": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "session/server_owns_state": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "session/save_round_trip": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "lod_set/triangle_budget": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "lod_set/bone_cap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lod_set/draw_calls": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lod_set/texture_memory": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

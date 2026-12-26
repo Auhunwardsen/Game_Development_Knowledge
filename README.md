@@ -14,14 +14,14 @@ An open, vendor-neutral knowledge base for making 3D games: a tested skill tree,
 
 `main` is the reviewed version. `learned/latest` is the newest one that passed every check.
 
-**What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model. Engine checks run in Godot; Unreal checks are skipped unless Unreal is installed.
+**What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
 
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
 2. Ask for only what you need: `python3 tools/concepts.py --brief "vehicles"` or `python3 tools/search_knowledge.py "physics timestep"`.
 3. Check your result: `python3 exams/run.py --tier a`, then `--tier b` for the tools you have. Missing tools are reported as `SKIPPED`.
 
-Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional.
+Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional: `lab/run_lab.sh APPS_DIR` and `lab/install_tools.sh APPS_DIR` install most of them.
 
 ## Global Cross-Agent Setup
 Installs the four skills and a short pointer to this repository for every AI coding agent on your computer, once. Needs Git and Python 3.11 or later.

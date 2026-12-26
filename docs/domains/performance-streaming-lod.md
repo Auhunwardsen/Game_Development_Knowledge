@@ -7,7 +7,7 @@ Frame, memory and bandwidth budgets, LOD, streaming and profiling. Primary categ
 ## Rules and budgets
 - Frame budget: 33.3 ms at 30 fps, 16.7 ms at 60, 8.3 ms at 120; set it per target device and measure on it. [S]
 - Budget the slowest 5% of frames: the 95% frame-rate floor predicted player experience best. [D] ([CHI 2023](https://web.cs.wpi.edu/~claypool/papers/frame-variation-chi-23/paper.pdf), noted in [0003](../../training/suite/batches/0003/README.md))
-- Load ahead by speed x load time + margin; a fixed distance left gaps in about two thirds of drill cases. [T] ([0006](../../training/suite/batches/0006/README.md))
+- Load ahead by speed x load time + margin; a fixed distance left gaps in about 70% of drill cases. [T] ([drill.py](../../tools/drill.py))
 - Switch to lower detail farther away than you restore it (about 10% gap), at most 2 switches in 15 s of swaying. Rule [T] (0006); numbers [S].
 - Each LOD has at most 60% of the triangles of the one before; keep bounds within 5%. [S]
 - At most 4 bone influences per vertex; lower bone counts on far LODs. [S]

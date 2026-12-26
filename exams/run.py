@@ -3,14 +3,20 @@
 Every exam also grades broken twins, and each must fail the check meant for it, so a grader that passes everything cannot pass.
 Usage: run.py DIR AREA...      grade every set in DIR (made by the make_* scripts)
        run.py --record DIR            grade all areas plus runtime.json, save training/suite/exams.json and update concept status
-       run.py --file KIND FILE BRIEF.json   grade one asset, for example your own door"""
-import datetime,hashlib,importlib,json,pathlib,sys
+       run.py --file KIND FILE BRIEF.json   grade one asset, for example your own door
+       run.py --tier a | --tier b | --all [--seed N] [--save FILE]     the six test tracks as a PASS / FAIL / SKIPPED table
+            tier a: offline, Python only, every check with its broken twins on a fresh brief. tier b: real programs; a missing one is SKIPPED
+       run.py --tools                 which optional programs were found"""
+import datetime,hashlib,importlib,json,pathlib,random,sys,tempfile
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H))
-AREAS={'models':('grade_models','.glb'),'animations':('grade_animations','.glb'),'audio':('grade_audio','.wav'),'effects':('grade_effects','.png'),'video':('grade_video','.mp4')}
+AREAS={'models':('grade_models','.glb'),'animations':('grade_animations','.glb'),'audio':('grade_audio','.wav'),'effects':('grade_effects','.png'),'video':('grade_video','.mp4'),
+ 'unreal':('grade_unreal',''),'interchange':('grade_interchange','.glb'),'audiotech':('grade_audiotech','.wav'),'shaders':('grade_shaders',''),'systems':('grade_systems','.json'),'performance':('grade_performance','')}
+TRACKS=((1,'Unreal compatibility',('unreal',)),(2,'Audio and music',('audiotech','audio')),(3,'Geometry, rigging and motion',('interchange',)),(4,'Shaders and materials',('shaders','effects')),(5,'Physics, gameplay, multiplayer',('systems',)),(6,'Performance and streaming',('performance',)))
 def grade_set(d,area,show=False):
  """Returns per-check results for one brief."""
- g=importlib.import_module(AREAS[area][0]);ext=AREAS[area][1];B=json.loads((d/f'{area}.json').read_text());out={}
+ g=importlib.import_module(AREAS[area][0]);B=json.loads((d/f'{area}.json').read_text());out={}
  for k,f in g.GRADE.items():
+  ext=getattr(g,'EXT',{}).get(k,AREAS[area][1])
   r={c[0]:c for c in f(d/(k+ext),B[k])};o={n:dict(value=c[1],limit=c[2],passed=c[3],caught=[],missed=[]) for n,c in r.items()}
   for bad,want in g.FAULTS[k].items():
    try:q={c[0]:c[3] for c in f(d/f'{k}--{bad}{ext}',B[k])};hit=not q[want]
@@ -51,7 +57,54 @@ def record(root):
  f.write_text(json.dumps(h,indent=1)+'\n');(S/'concepts.json').write_text(json.dumps(c,indent=1,ensure_ascii=False)+'\n');
  with open(H.parent/'harness/evidence.jsonl','a') as e:e.write(''.join(json.dumps(x)+'\n' for x in EV))
  bad=[k for k in K if not ok(k)];print(json.dumps(h['rounds'][-1]));print('problems:',bad);return bool(bad)
+def tier_a(seed):
+ """Fresh brief for every offline track. Returns {track: rows of (check, state, detail)} and caught/planted twins."""
+ out={}
+ for n,_,areas in TRACKS:
+  rows=[];caught=planted=0
+  with tempfile.TemporaryDirectory() as d:
+   for area in areas:
+    try:importlib.import_module('make_'+area).main(pathlib.Path(d),seed);R=grade_set(pathlib.Path(d),area)
+    except Exception as e:rows.append((area,'FAIL',repr(e)[:200]));continue
+    for k,o in R.items():
+     for c,v in o.items():rows.append((f'{k}/{c}','PASS' if v['passed'] and not v['missed'] else 'FAIL',f"{v['value']} | needs {v['limit']}"+(f" | broken twin not caught: {', '.join(v['missed'])}" if v['missed'] else '')));caught+=len(v['caught']);planted+=len(v['caught'])+len(v['missed'])
+  out[n]=(rows,caught,planted)
+ return out
+def tier_b():
+ """Real programs. Missing ones are SKIPPED; a crash is a FAIL."""
+ import toolbox
+ out={}
+ for n,_,areas in TRACKS:
+  rows=[]
+  for area in areas:
+   for t in getattr(importlib.import_module(AREAS[area][0]),'TIER_B',[]):
+    if not toolbox.find(t['needs']):rows.append((t['id'],'SKIPPED',toolbox.missing(t['needs'])));continue
+    with tempfile.TemporaryDirectory() as d:
+     try:ok,why=t['run'](pathlib.Path(d))
+     except Exception as e:ok,why=False,repr(e)[:300]
+    rows.append((t['id'],'SKIPPED',toolbox.missing(why)) if ok=='SKIPPED' else (t['id'],'PASS' if ok else 'FAIL',str(why)[:300]))
+  out[n]=(rows,0,0)
+ return out
+def tiers(a):
+ at=lambda k,z:a[a.index(k)+1] if k in a and a.index(k)+1<len(a) else z
+ which=('a','b') if '--all' in a else (at('--tier',''),)
+ if not set(which)<={'a','b'}:raise SystemExit('--tier needs a or b')
+ seed=int(at('--seed',random.randrange(10**6,10**9)));S={};bad=0;print(f"{'Track':<34}{'Tier':<6}{'PASS':>5}{'FAIL':>6}{'SKIPPED':>9}  Broken twins caught")
+ for w in which:
+  for n,(rows,c,p) in (tier_a(seed) if w=='a' else tier_b()).items():
+   m={k:sum(x[1]==k for x in rows) for k in ('PASS','FAIL','SKIPPED')};weak=w=='a' and (m['PASS']<2 or not c or c<p);bad+=m['FAIL']+weak
+   print(f"{n} {TRACKS[n-1][1]:<32}{w.upper():<6}{m['PASS']:>5}{m['FAIL']:>6}{m['SKIPPED']:>9}  {f'{c}/{p}' if w=='a' else '-'}");S[f'{w}{n}']=dict(track=TRACKS[n-1][1],**m,caught=c,planted=p,rows=rows)
+ for v in S.values():[print(x[1],x[0],'|',x[2]) for x in v['rows'] if x[1]!='PASS']
+ if 'a' in which:print('seed',seed)
+ if at('--save',''):pathlib.Path(at('--save','')).write_text(json.dumps(dict(date=str(datetime.date.today()),seed=seed if 'a' in which else None,code=code(),tracks=S),indent=1)+'\n')
+ return bad>0
 def main(a):
+ if a and a[0]=='--tools':
+  import toolbox
+  for n in toolbox.WHERE:print(f"{n:<20}{toolbox.find(n) or toolbox.missing(n)}")
+  return 0
+ if '--tier' in a or '--all' in a:return tiers(a)
+ if not a:raise SystemExit(__doc__)
  if a[0]=='--record':return record(pathlib.Path(a[1]))
  if a[0]=='--file':
   for m,x in AREAS.values():

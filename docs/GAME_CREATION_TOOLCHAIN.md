@@ -10,7 +10,7 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 | 3D assets and interchange | Blender `--background`; glTF Validator; `gltf-transform` (meshopt, Draco, KTX2); `usdchecker`; `assimp info` | glTF 2.0 PBR extensions; OpenUSD layering; KTX2/Basis; Houdini and Geometry Nodes | [materials](domains/materials-shaders.md), [props](domains/interactive-props.md) |
 | Shaders and graphics APIs | `glslangValidator`; `spirv-val`; `dxc`; `naga`; Godot and Unreal headless shader compile | Vulkan, DX12, Metal, WebGPU binding and barriers; RenderDoc | [materials](domains/materials-shaders.md) |
 | Audio and spatial sound | `pd -nogui`; FluidSynth; FFmpeg/ffprobe; SoX; Godot headless `AudioServer` | FMOD and Wwise naming and buses; Steam Audio and OpenAL Soft HRTF and occlusion; FL Studio, Ardour, Audacity export specs | [sound](domains/sound-design-spatial-audio.md) |
-| Physics, AI, navigation | GodotPhysics and Jolt (`lab/run_lab.sh`); Chaos (Unreal Tier B); deterministic replay | Recast and Detour; PhysX and Bullet parity; fixed step, sub-steps, CCD | [physics](domains/physics-destruction.md), [navigation](domains/npc-ai-navigation.md) |
+| Physics, AI, navigation | GodotPhysics and Jolt (`lab/run_lab.sh`); Chaos (Unreal; no check yet); deterministic replay | Recast and Detour; PhysX and Bullet parity; fixed step, sub-steps, CCD | [physics](domains/physics-destruction.md), [navigation](domains/npc-ai-navigation.md) |
 | Multiplayer | State-hash and reconciliation drills (`tools/drill.py`) | ENet; SteamNetworkingSockets; WebRTC; FlatBuffers, Protobuf; snapshot interpolation; lag compensation; rollback (GGPO) | [networking](domains/multiplayer-networking.md) |
 | UI, accessibility, localization | Contrast, layout and schema checks | WCAG; Xbox Accessibility Guidelines; ICU, gettext, Fluent; right-to-left | [UI](domains/ui-ux-accessibility.md) |
 | Build, profiling, operations | `tools/audit_repository.py`; `unittest`; `suite_gate.py` | Tracy, Perfetto, Superluminal; Git LFS; CMake, SCons; crash telemetry and soak tests | [build](domains/tooling-build-qa.md), [performance](domains/performance-streaming-lod.md) |
@@ -38,6 +38,7 @@ export APPS_DIR="$HOME/labapps"
 python3 -m venv "$APPS_DIR/bpy" && "$APPS_DIR/bpy/bin/pip" install bpy numpy
 python3 -m venv "$APPS_DIR/usd" && "$APPS_DIR/usd/bin/pip" install usd-core
 npm install --prefix "$APPS_DIR/node" gltf-validator @gltf-transform/cli
+# or all at once: lab/install_tools.sh APPS_DIR
 sudo apt install glslang-tools spirv-tools fluidsynth puredata-core sox assimp-utils ffmpeg
 cargo install naga-cli --root "$APPS_DIR/naga"
 ```

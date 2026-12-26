@@ -9,7 +9,7 @@ Ground, hover and water vehicle control: fixed-step body, suspension, tire grip,
 - Explicit damping needs more steps: semi-implicit Euler needs at least 3.14, 4.22, 6.03 steps per spring period at z = 0, 0.3, 0.7. Use a margin. [T] (same batch)
 - A 14 Hz, z 0.7 suspension blew up at 60 Hz (ride height 14.2 m) and was stable at 240 Hz. [T] ([lab report](../../lab/report_jolt.json))
 - Ride height at rest = rest length + wheel radius - g/(2 pi f)^2 + mount offset, within 1 cm. [T] ([rover.gd](../../lab/godot/rover.gd))
-- Velocity-only friction crept 0.42 m in 5 s on a 15 degree slope. A contact anchor on parked wheels kept creep at 0 cm in the lab; accept under 5 cm. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
+- Friction from velocity alone lets a parked vehicle creep downhill (an early lab version did; no report was kept). A contact anchor on parked wheels kept creep at 0 cm in the lab; accept under 5 cm. [T] ([batch 0003](../../training/suite/batches/0003/README.md))
 - Ride height differs by under 5 mm between 60 and 120 Hz. [T] (lab check)
 - Interpolate the rendered body between the last two physics states. [S]
 
