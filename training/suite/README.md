@@ -15,5 +15,16 @@ The tree covers original single-player and multiplayer games from initial produc
 ## Ledger contract
 See tree.json, ledger.json, suite_gate.py. Reference records: category_id, canonical_source_id, wave, uri, source_type, edition, author_or_publisher, rights, status, inspection_evidence. Completed sessions need unique session_id, category_id, experiment_fingerprint (SHA-256 of canonical JSON model_id, configuration including seed, and dataset_manifest; use experiment_fingerprint()), model_id, configuration, dataset_manifest, rights_review, holdout_manifest, baseline_evidence, reproduction_command, quality_review, asset_gate_evidence, compute_record, holdout_isolated, training_rights_verified, regression_gate_pass. Phases strictly ordered pretraining/fine_tuning/post_tuning with run_id, input_checkpoint_sha256, output_checkpoint_sha256, log_sha256, evidence_uri, optimizer_updates and evaluation_pass. Use evidence pointers to actual artifacts and verify checksums and independent evaluations; declarations alone do not establish truth. No duplicated credit across categories; links are dependencies, not evidence. Failed and blocked attempts stay in the ledger.
 
+## New skill contract
+From tree version 11, add a skill only for a worker failure that no skill covers, or for a rule from an inspected batch source. Its record in tree.json must define:
+- `parent_id` (stored as `parent`): an existing node.
+- `concept`: one concrete rule, the same text as in concepts.json.
+- `failure_mode`: what goes wrong without the rule.
+- `test` or `verification_check`: how to measure it, and what must fail.
+- `source_ref`: `source:ID`, `batch:NNNN`, `exam:KIND/CHECK`, `drill:SKILL_ID`, `lab:FILE` or `worker:NNNN/REPORT`. It must resolve.
+- `added_in_version`: the tree version that added it.
+
+suite_gate.py refuses a hollow skill. In the same commit run `python3 tools/package_skills.py --sync`, which rewrites docs/FULL_SKILL_TREE.md and the mirrored tree; the audit fails if either is out of date.
+
 ## Expansion
 Add narrowly meaningful children as needed, avoid synonyms and fabricated splits. Preserve all existing IDs and targets; new nodes get at least 1,000 additional sessions and 10,000 new references per wave; raise target_sessions_minimum by the added nodes’ full quotas as the tree grows. Internal integration nodes have their own metrics and session credits. Current taxonomy is a seed, not a claim of complete coverage or completed learning. Keep legacy mapping (26 domains, 5 specialties, 12 tool tracks) and all previously verified artifacts. Use a new tree version and validate against prior. Do not open new branches merely to inflate counts.

@@ -54,3 +54,33 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 - `tools/search_knowledge.py`: top 6 passages as `file:line text`, at most about 240 characters each. Leaves out training, datasets, experiments, assets, logs and generated pages. `--include-archives` adds them back.
 - First check refused it: one added line broke a frozen batch's checksum. Reverted, and the audit now checks every batch checksum. Sync also rolls back if a swap fails.
 - Gate: "physics timestep" has 0 hits from `history/` or `harness/datasets/`; audit 0 errors; unittest 44 of 44.
+
+## Phase 4: tree lookup, leaf density, growth contract (2026-12-25)
+- `tools/concepts.py --brief` prints Root > Branch > Sub-branch > Leaf: parent rule, status, rule, test, linked exam and drill IDs, at most 6 skills (`-n` for more). "vehicles" went from 9,035 to about 2,600 characters.
+- It now also handles whole requests, through the same ranking as `harness/context.py`; the context pack uses the same layout. Right skill found: 0/92 to 53/92 and 0/40 to 16/40 on open requests. `context.py` itself is unchanged at 56/92 and 19/40.
+- `suite_gate.py` refuses new skills from tree version 11 on that lack `parent_id`, `concept`, `failure_mode`, `test`/`verification_check` or `source_ref`; `concepts.py` checks that `source_ref` resolves and that both records agree. Existing skills were not rewritten.
+- Gate: hollow test leaf refused with and without the older tree; audit 0 errors; unittest 45 of 45.
+
+Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.py --density` repeats this table.
+
+| Tree branch | Leaves | Verified | Hollow (draft) | Verified share |
+|---|---|---|---|---|
+| Production and design | 19 | 5 | 14 | 26% |
+| Geometry and asset modeling | 39 | 23 | 16 | 59% |
+| Rigging and animation | 60 | 22 | 38 | 37% |
+| Worlds and level development | 28 | 13 | 15 | 46% |
+| Materials and rendering | 33 | 17 | 16 | 52% |
+| Audio and music | 34 | 25 | 9 | 74% |
+| Gameplay and controls | 30 | 18 | 12 | 60% |
+| Single player narrative | 13 | 7 | 6 | 54% |
+| NPC AI and behavior | 15 | 9 | 6 | 60% |
+| Physics and vehicles | 22 | 17 | 5 | 77% |
+| Multiplayer and online | 31 | 20 | 11 | 65% |
+| Interfaces and accessibility | 16 | 14 | 2 | 88% |
+| Engine architecture | 22 | 12 | 10 | 55% |
+| Performance and platforms | 16 | 6 | 10 | 38% |
+| Tools and content pipeline | 25 | 6 | 19 | 24% |
+| Testing release and operations | 19 | 7 | 12 | 37% |
+| Research and model training | 51 | 26 | 25 | 51% |
+| Application Toolchains | 117 | 13 | 104 | 11% |
+| **Total** | 590 | 260 | 330 | 44% |

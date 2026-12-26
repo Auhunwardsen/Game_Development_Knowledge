@@ -1,6 +1,15 @@
 """Structural gate, not a substitute for independent data, source or model audit."""
 import argparse, collections, hashlib, json, pathlib, re
 STAGES=('pretraining','fine_tuning','post_tuning')
+LEAF_CONTRACT_FROM=11 # tree version from which every added skill must be complete
+def hollow(n):
+ """What a new skill still lacks. Add skills only for an uncovered worker failure or an inspected batch source."""
+ text=lambda k:isinstance(n.get(k),str) and len(n[k].split())>=4
+ e=[] if n.get('parent_id') or n.get('parent') else ['parent_id']
+ e+=[k for k in ('concept','failure_mode') if not text(k)]
+ if not (text('test') or text('verification_check')):e.append('verification_check')
+ if not re.fullmatch(r'(source|batch|exam|drill|lab|worker):\S+',str(n.get('source_ref',''))):e.append('source_ref')
+ return e
 def validate_tree(t, previous=None):
  if t['new_node_minimum_sessions']<1000:raise ValueError('new node minimum below 1000')
  nodes={x['id']:x for x in t['nodes']}
@@ -13,6 +22,7 @@ def validate_tree(t, previous=None):
   if p not in nodes or k.rsplit('/',1)[0]!=p or not k.startswith(root+'/'):raise ValueError('bad parent '+k)
   if type(n['session_target']) is not int or n['session_target']<t['new_node_minimum_sessions']:raise ValueError('bad target '+k)
   if n['reference_increment']<10000 or n['reference_wave']<1:raise ValueError('reference quota '+k)
+  if n.get('added_in_version',0)>=LEAF_CONTRACT_FROM and hollow(n):raise ValueError(f"hollow skill {k} lacks {', '.join(hollow(n))}")
   if n['status'] not in ('planned','active','review','retired'):raise ValueError('status is not evidence')
  if sum(n['session_target'] for k,n in nodes.items() if k!=root)<t['target_sessions_minimum'] or t['target_sessions_minimum']<=5000000:raise ValueError('minimum session target')
  if set(t['legacy_mapping'].values())-nodes.keys():raise ValueError('broken aliases')
@@ -31,6 +41,9 @@ def validate_tree(t, previous=None):
    if x['parent']!=n['parent'] or any(x[f]<n[f] for f in ('session_target','reference_wave','reference_increment')):raise ValueError('nonmonotonic node '+k)
   for k in nodes.keys()-before.keys():
    if nodes[k]['session_target']<t['new_node_minimum_sessions']:raise ValueError('new node target too low')
+   if t['version']>=LEAF_CONTRACT_FROM:
+    if hollow(nodes[k]):raise ValueError(f"hollow skill {k} lacks {', '.join(hollow(nodes[k]))}")
+    if nodes[k].get('added_in_version')!=t['version'] and previous['version']==t['version']-1:raise ValueError('new skill needs added_in_version '+k)
  return nodes
 def sha(x):return isinstance(x,str) and bool(re.fullmatch(r'[0-9a-f]{64}',x))
 def experiment_fingerprint(session):

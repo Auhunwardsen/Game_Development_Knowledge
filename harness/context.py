@@ -24,7 +24,8 @@ class Index:
    for j,t in enumerate(T):
     for w,k in collections.Counter(t).items():inv[w].append((j,math.log(1+(n-D[w]+.5)/(D[w]+.5))*k*2.2/(k+1.2*(.25+.75*len(t)/a))))
    s.F[f]=inv
- def rank(s,q,w,extra=None):
+ def rank(s,q,w,extra=None):return [i for i,_ in s.ranked(q,w,extra)]
+ def ranked(s,q,w,extra=None):
   Q=collections.Counter(words(q))
   for t,k in (extra or {}).items():
    if t in Q:
@@ -34,7 +35,7 @@ class Index:
    if w[f]:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
-  return [s.ids[j] for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
+  return [(s.ids[j],o[j]) for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
 def weights():p=H/'retrieval.json';return json.loads(p.read_text())['weights'] if p.exists() else {f:1. for f in FIELDS}
 def references(q,n=4):
  """Entries from the checked example set, ranked with the settings that passed the held-out test."""
@@ -47,11 +48,12 @@ def references(q,n=4):
    for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
  return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
 def pack(q,n=8,refs=4):
+ sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
  x=Index();ids=x.rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*[f"- {i.split('/')[-1].replace('-',' ')} [{x.c[i]['status']}]: {x.c[i]['concept']} Test: {x.c[i]['test']}" for i in ids],'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(json.loads((R/'training/suite/tree.json').read_text()),x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]

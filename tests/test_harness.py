@@ -13,7 +13,7 @@ class Harness(unittest.TestCase):
   self.assertEqual(verify.problems(),[])
  def test_context_pack(self):
   import context
-  p=context.pack('footsteps sound the same, compare takes',8);self.assertIn('non repeating footsteps',p);self.assertIn('Do not grade your own work',p);self.assertLess(len(p),6000)
+  p=context.pack('footsteps sound the same, compare takes',8);self.assertIn('/non-repeating-footsteps',p);self.assertIn('Do not grade your own work',p);self.assertLess(len(p),7000)
   r=json.loads((root/'harness/retrieval.json').read_text());self.assertEqual(sum(r['tasks'].values()),len(json.loads((root/'harness/retrieval_tasks.json').read_text())))
   if r['learned_weights_adopted']:self.assertLess(r['learned_vs_equal']['p'],.05)
  def test_loop_refuses_bad_work_and_second_tries(self):
