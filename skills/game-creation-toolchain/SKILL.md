@@ -2,21 +2,49 @@
 name: game-creation-toolchain
 description: Learn and apply game-development application workflows across Blender, Unity, Unreal Engine, Godot, FL Studio, ElevenLabs, open-source modeling, photogrammetry, motion capture, texture painting, audio, video capture/editing, build tools, and interoperable production pipelines. Use for original playable games, cross-application assets, automation scripts, capture-to-engine workflows, documentation research, validation, and external model fine/post tuning.
 ---
-
 # Game Creation Toolchain
 
-Build original editable assets or runnable pipelines, not replicas of proprietary games or software. Treat named proprietary products as tools to use through documented and authorized access, not as open-source projects or models we can retrain ourselves. Use the `game-development-systems` skill for game architecture, `multimodal-modeling` for source reconstruction/audio, and `human-animation` for skeletal motion.
+Build original editable assets or runnable pipelines, not replicas of proprietary games or software. Treat named proprietary products as tools used through documented, authorized access. Use `game-development-systems` for architecture, `multimodal-modeling` for source reconstruction and audio modeling, `human-animation` for skeletal motion.
 
-1. Establish engine and DCC version, operating system, input/output formats, target platform, license and access. Use [tool registry](references/tool-registry.json) to select applications and [workflows](references/workflows.md) for their interoperability contracts. Check current official docs for version-dependent behavior.
-2. Research broad references: open source code/data, research, technical documentation, authorized videos/images/audio and other useful examples. Record source ID, source family, version, author, inspection scope and separate training/redistribution rights. Do not assume public availability permits training. No protected music fetching or reconstruction; use an original-music tool available in the host by default (if none exists, say so) unless the user's workflow or an explicitly requested music model permits another method. Use ElevenLabs only for the requested authorized purposes; no access or generated output is assumed. Personal video/audio requires user authorization and consent.
-3. Build a portable interchange contract: source file and export formats, meters/seconds, axes, transform and bone-rest rules, material color spaces/texture channels, timing/sample rate, event and asset IDs, LOD/collision, test evidence and provenance. Never claim compatibility without actual import or a documented untested status.
-4. Prefer open, versioned interfaces/source where suitable; preserve an established user workflow. Implement small end-to-end slices and save editable source, artifacts, scripts and logs. Check geometry, performance, capture quality, audio timing, cross-engine behavior, rights and failure modes. Use `python scripts/toolchain_smoke.py OUTPUT_DIR` for the limited Blender→GLB→Godot and FFmpeg/ffprobe audio fixture smoke test if those CLIs are installed. This is not a full editor or rendering test.
-5. Track reference and training waves via [training plan](references/training-plan.json). Improve external modality-appropriate models, retrieval/ranking and tool-planning policies; do not alter the assistant's foundation weights or proprietary application/vendor model weights. Train only with compatible rights-cleared data, independent holdouts, actual compute and successful quality gates. Fine-tuning steps, post-tuning updates, independent fits and reproducible test reruns are different quantities; log them separately. Compare baseline, fine-tuned and post-tuned candidates, stop on regressions.
-6. Persist verified mechanics, workflows, source rights, code, tests, evidence and new skills into the Game Development Knowledge Repository. That repository is public: keep private data, credentials and restricted media out of it, and push only as its `agents/roles/retrain-curator.md` allows.
+## Start
+`python3 tools/concepts.py --brief "engine asset interchange"` (use your own task words).
+Fix engine and tool versions, OS, input and output formats, target platform, license and access. Pick tools from the [tool registry](references/tool-registry.json) (`ecosystem` separates headless tools from hand-off specs) and follow the [workflows](references/workflows.md). Check current official docs for version-dependent behavior.
+
+## Axis and unit traps
+- Godot: right-handed, Y up, m, forward -Z. Unity: left-handed, Y up, m, +Z. Unreal: left-handed, Z up, cm, +X. glTF: right-handed, Y up, m, +Z. Blender: right-handed, Z up.
+- Unreal wants DirectX normals (-Y); glTF uses +Y. Flip once.
+- A handedness change mirrors triangle winding and yaw direction: test with an asymmetric object.
+
+## Rules
+1. Scale: a 1 m cube must measure 1 m after import (100 in Unreal units). [S]
+2. Apply transforms before export; node scale error under 0.0001 (`door/scale_applied`). [T]
+3. Triangulate n-gons before exporting tangents. [T]
+4. Audio: 44.1 or 48 kHz, 16 or 24 bit, true peak at most -1 dBTP. [T] (`mix/true_peak_headroom` limit)
+5. Textures: power of two, roughness G and metallic B for glTF, data maps linear. [D]
+6. A headless engine run over 300 s is a failure; a missing tool is `SKIPPED`, never a pass. [S]
+7. Unreal automation: fresh empty report folder; pass only when `index.json` has failed 0, notRun 0, inProcess 0 and total at least 1, not from the exit code. [S]
+
+## Work
+1. Research permitted references. Record source ID, version, author, inspection scope and separate training and redistribution rights. Public availability is not permission. No protected music fetching or reconstruction; use the host's original-music tool by default (if none, say so) unless the user's workflow or a requested model permits another method. Use ElevenLabs only for the requested authorized purpose; assume no access. Personal video or audio needs authorization and consent.
+2. Write the interchange contract: source and export formats, units, axes, pivots and rest pose, color spaces and channels, sample rate and timing, event and asset IDs, LOD and collision, test evidence and provenance.
+3. Prefer open, versioned formats; keep an established user workflow. Build small end-to-end slices; save editable source, artifacts, scripts and logs.
+4. Smoke test: `python scripts/toolchain_smoke.py OUTPUT_DIR` (Blender to GLB to Godot, plus an FFmpeg audio fixture). It is not a full editor or rendering test.
+
+## Exam checks and grade-then-fix
+| Asset | Checks |
+|---|---|
+| Unreal hand-off | `ue_pack/centimeter_scale` `ue_pack/z_up_x_forward` `ue_pack/name_prefixes` `ue_pack/ucx_collision` |
+| Meshes, props | `prop/meters_y_up` `prop/pivot_at_base` `door/pivot_on_hinge` `kit/length_on_grid` |
+| Sound | `sfx/sample_format` `sfx/true_peak` `loop/no_click` |
+| Shaders, textures | `shader_set/syntax` `texture_set/compressed_format` |
+
+Grade: `python3 exams/run.py --file KIND FILE BRIEF.json`; engine and tool runs: `python3 exams/run.py --tier b`. On a failure, fix the asset (not the limit) and regrade. Stop after 3 tries and report it `UNCHECKED` with the failing value.
 
 ## Free tools that run without a screen
+Blender installs from PyPI as `bpy` and builds, checks and exports from a script. Godot runs gameplay tests with `--headless --fixed-fps 60 -s script.gd`, imports with `--import`, and packs with `--export-pack`. Verify download checksums. Repeat important checks in the user's own engine. Install commands: `docs/GAME_CREATION_TOOLCHAIN.md` in the repository.
 
-Blender installs from PyPI as `bpy` and builds, checks and exports assets from a script. Godot runs gameplay tests with `--headless --fixed-fps 60 -s script.gd`, imports with `--import`, and packs content with `--export-pack`. Verify download checksums. Use this for quick engine checks, then repeat the important ones in the user's own engine, such as Unreal.
+## Training and records
+Track reference and training waves in the [training plan](references/training-plan.json). Improve only external models and tool-planning policies with rights-cleared data, independent holdouts and real compute; never claim to change the assistant's or a vendor's weights. Count fine-tuning steps, post-tuning updates, independent fits and test reruns separately, and stop on regressions. The repository is public: no private data, credentials or restricted media; push only as `agents/roles/retrain-curator.md` allows.
 
 ## Finding rules and reporting back
 Run `python3 tools/concepts.py --brief "WORDS"` in the repository for the matching rules and tests. End with a `Retrain candidates` block (`agents/ROUTING.md`). Growing the skill tree, reference quotas and model retraining belong to `agents/roles/retrain-curator.md`; this work never counts as a completed training session and never changes an assistant's own weights.

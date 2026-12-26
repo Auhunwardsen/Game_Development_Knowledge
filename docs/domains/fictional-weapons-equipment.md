@@ -1,40 +1,42 @@
 # Fictional equipment
+Invented, non-functional fantasy props: silhouette, sockets, equip states, cooldown feedback and cosmetic effects. Primary category: `fictional-weapons-equipment` (unchanged). Evidence tags: **[T]** tested here, **[D]** documented (linked), **[S]** sensible starting point, not checked.
 
-Status: proposed engineering specification and test plan. Not a claim of a completed subsystem. Primary category: `fictional-weapons-equipment`.
+## Look up first
+`python3 tools/concepts.py --brief "fictional equipment cooldown attachment"`
 
-## Mechanisms and design intent
-Original nonfunctional fantasy props and cosmetic equip/holster, fictional cooldown and visual effect triggers.
+## Rules and budgets
+- Readiness uses shape plus light or sound, never color alone; gray, same-size pictures of two states correlate under 0.6. [T] (limit of `telegraph/shape_tells_them_apart`, a marker proxy)
+- Effects fire from animation events and still match the pose at half and double speed. [T] (`runtime/effect_matches_pose_at_any_speed`)
+- Effect pools have a hard cap: a lab burst held 64 live and dropped 140. [T] ([lab report](../../lab/report_jolt.json))
+- One activation event ID gives one outcome, however often it arrives. [S]
+- Attach point error at the grip stays under 2 cm through equip, idle and holster. [S] (same limit as door grips)
+- Held prop: under 5,000 triangles and 1 material slot for third person; first person may use 2 to 3 times that. [S]
+- Equip blend 0.15 to 0.3 s; the cooldown value is owned by the server, the display only predicts it. [S]
 
-## Implementation approach
-Model readable silhouette and game-only socket fit; abstract equipment states and authority-owned cosmetic/ability events; feedback pools and cooldown data.
+## Across engines
+| | Godot | Unreal | Unity |
+|---|---|---|---|
+| Grip socket | `BoneAttachment3D` | skeletal mesh socket | child of hand bone |
+| Unit / forward | m, -Z | cm, +X | m, +Z |
 
-### Implementation phases
-1. Establish target platform, player intent, authoring tool and measurable acceptance criteria. Create a minimal original prototype with explicit inputs/state/outputs.
-2. Represent required data and stable IDs in the shared interface schema. Keep editable source, asset transforms, licensing and source version.
-3. Implement core method above, including bounded parameters, failure states, recovery, deterministic or seeded tests where practical.
-4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
-5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
+- glTF front is +Z and Godot forward is -Z, so an imported prop may need a 180 degree yaw on the attachment node. [S]
+- Unreal names: `SM_` or `SK_` mesh, `M_` material, `T_` texture. [S]
+- Keep one grip orientation rule (for example blade or emitter along one named axis) for every item. [S]
 
-## Data contract
-Mesh/material, socket transform, virtual state, cosmetic effect IDs, authority, interaction tags.
+## Common failures
+- Item pops on equip -> socket swap with no blend -> blend 0.15 s or more.
+- Item floats or clips the hand -> pivot at model center -> move the pivot to the grip.
+- Effect drifts from pose at slow motion -> separate timer -> use an animation event.
+- Cooldown differs between players -> client-owned value -> replicate the server's end time.
+- State unreadable to color-blind players -> color-only signal -> add a shape change.
 
-Use meters/seconds internally, document axes and sample rates, convert on import. Record data type, units, valid range, default, source, and schema version for each input. Store authoritative simulation separately from presentation. Declare whether a state can be serialized, replicated, predicted, interrupted, or reset.
+## Checks
+- Tier A: `prop/closed_and_clean` `prop/normals_outward` `prop/uv_coverage` `prop/material_slots` `ue_pack/name_prefixes` `ue_pack/orm_packing` `telegraph/shape_tells_them_apart`.
+- Engine: `runtime/effect_matches_pose_at_any_speed`, `runtime/effects_clean_up`; Tier B `python3 exams/run.py --tier b`.
 
-## Example and acceptance tests
-Original energy wand or shield prop; verify mesh, socket alignment, virtual event dedupe and UI feedback.
+## Workflow and links
+[Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [combat animation](fictional-game-combat-animation.md), [props](interactive-props.md), [VFX](vfx-particles.md), [sound](sound-design-spatial-audio.md).
+Hand to others: socket names and transforms, state IDs, activation event IDs, effect and sound IDs, cooldown seconds.
 
-- Verify editable source/artifact opens and schema is valid. Record content hash and exact engine/tool version.
-- Test normal conditions, boundary conditions, invalid inputs, interruption and restoration as appropriate; record expected and observed outcomes.
-- For visual assets, inspect at intended viewpoints and runtime scale; measure actual performance rather than assuming it.
-- For algorithmic assets, compare a simple baseline on independent held-out scenarios; avoid tuning on the final test.
-- For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
-- Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
-
-## Cross-category links
-Combat animation, props, gameplay, audio, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
-
-## Limitations and guardrails
-Do not include real weapon makes, construction, modifications, targeting or real operation; purely fictional nonfunctional assets.
-
-## Agent output contract
-Return actual original assets or executable mechanics when requested, implementation source, reproduction instructions, category ID, dependencies, source/rights metadata, and test report with status. If blocked, provide the specific next evidence or tool needed, not an invented success.
+## Limits
+Purely fictional, non-functional assets only: no real weapon makes, construction, modification, targeting or operation. No dedicated equipment exam; the listed checks cover parts of it.
