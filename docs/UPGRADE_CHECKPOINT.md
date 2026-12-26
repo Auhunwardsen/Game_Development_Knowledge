@@ -129,3 +129,17 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 
 ## Added on request: floors and local targets (2026-12-25)
 - `agents/roles/retrain-curator.md` now separates hard minimum floors from working targets for machines with 8 or more cores. Floors are unchanged. `AGENTS.md` and `docs/LEARNING_SCOPE.md` point to it. `training/`, `harness/benchmarks.json` and existing tests were not touched.
+
+## Phase 7: release audit (2026-12-25)
+| Measure | Phase 1 | Phase 7 |
+|---|---|---|
+| `context.py`, right skill in first 8 (open requests) | 56/92, 19/40 | 56/92, 19/40 |
+| `concepts.py --brief`, right skill (same requests) | 0/92, 0/40 | 51/92, 16/40 |
+| `compare.py` context-1 (recorded, not repeated: the user did not ask for new agent trials) | 19/24 against 10/24 | same record |
+| `ablate.py` seeds 701-720, nine lessons with and without | see Phase 1 | identical, 0 regressions |
+| Tests | 40 of 40 | 66 of 66 |
+| Recorded exam round | 840/840, 696/696 twins | 1,224/1,224, 1,344/1,344 twins |
+| Tier B with real programs | none | 21 PASS, 0 FAIL, 2 SKIPPED |
+| Tree | version 10, 339 verified, 429 draft | unchanged |
+
+Batch record: `training/suite/batches/0009`. Agent A (builder): done.

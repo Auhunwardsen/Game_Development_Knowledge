@@ -1,6 +1,14 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-25, agent-agnostic upgrade requested by the user
+- Seven phases, each checked by a separate read-only agent before the next. Every first check except Phase 1 found real faults; all were fixed. Handoffs: docs/UPGRADE_CHECKPOINT.md. Batch 0009.
+- Lookup: `concepts.py --brief` finds a right skill for 51 of 92 and 16 of 40 open everyday requests, up from 0. `context.py` is unchanged at 56 and 19.
+- Exams: 153 checks in the recorded round, 1,224 of 1,224 passed, 1,344 of 1,344 broken twins caught. Real tools: 21 passed, 2 skipped because Unreal and dxc are not installed.
+- Also added on request: a global installer for five agents, and higher working targets for machines with 8 or more cores.
+- Not done: nothing has run in the Unreal editor; no new sources, drills or data (batch 0009 shortfall). No license is chosen for the original work.
+- Next: first learning run on the new setup, shallowest branches first: production and design, application toolchains, tools and content pipeline, testing and release.
+
 ## 2026-12-25, agent comparison requested by the user
 - Eight agents, 24 matched files: 19 passed every check with the context pack, 10 without (p = 0.006), for about 11% more tokens. Limits are in harness/experiments/context-1/README.md; the main one is that the result leans on explosions.
 - All eight failed footstep loudness. New lesson: match the hit, 61 to 200 of 200 briefs. The older lesson compare-takes is now proven too, 182 to 200 of 200.
