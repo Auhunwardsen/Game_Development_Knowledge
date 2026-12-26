@@ -7,6 +7,6 @@
 - references/: three new source leads plus one newly acquired and numerically analyzed capture. Video pages found, no video inspected.
 - tools/: generator and BVH parser; Python 3.10+ NumPy and SciPy required. Run python tools/generate_batch.py from the extracted archive.
 - cumulative-checkpoint.json: authoritative counters for this batch only; future runs must merge unique saved clip IDs (not sum duplicate runs).
-- SHA256SUMS.txt: integrity check.
+- SHA256SUMS.txt: integrity check. `tools/` is the exact code that made this batch and is part of it, so it stays frozen. Use `skills/human-animation/scripts/` for new work.
 
 Training remains gated until 5,000 unique original exported and validated clips, training-approved after rights, quality and movement review. Do not equate simplified FK and contact-proxy checks with production animation realism. Future runs should improve rig anatomical limits, track center-of-mass and contact forces, use mesh collision and actual playback, and expand action composition beyond static gestures. The design quotas are goals, not evidence of completed work.

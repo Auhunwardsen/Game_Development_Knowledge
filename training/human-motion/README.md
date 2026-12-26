@@ -20,8 +20,8 @@ Exported 2026-12-25. Separate from any other project. Designed for AI assistants
    python training/fetch_recordings.py ./recordings
    OPENBLAS_NUM_THREADS=1 python training/train_megaprior.py --data ./recordings --out ./rerun
    For Windows, use WSL for the optimizer; inference requires NumPy only.
-6. Use the prior as an optional 0.2-second soft pose proposal: python training/learn_motion_prior.py forecast models/starting-prior.json path/to/clip.bvh forecast.json --scale-to-m 1 --up Z
-7. For editable basic animation prototypes, generate_walk.py and generate_lift.py are available. They are procedural and do not use the million-step model directly. Run with --help. Their output is not a production character or evidence of human realism.
+6. Use the prior as an optional 0.2-second soft pose proposal: python ../../skills/human-animation/scripts/learn_motion_prior.py forecast models/starting-prior.json path/to/clip.bvh forecast.json --scale-to-m 1 --up Z
+7. For editable basic animation prototypes, generate_walk.py and generate_lift.py are in `skills/human-animation/scripts/`, the only maintained copy of the shared scripts. They are procedural and do not use the million-step model directly. Run with --help. Their output is not a production character or evidence of human realism.
 
 ## Limits and next step
 Bigger catalogs and repeated optimization alone do not add new information or guarantee more natural animation; fresh rights-cleared data, richer model architecture and independent subject/action evaluation matter. A genuinely million-run full-model training campaign would require an external compute infrastructure, documented datasets, budgets, orchestration and evaluation. The mechanics specification defines what to implement next; it does not pretend the complete physics/animation system is already built. Future model training should include joint rotations, verified contact/force and object trajectories, and validated runtime synthesis.

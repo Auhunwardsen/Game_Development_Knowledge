@@ -46,3 +46,10 @@ Clean tree, then `harness/sync.py start upgrade/final-agent-agnostic-3d`. Machin
 - First check refused it: skill guides sent workers to forbidden files, asset records had no fixed name, and six old rules were dropped. All fixed, with four smaller points.
 - Open for the owner: choose a `LICENSE`.
 - README and roles already name `exams/run.py --tier` and `--tools`; Phase 6 adds them.
+
+## Phase 3: retrieval and hygiene (2026-12-25)
+- Removed 5 identical script copies from `training/human-motion/training/` (`analyze_bvh`, `generate_walk`, `generate_lift`, `learn_motion_prior`, `sweep_motion_prior`). The one maintained copy is `skills/human-animation/scripts/`; `train_megaprior.py` imports from there.
+- Kept: `assets/batches/human-0001/tools/`, because its checksums record the exact code that made that batch. The three required mirrors stay identical.
+- `tools/package_skills.py --sync`: validates the tree, writes temporary files, then swaps them in. Tested to change nothing when the tree is broken.
+- `tools/search_knowledge.py`: top 6 passages as `file:line text`, at most about 240 characters each. Leaves out training, datasets, experiments, assets, logs and generated pages. `--include-archives` adds them back.
+- Gate: "physics timestep" has 0 hits from `history/` or `harness/datasets/`; audit 0 errors; unittest 44 of 44.

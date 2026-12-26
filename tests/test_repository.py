@@ -5,7 +5,26 @@ from audit_repository import audit
 from search_knowledge import search
 class RepositoryTests(unittest.TestCase):
  def test_audit(self):self.assertEqual(audit()['errors'],[])
- def test_search(self):self.assertTrue(search('multiplayer networking authority'))
+ def test_search(self):
+  """Default search shows short passages from the guides only; archives need a flag."""
+  import search_knowledge as K
+  for q,want in (('multiplayer networking authority','docs/domains/multiplayer-networking.md'),('physics timestep','docs/domains/physics-destruction.md'),('navmesh agent radius','docs/domains/npc-ai-navigation.md')):
+   r=search(q);self.assertIn(want,[x['path'] for x in r][:3],q);self.assertLessEqual(len(r),6)
+   for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
+  self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','assets/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
+ def test_mirror_sync_is_atomic(self):
+  """--sync repairs a mirror and the tree page, and changes nothing if the tree is broken."""
+  import json,shutil,tempfile,package_skills as P,audit_repository as A
+  with tempfile.TemporaryDirectory() as d:
+   d=pathlib.Path(d)
+   for f in {x for m in A.MIRRORS for x in m}|{'docs/FULL_SKILL_TREE.md'}:(d/f).parent.mkdir(parents=True,exist_ok=True);shutil.copy(root/f,d/f)
+   old,P.R=P.R,d
+   try:
+    self.assertEqual(P.sync(),[]);m=d/A.MIRRORS[1][1];m.write_text('stale');(d/'docs/FULL_SKILL_TREE.md').write_text('stale');self.assertEqual(len(P.sync()),2);self.assertEqual(m.read_bytes(),(d/A.MIRRORS[1][0]).read_bytes())
+    t=json.loads((d/A.MIRRORS[0][0]).read_text());t['nodes'].append(dict(t['nodes'][-1]));(d/A.MIRRORS[0][0]).write_text(json.dumps(t));m.write_text('stale')
+    with self.assertRaises(ValueError):P.sync()
+    self.assertEqual(m.read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
+   finally:P.R=old
  def test_gate(self):
   p=root/'skills/game-development-systems/scripts/wave_gate.py'
   spec=importlib.util.spec_from_file_location('wave_gate',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
