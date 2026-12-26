@@ -1,0 +1,287 @@
+{
+ "opencv": {
+  "reprojection_error_under_a_pixel": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    0.207,
+    4.03
+   ]
+  },
+  "tilted_boards_find_the_lens": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": {
+    "focal_error": [
+     0.0001,
+     0.6192
+    ],
+    "flat_boards_reprojection": 0.2
+   }
+  },
+  "undistort_before_measuring": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    0.06,
+    22.65
+   ]
+  },
+  "swap_channels_before_saving": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "flip_y_and_z_for_a_y_up_camera": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "open3d": {
+  "alignment_needs_a_close_start": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    0.0002,
+    2.828,
+    0.0034,
+    0.105
+   ]
+  },
+  "ply_keeps_size_if_units_are_agreed": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "remove_outliers_before_measuring": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "meshlab": {
+  "merge_duplicates_before_closing_holes": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    [
+     0,
+     1
+    ],
+    [
+     164,
+     3
+    ]
+   ]
+  },
+  "obj_round_trip_keeps_size": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    3.464,
+    6.928
+   ]
+  },
+  "scale_is_applied_once": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "openusd": {
+  "override_in_a_layer_leaves_the_base_alone": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "units_differ_so_scale_the_reference": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    1.0,
+    0.01
+   ]
+  },
+  "missing_layer_is_reported": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "second_tool_sees_the_same_scene": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "top_layer_states_its_own_units": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "colmap": {
+  "most_images_register_with_low_error": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    [
+     1.0,
+     0.342
+    ],
+    [
+     1.0,
+     1.35
+    ]
+   ]
+  }
+ },
+ "gimp": {
+  "packed_channels_hold_the_right_maps": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "layered_source_can_still_be_edited": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    "2",
+    "1"
+   ]
+  },
+  "flat_export_shows_the_mix": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    196,
+    64,
+    64
+   ]
+  }
+ },
+ "krita": {
+  "png_export_is_exact_and_jpeg_is_not": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "seam_step_after_export_is_like_any_other_step": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    1.58,
+    63.0
+   ]
+  }
+ },
+ "pure-data": {
+  "extreme_input_stays_below_full_scale": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    0.0,
+    0.494
+   ]
+  },
+  "same_patch_gives_the_same_file": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": 0.2
+  }
+ },
+ "lmms": {
+  "loop_render_is_a_whole_number_of_bars": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    8.0,
+    10.0,
+    8.0
+   ]
+  }
+ },
+ "mlt": {
+  "export_has_even_frame_times": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    1.0,
+    2.03
+   ]
+  },
+  "export_plays_to_the_end": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "ffmpeg": {
+  "kept_command_repeats_exactly": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "gltf": {
+  "official_validator_reports_no_errors": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    0,
+    5
+   ]
+  }
+ },
+ "cmake": {
+  "targets_build_from_an_empty_folder": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "nothing_recompiles_without_a_change": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  },
+  "preset_gives_everyone_the_same_settings": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "git": {
+  "fresh_clone_runs": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": "the forgetful copy still ran on its own machine: True"
+  },
+  "generated_folder_is_ignored": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "pytest": {
+  "tests_pass_in_any_order": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ]
+  },
+  "report_file_counts_failures": {
+   "recommended": true,
+   "wrong_way": false,
+   "numbers": null
+  }
+ },
+ "skipped": [],
+ "failures": []
+}

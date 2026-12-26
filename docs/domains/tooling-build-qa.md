@@ -41,6 +41,12 @@ CLI validates batch assets and performs import smoke tests; prove failure on mal
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Check the finished package: names, contents list, leftovers, every language, credits and private paths.
+- Test from a fresh clone. Files you forgot to add still work on your own machine.
+- Link build targets by name; a raw linker flag failed from an empty folder.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 All categories. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

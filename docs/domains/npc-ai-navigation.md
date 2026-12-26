@@ -40,6 +40,11 @@ NPC retrieves fictional object and returns when obstacle changes; check path rea
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Check "target is alive" on every tick, not only when the action starts.
+- Give full simulation to a fixed number of nearest characters with a margin, not to everyone within a distance.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Props, world simulation, animation, networking. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

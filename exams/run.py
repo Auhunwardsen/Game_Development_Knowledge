@@ -6,7 +6,7 @@ Usage: run.py DIR AREA...      grade every set in DIR (made by the make_* script
        run.py --file KIND FILE BRIEF.json   grade one asset, for example your own door"""
 import datetime,hashlib,importlib,json,pathlib,sys
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H))
-AREAS={'models':('grade_models','.glb'),'animations':('grade_animations','.glb'),'audio':('grade_audio','.wav'),'effects':('grade_effects','.png'),'video':('grade_video','.mp4')}
+AREAS={'models':('grade_models','.glb'),'animations':('grade_animations','.glb'),'audio':('grade_audio','.wav'),'effects':('grade_effects','.png'),'video':('grade_video','.mp4'),'release':('grade_release','.zip'),'plans':('grade_plans','.csv')}
 def grade_set(d,area,show=False):
  """Returns per-check results for one brief."""
  g=importlib.import_module(AREAS[area][0]);ext=AREAS[area][1];B=json.loads((d/f'{area}.json').read_text());out={}
@@ -34,7 +34,7 @@ def record(root):
   R={f'{k}/{n}':(v['passed'],len(v['caught']),len(v['caught'])+len(v['missed'])) for area in AREAS for k,o in grade_set(d,area).items() for n,v in o.items()}
   R.update({f'runtime/{n}':(v['passed'],int(v['broken_caught']),1) for n,v in json.loads((d/'runtime.json').read_text()).items()})
   files=hashlib.sha256()
-  for f in sorted(p for p in d.iterdir() if '--' not in p.name and p.suffix in ('.wav','.png','.json')):files.update(f.name.encode()+(f.read_bytes() if f.name!='runtime.json' else b''))
+  for f in sorted(p for p in d.iterdir() if '--' not in p.name and p.suffix in ('.wav','.png','.json','.zip','.csv')):files.update(f.name.encode()+(f.read_bytes() if f.name!='runtime.json' else b''))
   EV.append(dict(seed=int(d.name),code=code(),date=str(datetime.date.today()),checks=len(R),failed=sorted(k for k,v in R.items() if not v[0]),missed_faults=sorted(k for k,v in R.items() if v[1]<v[2]),files=files.hexdigest()[:16]))
   for k,(a,b,n) in R.items():q=K.setdefault(k,dict(briefs=0,passed=0,faults=0,caught=0));q['briefs']+=1;q['passed']+=bool(a);q['faults']+=n;q['caught']+=b
  M=json.loads((H/'map.json').read_text());c=json.loads((S/'concepts.json').read_text());P={}

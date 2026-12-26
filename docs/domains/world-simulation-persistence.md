@@ -35,6 +35,11 @@ Rain starts in original station, changes surface/VFX/audio, save and restore wit
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Save only what differs from the original level, so later level fixes still appear.
+- Derive day and night from one server clock. Clients counting their own frames drift apart.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Weather, materials, audio, vehicles, networking, narrative. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

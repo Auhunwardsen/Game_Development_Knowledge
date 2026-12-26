@@ -35,6 +35,11 @@ Shift weight, step and stop on uneven virtual terrain; compare step length, slip
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Set the hips from the lower foot on stairs. Climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52 (20 young men, going up only).
+- Scale hip travel by hip height when a clip moves to another body, or planted feet slide.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Vehicle boarding, navigation, terrain, physics. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

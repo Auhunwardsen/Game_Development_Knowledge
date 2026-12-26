@@ -34,6 +34,10 @@ Stylized spark burst or cloud of dust; test pool cap, lifecycle cleanup, determi
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- GPU particles cannot feel game physics; give them their own simple colliders (Godot documentation).
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Materials, gameplay, audio, lighting, network. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

@@ -43,6 +43,11 @@ Original inventory interface using mouse, keyboard and controller; test focus, r
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Add a view that prints what the screen reader would say (Ren’Py documentation).
+- Fake translations 30% longer cover most languages.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Gameplay, audio, networking, narrative. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

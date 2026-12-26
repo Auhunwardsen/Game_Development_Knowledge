@@ -20,11 +20,12 @@ def hide(t,name):
  for w in sorted({name,name.split('.')[-1],name.split('.')[0],name.split('::')[-1]},key=len,reverse=True):
   if len(w)>2:t=re.sub(r'(?<!\w)'+re.escape(w)+r'(?:\(\))?(?!\w)','this',t)
  return t
+POINTER=re.compile(r'(in this (example|lesson|guide|tutorial|section|article|step)|these examples|the (filter|following) (will|files|example)|edit the following)',re.I) # sentences that only point at something else on the page
 def make(src,br,name,text,path,extra='',kind='lookup'):
  S=sentences(clean(text));
  if not S:return None
  q=hide(S[0],name);W=re.findall(r'[A-Za-z]{2,}',q)
- if not (40<=len(q)<=260 and len(W)>=7) or q.count('this')>3 or re.match(r'(deprecated|see also|see |note:|warning|returns this|for example|internal|todo)',q,re.I) or re.search(r'https?://|\{\{|::$|[|{}<>]{2}|:$|AUTOTITLE|\{%|For more information',q):return None
+ if not (40<=len(q)<=260 and len(W)>=7) or q.count('this')>3 or POINTER.match(q) or re.match(r'(deprecated|see also|see |note:|warning|returns this|for example|internal|todo)',q,re.I) or re.search(r'https?://|\{\{|::$|[|{}<>]{2}|:$|AUTOTITLE|\{%|For more information',q):return None
  return dict(branch=B[br],kind=kind,q=q,answer=name,text=(extra+' '+' '.join(S[1:]))[:320].strip(),source=src,path=path)
 def fact(src,br,owner,name,val,typ,path):
  v=str(val).strip()
@@ -68,8 +69,9 @@ def rust(R,src='bevy',pat=('crates/*/src/**/*.rs',),br=None):
    d=[]
 def headers(src,R,pats,br):
  for f in sorted(q for p in pats for q in R.glob(p)):
-  d=[];p=str(f.relative_to(R));own=f.stem;blk=False
-  for l in f.read_text(errors='ignore').split('\n'):
+  d=[];p=str(f.relative_to(R));own=f.stem;blk=False;raw=f.read_text(errors='ignore')
+  if src=='cesium-unreal':raw=re.sub(r'\bU(?:PROPERTY|FUNCTION|CLASS|STRUCT|ENUM|INTERFACE)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)','',raw) # Unreal's markup sits between a comment and the thing it describes
+  for l in raw.split('\n'):
    s=l.strip()
    if s.startswith('/**') or s.startswith('/*!'):blk=True;d=[]
    if blk or s.startswith('///'):
@@ -77,7 +79,7 @@ def headers(src,R,pats,br):
     if not re.match(r'\s*[@\\](param|return|see|ingroup|note|warning|tparam|name|\{|\}|struct|class|par|defgroup|typedef|var)',z):d.append(re.sub(r'[@\\](brief|p|a|c|ref|link|endlink)\s*','',z))
     if '*/' in s:blk=False
     continue
-   m=re.match(r'(?:class|struct)\s+(?:\w+_EXPORT\s+)?(\w+)',s)
+   m=re.match(r'(?:class|struct)\s+(?:\w+_(?:EXPORT|API)\s+)?(\w+)',s)
    if m:own=m[1];nm=own
    else:m=re.search(r'(\w+)\s*(?:\(|=|;|\[)',s);nm=f'{own}::{m[1]}' if m else None
    if d and s:
@@ -126,6 +128,12 @@ def blender(p):
  for l in L[1:]:
   x=json.loads(l);b=first(x['owner'],BLEND,'apps');t=x['text'].rstrip('.')+'.';yield make('blender',b,f"{x['owner']}.{x['name']}",t,x['owner'],f"{x['type']} shown as \"{x['label']}\"")
   if x['default'] is not None and not isinstance(x['default'],list):yield fact('blender',b,x['owner'],x['name'],x['default'],x['type'],x['owner'])
+def cards(R):
+ """18F method cards: the card's own description and reason, with the method's name hidden."""
+ for f in sorted(R.glob('_methods/*.md')):
+  h=f.read_text(errors='ignore').split('\n---')[0];g=lambda k:(re.search(r'^'+k+r':\s*(.+)$',h,re.M) or ['',''])[1].strip().strip('"\'')
+  if f.name.startswith('_') or not g('title'):continue
+  for k in ('what','description','why'):yield make('18f-methods','prod',g('title'),g(k),str(f.relative_to(R)),g('category')+' method, '+g('timeRequired'),'section')
 def everything(S):
  S=pathlib.Path(S);gh=lambda p:None if 'codeql-cli' in p or 'query-help' in p else 'prod' if re.search(r'content/(issues|discussions|communities|organizations/(collab|organizing|managing-(org|mem|user|peop)|creat)|education|contributing|get-started/(using-github|writing|learning-about|exploring-p))/|/projects?/|planning-and-tracking|roadmap|milestone',p) and not re.search('credential|ssh|codespace|billing',p) else 'test' if re.search(r'content/(actions|code-security|pull-requests)|releas|depend',p) else 'tools' if re.search(r'content/(repositories|packages|github-cli|codespaces|webhooks|apps|migrations|integrations|desktop|get-started)',p) else None
  yield from godot(S/'godot');yield from godot(S/'terrain3d','terrain3d');yield from sections('godot-docs',S/'godot-docs',['tutorials/**/*.rst','getting_started/**/*.rst'],lambda p:first(p,DOCS,'core'),True)
@@ -137,6 +145,8 @@ def everything(S):
  yield from sections('renpy',S/'renpy',['sphinx/source/*.rst'],lambda p:None if re.search('change|incompat|license|credits|translating_renpy',p) else 'story',True);yield from sections('ink',S/'ink',['Documentation/*.md'],lambda p:'story',False);yield from sections('dialogue-manager',S/'dlg',['docs/**/*.md'],lambda p:'story',False)
  yield from sections('gut',S/'gut',['documentation/**/*.md'],lambda p:'test',False);yield from sections('github-docs',S/'ghdocs',['content/**/*.md'],gh,False);yield from python(S/'sklearn');yield from sections('scikit-learn',S/'sklearn',['doc/modules/*.rst'],lambda p:'ml',True)
  yield from sections('terrain3d',S/'terrain3d',['doc/**/*.md'],lambda p:'world',False);yield from texi(S/'ffmpeg');yield from sections('obs',S/'obs',['docs/sphinx/*.rst'],lambda p:'apps',True)
+ yield from cards(S/'methods18f');yield from sections('opensource-guide',S/'osguide',['_articles/*.md'],lambda p:None if 'getting-paid' in p else 'test' if 'security' in p else 'ui' if 'accessib' in p else 'prod',False)
+ yield from headers('cesium-unreal',S/'cesiumue',['Source/CesiumRuntime/Public/*.h'],'world');yield from sections('cesium-unreal',S/'cesiumue',['Documentation/*.md'],lambda p:'perf' if 'perf' in p else 'apps',False);yield from sections('ue-style-guide',S/'uestyle',['README.md'],lambda p:'tools',False)
 def pool(S):
  """All usable examples: exact repeats and questions with two different answers are dropped."""
  D={}

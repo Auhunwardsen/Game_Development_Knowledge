@@ -34,6 +34,11 @@ Original station approach cinematic then player camera; test obstruction, no abr
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Smooth a camera with 1 - exp(-speed * time). A fixed blend per frame changes with frame rate.
+- Keep both cameras on one side of the action so people keep their screen direction.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Environments, animation, narrative, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

@@ -70,23 +70,23 @@
    "do": "Lift the foot quickly before it swings forward.",
    "came_from": "On a slow walk the foot skimmed the floor.",
    "status": "candidate",
-   "decision": "not proven on held-out briefs (p=0.5)",
+   "decision": "not proven on held-out briefs (p=1)",
    "evidence": {
     "seeds": [
-     401,
-     440
+     22001,
+     22300
     ],
-    "without": "39/40",
-    "with_lesson": "40/40",
+    "without": "299/300",
+    "with_lesson": "300/300",
     "dev": {
-     "fixed": 0,
-     "broke": 0,
-     "p": 1.0
-    },
-    "held_out": {
      "fixed": 1,
      "broke": 0,
      "p": 0.5
+    },
+    "held_out": {
+     "fixed": 0,
+     "broke": 0,
+     "p": 1.0
     },
     "regressions": []
    }
@@ -99,24 +99,24 @@
    "when": "grab, pick up, reach, tall character, low object",
    "do": "Check arm length against the target first. If it is too far, crouch or step in before the hand arrives.",
    "came_from": "A tall character could not reach a low, distant crate.",
-   "status": "candidate",
-   "decision": "not proven on held-out briefs (p=0.5)",
+   "status": "adopted",
+   "decision": "fixes 15 held-out briefs, breaks 0 (p=3.1e-05)",
    "evidence": {
     "seeds": [
-     401,
-     440
+     22001,
+     22300
     ],
-    "without": "38/40",
-    "with_lesson": "40/40",
+    "without": "271/300",
+    "with_lesson": "300/300",
     "dev": {
-     "fixed": 1,
+     "fixed": 14,
      "broke": 0,
-     "p": 0.5
+     "p": 6.103515625e-05
     },
     "held_out": {
-     "fixed": 1,
+     "fixed": 15,
      "broke": 0,
-     "p": 0.5
+     "p": 3.0517578125e-05
     },
     "regressions": []
    }
@@ -267,6 +267,36 @@
      "fixed": 71,
      "broke": 0,
      "p": 4.235164736271502e-22
+    },
+    "regressions": []
+   }
+  },
+  {
+   "id": "search-many-orders",
+   "area": "plans",
+   "check": "plan/risky_work_comes_early",
+   "switch": true,
+   "when": "production plan, schedule, task order, risky work",
+   "do": "Do not trust one pass of longest chain first. Try many task orders, keep the shortest plans, then pick the one that starts risky work soonest.",
+   "came_from": "One plan took 25 days where 18 were possible, and others left risky work late.",
+   "status": "adopted",
+   "decision": "fixes 7 held-out briefs, breaks 0 (p=0.0078)",
+   "evidence": {
+    "seeds": [
+     21001,
+     21600
+    ],
+    "without": "587/600",
+    "with_lesson": "600/600",
+    "dev": {
+     "fixed": 6,
+     "broke": 0,
+     "p": 0.015625
+    },
+    "held_out": {
+     "fixed": 7,
+     "broke": 0,
+     "p": 0.0078125
     },
     "regressions": []
    }

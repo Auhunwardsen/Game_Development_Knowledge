@@ -8,6 +8,8 @@ Concepts are checked on finished files, not on descriptions. A maker builds an a
 | Audio | impact, footstep takes, looping music, dialogue mix, distance and panning, voice lines | `.wav`, `.srt` |
 | Effects and textures | explosion sheet, danger and safe markers, tiling material | `.png` |
 | Combined video | walk with footstep sound over a moving floor; warning, blast and delayed sound | pixels and sound of `.mp4` |
+| Release pack | a shippable package with textures, sounds, texts and credits | `.zip` |
+| Production plan | a table of tasks, people, builds, reserve and cuts | `.csv` |
 | Runtime | effect cleanup, effects on animation events, door, wall kit, planted feet | played in Godot |
 | Recognition | naming nine movements from video, and from one picture | `.mp4` |
 

@@ -35,6 +35,29 @@ class Index:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [s.ids[j] for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
+class Everyday:
+ """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
+ def __init__(s,x,d,skip=()):
+  s.x,s.d=x,d;s.P=[(s.key(q),[i for i in x.ids if any(i.endswith('/'+g) for g in G)]) for q,G in d['phrases'] if q not in skip];s.df=collections.Counter(k for K,_ in s.P for k in K);s.W=collections.defaultdict(set)
+  for a,b in d['words'].items():
+   for w in words(a):s.W[w]|=set(words(b))
+ def key(s,q):return frozenset((re.sub(r'(er|ly|ed|en|e)$','',w) if len(w)>5 else w)[:5] for w in (re.sub(r'(.)\1$',r'\1',v) for v in words(q)))
+ def rank(s,q,w):
+  o=collections.defaultdict(float);Q=collections.Counter(words(q));T={u for t in Q for u in s.W.get(t,())};x=s.x;I=lambda k:math.log(1+len(s.P)/(1+s.df[k]))
+  for f in FIELDS:
+   for t,k in Q.items():
+    for j,v in x.F[f].get(t,()):o[x.ids[j]]+=w[f]*k*v
+  for f in ('name','path','concept'):
+   for t in T:
+    for j,v in x.F[f].get(t,()):o[x.ids[j]]+=s.d['strength']['words']*v
+  K=s.key(q);n=sum(I(k)**2 for k in K)
+  for P,G in s.P:
+   c=sum(I(k)**2 for k in K&P)
+   if c:
+    for i in G:o[i]+=s.d['strength']['phrases']*c/math.sqrt(n*sum(I(k)**2 for k in P))
+  k=s.d['strength'].get('keep',0);first=x.rank(q,w)[:k];new=[i for i in sorted(o,key=lambda i:(-o[i],i)) if i not in first];return new[:8-k]+first+new[8-k:] # the best plain matches always stay in the first eight
+def everyday(x):
+ p=H/'phrases.json';d=json.loads(p.read_text()) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
 def weights():p=H/'retrieval.json';return json.loads(p.read_text())['weights'] if p.exists() else {f:1. for f in FIELDS}
 def references(q,n=4):
  """Entries from the checked example set, ranked with the settings that passed the held-out test."""
@@ -47,7 +70,7 @@ def references(q,n=4):
    for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
  return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
 def pack(q,n=8,refs=4):
- x=Index();ids=x.rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
+ x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']

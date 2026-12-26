@@ -40,6 +40,12 @@ Original wet stone or worn metal; test normal/tangent orientation, lighting rang
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Add bumps as slopes, not as averaged normals.
+- Blend two ground materials separately at three to five detail scales to hide the seam (paper, not tested here).
+- Texture memory is width times height times bits per pixel, plus a third. PNG size on disk says nothing about it.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Environment, props, VFX, lighting. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

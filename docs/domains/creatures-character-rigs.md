@@ -39,6 +39,10 @@ Original quadruped rig and walk; check bone length, weights sum, broken joints, 
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- In Unreal, IK solvers run in list order: limbs last, and every goal must be connected to a solver (documentation, not tested here).
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Animation, NPC, physics, VFX. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

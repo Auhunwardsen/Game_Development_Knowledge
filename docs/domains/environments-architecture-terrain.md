@@ -34,6 +34,10 @@ Original modular research outpost in valley; verify seam continuity, collision/n
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Ground color maps must share one size and format, and so must normal maps, when a terrain stores them as arrays (Terrain3D documentation).
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Level design, vehicles, NPC, lighting, weather. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

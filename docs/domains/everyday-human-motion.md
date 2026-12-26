@@ -36,6 +36,11 @@ Seat approach and sit; lift imaginary object then return; test foot and hand anc
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Carrying a heavy pack at a steady speed leaves step length alone and raises the time with both feet down from about 29 to 38%. One-handed loads add sideways sway (8 and 19 people).
+- Aim each eye at the target separately; one shared direction looks past near objects.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Props, NPC, environments, physics. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

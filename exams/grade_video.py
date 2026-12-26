@@ -13,7 +13,13 @@ def walking(p,b):
  low=M[:,ground-int(.13*tall):];w=np.array([(lambda q:q[-1]-q[0] if len(q) else 0)(np.flatnonzero(m.any(0))) for m in low]).astype(float);w=np.convolve(w,np.ones(5)/5,'same');pk=[i for i in range(4,len(w)-4) if w[i]==w[i-4:i+5].max() and w[i]>.75*w.max()];P=[]
  for i in pk:
   if not P or i-P[-1]>.25*fps:P.append(i)
- st=np.array(P)/fps;o=onsets(X.sound(p),48000);d=np.array([o[abs(o-t).argmin()]-t for t in st[1:-1]]);add('step_sounds_match_feet',1000*np.median(d),'middle offset within 70 ms',abs(np.median(d))<.07)
+ # both feet stay down for about eight frames, so the widest frame is picked by noise; the landing is where the width first reaches its top
+ def land(i):
+  while i and w[i-1]>=.97*w[P[k]]:i-=1
+  return i
+ Q=[]
+ for k,i in enumerate(P):Q.append(land(i))
+ st=np.array(Q)/fps;o=onsets(X.sound(p),48000);d=np.array([o[abs(o-t).argmin()]-t for t in st[1:-1]]);add('step_sounds_match_feet',1000*np.median(d),'middle offset within 70 ms',abs(np.median(d))<.07)
  a=np.median(np.diff(st));c=pace(X.sound(p));add('sound_pace_matches_picture',c/a,'within 4%',abs(c/a-1)<.04)
  L=6;fl=np.array([shift(G[i,ground+14:ground+24].mean(0),G[i+L,ground+14:ground+24].mean(0),30) for i in range(0,len(F)-L,3)]);so=M[:,ground-4:ground-1].any(1).astype(float);fo=[shift(so[i],so[i+L],30) for i in range(0,len(F)-L,3) if so[i].sum()>4 and so[i+L].sum()>4 and abs(so[i].sum()-so[i+L].sum())<4]
  r=np.median(fo)/np.median(fl);add('feet_and_floor_move_together',r,'speed ratio 0.92 to 1.08',.92<r<1.08);return C

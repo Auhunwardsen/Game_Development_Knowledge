@@ -38,6 +38,12 @@ Craft original utility component and exchange through co-op inventory; test dupl
 - For network-relevant systems, compare authoritative state after delay, jitter, reconnect and duplicate events.
 - Require explicit provenance and quality sign-off before marking training approved. Log untested aspects and rejected attempts.
 
+## Tested guidance (batch 0009)
+- Price crafted items from the full raw material cost. Pricing from already marked-up parts let players craft for profit in 72 of 100 random recipe sets.
+- Work out the odds you display after luck bonuses.
+- Keep catch-up help small: 1.5% kept the better racer ahead, 15% made results a coin toss.
+Evidence: [batch 0009](../../training/suite/batches/0009/README.md). Small simulations or cited sources unless a program is named.
+
 ## Cross-category links
 Networking, narrative, props, animation. Follow [cross-domain contract](../INTEGRATION_CONTRACT.md).
 

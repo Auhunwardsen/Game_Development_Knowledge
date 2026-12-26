@@ -6,3 +6,5 @@ Target: two initial waves of 3,000 new inspected references per track (36,000 as
 Three scheduled daily sessions: acquire permitted evidence, implement original workflows, test and compare, write a manifest, and integrate passing work. Use compatible rights-cleared examples and compute only; reject regression and stop ineffective repetitions.
 ## Evidence
 [Batch toolchain-0001](../assets/batches/toolchain-0001/report.json): Blender 4.3.2 exported original static prop to BLEND, GLB and FBX. Godot 4.8 instantiated three mesh nodes from GLB. FFmpeg converted a nonmusical audio test fixture to 44.1 kHz; ffprobe confirmed duration. Original sources and logs included. No visual rendering, full gameplay validation or execution of Unity, FL Studio, ElevenLabs or Unreal. This is an interoperability smoke test, not an evaluated trained model.
+
+[Checks of real programs](../lab/report_apps.json), 2026-12-25: 36 paired checks of OpenCV, Open3D, MeshLab, OpenUSD, COLMAP, GIMP, Krita, Pure Data, LMMS, MLT, FFmpeg, the glTF validator, CMake, Git and pytest. Setup and usage are at the top of `lab/app_checks.py`. Unity, FL Studio, ElevenLabs and Unreal are still untested.
