@@ -402,6 +402,27 @@
    "caught": 2112,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1201",
+    "1202",
+    "1203",
+    "1204",
+    "1205",
+    "1206",
+    "1207",
+    "1208"
+   ],
+   "checks": 198,
+   "checks_with_broken_twins": 180,
+   "passed": 1584,
+   "graded": 1584,
+   "faults": 2112,
+   "caught": 2112,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {

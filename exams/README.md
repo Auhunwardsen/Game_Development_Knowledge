@@ -27,6 +27,9 @@ Concepts are checked on finished files, not on descriptions. A maker builds an a
 
 Tier A outcomes of each recorded round are in `training/suite/exams.json`. The latest Tier B table is `lab/report_tier_b.json`.
 
+## Golden shooter pack
+`golden/fps_slice` holds a rifle, a grenade, a truck and five sounds that pass every check. `python3 exams/grade_fps_slice.py [FOLDER] [--tools]` grades them, or your own files with the same names; `make_fps_twins.py OUT` makes 26 broken copies. How they are built and what is still missing: [lab/fps_slice](../lab/fps_slice/README.md).
+
 ## The hands-on set
 Run all: `lab/run_lab.sh APPS_DIR`, then `exams/run_all.sh APPS_DIR WORK_DIR FIRST_SEED COUNT` with seeds not used before (see training/suite/exams.json).
 Grade your own asset: `python3 exams/run.py --file door my_door.glb brief.json`. The grader expects the part names used in `make_models.py`, such as `Door`, `Frame` and `Socket_Hand_Out`; copy the brief layout from that maker.

@@ -1,6 +1,15 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, shooter asset pack (user request)
+- New golden pack in `exams/golden/fps_slice`: rifle, grenade, truck and five sounds, with a grader, 26 broken twins and a Godot import script. Report: `lab/report_fps_slice.json`.
+- Result: 36 of 36 model checks and 18 of 18 sound checks pass; 26 of 26 twins fail the check meant for them. Blender, Godot, the glTF validator, FFmpeg and SoX pass. Unreal: `SKIPPED (UE_ROOT not available)`.
+- Found in our own work: holes in 17 beveled parts, uneven texture density, half-metal paint, a ground check that read the unposed skin, and no check for swapped roughness and metal. All fixed.
+- Found in tools: Godot 4.8 renames and loops clips ending in `Cycle`, and draws `UCX_` hulls and all detail levels; the glTF validator reports 0 errors on five broken models.
+- 8 candidate lessons added to `harness/playbook.json`; none is adopted yet, because no held-out test was run on them.
+- Exams: 1,584 of 1,584 passed on seeds 1201-1208, 2,112 of 2,112 faults caught. No training, no new sources, concepts and tree unchanged.
+- Next: import in Unreal 5.9 with a Physics Asset, tiling materials for vehicles, first-person arms.
+
 ## 2026-12-26, Unreal target set to 5.9
 - On the user's request Unreal answers now target 5.9 (AGENTS.md, toolchain guide, `lab/unreal`).
 - New rule: always the newest stable version of each tool, unless a known bug makes it unusable. Blender 5.3.1 and Godot 4.8 are current; the table is in the toolchain guide.

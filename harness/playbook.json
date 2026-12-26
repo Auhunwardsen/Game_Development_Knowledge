@@ -490,6 +490,86 @@
    "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
    "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
    "status": "candidate"
+  },
+  {
+   "id": "close-every-part",
+   "area": "models",
+   "check": "exams/grade_fps_slice.py closed_solids",
+   "switch": false,
+   "when": "bevel, hard surface, holes in the mesh, open edges, see-through panel",
+   "do": "Count open edges on every finished part, not only on test shapes; keep a bevel narrower than the corner cut it meets.",
+   "came_from": "17 rifle, grenade and truck parts had holes where a wide bevel crossed itself, although four test shapes were closed.",
+   "status": "candidate"
+  },
+  {
+   "id": "texture-follows-real-bevel",
+   "area": "models",
+   "check": "exams/grade_fps_slice.py even_texel_density",
+   "switch": false,
+   "when": "texel density, stretched texture, bevel, chamfer, UV layout",
+   "do": "Give a bevel strip its slanted length in the UV layout: 1.41 times the bevel width at a right angle.",
+   "came_from": "Rifle bevels were laid out at their flat width, so texture density ran from 15.3 to 22.2 px/cm instead of an even 18.2.",
+   "status": "candidate"
+  },
+  {
+   "id": "metal-zero-or-one",
+   "area": "models",
+   "check": "exams/grade_fps_slice.py metal_is_on_or_off",
+   "switch": false,
+   "when": "metalness, painted metal, ORM map, worn edges, PBR",
+   "do": "Paint and coatings get metal 0, bare metal gets 1; draw wear as spots of 1, never as a middle value.",
+   "came_from": "The first grenade had 59% of its surface at metal 0.35; the occlusion and picture checks did not notice.",
+   "status": "candidate"
+  },
+  {
+   "id": "measure-the-posed-skin",
+   "area": "models",
+   "check": "exams/grade_fps_slice.py size_and_ground",
+   "switch": false,
+   "when": "skinned mesh, wheels on the ground, floating or sinking vehicle, bounds",
+   "do": "Measure size and ground contact after moving every point by its bones, not on the stored points.",
+   "came_from": "Wheels sunk 2 cm by their bones passed the first ground check, which read the stored points.",
+   "status": "candidate"
+  },
+  {
+   "id": "validator-is-not-enough",
+   "area": "toolchain",
+   "check": "exams/grade_fps_slice.py --tools gltf_validator",
+   "switch": false,
+   "when": "glTF validator, export check, valid but wrong model",
+   "do": "After the glTF validator, run own checks for sockets, influences, occlusion, clip start and ground contact.",
+   "came_from": "The official validator reported 0 errors on all five broken rifle, grenade and truck files.",
+   "status": "candidate"
+  },
+  {
+   "id": "godot-renames-cycle-clips",
+   "area": "toolchain",
+   "check": "exams/grade_fps_slice.py --tools godot_without_the_script",
+   "switch": false,
+   "when": "Godot import, animation name missing, clip loops by itself, Fire_Cycle, _Loop",
+   "do": "In Godot, avoid clip names ending in Loop or Cycle, or restore name and loop setting in an import script.",
+   "came_from": "Godot 4.8 turned Rifle_Fire_Cycle into a looping clip called Rifle_Fire, and Truck_Wheel_Spin_Loop into Truck_Wheel_Spin.",
+   "status": "candidate"
+  },
+  {
+   "id": "godot-draws-ucx-and-lods",
+   "area": "toolchain",
+   "check": "exams/grade_fps_slice.py --tools godot_without_the_script",
+   "switch": false,
+   "when": "UCX_ collision, LOD0 LOD1 LOD2 in one file, Godot import, Unreal names",
+   "do": "For Godot, turn UCX_ meshes into collision shapes and give each detail level a distance range in an import script.",
+   "came_from": "Godot 4.8 drew all 5 truck hulls and all 3 detail levels on top of each other.",
+   "status": "candidate"
+  },
+  {
+   "id": "fps-before-import",
+   "area": "toolchain",
+   "check": "exams/grade_fps_slice.py --tools blender_reimport",
+   "switch": false,
+   "when": "Blender glTF import, clip length wrong, 24 fps, frame count",
+   "do": "Set the Blender scene to the clip frame rate before importing a glTF file.",
+   "came_from": "Imported into a scene at 24 fps, the 30-frame wheel loop became 24 frames.",
+   "status": "candidate"
   }
  ]
 }

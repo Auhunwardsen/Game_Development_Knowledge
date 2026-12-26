@@ -30,6 +30,11 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 - Going to Unity or Unreal flips handedness: triangle winding and yaw direction reverse.
 - Unreal expects DirectX normal maps (-Y); glTF, Godot and Unity use +Y.
 
+## Names that change on import (Godot 4.8, measured)
+- A clip whose name ends in `Loop` or `Cycle` loops, and loses that word: `Rifle_Fire_Cycle` arrives as `Rifle_Fire`.
+- `UCX_` hulls and `_LOD0` to `_LOD2` meshes are all drawn. [`fps_slice_post_import.gd`](../lab/fps_slice/godot/fps_slice_post_import.gd) fixes names, looping, hulls and detail levels.
+- The glTF validator reports 0 errors on models with a turned socket, a fifth bone influence, no occlusion, a late clip or sunken wheels. Use it next to other checks.
+
 ## Install the free tools
 Use a separate folder for applications and pin versions.
 
