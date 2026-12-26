@@ -394,12 +394,11 @@
   "check": "lab/app_checks.py"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/tracking": {
-  "concept": "Track every point forward and then backward, and drop points that miss their start by more than 1.5 pixels before you average the motion.",
-  "test": "With 30% of the points drifting by 4 to 12 pixels, the camera motion is right within 0.3 pixels; with all points kept it was right in 1 case of 11.",
-  "status": "verified",
+  "concept": "Track every point forward and then backward, and drop points that miss their start by more than 1.5 pixels (starting point).",
+  "test": "The averaged camera motion is within 0.3 pixels of a hand-checked track.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "tracked points drift slide footage camera solve"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/multi-view-geometry": {
@@ -465,8 +464,8 @@
   "updated": "2026-12-25"
  },
  "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/clothing": {
-  "concept": "Copy the body weights to cloth that lies on the skin, offset 4 to 8 mm outward. Keep the bend zone longer than limb radius x bend angle in radians (6 cm x 1.57 = 9.4 cm), or the inside folds through itself.",
-  "test": "Bend to 90 degrees: no cloth point goes under the skin. Cloth with its own softer weights goes under every time.",
+  "concept": "Copy the body weights to cloth that lies on the skin, offset 4 to 8 mm outward. Make the bend zone at least 1.3 x limb radius x bend angle in radians (6 cm at 90 degrees: 12 cm), or the inside folds through itself.",
+  "test": "Bend to 90 degrees: no cloth point goes under the skin. At a factor of 1.0 one case in eight failed; from 1.25 up none did.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -521,20 +520,18 @@
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/state-variants": {
   "concept": "Give every state of a prop (open, closed, broken) the same origin and the same order of material slots. For a door or lid the origin is the hinge; letting each state use its own middle makes it jump when swapped.",
-  "test": "Swap the states: the hinge corner moves less than 0.01 mm. With each state centered on itself it moves by more than 1 cm.",
-  "status": "verified",
+  "test": "Swap the states: the hinge corner moves less than 1 mm.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "door chest jumps shifts when swapped open closed model broken version"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/attachment-points": {
   "concept": "Before export, move and turn each held item so its grip sits at the origin with one fixed axis rule. Then item world transform = socket transform, with no offset per item.",
-  "test": "Any item on any socket lands within 0.001 mm of its place with no offset; items attached as modelled miss by more than 1 cm.",
-  "status": "verified",
+  "test": "Any item on any socket lands within 1 mm with no offset of its own.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "every weapon needs own offset hand socket grip rotated wrong"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/collisions": {
@@ -566,11 +563,10 @@
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment/virtual-equipment-attachment": {
   "concept": "Move an item between sockets with an ease u*u*(3-2u) over 8 to 15 frames at 60 fps. The fastest frame then covers 1.5 / frames of the way.",
-  "test": "No frame moves the item more than 1.5 times the even step. Switching the parent in one frame moves it the whole way.",
-  "status": "verified",
+  "test": "No frame moves the item more than 1.5 times the even step.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "sword gun item pops snaps teleports into hand from back"
  },
  "game-dev/geometry-and-asset-modeling/fictional-equipment/game-only-cooldown-feedback": {
@@ -646,15 +642,14 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/constraints": {
-  "concept": "Give each elbow and knee its own bend limit inside the solver (0 to 145 degrees in our test), and choose the bend side from that limit. A free solver with the limit applied afterwards misses the target or bends the wrong way in about half the cases.",
-  "test": "For any target reached by a legal pose, the hand is within 1 cm and the joint stays in range.",
-  "status": "verified",
+  "concept": "Give each elbow and knee its own bend limit inside the solver, and choose the bend side from that limit instead of clamping afterwards.",
+  "test": "For any target a legal pose can reach, the hand is within 1 cm and every joint stays in range.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
   "exams": [
    "biped/knees_bend_forward"
   ],
-  "check": "tools/drill.py (small simulation)",
   "said_as": "knee elbow bends backwards ik flips hyperextend"
  },
  "game-dev/rigging-and-animation/skeletal-rigging/corrective-shapes": {
@@ -735,11 +730,10 @@
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn": {
   "concept": "Stopping distance is speed x speed / (2 x braking): 5 m/s with 10 m/s2 takes 1.25 m. Scale the stop clip travel to that number.",
-  "test": "The clip ends within 2 cm of the controller. A clip played as made was right in 1 case of 47.",
-  "status": "verified",
+  "test": "The clip ends within 2 cm of the controller.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "slides on ice when stopping keeps moving after letting go brake distance skid"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes": {
@@ -873,7 +867,7 @@
  },
  "game-dev/rigging-and-animation/cinematic-stunts/balance": {
   "concept": "A body stays up if its center plus speed / sqrt(9.81 / leg length) is over the foot. Position alone is not enough: at 0.5 m/s and 0.95 m legs that point is 16 cm ahead.",
-  "test": "Predicts whether a body falls within 1.5 s. Looking only at the center was right in 56% of cases, close to guessing. Cases within 2 cm of the edge are not counted.",
+  "test": "Predicts whether a swinging body falls within 2 s when it is more than 2 cm from the edge. Looking only at the center was right in 57% of cases, close to guessing.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -997,11 +991,10 @@
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/interruption": {
   "concept": "Give every move one exit function that stops its effects and sounds, and call it for each way out: finished, cancelled, hit or removed.",
-  "test": "After 60 random frames with cancels, the count of running effects is 0. Cleaning up only at the normal end left some in 99% of runs.",
-  "status": "verified",
+  "test": "After random cancels the count of running effects is 0.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "effect fire trail sound keeps playing after attack cancelled stuck"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions": {
@@ -1078,7 +1071,7 @@
  },
  "game-dev/rigging-and-animation/motion-systems/motion-capture-cleanup": {
   "concept": "Clean in this order: swapped markers, short gaps, then light smoothing (3 frames at 120 fps). A smooth curve cannot rebuild a gap over a foot landing; take that from another take or set the contact by hand.",
-  "test": "Peak landing speed stays within 15% and position within 2 cm of the truth. Strong smoothing before the swap is fixed fails both.",
+  "test": "Peak landing speed stays within 15% and position within 2 cm of the truth. Strong smoothing before the swap is fixed misses position every time and peak speed in about half the cases.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -1105,14 +1098,13 @@
  },
  "game-dev/rigging-and-animation/motion-systems/root-motion": {
   "concept": "Let one owner move the body, code or clip, never both. When code moves it, play the clip at wanted speed / clip speed, or the feet slide.",
-  "test": "Travel is within 1% of speed x time and the feet cover the same ground; with both owners the body goes too far.",
-  "status": "verified",
+  "test": "Travel is within 1% of speed x time and the feet cover the same ground.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
   "exams": [
    "runtime/feet_stay_planted_in_engine"
   ],
-  "check": "tools/drill.py (small simulation)",
   "said_as": "moves twice too fast root and code both move character slides"
  },
  "game-dev/rigging-and-animation/motion-systems/motion-matching": {
@@ -1220,13 +1212,12 @@
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain": {
   "concept": "Where a fine terrain tile meets a coarser one, move the extra border points onto the coarse edge: height = straight line between the coarse points. Otherwise holes open along the seam.",
-  "test": "The seam gap is 0 at every border point; left alone it reached more than 1 cm in over 99% of cases.",
-  "status": "verified",
+  "test": "The gap at every border point is 0.",
+  "status": "draft",
   "sources": [
    "e2f21562a8f3e27daa1f98f9e9f3b9a6022b741bd5c4558548cf586f7a1644fd"
   ],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "cracks holes gaps between terrain chunks tiles far away lod seam"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits": {
@@ -1551,11 +1542,10 @@
  },
  "game-dev/materials-and-rendering/materials-shaders/decals": {
   "concept": "Fade a decal by the angle between its direction and the surface: full below 49 degrees, gone at about 69 degrees (cosine 0.65 to 0.35). Stretch is 1 / cosine.",
-  "test": "No visible decal is stretched 3 times or more. Without the fade 1 in 5 was.",
-  "status": "verified",
+  "test": "No visible decal is stretched 3 times or more.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "bullet hole decal stretched smeared corner wall"
  },
  "game-dev/materials-and-rendering/materials-shaders/procedural-materials": {
@@ -1628,7 +1618,7 @@
  },
  "game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing": {
   "concept": "Temporal smoothing must read the old image where the point was: old position = position - motion vector. Every moving object, bone and scrolling material must write one.",
-  "test": "An edge moving 1 to 4 pixels per frame with 90% history is off by under 2% on average; without motion vectors every case was over.",
+  "test": "An edge moving 0.3 to 4 pixels per frame with 90% history is off by under 8% on average. Without motion vectors every case was over.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -1637,13 +1627,12 @@
  },
  "game-dev/materials-and-rendering/rendering-pipeline/gpu-compute": {
   "concept": "Dispatch (size + group - 1) / group groups in whole numbers, for each axis. For 1080 rows and groups of 8 that is 135; for 1081 it is 136.",
-  "test": "Every pixel is covered for any size. Rounding down covered everything in 1 of 70 random sizes.",
-  "status": "verified",
+  "test": "Every pixel is written for sizes that are not a multiple of the group.",
+  "status": "draft",
   "sources": [
    "8ecea79bb860f2c3307c70a11c74318989b25ea799021a0fbd68797202850b47"
   ],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "compute shader black strip edge missing pixels right bottom"
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics": {
@@ -1707,11 +1696,10 @@
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/cutscene-transitions": {
   "concept": "Blend camera angles the short way: difference = ((b - a + 180) mod 360) - 180 degrees.",
-  "test": "No blend turns more than 180 degrees. Plain blending of the angles went the long way in 1 case of 4.",
-  "status": "verified",
+  "test": "No blend turns more than 180 degrees.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "cutscene camera spins around rotates wrong way long way"
  },
  "game-dev/materials-and-rendering/vfx-particles": {
@@ -1891,8 +1879,8 @@
   ]
  },
  "game-dev/audio-and-music/audio-modeling/signal-processing": {
-  "concept": "To make a sound clearer, cut the problem range first (often 200 to 500 Hz). A boost of 6 to 9 dB needs that much free headroom.",
-  "test": "A cut keeps the peak within 10% of before. The same clarity by boosting 3 and 9 kHz raised it by more in 98% of cases.",
+  "concept": "Cut problem frequencies before boosting pleasant ones. A boost of 6 to 9 dB raises the peak and needs that headroom; a cut does not. Where the mud sits differs per sound; 200 to 500 Hz is a starting point.",
+  "test": "A 6 to 9 dB cut keeps the peak within 10% of before; boosts of that size at 3 and 9 kHz went over in 98% of cases.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -2095,7 +2083,7 @@
  },
  "game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing": {
   "concept": "Test adaptive music by changing state at thousands of random times and between random pairs. Faults hide in one pair of states at one moment of the bar.",
-  "test": "12,000 random changes found a planted fault that needs one of 6 pairs in the last 0.1 to 0.4 s of a 2 s bar in all 300 runs; a fixed walk through the states never did.",
+  "test": "12,000 random changes found a planted fault that needs one of 6 pairs in the last 0.1 to 0.4 s of a 2 s bar in every run; a fixed walk through the states never did.",
   "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
@@ -2818,12 +2806,11 @@
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls": {
-  "concept": "Bank toward the target in proportion to the heading error and stop at 60 degrees. Let the bank make the turn.",
-  "test": "The heading settles within 3 degrees in 25 s and bank stays under 61 degrees. Without the limit that held in 1 case of 4.",
-  "status": "verified",
+  "concept": "Bank toward the target in proportion to the heading error, up to about 60 degrees (starting point), and let the bank make the turn.",
+  "test": "The heading settles within 3 degrees and bank stays under 61 degrees.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "plane ship flips rolls over circles target chase"
  },
  "game-dev/physics-and-vehicles/vehicles/boats": {
@@ -3337,11 +3324,10 @@
  },
  "game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts": {
   "concept": "Anchor each element to the nearest safe corner or edge (5% inside the screen) and scale it by screen height / 1080.",
-  "test": "At six sizes from 1280 x 720 to 3440 x 1440 the element is inside the safe area and at its corner. Fixed pixel positions were right at 1920 x 1080 only.",
-  "status": "verified",
+  "test": "At six sizes from 1280 x 720 to 3440 x 1440 the element is inside the safe area and at its corner.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "ui hud off screen ultrawide 4k tiny buttons cut off resolution"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/assist-settings": {
@@ -3460,11 +3446,10 @@
  },
  "game-dev/engine-architecture/data-architecture/data-driven-design": {
   "concept": "Check every row at build time: type, range, unique ID and that each link points to an existing ID. Stop the build on the first fault.",
-  "test": "A planted fault of any of the four kinds is always found. Testing 8 of 30 rows by playing found it in 1 case of 4.",
-  "status": "verified",
+  "test": "Plant one fault of each kind: the build stops on all four.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "spreadsheet table wrong number typo broke items shop json csv"
  },
  "game-dev/engine-architecture/data-architecture/schema-versions": {
@@ -4723,6 +4708,7 @@
   ],
   "updated": "2026-12-26",
   "exams": [
+   "godot_scene/clips_move_their_part",
    "godot_scene/engine_name_suffixes",
    "godot_scene/scale_is_applied"
   ],
@@ -5911,11 +5897,10 @@
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/climb/networked-climbing-hand-contact-on-moving-platforms": {
   "concept": "Send a grip as platform ID plus position in the platform's own space, rounded to 1 mm. The receiver turns it back with the platform position it has now.",
-  "test": "At 50 to 150 ms delay and 1 to 4 m/s the hand is within 1 cm of the ledge. World positions missed every time.",
-  "status": "verified",
+  "test": "At 150 ms of delay the hand is within 1 cm of the ledge.",
+  "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "check": "tools/drill.py (small simulation)",
   "said_as": "hand floats off ledge moving platform other player online"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/interpolation/velocity-aware-interpolation-under-noise": {
@@ -7282,7 +7267,7 @@
  },
  "game-dev/application-toolchains/asset-libraries-formats/gltf/byte-weights-add-to-255": {
   "concept": "When weights are stored as bytes, round down and give the rest to the largest one, so the four add to exactly 255.",
-  "test": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+  "test": "0 validator errors; rounding each weight on its own gave 65 on one small mesh.",
   "status": "verified",
   "sources": [
    "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"

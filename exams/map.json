@@ -172,5 +172,6 @@
  "stem_set/stems_same_length": {"proves": [], "partly_tests": ["ardour/interoperability"]},
  "stem_set/stems_add_up_to_the_mix": {"proves": [], "partly_tests": ["ardour/validation"]},
  "rule_tables/layers_agree_both_ways": {"proves": [], "partly_tests": ["godot/areas-report-static-bodies"]},
- "rule_tables/level_can_be_finished": {"proves": [], "partly_tests": ["procedural-generation/dungeon-topology"]}
+ "rule_tables/level_can_be_finished": {"proves": [], "partly_tests": ["procedural-generation/dungeon-topology"]},
+ "godot_scene/clips_move_their_part": {"proves": [], "partly_tests": ["game-engines/godot/interoperability"]}
 }

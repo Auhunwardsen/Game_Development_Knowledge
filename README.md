@@ -99,9 +99,10 @@ tools/run_auto_loop.sh --dry-run --runs 3               # only shows the prompts
 tools/run_auto_loop.sh --agent codex --runs 25          # or claude, gemini
 ```
 
-- After each run it checks the audit, the tests and the harness. Pass: one commit. Fail: everything that run changed is deleted. It stops after 3 failures in a row.
-- Commit your own work first; it refuses to start otherwise.
-- It never pushes. Look at `git log`, then run `python3 harness/sync.py finish "Auto loop"`.
+- After each run it checks the audit, the tests and the harness. Pass: one commit. Fail: that run is undone. It stops after 3 failures in a row.
+- It works in its own folder next to this one, on a new branch `auto-loop/DATE` made from your last commit. Your folder and your unsaved work are never touched.
+- A run that changes the tests, the gates or `harness/benchmarks.json` is refused.
+- It never pushes. At the end it says how to look at the work, merge it and share it.
 - Options: `--seed N`, `--branch rigging`, `--max-fails N`. Each run may take up to an hour (`RUN_TIMEOUT` in seconds) and uses your own agent account and its limits.
 - Agents keep their own permission limits, so a run can fail because a command was not allowed. Add options with `AGENT_ARGS`. Gemini's edit mode may refuse shell commands this way.
 - It needs Bash (on Windows: WSL or Git Bash).

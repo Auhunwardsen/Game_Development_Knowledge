@@ -2,18 +2,19 @@
 Newest first. One entry per rerun, including runs that found nothing.
 
 ## 2026-12-26, deep expansion, first part
-- Batch 0013: 18 stress checks, 20 drafts hardened, 22 new skills (tree version 13), 10 new checks with 20 broken twins, 6 more twins for old graders, 20 drills (160 in total), 7 new sources, 8 candidate lessons. 558 of 817 skills verified.
-- Seeds 931-938: 197 checks, 1,576 of 1,576 passed, 2,008 of 2,008 broken twins caught.
+- Batch 0013: 18 stress checks, 20 drafts rewritten (9 verified), 22 new skills (tree version 13), 10 new checks with 27 broken twins, 6 more twins for old graders, 9 drills (144 in total), 7 new sources, 8 candidate lessons. 542 of 817 skills verified.
+- Seeds 941-948 on the final code: 198 checks, 1,584 of 1,584 passed, 2,104 of 2,104 broken twins caught.
 - Lookup with messy prompts: 5 to 19 of 25 on a set opened once.
-- Fewer drafts than asked: 20 instead of 50 to 60. 16 drills were thrown away because they could not fail. See the shortfall.
+- The independent check refused the first version: 16 skills went back to draft, 12 broken files had passed the new graders, and the loop runner could delete files saved while it ran. All corrected; details in the batch.
+- Fewer drafts than asked: 20 instead of 50 to 60. 27 of 36 drills were thrown away because they could not fail. See the shortfall.
 
 ## 2026-12-26, unattended loop runner
-- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and 10 tests with stand-in agents. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
+- New: `tools/run_auto_loop.sh`, `tools/pick_random_prompt.py`, the read-only `skill-researcher` agent and 12 tests with stand-in agents. Since batch 0013 it works in its own folder. Dry run of 25 prompts works. The loop itself was not started, and no real agent was run through it.
 - `tests/__init__.py` was added because `python3 -m unittest` alone found 0 tests before.
 - 531 leaves are drafts or shallow (no number, or resting on a source only).
 
 ## 2026-12-26, cloud 3D sprint 1 of 3
-- 15 drafts verified in mesh export, rigging, engine rules and budgets; 516 of 795 verified. New exam `mesh3d` (9 checks, 18 broken twins), 8 real-program checks, 9 drills (140 in total). Batch 0012.
+- 15 drafts verified in mesh export, rigging, engine rules and budgets; 516 of 795 verified (5 went back to draft in batch 0013). New exam `mesh3d` (9 checks, 20 broken twins), 8 real-program checks, 9 drills (140 in total). Batch 0012.
 - Seeds 921-928: 187 checks, 1,496 of 1,496 passed, 1,800 of 1,800 broken twins caught.
 - Learned: a clean glTF validator report says nothing about size, winding, UVs or holes; Godot's import returns success with a broken file; Blender's default FBX armature has scale 100.
 - Three drills failed at first; the rules now state those limits. No new sources or data (see shortfall).

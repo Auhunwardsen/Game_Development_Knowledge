@@ -67,6 +67,7 @@ def skin_loop(path,b,r,F=None):
  for i in range(J):
   a=np.radians(b['sway_deg'])*np.sin(ph+.25*i)
   if F=='loop_pops' and i==1:a[-1]+=np.radians(12)
+  if F=='last_bone_jumps_for_a_frame' and i==J-1:a[N//2]+=np.radians(70)
   if F=='last_frame_held':a=np.r_[a[:-2],a[0],a[0]] if i==0 else np.r_[a[:-2],a[-1],a[-1]]
   tr[i+1]=dict(rotation=quat(0,a))
  pack(path,nodes,[[dict(v=p['v'],f=p['f'],n=p['n'],uv=p['uv'],joints=p['skin'][0][0],weights=p['skin'][0][1])]],skins=[(list(range(1,J+1)),ib)],clips=[('sway-loop',t,tr)])
@@ -83,7 +84,7 @@ def godot_scene(path,b,r,F=None):
  if F=='loop_misspelled':spin='spin-looping'
  if F=='one_shot_ends_in_loop':lid='open_backloop'
  nodes=[dict(name=n,mesh=i,**({'scale':s[i]} if i in s else {}),**({'translation':x} if x else {})) for i,(n,x) in enumerate(((b['body'],None),(col,None),('Wheel',[0,h/2,d/2+.06]),('Lid',[0,h,-d/2])))];t=np.linspace(0,1,9)
- clips=[(spin,t,{2:dict(rotation=quat(2,2*np.pi*t))}),(lid,t,{3:dict(rotation=quat(0,-np.radians(100)*t))})]
+ clips=[(spin,t,{2:dict(rotation=quat(2,2*np.pi*t*(F!='clip_without_movement')))}),(lid,t,{2 if F=='clip_drives_another_part' else 3:dict(rotation=quat(0,-np.radians(100)*t))})]
  pack(path,nodes,[[dict(v=v,f=f,n=normals(v,f))] for v,f in parts],clips=clips)
 
 def lathe(sides,rings,b):
@@ -102,6 +103,8 @@ def lod_switch(d,b,r,F=None):
  K=b['screen_height_px']/(2*math.tan(math.radians(b['fov_deg'])/2));dist=[G.gap(L[0],x)*K/.8 for x in L[1:]] # aim for 0.8 pixel
  dist[1]=max(dist[1],dist[0]*1.2)
  if F=='switches_far_too_early':dist=[x/4 for x in dist]
+ if F=='distances_in_centimeters':dist=[x*100 for x in dist]
+ if F=='lower_levels_inside_out':L[1:]=[(v,f[:,::-1]) for v,f in L[1:]]
  if F=='distance_for_a_wider_view':w=math.radians(b['fov_deg']+20)/2;dist=[x*math.tan(math.radians(b['fov_deg'])/2)/math.tan(w) for x in dist]
  pack(d/'lods.glb',[dict(name=f'LOD{i}',mesh=i) for i in range(3)],[[dict(v=v,f=f,n=normals(v,f))] for v,f in L]);(d/'switch.json').write_text(json.dumps(dict(distance_m=[round(x,3) for x in dist]))+'\n')
 
@@ -110,7 +113,7 @@ def briefs(seed):
  r=np.random.default_rng([seed,31]);u=lambda a,b:round(float(r.uniform(a,b)),3);T=int(r.choice([512,1024]))
  return dict(uv_sheet=dict(size_m=[u(.5,1.5),u(.5,1.5),u(.5,1.5)],texture_size=T,padding_px=T//128,density_spread=.2,max_stretch=1.2),
   skin_loop=dict(joints=int(r.integers(5,9)),height_m=u(1,2),cycle_frames=int(r.integers(24,49)),fps=30,sway_deg=u(8,16)),
-  godot_scene=dict(body=str(r.choice(['Pump','Lathe','Oven','Safe'])),body_m=[u(.6,1.4),u(.8,1.6),u(.6,1.2)],collider='convex, hidden',loops=['spin'],once=['open']),
+  godot_scene=dict(body=str(r.choice(['Pump','Lathe','Oven','Safe'])),body_m=[u(.6,1.4),u(.8,1.6),u(.6,1.2)],collider='convex, hidden',loops=['spin'],once=['open'],moves=dict(spin='Wheel',open='Lid')),
   lod_switch=dict(radius_m=u(.2,.5),height_m=u(.6,1.8),screen_height_px=int(r.choice([1080,1440])),fov_deg=int(r.integers(45,76)),max_error_px=1,max_triangle_share=.6,sides_rings=[[64,32],[32,16],[16,8]]))
 def main(O,seed,only=None):
  import grade_mesh3d as G

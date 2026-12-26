@@ -112,7 +112,7 @@ def skinned(w,name,times=None,weights=None):
  if times:a=J['accessors'][J['animations'][0]['samplers'][0]['input']];o=J['bufferViews'][a['bufferView']]['byteOffset'];t=np.frombuffer(bytes(B[o:o+4*a['count']]),'<f4').copy();t[3]=t[2];B[o:o+4*a['count']]=t.tobytes()
  if weights:
   k=J['meshes'][0]['primitives'][0]['attributes']['WEIGHTS_0'];a=J['accessors'][k];v=J['bufferViews'][a['bufferView']];o=v['byteOffset'];x=np.frombuffer(bytes(B[o:o+16*a['count']]),'<f4').reshape(-1,4);q=np.floor(x*255).astype(int);q[np.arange(len(q)),q.argmax(1)]+=(255-q.sum(1)) if weights=='fixed' else 0
-  if weights!='fixed':q=np.round(x*254).astype(int)
+  if weights!='fixed':q=np.round(x*255).astype(int)
   d=q.astype('u1').tobytes();B[o:o+len(d)]=d;v['byteLength']=len(d);a.update(componentType=5121,normalized=True)
  j=json.dumps(J).encode();j+=b' '*(-len(j)%4);p.write_bytes(struct.pack('<4sII',b'glTF',2,28+len(j)+len(B))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(B),0x004E4942)+B);return validate(p)
 @check('key_times_always_rise','gltf-validator','node')

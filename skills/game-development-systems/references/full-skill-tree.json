@@ -8611,11 +8611,11 @@
       "reference_increment": 10000,
       "reference_wave": 1,
       "session_target": 1000,
-      "scope": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+      "scope": "0 validator errors; rounding each weight on its own gave 65 on one small mesh.",
       "added_in_version": 13,
       "concept": "When weights are stored as bytes, round down and give the rest to the largest one, so the four add to exactly 255.",
       "failure_mode": "The validator reports ACCESSOR_WEIGHTS_NON_NORMALIZED and the skin shrinks a little.",
-      "verification_check": "0 validator errors; rounding each weight alone gave 325 on one small mesh.",
+      "verification_check": "0 validator errors; rounding each weight on its own gave 65 on one small mesh.",
       "source_ref": "source:0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
     },
     {

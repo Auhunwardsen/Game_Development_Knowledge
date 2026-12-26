@@ -89,7 +89,7 @@
   "byte_weights_add_to_255": {
    "recommended": true,
    "wrong_way": false,
-   "detail": "weights rounded one by one: ACCESSOR_WEIGHTS_NON_NORMALIZED on 325 points; put the remainder on the largest weight"
+   "detail": "weights rounded one by one: ACCESSOR_WEIGHTS_NON_NORMALIZED on 65 points; put the remainder on the largest weight"
   }
  },
  "skipped": [],

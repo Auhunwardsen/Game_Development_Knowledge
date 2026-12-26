@@ -2,7 +2,7 @@
 import json,math,pathlib,re,shutil,sys,time
 import numpy as np
 from PIL import Image,ImageDraw
-from glb import Glb,weld,areas
+from glb import Glb,weld,areas,volume,open_edges
 from grade_interchange import guard,prims
 import toolbox
 
@@ -52,12 +52,13 @@ def skin_loop(path,b):
  A=g.j['animations'];assert A;w=0.;pose=0.
  for a in A:
   t=max(float(g.acc(s['input']).max()) for s in a['samplers']);T,P=g.clip(a['name'],b['fps']);V=np.array([g.skin(g.nodes[N[0]].get('name',str(N[0])),p) for p in P[:2]+P[-2:]]);assert len(P)==b['cycle_frames']+1 and abs(t-b['cycle_frames']/b['fps'])<1e-3,'length'
-  full=np.array([[x[:3,3] for x in (g.world(p)[j] for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints'])] for p in P]);assert np.ptp(full,axis=0).max()>.01,'nothing moves'
+  full=np.array([[q for x in (g.world(p)[j] for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints']) for q in (x[:3,3],*(x[:3,3]+.1*x[:3,a] for a in range(3)))] for p in P]) # joints and a point 10 cm along each of their axes, so a turn of the last bone counts;assert np.ptp(full,axis=0).max()>.01,'nothing moves'
   pose=max(pose,float(np.linalg.norm(V[-1]-V[0],axis=1).max()));d=np.diff(full,axis=0);acc=np.linalg.norm(np.diff(d,axis=0),axis=2).max(1);seam=float(np.linalg.norm(d[0]-d[-1],axis=1).max());w=max(w,seam/max(float(np.median(acc)),1e-9))
   inner=float(acc.max()/max(np.median(acc),1e-9));w=max(w,inner)
+  own=np.array([[Glb.mat(*(p.get(j) or g.trs(j)))[:3,:3].T*.1 for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints']] for p in P]);k=np.linalg.norm(np.diff(own,2,axis=0),axis=3).max(2);w=max(w,float((k.max(0)/np.maximum(np.percentile(k,85,axis=0),3e-4)).max())) # each joint against its own usual change, so a jump is not hidden by a fast chain
  add(SK[1],round(w,2),f'speed change per frame, at the seam and inside, at most 3 times the usual one; first and last pose within 1 mm (got {pose*1000:.2f})',w<=3 and pose<.001);return C
 
-GS=['engine_name_suffixes','scale_is_applied']
+GS=['engine_name_suffixes','scale_is_applied','clips_move_their_part']
 COL=re.compile(r'[-$_](convcolonly|colonly|convcol|col)(?:[._]\d+)?$',re.I);DIGITS=re.compile(r'[._]\d+$')
 def loops(n):
  """The rule Godot 4.8 follows (measured): a clip loops if its name starts or ends with loop or cycle, before any .001."""
@@ -67,7 +68,7 @@ def godot_scene(path,b):
  g=Glb(path);C=[];add=lambda n,v,l,k:C.append((n,v,l,bool(k)));bad=[];W=g.world();M=[n for n in g.nodes if 'mesh' in n];col=[n['name'] for n in M if (m:=COL.search(n['name'])) and m[1].lower()=='convcolonly'];other=[n['name'] for n in M if n['name'] not in col]
  if len(col)!=1:bad.append(f'{len(col)} hidden convex colliders')
  if b['body'] not in other:bad.append('no visible '+b['body'])
- bad+=[n+' would be drawn' for n in other if re.match(r'(UCX|UBX|USP|UCP)_',n) or 'coll' in n.lower() or COL.search(n)]
+ bad+=[n+' would be drawn' for n in other if re.match(r'(UCX|UBX|USP|UCP)_',n) or re.search(r'collision|collider|hitbox|(^|[-_ ])col([-_ .]|$)',n,re.I) or COL.search(n)]
  A=[a['name'] for a in g.j.get('animations',[])];find=lambda k:[a for a in A if re.match(re.escape(k)+r'(?![a-z])',a,re.I)]
  for kind,want in (('loops',True),('once',False)):
   for k in b[kind]:
@@ -76,6 +77,14 @@ def godot_scene(path,b):
    elif loops(m[0])!=want:bad.append(f'{m[0]} '+('does not loop' if want else 'loops'))
  if len(A)!=len(b['loops'])+len(b['once']):bad.append('extra clips')
  add(GS[0],bad or 'ok','one hidden -convcolonly collider, no collider that would be drawn, loops named -loop, single-play clips not',not bad)
+ still=[]
+ for k,part in b['moves'].items():
+  a=next((a for a in g.j.get('animations',[]) if re.match(re.escape(k)+r'(?![a-z])',a['name'],re.I)),None);T=set()
+  for c in a['channels'] if a else ():
+   v=g.acc(a['samplers'][c['sampler']]['output']).astype(float)
+   if np.abs(v-v[0]).max()>1e-3:T.add(g.nodes[c['target']['node']].get('name'))
+  if T!={part}:still.append(f'{k} moves {sorted(map(str,T)) or "nothing"}')
+ add(GS[2],still or 'ok','each clip moves its own part and nothing else',not still)
  off=[n.get('name') for i,n in enumerate(g.nodes) if np.abs(np.linalg.svd(W[i][:3,:3],compute_uv=False)-1).max()>1e-3 or np.linalg.det(W[i][:3,:3])<0]
  by={n['name']:i for i,n in enumerate(g.nodes) if 'mesh' in n}
  def size(n):v=g.mesh(n,True)['v'];return v.min(0),v.max(0)
@@ -100,14 +109,14 @@ def lod_switch(path,b):
  L=[]
  for i in range(n):m=g.mesh(f'LOD{i}',True);u,f=weld(m['v'],m['f']);f=f[areas(u,f)>1e-12];used=np.unique(f);L.append((u[used],np.searchsorted(used,f)))
  K=b['screen_height_px']/(2*math.tan(math.radians(b['fov_deg'])/2));px=[gap(L[0],x)*K/q for x,q in zip(L[1:],s)];size=np.ptp(L[0][0],axis=0);same=np.allclose(size,[2*b['radius_m'],b['height_m'],2*b['radius_m']],rtol=.35)
- add(LS[0],[round(x,2) for x in px],f"distance from LOD0's surface, seen at each switch, at most {b['max_error_px']} pixel at {b['screen_height_px']} px and {b['fov_deg']} degrees; distances rise",max(px)<=b['max_error_px'] and all(y>x for x,y in zip(s,s[1:])) and same)
- t=[len(f) for _,f in L];add(LS[1],t,f"each level at most {b['max_triangle_share']:.0%} of the one before",t[-1]>0 and all(y<=b['max_triangle_share']*x for x,y in zip(t,t[1:])));return C
+ add(LS[0],[round(x,2) for x in px],f"distance from LOD0's surface, seen at each switch, 0.1 to {b['max_error_px']} pixel at {b['screen_height_px']} px and {b['fov_deg']} degrees; distances rise",min(px)>=.1 and max(px)<=b['max_error_px'] and all(y>x for x,y in zip(s,s[1:])) and same)
+ t=[len(f) for _,f in L];add(LS[1],t,f"each level at most {b['max_triangle_share']:.0%} of the one before, all closed solids with the outside facing out",t[-1]>0 and all(volume(u,f)>0 and open_edges(f)==0 for u,f in L) and all(y<=b['max_triangle_share']*x for x,y in zip(t,t[1:])));return C
 GRADE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch)
 EXT=dict(uv_sheet='.glb',skin_loop='.glb',godot_scene='.glb',lod_switch='')
 FAULTS=dict(uv_sheet=dict(islands_stacked=UV[0],islands_overlap_by_a_sliver=UV[0],half_a_percent_overlap=UV[0],no_gap_between_islands=UV[1],gap_two_texels_short=UV[1],one_island_three_times_smaller=UV[2],one_island_squeezed_one_way=UV[2]),
- skin_loop=dict(bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
- godot_scene=dict(collider_without_suffix=GS[0],collider_named_for_unreal=GS[0],loop_misspelled=GS[0],one_shot_ends_in_loop=GS[0],scale_left_on_the_collider=GS[1],part_mirrored_by_scale=GS[1]),
- lod_switch=dict(switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]))
+ skin_loop=dict(last_bone_jumps_for_a_frame=SK[1],bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
+ godot_scene=dict(collider_without_suffix=GS[0],collider_named_for_unreal=GS[0],loop_misspelled=GS[0],one_shot_ends_in_loop=GS[0],scale_left_on_the_collider=GS[1],part_mirrored_by_scale=GS[1],clip_without_movement=GS[2],clip_drives_another_part=GS[2]),
+ lod_switch=dict(distances_in_centimeters=LS[0],lower_levels_inside_out=LS[1],switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]))
 
 # ---- Tier B: real programs. Each one also shows the common mistake failing.
 def made(w):

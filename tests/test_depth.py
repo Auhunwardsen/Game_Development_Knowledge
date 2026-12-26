@@ -14,6 +14,16 @@ class Depth(unittest.TestCase):
   import grade_depth as G
   for k,F in G.FAULTS.items():
    for c in set(F.values()):self.assertGreaterEqual(sum(v==c for v in F.values()),2,(k,c))
+ def test_valid_variations_are_not_refused(self):
+  import re,tempfile,grade_depth as G,make_depth as M,grade_mesh3d as A,make_mesh3d as B
+  with tempfile.TemporaryDirectory() as t:
+   d=pathlib.Path(t);M.main(d,5);b=json.loads((d/'depth.json').read_text());ok=lambda k,p:self.assertEqual([c for c in G.GRADE[k](p,b[k]) if not c[3]],[])
+   r=json.loads((d/'rule_tables.json').read_text())
+   for x in r['rooms']:
+    if x['lock'] is None:del x['lock']
+   (d/'r.json').write_text(json.dumps(r));ok('rule_tables',d/'r.json')
+   f=d/'shader_bind/material.frag';s=f.read_text();n=re.search(r'\[(\d+)\]',s)[1];f.write_text(s.replace(f'[{n}]','[BANDS]').replace('layout(std140',f'const int BANDS = {n};\nlayout(std140',1));ok('shader_bind',d/'shader_bind')
+   B.main(d,5);g=json.loads((d/'mesh3d.json').read_text())['godot_scene'];g['body']='Collar';B.godot_scene(d/'c.glb',g,None);self.assertEqual([c for c in A.GRADE['godot_scene'](d/'c.glb',g) if not c[3]],[])
  def test_everyday_words_find_skills(self):
   import context
   x=context.Index();e=context.everyday(x) or x;w=context.weights();hit=lambda f:sum(any(any(g in i.split('/',1)[1] for g in G) for i in e.rank(q,w)[:3]) for q,G in j(f));self.assertGreaterEqual(hit('harness/messy_requests.json'),18);self.assertGreaterEqual(hit('harness/sealed_requests_5.json'),17)

@@ -16,7 +16,7 @@ Covers skeletons, skin weights, creature morphology and rig export. Primary cate
 - A quadruped walk lands LH, LF, RH, RF with starts over 0.15 cycle apart; a trot lands diagonal pairs within 6% of the cycle. [T] (exam thresholds)
 - A swimmer's tail swings at least 2 times as far as its head, with later segments lagging. [T] (exam thresholds)
 - In Unreal, IK solvers run in list order: limbs last, and every goal must be connected to a solver. [D] ([0009](../../training/suite/batches/0009/README.md))
-- Put joint limits inside the solver; limits applied afterwards failed in about half the cases. [T] ([0012](../../training/suite/batches/0012/README.md))
+- Put joint limits inside the solver; limits applied afterwards failed in about half the cases. [S] ([0012](../../training/suite/batches/0012/README.md))
 
 ## Across engines
 | Topic | Godot | Unreal | Unity |
