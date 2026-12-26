@@ -1,6 +1,14 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, merge of the evening run into the upgrade
+- Why: pull request 5 put the upgrade on `main` without the evening run, which had finished meanwhile on `learned/latest`. This merge keeps both. Details: `docs/UPGRADE_CHECKPOINT.md`.
+- Result: tree version 11 with 793 skills (475 verified, 318 draft), 319 sources, 71 tests pass. The upgrade's batch record is now 0010.
+- Exam round after the merge, seeds 851-858: 172 checks, 1,376 of 1,376 passed, 1,488 of 1,488 broken twins caught. Tier B: 21 PASS, 0 FAIL, 2 SKIPPED (Unreal, dxc).
+- Limits changed since the start of the upgrade: step sounds 70 to 40 ms (stricter). The texture seam limit stays 1.6 but is compared with the largest step nearby, which is more lenient on textures with strong detail; planted seams start at 9.9. The size cap of a context pack in the tests went from 6,000 to 7,000 characters.
+- Audit: agent A done, agent B approved before the merge, agent C refused once because this entry was missing.
+- Next: the first run with the new procedure, batch 0011.
+
 ## 2026-12-25, agent-agnostic upgrade requested by the user
 - Seven phases, each checked by a separate read-only agent before the next. Every first check except Phase 1 found real faults; all were fixed. Handoffs: docs/UPGRADE_CHECKPOINT.md. Batch 0010.
 - Lookup: `concepts.py --brief` finds a right skill for 51 of 92 and 16 of 40 open everyday requests, up from 0. `context.py` is unchanged at 56 and 19.
