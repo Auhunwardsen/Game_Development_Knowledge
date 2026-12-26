@@ -26,6 +26,9 @@ def Xform "Prop"
 def png(r,n):o=io.BytesIO();Image.fromarray(np.tile(r.integers(0,256,(1,n,3),dtype=np.uint8),(n,1,1))).save(o,'PNG');return o.getvalue()
 def usdz(path,b,r,F=None):
  files=[('scene.usda',scene(b)),('textures/base.png',png(r,b['picture_px']))]
+ if F=='scene_is_not_usd':files[0]=('scene.usda',b'this is not a scene')
+ if F=='binary_scene_hides_a_missing_file':files[0]=('scene.usdc',b'PXR-USDC'+b'\0'*40+b'textures/missing.png')
+ if F=='picture_is_text':files[1]=('textures/base.png',b'not a picture')
  if F=='picture_comes_first':files.reverse()
  if F=='forbidden_file_inside':files.append(('notes.txt',b'todo'))
  with zipfile.ZipFile(path,'w') as z:
@@ -50,6 +53,9 @@ def game_project(path,b,r,F=None):
  if F=='two_names_one_file':B[f'props/{f.upper()}.png']=B[f'props/{f}.png']
  if F=='generated_folder_not_ignored':T['.gitignore']='/build/\n'
  if F=='build_output_committed':B['build/game.pck']=b'GDPC'+b'\0'*64
+ if F=='exported_program_elsewhere':B['exports/game.x86_64']=b'\x7fELF'+b'\0'*64
+ if F=='flac_outside_lfs':B[f'audio/{n}_long.flac']=b'fLaC'+b'\0'*64
+ if F=='missing_file_in_csharp':T['props/Loader.cs']='var p = GD.Load<Texture2D>("res://props/missing.png");\n'
  if F=='sound_outside_lfs':T['.gitattributes']=T['.gitattributes'].replace('*.wav filter=lfs diff=lfs merge=lfs -text\n','')
  for k,v in {**T,**B}.items():q=d/k;q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(v if isinstance(v,bytes) else v.encode())
 MAKE=dict(usdz=usdz,game_project=game_project)

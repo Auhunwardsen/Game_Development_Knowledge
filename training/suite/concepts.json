@@ -1,6 +1,6 @@
 {
  "game-dev/production-and-design": {
-  "concept": "Decide what the player should feel, work back to the behavior that causes it, then to the rules, and cut every feature that does not serve it.",
+  "concept": "Decide what the player should feel, work back to the behavior that causes it, then to the rules. Players meet the feeling first and the rules last.",
   "test": "Each feature names the feeling and the player behavior it should cause, and play sessions confirm it.",
   "status": "verified",
   "sources": [
@@ -26,7 +26,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/concept-and-research/player-personas": {
-  "concept": "Write two or three player types by skill, time and motive, treat them as moods rather than fixed people, and check them again during the project.",
+  "concept": "Treat player types as moods, not fixed people: 57 of 74 people changed their main type within six months. Check personas again during the project.",
   "test": "Personas are re-checked with players at each milestone.",
   "status": "verified",
   "sources": [
@@ -1711,8 +1711,8 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/vfx-particles/decals": {
-  "concept": "Reuse a pool, fade decals over time and by surface angle, and remove the oldest first.",
-  "test": "After 1,000 hits the number of decals stays at the limit and none pops off.",
+  "concept": "Fade decals by surface angle and over time, then remove them.",
+  "test": "After the fade time the number of decals is back to zero and none pops off.",
   "status": "verified",
   "sources": [
    "32e45f5f62ed7d4f671a68b4303ffaf90e08ad7820f0d1c8f43791a1f9c35fc4"
@@ -2516,7 +2516,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation": {
-  "concept": "Separate deciding where to go, finding the path and moving along it. Build the navigation mesh from simple collision shapes and bake it on a background thread during play.",
+  "concept": "Build the navigation mesh from simple collision shapes, not from visual meshes, and bake it on a background thread during play.",
   "test": "Rebaking during play causes no frame longer than the budget.",
   "status": "verified",
   "sources": [
@@ -3512,9 +3512,9 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms": {
-  "concept": "Measure on the weakest target first, fix the largest cost, and measure again. Simple waste, such as loading pictures that are about to be overwritten, often comes first.",
-  "test": "A before and after number exists for every optimization.",
-  "status": "verified",
+  "concept": "Measure on the weakest target first, then fix the largest cost.",
+  "test": "Every optimization has a before and after number.",
+  "status": "draft",
   "sources": [
    "8d7c4d830174131f0a76d8eeb1300029ebb8721a78eff1da78d372663cb84889"
   ],
@@ -3542,7 +3542,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/gpu-profiling": {
-  "concept": "Shrink the window first: if the frame rate jumps, pixel work is the limit; if not, look at draw calls and vertices.",
+  "concept": "Shrink the window first: if the frame rate jumps, pixel work is the limit; if not, the limit is somewhere else.",
   "test": "The change predicted by the test is the one that raises the frame rate.",
   "status": "verified",
   "sources": [
@@ -3588,7 +3588,7 @@
   ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/occlusion": {
-  "concept": "Use occluders for indoor and dense scenes with many small rooms, test the biggest blockers first, and check that hiding costs less than drawing.",
+  "concept": "Use occluders for indoor scenes with many small rooms. The gain is largest on a renderer without a depth prepass, such as Godot Mobile.",
   "test": "Frame time falls indoors with occluders on, and does not rise in an open field.",
   "status": "verified",
   "sources": [
@@ -4080,18 +4080,18 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/release-engineering/rollback": {
-  "concept": "Tag every error with its release, so a bad version is seen quickly, and keep the last good version ready with save files it can still read.",
-  "test": "The dashboard names the release that raised the error rate.",
-  "status": "verified",
+  "concept": "Keep the last good version ready, with save files still readable.",
+  "test": "A practice rollback succeeds.",
+  "status": "draft",
   "sources": [
    "eac10e3b8b420227b918ee517fc8421d4332c58c215ecec9ced5fa0354f6aeda"
   ],
   "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/release-engineering/telemetry-privacy": {
-  "concept": "Ask first, collect little, allow opting out, and leave the setting that sends personal data off. Check what the crash tool sends by default.",
-  "test": "A captured crash report holds no name, email or network address.",
-  "status": "verified",
+  "concept": "Ask first, collect little and allow opting out.",
+  "test": "Opted-out players send nothing.",
+  "status": "draft",
   "sources": [
    "46ee78ce6fcd1e9ba2ce87e6b2ae54ddcfab4f8f9bb046a09fa4f4266f6d978e"
   ],
@@ -4142,9 +4142,9 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/live-operations/version-compatibility": {
-  "concept": "State which client and server versions work together, and load patches or mods only from a trusted, signed source, since a pack can replace any game file.",
-  "test": "A pack with a wrong signature is refused; an old client gets a clear message.",
-  "status": "verified",
+  "concept": "State which client and server versions work together.",
+  "test": "Unsupported clients get a clear update message.",
+  "status": "draft",
   "sources": [
    "18d0db60e4a14855e6fa090ce70f787ad5e336904b1da3de61083a9f6573e61d"
   ],
@@ -4701,7 +4701,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/game-engines/o3de/workflow": {
-  "concept": "Use FBX sources at 1 meter per unit with three- or four-sided faces, enable only the Gems you need, and expect long first builds.",
+  "concept": "Use FBX sources at 1 meter per unit with three- or four-sided faces.",
   "test": "The asset processor finishes without warnings.",
   "status": "verified",
   "sources": [
@@ -4710,7 +4710,7 @@
   "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/game-engines/o3de/interoperability": {
-  "concept": "O3DE is right-handed with Z up and 1 meter per unit, so convert Y-up and centimeter sources, and watch the asset processor for warnings.",
+  "concept": "O3DE is right-handed with Z up, so convert sources made with Y up.",
   "test": "A 1 m cube with an arrow on its front imports at 1 m and faces forward.",
   "status": "verified",
   "sources": [
@@ -4805,7 +4805,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/capture-reconstruction/freemocap/workflow": {
-  "concept": "Synchronize the cameras and make each neighbouring pair see the calibration board at the same moment, in good light.",
+  "concept": "Synchronize the cameras and make each neighbouring pair see the calibration board at the same moment.",
   "test": "A clap or flash lands on the same frame number in every camera.",
   "status": "verified",
   "sources": [
@@ -5101,7 +5101,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/textures-materials/material-maker/workflow": {
-  "concept": "Build materials from nodes, expose a few settings, and export every material from the command line so all maps can be rebuilt.",
+  "concept": "Export materials from the command line, so all maps can be rebuilt from the project files.",
   "test": "Deleting the exported maps and running the command brings them all back.",
   "status": "verified",
   "sources": [
@@ -5110,7 +5110,7 @@
   "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/material-maker/interoperability": {
-  "concept": "Pick the target engine when exporting, because Material Maker writes the normal map in that engine's direction. For Blender it gives images only.",
+  "concept": "Pick the target engine when exporting, because Material Maker writes the normal map in that engine's format.",
   "test": "A raised bump looks raised in each engine that was exported for.",
   "status": "verified",
   "sources": [
@@ -5170,7 +5170,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/audio-editing/audacity/workflow": {
-  "concept": "Keep the raw recording and edit a copy. Record a second of room noise, use it as the noise profile, and listen for short random tones after reduction.",
+  "concept": "Record a second of room noise, use it as the noise profile, and listen for short random tones after reduction.",
   "test": "Subtracting the cleaned file from the raw one leaves noise, not speech.",
   "status": "verified",
   "sources": [
@@ -5188,8 +5188,8 @@
   "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/audio-editing/audacity/validation": {
-  "concept": "Remove single clicks with click removal on a selection of 4,096 samples or more, and steady crackle with noise reduction. Then check for clipping and offset.",
-  "test": "No sample jump larger than its surroundings remains, the peak is under full scale and the mean is near zero.",
+  "concept": "Remove single clicks with click removal on a selection of 4,096 samples or more, and steady crackle with noise reduction.",
+  "test": "No sample jump larger than its surroundings remains.",
   "status": "verified",
   "sources": [
    "5203f2b6a95307408b4b9a8be230e4b9f73875bf548fd0d099ca8ae952e0c296"

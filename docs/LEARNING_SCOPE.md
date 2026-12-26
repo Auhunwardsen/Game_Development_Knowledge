@@ -19,11 +19,11 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Engine architecture | 28 | 5 | 10 | 8 | 4 | 1 | 0 |
 | Performance and platforms | 23 | 4 | 12 | 3 | 4 | 0 | 0 |
 | Tools and content pipeline | 33 | 16 | 8 | 2 | 7 | 0 | 0 |
-| Testing release and operations | 26 | 9 | 10 | 5 | 2 | 0 | 0 |
+| Testing release and operations | 26 | 9 | 11 | 5 | 1 | 0 | 0 |
 | Research and model training | 64 | 24 | 17 | 21 | 1 | 0 | 1 |
 | Application Toolchains | 170 | 78 | 38 | 47 | 7 | 0 | 0 |
-| **Total** | 795 | 259 | 235 | 201 | 89 | 5 | 6 |
+| **Total** | 795 | 259 | 236 | 201 | 88 | 5 | 6 |
 
 Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
 
-Next: the tree branches with the smallest share practiced or better are Production and design, Interfaces and accessibility, Single player narrative, Testing release and operations.
+Next: the tree branches with the smallest share practiced or better are Production and design, Testing release and operations, Interfaces and accessibility, Single player narrative.

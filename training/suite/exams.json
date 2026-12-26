@@ -297,6 +297,27 @@
    "caught": 1592,
    "newly_verified": 1,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "911",
+    "912",
+    "913",
+    "914",
+    "915",
+    "916",
+    "917",
+    "918"
+   ],
+   "checks": 178,
+   "checks_with_broken_twins": 160,
+   "passed": 1424,
+   "graded": 1424,
+   "faults": 1640,
+   "caught": 1640,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1311,8 +1332,8 @@
   "usdz/scene_first_and_complete": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 40,
+   "caught": 40
   },
   "game_project/names_safe_everywhere": {
    "briefs": 8,
@@ -1323,20 +1344,20 @@
   "game_project/paths_resolve": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "game_project/generated_files_kept_out": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "game_project/binaries_in_lfs": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

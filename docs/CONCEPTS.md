@@ -4,10 +4,10 @@
 
 ## Production and design (26 of 26)
 
-- **Production and design** (verified, 2026-12-26): Decide what the player should feel, work back to the behavior that causes it, then to the rules, and cut every feature that does not serve it. Test: Each feature names the feeling and the player behavior it should cause, and play sessions confirm it.
+- **Production and design** (verified, 2026-12-26): Decide what the player should feel, work back to the behavior that causes it, then to the rules. Players meet the feeling first and the rules last. Test: Each feature names the feeling and the player behavior it should cause, and play sessions confirm it.
 - **Concept and research** (draft, 2026-12-25): Study what games in the genre share and where players complain, then choose one clear difference. Test: One sentence states the difference and a tester repeats it back.
 - **Genre Analysis** (verified, 2026-12-25): List the mechanics players expect in the genre and mark which you keep, twist or drop. Count things: big open-world games average 16 actions per main quest and 12 per side quest. Test: The analysis holds counts from at least three games.
-- **Player Personas** (verified, 2026-12-26): Write two or three player types by skill, time and motive, treat them as moods rather than fixed people, and check them again during the project. Test: Personas are re-checked with players at each milestone.
+- **Player Personas** (verified, 2026-12-26): Treat player types as moods, not fixed people: 57 of 74 people changed their main type within six months. Check personas again during the project. Test: Personas are re-checked with players at each milestone.
 - **Design Pillars** (draft, 2026-12-25): Pick three to five short rules that settle arguments about features, and cut even large features that fight them. Test: Two people using the pillars reject the same bad idea.
 - **Feasibility Prototypes** (verified, 2026-12-25): Test one risky question per prototype with the cheapest art possible, change one rule at a time and keep a log of why. Test: The prototype answers its question within a week.
 - **Scope And Risk** (verified, 2026-12-25): Write one sentence that says what the game is about and judge every feature against it. Prototype the riskiest feature first, and cut the least useful one on a schedule. Test: Each kept feature names how it serves the sentence and has been tried by players. Exam: plan/risky_work_comes_early.
@@ -233,7 +233,7 @@
 - **Particle Collisions** (verified, 2026-12-25): GPU particles cannot feel game physics. Give them simple boxes indoors and a height field that follows the camera outdoors. Test: Particles stop on the floor and do not sink through small steps.
 - **Trails** (verified, 2026-12-25): Add points by distance, not time, so speed does not break them. Test: Trails look the same at 30 and 144 fps.
 - **Volumetric Effects** (draft, 2026-12-25): Render fog at low resolution and blur it over time. Test: No visible bands or flicker in slow turns.
-- **Decals** (verified, 2026-12-26): Reuse a pool, fade decals over time and by surface angle, and remove the oldest first. Test: After 1,000 hits the number of decals stays at the limit and none pops off.
+- **Decals** (verified, 2026-12-26): Fade decals by surface angle and over time, then remove them. Test: After the fade time the number of decals is back to zero and none pops off.
 - **Effect Readability** (verified, 2026-12-25): Reserve the brightest colors and shapes for danger. Test: Testers spot the threat in a busy scene. Exam: telegraph/visible_on_every_ground.
 - **Lod** (verified, 2026-12-25): Give every effect a type with limits per quality level. Cut spawn rate and lighting with distance before removing effects, and fill pools behind a loading screen. Test: Far effects cost under a quarter of near ones.
 - **Rough specular energy** (verified, 2026-12-25): GGX has a narrower peak and longer tails and fit ground glass much better than Beckmann; single scattering only, four samples. Use GGX by default; check energy loss at high roughness. Test: Check rough GGX materials for energy loss and compare single- and multiple-scattering models in a white furnace test.
@@ -361,7 +361,7 @@
 ## NPC AI and behavior (22 of 22)
 
 - **NPC AI and behavior** (draft, 2026-12-25): NPCs should look smart and be fair, not play perfectly. Test: Testers can explain why an NPC acted.
-- **NPC AI navigation** (verified, 2026-12-26): Separate deciding where to go, finding the path and moving along it. Build the navigation mesh from simple collision shapes and bake it on a background thread during play. Test: Rebaking during play causes no frame longer than the budget.
+- **NPC AI navigation** (verified, 2026-12-26): Build the navigation mesh from simple collision shapes, not from visual meshes, and bake it on a background thread during play. Test: Rebaking during play causes no frame longer than the budget.
 - **Goals** (draft, 2026-12-25): Pick one goal with a reason and drop it when it becomes impossible. Test: No NPC waits forever on a blocked goal.
 - **Behavior Trees** (verified, 2026-12-25): Both controlled the robot equally well; behavior trees stayed easier to maintain as the task grew. State machines for small fixed NPCs, behavior trees for growing ones. Test: Add one behavior and count the edits needed.
 - **Utility Ai** (verified, 2026-12-25): Score options on one shared scale and add a bonus for the current choice. Test: The NPC does not flip choices every second.
@@ -522,14 +522,14 @@
 
 ## Performance and platforms (23 of 23)
 
-- **Performance and platforms** (verified, 2026-12-26): Measure on the weakest target first, fix the largest cost, and measure again. Simple waste, such as loading pictures that are about to be overwritten, often comes first. Test: A before and after number exists for every optimization.
+- **Performance and platforms** (draft, 2026-12-26): Measure on the weakest target first, then fix the largest cost. Test: Every optimization has a before and after number.
 - **Performance streaming LOD** (verified, 2026-12-25): Set budgets for time and memory per system and track them. In Unreal, use Nanite for dense and repeated scenery, and normal LODs for see-through meshes and morph targets. Test: No mesh uses Nanite with an unsupported material or morph target. Exam: lod_set/bone_cap.
 - **Cpu Profiling** (verified, 2026-12-25): 31 players: single spikes of 150 ms or more caused failed precise jumps, and enjoyment fell steadily with spike length. Hunt single long frames first, especially near precise actions. Test: Fail a build if any frame in the test route exceeds 75 ms.
-- **Gpu Profiling** (verified, 2026-12-26): Shrink the window first: if the frame rate jumps, pixel work is the limit; if not, look at draw calls and vertices. Test: The change predicted by the test is the one that raises the frame rate.
+- **Gpu Profiling** (verified, 2026-12-26): Shrink the window first: if the frame rate jumps, pixel work is the limit; if not, the limit is somewhere else. Test: The change predicted by the test is the one that raises the frame rate.
 - **Memory Budgets** (verified, 2026-12-25): Plan for the worst scene plus headroom. Test: Peak use stays under 85% of the limit. Exam: lod_set/texture_memory.
 - **Bandwidth** (verified, 2026-12-25): Quantize positions, send changes only, limit by area of interest, and skip updates while the receiver's prediction is still close enough. Test: Bandwidth per player stays under the budget with everyone in one place.
 - **Batching** (verified, 2026-12-26): Share materials and use instancing for repeated meshes. Move far crowds and fish in the vertex shader instead of with bones. Test: Draw calls stay flat when copies are added. Exam: lod_set/draw_calls, prop/material_slots.
-- **Occlusion** (verified, 2026-12-26): Use occluders for indoor and dense scenes with many small rooms, test the biggest blockers first, and check that hiding costs less than drawing. Test: Frame time falls indoors with occluders on, and does not rise in an open field.
+- **Occlusion** (verified, 2026-12-26): Use occluders for indoor scenes with many small rooms. The gain is largest on a renderer without a depth prepass, such as Godot Mobile. Test: Frame time falls indoors with occluders on, and does not rise in an open field.
 - **Streaming** (verified, 2026-12-25): Load ahead by speed times load time plus a margin, not by a fixed distance. Test: No area is still loading when a player at changing speed enters it.
 - **Lod** (verified, 2026-12-25): A simplifier for messy, multi-part meshes was preferred by 82.5% of viewers over an earlier method. Clean or repair messy meshes before making LODs. Source: Order matters: index, vertex cache, overdraw, vertex fetch, then compress. Detail error is relative to mesh size, so convert it to pixels before switching. Switch detail levels by on-screen error, not fixed distance. Test: Compare silhouettes at the switch distance. Exam: lod_set/triangle_budget, lod_set/vertex_budget, ue_pack/lod_group, vase/detail_levels_cheaper, vase/detail_levels_keep_outline.
 - **Frame Pacing** (verified, 2026-12-25): Measure frame timing trends and drill into profiler; account for collection delay and platform overhead. Small 4-12 ms variations changed perceived smoothness but not aiming time. Fix big spikes before small jitter. Test: The slowest 5% of frames stay within budget.
@@ -598,14 +598,14 @@
 - **Store Preparation** (draft, 2026-12-25): Use real gameplay in media and prepare ratings early. Test: Every image shows something in the build.
 - **Localization Qa** (draft, 2026-12-25): Have native speakers play, not only read. Test: No cut or out-of-place line on the main path. Exam: pack/every_text_in_every_language, pack/placeholders_survive_translation.
 - **Patching** (verified, 2026-12-25): Crashes, graphics and triggered events were the bugs most likely to come back after a fix. Add a regression test for every fixed crash. Test: A fixed bug stays fixed for the next 3 builds.
-- **Rollback** (verified, 2026-12-26): Tag every error with its release, so a bad version is seen quickly, and keep the last good version ready with save files it can still read. Test: The dashboard names the release that raised the error rate.
-- **Telemetry Privacy** (verified, 2026-12-26): Ask first, collect little, allow opting out, and leave the setting that sends personal data off. Check what the crash tool sends by default. Test: A captured crash report holds no name, email or network address. Exam: pack/no_private_paths.
+- **Rollback** (draft, 2026-12-26): Keep the last good version ready, with save files still readable. Test: A practice rollback succeeds.
+- **Telemetry Privacy** (draft, 2026-12-26): Ask first, collect little and allow opting out. Test: Opted-out players send nothing. Exam: pack/no_private_paths.
 - **Live operations** (draft, 2026-12-25): Watch a few health numbers and act on them. Test: An outage is noticed before players report it.
 - **Service Health** (verified, 2026-12-26): Track sign-in, match start and crash rates from the player’s side. Page a person only when something must be done now. Test: A test failure alerts within minutes.
 - **Incident Response** (verified, 2026-12-25): Name one lead, tell players early, roll back first, and write a blameless report reviewed by someone else. Decide beforehand what triggers a report. Test: A drill reaches the right person in 10 minutes.
 - **Content Scheduling** (verified, 2026-12-25): Compare one server time in UTC. Local dates start events up to a day early or late. Test: Events start and end correctly in all time zones.
 - **Player Support** (draft, 2026-12-25): Give a player ID and recent history to the support team. Test: Common cases have a tested answer.
-- **Version Compatibility** (verified, 2026-12-26): State which client and server versions work together, and load patches or mods only from a trusted, signed source, since a pack can replace any game file. Test: A pack with a wrong signature is refused; an old client gets a clear message.
+- **Version Compatibility** (draft, 2026-12-26): State which client and server versions work together. Test: Unsupported clients get a clear update message.
 - **Community Feedback** (draft, 2026-12-25): Group feedback by problem, not by suggested fix. Test: Top problems link to planned work or a reason.
 - **Cross physics engine regression** (verified, 2026-12-25): 96 papers and 50 postmortems: teams rely almost only on manual play-testing. Automate game-specific checks early and keep human playtests. Test: Run the same gameplay checks on two physics engines and explain every difference.
 - **Staged rollout buckets** (verified, 2026-12-25): Hash a fixed player ID with a release name into 100 buckets and raise the limit. A new random draw at each stage moves players in and out. Test: Everyone in the 5% group is still in the 25% group.
@@ -711,8 +711,8 @@
 - **Interoperability** (draft, 2026-12-25): Import through Interchange, then check centimeters, bone count and materials. Test: A test file survives the round trip unchanged in size, axes and names. Exam: ue_pack/centimeter_scale, ue_pack/fbx_settings.
 - **Validation and performance** (draft, 2026-12-25): Check imported assets in Unreal for scale, bone count, collision and missing materials. Test: The import report shows zero warnings. Exam: ue_pack/centimeter_scale, ue_pack/ucx_collision.
 - **O3DE** (verified, 2026-12-25): Enable only the Gems you need and expect long first builds. Source: Free engine for high-end 3D with no fees; needs Git LFS for its files. Install Git LFS before cloning. Test: The asset processor finishes with zero errors.
-- **Authoring workflow** (verified, 2026-12-26): Use FBX sources at 1 meter per unit with three- or four-sided faces, enable only the Gems you need, and expect long first builds. Test: The asset processor finishes without warnings.
-- **Interoperability** (verified, 2026-12-26): O3DE is right-handed with Z up and 1 meter per unit, so convert Y-up and centimeter sources, and watch the asset processor for warnings. Test: A 1 m cube with an arrow on its front imports at 1 m and faces forward.
+- **Authoring workflow** (verified, 2026-12-26): Use FBX sources at 1 meter per unit with three- or four-sided faces. Test: The asset processor finishes without warnings.
+- **Interoperability** (verified, 2026-12-26): O3DE is right-handed with Z up, so convert sources made with Y up. Test: A 1 m cube with an arrow on its front imports at 1 m and faces forward.
 - **Validation and performance** (draft, 2026-12-25): The asset processor finishes with zero errors. Test: A deliberately broken file fails this check.
 - **Bevy** (verified, 2026-12-25): Split logic into plugins and systems that query components. Source: Early-stage engine: features and docs are missing and breaking releases come about every 3 months. Use for experiments, not a first big game. Test: Run systems in a test world without a window.
 - **Authoring workflow** (draft, 2026-12-25): Split logic into plugins and systems that query components. Test: A new person repeats the steps from notes and gets the same result.
@@ -724,7 +724,7 @@
 - **Interoperability** (draft, 2026-12-25): Set real scale and export PLY for cleanup. Test: A test file survives the round trip unchanged in size, axes and names.
 - **Validation and performance** (verified, 2026-12-25): Check registered images and average reprojection error. Source: At least 3 known camera positions are needed to set true scale; weak texture needs larger matching windows. Measure three camera positions or place a known marker. Test: A deliberately broken file fails this check.
 - **FreeMoCap** (verified, 2026-12-25): Use several cameras, a calibration board and good light. Source: Free markerless motion capture that works with ordinary hardware; license is AGPL. Use the output, and check AGPL before shipping its code. Test: Bone lengths stay constant and feet do not slide.
-- **Authoring workflow** (verified, 2026-12-26): Synchronize the cameras and make each neighbouring pair see the calibration board at the same moment, in good light. Test: A clap or flash lands on the same frame number in every camera.
+- **Authoring workflow** (verified, 2026-12-26): Synchronize the cameras and make each neighbouring pair see the calibration board at the same moment. Test: A clap or flash lands on the same frame number in every camera.
 - **Interoperability** (draft, 2026-12-25): Export to Blender, then retarget to the game rig. Test: A test file survives the round trip unchanged in size, axes and names.
 - **Validation and performance** (draft, 2026-12-25): Bone lengths stay constant and feet do not slide. Test: A deliberately broken file fails this check.
 - **OpenCV** (verified, 2026-12-25): Calibrate first with at least 10 pictures of a tilted board, then undistort before measuring. Boards held flat gave a focal length 60% wrong. Test: Reprojection error is under one pixel and the focal length is within 1%.
@@ -758,8 +758,8 @@
 - **Interoperability** (verified, 2026-12-26): Export PNG or TGA for the game and keep the XCF source, because the export holds one flat layer. Test: The flat file shows the mix and the source keeps two layers.
 - **Validation and performance** (verified, 2026-12-25): Read the packed channels back and compare each with its own map. Test: A pack with two maps swapped is caught.
 - **Material Maker** (verified, 2026-12-25): Build materials from nodes and expose a few settings. Source: Free node-based texture and brush tool built with Godot. Make original tiling materials at no cost. Test: Normal direction and roughness look right in the engine.
-- **Authoring workflow** (verified, 2026-12-26): Build materials from nodes, expose a few settings, and export every material from the command line so all maps can be rebuilt. Test: Deleting the exported maps and running the command brings them all back.
-- **Interoperability** (verified, 2026-12-26): Pick the target engine when exporting, because Material Maker writes the normal map in that engine's direction. For Blender it gives images only. Test: A raised bump looks raised in each engine that was exported for.
+- **Authoring workflow** (verified, 2026-12-26): Export materials from the command line, so all maps can be rebuilt from the project files. Test: Deleting the exported maps and running the command brings them all back.
+- **Interoperability** (verified, 2026-12-26): Pick the target engine when exporting, because Material Maker writes the normal map in that engine's format. Test: A raised bump looks raised in each engine that was exported for.
 - **Validation and performance** (draft, 2026-12-25): Normal direction and roughness look right in the engine. Test: A deliberately broken file fails this check.
 - **Inkscape** (draft, 2026-12-25): Draw icons as vectors on a pixel grid. Test: Icons stay clear at the smallest size.
 - **Authoring workflow** (draft, 2026-12-25): Draw icons as vectors on a pixel grid. Test: A new person repeats the steps from notes and gets the same result.
@@ -767,9 +767,9 @@
 - **Validation and performance** (draft, 2026-12-25): Icons stay clear at the smallest size. Test: A deliberately broken file fails this check.
 - **Audio Editing** (draft, 2026-12-25): Edit from raw files and export one agreed format. Test: All exports share rate, depth and loudness rules.
 - **Audacity** (verified, 2026-12-25): Keep the raw recording, and edit a copy. Source: Stable editing remains on version 3 while version 4 is being rebuilt. Use the released version, not development builds. Test: No clipping, clicks or offset.
-- **Authoring workflow** (verified, 2026-12-26): Keep the raw recording and edit a copy. Record a second of room noise, use it as the noise profile, and listen for short random tones after reduction. Test: Subtracting the cleaned file from the raw one leaves noise, not speech.
+- **Authoring workflow** (verified, 2026-12-26): Record a second of room noise, use it as the noise profile, and listen for short random tones after reduction. Test: Subtracting the cleaned file from the raw one leaves noise, not speech.
 - **Interoperability** (verified, 2026-12-26): Do loudness normalization to the project's LUFS target as the last step before exporting WAV; peak normalization does not make files sound equally loud. Test: Two files set to the same LUFS sound equal; two set to the same peak do not.
-- **Validation and performance** (verified, 2026-12-26): Remove single clicks with click removal on a selection of 4,096 samples or more, and steady crackle with noise reduction. Then check for clipping and offset. Test: No sample jump larger than its surroundings remains, the peak is under full scale and the mean is near zero.
+- **Validation and performance** (verified, 2026-12-26): Remove single clicks with click removal on a selection of 4,096 samples or more, and steady crackle with noise reduction. Test: No sample jump larger than its surroundings remains.
 - **Ardour** (draft, 2026-12-25): Record many tracks and mix with groups. Test: Stems align and loudness is on target.
 - **Authoring workflow** (draft, 2026-12-25): Record many tracks and mix with groups. Test: A new person repeats the steps from notes and gets the same result.
 - **Interoperability** (verified, 2026-12-26): Export every stem from the session start with its silence kept, and choose on purpose whether effects are printed in. Test: All stems have the same length and sum to the mix.
