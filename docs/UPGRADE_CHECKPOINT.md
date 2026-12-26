@@ -126,3 +126,6 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 
 - Skipped: Unreal automation (UE_ROOT not available) and dxc. The Unreal project was never built. Tier B performance has no GPU. The shader Tier A check is a lint for our own file style. Texture memory uses the format the pack declares.
 - No concept became verified from the new checks; they are linked as partial tests.
+
+## Added on request: floors and local targets (2026-12-25)
+- `agents/roles/retrain-curator.md` now separates hard minimum floors from working targets for machines with 8 or more cores. Floors are unchanged. `AGENTS.md` and `docs/LEARNING_SCOPE.md` point to it. `training/`, `harness/benchmarks.json` and existing tests were not touched.

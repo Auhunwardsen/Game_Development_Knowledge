@@ -25,7 +25,21 @@ Tier `curator` · Permission `retrain-write` · The only role that changes the l
 | Training plateau | double the updates until validation gains under **0.5%**, then add seeds until **2** batches in a row gain under **0.2%** | batch `train.py` |
 | Test tracks | all **6** tracks pass Tier A with a caught broken twin; Tier B runs or says `SKIPPED` | `exams/run.py --all` |
 
-If a target cannot be met, write the shortfall and its reason in the batch folder (`shortfall.md`) and the run log. Never pad a number.
+### Hard floors and local working targets
+The table above holds the **hard minimum floors**. They apply to every run, so a small or cloud machine never stalls. On a machine with **8 or more CPU cores**, aim for the **local working target** as well. Missing a working target is not a failure and needs no shortfall note; missing a floor is.
+
+| What | Hard floor | Local working target (8 or more cores) |
+|---|---|---|
+| Drafts turned into drills or sourced concepts, per run | **10** | **25 to 30** |
+| Broken twins per critical 3D check: geometry, rigging and animation, audio, shaders and PBR, Unreal and Godot, performance | **1** | **2 to 3**: one obvious failure and at least one subtle case at the edge of the limit |
+| Unseen exam briefs, per wave | **8** | **16 to 24** |
+| New checks, per run | **2** | 2 or more |
+
+These two rules never change with machine size:
+- One failure makes one `harness/playbook.json` entry with one rule. Never bundle several fixes into one entry.
+- A leaf is added only for an uncovered worker failure or an inspected source that needs it.
+
+If a floor cannot be met, write the shortfall and its reason in the batch folder (`shortfall.md`) and the run log. Never pad a number.
 
 ## Sources
 - A source counts only if its text was read and gave a usable finding. Record `finding`, `applied`, `evidence_tier` and rights. A video counts only when a transcript, slides or article was read. Otherwise it is a lead.

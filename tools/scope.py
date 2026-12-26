@@ -13,7 +13,7 @@ def render():
  L=['# Learning scope','','Each skill is counted once, at the deepest level it has reached. The aim is to move skills to the right. Engine checks run in Godot. For Unreal, only file conventions are checked, offline (`ue_pack/...`); nothing has run in the Unreal editor yet.','','| Tree branch | Skills | '+' | '.join(x.capitalize() for x in LEVELS)+' |','|---|'+'---|'*(len(LEVELS)+1)]
  for b in B:
   k=[i for i in c if i==b['id'] or i.startswith(b['id']+'/')];n=[sum(d[i]==x for i in k) for x in range(6)];rows.append((sum(n[2:])/len(k),b['title']));L.append(f"| {b['title']} | {len(k)} | "+' | '.join(map(str,n))+' |')
- n=[sum(v==x for v in d.values()) for x in range(6)];L+=[f"| **Total** | {len(d)} | "+' | '.join(map(str,n))+' |','','Next: the tree branches with the smallest share practiced or better are '+', '.join(x for _,x in sorted(rows)[:4])+'.','']
+ n=[sum(v==x for v in d.values()) for x in range(6)];L+=[f"| **Total** | {len(d)} | "+' | '.join(map(str,n))+' |','','Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.','','Next: the tree branches with the smallest share practiced or better are '+', '.join(x for _,x in sorted(rows)[:4])+'.','']
  return '\n'.join(L)
 if __name__=='__main__':
  x=render()

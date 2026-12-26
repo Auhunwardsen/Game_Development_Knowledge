@@ -31,4 +31,4 @@
 5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Workers never edit the tree, ledger, concepts or harness.
 6. Assistant memory holds a pointer to this record, not a copy. Read the newest `learned/latest`.
 
-Everything about growing the tree, sources, datasets, drills, exams and Git promotion is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
+Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.

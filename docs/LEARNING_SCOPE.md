@@ -24,4 +24,6 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Application Toolchains | 168 | 134 | 25 | 6 | 3 | 0 | 0 |
 | **Total** | 768 | 401 | 172 | 121 | 63 | 5 | 6 |
 
+Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
+
 Next: the tree branches with the smallest share practiced or better are Production and design, Application Toolchains, Tools and content pipeline, Testing release and operations.
