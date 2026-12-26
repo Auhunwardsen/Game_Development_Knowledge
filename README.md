@@ -23,6 +23,57 @@ An open, vendor-neutral knowledge base for making 3D games: a tested skill tree,
 
 Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional.
 
+## Global Cross-Agent Setup
+Installs the four skills and a short pointer to this repository for every AI coding agent on your computer, once. Needs Git and Python 3.11 or later.
+
+**macOS or Linux**
+```bash
+# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest && git pull)
+git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git ~/Game_Development_Knowledge
+cd ~/Game_Development_Knowledge
+# 2. Preview. This changes nothing.
+python3 tools/install_global_agents.py --dry-run
+# 3. Install for all agents, or choose agents, or copy instead of linking
+python3 tools/install_global_agents.py
+python3 tools/install_global_agents.py --agents claude,codex --mode copy
+# 4. Check: the second run should say "nothing to do"
+python3 tools/install_global_agents.py
+ls -l ~/.agents/skills ~/.claude/skills; grep -A3 "Game_Development_Knowledge:START" ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/GEMINI.md
+```
+
+**Windows (PowerShell).** If `python3` is not found, type `py` instead.
+```powershell
+# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest; git pull)
+git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git "$HOME\Game_Development_Knowledge"
+cd "$HOME\Game_Development_Knowledge"
+# 2. Preview. This changes nothing.
+python3 tools/install_global_agents.py --dry-run
+# 3. Install for all agents, or choose agents, or copy instead of linking
+python3 tools/install_global_agents.py
+python3 tools/install_global_agents.py --agents claude,codex --mode copy
+# 4. Check: the second run should say "nothing to do"
+python3 tools/install_global_agents.py
+Get-ChildItem "$HOME\.agents\skills", "$HOME\.claude\skills"
+Select-String "Game_Development_Knowledge:START" "$HOME\.claude\CLAUDE.md", "$HOME\.codex\AGENTS.md", "$HOME\.gemini\GEMINI.md"
+```
+
+| Agent | Skills go to | Pointer goes in |
+|---|---|---|
+| `agents` (shared) | `~/.agents/skills/` | none |
+| `claude` | `~/.claude/skills/` | `~/.claude/CLAUDE.md` |
+| `codex` | `~/.agents/skills/`, and `~/.codex/skills/` if it exists | `~/.codex/AGENTS.md` |
+| `gemini` | `~/.gemini/skills/` | `~/.gemini/GEMINI.md` |
+| `copilot` | `~/.copilot/skills/` | none |
+
+- **Restart** or reload each agent, terminal session or editor afterwards, so it reads the new files.
+- **Updating:** links follow the clone, so `git pull` is enough. In copy mode, run the same install command again after `git pull`. Keep the clone where it is; if you move it, run the installer again.
+- **Windows links** need Developer Mode or an administrator window. Without them the installer says so and copies instead.
+- **Your files are safe.** Only the marked block is written in instruction files. A skill of yours with the same name, or a copy you have edited, is left alone and reported.
+- An agent that reads both its own folder and `~/.agents/skills/` may list a skill twice. Leave `agents` out of `--agents` to avoid it.
+- The pointer makes those agents read this repository's instructions for game work, including later versions you pull.
+
+**5. Uninstall** (same on every system): `python3 tools/install_global_agents.py --uninstall`
+
 ## Worker roles
 | Role | Work |
 |---|---|

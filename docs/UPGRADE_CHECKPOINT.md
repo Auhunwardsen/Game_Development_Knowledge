@@ -85,3 +85,8 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 | Research and model training | 51 | 26 | 25 | 51% |
 | Application Toolchains | 117 | 13 | 104 | 11% |
 | **Total** | 590 | 260 | 330 | 44% |
+
+## Added on request: global installer (2026-12-25)
+- `tools/install_global_agents.py` links or copies `skills/*` for five agents and keeps one marked block in three instruction files. Flags: `--agents`, `--mode`, `--home`, `--dry-run`, `--uninstall`.
+- `tests/test_install_global_agents.py`: 10 tests in temporary homes, for dry run, both modes, running twice, uninstall, name clashes, edited copies, blocked links, moved clones.
+- Tested on Linux with Python 3.13 only. Not run on Windows or macOS, and not loaded inside the five agents themselves. README has the steps.
