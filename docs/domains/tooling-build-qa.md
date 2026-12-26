@@ -15,6 +15,17 @@ Version-pin dependencies, test fixtures and schema validator, continuous integra
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Two builds of the same Godot pack gave identical hashes. Make this a release check.
+- Run gameplay checks headless on every change with lab/run_lab.sh and fail on any regression.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
+## Tested guidance (batch 0006)
+- Compare sorted geometry, not file hashes: Blender wrote one beveled model with the same triangles in another order.
+- Rebuild from content hashes, not dates. Put a checksum in every save file.
+- lab/tool_checks.py rejects unapplied scale, open meshes and missing UVs before export.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Build/version IDs, dependency lock, test case/environment, logs, checksums, output manifest, provenance.
 

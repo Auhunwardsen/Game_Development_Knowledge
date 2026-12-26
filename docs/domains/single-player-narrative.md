@@ -15,6 +15,14 @@ Generate original narrative graph and declarative predicates; validate reachabil
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Model quests as states with needs and blocks, then search every state for a reachable ending. The checker found 2 softlocks planted in a small quest and none in the good version.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
+## Tested guidance (batch 0006)
+- Choose word forms with each language's own plural rule. Russian needs three forms.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Quest/node IDs, condition flags, inventory/location checks, dialogue event, rewards and progression, migration version.
 

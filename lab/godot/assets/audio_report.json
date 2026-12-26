@@ -1,0 +1,30 @@
+{
+ "step_0.wav": {
+  "seconds": 0.18,
+  "sample_peak_db": -3.0,
+  "oversampled_peak_db": -3.0,
+  "rms_db": -18.008462,
+  "dc_offset": 0.006519
+ },
+ "step_1.wav": {
+  "seconds": 0.2,
+  "sample_peak_db": -3.0,
+  "oversampled_peak_db": -2.8,
+  "rms_db": -19.534814,
+  "dc_offset": 0.004824
+ },
+ "step_2.wav": {
+  "seconds": 0.22,
+  "sample_peak_db": -3.0,
+  "oversampled_peak_db": -2.8,
+  "rms_db": -20.397282,
+  "dc_offset": 0.004694
+ },
+ "step_3.wav": {
+  "seconds": 0.24,
+  "sample_peak_db": -3.0,
+  "oversampled_peak_db": -2.7,
+  "rms_db": -20.829624,
+  "dc_offset": 0.003697
+ }
+}

@@ -40,4 +40,68 @@ class RepositoryTests(unittest.TestCase):
   self.assertEqual(len(reg['tracks']),12)
   self.assertEqual(plan['requested_total_fine_tuning_optimizer_steps'],2100000)
   self.assertEqual(plan['requested_total_post_tuning_optimizer_steps'],60000)
+ def test_skill_packages(self):
+  import tempfile,zipfile
+  from package_skills import package
+  with tempfile.TemporaryDirectory() as d:
+   made=package(d);self.assertGreaterEqual(len(made),4)
+   for p in made:
+    with zipfile.ZipFile(p) as z:
+     self.assertIn(p.stem+'/SKILL.md',z.namelist())
+     self.assertFalse([n for n in z.namelist() if '/agents/' in n])
+ def test_mirrored_files_match(self):
+  s=root/'skills/game-development-systems';t=root/'training/suite'
+  for a,b in ((s/'references/full-skill-tree.json',t/'tree.json'),(s/'references/full-training-suite.md',t/'README.md'),(s/'scripts/suite_gate.py',t/'suite_gate.py')):
+   self.assertEqual(a.read_bytes(),b.read_bytes(),a.name)
+ def test_combined_package(self):
+  import re,tempfile,zipfile,posixpath
+  from package_skills import package_combined
+  with tempfile.TemporaryDirectory() as d,zipfile.ZipFile(package_combined(d)) as z:
+   names=set(z.namelist());self.assertEqual([n for n in names if n.endswith('SKILL.md')],['game-development-suite/SKILL.md'])
+   self.assertEqual(len([n for n in names if n.endswith('GUIDE.md')]),len([x for x in (root/'skills').iterdir() if x.is_dir()]))
+   for n in names:
+    if n.endswith('GUIDE.md') or '/docs/' in n:
+     for l in re.findall(r'\]\(([^)#:]+)\)',z.read(n).decode()):self.assertIn(posixpath.normpath(posixpath.join(posixpath.dirname(n),l)),names,n)
+   for l in re.findall(r'`((?:modules|docs)/[^`]+\.md)`',z.read('game-development-suite/SKILL.md').decode()):self.assertIn('game-development-suite/'+l,names)
+ def test_concepts(self):
+  import concepts
+  t,c,l=concepts.load();self.assertEqual(concepts.validate(t,c,l),[]);self.assertEqual((root/'docs/CONCEPTS.md').read_text(),concepts.render(t,c))
+  for b,title in concepts.branches(t):self.assertTrue(any(k.startswith(b) for k in c),title)
+ def test_live_paths_in_combined_skill(self):
+  t=(root/'skills-combined/SKILL.md').read_text();self.assertIn('learned/latest',t)
+  for f in ('docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/SCIENTIFIC_EVIDENCE.md','docs/INTEGRATION_CONTRACT.md','lab/godot/rover.gd','lab/godot/assets/movement_model.json','lab/blender/build_assets.py'):self.assertTrue((root/f).is_file(),f)
+  for n in ('game-development-systems','human-animation','multimodal-modeling','game-creation-toolchain'):self.assertTrue((root/'skills'/n/'SKILL.md').is_file())
+ def test_concepts_reach_agents(self):
+  import concepts
+  t,c,l=concepts.load()
+  for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
+  a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
+  self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
+ def test_concept_drills(self):
+  """Every drill must pass on fresh cases, show the wrong way failing, and point at a real skill."""
+  import json,subprocess,sys
+  r=subprocess.run([sys.executable,str(root/'tools/drill.py'),'--trials','25','--round','999983'],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stdout);self.assertNotIn('NO SKILL',r.stdout)
+  h=json.loads((root/'training/suite/drills.json').read_text());self.assertGreaterEqual(len(h['rounds']),10);self.assertTrue(all(v['pass'] for v in h['latest'].values()))
+ def test_exams(self):
+  """Every exam check maps to real skills, all planted faults were caught on the latest round, and proof needs a broken twin."""
+  import json
+  c=json.loads((root/'training/suite/concepts.json').read_text());m=json.loads((root/'exams/map.json').read_text());h=json.loads((root/'training/suite/exams.json').read_text());K=h['latest'];r=h['rounds'][-1]
+  self.assertGreaterEqual(len(r['briefs']),8);self.assertEqual(r['faults'],r['caught'])
+  for k,v in m.items():
+   self.assertIn(k,K);self.assertTrue(not v['proves'] or K[k]['faults'],k+' has no broken twin')
+   for s in v['proves']+v['partly_tests']:self.assertEqual(sum(i.endswith('/'+s) for i in c),1,s)
+  for i,v in c.items():
+   if v['status']=='verified' and v.get('check','').startswith('exams/ '):
+    for k in v['exams']:self.assertEqual(K[k]['passed'],K[k]['briefs'],(i,k))
+  import scope
+  self.assertEqual((root/'docs/LEARNING_SCOPE.md').read_text(),scope.render())
+ def test_every_new_skill_is_learned(self):
+  """Any skill added after tree version 3 must have a concept and a testable scope."""
+  import concepts,json
+  t,c,l=concepts.load();old={n['id'] for n in json.loads((root/'training/suite/history/tree-v3.json').read_text())['nodes']}
+  for n in t['nodes']:
+   if n['id'] not in old:self.assertIn(n['id'],c);self.assertTrue(n.get('scope'),n['id'])
+ def test_every_skill_has_a_concept(self):
+  import concepts
+  t,c,l=concepts.load();self.assertEqual([n['id'] for n in t['nodes'] if n['parent'] and (n['id'] not in c or not c[n['id']].get('test'))],[])
 if __name__=='__main__':unittest.main()

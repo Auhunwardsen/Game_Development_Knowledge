@@ -15,6 +15,32 @@ Integrate using engine solver; collision filtering, substeps, sleep/activation, 
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Verified guidance (batch 0002)
+- Step physics at a fixed rate, cap catch-up steps per frame and interpolate rendering. Use semi-implicit Euler or the engine solver, never explicit Euler, for springs.
+- Tune springs by frequency and damping ratio. With explicitly evaluated damping, semi-implicit Euler needs more than pi / (sqrt(1 + z^2) - z) steps per period: 3.1 undamped, 4.2 at z = 0.3, 6.0 at z = 0.7. Add margin, or use an implicit/soft constraint.
+- Discrete collision is safe only while speed / tick rate is at most wall thickness + body diameter. Beyond that use continuous or swept collision; a higher tick rate alone may not be enough.
+- Continuous collision is not complete: check fast-spinning long bodies, joints and moving-vs-moving pairs. Avoid extreme mass ratios.
+- With sub-stepping, treat collision callbacks as repeatable and dedupe by event ID.
+Evidence: [batch 0002](../../training/suite/batches/0002/README.md). Idealized checks, not engine tests.
+
+## Engine-tested guidance (batch 0003)
+- Confirmed in two engines: a 14 Hz spring at 60 Hz physics with damping ratio 0.7 explodes, as the step limit predicts; at 240 Hz it is exact.
+- Discrete balls at 30 m/s passed a 10 cm wall 75-85% of the time at 60 Hz. Continuous collision stopped all of them.
+- A stack of 8 boxes with a top box 100 times heavier collapsed in both engines. See the measured limits in batch 0004 below.
+- Spend budget on sub-steps before solver iterations.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
+## Tested guidance (batch 0004)
+- For equal cost, sub-steps left roughly 10 to 40 times less stretch than extra iterations.
+- Stack limits, 8 boxes, heavier top box: at 60 Hz Jolt held 20 times and Godot Physics 10 times. At 240 Hz Jolt held 100 times and Godot Physics 20 times.
+Evidence: [batch 0004](../../training/suite/batches/0004/README.md).
+
+## Tested guidance (batch 0006)
+- Removing pieces one second after they settle cleared 80 of 80 pieces in Godot and none that were moving; without the rule all 80 stayed.
+- For custom rotation, store angular momentum and renormalize the quaternion each step. A fixed turn rate is wrong for uneven shapes.
+- In Unreal, merge tiny pieces and draw chips as particles. This part is from the documentation, not tested here.
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Body shapes, mass proxy, inertia, friction, collision group, constraint, fixed step, event ID.
 

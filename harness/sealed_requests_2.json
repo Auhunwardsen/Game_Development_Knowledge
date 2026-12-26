@@ -1,0 +1,252 @@
+[
+[
+"my guy's feet glide like he is on ice",
+[
+"walk/foot-slide-measurement",
+"motion-systems/root-motion"
+]
+],
+[
+"walls of my modular house do not line up",
+[
+"direct-3d-modeling/modular-design",
+"environments-architecture-terrain/architecture-kits"
+]
+],
+[
+"hit sound feels weak",
+[
+"sound-modeling/transient-design"
+]
+],
+[
+"my game is too loud compared to others",
+[
+"audio-modeling/loudness"
+]
+],
+[
+"everyone's position lags and snaps around in multiplayer",
+[
+"multiplayer-networking/interpolation"
+]
+],
+[
+"I keep missing shots that clearly hit",
+[
+"multiplayer-networking/lag-compensation-rewind"
+]
+],
+[
+"the jump feels unresponsive at the edge of platforms",
+[
+"input-buffering-and-coyote-time"
+]
+],
+[
+"things move faster on better computers",
+[
+"runtime-systems/fixed-step-accumulator"
+]
+],
+[
+"everything wobbles when I walk really far away",
+[
+"world-partition/floating-origin"
+]
+],
+[
+"gradient in the fog has visible steps",
+[
+"rendering-pipeline/dithering"
+]
+],
+[
+"loot feels unfair because rare items never drop",
+[
+"rewards/shuffle-bag"
+]
+],
+[
+"generated level cannot be finished",
+[
+"procedural-generation/dungeon-topology",
+"softlock-search"
+]
+],
+[
+"players get double rewards when they click twice",
+[
+"online-persistence/transactional-inventory"
+]
+],
+[
+"stop speed hackers",
+[
+"online-safety-and-fairness/server-validation"
+]
+],
+[
+"an old save does not open in the new version",
+[
+"world-simulation-persistence/state-migration"
+]
+],
+[
+"I cannot reach one of the buttons with the gamepad",
+[
+"automatic-focus-reachability",
+"ui-ux-accessibility/controller-focus"
+]
+],
+[
+"translated words get cut off",
+[
+"pseudo-localization-width"
+]
+],
+[
+"song hiccups when it loops",
+[
+"original-adaptive-music/looping"
+]
+],
+[
+"wolf legs move in the wrong order",
+[
+"nonhuman-movement/quadruped-gait"
+]
+],
+[
+"shark swims stiffly",
+[
+"nonhuman-movement/aquatic-movement"
+]
+],
+[
+"standing up from a bench looks fake",
+[
+"everyday-human-motion/sit-and-stand"
+]
+],
+[
+"make eyes move before the head",
+[
+"everyday-human-motion/gaze-and-posture"
+]
+],
+[
+"cup pops into the hand when picked up",
+[
+"everyday-human-motion/object-manipulation"
+]
+],
+[
+"tower of blocks falls apart by itself",
+[
+"extreme-mass-ratio-stacks",
+"physics-destruction/stability"
+]
+],
+[
+"arrow passes straight through a door",
+[
+"physics-destruction/contact",
+"physics-destruction/collision-filtering"
+]
+],
+[
+"truck keeps rolling when stopped on a slope",
+[
+"parked-contact-anchors"
+]
+],
+[
+"chain gets longer when something heavy hangs on it",
+[
+"soft-simulation/ropes"
+]
+],
+[
+"zombie notices me even behind a wall",
+[
+"npc-ai-navigation/perception"
+]
+],
+[
+"monsters walk weird bent paths",
+[
+"navigation-meshes/path-string-pulling",
+"navigation-meshes/path-search-heuristics"
+]
+],
+[
+"game slows down because of too many detailed objects far away",
+[
+"performance-streaming-lod/lod"
+]
+],
+[
+"wood texture looks smeared on the side of the crate",
+[
+"direct-3d-modeling/uv-unwrapping"
+]
+],
+[
+"smoke never disappears",
+[
+"vfx-particles/emitter-lifecycle"
+]
+],
+[
+"show players where the bomb will land",
+[
+"vfx-particles/danger-area-markers",
+"vfx-particles/effect-readability"
+]
+],
+[
+"story gets stuck if I talk to people in the wrong order",
+[
+"single-player-narrative/quest-graphs",
+"softlock-search"
+]
+],
+[
+"everyone gets rich too fast",
+[
+"gameplay-progression-inventory/game-economy"
+]
+],
+[
+"captions vanish before I finish reading",
+[
+"voice-dialogue/subtitle-timing"
+]
+],
+[
+"thunder should come after lightning",
+[
+"sound-design-spatial-audio/distance-sound-delay"
+]
+],
+[
+"little hitches every few seconds",
+[
+"performance-streaming-lod/frame-pacing"
+]
+],
+[
+"players get dizzy from the camera",
+[
+"lighting-camera-cinematics/motion-comfort"
+]
+],
+[
+"crackling when lots of sounds play at once",
+[
+"sound-design-spatial-audio/voice-priority",
+"mixing/whole-mix-limiting"
+]
+]
+]

@@ -24,3 +24,10 @@ Facial motion: use rig-specific action-unit or blendshape mappings, separate jaw
 Motion matching: search normalized pose/history/trajectory/contact features, penalize mismatch and rapid switching, blend with inertialization; preserve support. Learned matching can reduce database memory but needs quality data and validation.
 Generative motion: condition on intent, trajectory, contact constraints, skeleton and context; generate multiple candidates offline; project contacts and limits, visually select. Verify weight licensing independently.
 Physics-based imitation: simulator plus reference poses and velocities; reward tracking, balance, contact, energy and task outcomes; use domain variation, test recovery. A simulated policy is not automatically suitable for real-time game rig deployment.
+
+## Findings added 2026-12-25
+- Object handling: plan the body first, then correct hands and fingers onto the object in a second pass.
+- Two performers: animate both together from shared key poses.
+- Smooth tracks forward and backward in time. One-way smoothing makes contacts late.
+- Judge realism with several measures plus viewers; no single number was enough in a 48-person study.
+- Sources are in docs/SCIENTIFIC_EVIDENCE.md under Rigging and animation.

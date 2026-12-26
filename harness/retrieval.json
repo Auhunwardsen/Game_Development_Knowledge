@@ -1,0 +1,49 @@
+{
+ "tasks": {
+  "dev": 42,
+  "val": 22,
+  "test": 28
+ },
+ "weights": {
+  "name": 1.0,
+  "path": 1.0,
+  "concept": 1.0,
+  "test": 1.0,
+  "lesson": 1.0
+ },
+ "validation": {
+  "learned": 16,
+  "equal_weights": 16,
+  "of": 22
+ },
+ "sealed_test": {
+  "learned": 17,
+  "equal_weights": 17,
+  "previous_word_match": 0,
+  "of": 28
+ },
+ "learned_vs_previous": {
+  "fixed": 17,
+  "broke": 0,
+  "p": 7.62939453125e-06
+ },
+ "learned_vs_equal": {
+  "fixed": 0,
+  "broke": 0,
+  "p": 1.0
+ },
+ "learned_weights_adopted": false,
+ "misses": [
+  "the character's feet skate across the floor when walking",
+  "other players jitter when the connection is bad",
+  "old save files crash after an update",
+  "menu cannot be used with a controller",
+  "car tips over too easily in turns",
+  "hair explodes when the frame rate drops",
+  "enemy keeps switching between two actions",
+  "texture looks stretched on one side",
+  "edges of glass sprites have dark outlines",
+  "particles stay alive forever and slow the game down",
+  "roll out an update to a few players first"
+ ]
+}

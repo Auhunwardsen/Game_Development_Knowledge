@@ -15,6 +15,11 @@ Separate deterministic time/tick from rendering; event queues and bounded AI; ve
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- JSON turned integers into floats and corrupted a 64-bit ID. Store large IDs as strings or use a binary format.
+- Write to a temporary file, keep the previous save, store a checksum, and test recovery from a truncated file.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 World state, clock/seed, layer IDs, persistent object keys, event queue, weather mix and schema version.
 

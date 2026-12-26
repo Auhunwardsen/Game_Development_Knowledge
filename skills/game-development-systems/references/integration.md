@@ -25,3 +25,19 @@ Use stable asset and instance IDs, versioned schema, SI world units internally (
 
 ## Vertical slice example (original design)
 A cooperative exploration rover arrives at a procedurally assembled weather station. Integrate suspension and terrain collision; player dismount animation through seat socket; a door prop controlled by shared authority and interaction reservation; an NPC route respects streaming navigation; inventory and quest flags are atomically updated; a storm triggers lighting, shader, particles and spatial sound; quest UI and subtitles are accessible; reconnect and save/resume restore state. Verify an original environment rather than copying an existing game's level. Test one player/offline and two clients with simulated delay. Measure CPU, GPU, memory, bandwidth and use gameplay outcome tests rather than only asset counts. These are architecture patterns and not proof of an implemented scene.
+
+## Physics stepping rules (checked numerically, batch 0002)
+- Fixed physics step, capped catch-up steps, interpolated rendering.
+- Springs and suspension: author frequency f and damping ratio z; k = m (2 pi f)^2, c = 2 z m (2 pi f). Semi-implicit Euler with explicit damping needs more than pi / (sqrt(1 + z^2) - z) steps per period (4.2 at z = 0.3, 6.0 at z = 0.7), plus margin. Otherwise use an implicit or soft constraint.
+- Use continuous or swept collision when speed / tick rate exceeds wall thickness + body diameter. Still test spin, joints and moving pairs.
+- Dedupe collision events by ID; sub-stepping can report one hit several times.
+- These came from idealized 1D checks. Confirm in the target engine.
+
+## Engine-tested rules (batch 0003, Godot 4.8 with Jolt and Godot Physics)
+- Network ownership uses a persistent player ID, not the connection's peer ID. Requests carry unique IDs and commit once on the server.
+- Save atomically with a checksum and backup. Never put 64-bit IDs in JSON numbers.
+- Wait for the navigation map to update before pathfinding, and detect unreachable goals from the path end.
+- Parked vehicles need contact anchors; velocity friction alone creeps.
+- Search quest states for softlocks, fuzz inventories for duplication, and test generators on held-out seeds.
+- Check controller focus reachability, contrast ratios and expanded text automatically.
+- Hold out whole behavior styles when testing a trained model. Retrain on failures, then test again with fresh data.

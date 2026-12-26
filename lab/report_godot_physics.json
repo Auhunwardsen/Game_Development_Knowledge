@@ -1,0 +1,265 @@
+{
+ "engine": "4.8-stable (official)",
+ "physics_engine": "GodotPhysics3D",
+ "tunneling": {
+  "60hz_10mps_discrete": 0.317,
+  "60hz_10mps_ccd": 0.0,
+  "60hz_30mps_discrete": 0.85,
+  "60hz_30mps_ccd": 0.0,
+  "60hz_100mps_discrete": 0.9,
+  "60hz_100mps_ccd": 0.0,
+  "240hz_10mps_discrete": 0.0,
+  "240hz_10mps_ccd": 0.0,
+  "240hz_30mps_discrete": 0.233,
+  "240hz_30mps_ccd": 0.0,
+  "240hz_100mps_discrete": 0.8,
+  "240hz_100mps_ccd": 0.0
+ },
+ "jump": {
+  "exact_apex_m": 1.2755,
+  "naive_30hz": 1.1933,
+  "midpoint_30hz": 1.275,
+  "naive_60hz": 1.2342,
+  "midpoint_60hz": 1.2753,
+  "naive_120hz": 1.2547,
+  "midpoint_120hz": 1.2755
+ },
+ "rover": {
+  "60hz_f1.6_z0.5": {
+   "ride_height_m": 0.863,
+   "analytic_m": 0.863,
+   "jitter_m": 0.0
+  },
+  "120hz_f1.6_z0.5": {
+   "ride_height_m": 0.863,
+   "analytic_m": 0.863,
+   "jitter_m": 0.0
+  },
+  "60hz_f9.0_z0.5": {
+   "ride_height_m": 0.9569,
+   "analytic_m": 0.9569,
+   "jitter_m": 0.0
+  },
+  "60hz_f14.0_z0.7": {
+   "ride_height_m": 14.212,
+   "analytic_m": 0.9587,
+   "jitter_m": 8.99122
+  },
+  "240hz_f14.0_z0.7": {
+   "ride_height_m": 0.9587,
+   "analytic_m": 0.9587,
+   "jitter_m": 0.0
+  },
+  "parked_15deg_creep_m_in_5s": 0.0,
+  "terrain_drive": {
+   "distance_m": 21.0,
+   "seconds": 3.7,
+   "airborne_share": 0.0,
+   "min_up": 0.961,
+   "lowest_y": 0.47
+  }
+ },
+ "stacking": {
+  "60hz_top_mass_x1": {
+   "stands": true,
+   "max_drift_m": 0.0065,
+   "max_sink_m": 0.0691
+  },
+  "60hz_top_mass_x5": {
+   "stands": true,
+   "max_drift_m": 0.0236,
+   "max_sink_m": 0.069
+  },
+  "60hz_top_mass_x10": {
+   "stands": true,
+   "max_drift_m": 0.0677,
+   "max_sink_m": 0.0719
+  },
+  "60hz_top_mass_x20": {
+   "stands": false,
+   "max_drift_m": 19.3152,
+   "max_sink_m": 41.8591
+  },
+  "60hz_top_mass_x50": {
+   "stands": false,
+   "max_drift_m": 4.8444,
+   "max_sink_m": 7.0052
+  },
+  "60hz_top_mass_x100": {
+   "stands": false,
+   "max_drift_m": 6.9603,
+   "max_sink_m": 7.0091
+  },
+  "240hz_top_mass_x1": {
+   "stands": true,
+   "max_drift_m": 0.0094,
+   "max_sink_m": 0.0704
+  },
+  "240hz_top_mass_x5": {
+   "stands": true,
+   "max_drift_m": 0.0125,
+   "max_sink_m": 0.0708
+  },
+  "240hz_top_mass_x10": {
+   "stands": true,
+   "max_drift_m": 0.012,
+   "max_sink_m": 0.0485
+  },
+  "240hz_top_mass_x20": {
+   "stands": true,
+   "max_drift_m": 0.024,
+   "max_sink_m": 0.0226
+  },
+  "240hz_top_mass_x50": {
+   "stands": false,
+   "max_drift_m": 5.5517,
+   "max_sink_m": 7.0005
+  },
+  "240hz_top_mass_x100": {
+   "stands": false,
+   "max_drift_m": 9.2638,
+   "max_sink_m": 7.0006
+  }
+ },
+ "character": {
+  "bones": 14,
+  "animations": [
+   "idle",
+   "walk"
+  ],
+  "walk_loops": true,
+  "walk_length_s": 1.0,
+  "loop_seam_m": 0.0,
+  "stance_foot_slide_m": 0.0071,
+  "stance_foot_lift_m": 0.0147,
+  "bone_length_error_m": 0.0
+ },
+ "materials": {
+  "normal_enabled": true,
+  "normal_mean_blue_ok": true,
+  "roughness_channel": 1,
+  "metallic_channel": 2,
+  "has_tangents": true,
+  "body_triangles": 216.0,
+  "seat_socket": "(0.3, 1.0, -0.2)",
+  "size_m": "(1.5, 0.84, 2.6)"
+ },
+ "navigation": {
+  "open": {
+   "length_m": 12.0,
+   "frames_until_map_updated": 1,
+   "end_gap_m": 0.0
+  },
+  "short_route_blocked": {
+   "length_m": 30.56,
+   "frames_until_map_updated": 1,
+   "end_gap_m": 0.0
+  },
+  "sealed": {
+   "length_m": 5.25,
+   "frames_until_map_updated": 1,
+   "end_gap_m": 6.75
+  },
+  "bake_ms_cell_0.25": 1.9,
+  "bake_ms_cell_0.10": 11.9,
+  "bake_ms_cell_0.05": 49.7
+ },
+ "camera": {
+  "blocked_length_m": 1.69,
+  "clear_length_m": 4.0
+ },
+ "network": {
+  "requests_sent": 20,
+  "commits": 1,
+  "converged": true,
+  "reconnect_restored": true,
+  "old_peer_id_still_owner_after_reconnect": false
+ },
+ "saves": {
+  "migrated": true,
+  "recovered_after_truncation": true,
+  "json_int_becomes_float": true,
+  "json_64bit_id_preserved": false,
+  "var_to_bytes_id_preserved": true
+ },
+ "inventory": {
+  "applied": 2236,
+  "rejected": 8820,
+  "duplicate_ids_ignored": 8944,
+  "conserved": true
+ },
+ "quests": {
+  "good_states": 25,
+  "good_softlocks": 0,
+  "broken_states": 17,
+  "broken_softlocks_found": 2,
+  "example": "fuse,meet,sell_fuse"
+ },
+ "procgen": {
+  "seeds": 200,
+  "connected_without_repair": 0.25,
+  "connected_with_repair": 1.0,
+  "deterministic": true
+ },
+ "ui": {
+  "focusable": 15,
+  "reachable_automatic": 14,
+  "lost_automatic": [
+   "Drop"
+  ],
+  "reachable_with_explicit_neighbors": 15,
+  "contrast_white_on_dark": 14.92,
+  "contrast_grey_on_grey": 2.0,
+  "pseudo_localized_width_ratio": 1.8
+ },
+ "audio": {
+  "step_0_s": 0.18,
+  "step_1_s": 0.2,
+  "step_2_s": 0.22,
+  "step_3_s": 0.24,
+  "immediate_repeats_in_1000": 0,
+  "voice_cap": 8
+ },
+ "pooling": {
+  "spawned_nodes": 64,
+  "peak_live": 64,
+  "dropped_over_cap": 140
+ },
+ "predictor": {
+  "cases": 20,
+  "max_difference_from_training_code_m": 0.000028,
+  "microseconds_per_player": 64.3
+ },
+ "gated": {
+  "cases": 20,
+  "max_difference_from_training_code_m": 0.000009,
+  "microseconds_per_player": 268.8
+ },
+ "debris": {
+  "left_after_15_s_without_rule": 80,
+  "left_after_15_s_with_rule": 0,
+  "removed_while_moving": 0
+ },
+ "dialog": {
+  "plain": {
+   "escapes_to_menu": 6,
+   "dialog_buttons_reached": 2
+  },
+  "fixed": {
+   "escapes_to_menu": 0,
+   "dialog_buttons_reached": 2
+  }
+ },
+ "performance": {
+  "note": "2 shared cloud CPU cores, headless; compare ratios only",
+  "typed_loop_ms": 47.887,
+  "untyped_loop_ms": 114.681,
+  "physics_ms_per_step_100_boxes": 0.65,
+  "after_sleep_100": 0.007,
+  "physics_ms_per_step_400_boxes": 1.962,
+  "after_sleep_400": 0.006,
+  "physics_ms_per_step_1600_boxes": 11.015,
+  "after_sleep_1600": 0.146
+ },
+ "failures": []
+}

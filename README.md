@@ -22,3 +22,9 @@ Private research copy. External sources, model weights, and included factual ind
 
 ## Full recursive training suite
 [Skill family tree](docs/FULL_SKILL_TREE.md) and [training contract](training/suite/README.md): 18 top-level branches, 671 non-root nodes after two expansions, 10,000 fresh reference assignments per node per wave, 5,102,000 independent end-to-end retraining-session target. First batch: 17 inspected source excerpts, 3 unverified leads, 320 real optimizer updates in a synthetic pipeline-only experiment; zero formal completed sessions. Existing program evidence remains separate.
+
+Batch 0002 (2026-12-25): [physics timestep and tunneling check](training/suite/batches/0002/README.md), 9 inspected sources, no training sessions.
+
+Batch 0003 (2026-12-25): [engine lab and retraining](training/suite/batches/0003/README.md). Blender and Godot run from `lab/run_lab.sh`; 18 gameplay checks pass on two physics engines; 224 real training runs. Tree version 4 has 699 skills. [Evidence by branch](docs/SCIENTIFIC_EVIDENCE.md) covers all 18 branches. Branch `learned/latest` always holds the newest verified knowledge.
+
+Batch 0004 (2026-12-25): [51 new sources, round 3 retraining and physics limits](training/suite/batches/0004/README.md). Every retraining must now add at least 50 new inspected sources.

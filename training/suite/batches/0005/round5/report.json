@@ -1,0 +1,140 @@
+{
+ "round": 5,
+ "runs": 8,
+ "optimizer_updates": 1608000,
+ "updates_curve": {
+  "128000": 0.153371,
+  "256000": 0.153552
+ },
+ "seed_curve": [
+  0.152893,
+  0.152893,
+  0.152893
+ ],
+ "plateau_reached": true,
+ "selected": {
+  "hidden": 96,
+  "fine_updates": 128000,
+  "data": "wide",
+  "seed": 1,
+  "phase": "post_tuning",
+  "val_rmse_m": 0.152893,
+  "sha256": "e72099dd27258e126a4be7c0b07c9de96d014d2ff2817585b589d8f8f8b3e702"
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.26017,
+    "current_model": 0.20697,
+    "round4_model": 0.19543,
+    "new_model": 0.19776
+   },
+   "new_vs_current_95ci": [
+    0.9492,
+    0.9617
+   ],
+   "new_vs_line_95ci": [
+    0.7474,
+    0.773
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12262,
+    "current_model": 0.07651,
+    "round4_model": 0.07054,
+    "new_model": 0.06951
+   },
+   "new_vs_current_95ci": [
+    0.8991,
+    0.9173
+   ],
+   "new_vs_line_95ci": [
+    0.5562,
+    0.5776
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12456,
+    "current_model": 0.11136,
+    "round4_model": 0.09821,
+    "new_model": 0.09352
+   },
+   "new_vs_current_95ci": [
+    0.8304,
+    0.8494
+   ],
+   "new_vs_line_95ci": [
+    0.7415,
+    0.7603
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.73974,
+    "current_model": 0.78186,
+    "round4_model": 0.75605,
+    "new_model": 0.74759
+   },
+   "new_vs_current_95ci": [
+    0.9502,
+    0.9623
+   ],
+   "new_vs_line_95ci": [
+    1.0042,
+    1.0172
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.35352,
+    "current_model": 0.42315,
+    "round4_model": 0.54209,
+    "new_model": 0.5373
+   },
+   "new_vs_current_95ci": [
+    1.259,
+    1.2808
+   ],
+   "new_vs_line_95ci": [
+    1.5041,
+    1.5359
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.53445,
+    "current_model": 0.40621,
+    "round4_model": 0.34668,
+    "new_model": 0.39041
+   },
+   "new_vs_current_95ci": [
+    0.9458,
+    0.9794
+   ],
+   "new_vs_line_95ci": [
+    0.7187,
+    0.7436
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.08888,
+    "current_model": 0.07326,
+    "round4_model": 0.07247,
+    "new_model": 0.06825
+   },
+   "new_vs_current_95ci": [
+    0.9222,
+    0.9425
+   ],
+   "new_vs_line_95ci": [
+    0.7561,
+    0.7787
+   ]
+  }
+ },
+ "adopt": false,
+ "seconds": 816
+}

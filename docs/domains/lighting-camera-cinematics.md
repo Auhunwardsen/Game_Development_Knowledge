@@ -15,6 +15,10 @@ Use scene light hierarchy and camera state machine, damping/time-based interpola
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Use a swept-shape camera arm with a margin so the camera pulls in before a wall, and test both blocked and clear lengths.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
 ## Data contract
 Transform, lens, target, lighting layer, exposure, camera collision, sequence timing, accessibility flags.
 

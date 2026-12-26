@@ -1,0 +1,247 @@
+{
+ "round": 8,
+ "test_seed": 391000,
+ "test_tracks_per_style": 10000,
+ "frozen_experts": [
+  "round5",
+  "round7"
+ ],
+ "gate_weights": [
+  -0.26948,
+  -3.018356,
+  6.009469,
+  -0.197244,
+  1.118609,
+  13.75112
+ ],
+ "gate_inputs": [
+  "log line residual",
+  "log parabola residual",
+  "log cubic residual",
+  "speed m/s over 5",
+  "horizon s times 4",
+  "one"
+ ],
+ "gate_updates": 6000,
+ "validation_rmse_m": {
+  "current": 0.2478,
+  "round5": 0.26411,
+  "round6": 0.20395,
+  "round7": 0.20089,
+  "gate_round5_round6": 0.20105,
+  "gate_round5_round7": 0.19815
+ },
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.26192,
+    "current": 0.20629,
+    "round5": 0.19691,
+    "round6": 0.20539,
+    "round7": 0.20512,
+    "gate": 0.20148
+   },
+   "mean_gate": 0.62,
+   "new_vs_current_95ci": [
+    0.9722,
+    0.981
+   ],
+   "new_vs_line_95ci": [
+    0.7609,
+    0.7777
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12361,
+    "current": 0.07766,
+    "round5": 0.0707,
+    "round6": 0.07369,
+    "round7": 0.0688,
+    "gate": 0.06703
+   },
+   "mean_gate": 0.586,
+   "new_vs_current_95ci": [
+    0.8578,
+    0.8689
+   ],
+   "new_vs_line_95ci": [
+    0.5353,
+    0.5488
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12509,
+    "current": 0.11248,
+    "round5": 0.09389,
+    "round6": 0.10151,
+    "round7": 0.09811,
+    "gate": 0.0936
+   },
+   "mean_gate": 0.612,
+   "new_vs_current_95ci": [
+    0.8275,
+    0.8367
+   ],
+   "new_vs_line_95ci": [
+    0.7432,
+    0.7532
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.7394,
+    "current": 0.7865,
+    "round5": 0.74449,
+    "round6": 0.75882,
+    "round7": 0.79225,
+    "gate": 0.77989
+   },
+   "mean_gate": 0.784,
+   "new_vs_current_95ci": [
+    0.9868,
+    0.9966
+   ],
+   "new_vs_line_95ci": [
+    1.0512,
+    1.0584
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.36013,
+    "current": 0.42992,
+    "round5": 0.54615,
+    "round6": 0.33839,
+    "round7": 0.32229,
+    "gate": 0.32518
+   },
+   "mean_gate": 0.954,
+   "new_vs_current_95ci": [
+    0.7514,
+    0.7618
+   ],
+   "new_vs_line_95ci": [
+    0.8991,
+    0.9071
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.53838,
+    "current": 0.40852,
+    "round5": 0.38643,
+    "round6": 0.42896,
+    "round7": 0.44108,
+    "gate": 0.38864
+   },
+   "mean_gate": 0.334,
+   "new_vs_current_95ci": [
+    0.9448,
+    0.9588
+   ],
+   "new_vs_line_95ci": [
+    0.7158,
+    0.728
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.08921,
+    "current": 0.0736,
+    "round5": 0.06854,
+    "round6": 0.07379,
+    "round7": 0.07187,
+    "gate": 0.06878
+   },
+   "mean_gate": 0.659,
+   "new_vs_current_95ci": [
+    0.928,
+    0.941
+   ],
+   "new_vs_line_95ci": [
+    0.7635,
+    0.778
+   ]
+  },
+  "strafing": {
+   "rmse_m": {
+    "straight_line": 0.39719,
+    "current": 0.30107,
+    "round5": 0.2837,
+    "round6": 0.2981,
+    "round7": 0.29159,
+    "gate": 0.28731
+   },
+   "mean_gate": 0.51,
+   "new_vs_current_95ci": [
+    0.9512,
+    0.9574
+   ],
+   "new_vs_line_95ci": [
+    0.7173,
+    0.7292
+   ]
+  },
+  "knockback": {
+   "rmse_m": {
+    "straight_line": 0.36929,
+    "current": 0.36538,
+    "round5": 0.37786,
+    "round6": 0.33202,
+    "round7": 0.33616,
+    "gate": 0.33418
+   },
+   "mean_gate": 0.667,
+   "new_vs_current_95ci": [
+    0.9069,
+    0.9232
+   ],
+   "new_vs_line_95ci": [
+    0.8998,
+    0.9105
+   ]
+  },
+  "spiral": {
+   "rmse_m": {
+    "straight_line": 0.11101,
+    "current": 0.08104,
+    "round5": 0.05366,
+    "round6": 0.05663,
+    "round7": 0.04192,
+    "gate": 0.04383
+   },
+   "mean_gate": 0.635,
+   "new_vs_current_95ci": [
+    0.5344,
+    0.5472
+   ],
+   "new_vs_line_95ci": [
+    0.3887,
+    0.4007
+   ]
+  },
+  "jittery_strafing": {
+   "rmse_m": {
+    "straight_line": 0.45558,
+    "current": 0.45478,
+    "round5": 0.51066,
+    "round6": 0.39937,
+    "round7": 0.40082,
+    "gate": 0.39905
+   },
+   "mean_gate": 0.835,
+   "new_vs_current_95ci": [
+    0.8723,
+    0.8824
+   ],
+   "new_vs_line_95ci": [
+    0.8722,
+    0.88
+   ]
+  }
+ },
+ "adopt": true,
+ "seconds": 20
+}

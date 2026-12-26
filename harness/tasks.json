@@ -1,0 +1,56 @@
+{
+ "impact": {
+  "area": "audio",
+  "make": "one original impact sound",
+  "file": "mono 48 kHz 16-bit .wav, about 1.4 s",
+  "words": "impact hit sound attack body tail punch small phone speaker peak"
+ },
+ "footsteps": {
+  "area": "audio",
+  "make": "footstep takes for one surface",
+  "file": "mono 48 kHz .wav; one take every 0.5 s, as many as the brief says, no gaps between slots",
+  "words": "footsteps variation repeated sound takes loudness"
+ },
+ "mix": {
+  "area": "audio",
+  "make": "a 12 s dialogue mix",
+  "file": "3-channel 48 kHz .wav: speech stand-in, music after ducking, effects; the sum is the mix. Speech and events happen at the brief's times (event = [time, strength])",
+  "words": "mix dialogue music ducking loudness peak limiter dynamics"
+ },
+ "explosion": {
+  "area": "effects",
+  "make": "an explosion flipbook",
+  "file": "RGBA .png, 8 by 8 cells, frames in reading order, cell size in the brief",
+  "words": "explosion flipbook particles flash emitter lifecycle"
+ },
+ "telegraph": {
+  "area": "effects",
+  "make": "two ground markers seen from above",
+  "file": "RGBA .png, 512 by 256: danger marker centered in the left cell, safe marker in the right; one cell covers cell_m meters",
+  "words": "danger marker safe area readability color blind contrast"
+ },
+ "material": {
+  "area": "effects",
+  "make": "a tiling worn-paint metal material",
+  "file": "RGB .png, four square panels left to right: base color, normal (green up), occlusion/roughness/metal, height",
+  "words": "texture material normal map metal roughness tile base color"
+ },
+ "door": {
+  "area": "models",
+  "make": "a hinged door in its frame",
+  "file": ".glb, Y up, meters, opening from x=0 to x=width. Nodes: Frame, Door (child parts Handle_Out/In, Grip_Out/In, empties Socket_Hand_Out/In, mesh Door-colonly), UVs on Door",
+  "words": "door hinge pivot handle socket collision mesh export"
+ },
+ "kit": {
+  "area": "models",
+  "make": "three wall kit pieces",
+  "file": ".glb, Y up, meters, each piece at the origin running along +X. Nodes: Wall, WallDoor, WallHalfHigh (has a window opening)",
+  "words": "modular wall kit grid pivot edge profile"
+ },
+ "vase": {
+  "area": "models",
+  "make": "a vase from front and side half-widths (shares of height, evenly spaced, smoothstep between)",
+  "file": ".glb, Y up, meters. Nodes: Vase_LOD0, Vase_LOD1, Vase_LOD2",
+  "words": "reference front side proportions sculpt detail levels lod"
+ }
+}

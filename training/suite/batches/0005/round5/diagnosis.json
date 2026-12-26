@@ -1,0 +1,89 @@
+{
+ "circling: steady speed, turn <1 rad/s": {
+  "share": 0.22,
+  "line": 0.3204,
+  "current": 0.3698,
+  "round5": 0.5546
+ },
+ "circling: steady speed, turn 1-2.5": {
+  "share": 0.28,
+  "line": 0.3111,
+  "current": 0.3785,
+  "round5": 0.53
+ },
+ "circling: steady speed, turn >2.5": {
+  "share": 0.336,
+  "line": 0.3383,
+  "current": 0.4632,
+  "round5": 0.5312
+ },
+ "circling: braking hard": {
+  "share": 0.082,
+  "line": 0.5549,
+  "current": 0.4939,
+  "round5": 0.576
+ },
+ "circling: speeding up hard": {
+  "share": 0.083,
+  "line": 0.4185,
+  "current": 0.5363,
+  "round5": 0.5808
+ },
+ "turning: steady speed, turn <1 rad/s": {
+  "share": 0.235,
+  "line": 0.1426,
+  "current": 0.1301,
+  "round5": 0.1225
+ },
+ "turning: steady speed, turn 1-2.5": {
+  "share": 0.33,
+  "line": 0.219,
+  "current": 0.1723,
+  "round5": 0.1226
+ },
+ "turning: steady speed, turn >2.5": {
+  "share": 0.318,
+  "line": 0.3315,
+  "current": 0.2529,
+  "round5": 0.1168
+ },
+ "turning: braking hard": {
+  "share": 0.056,
+  "line": 0.3639,
+  "current": 0.2537,
+  "round5": 0.2299
+ },
+ "turning: speeding up hard": {
+  "share": 0.06,
+  "line": 0.3129,
+  "current": 0.2981,
+  "round5": 0.2049
+ },
+ "jitter_sweep": {
+  "0 cm per tick": {
+   "line": 0.241,
+   "current": 0.1697,
+   "round5": 0.1463
+  },
+  "0.3 cm per tick": {
+   "line": 0.2424,
+   "current": 0.1721,
+   "round5": 0.1532
+  },
+  "0.75 cm per tick": {
+   "line": 0.2497,
+   "current": 0.1898,
+   "round5": 0.1957
+  },
+  "1.5 cm per tick": {
+   "line": 0.2757,
+   "current": 0.2604,
+   "round5": 0.3238
+  },
+  "3 cm per tick": {
+   "line": 0.3608,
+   "current": 0.4301,
+   "round5": 0.5439
+  }
+ }
+}

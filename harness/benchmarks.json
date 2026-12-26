@@ -1,0 +1,19 @@
+[
+ {
+  "name": "GameDevBench",
+  "paper": "https://arxiv.org/html/2602.11103",
+  "repo": "https://github.com/waynchi/gamedevbench",
+  "version": "54589a477d6c1a15255707a861db6b01126797aa",
+  "license": "Apache-2.0",
+  "tasks": 333,
+  "made_from": "web and video tutorials",
+  "graded_by": "hidden Godot 4.4.1 scripts",
+  "use": "sealed exam only; never open task archives for training or context",
+  "our_runs": 0,
+  "published_best": {
+   "model": "claude-opus-5.5 (xhigh) with Claude Code",
+   "pass_percent": 70.6,
+   "interval": 4.9
+  }
+ }
+]

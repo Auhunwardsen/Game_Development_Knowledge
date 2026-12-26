@@ -15,6 +15,17 @@ Measure representative baseline, isolate bottlenecks, choose LOD/culling/caching
 4. Integrate with linked disciplines through stable event/asset contracts; test offline first, then applicable network and save-state behavior.
 5. Profile, validate actual output and revise. Record both successful and failing measurements, test environment and unavailable checks. Do not use a descriptive plan as proof.
 
+## Engine-tested guidance (batch 0003)
+- Budget the slowest 5% of frames. In a university study the 95% frame-rate floor predicted player experience best.
+- Typed GDScript loops ran about 2.3 times faster than untyped ones. At 1,600 active boxes Jolt used roughly a third to 40% of Godot Physics time in this lab.
+Evidence: [batch 0003](../../training/suite/batches/0003/README.md), tested in Godot 4.8 only.
+
+## Tested guidance (batch 0006)
+- Load ahead by speed times load time plus a margin. A fixed distance left gaps in about two thirds of drill cases.
+- Drop detail at a farther distance than you restore it, so models do not flicker.
+- In Unreal, use Nanite for dense, repeated scenery, not for see-through materials or morph targets (documentation, not tested here).
+Evidence: [batch 0006](../../training/suite/batches/0006/README.md). Small simulations or cited sources unless an engine is named.
+
 ## Data contract
 Hardware/renderer config, workload, frame time distributions, allocations, network bytes, LOD/stream cells.
 

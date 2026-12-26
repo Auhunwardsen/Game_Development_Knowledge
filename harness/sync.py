@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Pull first, push last. Usage: sync.py start NEW_GIT_BRANCH   |   sync.py finish "commit message"
+start: needs a clean copy, fetches, and begins from the newest learned/latest.
+finish: runs every check, commits, fetches again, merges learned/latest if another run moved it, re-checks, then pushes the branch and moves learned/latest forward.
+It never forces, never touches main and never deletes. If any check fails, only the new Git branch is pushed and learned/latest stays put."""
+import pathlib,subprocess,sys
+R=pathlib.Path(__file__).resolve().parent.parent
+def g(*a,ok=True):
+ r=subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True)
+ if ok and r.returncode:raise SystemExit(f"git {' '.join(a)} failed: {(r.stderr or r.stdout).strip()}")
+ return r
+def remote():
+ n=g('remote').stdout.split();return 'github' if 'github' in n else 'origin' if 'origin' in n else (_ for _ in ()).throw(SystemExit('no remote'))
+def checks():
+ bad=[]
+ for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py']):
+  if subprocess.run([sys.executable,*c],cwd=R,capture_output=True).returncode:bad.append(' '.join(c))
+ return bad
+def main(a):
+ o=remote();latest=f'{o}/learned/latest'
+ if a[0]=='start':
+  if g('status','--porcelain').stdout.strip():raise SystemExit('uncommitted work here; finish or commit it first')
+  g('fetch',o);g('switch','-c',a[1],'--no-track',latest);print('started from',g('log','--oneline','-1').stdout.strip());return
+ b=g('branch','--show-current').stdout.strip()
+ if b in ('main','learned/latest',''):raise SystemExit('work on a run branch, not '+(b or 'a detached commit'))
+ bad=checks();g('add','-A')
+ if g('diff','--cached','--quiet',ok=False).returncode:g('-c','user.name=Claude','-c','user.email=noreply@anthropic.com','commit','-qm',a[1])
+ g('fetch',o)
+ if g('merge-base','--is-ancestor',latest,'HEAD',ok=False).returncode:
+  m=g('-c','user.name=Claude','-c','user.email=noreply@anthropic.com','merge','--no-edit',latest,ok=False)
+  if m.returncode:g('merge','--abort',ok=False);bad.append('merge with newer learned/latest needs a person or agent to resolve')
+  else:bad=checks()
+ g('push',o,f'HEAD:refs/heads/{b}');print('pushed',b)
+ if bad:print('NOT promoted, failing:',bad);raise SystemExit(1)
+ g('push',o,'HEAD:refs/heads/learned/latest');print('learned/latest is now',g('rev-parse','--short','HEAD').stdout.strip())
+if __name__=='__main__':main(sys.argv[1:])

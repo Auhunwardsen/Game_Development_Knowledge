@@ -1,0 +1,52 @@
+{
+ "chosen": {
+  "name": "equal",
+  "weights": {
+   "name": 1.0,
+   "path": 1.0,
+   "concept": 1.0,
+   "test": 1.0,
+   "lesson": 1.0
+  },
+  "wordnet": 0
+ },
+ "used_requests": {
+  "before": 57,
+  "after": 57,
+  "of": 92
+ },
+ "sealed": {
+  "file": "sealed_requests_2.json",
+  "before": 18,
+  "after": 18,
+  "of": 40,
+  "fixed": 0,
+  "broke": 0,
+  "p": 1.0
+ },
+ "adopted": false,
+ "misses": [
+  "my guy's feet glide like he is on ice",
+  "hit sound feels weak",
+  "my game is too loud compared to others",
+  "everyone's position lags and snaps around in multiplayer",
+  "things move faster on better computers",
+  "players get double rewards when they click twice",
+  "stop speed hackers",
+  "translated words get cut off",
+  "shark swims stiffly",
+  "tower of blocks falls apart by itself",
+  "arrow passes straight through a door",
+  "chain gets longer when something heavy hangs on it",
+  "zombie notices me even behind a wall",
+  "game slows down because of too many detailed objects far away",
+  "wood texture looks smeared on the side of the crate",
+  "smoke never disappears",
+  "show players where the bomb will land",
+  "everyone gets rich too fast",
+  "captions vanish before I finish reading",
+  "thunder should come after lightning",
+  "little hitches every few seconds",
+  "crackling when lots of sounds play at once"
+ ]
+}
