@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-26",
+ "seed": 961,
+ "checks": {
+  "stop_clip_matches_controller": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "largest gap 0.4 mm with the half-step correction, 48.0 mm with speed x speed / (2 x braking) alone"
+  },
+  "any_item_fits_any_socket": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "grip misses the socket by 0.00 mm with the grip at the origin, 406 mm with the origin in the middle"
+  },
+  "reference_render_has_settled": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "two seeds differ by 24.6% of the mean at 4 samples, 4.7% at 64 and 1.1% at 1024; 16 times the samples cut noise 5.2 times (4 expected)"
+  },
+  "staged_fall_with_sound": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "at most 30% of the body lands at one moment and 5 thumps are heard in step; landing at once gives 100% and 1 thump"
+  }
+ },
+ "skipped": [],
+ "failures": []
+}

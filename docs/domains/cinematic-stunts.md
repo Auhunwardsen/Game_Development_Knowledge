@@ -32,6 +32,8 @@ Covers staged vaults, falls, impacts and recoveries for games and cinematics. Pr
 Tier A: `biped/jump_follows_gravity`, `biped/jump_crouches_first`, `biped/landing_absorbs`, `biped/knees_bend_forward`, `mocap/root_motion_continuous`, `mocap/foot_slide`, `replay/fixed_step_independent`.
 Build with `BPY_PYTHON exams/make_animations.py /tmp/stunt/1 1`, grade with `python3 exams/run.py /tmp/stunt animations`. Engine runs: `python3 exams/run.py --tier b`.
 
+- **[T]** Fall in order: feet, knees, hip, side, shoulder, 50 to 90 ms apart, each thump starting with its contact. Landing on one frame gives one hard hit and one sound.
+
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [locomotion](locomotion-traversal.md), [physics](physics-destruction.md), [cameras](lighting-camera-cinematics.md), [environments](environments-architecture-terrain.md). Needed: support geometry, surface normal, body proxy, game gravity, camera path.
 

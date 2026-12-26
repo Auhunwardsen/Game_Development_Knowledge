@@ -40,6 +40,7 @@ Barrier and Metal entries are [S]. HLSL `register(t2, space1)` or `[[vk::binding
 ## Checks
 - Tier A: `material/tiles_without_seam` `material/bumps_look_raised` `material/metal_is_yes_or_no` `shader_set/syntax` `shader_set/uniforms_declared` `shader_set/precision_declared` `texture_set/power_of_two` `texture_set/orm_packing` `texture_set/normal_y_direction` `texture_set/compressed_format`.
 - Tier B (`python3 exams/run.py --tier b`): glslangValidator, spirv-val, naga, dxc, Godot; missing tools are SKIPPED.
+- **[D]** Gray grid on a mesh in a packaged Unreal game: the material lacks the [usage flag](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-material-properties) for that mesh type. Tick it and save the asset.
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [lighting](lighting-camera-cinematics.md), [VFX](vfx-particles.md), [environments](environments-architecture-terrain.md).

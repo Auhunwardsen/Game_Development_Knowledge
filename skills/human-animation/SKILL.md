@@ -26,6 +26,7 @@ Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented
 - Unity: left-handed, Y up, meters, forward +Z.
 - BVH stores no units or up axis: record both. glTF is meters, Y up.
 - Root motion or in place, never both at once. Re-solve hand and foot IK after retargeting.
+- Stop clips travel speed x speed / (2 x braking) - speed x step time / 2, or the feet slide at the end.
 
 ## Workflow
 1. Run `python3 tools/concepts.py --brief "WORDS"` for the rules and tests that match the action.

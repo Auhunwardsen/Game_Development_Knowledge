@@ -36,6 +36,7 @@ Readable light, exposure, camera control and collision, cuts and motion comfort.
 ## Checks
 - Tier A: no dedicated lighting or camera exam. Related pixel checks: `telegraph/visible_on_every_ground`, `explosion/no_strobing`.
 - Engine: camera check in [lab.gd](../../lab/godot/lab.gd), run with [run_lab.sh](../../lab/run_lab.sh) `APPS_DIR`. Tier B: `python3 exams/run.py --tier b`.
+- **[T]** A path-traced picture may judge the game's lighting only once it has settled: two random seeds must agree within 3%. In a small Blender scene that took about 1,024 samples; at 4 they differed by 25%.
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [materials](materials-shaders.md), [environments](environments-architecture-terrain.md), [narrative](single-player-narrative.md), [UI and accessibility](ui-ux-accessibility.md).

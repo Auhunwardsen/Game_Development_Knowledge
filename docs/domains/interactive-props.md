@@ -37,6 +37,7 @@ Doors, levers, pickups and consoles: moving parts, sockets, collision, state and
 - Tier A: `door/pivot_on_hinge` `door/real_size` `door/scale_applied` `door/hand_sockets_on_grip` `door/collision_fits` `door/collision_simple` `session/server_owns_state` `session/save_round_trip` `prop/closed_and_clean` `prop/pivot_at_base`.
 - Engine: `runtime/door_works_in_engine`; Tier B `python3 exams/run.py --tier b`.
 - Run: `python3 exams/run.py --file door my_door.glb brief.json`; lab [net_door.gd](../../lab/godot/net_door.gd) via [run_lab.sh](../../lab/run_lab.sh).
+- **[T]** Export held items with the grip at the origin; then any item fits any socket with no offset of its own (checked on exported files).
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [networking](multiplayer-networking.md), [human motion](everyday-human-motion.md), [inventory](gameplay-progression-inventory.md), [UI](ui-ux-accessibility.md).

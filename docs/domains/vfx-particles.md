@@ -36,6 +36,7 @@ Gameplay effects: lifetime, pools, readability, flipbooks, transparency and budg
 ## Checks
 - Tier A: `explosion/hits_fast` `explosion/ends_empty` `explosion/stays_inside_cell` `explosion/uses_the_cell` `explosion/no_strobing` `telegraph/marker_matches_damage_area` `telegraph/visible_on_every_ground` `texture_set/sprite_alpha_bounds`.
 - Engine: `runtime/effects_clean_up` `runtime/effect_matches_pose_at_any_speed`; Tier B `python3 exams/run.py --tier b`.
+- **[D]** Fog: lights that cast shadows into it cost [about three times as much](https://dev.epicgames.com/documentation/unreal-engine/volumetric-fog-in-unreal-engine?lang=en-US) in Unreal, so allow only a few.
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [materials](materials-shaders.md), [sound](sound-design-spatial-audio.md), [gameplay](gameplay-progression-inventory.md), [performance](performance-streaming-lod.md).

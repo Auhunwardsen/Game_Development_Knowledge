@@ -10,11 +10,13 @@
   "updated": "2026-12-26"
  },
  "game-dev/production-and-design/concept-and-research": {
-  "concept": "Study what games in the genre share and where players complain, then choose one clear difference.",
-  "test": "One sentence states the difference and a tester repeats it back.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Ask future players before choosing the idea: one project began with surveys and interviews with 136 people of the target age and turned them into a player profile and design rules.",
+  "test": "The idea note cites a player profile based on real answers.",
+  "status": "verified",
+  "sources": [
+   "8f39cf4446d908bf87e16e4958f976a147f25235c7642b6cf8e3580a76f20753"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/production-and-design/concept-and-research/genre-analysis": {
   "concept": "List the mechanics players expect in the genre and mark which you keep, twist or drop. Count things: big open-world games average 16 actions per main quest and 12 per side quest.",
@@ -109,11 +111,13 @@
   ]
  },
  "game-dev/production-and-design/production-management/milestone-gates": {
-  "concept": "End each milestone with a playable build and a short pass or fail list.",
-  "test": "Someone outside the team can finish the build.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25",
+  "concept": "Tie each milestone to a playable version and have people outside the team play it. One documented game project used four versions and three rounds with 35 players this way.",
+  "test": "Each milestone names its version, who outside the team played it, and what changed because of it.",
+  "status": "verified",
+  "sources": [
+   "8f39cf4446d908bf87e16e4958f976a147f25235c7642b6cf8e3580a76f20753"
+  ],
+  "updated": "2026-12-26",
   "exams": [
    "plan/playable_every_two_weeks"
   ]
@@ -158,13 +162,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/production-and-design/player-experience-design/core-loops": {
-  "concept": "Pick one core mechanic, meaning rules that let the player change the game state, and explore many variations before adding another. Make the action, reward and reason to repeat clear within minutes.",
-  "test": "New players can name the core action after the first session.",
+  "concept": "Pick one core mechanic and explore it before adding another. Judge it by how many different situations it can produce, not by its first impression.",
+  "test": "List ten different situations from the one mechanic; fewer means it is too thin.",
   "status": "draft",
   "sources": [
-   "84472e86a5e8c5e4d473dc57b3aab9c6825ea4a938a99144f76e46cbf0e92442"
+   "84472e86a5e8c5e4d473dc57b3aab9c6825ea4a938a99144f76e46cbf0e92442",
+   "d994d43e581c9a0350b3ec33f699f73d30a493e5e2a9284aa363e8171ed42c5d"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/production-and-design/player-experience-design/progression-loops": {
   "concept": "Alternate new power with new challenge so growth can be felt.",
@@ -306,11 +311,13 @@
   ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
-  "concept": "Put the pivot where the object turns or rests, such as a door hinge or a wheel center.",
-  "test": "Turning a door leaves its hinge edge exactly in place.",
+  "concept": "Put the pivot where the object turns or rests, such as a door hinge or a wheel center. Export a 1 m cube first to check that the scale survives the trip.",
+  "test": "Turning a door leaves its hinge edge exactly in place, and the test cube is 1 m in the engine.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
+  ],
+  "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)",
   "exams": [
    "door/pivot_on_hinge",
@@ -528,11 +535,12 @@
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/attachment-points": {
   "concept": "Before export, move and turn each held item so its grip sits at the origin with one fixed axis rule. Then item world transform = socket transform, with no offset per item.",
-  "test": "Any item on any socket lands within 1 mm with no offset of its own.",
-  "status": "draft",
+  "test": "Any item on any socket lands within 1 mm with no offset of its own; an item with its origin in the middle misses by its grip distance.",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "said_as": "every weapon needs own offset hand socket grip rotated wrong"
+  "said_as": "every weapon needs own offset hand socket grip rotated wrong",
+  "check": "lab/asset_checks.py any_item_fits_any_socket"
  },
  "game-dev/geometry-and-asset-modeling/interactive-props/collisions": {
   "concept": "Use a few simple hulls, not the visible mesh, and leave room for hands.",
@@ -729,12 +737,13 @@
   "check": "exams/ biped/sprint_shorter_contact_more_lean"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stop-and-turn": {
-  "concept": "Stopping distance is speed x speed / (2 x braking): 5 m/s with 10 m/s2 takes 1.25 m. Scale the stop clip travel to that number.",
-  "test": "The clip ends within 2 cm of the controller.",
-  "status": "draft",
+  "concept": "Stopping distance is speed x speed / (2 x braking), minus half a step: speed x step time / 2, because the controller slows down before it moves. At 5 m/s, 10 m/s2 and 60 steps a second that is 1.25 - 0.04 = 1.21 m. Give the stop clip that travel.",
+  "test": "The travel in the exported file is within 2 cm of the controller; without the half step it is over 4 cm off at 6 m/s.",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "said_as": "slides on ice when stopping keeps moving after letting go brake distance skid"
+  "said_as": "slides on ice when stopping keeps moving after letting go brake distance skid",
+  "check": "lab/asset_checks.py stop_clip_matches_controller"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/stairs-and-slopes": {
   "concept": "Set the hips from the lower foot, then place each foot with IK. As a guide, climbing one 15 cm step at a time bends the hip about 30 and the knee 41 degrees; two at a time about 51 and 52.",
@@ -754,11 +763,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/crawl": {
-  "concept": "Move opposite hand and knee together and keep the back level.",
-  "test": "The body fits its low collision shape throughout.",
-  "status": "draft",
+  "concept": "Move opposite hand and knee together. The two that stay down then form a diagonal under the body, so it does not tip.",
+  "test": "The body center is within 8 cm of the line between the two supports; hand and knee of one side fail this.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal/terrain-adaptation": {
   "concept": "Set the foot angle from a plane fitted through about 15 rays under the whole sole, not from one ray at the ankle. Small bumps turn the normal of a single ray far more than the foot.",
@@ -804,11 +814,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/everyday-human-motion/sit-and-stand": {
-  "concept": "Shift the chest over the feet before the hips lift.",
-  "test": "The hips leave the seat only after the lean.",
+  "concept": "Shift the chest over the feet before the hips lift. Measured on 30 men from a 43 cm seat: 1.6 s in all; the body center first goes 11 cm forward and 7 cm up, then 4 cm forward and 17 cm up.",
+  "test": "The hips leave the seat only after the lean, and forward speed peaks before upward speed.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "2b0ab333c1924735bb10466d9fa19b70bb2ba4b5538fff9b6df0d5bbb4967bcc"
+  ],
+  "updated": "2026-12-26",
   "exams": [
    "biped/rises_after_leaning"
   ],
@@ -875,11 +887,12 @@
   "said_as": "leans too far should fall over looks fake off balance"
  },
  "game-dev/rigging-and-animation/cinematic-stunts/staged-fall": {
-  "concept": "Land in sequence along the body to spread the fall.",
-  "test": "Contacts occur in order, not all on one frame.",
-  "status": "draft",
+  "concept": "Let feet, knees, hip, side and shoulder touch down 50 to 90 ms apart. The hardest moment then stays under half of what it is when all land at once.",
+  "test": "No moment of 1/30 s holds half of the body weight landing; landing on one frame fails.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/rigging-and-animation/cinematic-stunts/safe-fictional-impact-response": {
   "concept": "Follow the push direction and scale the reaction to a clear strength level.",
@@ -1097,10 +1110,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/rigging-and-animation/motion-systems/root-motion": {
-  "concept": "Let one owner move the body, code or clip, never both. When code moves it, play the clip at wanted speed / clip speed, or the feet slide.",
+  "concept": "Let one owner move the body, code or clip, never both. When code moves it, play the clip at wanted speed / clip speed, or the feet slide. In Unreal, warping a move onto a target needs root motion to be on.",
   "test": "Travel is within 1% of speed x time and the feet cover the same ground.",
   "status": "draft",
-  "sources": [],
+  "sources": [
+   "7987f913edded3509b673c729f81f8d9028c77f1da515ac9763ec7e0f3d7e83a"
+  ],
   "updated": "2026-12-26",
   "exams": [
    "runtime/feet_stay_planted_in_engine"
@@ -1248,7 +1263,7 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/foliage": {
-  "concept": "Draw plants as instances, one instanced mesh per tile (20 m worked for an 80 m view), because an instanced mesh is drawn all or nothing. One for the whole field draws every plant; one node per plant costs a draw call each.",
+  "concept": "Draw plants as instances, one instanced mesh per tile (16 m worked for an 80 m view; 20 m drew too many plants in 5 of 6,000 views), because an instanced mesh is drawn all or nothing. One for the whole field draws every plant; one node per plant costs a draw call each.",
   "test": "At most 60 draw calls, and plants drawn stay under 3 times those in view, or under a tenth of the field.",
   "status": "verified",
   "sources": [
@@ -1293,11 +1308,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout": {
-  "concept": "Offer one clear main path plus loops that rejoin it.",
-  "test": "No dead end is longer than 10 s without a reward.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Offer one clear main path plus loops that rejoin it. Test it without any help: in one study only 25 to 55% of people reached the goal when there were no signs.",
+  "test": "New players reach the goal unaided; if not, add signs where paths split.",
+  "status": "verified",
+  "sources": [
+   "28d76f6f1028e04b05025cf568fc5be7f37ebc01810655a134ab250232e3f9e0"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/encounter-pacing": {
   "concept": "Alternate tension and rest. Give each beat a 0 to 100 score for story and for play and look at the curve, but keep it to a few beats so it stays quick.",
@@ -1309,11 +1326,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/puzzles": {
-  "concept": "Show the goal, limit the tools and give feedback on wrong tries.",
-  "test": "Most testers solve it without a hint and can explain it.",
+  "concept": "Before building, check that the player can get every needed fact, more than once, and that it is clear a puzzle is there. Avoid puns and knowledge of one culture. Then cut it to the least that still shows its idea.",
+  "test": "New players can say what the goal is, and most solve it without a hint.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "e9e6f5498aaaf337a3f1b76d8963efd466caf2ebc02e8fae051af44f5990a8b0",
+   "d994d43e581c9a0350b3ec33f699f73d30a493e5e2a9284aa363e8171ed42c5d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/traversal": {
   "concept": "Set every gap and ledge from the measured jump and climb numbers.",
@@ -1333,13 +1353,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/landmarks": {
-  "concept": "Place one tall, distinct shape per area.",
-  "test": "Testers can point to it from most places.",
-  "status": "draft",
+  "concept": "Guide by landmarks when players should learn the place, and by mini-map when they only need to arrive. Students guided by landmarks later walked a third of the distance without help, but walked more while learning.",
+  "test": "Turn the guide off on the second visit: people still find the way.",
+  "status": "verified",
   "sources": [
-   "ce3e088412f48e95a0bd87b02177afe1b59c78f276463db36f8c8ebb11160a6f"
+   "ce3e088412f48e95a0bd87b02177afe1b59c78f276463db36f8c8ebb11160a6f",
+   "6b8fe222af0080a2912663fed89c9a096a4400c23496725b59543b3ed79b856e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/worlds-and-level-development/level-design-puzzles/accessibility-paths": {
   "concept": "Provide a route without precise jumps, fast timing or color-only clues.",
@@ -1420,18 +1441,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/worlds-and-level-development/world-simulation-persistence/weather": {
-  "concept": "Drive rain, wetness, sound and grip from one shared state.",
-  "test": "All four change together and restore from a save.",
+  "concept": "Drive rain, wetness, sound and grip from one shared state, and let one set of sky parts (sun, sky light, atmosphere, fog, clouds) read it.",
+  "test": "All of them change together and restore from a save.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "0deccdd627c9f1ade94997d53dfb7837505cf94a959b15c5a9533131d8719742"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/worlds-and-level-development/world-simulation-persistence/day-night": {
   "concept": "Use one world clock from the server and derive light, schedules and spawns from it. Clients that count their own frames drift apart.",
   "test": "Two players see the same time.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "0deccdd627c9f1ade94997d53dfb7837505cf94a959b15c5a9533131d8719742"
+  ],
+  "updated": "2026-12-26",
   "check": "tools/drill.py world-simulation-persistence/day-night"
  },
  "game-dev/worlds-and-level-development/world-simulation-persistence/ecosystem-abstraction": {
@@ -1499,11 +1524,13 @@
   ]
  },
  "game-dev/materials-and-rendering/materials-shaders/texture-maps": {
-  "concept": "Pack grayscale maps into channels and size them by screen use.",
-  "test": "No texture is sharper than the screen can show.",
+  "concept": "Pack grayscale maps into channels, size them by screen use, and keep sides at powers of two (512, 1024, 2048).",
+  "test": "No side breaks the rule, and no texture is sharper than the screen can show.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
+  ],
+  "updated": "2026-12-26",
   "exams": [
    "material/tiles_without_seam",
    "pack/texture_sizes_fit_the_gpu",
@@ -1559,11 +1586,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/materials-and-rendering/materials-shaders/shader-variants": {
-  "concept": "Every on or off switch doubles builds; remove unused combinations.",
+  "concept": "Every on or off switch doubles builds; remove unused combinations. In Unreal, usage flags and options such as custom depth writes compile extra shaders too.",
   "test": "The variant count is tracked in each build.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "status": "verified",
+  "sources": [
+   "908887e53e20392e96ffb13a415ed196c0bcbb5f34b9de62c0a9c6a497440a35"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/rendering-pipeline": {
   "concept": "Know the order of passes and what each costs before adding effects.",
@@ -1581,11 +1610,13 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/lighting-buffers": {
-  "concept": "Pick forward or deferred from light count, transparency and platform.",
-  "test": "The choice is backed by timings on the target.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "In Unreal on PC, choose forward rendering for MSAA, and deferred for Lumen, Nanite, virtual shadow maps or screen space reflections. You cannot have both sets.",
+  "test": "List the features the game needs; all must be in the chosen column, and timings on the target back it up.",
+  "status": "verified",
+  "sources": [
+   "8e78f5d6b8a3bdc104ca8e3a511d89f4ea503c31b7b7fc53229fd8b6009fc3bc"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/rendering-pipeline/shadows": {
   "concept": "Spend resolution near the camera and tune bias on thin objects.",
@@ -1744,13 +1775,14 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/materials-and-rendering/vfx-particles/volumetric-effects": {
-  "concept": "Render fog at low resolution and blur it over time.",
-  "test": "No visible bands or flicker in slow turns.",
-  "status": "draft",
+  "concept": "Fog cost follows the resolution of the fog volume. Let few lights cast shadows into it: in Unreal each costs about three times a light without. Blending over time hides bands but leaves trails behind fast lights.",
+  "test": "Fog time is measured with shadow lights on and off; no trail behind a fast lamp.",
+  "status": "verified",
   "sources": [
-   "cb4295b0e1ec30002c384302d4482f2edfebfd0496f97075e2793a5a62863973"
+   "cb4295b0e1ec30002c384302d4482f2edfebfd0496f97075e2793a5a62863973",
+   "7bc5b6b1a8c7adae5cb4835a5ed2a84d400098477faf06f8212c9e6ab3963ca7"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/materials-and-rendering/vfx-particles/decals": {
   "concept": "Fade decals by surface angle and over time, then remove them.",
@@ -1847,13 +1879,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/audio-and-music/sound-modeling/sound-variation": {
-  "concept": "30 listeners rated learned variations above simple procedural ones, but real recordings scored best. Record several real takes first, then vary them.",
+  "concept": "30 listeners rated learned variations above simple procedural ones, but real recordings scored best. Record several real takes first, then vary them. Generated effects also come as several variations; keep the files, because the model that made them can be withdrawn.",
   "test": "Blind-test variations against recordings.",
   "status": "verified",
   "sources": [
-   "83c519076a93ec331a3dfbbaeff8d18e47011dbf35fc92126369b81531e8fec0"
+   "83c519076a93ec331a3dfbbaeff8d18e47011dbf35fc92126369b81531e8fec0",
+   "ef9afa91cdf0d0debb2779fa167aa6873cbcb514a4a8600e8c81459f6a98b39c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/audio-and-music/audio-modeling": {
   "concept": "Track sample rate, channel layout and format separately during audio interchange; no music downloaded.",
@@ -2100,11 +2133,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/audio-and-music/voice-dialogue/consented-speech": {
-  "concept": "Get written permission covering use, edits and synthetic voices.",
-  "test": "Each voice file links to its permission.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Before recording a voice, tell the person what it is for, get a clear yes to that use, to edits and to synthetic copies, and say how they can take it back.",
+  "test": "Each voice file links to a record that answers those questions; a file without one is refused.",
+  "status": "verified",
+  "sources": [
+   "c4fbd60390b790274b9bb6e44bc0ed710aa6cbca2c4d1b39790fd56a42871bb9"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/audio-and-music/voice-dialogue/recording": {
   "concept": "Keep distance and level constant and record room tone.",
@@ -2262,11 +2297,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/gameplay-and-controls/game-mechanics/puzzles": {
-  "concept": "Keep one main idea per puzzle and make resets free.",
+  "concept": "Keep one main idea per puzzle and make resets free. Watch new players on video to the end before changing anything.",
   "test": "No action makes the puzzle unsolvable without a reset.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "d994d43e581c9a0350b3ec33f699f73d30a493e5e2a9284aa363e8171ed42c5d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/gameplay-and-controls/game-mechanics/resource-loops": {
   "concept": "Log every gain and loss of each resource and compare with the totals. The log finds the exact step where a leak happens; the final total only says there is one.",
@@ -2345,9 +2382,10 @@
   "test": "Beat random settings with the same number of tests.",
   "status": "verified",
   "sources": [
-   "2a61aa1aa8899219b07a81e4375b6cbfbff7870cac34313b71c0c74a3134255d"
+   "2a61aa1aa8899219b07a81e4375b6cbfbff7870cac34313b71c0c74a3134255d",
+   "3ac106ae525f83498154044cdf9523341d9d3f4d7f683eb103dccc7ef2298eaf"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/gameplay-and-controls/game-modes": {
   "concept": "Build modes from shared rules with different goals and limits. Source: Free sample where three modes are separate plugins that share one base and load when chosen. Copy its structure for modes in Unreal.",
@@ -2397,11 +2435,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/gameplay-and-controls/game-modes/competitive-objectives": {
-  "concept": "Mirror opportunities, not always layouts, and measure win rates.",
-  "test": "No side wins more than 55% over many matches.",
-  "status": "draft",
+  "concept": "Mirror opportunities, not always layouts. Judge \"no side wins more than 55%\" only after about 3,000 matches: after 50, luck hides a 60% side or blames a fair one.",
+  "test": "With 3,000 matches eight pairings are all judged right; with 50 at least one is usually wrong.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/gameplay-and-controls/game-modes/custom-modes": {
   "concept": "Expose safe settings with limits and share them as small files.",
@@ -2474,13 +2513,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/single-player-narrative/single-player-narrative/companions": {
-  "concept": "Give companions opinions, usefulness and good manners about space, and let them react to places without being asked.",
+  "concept": "Give companions opinions, usefulness and good manners about space. Let a spoken line store a fact that expires after some minutes, so it is not said again too soon.",
   "test": "They never block a door or repeat a line within minutes.",
   "status": "draft",
   "sources": [
-   "468423a013e892ae84b899e5123df10d882e030525aa8cf1a3bf721201bae0d9"
+   "468423a013e892ae84b899e5123df10d882e030525aa8cf1a3bf721201bae0d9",
+   "ee210731edeec5f871ae014d9689e66db0f82e59504b45f016b02ba39dc0a536"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/single-player-narrative/single-player-narrative/campaign-persistence": {
   "concept": "Save story facts and choices separately from map state.",
@@ -2520,16 +2560,19 @@
   "test": "Speakers are told apart with names hidden.",
   "status": "verified",
   "sources": [
-   "5f2af0a3fea8772d840363bd5d335909eac7570db607cbadf19ea77a64fde2b4"
+   "5f2af0a3fea8772d840363bd5d335909eac7570db607cbadf19ea77a64fde2b4",
+   "ee210731edeec5f871ae014d9689e66db0f82e59504b45f016b02ba39dc0a536"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/single-player-narrative/story-production/scripted-scenes": {
-  "concept": "Leave players some control and handle them walking away.",
+  "concept": "Leave players some control and handle them walking away. Choose each reply when the line before it ends, not when the scene starts, so a talk stops by itself if someone has left.",
   "test": "The scene ends cleanly in every case.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "ee210731edeec5f871ae014d9689e66db0f82e59504b45f016b02ba39dc0a536"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/single-player-narrative/story-production/dynamic-events": {
   "concept": "Choose events by need, place and time since the last one.",
@@ -2649,21 +2692,24 @@
   "check": "tools/drill.py simulation-intelligence/scheduling"
  },
  "game-dev/npc-ai-and-behavior/simulation-intelligence/social-simulation": {
-  "concept": "Keep small relationship values that change from witnessed events.",
+  "concept": "Keep small relationship values that change from witnessed events, and let small facts expire.",
   "test": "An unseen act changes nothing.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "ee210731edeec5f871ae014d9689e66db0f82e59504b45f016b02ba39dc0a536"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/npc-ai-and-behavior/simulation-intelligence/crowds": {
-  "concept": "Spread path requests over several frames and lower update rates for distant agents. Unreal's city sample runs crowds and traffic as separate Mass groups.",
+  "concept": "Spread path requests over several frames and lower update rates for distant agents. Unreal's city sample runs crowds and traffic as separate Mass groups. To test signs with a crowd, let agents miss some of them; one study used a 20% chance.",
   "test": "Agent updates stay inside 2 ms per frame with 300 agents.",
   "status": "verified",
   "sources": [
    "3e2ba3e3a64f681b3662c54ec34a91c948bb81f63b5dd84bef9bf3203af55b0e",
-   "cfd3bd365a4ad1805f38d5ee952f6e1e0a4d67298239e678f5fa0d7ebfff2d21"
+   "cfd3bd365a4ad1805f38d5ee952f6e1e0a4d67298239e678f5fa0d7ebfff2d21",
+   "28d76f6f1028e04b05025cf568fc5be7f37ebc01810655a134ab250232e3f9e0"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/npc-ai-and-behavior/simulation-intelligence/companions": {
@@ -2806,12 +2852,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/physics-and-vehicles/vehicles/fictional-aircraft-controls": {
-  "concept": "Bank toward the target in proportion to the heading error, up to about 60 degrees (starting point), and let the bank make the turn.",
-  "test": "The heading settles within 3 degrees and bank stays under 61 degrees.",
-  "status": "draft",
+  "concept": "Bank toward the target in proportion to the heading error, and more the faster the plane flies: bank = error x speed / (9.81 x 4 s), at most 60 degrees. Let the bank make the turn. A fixed 1.5 degrees per degree was too slow at 120 m/s.",
+  "test": "From 50 to 120 m/s the heading settles within 3 degrees in 35 s and never passes it by 5; full bank until on course swings past in about half of the cases.",
+  "status": "verified",
   "sources": [],
   "updated": "2026-12-26",
-  "said_as": "plane ship flips rolls over circles target chase"
+  "said_as": "plane ship flips rolls over circles target chase",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/physics-and-vehicles/vehicles/boats": {
   "concept": "Apply lift at several hull points from wave height, plus drag.",
@@ -2889,23 +2936,26 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/physics-and-vehicles/soft-simulation/ragdolls": {
-  "concept": "Sub-stepped XPBD handles hard and soft joint limits and stayed stable at a 1:760 mass ratio. Use sub-steps for ragdoll joints.",
+  "concept": "Sub-stepped XPBD handles hard and soft joint limits and stayed stable at a 1:760 mass ratio. Use sub-steps for ragdoll joints. Treat published human joint forces as rough: only 21% of one large lab collection met strict accuracy limits.",
   "test": "Drop a ragdoll 100 times; joints must not separate.",
   "status": "verified",
   "sources": [
    "1980e7c861b7d3bfb399952b4a09f53693d780ccc4cd48d45f6337e1b8c5b759",
-   "3084f60bc7e3ace288a063786c47a318a59d5fee498fed9615b4dd43d9860f65"
+   "3084f60bc7e3ace288a063786c47a318a59d5fee498fed9615b4dd43d9860f65",
+   "6e025979ea03f16794aebf64fa3c2ea850c26149b71b29869d156cb4ce8eb2ed"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/physics-and-vehicles/soft-simulation/physics-animation-blending": {
-  "concept": "Ragdolls that follow animation give varied reactions; bad poses and cost must be limited. Blend physics onto animation for hits, with pose limits.",
-  "test": "No joint exceeds its limit in 100 random hits.",
-  "status": "draft",
+  "concept": "After a hit, pull the ragdoll joint back to the clip with a spring at 1.5 to 3 Hz and full damping (damping ratio 1). Measure its speed against the moving clip. How a walker reacts also depends on when in the step the shove comes.",
+  "test": "Within 0.8 s the joint follows the clip again and overshoots by under 10%; a damping ratio of 0.2 keeps swinging.",
+  "status": "verified",
   "sources": [
-   "238ee39ddfc4fad19df200da2dda3dde3ee7633be680c26f055290eb16818376"
+   "238ee39ddfc4fad19df200da2dda3dde3ee7633be680c26f055290eb16818376",
+   "14483ec45b30d6930ce94049094e557a6e8d6cb825c49d65904524c5a3261349"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online": {
   "concept": "The server decides, clients predict, and everyone sees the same result soon.",
@@ -3005,18 +3055,22 @@
   "said_as": "other players stutter lag ping jittery teleport"
  },
  "game-dev/multiplayer-and-online/session-lifecycle": {
-  "concept": "Plan join, leave, crash and return as normal events.",
-  "test": "Any player can drop at any time without breaking the match.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Run a match in order: create, register players, start, play, end, unregister, then update or destroy, and wait for each step to report done. Treat a crash or a leave as a normal event.",
+  "test": "Any player can drop at any step and the next match still starts.",
+  "status": "verified",
+  "sources": [
+   "4f950a7d5b3e92089751f694a4cf0bbded11f0abb83c95cc2aca92fa69c4b5b0"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/lobbies": {
-  "concept": "Keep ready state and settings on the host or server and lock them at start.",
-  "test": "No one starts with different settings.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Let only the host or leader change match settings, and each player only their own. Check the layout of these settings when the game starts, not when the lobby opens.",
+  "test": "A normal member cannot change the map, and a broken layout stops the game at start.",
+  "status": "verified",
+  "sources": [
+   "1fbc167b7c1273ab7880003d2cb997115c82f78b8b30037c9bb62c56daa28d73"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/matchmaking": {
   "concept": "Start with close skill and ping, then widen with waiting time.",
@@ -3040,8 +3094,10 @@
   "concept": "Elect one host by a fixed rule all peers can compute.",
   "test": "All peers pick the same host.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "f3d0e96b7761619123358f2aa0f4b63018bd10e520b4d4a056dc91d3ef134239"
+  ],
+  "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/reconnect": {
@@ -3053,20 +3109,23 @@
   "check": "tools/drill.py session-lifecycle/reconnect"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/migration": {
-  "concept": "Combines player-hosted and cloud servers, with host handoff between regions and recovery from sudden host loss. Design host loss as a normal event.",
-  "test": "Kill the host mid-mission; state survives.",
-  "status": "draft",
+  "concept": "A sudden host loss costs everything since the last snapshot. Unity saves one every 3 s by default, and only if migration was switched on when the session was made.",
+  "test": "Kill the host in mid-mission: the state that returns is no older than one snapshot interval.",
+  "status": "verified",
   "sources": [
-   "ffa32a57ce9ba3aef36611ba75aa567499ef40b0c6441e2d8bfb6f92325c12f9"
+   "ffa32a57ce9ba3aef36611ba75aa567499ef40b0c6441e2d8bfb6f92325c12f9",
+   "5179f267bef1ad613dcea3c7c37f8e42fb53068ea7a57b7599518e25e9a10286"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/session-lifecycle/crossplay": {
-  "concept": "Share one protocol version and allow input-based matching.",
-  "test": "Different versions are refused politely.",
+  "concept": "Share one protocol version and allow input-based matching. Keep a shared session and the platform's own session in step, so friends lists still show the player.",
+  "test": "Different versions are refused politely, and a friend on the same platform sees the match.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "8779dcb95c6f626e6a6b7c0c56d90456d8540df9461644aaafec9ea6dcf10f75"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness": {
   "concept": "Trust nothing from a client that affects others: allow remote calls only from the authority by default, and check every call that any player may make.",
@@ -3086,18 +3145,22 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/abuse-reporting": {
-  "concept": "Make reporting quick and attach recent chat and match facts.",
-  "test": "A report takes under 15 seconds.",
+  "concept": "Make reporting quick, attach recent chat and match facts, and tell the person who reported what came of it.",
+  "test": "A report takes under 15 seconds and always gets an answer.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "72d2a8ba1c828a8931ae5ab961f10f5547a41d12e2c93262ff7c94a707f35312"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/moderation": {
-  "concept": "Mix filters, human review and appeals, with clear rules.",
+  "concept": "Answer abuse visibly: left alone it becomes normal. Begin with help that calms, then warnings, and keep a reason and an appeal for each step. Rests on a survey of 602 young adults and five focus groups.",
   "test": "Every action has a reason and an appeal path.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "status": "verified",
+  "sources": [
+   "56bc6faf9a3f7d5a3d718c4f7cedf6dafdecad1fc08dfb5dce9e6ad75919a1f2"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/multiplayer-and-online/online-safety-and-fairness/privacy": {
   "concept": "Collect the least data, say why, and allow deletion.",
@@ -3195,13 +3258,14 @@
   "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/hud": {
-  "concept": "Give each vital cue two channels, such as icon plus sound, and never color alone. Keep vital info near the center of attention.",
+  "concept": "Give each vital cue two channels, such as icon plus sound, and never color alone. Keep vital info near the center of attention. A mini-map gets players there faster but teaches them less about the place.",
   "test": "Every vital cue is still understood in grayscale and with sound off.",
   "status": "verified",
   "sources": [
-   "a9781ac0d8568c08873be3da2b43699362c780a636c0bf824353ee72f1d03d73"
+   "a9781ac0d8568c08873be3da2b43699362c780a636c0bf824353ee72f1d03d73",
+   "6b8fe222af0080a2912663fed89c9a096a4400c23496725b59543b3ed79b856e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/menus": {
   "concept": "Keep depth shallow and the back button consistent. Ask for confirmation before anything permanent, say what will be lost, and do not require a button hold.",
@@ -3288,11 +3352,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/usability": {
-  "concept": "Give a goal, not instructions, and record time and errors.",
-  "test": "Most testers finish without help.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Give a goal, not instructions, and record time and errors. Ten testers find problems but cannot prove which version is better: with 10 players none of 28 questions separated two versions.",
+  "test": "The report lists problems found, and claims no winner from fewer testers than a power check asks for.",
+  "status": "verified",
+  "sources": [
+   "10a32605de22e332de080bb0c98486bf7ed82af48edec72106dde0bb4492bde0"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/interfaces-and-accessibility/ux-testing/accessibility-review": {
   "concept": "Review with a checklist and with disabled players. Include timers: messages and prompts outside play need no limit, or one the player can extend at least 10 times.",
@@ -3481,11 +3547,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/engine-architecture/data-architecture/configuration": {
-  "concept": "Layer defaults, platform, user and command line in that order.",
-  "test": "Every setting comes from the most specific layer that defines it.",
+  "concept": "Layer defaults, platform, user and command line in that order. Check the layout of settings when the program starts, as Unreal does for lobby attributes.",
+  "test": "Every setting comes from the most specific layer that defines it; a broken layout is reported at start.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "1fbc167b7c1273ab7880003d2cb997115c82f78b8b30037c9bb62c56daa28d73"
+  ],
+  "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/engine-architecture/engine-interoperability": {
@@ -3521,13 +3589,14 @@
   "updated": "2026-12-25"
  },
  "game-dev/engine-architecture/engine-interoperability/asset-import": {
-  "concept": "Runtime asset delivery differs from authoring; preserve editable source alongside exchange format.",
+  "concept": "Keep the editable source next to the exchange file. Agree on one frame rate, such as 30, and on simple unique names before the first export.",
   "test": "Size, axes and channels match after import.",
   "status": "verified",
   "sources": [
-   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb"
+   "0bbf4f3b6110578eed7b793176d933d0755661963e2a951cc2a89115885476eb",
+   "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "runtime/door_works_in_engine"
   ]
@@ -3705,11 +3774,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms/platform-adaptation/console": {
-  "concept": "Follow suspend, user switch and controller rules from the start.",
+  "concept": "Follow suspend, user switch and controller rules from the start. In Unreal, use the cheaper cloud shadow maps on consoles.",
   "test": "Suspend and resume 20 times without errors.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "a41c38ff12eb0fb2c7533a072d4026ad8ee0f504343bc6306ecbeca0d227a2a3"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/performance-and-platforms/platform-adaptation/mobile": {
   "concept": "Use ASTC textures with ETC2 as fallback, set the texture pool by device memory and plan for heat.",
@@ -3749,12 +3820,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/performance-and-platforms/platform-adaptation/device-capabilities": {
-  "concept": "Ask what the device and controller support instead of guessing by name. Some controllers lack lights or motion sensors, so never put needed information only there.",
-  "test": "Unknown devices get a safe preset.",
+  "concept": "Ask what the device and controller support instead of guessing by name. Some controllers lack lights or motion sensors, so never put needed information only there. Some effects are missing on whole platforms: Unreal's volumetric clouds do not run on mobile, so plan a sky without them.",
+  "test": "Unknown devices get a safe preset, and the mobile sky has no clouds that only the PC can draw.",
   "status": "verified",
   "sources": [
    "250b4714b0e4bd21f3a052a6c000c5f1b762208151a3fad924ca558f12563989",
-   "8271304c87ec9208604548163e01bbe4f883c5a6b5ce0bc8d968ac3a67175269"
+   "8271304c87ec9208604548163e01bbe4f883c5a6b5ce0bc8d968ac3a67175269",
+   "a41c38ff12eb0fb2c7533a072d4026ad8ee0f504343bc6306ecbeca0d227a2a3"
   ],
   "updated": "2026-12-26"
  },
@@ -3789,11 +3861,12 @@
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/capture-workflow/photogrammetry": {
-  "concept": "Circle the object at several heights in even light with about 70% overlap.",
-  "test": "Nearly all photos align.",
-  "status": "draft",
+  "concept": "Move so that neighboring photos share about 70% of the picture. Then every point is in at least two photos even when your steps are uneven; at 40% some points are seen only once and get no depth.",
+  "test": "Count the photos that show each point: never under two.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/tools-and-content-pipeline/capture-workflow/video-recording": {
   "concept": "Use constant frame rate and a fast shutter.",
@@ -3803,18 +3876,21 @@
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/capture-workflow/scanning": {
-  "concept": "Matte shiny surfaces and add a known-size marker.",
-  "test": "Scan size is within 1% of the real object.",
-  "status": "draft",
+  "concept": "Matte shiny surfaces and set the scale with a marker about half a meter long, not a coin. Reading its ends is off by about 0.7 mm: 0.2% on 50 cm, but 2% on 5 cm.",
+  "test": "Scan size is within 1% of the real object; a 5 cm marker misses that in most sets of three scans.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/tools-and-content-pipeline/capture-workflow/consent-and-metadata": {
-  "concept": "Store who, when, where, device and allowed use with the file.",
+  "concept": "Store who, when, where, device and allowed use beside the file yourself. No common tag carries origin and consent together, and tools drop what they do not know.",
   "test": "Files without permission cannot enter training.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "status": "verified",
+  "sources": [
+   "f9759b95c55547a0a8307b71ec80001a6d4e36e7cc3e5b2acc8470232288a769"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline": {
   "concept": "Keep source files and generate everything else.",
@@ -3905,18 +3981,23 @@
   "updated": "2026-12-25"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/ci": {
-  "concept": "Run quick checks on every change and slow ones nightly.",
-  "test": "Quick checks finish in under 10 minutes.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Run quick checks on every change and slow ones nightly. Share one cache of compiled shaders, and let people fetch the newest build that passed.",
+  "test": "A fresh machine opens the project without compiling every shader.",
+  "status": "verified",
+  "sources": [
+   "57e827d8991f23644b6afa613ba430712f8c5339d5621148d928da30c57d55bb"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/build-systems": {
-  "concept": "Declare inputs and outputs so only changed parts rebuild.",
-  "test": "A no-change build does nothing.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Know the steps: cooking turns assets into the form a platform reads, packaging wraps them for release. Between tests cook only what changed; for a release cook everything in advance.",
+  "test": "A build with no change cooks nothing, and the release build starts from a full cook.",
+  "status": "verified",
+  "sources": [
+   "b93b56d4055f69b270d6249f2b4d9a7d6d1f38976059e5a2b28411e8ece032d5",
+   "1a44c4ec135b7be1397c8e6d998a083f6adf6289531d6b6cc7ea56f84b8fbee3"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging": {
   "concept": "Fix versions, order and time stamps.",
@@ -4031,14 +4112,15 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/quality-assurance/unit-tests": {
-  "concept": "Test rules as plain functions with fixed random seeds. In Godot, GUT runs them from the command line and writes a JUnit report.",
+  "concept": "Test rules as plain functions with fixed random seeds. In Godot, GUT runs them from the command line and writes a JUnit report. In Unreal, use a complex test for a list of inputs and queued commands for work over several frames.",
   "test": "Tests run in seconds and never flicker.",
   "status": "verified",
   "sources": [
    "1e0daa0e4d68bc0009725d7e90c1b0fb3185687340aaaca825fb7a6a36a0ac48",
-   "ad4712a572cd749222c24e1814228a6dccab090ab8afaa44419a6f309f9752a1"
+   "ad4712a572cd749222c24e1814228a6dccab090ab8afaa44419a6f309f9752a1",
+   "66ec7c2e9e7299e46f41e0e2fda7359623a6d26b7882a68514d02dd82be5912c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/quality-assurance/integration-tests": {
   "concept": "Load real scenes and play short scripted paths. Source: Test agents rivaled human bug finding in 2D grid games but cannot see visual glitches. Use bots for rules and paths, people for looks.",
@@ -4102,23 +4184,26 @@
   "updated": "2026-12-25"
  },
  "game-dev/testing-release-and-operations/release-engineering/platform-packaging": {
-  "concept": "Build each platform from one script and test on a clean machine. Give servers their own preset without textures or a window.",
+  "concept": "Build each platform from one script and test on a clean machine. Give servers their own preset without textures or a window. In Unreal set the default map first, or the package opens on a black screen, and ship only the Shipping build.",
   "test": "Installs and starts with no developer tools.",
   "status": "verified",
   "sources": [
-   "538fe382313310ea29a4c1771c5d9818bb02728314c9d1efa37b90f62ddf9c0d"
+   "538fe382313310ea29a4c1771c5d9818bb02728314c9d1efa37b90f62ddf9c0d",
+   "3901489ac0cb96645c1326d8b2480560a26863725dc501099fbb0b41aa304216"
   ],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "exams": [
    "pack/list_matches_contents"
   ]
  },
  "game-dev/testing-release-and-operations/release-engineering/store-preparation": {
-  "concept": "Use real gameplay in media and prepare ratings early.",
-  "test": "Every image shows something in the build.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Make the store pictures at the sizes asked now. Steam needs 920 x 430, 462 x 174, 1232 x 706 and 748 x 896 with only logo and art, and gameplay shots of at least 1920 x 1080. Read the page again before each release: sizes have changed.",
+  "test": "A script checks each picture size, and every screenshot shows something in the build.",
+  "status": "verified",
+  "sources": [
+   "b00507ab807579b4d4ef0a5374a0e32d1767a58e9fcf596d81ba6f96d4b1fabd"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/release-engineering/localization-qa": {
   "concept": "Have native speakers play, not only read.",
@@ -4132,13 +4217,14 @@
   ]
  },
  "game-dev/testing-release-and-operations/release-engineering/patching": {
-  "concept": "Crashes, graphics and triggered events were the bugs most likely to come back after a fix. Add a regression test for every fixed crash.",
-  "test": "A fixed bug stays fixed for the next 3 builds.",
+  "concept": "Add a regression test for every fixed crash: crashes, graphics and triggered events come back most. In Unreal, create and keep a named release version of each shipped build, because patches and add-ons are made against it.",
+  "test": "A fixed bug stays fixed for the next 3 builds, and a patch can be built for the oldest supported version.",
   "status": "verified",
   "sources": [
-   "46e291889e122de2e6256816760050346010a3c7364e47a944483f39e8abbda7"
+   "46e291889e122de2e6256816760050346010a3c7364e47a944483f39e8abbda7",
+   "1a44c4ec135b7be1397c8e6d998a083f6adf6289531d6b6cc7ea56f84b8fbee3"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/release-engineering/rollback": {
   "concept": "Keep the last good version ready, with save files still readable.",
@@ -4162,11 +4248,12 @@
   ]
  },
  "game-dev/testing-release-and-operations/live-operations": {
-  "concept": "Watch a few health numbers and act on them.",
-  "test": "An outage is noticed before players report it.",
-  "status": "draft",
+  "concept": "Compare each health number with the usual value for that hour, not with one fixed limit, because play rises and falls over the day. Alert when the 5 minute average is under 70% of it.",
+  "test": "A drop of half is noticed within 10 minutes with no false alarm in the day before; a fixed limit fails at night.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/testing-release-and-operations/live-operations/service-health": {
   "concept": "Track sign-in, match start and crash rates from the player’s side. Page a person only when something must be done now.",
@@ -4199,8 +4286,10 @@
   "concept": "Give a player ID and recent history to the support team.",
   "test": "Common cases have a tested answer.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "0069af1d912437b871888383614009c73347e72ad09ec0584b413495d48d819a"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/live-operations/version-compatibility": {
   "concept": "State which client and server versions work together.",
@@ -4212,11 +4301,13 @@
   "updated": "2026-12-26"
  },
  "game-dev/testing-release-and-operations/live-operations/community-feedback": {
-  "concept": "Group feedback by problem, not by suggested fix.",
-  "test": "Top problems link to planned work or a reason.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Group feedback by problem, not by suggested fix. Merge repeated topics into one thread and never delete criticism; warn first and ban last, with a reason.",
+  "test": "Top problems link to planned work or a reason, and no deleted post was mere criticism.",
+  "status": "verified",
+  "sources": [
+   "065316440bd1ca2b9a670910bb10f4a4803e47e6eb8928eec76e2bdc93cbfe6c"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training": {
   "concept": "A model earns its place only by beating a simple method on unseen data.",
@@ -4240,11 +4331,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/research-and-model-training/data-engineering/consent-and-licensing": {
-  "concept": "Keep permission to read, train and share as three separate facts.",
+  "concept": "Keep permission to read, train and share as three separate facts. For recordings of people also note whether they were told, agreed, and can take it back.",
   "test": "Unknown permission blocks training.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "status": "verified",
+  "sources": [
+   "c4fbd60390b790274b9bb6e44bc0ed710aa6cbca2c4d1b39790fd56a42871bb9"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/data-engineering/dataset-normalization": {
   "concept": "Fix units, axes, rate and names in one step that reads the stored unit first, so it can be run again safely.",
@@ -4265,11 +4358,12 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/research-and-model-training/data-engineering/annotation": {
-  "concept": "Write rules with examples and measure agreement between people.",
-  "test": "Two people agree on at least 80%.",
-  "status": "draft",
+  "concept": "Write rules with examples and have two people label the same clips. Judge them by agreement corrected for chance (kappa of 0.6 or more), not by plain percent: when nine in ten clips show the same thing, two people who guess agree on over 80%. Test on a mixed set where the rare kind is at least a third, because on a lopsided set even careful people score low.",
+  "test": "On a mixed set careful pairs reach 0.6 and guessing pairs do not; plain 80% agreement lets the guessers through.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/research-and-model-training/data-engineering/split-isolation": {
   "concept": "Split by person, session or level, not by frame. Compute anything that uses labels after the split; that leak inflates results most.",
@@ -4282,11 +4376,13 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/research-and-model-training/data-engineering/provenance": {
-  "concept": "Record source, steps and tool versions with each output.",
-  "test": "An output can be rebuilt from its record.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Take the license from the author's own page. On big hosting sites about 70% of dataset licenses were missing and 16 to 29% were shown as freer than the author meant.",
+  "test": "Each source record links the author's license, not the host's label.",
+  "status": "verified",
+  "sources": [
+   "d324b4e3c04c8d6f6603484c36c8b395b4be0ed6767000af2e59e9be4a1a38a1"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/model-families": {
   "concept": "Match the model to the data and time limit, starting small.",
@@ -4296,11 +4392,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/research-and-model-training/model-families/motion-models": {
-  "concept": "Predict short changes in joint rotation and check foot contact.",
+  "concept": "Predict short changes in joint rotation and check foot contact. When judging against lab data, trust hip and knee bending more than twist: in one set of 120 people bending matched a reference at 0.97 or better and hip twist did not match at all.",
   "test": "Beats holding the last pose and constant speed.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "8d35f16f0c74130aa579241710c79e411fbecd048a4ab752ab93c5dae863d18d"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/model-families/geometry-models": {
   "concept": "Check that output is closed, correctly scaled and editable, not only good looking.",
@@ -4357,18 +4455,20 @@
   "updated": "2026-12-25"
  },
  "game-dev/research-and-model-training/training-and-evaluation/pre-training": {
-  "concept": "Broad early training helps only when task data is scarce; test without it.",
-  "test": "A control run without it is reported.",
-  "status": "draft",
+  "concept": "Starting from a related task helps when own data is scarce and hardly at all when it is plentiful. In a small test it cut the error by over 30% at 15 samples and by under 5% at 3,000.",
+  "test": "Always report a control run without it.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/research-and-model-training/training-and-evaluation/fine-tuning": {
-  "concept": "Cover the situations the game will meet, including rare ones.",
-  "test": "Each situation is scored separately.",
-  "status": "draft",
+  "concept": "Put rare situations into the training set, even 5% of it. A model trained only on the common ones is wrong on the rare ones, and an average score hides it.",
+  "test": "Score each situation alone: with 20 rare samples in 400 the rare error stays under 0.06; with none it does not.",
+  "status": "verified",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26",
+  "check": "tools/drill.py (small simulation)"
  },
  "game-dev/research-and-model-training/training-and-evaluation/post-tuning": {
   "concept": "Finish with a low learning rate and keep the best earlier version.",
@@ -4590,11 +4690,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/unity/unity/interoperability": {
-  "concept": "Import glTF or FBX with one shared preset and keep .meta files in Git.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Import glTF or FBX with one shared preset and keep .meta files in Git. Export a 1 m cube first, use power-of-two textures and simple unique names. From an old manual (2018.3); confirm in your version.",
+  "test": "The cube is 1 m in Unity, and a model keeps its size, axes and names.",
+  "status": "verified",
+  "sources": [
+   "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/unity/unity/validation": {
   "concept": "Run edit and play tests in batch mode; the build has no errors.",
@@ -4653,11 +4755,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/elevenlabs/elevenlabs/workflow": {
-  "concept": "Keep the text, voice, settings and date with each file.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Keep the text, voice, settings, model name and date with each file, and keep the file itself: models are withdrawn (eleven_text_to_sound_v2 on 1 March 2027), so you may not get the same sound again.",
+  "test": "Every generated file has its record, and no sound exists only as a prompt.",
+  "status": "verified",
+  "sources": [
+   "ef9afa91cdf0d0debb2779fa167aa6873cbcb514a4a8600e8c81459f6a98b39c"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/elevenlabs/elevenlabs/interoperability": {
   "concept": "Convert to the game format and trim silence.",
@@ -4756,11 +4860,13 @@
   ]
  },
  "game-dev/application-toolchains/game-engines/unreal-engine/validation": {
-  "concept": "Check imported assets in Unreal for scale, bone count, collision and missing materials.",
-  "test": "The import report shows zero warnings.",
+  "concept": "Check imported assets in Unreal for scale, bone count, collision and missing materials. A grid pattern on a mesh that has a material usually means a missing usage flag; read the log.",
+  "test": "The import report shows zero warnings, and no mesh shows the default grid.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "908887e53e20392e96ffb13a415ed196c0bcbb5f34b9de62c0a9c6a497440a35"
+  ],
+  "updated": "2026-12-26",
   "exams": [
    "ue_pack/centimeter_scale",
    "ue_pack/ucx_collision"
@@ -5201,25 +5307,34 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/textures-materials/inkscape": {
-  "concept": "Draw icons as vectors on a pixel grid.",
-  "test": "Icons stay clear at the smallest size.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Draw icons as vectors on a pixel grid. At the default 96 dpi, 1 unit exports as 1 pixel; files from version 0.91 or older used 90 dpi and may come out the wrong size.",
+  "test": "A 64 unit icon exports as 64 pixels.",
+  "status": "verified",
+  "sources": [
+   "e1cd2e68015b2ef74f824a3673d6a63e1414de6f57507793cb89362c36aeb0e8",
+   "c09f4c386f070f6f21713d40dbbdd70ceb06d8fe7aee7b24dbf437c83cfc16d6"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/inkscape/workflow": {
-  "concept": "Draw icons as vectors on a pixel grid.",
-  "test": "A new person repeats the steps from notes and gets the same result.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Name each icon and export them from one file with --export-id=\"a;b;c\": each becomes its own file. Without --export-area-drawing, the whole page is exported when no ID is given.",
+  "test": "One command writes all icons, and a second run gives the same sizes.",
+  "status": "verified",
+  "sources": [
+   "e1cd2e68015b2ef74f824a3673d6a63e1414de6f57507793cb89362c36aeb0e8",
+   "c09f4c386f070f6f21713d40dbbdd70ceb06d8fe7aee7b24dbf437c83cfc16d6"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/inkscape/interoperability": {
-  "concept": "Export SVG or PNG at each needed size.",
-  "test": "A test file survives the round trip unchanged in size, axes and names.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Export PNG for engines; use plain SVG only where SVG is known to work. Turn text into paths first, or another machine without the font shows other letters.",
+  "test": "The icon looks the same on a machine without the font.",
+  "status": "verified",
+  "sources": [
+   "e1cd2e68015b2ef74f824a3673d6a63e1414de6f57507793cb89362c36aeb0e8",
+   "c09f4c386f070f6f21713d40dbbdd70ceb06d8fe7aee7b24dbf437c83cfc16d6"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/textures-materials/inkscape/validation": {
   "concept": "Icons stay clear at the smallest size.",
@@ -5512,11 +5627,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/asset-libraries-formats/poly-haven": {
-  "concept": "CC0 textures, models and skies; pick the resolution you need.",
-  "test": "The license page is saved with the asset.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Models, textures and skies are CC0: use, change and ship them in a paid game without credit. The site's logos, renders and text are not CC0, and scraping it needs permission.",
+  "test": "Each file has its page link saved; no site picture is in the build.",
+  "status": "verified",
+  "sources": [
+   "57e794a1c1cbcd5640b7afa28cebc9b9000e188cd95e8ef47a0a79f3cc17d2db"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/asset-libraries-formats/poly-haven/workflow": {
   "concept": "CC0 textures, models and skies; pick the resolution you need.",
@@ -5533,18 +5650,22 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/asset-libraries-formats/poly-haven/validation": {
-  "concept": "The license page is saved with the asset.",
-  "test": "A deliberately broken file fails this check.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "Save the license page and link with each asset, and check that the file is an asset, not a render or logo from the site.",
+  "test": "A site render put among the assets is found and refused.",
+  "status": "verified",
+  "sources": [
+   "57e794a1c1cbcd5640b7afa28cebc9b9000e188cd95e8ef47a0a79f3cc17d2db"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/asset-libraries-formats/ambientcg": {
-  "concept": "CC0 material sets for quick surfaces.",
-  "test": "Scale looks right beside a 1 m cube.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "concept": "CC0 material sets: raw files may ship inside a game and credit is optional. To give credit, use \"Created using NAME from ambientCG.com, licensed under the Creative Commons CC0 1.0 Universal License.\"",
+  "test": "Each set has its page link saved.",
+  "status": "verified",
+  "sources": [
+   "5e181813051c8d5be953f7432786b114b55d8ad3c0ac862f9cdd3ac04b50957e"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/asset-libraries-formats/ambientcg/workflow": {
   "concept": "CC0 material sets for quick surfaces.",
@@ -5561,11 +5682,13 @@
   "updated": "2026-12-25"
  },
  "game-dev/application-toolchains/asset-libraries-formats/ambientcg/validation": {
-  "concept": "Scale looks right beside a 1 m cube.",
-  "test": "A deliberately broken file fails this check.",
+  "concept": "Save the page link with each set and compare its scale with a 1 m cube.",
+  "test": "A set without a link is refused.",
   "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "sources": [
+   "5e181813051c8d5be953f7432786b114b55d8ad3c0ac862f9cdd3ac04b50957e"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/application-toolchains/asset-libraries-formats/opengameart": {
   "concept": "Licenses differ per item, so check each page.",
@@ -6201,11 +6324,11 @@
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization": {
-  "concept": "Estimate server time from the reply with the shortest round trip, not the first or the average.",
+  "concept": "Estimate server time from the reply with the shortest round trip among about 100, not the first or the average. With only 40 replies, one case in a few thousand was still over 20 ms off.",
   "test": "Clock error stays under 20 ms with uneven delay.",
   "status": "verified",
   "sources": [],
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)"
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/replication/quantized-state": {
@@ -6578,11 +6701,13 @@
   "check": "exams/ telegraph/marker_matches_damage_area"
  },
  "game-dev/research-and-model-training/training-and-evaluation/broken-twin-grading": {
-  "concept": "Test a grader with deliberately broken copies. Each fault must fail the check meant for it, or a passing score means nothing.",
+  "concept": "Test a grader with deliberately broken copies. Each fault must fail the check meant for it, or a passing score means nothing. If an agent grades by playing, also compare it with people, corrected for chance.",
   "test": "Every planted fault is caught by its own check on new random briefs.",
-  "status": "draft",
-  "sources": [],
-  "updated": "2026-12-25"
+  "status": "verified",
+  "sources": [
+   "445163c6c0e62d789ec6099c2c87deb2b8c61f29577b5f34cf200549528eca3f"
+  ],
+  "updated": "2026-12-26"
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/motion-recognition": {
   "concept": "Judge movement from about two seconds of video, not one frame. One picture often cannot tell a walk from a run, or a trot from a walk.",
@@ -6664,22 +6789,24 @@
   ]
  },
  "game-dev/research-and-model-training/agent-harness-learning/lesson-playbook": {
-  "concept": "Keep lessons as small separate entries, each tied to a real failure. Add or fix one at a time; never rewrite the whole list.",
-  "test": "Every adopted lesson names its failure, check and evidence.",
+  "concept": "Keep lessons as small separate entries, each tied to a real failure. Add or fix one at a time; never rewrite the whole list. When you remove a rule, measure cost as well as score: in one study cost moved far more.",
+  "test": "Every lesson names the check that caught it.",
   "status": "verified",
   "sources": [
-   "f789bce664fcaa515c509200c13c1b1a2c7ed8ef5af78e0f0d720ecb2770db86"
+   "f789bce664fcaa515c509200c13c1b1a2c7ed8ef5af78e0f0d720ecb2770db86",
+   "fc454fa345d0dccb11634744103f3b6464030cb496b292c77cd3fcf7979637b2"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/agent-harness-learning/separate-grader": {
-  "concept": "Never let the maker decide it passed. A separate grader reads only the finished file, and one failed check fails the task.",
+  "concept": "Never let the maker decide it passed. A separate grader reads only the finished file, and one failed check fails the task. Put rules in files a program can check, not only in the prompt.",
   "test": "A broken file is refused even when the maker says it is fine.",
   "status": "verified",
   "sources": [
-   "2a905ba6996dca23ba8751e32336e7cc7ac5a3517c52dbf9c2fb03ab3d428281"
+   "2a905ba6996dca23ba8751e32336e7cc7ac5a3517c52dbf9c2fb03ab3d428281",
+   "d8b9c8c8a1b6eb95dad071cfae897a66af0f6bdac592a62a3b1ec550b5f854ce"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/agent-harness-learning/sealed-test-split": {
   "concept": "Learn on development tasks, choose on validation, and open the test once for the final candidate. A test you have looked at is no longer a test.",
@@ -6714,9 +6841,10 @@
   "test": "A change that fixes five briefs and breaks one is refused.",
   "status": "verified",
   "sources": [
-   "4eb761b1d63c3b2497c783ebb0da532ac1fed5b2d550a36aca4e24b6c38d7ecb"
+   "4eb761b1d63c3b2497c783ebb0da532ac1fed5b2d550a36aca4e24b6c38d7ecb",
+   "9c030a6423c887b94d7d644210c3686bc11fb62efb77eec4a0eb0fba92acc087"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
  },
  "game-dev/research-and-model-training/agent-harness-learning/pass-streak-reliability": {
   "concept": "Say what a streak proves. Eight passes in a row only show a true pass rate of at least 69%; 59 are needed to show 95%.",
@@ -6730,8 +6858,10 @@
   "concept": "Record the seed, code fingerprint and result of each run, then rebuild random ones and require the same outcome.",
   "test": "A replay of recorded briefs gives identical results.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "8537022abc4733aa2189b5b881f129e15dd8cc2535d89b965aedb508079c2e6c"
+  ],
+  "updated": "2026-12-26",
   "check": "harness/verify.py --replay: 2 recorded briefs rebuilt on 2026-12-25"
  },
  "game-dev/research-and-model-training/agent-harness-learning/task-context-packs": {
@@ -6802,8 +6932,10 @@
   "concept": "Test help for agents with matched pairs: same brief, one with the help and one without. Save the plan first, hide the grader, count every file, and check whether one task carries the whole result.",
   "test": "The plan is in Git before the first result.",
   "status": "verified",
-  "sources": [],
-  "updated": "2026-12-25",
+  "sources": [
+   "5f3b62a84475b8679dcd75ac5482fa809340ffc5ff55b39057943f03e1fb21ee"
+  ],
+  "updated": "2026-12-26",
   "check": "harness/compare.py, harness/experiments/context-1"
  },
  "game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps/matched-hit-loudness": {
@@ -7317,5 +7449,99 @@
   ],
   "updated": "2026-12-26",
   "said_as": "unreal upgrade 5.5 slower vulkan ray tracing control rig pose changed vr resolution"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/repeats-from-a-power-rule": {
+  "concept": "Work out the number of runs before comparing two agents: runs for each = 16 x (spread between equal runs / smallest difference that matters) squared. If that is too many, say that the difference cannot be shown.",
+  "test": "With that number of runs a real difference is found in over 70% of repeats; with three runs it is not.",
+  "status": "verified",
+  "sources": [
+   "5f3b62a84475b8679dcd75ac5482fa809340ffc5ff55b39057943f03e1fb21ee",
+   "9c030a6423c887b94d7d644210c3686bc11fb62efb77eec4a0eb0fba92acc087"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "agent better model compare one run lucky enough tries",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/drop-old-output-before-summarizing": {
+  "concept": "When an agent's context fills up, first drop old tool output that can be fetched again, and summarize only if that is not enough. In one study managing context was worth about 36 points in a 32k window and 3 points in a 128k one.",
+  "test": "On a long task the context stays under its limit and the first request can still be quoted; summarizing first costs more.",
+  "status": "verified",
+  "sources": [
+   "f485e570488638b319f649e072257c51dfc5019112db9788160e5652f6f9d4a4"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "agent forgets long chat context full"
+ },
+ "game-dev/gameplay-and-controls/game-modes/competitive-objectives/cyclic-counter-window": {
+  "concept": "In a rock, paper, scissors set give each choice 54 to 66% wins against the one it beats. Then each of the three keeps a real share when players chase what wins. If one pairing is close to even while the others are strong, one choice almost disappears.",
+  "test": "Simulated players who move toward what wins keep each choice above 9%; with one pairing at 51% and two above 70% one falls below.",
+  "status": "verified",
+  "sources": [
+   "3ac106ae525f83498154044cdf9523341d9d3f4d7f683eb103dccc7ef2298eaf"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "nobody uses one unit class useless rock paper scissors",
+  "check": "tools/drill.py (small simulation)"
+ },
+ "game-dev/single-player-narrative/story-production/dialogue-authoring/most-specific-line-wins": {
+  "concept": "Give each line a list of conditions and speak the one with the most conditions met, so a line for this place and this wound beats a general one. Sort lines by the number of conditions and stop at the first that fits.",
+  "test": "Plant a general and a special line that both fit: the special one is spoken whatever the file order.",
+  "status": "draft",
+  "sources": [
+   "ee210731edeec5f871ae014d9689e66db0f82e59504b45f016b02ba39dc0a536"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "npc says generic line barks ignore what happened"
+ },
+ "game-dev/rigging-and-animation/motion-systems/root-motion/named-warp-window": {
+  "concept": "To land a vault or grab on a target in Unreal, turn on root motion, mark a Motion Warping window in the montage, and set a warp target with exactly the name used in that window before the move starts.",
+  "test": "Move the target by 30 cm: the end of the move follows it. With one letter changed in the name it does not.",
+  "status": "verified",
+  "sources": [
+   "7987f913edded3509b673c729f81f8d9028c77f1da515ac9763ec7e0f3d7e83a"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "vault misses ledge grab lands short of the box"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/global-illumination/settled-reference-render": {
+  "concept": "Use a path-traced picture to judge the game's lighting only after it has settled: render it twice with different random seeds and require under 3% difference. Noise halves with four times the samples.",
+  "test": "Two seeds agree within 3% at 1,024 samples in a small test scene; at 4 samples they differ by about 25%.",
+  "status": "verified",
+  "sources": [
+   "73d79e85d28bad7110bbdb32029868e256cc020aedfb3993400c058b2a96a37f"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "lighting looks different from the render grainy",
+  "check": "lab/asset_checks.py reference_render_has_settled"
+ },
+ "game-dev/application-toolchains/game-engines/unreal-engine/material-usage-flags": {
+  "concept": "In Unreal a material needs a usage flag for each kind of mesh it is put on, such as skeletal or particle. The editor sets it by itself, but only a saved asset keeps it.",
+  "test": "Search the packaged game's log for missing usage: no hits. A material with the flag turned off gives one.",
+  "status": "verified",
+  "sources": [
+   "908887e53e20392e96ffb13a415ed196c0bcbb5f34b9de62c0a9c6a497440a35"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "grey checker grid material only in packaged build"
+ },
+ "game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout/signs-only-where-paths-split": {
+  "concept": "Put signs only where players must choose. In a study with 160 students, three well placed signs worked as well as eight, and all found the goal; without signs only 25 to 55% did.",
+  "test": "Remove one sign at a time: if test players still arrive, it was not needed.",
+  "status": "verified",
+  "sources": [
+   "28d76f6f1028e04b05025cf568fc5be7f37ebc01810655a134ab250232e3f9e0"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "players lost arrows signs where to go"
+ },
+ "game-dev/multiplayer-and-online/session-lifecycle/lobbies/lobby-outlives-the-match": {
+  "concept": "Keep the lobby and the match apart: the group stays in the lobby, and the leader writes the ID of each new match into it for the others to join. One lobby can feed several matches.",
+  "test": "Play two matches in a row: the group is still together and nobody had to be invited again.",
+  "status": "verified",
+  "sources": [
+   "1fbc167b7c1273ab7880003d2cb997115c82f78b8b30037c9bb62c56daa28d73"
+  ],
+  "updated": "2026-12-26",
+  "said_as": "friends get kicked apart after every round party"
  }
 }
