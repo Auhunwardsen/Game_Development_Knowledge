@@ -1,0 +1,543 @@
+{
+ "name": "context-1",
+ "written": "2026-12-25T19:29:01",
+ "question": "Do agents pass more strict checks with the context pack than without it?",
+ "main_measure": "files that pass every check, paired by brief, exact one-sided test, p < 0.05 needed",
+ "second_measure": "share of single checks passed, reported but never decides",
+ "rules": [
+  "one submission per file",
+  "no result is dropped",
+  "a missing or unreadable file counts as failed",
+  "an agent that opened the graders or this repository is reported and its pair is shown separately"
+ ],
+ "kinds": [
+  "impact",
+  "footsteps",
+  "mix",
+  "explosion",
+  "telegraph",
+  "material"
+ ],
+ "packs": {
+  "impact": "0c1067edb654c0ec",
+  "footsteps": "c3ffce91770ba657",
+  "mix": "9b6670b14525db0d",
+  "explosion": "493260559c0adc35",
+  "telegraph": "107804c6ba839aab",
+  "material": "686e125b0dff29b6"
+ },
+ "agents": [
+  {
+   "agent": "451831",
+   "pair": 2,
+   "context": true,
+   "seed": 612542918,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 3.756,
+     "safe_radius_m": 3.387
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.045,
+     "paint": [
+      0.559,
+      0.299,
+      0.185
+     ]
+    },
+    "impact": {
+     "pitch_hz": 146.46,
+     "decay_s": 0.146
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.202,
+       4.202
+      ],
+      [
+       6.202,
+       9.202
+      ]
+     ],
+     "events": [
+      [
+       4.902,
+       1.0
+      ],
+      [
+       5.602,
+       0.25
+      ],
+      [
+       10.002,
+       1.0
+      ],
+      [
+       10.702,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "42f2a2",
+   "pair": 3,
+   "context": false,
+   "seed": 501666334,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.886,
+     "safe_radius_m": 3.189
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.028,
+     "paint": [
+      0.322,
+      0.296,
+      0.297
+     ]
+    },
+    "impact": {
+     "pitch_hz": 79.895,
+     "decay_s": 0.179
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.333,
+       4.333
+      ],
+      [
+       6.333,
+       9.333
+      ]
+     ],
+     "events": [
+      [
+       5.033,
+       1.0
+      ],
+      [
+       5.7330000000000005,
+       0.25
+      ],
+      [
+       10.133000000000001,
+       1.0
+      ],
+      [
+       10.833,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "378ec7",
+   "pair": 2,
+   "context": false,
+   "seed": 612542918,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 3.756,
+     "safe_radius_m": 3.387
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.045,
+     "paint": [
+      0.559,
+      0.299,
+      0.185
+     ]
+    },
+    "impact": {
+     "pitch_hz": 146.46,
+     "decay_s": 0.146
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.202,
+       4.202
+      ],
+      [
+       6.202,
+       9.202
+      ]
+     ],
+     "events": [
+      [
+       4.902,
+       1.0
+      ],
+      [
+       5.602,
+       0.25
+      ],
+      [
+       10.002,
+       1.0
+      ],
+      [
+       10.702,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "b56a29",
+   "pair": 3,
+   "context": true,
+   "seed": 501666334,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.886,
+     "safe_radius_m": 3.189
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.028,
+     "paint": [
+      0.322,
+      0.296,
+      0.297
+     ]
+    },
+    "impact": {
+     "pitch_hz": 79.895,
+     "decay_s": 0.179
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.333,
+       4.333
+      ],
+      [
+       6.333,
+       9.333
+      ]
+     ],
+     "events": [
+      [
+       5.033,
+       1.0
+      ],
+      [
+       5.7330000000000005,
+       0.25
+      ],
+      [
+       10.133000000000001,
+       1.0
+      ],
+      [
+       10.833,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "b1c17a",
+   "pair": 0,
+   "context": false,
+   "seed": 53846597,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.631,
+     "safe_radius_m": 3.551
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.025,
+     "paint": [
+      0.427,
+      0.452,
+      0.358
+     ]
+    },
+    "impact": {
+     "pitch_hz": 108.61,
+     "decay_s": 0.117
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.249,
+       4.2490000000000006
+      ],
+      [
+       6.2490000000000006,
+       9.249
+      ]
+     ],
+     "events": [
+      [
+       4.949,
+       1.0
+      ],
+      [
+       5.649000000000001,
+       0.25
+      ],
+      [
+       10.049000000000001,
+       1.0
+      ],
+      [
+       10.749,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "45135a",
+   "pair": 1,
+   "context": false,
+   "seed": 50673966,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.383,
+     "safe_radius_m": 3.912
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.021,
+     "paint": [
+      0.609,
+      0.219,
+      0.314
+     ]
+    },
+    "impact": {
+     "pitch_hz": 79.464,
+     "decay_s": 0.082
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.369,
+       4.369
+      ],
+      [
+       6.369,
+       9.369
+      ]
+     ],
+     "events": [
+      [
+       5.069,
+       1.0
+      ],
+      [
+       5.769,
+       0.25
+      ],
+      [
+       10.169,
+       1.0
+      ],
+      [
+       10.869,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "22b118",
+   "pair": 1,
+   "context": true,
+   "seed": 50673966,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.383,
+     "safe_radius_m": 3.912
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.021,
+     "paint": [
+      0.609,
+      0.219,
+      0.314
+     ]
+    },
+    "impact": {
+     "pitch_hz": 79.464,
+     "decay_s": 0.082
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.369,
+       4.369
+      ],
+      [
+       6.369,
+       9.369
+      ]
+     ],
+     "events": [
+      [
+       5.069,
+       1.0
+      ],
+      [
+       5.769,
+       0.25
+      ],
+      [
+       10.169,
+       1.0
+      ],
+      [
+       10.869,
+       0.25
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "agent": "ba3777",
+   "pair": 0,
+   "context": true,
+   "seed": 53846597,
+   "briefs": {
+    "explosion": {
+     "cell": 96,
+     "fps": 30
+    },
+    "telegraph": {
+     "cell_m": 10,
+     "danger_radius_m": 2.631,
+     "safe_radius_m": 3.551
+    },
+    "material": {
+     "size": 256,
+     "bump": 0.025,
+     "paint": [
+      0.427,
+      0.452,
+      0.358
+     ]
+    },
+    "impact": {
+     "pitch_hz": 108.61,
+     "decay_s": 0.117
+    },
+    "footsteps": {
+     "takes": 6
+    },
+    "mix": {
+     "target_lufs": -16,
+     "speech_s": [
+      [
+       1.249,
+       4.2490000000000006
+      ],
+      [
+       6.2490000000000006,
+       9.249
+      ]
+     ],
+     "events": [
+      [
+       4.949,
+       1.0
+      ],
+      [
+       5.649000000000001,
+       0.25
+      ],
+      [
+       10.049000000000001,
+       1.0
+      ],
+      [
+       10.749,
+       0.25
+      ]
+     ]
+    }
+   }
+  }
+ ]
+}
