@@ -21,7 +21,7 @@ Requested by the user in four stages. Small machine, no Unreal, no graphics card
 - **Loop runner:** a failed run could delete files that the user saved in the folder meanwhile. It now works in its own folder and branch.
 
 ## Stage 4
-- Round on the final code, seeds 941-948: 198 checks, 1,584 of 1,584 passed, 2,104 of 2,104 broken twins caught. An earlier round, 931-938, also passed, before the independent check.
+- Round on the final code, seeds 951-958: 198 checks, 1,584 of 1,584 passed, 2,112 of 2,112 broken twins caught. Rounds 931-938 and 941-948 also passed, but the independent check then found faults in the graders, the last one a check switched off by a misplaced comment.
 - 542 of 817 skills verified.
 
 See [shortfall](shortfall.md).

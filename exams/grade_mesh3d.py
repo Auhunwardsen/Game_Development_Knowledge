@@ -52,7 +52,7 @@ def skin_loop(path,b):
  A=g.j['animations'];assert A;w=0.;pose=0.
  for a in A:
   t=max(float(g.acc(s['input']).max()) for s in a['samplers']);T,P=g.clip(a['name'],b['fps']);V=np.array([g.skin(g.nodes[N[0]].get('name',str(N[0])),p) for p in P[:2]+P[-2:]]);assert len(P)==b['cycle_frames']+1 and abs(t-b['cycle_frames']/b['fps'])<1e-3,'length'
-  full=np.array([[q for x in (g.world(p)[j] for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints']) for q in (x[:3,3],*(x[:3,3]+.1*x[:3,a] for a in range(3)))] for p in P]) # joints and a point 10 cm along each of their axes, so a turn of the last bone counts;assert np.ptp(full,axis=0).max()>.01,'nothing moves'
+  full=np.array([[q for x in (g.world(p)[j] for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints']) for q in (x[:3,3],*(x[:3,3]+.1*x[:3,a] for a in range(3)))] for p in P]);assert np.ptp(full,axis=0).max()>.01,'nothing moves' # joints and a point 10 cm along each of their axes, so a turn of the last bone counts
   pose=max(pose,float(np.linalg.norm(V[-1]-V[0],axis=1).max()));d=np.diff(full,axis=0);acc=np.linalg.norm(np.diff(d,axis=0),axis=2).max(1);seam=float(np.linalg.norm(d[0]-d[-1],axis=1).max());w=max(w,seam/max(float(np.median(acc)),1e-9))
   inner=float(acc.max()/max(np.median(acc),1e-9));w=max(w,inner)
   own=np.array([[Glb.mat(*(p.get(j) or g.trs(j)))[:3,:3].T*.1 for j in g.j['skins'][g.nodes[N[0]]['skin']]['joints']] for p in P]);k=np.linalg.norm(np.diff(own,2,axis=0),axis=3).max(2);w=max(w,float((k.max(0)/np.maximum(np.percentile(k,85,axis=0),3e-4)).max())) # each joint against its own usual change, so a jump is not hidden by a fast chain
@@ -114,7 +114,7 @@ def lod_switch(path,b):
 GRADE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch)
 EXT=dict(uv_sheet='.glb',skin_loop='.glb',godot_scene='.glb',lod_switch='')
 FAULTS=dict(uv_sheet=dict(islands_stacked=UV[0],islands_overlap_by_a_sliver=UV[0],half_a_percent_overlap=UV[0],no_gap_between_islands=UV[1],gap_two_texels_short=UV[1],one_island_three_times_smaller=UV[2],one_island_squeezed_one_way=UV[2]),
- skin_loop=dict(last_bone_jumps_for_a_frame=SK[1],bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
+ skin_loop=dict(nothing_moves=SK[1],last_bone_jumps_for_a_frame=SK[1],bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
  godot_scene=dict(collider_without_suffix=GS[0],collider_named_for_unreal=GS[0],loop_misspelled=GS[0],one_shot_ends_in_loop=GS[0],scale_left_on_the_collider=GS[1],part_mirrored_by_scale=GS[1],clip_without_movement=GS[2],clip_drives_another_part=GS[2]),
  lod_switch=dict(distances_in_centimeters=LS[0],lower_levels_inside_out=LS[1],switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]))
 

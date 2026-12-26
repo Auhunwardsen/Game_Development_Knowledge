@@ -68,6 +68,7 @@ def skin_loop(path,b,r,F=None):
   a=np.radians(b['sway_deg'])*np.sin(ph+.25*i)
   if F=='loop_pops' and i==1:a[-1]+=np.radians(12)
   if F=='last_bone_jumps_for_a_frame' and i==J-1:a[N//2]+=np.radians(70)
+  if F=='nothing_moves':a=np.full_like(a,a[0])
   if F=='last_frame_held':a=np.r_[a[:-2],a[0],a[0]] if i==0 else np.r_[a[:-2],a[-1],a[-1]]
   tr[i+1]=dict(rotation=quat(0,a))
  pack(path,nodes,[[dict(v=p['v'],f=p['f'],n=p['n'],uv=p['uv'],joints=p['skin'][0][0],weights=p['skin'][0][1])]],skins=[(list(range(1,J+1)),ib)],clips=[('sway-loop',t,tr)])

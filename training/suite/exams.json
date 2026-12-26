@@ -381,6 +381,27 @@
    "caught": 2104,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "951",
+    "952",
+    "953",
+    "954",
+    "955",
+    "956",
+    "957",
+    "958"
+   ],
+   "checks": 198,
+   "checks_with_broken_twins": 180,
+   "passed": 1584,
+   "graded": 1584,
+   "faults": 2112,
+   "caught": 2112,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1449,8 +1470,8 @@
   "skin_loop/loop_has_no_hitch": {
    "briefs": 8,
    "passed": 8,
-   "faults": 24,
-   "caught": 24
+   "faults": 32,
+   "caught": 32
   },
   "godot_scene/engine_name_suffixes": {
    "briefs": 8,

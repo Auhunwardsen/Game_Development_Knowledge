@@ -3,7 +3,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 
 ## 2026-12-26, deep expansion, first part
 - Batch 0013: 18 stress checks, 20 drafts rewritten (9 verified), 22 new skills (tree version 13), 10 new checks with 27 broken twins, 6 more twins for old graders, 9 drills (144 in total), 7 new sources, 8 candidate lessons. 542 of 817 skills verified.
-- Seeds 941-948 on the final code: 198 checks, 1,584 of 1,584 passed, 2,104 of 2,104 broken twins caught.
+- Seeds 951-958 on the final code: 198 checks, 1,584 of 1,584 passed, 2,112 of 2,112 broken twins caught.
 - Lookup with messy prompts: 5 to 19 of 25 on a set opened once.
 - The independent check refused the first version: 16 skills went back to draft, 12 broken files had passed the new graders, and the loop runner could delete files saved while it ran. All corrected; details in the batch.
 - Fewer drafts than asked: 20 instead of 50 to 60. 27 of 36 drills were thrown away because they could not fail. See the shortfall.
