@@ -62,7 +62,7 @@ def outline(t,c,ids):
 def find(t,c,words,n=6):
  """Skills for a query, and how many more matched. Names first: every word in the skill's own title or its group's. Otherwise the ranked search of harness/context.py."""
  sys.path.insert(0,str(R/'harness'));import context
- x=context.Index();rank={i:k for k,i in enumerate(x.rank(words,context.weights()))};norm=lambda z:set(context.words(z.replace('-',' ')));w=norm(words);N={k['id']:k for k in t['nodes']};kids={k['parent'] for k in t['nodes']}
+ x=find.__dict__.setdefault('index',None) or context.Index();find.index=x;rank={i:k for k,i in enumerate(x.rank(words,context.weights()))};norm=lambda z:set(context.words(z.replace('-',' ')));w=norm(words);N={k['id']:k for k in t['nodes']};kids={k['parent'] for k in t['nodes']}
  order=lambda i:(i in kids,c[i]['status']!='verified',rank.get(i,9999),i)
  own=[i for i in c if w and w<=norm(N[i]['title'])];exact=[i for i in own if norm(N[i]['title'])==w]
  if own:
