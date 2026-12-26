@@ -610,6 +610,46 @@
    "do": "Size a planted fault from the brief, just past the limit it must break; then try it on 1,000 briefs.",
    "came_from": "A side squashed to a fixed 3% still had enough detail on some boxes, so 2.5% of the twins were not broken.",
    "status": "candidate"
+  },
+  {
+   "id": "style-changes-look-only",
+   "area": "toolchain",
+   "check": "tools/resolve_spec.py",
+   "switch": false,
+   "when": "style and genre together, toy style in a shooter, short request, missing numbers",
+   "do": "Resolve the request with tools/resolve_spec.py first; let a style change materials only, and take budgets, clips and sound from the genre.",
+   "came_from": "Found in a design review, not in a finished file: the request format did not say what a style may change.",
+   "status": "candidate"
+  },
+  {
+   "id": "bake-color-as-emission",
+   "area": "models",
+   "check": "tools/material_library.py",
+   "switch": false,
+   "when": "Cycles bake, black metal, base color wrong, bake procedural material",
+   "do": "Bake base color and metal as Emission with strength 1, never as Diffuse color.",
+   "came_from": "A Diffuse color bake gave 0,0,0 for metal and 157,118,29 instead of 160,120,30 for paint.",
+   "status": "candidate"
+  },
+  {
+   "id": "active-color-is-the-mask",
+   "area": "toolchain",
+   "check": "lookdev_master/mask_channels",
+   "switch": false,
+   "when": "vertex color mask, glTF export, COLOR_0 all white, blend mask missing",
+   "do": "Export the mask as the active color, then check that COLOR_0 of the file really varies.",
+   "came_from": "Blender 5.3.1 wrote the unused mask to COLOR_1 behind an all white COLOR_0.",
+   "status": "candidate"
+  },
+  {
+   "id": "grain-in-texels",
+   "area": "models",
+   "check": "lookdev_orm/roughness_not_noise",
+   "switch": false,
+   "when": "procedural noise, fine grain, low texture size, sparkle, roughness looks like static",
+   "do": "Size the finest grain by texels, about 5 wide, not by a fixed length in meters.",
+   "came_from": "Truck tires baked at 256 px gave roughness that read as noise: neighbor correlation 0.289, limit 0.3.",
+   "status": "candidate"
   }
  ]
 }

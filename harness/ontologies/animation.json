@@ -1,0 +1,47 @@
+{
+ "id": "animation",
+ "schema_version": "1.0",
+ "section": "animation",
+ "matches": "action",
+ "fields": {
+  "animation.fps": {"type": "int", "min": 1, "max": 240},
+  "animation.curve_style": {"type": "enum", "values": ["realistic", "snappy", "stepped", "linear"]},
+  "animation.loop_gap_max_mm": {"type": "number", "min": 0, "max": 1000},
+  "animation.notifies_file": {"type": "string"},
+  "animation.clips.*.fps": {"fixed": "it follows animation.fps, or frame_data.fps for a combat move"},
+  "animation.clips.*.loop": {"type": "bool"},
+  "animation.clips.*.last_key_frame": {"type": "int", "min": 1, "max": 100000},
+  "animation.clips.*.root_motion": {"type": "bool"},
+  "animation.clips.*.frame_data": {"fixed": "set startup, active, recovery or cancel_window below it"},
+  "animation.clips.*.frame_data.fps": {"type": "int", "min": 1, "max": 240},
+  "animation.clips.*.frame_data.startup": {"type": "int", "min": 1, "max": 1000},
+  "animation.clips.*.frame_data.active": {"type": "int", "min": 1, "max": 1000},
+  "animation.clips.*.frame_data.recovery": {"type": "int", "min": 1, "max": 1000},
+  "animation.clips.*.frame_data.total": {"fixed": "it is startup + active + recovery"},
+  "animation.clips.*.frame_data.contact_frame": {"fixed": "it is the first active frame, equal to startup"},
+  "animation.clips.*.frame_data.cancel_window": {"type": "window", "min": 0, "max": 10000, "null": true},
+  "animation.clips.*.frame_data.root_motion_window": {"type": "window", "min": 0, "max": 10000, "null": true},
+  "animation.clips.*.frame_data.sfx_sync": {"type": "names", "keys": ["whoosh", "impact"], "values": ["notify", "confirmed_hit"]}
+ },
+ "fallback": [
+  {"id": "unknown_action", "set": {"loop": false, "seconds": 1, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ],
+ "defaults": {"set": {"loop_gap_max_mm": 3, "notifies_file": "notifies.json"}, "status": "starting_point", "source": "resolver contract: a loop returns to frame 0 within 3 mm; events live in one file"},
+ "by_profile": {},
+ "rules": [
+  {"id": "light_attack", "match": ["light attack", "quick attack", "attack", "slash", "jab", "punch", "stab"], "set": {"loop": false, "root_motion": true, "frame_data": {"fps": 60, "startup": 8, "active": 3, "recovery": 15, "cancel_after_active": 3, "sfx_sync": {"whoosh": "notify", "impact": "confirmed_hit"}}}, "status": "starting_point", "source": "docs/domains/fictional-game-combat-animation.md (6 to 12 frames of windup for a small move, 20 or more for a heavy one, at 60 fps); active, recovery and cancel frames are own starting points"},
+  {"id": "heavy_attack", "match": ["heavy attack", "charged attack", "smash", "slam", "overhead swing"], "set": {"loop": false, "root_motion": true, "frame_data": {"fps": 60, "startup": 22, "active": 4, "recovery": 32, "cancel_after_active": 18, "sfx_sync": {"whoosh": "notify", "impact": "confirmed_hit"}}}, "status": "starting_point", "source": "docs/domains/fictional-game-combat-animation.md (6 to 12 frames of windup for a small move, 20 or more for a heavy one, at 60 fps); active, recovery and cancel frames are own starting points"},
+  {"id": "idle", "match": ["idle", "breathe"], "set": {"loop": true, "seconds": 2, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "walk", "match": ["walk"], "set": {"loop": true, "seconds": 1, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "run", "match": ["run", "jog", "sprint"], "set": {"loop": true, "seconds": 0.8, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "spin", "match": ["spin", "rotate"], "set": {"loop": true, "seconds": 1, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "loop", "match": ["loop"], "rank": -1, "set": {"loop": true, "seconds": 1, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "jump", "match": ["jump", "vault", "climb"], "set": {"loop": false, "seconds": 1, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "dodge", "match": ["dodge", "roll", "dash"], "set": {"loop": false, "seconds": 0.8, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "fire", "match": ["fire", "shoot"], "set": {"loop": false, "seconds": 0.2, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "reload", "match": ["reload"], "set": {"loop": false, "seconds": 2, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "interact", "match": ["open", "close", "pull", "push", "pick up", "equip", "interact", "pull pin"], "set": {"loop": false, "seconds": 1, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "react", "match": ["hit", "react", "stagger", "hit react"], "set": {"loop": false, "seconds": 0.6, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "death", "match": ["death", "die", "fall"], "set": {"loop": false, "seconds": 2, "root_motion": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ]
+}

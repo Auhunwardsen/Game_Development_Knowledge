@@ -1,0 +1,55 @@
+{
+ "id": "assets",
+ "schema_version": "1.0",
+ "section": "",
+ "matches": "asset",
+ "fields": {
+  "asset": {"type": "string"},
+  "kind": {"type": "enum", "values": ["weapon", "throwable", "vehicle", "prop", "environment", "character"]},
+  "engine": {"type": "enum", "values": ["unreal", "unity", "godot", "custom"], "null": true},
+  "material_mode": {"type": "enum", "values": ["single_asset_orm", "master_material_blend"]},
+  "ao_distance_fraction": {"type": "number", "min": 0.001, "max": 1},
+  "geometry.triangles_max": {"type": "int", "min": 1, "max": 50000000},
+  "geometry.texture_px": {"type": "int", "min": 16, "max": 8192, "power_of_two": true},
+  "geometry.uv_sets_required": {"type": "list", "values": ["TEXCOORD_0", "TEXCOORD_1", "TEXCOORD_2", "TEXCOORD_3", "TEXCOORD_4", "TEXCOORD_5", "TEXCOORD_6", "TEXCOORD_7"]},
+  "geometry.uv_sets_max": {"type": "int", "min": 1, "max": 8},
+  "geometry.mask_channels_required": {"type": "bool"},
+  "geometry.mask_source": {"type": "enum", "values": ["COLOR_0", "texture"], "null": true},
+  "geometry.blend_modes_allowed": {"type": "list", "values": ["OPAQUE", "MASK", "BLEND"]},
+  "geometry.nanite": {"type": "bool"},
+  "geometry.lod_chain_required": {"type": "bool"},
+  "scene_lookdev.graded": {"fixed": "scene look is never graded in the cloud"},
+  "scene_lookdev.handoff": {"fixed": "scene look is handed to a local engine only"},
+  "scene_lookdev.lighting": {"type": "string"},
+  "scene_lookdev.atmosphere": {"type": "string"},
+  "scene_lookdev.shader_hints": {"type": "list"}
+ },
+ "fallback": [
+  {"id": "no_genre", "set": {"profile": null, "style": null, "geometry.triangles_max": 5000, "geometry.texture_px": 1024, "geometry.uv_sets_max": 2, "geometry.blend_modes_allowed": ["OPAQUE", "MASK", "BLEND"], "geometry.nanite": false, "geometry.lod_chain_required": true, "animation.fps": 30, "animation.curve_style": "realistic", "scene_lookdev.lighting": "neutral studio light: soft key, weak fill, rim", "scene_lookdev.atmosphere": "none", "scene_lookdev.shader_hints": ["use the baked maps as they are"]}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "unknown_asset", "set": {"kind": "prop"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ],
+ "assets": [
+  {"id": "frag_grenade", "aliases": ["frag grenade", "fragmentation grenade"], "kind": "throwable", "slots": {"body": {"class": "painted", "bevel_mm": [0.5, 3]}, "fuse": {"class": "metal"}}, "clips": {"Grenade_PullPin": {"loop": false, "seconds": 1}}, "sounds": ["SFX_Grenade_PinPull", "SFX_Grenade_Explode"], "status": "starting_point", "source": "exams/grade_fps_slice.py tests the clip length and sound names; slots and bevels are starting points"},
+  {"id": "tactical_truck", "aliases": ["tactical truck", "military truck"], "kind": "vehicle", "slots": {"hull": {"class": "painted"}, "tires": {"class": "tire"}, "glass": {"class": "glass"}, "trim": {"class": "painted"}}, "clips": {"Truck_Wheel_Spin_Loop": {"loop": true, "seconds": 1}}, "sounds": ["SFX_Truck_Engine_Idle_Loop"], "status": "starting_point", "source": "exams/grade_fps_slice.py tests the clip lengths and sound names; slots are starting points"},
+  {"id": "rifle", "aliases": ["rifle", "rifle carbine", "carbine", "assault rifle"], "kind": "weapon", "slots": {"receiver": {"class": "metal"}, "barrel": {"class": "metal"}, "grip": {"class": "polymer"}, "stock": {"class": "polymer"}, "magazine": {"class": "polymer"}}, "clips": {"Rifle_Fire_Cycle": {"loop": false, "seconds": 0.2}, "Rifle_Reload_Tactical": {"loop": false, "seconds": 2}}, "sounds": ["SFX_Rifle_Shot_Dry", "SFX_Rifle_Mag_Click"], "status": "starting_point", "source": "exams/grade_fps_slice.py tests the clip lengths and sound names; slots are starting points"}
+ ],
+ "defaults": {"set": {"engine": null, "material_mode": "single_asset_orm", "ao_distance_fraction": 0.12, "scene_lookdev.graded": false, "scene_lookdev.handoff": "local_engine_only"}, "status": "starting_point", "source": "look-dev contract: ambient occlusion reaches 0.12 of the longest side; scene look is notes for a local engine"},
+ "by_profile": {},
+ "rules": [
+  {"id": "kind.weapon", "match": ["rifle", "carbine", "gun", "pistol", "shotgun", "weapon", "sword", "axe", "knife", "bow", "spear", "shield", "hammer", "launcher"], "set": {"kind": "weapon"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "kind.throwable", "match": ["grenade", "bomb", "throwable"], "set": {"kind": "throwable"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "kind.vehicle", "match": ["vehicle", "truck", "car", "jeep", "van", "bus", "tank", "bike", "motorcycle", "boat", "ship", "plane", "helicopter", "tractor", "trailer", "rover"], "set": {"kind": "vehicle"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "kind.prop", "match": ["prop", "crate", "barrel", "box", "chest", "chair", "table", "lamp", "bottle", "door", "window", "wheel", "tire", "bumper", "helmet", "key", "sign", "magazine", "mag", "magnet", "fuel tank", "water tank", "tool box", "bench", "cup", "book", "lantern", "radio", "generator"], "set": {"kind": "prop"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "kind.character", "match": ["character", "soldier", "knight", "npc", "hero", "enemy", "monster", "robot", "creature", "human", "animal"], "set": {"kind": "character"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "kind.environment", "match": ["environment", "temple", "statue", "cliff", "wall", "rock", "boulder", "ruin", "terrain", "castle", "building", "house", "bridge", "tower", "cave", "pillar", "column", "ground", "floor", "mountain"], "set": {"kind": "environment"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "environment_mode", "kinds": ["environment"], "set": {"material_mode": "master_material_blend"}, "status": "starting_point", "source": "user specification: large environment assets blend tiling materials"},
+  {"id": "mode.single_asset_orm", "modes": ["single_asset_orm"], "set": {"geometry.uv_sets_required": ["TEXCOORD_0"], "geometry.mask_channels_required": false, "geometry.mask_source": null}, "status": "documented", "source": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html (TEXCOORD_0 feeds one ORM picture)"},
+  {"id": "mode.master_material_blend", "modes": ["master_material_blend"], "set": {"geometry.uv_sets_required": ["TEXCOORD_0", "TEXCOORD_1"], "geometry.mask_channels_required": true, "geometry.mask_source": "COLOR_0"}, "status": "starting_point", "source": "user specification: dual UV sets plus an RGB mask; COLOR_0 per the look-dev contract"},
+  {"id": "slots.weapon", "set": {"default_slots": {"body": "metal", "grip": "polymer"}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "slots.throwable", "set": {"default_slots": {"body": "painted", "fuse": "metal"}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "slots.vehicle", "set": {"default_slots": {"hull": "painted", "tires": "tire", "glass": "glass", "trim": "painted"}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "slots.prop", "set": {"default_slots": {"body": null}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "slots.character", "set": {"default_slots": {"body": null}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "slots.environment", "set": {"default_slots": {"surface": "stone"}}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ]
+}

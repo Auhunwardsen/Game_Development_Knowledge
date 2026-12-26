@@ -444,6 +444,27 @@
    "caught": 2128,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1321",
+    "1322",
+    "1323",
+    "1324",
+    "1325",
+    "1326",
+    "1327",
+    "1328"
+   ],
+   "checks": 224,
+   "checks_with_broken_twins": 197,
+   "passed": 1792,
+   "graded": 1792,
+   "faults": 2304,
+   "caught": 2304,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1616,6 +1637,150 @@
    "passed": 8,
    "faults": 8,
    "caught": 8
+  },
+  "lookdev_orm/slots_and_maps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_orm/blend_modes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_orm/uv_sets": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_orm/albedo_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lookdev_orm/metal_reflectance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_orm/metal_on_or_off": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "lookdev_orm/roughness_level": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_orm/roughness_varies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lookdev_orm/roughness_not_noise": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_orm/normal_has_detail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_smooth/slots_and_maps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_smooth/blend_modes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_smooth/uv_sets": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_smooth/albedo_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_smooth/metal_reflectance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_smooth/metal_on_or_off": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_smooth/roughness_level": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "lookdev_smooth/roughness_varies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_smooth/roughness_not_noise": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_smooth/normal_has_detail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_master/slots_and_maps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "lookdev_master/blend_modes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lookdev_master/uv_sets": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "lookdev_master/mask_channels": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

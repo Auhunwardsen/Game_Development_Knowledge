@@ -1,0 +1,18 @@
+{
+ "id": "aaa_nanite",
+ "schema_version": "1.0",
+ "description": "High-polygon scans and sculpts for virtualized geometry.",
+ "styles": [],
+ "rules": [
+  {"id": "style", "set": {"style": "tactical_realistic"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "triangles.static", "kinds": ["prop", "environment"], "set": {"geometry.triangles_max": 2000000}, "status": "starting_point", "source": "own safety cap; the engine page gives no per-mesh limit and says to measure: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine"},
+  {"id": "triangles.skeletal", "kinds": ["weapon", "throwable", "vehicle", "character"], "set": {"geometry.triangles_max": 500000}, "status": "starting_point", "source": "own safety cap; the engine page gives no per-mesh limit and says to measure: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine (moving parts count as skeletal; morph targets are not supported)"},
+  {"id": "textures", "set": {"geometry.texture_px": 4096}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "uv_sets", "set": {"geometry.uv_sets_max": 4}, "status": "starting_point", "source": "own starting point; more than one UV set and vertex colors are supported: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine"},
+  {"id": "virtual_geometry", "set": {"geometry.nanite": true, "geometry.lod_chain_required": false, "geometry.blend_modes_allowed": ["OPAQUE", "MASK"], "engine": "unreal"}, "status": "documented", "source": "https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine"},
+  {"id": "large_environment", "kinds": ["environment"], "set": {"material_mode": "master_material_blend"}, "status": "starting_point", "source": "user specification"},
+  {"id": "animation", "set": {"animation.fps": 30, "animation.curve_style": "realistic"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "scene_lookdev", "set": {"scene_lookdev.lighting": "dynamic global light with a movable sun", "scene_lookdev.atmosphere": "height fog and volumetric light", "scene_lookdev.shader_hints": ["tiling detail layers from the mask channels", "measure masked materials: they cost more than opaque ones"]}, "status": "starting_point", "source": "own starting point for a local engine session; never graded"}
+ ],
+ "by_class": []
+}

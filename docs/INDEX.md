@@ -2,6 +2,8 @@
 
 Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including direct geometry, picture and video reconstruction, sound and audio.
 
+**Making an asset from a short request?** Run `python3 tools/resolve_spec.py REQUEST.json` first: it fills in every number (budgets, materials, clips, sound) and names the rule behind each. The numbers live in `harness/profiles/` and `harness/ontologies/`.
+
 Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/training](RESEARCH_AND_TRAINING.md) · [maintenance](MAINTENANCE.md). All domain specifications below are engineering design guidance unless a linked evidence record demonstrates implementation.
 
 | Category | Scope |

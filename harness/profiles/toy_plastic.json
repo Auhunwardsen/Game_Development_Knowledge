@@ -1,0 +1,23 @@
+{
+ "id": "toy_plastic",
+ "schema_version": "1.0",
+ "description": "Molded toy look: every part is smooth colored plastic.",
+ "styles": ["toy_plastic"],
+ "rules": [
+  {"id": "style", "set": {"style": "toy_plastic"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "triangles.weapon", "kinds": ["weapon"], "set": {"geometry.triangles_max": 8000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.throwable", "kinds": ["throwable"], "set": {"geometry.triangles_max": 2000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.vehicle", "kinds": ["vehicle"], "set": {"geometry.triangles_max": 12000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.prop", "kinds": ["prop"], "set": {"geometry.triangles_max": 3000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.environment", "kinds": ["environment"], "set": {"geometry.triangles_max": 10000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.character", "kinds": ["character"], "set": {"geometry.triangles_max": 12000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "textures", "set": {"geometry.texture_px": 1024}, "status": "starting_point", "source": "own starting point"},
+  {"id": "geometry", "set": {"geometry.uv_sets_max": 2, "geometry.blend_modes_allowed": ["OPAQUE", "MASK", "BLEND"], "geometry.nanite": false, "geometry.lod_chain_required": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "one_material", "kinds": ["environment"], "set": {"material_mode": "single_asset_orm"}, "status": "starting_point", "source": "a molded toy has one material per part"},
+  {"id": "animation", "set": {"animation.fps": 30, "animation.curve_style": "snappy"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "scene_lookdev", "set": {"scene_lookdev.lighting": "large soft boxes, bright fill", "scene_lookdev.atmosphere": "none", "scene_lookdev.shader_hints": ["clear coat", "light subsurface color"]}, "status": "starting_point", "source": "own starting point for a local engine session; never graded"}
+ ],
+ "by_class": [
+  {"id": "molded", "classes": ["metal", "painted", "tire", "polymer", "glass", "stone", "wood", "unknown"], "set": {"preset": "toy_plastic", "roughness_rule": "smooth_intentional", "roughness_range": [0.25, 0.5], "roughness_std_min": 0, "metallic": 0, "metal_share_max": 0.005, "albedo_srgb": [30, 240], "wear_exposes_metal": false, "normal_required": false, "wear": 0, "grime": 0}, "status": "starting_point", "source": "look-dev contract: a toy is plastic everywhere"}
+ ]
+}

@@ -1,6 +1,15 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, spec resolver, material library, look-dev grader (user request)
+- `tools/resolve_spec.py` turns a short request into a full spec from 5 genre profiles and 8 ontologies; every value names its rule. Most numbers are starting points, not measured.
+- `tools/material_library.py` bakes 7 material presets in Blender, `tools/contact_sheet.py` draws six panels, `exams/grade_lookdev.py` grades each slot against the spec (24 checks, 22 broken twins).
+- Proof: golden grenade and truck re-textured at 1024 px; all checks pass, rig, clips and triangles unchanged, results in `lab/lookdev/`. The golden files themselves were not changed; they would fail the new color rule (dark parts under sRGB 30).
+- Changed from the request because tests showed it cannot work: every color is baked as emission (the plain bake is also wrong for non-metals); the Unity mask map is a separate picture; -18 LUFS is for loops only; the clean paint spread limit is 0.03.
+- Weak: truck glass looks flat, truck grain is coarse at 1024 px, wear is not placed by use. Nothing was opened in an engine.
+- Exams: 1,792 of 1,792 on seeds 1321-1328, 2,304 of 2,304 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: UV, LOD chain and bend topology graders.
+
 ## 2026-12-26, loop runner v2, Unity check, local PC setup (user request)
 - `tools/run_auto_loop.sh` v2 works in place, with a lock, time limits, limits on changed files and deleted lines, retries for rate limits, `logs/STOP_LOOP`, and a saved copy in Git before every undo. A run without a change counts as a failure, as the user asked. The 25 runs were not started.
 - `tools/pick_random_prompt.py`: five weighted kinds of task, a 10-run pause per skill, more weight on areas that failed lately. `tools/loop_dashboard.py` reads the history.

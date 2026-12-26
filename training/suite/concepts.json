@@ -282,6 +282,9 @@
    "door/texture_even",
    "lightmap_mesh/lightmap_gap",
    "lightmap_mesh/second_uv_is_unique",
+   "lookdev_master/uv_sets",
+   "lookdev_orm/uv_sets",
+   "lookdev_smooth/uv_sets",
    "uv_sheet/even_texel_density",
    "uv_sheet/gap_between_islands",
    "uv_sheet/islands_do_not_overlap"
@@ -295,7 +298,11 @@
    "826fb38218ba3925146d41024477f51899605692e91c07e886609abdec119e97",
    "d2a80851945f849594d5842e7c349e23b8715e036d0f5a64b9b89b8cf78260a9"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lookdev_orm/metal_reflectance",
+   "lookdev_smooth/metal_reflectance"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design": {
   "concept": "Make kit pieces snap to one grid with shared edge profiles. For Lumen, keep walls, floors and ceilings separate and at least 10 cm thick.",
@@ -1520,6 +1527,12 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "lookdev_orm/albedo_range",
+   "lookdev_orm/metal_on_or_off",
+   "lookdev_orm/roughness_level",
+   "lookdev_smooth/albedo_range",
+   "lookdev_smooth/metal_on_or_off",
+   "lookdev_smooth/roughness_level",
    "material/base_color_in_real_range",
    "material/metal_is_yes_or_no"
   ]
@@ -1533,6 +1546,13 @@
   ],
   "updated": "2026-12-26",
   "exams": [
+   "lookdev_master/slots_and_maps",
+   "lookdev_orm/roughness_not_noise",
+   "lookdev_orm/roughness_varies",
+   "lookdev_orm/slots_and_maps",
+   "lookdev_smooth/roughness_not_noise",
+   "lookdev_smooth/roughness_varies",
+   "lookdev_smooth/slots_and_maps",
    "material/tiles_without_seam",
    "pack/texture_sizes_fit_the_gpu",
    "texture_set/compressed_format",
@@ -1556,6 +1576,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "lookdev_orm/normal_has_detail",
+   "lookdev_smooth/normal_has_detail",
    "material/bumps_look_raised",
    "texture_set/normal_y_direction"
   ],
@@ -1567,7 +1589,12 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "lookdev_master/blend_modes",
+   "lookdev_orm/blend_modes",
+   "lookdev_smooth/blend_modes"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/decals": {
   "concept": "Fade a decal by the angle between its direction and the surface: full below 49 degrees, gone at about 69 degrees (cosine 0.65 to 0.35). Stretch is 1 / cosine.",
@@ -1585,7 +1612,10 @@
    "536327d3f5410b680ff94af6c04c9699290a0ed314ffbb24968f2fccd7ed99a7",
    "a6f358c552171a8109020b5b122a57fec32b9c0e356c0d961575938ddc993e6a"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lookdev_master/mask_channels"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/shader-variants": {
   "concept": "Every on or off switch doubles builds; remove unused combinations. In Unreal, usage flags and options such as custom depth writes compile extra shaders too.",

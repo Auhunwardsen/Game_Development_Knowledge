@@ -1,0 +1,22 @@
+{
+ "id": "stylized_rpg",
+ "schema_version": "1.0",
+ "description": "Painterly role-playing game with clear shapes and calm surfaces.",
+ "styles": ["stylized_matte", "stylized_rpg"],
+ "rules": [
+  {"id": "style", "set": {"style": "stylized_matte"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "triangles.weapon", "kinds": ["weapon"], "set": {"geometry.triangles_max": 12000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.throwable", "kinds": ["throwable"], "set": {"geometry.triangles_max": 3000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.vehicle", "kinds": ["vehicle"], "set": {"geometry.triangles_max": 18000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.prop", "kinds": ["prop"], "set": {"geometry.triangles_max": 4000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.environment", "kinds": ["environment"], "set": {"geometry.triangles_max": 15000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.character", "kinds": ["character"], "set": {"geometry.triangles_max": 20000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "textures", "set": {"geometry.texture_px": 1024}, "status": "starting_point", "source": "own starting point"},
+  {"id": "geometry", "set": {"geometry.uv_sets_max": 2, "geometry.blend_modes_allowed": ["OPAQUE", "MASK", "BLEND"], "geometry.nanite": false, "geometry.lod_chain_required": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "animation", "set": {"animation.fps": 30, "animation.curve_style": "snappy"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "scene_lookdev", "set": {"scene_lookdev.lighting": "warm key, cool fill, soft shadows", "scene_lookdev.atmosphere": "light colored fog for depth", "scene_lookdev.shader_hints": ["soft light ramp", "gentle rim light"]}, "status": "starting_point", "source": "own starting point for a local engine session; never graded"}
+ ],
+ "by_class": [
+  {"id": "matte", "classes": ["metal", "painted", "tire", "polymer", "stone", "wood", "unknown"], "set": {"preset": "stylized_matte", "roughness_rule": "smooth_intentional", "roughness_std_min": 0, "normal_required": false, "wear": 0.1, "grime": 0.05}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ]
+}
