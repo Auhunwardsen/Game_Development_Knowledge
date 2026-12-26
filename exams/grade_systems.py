@@ -28,6 +28,7 @@ def replay(path,b):
  d=load(path);runs={x['fps']:x for x in d['runs']};assert sorted(runs)==sorted(b['render_rates']) and d['inputs'] and d['initial']
  ends=[runs[f]['states'][-1] for f in b['render_rates']];apart=max(abs(a-c) for e in ends for a,c in zip(e,ends[0]))
  whole=all(sum(x['frame_ticks'])==b['ticks']==len(x['states'])==len(x['hashes']) and x['end']==x['states'][-1] for x in runs.values())
+ even=all(all(math.floor(b['tick_hz']/f)<=n<=math.ceil(b['tick_hz']/f) for n in runs[f]['frame_ticks'][:-1]) and abs(len(runs[f]['frame_ticks'])-b['ticks']*f/b['tick_hz'])<=1 for f in runs) # each file really ran at its frame rate
  mine=resim(b,d['initial'],d['inputs']);bad=0
  for x in runs.values():bad+=sum(x['hashes'][t]!=h or x['states'][t]!=s for t,(s,h) in enumerate(mine))+abs(len(x['states'])-len(mine))
  dt=1/b['tick_hz'];cross=0;fast=0
@@ -38,9 +39,9 @@ def replay(path,b):
     a=prev[4*k]/1000-b['wall_x'];c=s[4*k]/1000-b['wall_x'];reach=b['wall_thickness']/2+o['r']
     cross+=(a*c<0) or abs(c)<reach-.002;fast=max(fast,abs(s[4*k+2])/1000*dt-(b['wall_thickness']+2*o['r']))
    prev=s
- return [('fixed_step_independent',apart,'end states equal (0 mm apart) and all ticks run at 30, 60, 144 fps',whole and apart==0),
+ return [('fixed_step_independent',apart,'end states equal (0 mm apart) and all ticks run, spread over frames as 30, 60 and 144 fps would',whole and even and apart==0),
   ('hash_matches',bad,'0 ticks differ from re-simulation of the inputs',bad==0),
-  ('no_tunneling',int(cross),f'0 wall crossings, swept between ticks (speed*step exceeds thickness+size by up to {fast:.2f} m here)',cross==0)]
+  ('no_tunneling',int(cross),f'0 wall crossings, and at least one body fast enough to skip the wall in a step (speed*step exceeds thickness+size by up to {fast:.2f} m here)',cross==0 and fast>0)]
 def step(b,S,m):
  who=m['sender'];a=m['action'];g=m['args'];S=copy.deepcopy(S)
  if who not in S:return None
@@ -57,7 +58,12 @@ def step(b,S,m):
  else:return None
  return S
 def server(b,d):
- S={p:dict(d['initial'][p]) for p in b['players']};req={};applied=set();bad=[];waiting=None
+ bad=[]
+ if d['initial']!={p:dict(ore=b['start_ore'],parts=b['start_parts']) for p in b['players']}:bad.append('starting state is not the one in the brief')
+ if len({m['id'] for m in d['log'] if m['type']=='request'})<b['requests']:bad.append('log is missing requests')
+ if any(m['type'] not in ('request','apply','reject') or (m['type']=='reject' and m['sender']!='server') for m in d['log']):bad.append('unknown message, or a decision not made by the server')
+ if sum(m['type']=='request' for m in d['log'])!=sum(m['type']!='request' for m in d['log']):bad.append('a request without exactly one answer')
+ S={p:dict(d['initial'][p]) for p in b['players']};req={};applied=set();waiting=None
  for m in d['log']:
   if m['type']=='request':
    if waiting:bad.append('valid request never applied '+waiting)
@@ -108,7 +114,12 @@ def godot_two_engines(work):
   ok&=f==[] and code==0 and (engine=='GodotPhysics3D')==(name=='godot_physics');res.append(f'{name}[{engine}] failures={f}')
  return (bool(ok),'; '.join(res))
 GRADE=dict(replay=guard(('fixed_step_independent','hash_matches','no_tunneling'),replay),session=guard(('server_owns_state','save_round_trip'),session))
-FAULTS=dict(replay={'input_read_per_frame':'fixed_step_independent','other_gravity':'hash_matches','discrete_collision':'no_tunneling'},
- session={'client_writes_state':'server_owns_state','accepts_out_of_range':'server_owns_state','duplicate_applied_twice':'server_owns_state','migration_drops_parts':'save_round_trip','reload_loses_field':'save_round_trip','id_saved_as_number':'save_round_trip'})
+FAULTS=dict(replay={'input_read_per_frame':'fixed_step_independent','other_gravity':'hash_matches','discrete_collision':'no_tunneling','all_ticks_in_one_frame':'fixed_step_independent','nothing_moves_fast':'no_tunneling'},
+ session={'richer_start_than_agreed':'server_owns_state','client_sets_state':'server_owns_state','empty_log':'server_owns_state','client_writes_state':'server_owns_state','accepts_out_of_range':'server_owns_state','duplicate_applied_twice':'server_owns_state','migration_drops_parts':'save_round_trip','reload_loses_field':'save_round_trip','id_saved_as_number':'save_round_trip'})
 EXT=dict(replay='.json',session='.json')
+def drills(work):
+ """Every concept drill on fresh cases: the right way passes and the common wrong way fails."""
+ import random
+ c,o=toolbox.sh(sys.executable,H.parent/'tools/drill.py','--trials','25','--round',random.randrange(10**6,10**9));n=len(json.loads((H.parent/'training/suite/drills.json').read_text())['latest']);return c==0,f'{n} drills, multiplayer and physics among them: '+('all pass' if c==0 else o[-200:])
+OFFLINE=[('session/concept_drills',drills)] if (H.parent/'tools/drill.py').is_file() else []
 TIER_B=[dict(id='replay/godot_physics_and_jolt',needs='godot',run=godot_two_engines)]

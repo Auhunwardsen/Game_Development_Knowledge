@@ -14,6 +14,8 @@ def sfx(r,b,F=None):
  if F=='too_quiet':x*=10**(-8/20)
  if F=='dc_offset':x=x+.03*np.clip((T-t)/.08,0,1)
  if F=='intersample_over':i=int(.3*sr);x[i:i+400]=.92*np.sign(np.sin(np.pi/2*np.arange(400)+np.pi/4))
+ if F=='silence_before_the_sound':x=np.r_[np.zeros(int(.2*sr)),x]
+ if F=='clipped_then_turned_down':m=np.percentile(abs(x),67);x=np.clip(x,-m,m);x*=10**((b['target_lufs']-lufs(x,sr))/20)
  if F=='dead_tail_left_on':x=np.r_[x,np.zeros(sr)]
  return x
 def loop(r,b,F=None):
@@ -23,17 +25,23 @@ def loop(r,b,F=None):
   s=np.exp(2j*np.pi*r.uniform(0,1,len(f)))*((f>80)&(f<1500))/np.sqrt(np.maximum(f,80));y=np.fft.irfft(s,n);return y/np.abs(y).max()
  pad=sum(a*np.sin(2*np.pi*round(h*T)/T*t+r.uniform(0,6.28)) for h,a in ((r.uniform(100,160),.2),(r.uniform(200,330),.12),(r.uniform(400,500),.06)))
  x=np.stack([pad+.08*noise(),pad+.08*noise()],1)
+ from grade_audiotech import lufs
+ x*=10**((b['target_lufs']-lufs(x,sr))/20)
+ if F=='too_loud':x*=10**(4/20)
+ if F=='dc_offset':x=x+.03
+ if F=='clipped':m=np.percentile(abs(x),67);x=np.clip(x,-m,m);x*=10**((b['target_lufs']-lufs(x,sr))/20)
  if F=='cut_mid_cycle':x=x+.15*np.cos(2*np.pi*(round(110*T)+.5)/T*t)[:,None]
  if F=='one_side_inverted':x[:,1]*=-1
  return x
 def main(O,seed):
  import grade_audiotech as G
  O.mkdir(parents=True,exist_ok=True);r=np.random.default_rng([seed,21])
- B=dict(sfx=dict(target_lufs=round(float(r.uniform(-24,-20)),1),sample_rate=int(r.choice([44100,48000])),bits=int(r.choice([16,24]))),loop=dict(sample_rate=48000,seconds=int(r.integers(2,5)),bits=16))
+ B=dict(sfx=dict(target_lufs=round(float(r.uniform(-24,-20)),1),sample_rate=int(r.choice([44100,48000])),bits=int(r.choice([16,24]))),loop=dict(target_lufs=round(float(r.uniform(-26,-21)),1),sample_rate=48000,seconds=int(r.integers(2,5)),bits=16))
  (O/'audiotech.json').write_text(json.dumps(B,indent=1))
  for k,f in dict(sfx=sfx,loop=loop).items():
   for F in (None,*G.FAULTS[k]):
    b=B[k];x=f(np.random.default_rng([seed,22]),b,F);sr=b['sample_rate']
-   if F=='wrong_sample_rate':sr=32000;x=np.interp(np.arange(int(len(x)*sr/b['sample_rate']))/sr,np.arange(len(x))/b['sample_rate'],x)
+   if F=='wrong_sample_rate' and k=='loop':sr=8000;x=x[::6]
+   elif F=='wrong_sample_rate':sr=32000;x=np.interp(np.arange(int(len(x)*sr/b['sample_rate']))/sr,np.arange(len(x))/b['sample_rate'],x)
    write(O/(k+('--'+F if F else '')+'.wav'),x,sr,b['bits'])
 if __name__=='__main__':main(pathlib.Path(sys.argv[1]),int(sys.argv[2]))

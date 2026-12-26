@@ -50,6 +50,7 @@ def ue_pack(path,b,r,F=None):
   if F=='no_collision':break
   v,f=box(lo,hi)
   if F=='collision_too_small' and i==0:c=(np.array(lo)+hi)/2;v=c+(v-c)*.7
+  if F=='collision_too_big':c=(np.array(lo)+hi)/2;v=c+(v-c)*20
   if F=='collision_concave' and i==0:
    v,f=box(lo,hi,2);c=(np.array(lo)+hi)/2;top=np.argmin(np.linalg.norm(v-[c[0],hi[1],c[2]],axis=1));dent=np.all(np.abs(v-v[top])<1e-9,axis=1);v[dent,1]-=(hi[1]-lo[1])*.3
   nm=f'UCX_{name if F=="collision_wrong_name" else sm}_{i:02d}';nodes.append((nm,[prim(v,f,False)]))
@@ -64,8 +65,12 @@ def ue_pack(path,b,r,F=None):
  if F=='red_blue_swapped':orm=orm[...,::-1].copy()
  tex=('' if F=='texture_without_prefix' else 'T_')+name+'_ORM';meta=PngImagePlugin.PngInfo()
  if F=='png_marked_srgb':meta.add(b'sRGB',b'\0')
+ if F=='texture_wrong_size':orm=orm[:73,:100].copy()
  Image.fromarray(orm,'RGB').save(path/(tex+'.png'),pnginfo=meta)
  man=dict(engine='unreal',assets=[dict(name=sm,type='static_mesh',file=mesh,fbx=sm+'.fbx')],materials=[dict(name='M_'+name)],textures=[dict(name=tex,file=tex+'.png',role='orm',srgb=False)])
+ if F=='extra_mesh_not_graded':
+  man['assets'].append(dict(name='SM_Extra',type='static_mesh',file='SM_Extra.glb',fbx='SM_Extra.fbx'))
+  for x in ('glb','fbx'):(path/f'SM_Extra.{x}').write_bytes(b'junk')
  (path/'manifest.json').write_text(json.dumps(man,indent=1))
 
 MAKE=dict(ue_pack=ue_pack)

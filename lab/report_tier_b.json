@@ -1,15 +1,15 @@
 {
  "date": "2026-12-25",
- "seed": 909090,
- "code": "b730210b7561286d",
+ "seed": 753091588,
+ "code": "5b31c3e9ac182fbb",
  "tracks": {
   "a1": {
    "track": "Unreal compatibility",
    "PASS": 7,
    "FAIL": 0,
    "SKIPPED": 0,
-   "caught": 15,
-   "planted": 15,
+   "caught": 18,
+   "planted": 18,
    "rows": [
     [
      "ue_pack/centimeter_scale",
@@ -29,7 +29,7 @@
     [
      "ue_pack/ucx_collision",
      "PASS",
-     "2 | needs 1 to 3 UCX_SM_Console_NN hulls, closed, convex, all LOD0 points inside within 1 cm"
+     "2 | needs 1 to 2 UCX_SM_Console_NN hulls, closed, convex, all LOD0 points inside within 1 cm, none reaching over 2 cm past the mesh"
     ],
     [
      "ue_pack/lod_group",
@@ -39,7 +39,7 @@
     [
      "ue_pack/orm_packing",
      "PASS",
-     "0.445 | needs R occlusion, G roughness, B metal (0 or 1) as the brief, stored as linear data"
+     "0.367 | needs R occlusion, G roughness, B metal (0 or 1) as the brief, stored as linear data"
     ],
     [
      "ue_pack/fbx_settings",
@@ -50,11 +50,11 @@
   },
   "a2": {
    "track": "Audio and music",
-   "PASS": 37,
+   "PASS": 43,
    "FAIL": 0,
    "SKIPPED": 0,
-   "caught": 30,
-   "planted": 30,
+   "caught": 36,
+   "planted": 36,
    "rows": [
     [
      "sfx/sample_format",
@@ -64,12 +64,12 @@
     [
      "sfx/true_peak",
      "PASS",
-     "-5.162 | needs at or under -1 dBTP (4x oversampled)"
+     "-7.1343 | needs at or under -1 dBTP (4x oversampled)"
     ],
     [
      "sfx/loudness_range",
      "PASS",
-     "-21.0 | needs within 1 LU of -21.0 LUFS"
+     "-23.3 | needs within 1 LU of -23.3 LUFS"
     ],
     [
      "sfx/no_dc_offset",
@@ -79,27 +79,57 @@
     [
      "sfx/tail_trimmed",
      "PASS",
-     "0.0163 | needs under 0.1 s below -60 dB at the end, last 5 ms under -40 dB"
+     "0.0125 | needs under 0.1 s below -60 dB at the end, last 5 ms under -40 dB"
+    ],
+    [
+     "sfx/starts_at_once",
+     "PASS",
+     "0.0001 | needs over -40 dB of its peak within 0.02 s"
+    ],
+    [
+     "sfx/not_clipped",
+     "PASS",
+     "0.0 | needs under 0.5% of samples stuck at the highest level"
+    ],
+    [
+     "loop/sample_format",
+     "PASS",
+     "48000.0 | needs 44100 or 48000 Hz at 16 or 24 bit, as in the brief"
+    ],
+    [
+     "loop/true_peak",
+     "PASS",
+     "-17.5557 | needs at or under -1 dBTP and not clipped"
+    ],
+    [
+     "loop/loudness_range",
+     "PASS",
+     "-23.5 | needs within 1 LU of -23.5 LUFS"
+    ],
+    [
+     "loop/no_dc_offset",
+     "PASS",
+     "0.0 | needs under 0.005"
     ],
     [
      "loop/no_click",
      "PASS",
-     "0.3517 | needs step and slope change at the boundary at most 1.5 times the 99.9th percentile inside"
+     "0.5 | needs step and slope change at the boundary at most 1.5 times the 99.9th percentile inside"
     ],
     [
      "loop/stereo_in_phase",
      "PASS",
-     "0.9868 | needs stereo, correlation at least 0.2"
+     "0.9897 | needs stereo, correlation at least 0.2"
     ],
     [
      "impact/fast_attack",
      "PASS",
-     "2.9375 | needs loudest within 12 ms"
+     "4.5625 | needs loudest within 12 ms"
     ],
     [
      "impact/heard_on_phone_speaker",
      "PASS",
-     "0.1305 | needs at least 4% of energy above 1 kHz"
+     "0.1386 | needs at least 4% of energy above 1 kHz"
     ],
     [
      "impact/no_clipping",
@@ -109,22 +139,22 @@
     [
      "impact/no_dc_offset",
      "PASS",
-     "0.0001 | needs under 0.005"
+     "0.0 | needs under 0.005"
     ],
     [
      "impact/tail_fades_out",
      "PASS",
-     "-82.9559 | needs last 10 ms at least 50 dB below peak"
+     "-82.7577 | needs last 10 ms at least 50 dB below peak"
     ],
     [
      "impact/body_pitch",
      "PASS",
-     "176.9231 | needs within 15% of 169.947 Hz"
+     "107.6923 | needs within 15% of 101.113 Hz"
     ],
     [
      "footsteps/takes_differ",
      "PASS",
-     "0.6991 | needs best match between two takes under 0.8"
+     "0.6765 | needs best match between two takes under 0.8"
     ],
     [
      "footsteps/takes_equal_loudness",
@@ -134,22 +164,22 @@
     [
      "music/length_is_whole_bars",
      "PASS",
-     "-0.0 | needs within 1 ms"
+     "0.0 | needs within 1 ms"
     ],
     [
      "music/loop_point_has_no_step",
      "PASS",
-     "0.0357 | needs no bigger than normal sample steps"
+     "0.0144 | needs no bigger than normal sample steps"
     ],
     [
      "music/tails_carry_over_loop",
      "PASS",
-     "1.089 | needs chord level just after the loop is over 40% of just before"
+     "0.9704 | needs chord level just after the loop is over 40% of just before"
     ],
     [
      "music/drums_on_the_beat",
      "PASS",
-     "1.5541 | needs median within 10 ms"
+     "1.6299 | needs median within 10 ms"
     ],
     [
      "music/melody_in_key",
@@ -169,47 +199,47 @@
     [
      "mix/true_peak_headroom",
      "PASS",
-     "-2.1 | needs at or under -1 dBTP"
+     "-2.3 | needs at or under -1 dBTP"
     ],
     [
      "mix/speech_over_music",
      "PASS",
-     "13.478 | needs at least 9 dB in the speech band"
+     "13.471 | needs at least 9 dB in the speech band"
     ],
     [
      "mix/music_returns_after_speech",
      "PASS",
-     "13.675 | needs at least 5 dB louder in the gap"
+     "12.533 | needs at least 5 dB louder in the gap"
     ],
     [
      "mix/loud_and_quiet_stay_different",
      "PASS",
-     "7.219 | needs at least 5 dB"
+     "8.099 | needs at least 5 dB"
     ],
     [
      "spatial/each_sound_has_its_range",
      "PASS",
-     "155.646 | needs footstep silent at 30 m, explosion heard at 60 m"
+     "155.785 | needs footstep silent at 30 m, explosion heard at 60 m"
     ],
     [
      "spatial/level_falls_with_distance",
      "PASS",
-     "-2.95 | needs never louder further away"
+     "-3.025 | needs never louder further away"
     ],
     [
      "spatial/distance_dulls_sound",
      "PASS",
-     "0.197 | needs high share at 60 m under 60% of at 2 m"
+     "0.208 | needs high share at 60 m under 60% of at 2 m"
     ],
     [
      "spatial/pan_moves_smoothly",
      "PASS",
-     "3.052 | needs always toward the right"
+     "3.065 | needs always toward the right"
     ],
     [
      "spatial/pan_keeps_level",
      "PASS",
-     "0.139 | needs within 1.5 dB"
+     "0.136 | needs within 1.5 dB"
     ],
     [
      "voice/every_line_has_text",
@@ -234,7 +264,7 @@
     [
      "voice/lines_equal_loudness",
      "PASS",
-     "0.021 | needs within 2 dB"
+     "0.026 | needs within 2 dB"
     ],
     [
      "voice/noise_floor_low",
@@ -248,8 +278,8 @@
    "PASS": 10,
    "FAIL": 0,
    "SKIPPED": 0,
-   "caught": 15,
-   "planted": 15,
+   "caught": 17,
+   "planted": 17,
    "rows": [
     [
      "prop/closed_and_clean",
@@ -259,7 +289,7 @@
     [
      "prop/normals_outward",
      "PASS",
-     "1.0 | needs positive volume, one winding, vertex normals agree on 99% of faces"
+     "1.0 | needs positive volume, one winding, vertex normals present and agreeing on 99% of faces"
     ],
     [
      "prop/uv_coverage",
@@ -284,7 +314,7 @@
     [
      "mocap/hierarchy_complete",
      "PASS",
-     "0 | needs all 17 named joints under the right parents"
+     "0 | needs all 17 named joints under the right parents, left limbs on the +X side of a figure facing +Z"
     ],
     [
      "mocap/loop_closes",
@@ -294,7 +324,7 @@
     [
      "mocap/root_motion_continuous",
      "PASS",
-     "0.0 | needs root step changes under 5 mm per frame and forward speed within 5% of the brief (got 1.038 m/s)"
+     "0.0 | needs root step changes under 5 mm per frame and forward speed within 5% of the brief (got 0.916 m/s)"
     ],
     [
      "mocap/foot_slide",
@@ -334,12 +364,12 @@
     [
      "texture_set/orm_packing",
      "PASS",
-     "0.0049 | needs R occlusion follows height, G mean roughness and B metal share match the brief (score at most 1)"
+     "0.0051 | needs R occlusion follows height, G mean roughness and B metal share match the brief (score at most 1)"
     ],
     [
      "texture_set/normal_y_direction",
      "PASS",
-     "0.9992 | needs agrees with the height map, directx green"
+     "0.9988 | needs agrees with the height map, opengl green"
     ],
     [
      "texture_set/compressed_format",
@@ -364,7 +394,7 @@
     [
      "explosion/hits_fast",
      "PASS",
-     "0.1746 | needs brightest within the first 20%"
+     "0.1587 | needs brightest within the first 20%"
     ],
     [
      "explosion/stays_inside_cell",
@@ -379,17 +409,17 @@
     [
      "explosion/uses_the_cell",
      "PASS",
-     "0.5423 | needs covers at least 45% of the cell"
+     "0.5189 | needs covers at least 45% of the cell"
     ],
     [
      "explosion/cools_over_time",
      "PASS",
-     "0.0496 | needs late color under half as bright as early"
+     "0.0493 | needs late color under half as bright as early"
     ],
     [
      "telegraph/marker_matches_damage_area",
      "PASS",
-     "-0.0103 | needs edge within 10 cm of the real radius"
+     "-0.0134 | needs edge within 10 cm of the real radius"
     ],
     [
      "telegraph/visible_on_every_ground",
@@ -399,22 +429,22 @@
     [
      "telegraph/shape_tells_them_apart",
      "PASS",
-     "0.162 | needs gray, same-size pictures correlate under 0.6"
+     "0.2365 | needs gray, same-size pictures correlate under 0.6"
     ],
     [
      "material/tiles_without_seam",
      "PASS",
-     "1.008 | needs edge steps under 1.6 times normal steps"
+     "1.5218 | needs edge steps under 1.6 times normal steps"
     ],
     [
      "material/normals_are_unit_length",
      "PASS",
-     "0.0056 | needs within 3%"
+     "0.0052 | needs within 3%"
     ],
     [
      "material/bumps_look_raised",
      "PASS",
-     "0.9985 | needs normals agree with height, green up"
+     "0.9987 | needs normals agree with height, green up"
     ],
     [
      "material/metal_is_yes_or_no",
@@ -424,27 +454,27 @@
     [
      "material/base_color_in_real_range",
      "PASS",
-     "129.0 | needs between 30 and 240 of 255"
+     "109.0 | needs between 30 and 240 of 255"
     ],
     [
      "material/no_baked_shadow",
      "PASS",
-     "1.0067 | needs top to bottom brightness within 12%"
+     "1.0079 | needs top to bottom brightness within 12%"
     ]
    ]
   },
   "a5": {
    "track": "Physics, gameplay, multiplayer",
-   "PASS": 5,
+   "PASS": 6,
    "FAIL": 0,
    "SKIPPED": 0,
-   "caught": 9,
-   "planted": 9,
+   "caught": 14,
+   "planted": 14,
    "rows": [
     [
      "replay/fixed_step_independent",
      "PASS",
-     "0 | needs end states equal (0 mm apart) and all ticks run at 30, 60, 144 fps"
+     "0 | needs end states equal (0 mm apart) and all ticks run, spread over frames as 30, 60 and 144 fps would"
     ],
     [
      "replay/hash_matches",
@@ -454,7 +484,7 @@
     [
      "replay/no_tunneling",
      "PASS",
-     "0 | needs 0 wall crossings, swept between ticks (speed*step exceeds thickness+size by up to 0.30 m here)"
+     "0 | needs 0 wall crossings, and at least one body fast enough to skip the wall in a step (speed*step exceeds thickness+size by up to 0.28 m here)"
     ],
     [
      "session/server_owns_state",
@@ -465,26 +495,36 @@
      "session/save_round_trip",
      "PASS",
      "ok | needs v2 fields and types, load(save(x))==x, v1 migrated"
+    ],
+    [
+     "session/concept_drills",
+     "PASS",
+     "91 drills, multiplayer and physics among them: all pass"
     ]
    ]
   },
   "a6": {
    "track": "Performance and streaming",
-   "PASS": 4,
+   "PASS": 5,
    "FAIL": 0,
    "SKIPPED": 0,
-   "caught": 8,
-   "planted": 8,
+   "caught": 10,
+   "planted": 10,
    "rows": [
     [
      "lod_set/triangle_budget",
      "PASS",
-     "[5376, 2304, 1024, 432] bounds off 0.000 | needs ceilings [6182, 2649, 1177, 496], each <= 0.6 of the one before, bounds within 0.05"
+     "[5376, 2400, 1024, 432] bounds off 0.000 | needs ceilings [6182, 2760, 1177, 496], each <= 0.6 of the one before, bounds within 0.05"
+    ],
+    [
+     "lod_set/vertex_budget",
+     "PASS",
+     "[2795, 1274, 561, 250] | needs ceilings [3354, 1528, 673, 300]"
     ],
     [
      "lod_set/bone_cap",
      "PASS",
-     "30 joints, 2 influences | needs 1..30 joints, 1..4 influences, weights sum to 1"
+     "23 joints, 2 influences | needs 1..23 joints, 1..4 influences, weights sum to 1"
     ],
     [
      "lod_set/draw_calls",
@@ -509,7 +549,7 @@
     [
      "ue_pack/blender_fbx",
      "PASS",
-     "Z-up export reads as unit 1.0, axis 2; Y-up export reads as axis 1"
+     "real Z-up export passes True (unit 1.0); real Y-up export rejected True"
     ],
     [
      "ue_pack/automation",
@@ -549,18 +589,23 @@
     [
      "loop/godot_audio_server",
      "PASS",
-     "2 m to 8 m: inverse 12.0 dB (expect 12.0), squared 24.1, disabled -0.0; broken setup rejected True"
+     "2 m to 8 m: inverse 12.0 dB (expect 12.0), squared 24.1, disabled 0.0; broken setup rejected True"
     ]
    ]
   },
   "b3": {
    "track": "Geometry, rigging and motion",
-   "PASS": 6,
+   "PASS": 7,
    "FAIL": 0,
    "SKIPPED": 0,
    "caught": 0,
    "planted": 0,
    "rows": [
+    [
+     "mocap/godot_playback",
+     "PASS",
+     "worst joint error 0.2 mm (limit 10), length off 0.000 s; sliding twin differs by 45 mm (must exceed 20)"
+    ],
     [
      "prop/assimp_info",
      "PASS",
@@ -664,7 +709,7 @@
     [
      "lod_set/godot_load_memory",
      "PASS",
-     "headless, no GPU (CPU and memory only): 400 instances p95 7.0 ms (<100), +15 MB (<200); oversized +399 MB (must exceed)"
+     "headless, no GPU (CPU and memory only): 400 instances p95 6.9 ms (<100), +15 MB (<200); oversized +399 MB (must exceed)"
     ]
    ]
   }

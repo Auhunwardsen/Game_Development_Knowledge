@@ -48,6 +48,7 @@ def prop(path,b,r,F=None):
   if F=='zero_area_face' and k==0:f=np.r_[f,[[0,0,1]]]
   if F=='inside_out':f=f[:,::-1];n=-n
   if F=='no_uv':uv=None
+  if F=='no_normals':n=None
   if F=='uv_outside':uv=uv*1.6
   if F=='uv_collapsed':uv=np.full_like(uv,.5)
   if F=='pivot_in_center':v=v-[0,b['size_m'][1]/2,0]
@@ -88,6 +89,7 @@ def mocap(path,b,r,F=None):
  if F=='loop_pops':rot[-1]['LeftArm'][1]+=25;rot[-1]['LeftForeArm'][1]-=20
  if F=='fractional_cycle':root=root[:-7];rot=rot[:-7]
  if F=='root_teleports':root[len(root)//2:,0]+=.12
+ if F=='left_and_right_swapped':bones=[(n,p,(-o[0],o[1],o[2])) for n,p,o in bones]
  kids={n:[m for m,p,_ in bones if p==n] for n,_,_ in bones};off={n:o for n,_,o in bones};order=[];L=['HIERARCHY']
  def emit(n,d):
   t=' '*d;order.append(n);L.extend([f"{t}{'ROOT' if d==0 else 'JOINT'} {n}",t+'{',t+' OFFSET '+' '.join(f'{c*k*U:.6f}' for c in off[n]),t+(' CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation' if d==0 else ' CHANNELS 3 Zrotation Xrotation Yrotation')])

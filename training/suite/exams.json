@@ -129,6 +129,27 @@
    "caught": 1192,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "811",
+    "812",
+    "813",
+    "814",
+    "815",
+    "816",
+    "817",
+    "818"
+   ],
+   "checks": 153,
+   "checks_with_broken_twins": 135,
+   "passed": 1224,
+   "graded": 1224,
+   "faults": 1336,
+   "caught": 1336,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -747,14 +768,14 @@
   "ue_pack/name_prefixes": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "ue_pack/ucx_collision": {
    "briefs": 8,
    "passed": 8,
-   "faults": 32,
-   "caught": 32
+   "faults": 40,
+   "caught": 40
   },
   "ue_pack/lod_group": {
    "briefs": 8,
@@ -765,8 +786,8 @@
   "ue_pack/orm_packing": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "ue_pack/fbx_settings": {
    "briefs": 8,
@@ -783,8 +804,8 @@
   "prop/normals_outward": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "prop/uv_coverage": {
    "briefs": 8,
@@ -813,8 +834,8 @@
   "mocap/hierarchy_complete": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "mocap/loop_closes": {
    "briefs": 8,
@@ -859,6 +880,42 @@
    "caught": 8
   },
   "sfx/tail_trimmed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/starts_at_once": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "sfx/not_clipped": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/sample_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/true_peak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/loudness_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "loop/no_dc_offset": {
    "briefs": 8,
    "passed": 8,
    "faults": 8,
@@ -927,8 +984,8 @@
   "replay/fixed_step_independent": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "replay/hash_matches": {
    "briefs": 8,
@@ -939,14 +996,14 @@
   "replay/no_tunneling": {
    "briefs": 8,
    "passed": 8,
-   "faults": 8,
-   "caught": 8
+   "faults": 16,
+   "caught": 16
   },
   "session/server_owns_state": {
    "briefs": 8,
    "passed": 8,
-   "faults": 24,
-   "caught": 24
+   "faults": 48,
+   "caught": 48
   },
   "session/save_round_trip": {
    "briefs": 8,
@@ -959,6 +1016,12 @@
    "passed": 8,
    "faults": 24,
    "caught": 24
+  },
+  "lod_set/vertex_budget": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
   },
   "lod_set/bone_cap": {
    "briefs": 8,
@@ -975,8 +1038,8 @@
   "lod_set/texture_memory": {
    "briefs": 8,
    "passed": 8,
-   "faults": 16,
-   "caught": 16
+   "faults": 24,
+   "caught": 24
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

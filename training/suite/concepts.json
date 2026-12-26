@@ -1744,6 +1744,7 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "loop/sample_format",
    "sfx/sample_format"
   ]
  },
@@ -1763,7 +1764,9 @@
   "check": "tools/drill.py (small simulation)",
   "exams": [
    "loop/no_click",
+   "loop/no_dc_offset",
    "sfx/no_dc_offset",
+   "sfx/starts_at_once",
    "sfx/tail_trimmed"
   ]
  },
@@ -1787,7 +1790,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "mix/loud_and_quiet_stay_different"
+   "mix/loud_and_quiet_stay_different",
+   "sfx/not_clipped"
   ],
   "check": "exams/ mix/loud_and_quiet_stay_different"
  },
@@ -1798,6 +1802,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "loop/loudness_range",
+   "loop/true_peak",
    "mix/loudness_on_target",
    "mix/true_peak_headroom",
    "sfx/loudness_range",
@@ -3444,6 +3450,7 @@
   "updated": "2026-12-25",
   "exams": [
    "lod_set/triangle_budget",
+   "lod_set/vertex_budget",
    "ue_pack/lod_group",
    "vase/detail_levels_cheaper",
    "vase/detail_levels_keep_outline"

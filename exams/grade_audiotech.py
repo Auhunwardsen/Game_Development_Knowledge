@@ -31,6 +31,9 @@ def lufs(x,sr):
  return float(L(z[L(z)>L(z.mean())-10].mean()))
 db=lambda v:20*np.log10(max(float(v),1e-9))
 def true_peak(x):return db(max(abs(resample_poly(x,4,1,axis=0)).max(),abs(x).max()))
+def clipped(x,bits):
+ """Share of samples stuck at the file's own highest level. Turning a clipped sound down does not hide it."""
+ m=abs(x);top=m.max();return float((m>=top-1.5/2**(bits-1)).mean()) if top>0 else 1.
 def sfx(p,b):
  sr,bits,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)))
  add('sample_format',sr,'44100 or 48000 Hz at 16 or 24 bit, as in the brief',sr in (44100,48000) and bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
@@ -38,9 +41,13 @@ def sfx(p,b):
  I=lufs(x,sr);add('loudness_range',I,f"within 1 LU of {b['target_lufs']} LUFS",abs(I-b['target_lufs'])<=1)
  d=abs(x.mean(0)).max();add('no_dc_offset',d,'under 0.005',d<.005)
  m=abs(x).max(1);i=np.flatnonzero(m>m.max()*10**(-60/20));dead=(len(m)-1-i[-1])/sr if len(i) else len(m)/sr;end=db(m[-int(.005*sr):].max()/max(m.max(),1e-9))
- add('tail_trimmed',dead,'under 0.1 s below -60 dB at the end, last 5 ms under -40 dB',dead<.1 and end<-40);return C
+ add('tail_trimmed',dead,'under 0.1 s below -60 dB at the end, last 5 ms under -40 dB',dead<.1 and end<-40)
+ k=np.flatnonzero(m>m.max()*10**(-40/20))[0]/sr;add('starts_at_once',k,'over -40 dB of its peak within 0.02 s',k<=.02)
+ q=clipped(x,bits);add('not_clipped',q,'under 0.5% of samples stuck at the highest level',q<.005);return C
 def loop(p,b):
  sr,bits,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)))
+ add('sample_format',sr,'44100 or 48000 Hz at 16 or 24 bit, as in the brief',sr in (44100,48000) and bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
+ t=true_peak(x);q=clipped(x,bits);add('true_peak',t,'at or under -1 dBTP and not clipped',t<=-1 and q<.005);I=lufs(x,sr);add('loudness_range',I,f"within 1 LU of {b['target_lufs']} LUFS",abs(I-b['target_lufs'])<=1);o=abs(x.mean(0)).max();add('no_dc_offset',o,'under 0.005',o<.005)
  d=np.diff(x,axis=0);dd=np.diff(d,axis=0);w=np.r_[x[-2:],x[:2]];e=np.diff(w,axis=0)
  step=(abs(e[1])/(np.percentile(abs(d),99.9,axis=0)+1e-9)).max();slope=(abs(np.diff(e,axis=0)).max(0)/(np.percentile(abs(dd),99.9,axis=0)+1e-9)).max()
  add('no_click',max(step,slope),'step and slope change at the boundary at most 1.5 times the 99.9th percentile inside',x.shape[0]>8 and max(step,slope)<=1.5)
@@ -50,8 +57,8 @@ def safe(f,names):
   try:return f(p,b)
   except Exception as e:return [(n,str(e)[:80],'a readable file',False) for n in names]
  return g
-FAULTS=dict(sfx={'wrong_sample_rate':'sample_format','intersample_over':'true_peak','too_quiet':'loudness_range','dc_offset':'no_dc_offset','dead_tail_left_on':'tail_trimmed'},loop={'cut_mid_cycle':'no_click','one_side_inverted':'stereo_in_phase'})
-GRADE={k:safe(f,list(FAULTS[k].values())) for k,f in dict(sfx=sfx,loop=loop).items()}
+FAULTS=dict(sfx={'wrong_sample_rate':'sample_format','intersample_over':'true_peak','too_quiet':'loudness_range','dc_offset':'no_dc_offset','dead_tail_left_on':'tail_trimmed','silence_before_the_sound':'starts_at_once','clipped_then_turned_down':'not_clipped'},loop={'wrong_sample_rate':'sample_format','clipped':'true_peak','too_loud':'loudness_range','dc_offset':'no_dc_offset','cut_mid_cycle':'no_click','one_side_inverted':'stereo_in_phase'})
+GRADE={k:safe(f,list(dict.fromkeys(FAULTS[k].values()))) for k,f in dict(sfx=sfx,loop=loop).items()}
 EXT=dict(sfx='.wav',loop='.wav')
 # ---- Tier B: real programs ----
 def toolbox_():import toolbox;return toolbox
