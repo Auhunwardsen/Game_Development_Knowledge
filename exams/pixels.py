@@ -24,6 +24,9 @@ def read(path):
  o=subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height,r_frame_rate','-of','csv=p=0',str(path)],capture_output=True,text=True,check=True).stdout.strip().split(',');w,h=int(o[0]),int(o[1]);a,b=o[2].split('/')
  return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',str(path),'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout,np.uint8).reshape(-1,h,w,3),int(a)/int(b)
 def sound(path,sr=48000):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',str(path),'-vn','-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
+def difference(a,b):
+ """Mean difference per channel, 0 to 255, between two pictures of the same size (paths or arrays)."""
+ f=lambda x:np.asarray(x if isinstance(x,np.ndarray) else Image.open(x).convert('RGB'),float);a,b=f(a),f(b);assert a.shape==b.shape,'sizes differ';return float(abs(a-b).mean())
 def fmask(F,bg=None):
  """Foreground from pixels: difference from the per-pixel median over time, or from a given background color."""
  b=np.median(F[::max(1,len(F)//40)],0) if bg is None else bg;return abs(F.astype(np.int16)-b).sum(3)>70

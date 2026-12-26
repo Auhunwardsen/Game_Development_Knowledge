@@ -64,10 +64,18 @@ def tier_a(seed):
   rows=[];caught=planted=0
   with tempfile.TemporaryDirectory() as d:
    for area in areas:
+    if area=='audio': # its loudness meter is ffmpeg
+     import toolbox
+     if not toolbox.find('ffmpeg'):rows.append((area,'SKIPPED',toolbox.missing('ffmpeg')));continue
     try:importlib.import_module('make_'+area).main(pathlib.Path(d),seed);R=grade_set(pathlib.Path(d),area)
     except Exception as e:rows.append((area,'FAIL',repr(e)[:200]));continue
     for k,o in R.items():
      for c,v in o.items():rows.append((f'{k}/{c}','PASS' if v['passed'] and not v['missed'] else 'FAIL',f"{v['value']} | needs {v['limit']}"+(f" | broken twin not caught: {', '.join(v['missed'])}" if v['missed'] else '')));caught+=len(v['caught']);planted+=len(v['caught'])+len(v['missed'])
+   for area in areas:
+    for i,f in getattr(importlib.import_module(AREAS[area][0]),'OFFLINE',[]): # other offline checks that carry their own broken cases
+     try:ok,why=f(pathlib.Path(d))
+     except Exception as e:ok,why=False,repr(e)[:200]
+     rows.append((i,'PASS' if ok else 'FAIL',why))
   out[n]=(rows,caught,planted)
  return out
 def tier_b():

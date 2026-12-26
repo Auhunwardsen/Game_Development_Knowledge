@@ -134,7 +134,7 @@ def run_godot_render(w):
  def diff(src,out):
   rc,o=T.sh(x,'-a',T.find('godot'),'--rendering-driver','opengl3','--audio-driver','Dummy','--path',w,'-s','render_shader.gd','--',src,w/'values.json',w/out)
   if not (w/out).is_file():return None,o
-  return float(np.abs(np.asarray(Image.open(w/out).convert('RGB')).astype(float)-predict(b)).mean()),o
+  import pixels;return pixels.difference(w/out,predict(b)),o
  good,o=diff(d/'material.gdshader','good.png')
  if good is None:return False,'no picture: '+o[-160:]
  s=(d/'material.gdshader').read_text().replace('0.6 + 0.4 *','0.6 - 0.4 *');(w/'wrong.gdshader').write_text(s);bad,_=diff(w/'wrong.gdshader','wrong.png')

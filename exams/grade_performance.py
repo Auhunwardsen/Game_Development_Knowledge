@@ -1,5 +1,5 @@
 """Grade a LOD set folder from its files and the brief only."""
-import json,pathlib,sys
+import io,json,pathlib,sys
 import numpy as np
 from PIL import Image
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H))
@@ -23,27 +23,34 @@ def meshes(d):
    if sets:
     W=np.concatenate([g.acc(a[x]).astype(float) for x in sorted(sets)],1);J=np.concatenate([g.acc(a['JOINTS_'+x[8:]]) for x in sorted(sets)],1)
     inf=max(inf,int((W>1e-6).sum(1).max()));worst=max(worst,float(abs(W.sum(1)-1).max()));top=max(top,int(J.max())+1)
-  v=np.concatenate(V);out.append(dict(tris=tris,lo=v.min(0),hi=v.max(0),joints=joints,top=top,inf=inf,sum=worst,draws=len(P),mats=len({p.get('material') for p in P})))
+  v=np.concatenate(V);out.append(dict(verts=len(v),tris=tris,lo=v.min(0),hi=v.max(0),joints=joints,top=top,inf=inf,sum=worst,draws=len(P),mats=len({p.get('material') for p in P})))
  return out
 def lod_set(path,b):
  d=pathlib.Path(path);R=[];M=None
  try:M=meshes(d)
- except Exception as e:R=[(n,'unreadable: '+type(e).__name__,'LOD0..LOD3 meshes',False) for n in ('triangle_budget','bone_cap','draw_calls')]
+ except Exception as e:R=[(n,'unreadable: '+type(e).__name__,'LOD0..LOD3 meshes',False) for n in ('triangle_budget','vertex_budget','bone_cap','draw_calls')]
  if M:
   t=[m['tris'] for m in M];size=M[0]['hi']-M[0]['lo'];off=max(float(np.max(np.r_[abs(m['lo']-M[0]['lo']),abs(m['hi']-M[0]['hi'])]/np.r_[size,size].clip(1e-6))) for m in M)
   R.append(('triangle_budget',f'{t} bounds off {off:.3f}',f"ceilings {b['triangle_ceiling']}, each <= {b['lod_ratio_max']} of the one before, bounds within {b['bounds_tolerance']}",all(0<x<=c for x,c in zip(t,b['triangle_ceiling'])) and all(y<=x*b['lod_ratio_max'] for x,y in zip(t,t[1:])) and off<=b['bounds_tolerance']))
+  n=[m['verts'] for m in M];R.append(('vertex_budget',str(n),f"ceilings {b['vertex_ceiling']}",all(0<x<=c for x,c in zip(n,b['vertex_ceiling']))))
   j=max(m['joints'] for m in M);inf=max(m['inf'] for m in M)
   R.append(('bone_cap',f'{j} joints, {inf} influences',f"1..{b['bone_cap']} joints, 1..{b['max_influences']} influences, weights sum to 1",all(0<m['joints']<=b['bone_cap'] and m['top']<=m['joints'] and 0<m['inf']<=b['max_influences'] and m['sum']<.01 for m in M)))
   dc=max(m['draws'] for m in M);mt=max(m['mats'] for m in M)
   R.append(('draw_calls',f'{dc} primitives, {mt} materials',f"<= {b['draw_call_cap']} primitives and <= {b['material_cap']} materials per LOD",dc<=b['draw_call_cap'] and mt<=b['material_cap']))
  try:
-  man=json.loads((d/'textures.json').read_text());files=sorted(p.name for p in d.glob('*.png'));total=0
+  man=json.loads((d/'textures.json').read_text());files=sorted(p.name for p in d.iterdir() if p.name!='textures.json' and not (p.stem in ('LOD0','LOD1','LOD2','LOD3') and p.suffix=='.glb'));total=0
   assert files and sorted(man)==files
   for f in files:
    with Image.open(d/f) as im:w,h=im.size
    total+=bytes_on_gpu(w,h,man[f]['format'],man[f]['mips'])
+  for k in range(4): # pictures packed inside a mesh file count too, at full size unless textures.json says otherwise
+   g=Glb(d/f'LOD{k}.glb')
+   for i in g.j.get('images',[]):
+    if 'uri' in i:assert i['uri'] in files;continue
+    v=g.j['bufferViews'][i['bufferView']];o=v.get('byteOffset',0)
+    with Image.open(io.BytesIO(g.bin[o:o+v['byteLength']])) as im:total+=bytes_on_gpu(*im.size,'RGBA8',True)
   R.append(('texture_memory',total,f"<= {b['texture_budget_bytes']} GPU bytes with mips",total<=b['texture_budget_bytes']))
- except Exception as e:R.append(('texture_memory','unreadable: '+type(e).__name__,'every PNG listed in textures.json with a known format',False))
+ except Exception as e:R.append(('texture_memory','unreadable: '+type(e).__name__,'every other file in the folder listed in textures.json with a known format',False))
  return R
 MB=200;MS=100
 def godot_load(work):
@@ -64,6 +71,6 @@ def godot_load(work):
  ok=g['static_mb_added']<MB and g['frame_ms_p95']<MS and o['static_mb_added']>MB
  return (ok,f"headless, no GPU (CPU and memory only): 400 instances p95 {g['frame_ms_p95']:.1f} ms (<{MS}), +{g['static_mb_added']:.0f} MB (<{MB}); oversized +{o['static_mb_added']:.0f} MB (must exceed)")
 GRADE=dict(lod_set=lod_set)
-FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','too_many_bones':'bone_cap','five_influences':'bone_cap','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
+FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','unused_vertices':'vertex_budget','unlisted_texture':'texture_memory','texture_hidden_in_mesh':'texture_memory','too_many_bones':'bone_cap','five_influences':'bone_cap','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
 EXT=dict(lod_set='')
 TIER_B=[dict(id='lod_set/godot_load_memory',needs='godot',run=godot_load)]

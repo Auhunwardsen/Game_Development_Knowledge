@@ -121,5 +121,12 @@
  "replay/hash_matches": {"proves": [], "partly_tests": ["multiplayer-networking/deterministic-simulation"]},
  "replay/no_tunneling": {"proves": [], "partly_tests": ["physics-destruction/collision-filtering"]},
  "session/server_owns_state": {"proves": [], "partly_tests": ["multiplayer-networking/authority"]},
- "session/save_round_trip": {"proves": [], "partly_tests": ["world-simulation-persistence/state-migration", "save-formats/integer-safe-atomic-saves", "data-architecture/schema-versions"]}
+ "session/save_round_trip": {"proves": [], "partly_tests": ["world-simulation-persistence/state-migration", "save-formats/integer-safe-atomic-saves", "data-architecture/schema-versions"]},
+ "sfx/starts_at_once": {"proves": [], "partly_tests": ["audio-modeling/edit-and-restore"]},
+ "sfx/not_clipped": {"proves": [], "partly_tests": ["audio-modeling/dynamics"]},
+ "loop/sample_format": {"proves": [], "partly_tests": ["audio-modeling/sampling"]},
+ "loop/true_peak": {"proves": [], "partly_tests": ["audio-modeling/loudness"]},
+ "loop/loudness_range": {"proves": [], "partly_tests": ["audio-modeling/loudness"]},
+ "loop/no_dc_offset": {"proves": [], "partly_tests": ["audio-modeling/edit-and-restore"]},
+ "lod_set/vertex_budget": {"proves": [], "partly_tests": ["performance-streaming-lod/lod"]}
 }

@@ -26,9 +26,12 @@ def telegraph(p,b):
  from scipy.ndimage import zoom
  def norm(m):k=m[...,3]>.5;i=np.flatnonzero(k.any(1));q=s(m)[i[0]:i[-1]+1,i[0]:i[-1]+1];return zoom(q,128/len(q),order=1)[:127,:127]
  c=float((z(norm(D))*z(norm(S))).mean());add('shape_tells_them_apart',c,'gray, same-size pictures correlate under 0.6',c<.6);return C
+def seam(h):
+ """Step from the last row to the first, against the three steps on each side of it. A steep but smooth place at the border is not a seam."""
+ d=abs(np.diff(np.vstack([h[-4:],h[:4]]),axis=0)).mean(1);return d[3]/max(np.delete(d,3).max(),1e-9)
 def material(p,b):
  a=load(p);n=a.shape[0];C=[];add=lambda q,v,l,k:C.append((q,round(float(v),4),l,bool(k)));B,N,O,H=[a[:,i*n:i*n+n] for i in range(4)];h=H[...,0]
- s=max(abs(h[0]-h[-1]).mean()/abs(np.diff(h,axis=0)).mean(),abs(h[:,0]-h[:,-1]).mean()/abs(np.diff(h,axis=1)).mean());add('tiles_without_seam',s,'edge steps under 1.6 times normal steps',s<1.6)
+ s=max(seam(h),seam(h.T));add('tiles_without_seam',s,'the step across each edge under 1.6 times the steps right beside it',s<1.6)
  v=N*2-1;l=np.linalg.norm(v,axis=2);add('normals_are_unit_length',abs(l-1).max(),'within 3%',abs(l-1).max()<.03)
  gy=np.roll(h,1,0)-np.roll(h,-1,0);gx=np.roll(h,-1,1)-np.roll(h,1,1);cy=np.corrcoef((-v[...,1]/v[...,2])[2:-2,2:-2].ravel(),gy[2:-2,2:-2].ravel())[0,1];cx=np.corrcoef((-v[...,0]/v[...,2])[2:-2,2:-2].ravel(),gx[2:-2,2:-2].ravel())[0,1]
  add('bumps_look_raised',min(cx,cy),'normals agree with height, green up',min(cx,cy)>.9);m=O[...,2];mid=((m>.1)&(m<.9)).mean();add('metal_is_yes_or_no',mid,'under 5% in between',mid<.05)

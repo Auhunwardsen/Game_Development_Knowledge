@@ -110,16 +110,22 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 
 ## Phase 6: six two-tier test tracks (2026-12-25)
 - New: `exams/run.py --tier a|b`, `--all`, `--tools`, `--save`; `exams/toolbox.py`; graders and makers for `unreal`, `interchange`, `audiotech`, `shaders`, `systems`, `performance`; `lab/unreal`, `lab/audio`, `lab/shaders`, `lab/performance`, `lab/install_tools.sh`; `tests/test_tracks.py`.
-- Recorded round, seeds 801-808: 146 checks, 1,168 of 1,168 passed, 1,192 of 1,192 broken twins caught.
+- The first check refused it: hand-made bad files got past seven graders (clipped loops, a rigged starting state, junk extra meshes, hidden vertices and others), and a missing FFmpeg failed instead of skipping. A second check got past two more (a clipped sound with noise added, a texture hidden inside a mesh). Every case is now a broken twin or a test.
+- Fresh round 821-828 failed twice on brief 826: a short, fast walker lifted a foot early (steps now fit leg length), and a smooth texture was called a seam (the edge is now compared with the rows beside it; clean textures reach 1.03, planted seams start at 9.9, limit 1.6).
+- Round 831-838 then failed twice in the walking video: step sounds were compared with the middle of the widest pose instead of the landing, and a double step was taken for a single one. Both measurements were corrected and the offset limit tightened from 70 to 40 ms (32 older videos now read within 16 ms).
+- Recorded round after all fixes, seeds 841-848: 153 checks, 1,224 of 1,224 passed, 1,344 of 1,344 broken twins caught.
 
 | Track | Tier A checks (PASS/FAIL) | Twins caught | Tier B (PASS/FAIL/SKIPPED) |
 |---|---|---|---|
-| 1 Unreal compatibility | 7/0 | 15/15 | 1/0/1 |
-| 2 Audio and music | 37/0 | 30/30 | 5/0/0 |
-| 3 Geometry, rigging, motion | 10/0 | 15/15 | 6/0/0 |
+| 1 Unreal compatibility | 7/0 | 18/18 | 1/0/1 |
+| 2 Audio and music | 43/0 | 36/36 | 5/0/0 |
+| 3 Geometry, rigging, motion | 10/0 | 17/17 | 7/0/0 |
 | 4 Shaders and materials | 24/0 | 23/23 | 6/0/1 |
-| 5 Physics, gameplay, multiplayer | 5/0 | 9/9 | 1/0/0 |
-| 6 Performance and streaming | 4/0 | 8/8 | 1/0/0 |
+| 5 Physics, gameplay, multiplayer | 6/0 | 14/14 | 1/0/0 |
+| 6 Performance and streaming | 5/0 | 11/11 | 1/0/0 |
 
-- Skipped: Unreal automation (UE_ROOT not available) and dxc. The Unreal project was never built. Tier B performance has no GPU. The shader Tier A check is a lint for our own file style.
+- Skipped: Unreal automation (UE_ROOT not available) and dxc. The Unreal project was never built. Tier B performance has no GPU. The shader Tier A check is a lint for our own file style. Texture memory uses the format the pack declares.
 - No concept became verified from the new checks; they are linked as partial tests.
+
+## Added on request: floors and local targets (2026-12-25)
+- `agents/roles/retrain-curator.md` now separates hard minimum floors from working targets for machines with 8 or more cores. Floors are unchanged. `AGENTS.md` and `docs/LEARNING_SCOPE.md` point to it. `training/`, `harness/benchmarks.json` and existing tests were not touched.

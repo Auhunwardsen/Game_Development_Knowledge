@@ -8,7 +8,7 @@ def simulate(b,start,inputs,fps,F=None):
  dt=1/b['tick_hz'];g=b['gravity']*(1.02 if F=='other_gravity' else 1);M=b['max_speed'];e=b['restitution'];half=b['wall_thickness']/2;W=b['wall_x']
  B=[dict(x) for x in start];h=hashlib.sha256(b'replay-v1').hexdigest()[:16];states=[];hashes=[];frames=[];tick=0;frame=0
  while tick<b['ticks']:
-  frame+=1;n=min(b['ticks'],frame*b['tick_hz']//fps)-tick;frames.append(n)
+  frame+=1;n=(b['ticks'] if F=='all_ticks_in_one_frame' else min(b['ticks'],frame*b['tick_hz']//fps))-tick;frames.append(n)
   for k in range(n):
    for i in inputs:
     at=i['tick']
@@ -40,7 +40,7 @@ def replay_case(r,b):
 def replay(b,start,inputs,F=None):return dict(version=1,initial=start,inputs=inputs,runs=[simulate(b,start,inputs,f,F) for f in b['render_rates']])
 def session_brief(r):
  return dict(rules='Only the server changes state, with an apply message naming a request id. gather {amount 1..max_gather} adds ore to the sender. craft {} spends craft_cost ore for 1 part. give {to, item, amount >= 1} moves items the sender has to another player. Invalid requests get reject. A request id is applied at most once. Save v2: schema_version (int), world_id (string), tick (int), players {id:{ore:int,parts:int}}. Old v1: {schema_version:1, world_id, tick, ore:{id:n}, parts:{id:n}} migrates to v2 with the same values.',
-  players=['p%d'%i for i in range(1,int(r.integers(2,5))+1)],max_gather=int(r.integers(3,9)),craft_cost=int(r.integers(3,7)),start_ore=int(r.integers(6,12)),schema_version=2,requests=40)
+  players=['p%d'%i for i in range(1,int(r.integers(2,5))+1)],max_gather=int(r.integers(3,9)),craft_cost=int(r.integers(3,7)),start_ore=int(r.integers(6,12)),start_parts=1,schema_version=2,requests=40)
 def effect(b,S,who,a,args):
  """New players table, or None when the request is not allowed."""
  S=copy.deepcopy(S);me=S[who]
@@ -50,7 +50,7 @@ def effect(b,S,who,a,args):
  else:return None
  return S
 def session(r,b,F=None):
- P=b['players'];S={p:dict(ore=b['start_ore'],parts=1) for p in P};start=copy.deepcopy(S);log=[];done=set();R=[]
+ P=b['players'];S={p:dict(ore=b['start_ore']+(1000000 if F=='richer_start_than_agreed' else 0),parts=b['start_parts']) for p in P};start=copy.deepcopy(S);log=[];done=set();R=[]
  for i in range(b['requests']):
   who=P[int(r.integers(len(P)))];u=r.random();to=P[(P.index(who)+1)%len(P)]
   if i in (7,23):a,args='gather',dict(amount=b['max_gather']*10)           # out of range on purpose
@@ -68,6 +68,8 @@ def session(r,b,F=None):
   else:log.append(dict(type='reject',sender='server',id=m['id']))
  if F=='client_writes_state':
   p=P[0];S[p]['parts']+=5;log.append(dict(type='apply',sender=p,id='req-000',players={p:dict(S[p])}))
+ if F=='client_sets_state':log.insert(5,dict(type='set_state',sender=P[0],id='req-000',players={}))
+ if F=='empty_log':log=[];S=copy.deepcopy(start)
  world=str(2**53+1+int(r.integers(1000))*2);cur=dict(schema_version=b['schema_version'],world_id=world,tick=1000+len(log),players=S)
  old=dict(schema_version=1,world_id=world,tick=500,ore={p:int(r.integers(0,30)) for p in P},parts={p:int(r.integers(1,9)) for p in P})
  mig=dict(schema_version=2,world_id=world,tick=500,players={p:dict(ore=old['ore'][p],parts=old['parts'][p]) for p in P})
@@ -81,8 +83,9 @@ def main(out,seed):
  d=pathlib.Path(out);d.mkdir(parents=True,exist_ok=True);r=np.random.default_rng(seed)
  B=dict(replay=replay_brief(r),session=session_brief(r));dump(d/'systems.json',B)
  b=B['replay'];start,inputs=replay_case(r,b);dump(d/'replay.json',replay(b,start,inputs))
- for F in ('input_read_per_frame','other_gravity','discrete_collision'):dump(d/f'replay--{F}.json',replay(b,start,inputs,F))
+ for F in ('input_read_per_frame','other_gravity','discrete_collision','all_ticks_in_one_frame'):dump(d/f'replay--{F}.json',replay(b,start,inputs,F))
+ dump(d/'replay--nothing_moves_fast.json',replay(b,start,[dict(i,vx=min(2.0,i['vx'])) for i in inputs]))
  b=B['session'];s=int(r.integers(2**31))
- for F in (None,'client_writes_state','accepts_out_of_range','duplicate_applied_twice','migration_drops_parts','reload_loses_field','id_saved_as_number'):
+ for F in (None,'richer_start_than_agreed','client_sets_state','empty_log','client_writes_state','accepts_out_of_range','duplicate_applied_twice','migration_drops_parts','reload_loses_field','id_saved_as_number'):
   dump(d/('session.json' if F is None else f'session--{F}.json'),session(np.random.default_rng(s),b,F))
 if __name__=='__main__':main(sys.argv[1],int(sys.argv[2]))
