@@ -71,7 +71,7 @@ def grade(path,b):
  e=float(np.abs(np.array(got)/(r or 1)-need).max());add('z_up_x_forward',round(e,2),'height up, long nose forward, pivot on the floor, within 1 cm',e<1)
  extra=sorted({a['name'] for a in man['assets']}^{'SM_'+b['asset']}) # every mesh in the pack must be the one that is graded
  files={p.name for p in path.iterdir() if p.name!='manifest.json'};listed={a[k] for a in man['assets'] for k in ('file','fbx')}|{t['file'] for t in man['textures']}
- bad=extra+[x['name'] for key,pre in (('textures','T_'),('materials','M_')) for x in man[key] if not x['name'].startswith(pre)]
+ bad=extra+['pictures inside '+a['file'] for a in man['assets'] if a['name'] not in extra and Glb(path/a['file']).j.get('images')]+[x['name'] for key,pre in (('textures','T_'),('materials','M_')) for x in man[key] if not x['name'].startswith(pre)]
  bad+=[a['name'] for a in man['assets'] if not a['name'].startswith(dict(static_mesh='SM_',skeletal_mesh='SK_')[a['type']])]
  bad+=[f for x in man['assets']+man['textures'] for f in (x['file'],x.get('fbx',x['file'])) if pathlib.Path(f).stem!=x['name']]+sorted(files^listed)
  bad+=[m['name'] for m in Glb(path/A['file']).j.get('materials',[]) if not m.get('name','').startswith('M_')]

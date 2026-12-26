@@ -150,6 +150,48 @@
    "caught": 1336,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "821",
+    "822",
+    "823",
+    "824",
+    "825",
+    "826",
+    "827",
+    "828"
+   ],
+   "checks": 153,
+   "checks_with_broken_twins": 135,
+   "passed": 1222,
+   "graded": 1224,
+   "faults": 1344,
+   "caught": 1344,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-25",
+   "briefs": [
+    "831",
+    "832",
+    "833",
+    "834",
+    "835",
+    "836",
+    "837",
+    "838"
+   ],
+   "checks": 153,
+   "checks_with_broken_twins": 135,
+   "passed": 1222,
+   "graded": 1224,
+   "faults": 1344,
+   "caught": 1344,
+   "newly_verified": 0,
+   "sent_back_to_draft": 3
   }
  ],
  "latest": {
@@ -719,13 +761,13 @@
   },
   "walking/step_sounds_match_feet": {
    "briefs": 8,
-   "passed": 8,
+   "passed": 7,
    "faults": 8,
    "caught": 8
   },
   "walking/sound_pace_matches_picture": {
    "briefs": 8,
-   "passed": 8,
+   "passed": 7,
    "faults": 8,
    "caught": 8
   },
@@ -1038,8 +1080,8 @@
   "lod_set/texture_memory": {
    "briefs": 8,
    "passed": 8,
-   "faults": 24,
-   "caught": 24
+   "faults": 32,
+   "caught": 32
   },
   "runtime/door_works_in_engine": {
    "briefs": 8,

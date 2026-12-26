@@ -110,8 +110,8 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 
 ## Phase 6: six two-tier test tracks (2026-12-25)
 - New: `exams/run.py --tier a|b`, `--all`, `--tools`, `--save`; `exams/toolbox.py`; graders and makers for `unreal`, `interchange`, `audiotech`, `shaders`, `systems`, `performance`; `lab/unreal`, `lab/audio`, `lab/shaders`, `lab/performance`, `lab/install_tools.sh`; `tests/test_tracks.py`.
-- The first check refused it: hand-made bad files got past seven graders (clipped loops, a rigged starting state, junk extra meshes, hidden vertices and others), and a missing FFmpeg failed instead of skipping. Every case is now a broken twin or a test.
-- Recorded round after the fixes, seeds 811-818: 146 checks, 1,168 of 1,168 passed, 1,192 of 1,192 broken twins caught.
+- The first check refused it: hand-made bad files got past seven graders (clipped loops, a rigged starting state, junk extra meshes, hidden vertices and others), and a missing FFmpeg failed instead of skipping. A second check got past two more (a clipped sound with noise added, a texture hidden inside a mesh). Every case is now a broken twin or a test.
+- Recorded round after all fixes, seeds 821-828: 153 checks, 1,222 of 1,224 passed, 1,344 of 1,344 broken twins caught.
 
 | Track | Tier A checks (PASS/FAIL) | Twins caught | Tier B (PASS/FAIL/SKIPPED) |
 |---|---|---|---|
@@ -120,7 +120,7 @@ Leaves are skills without children (590 of 768 skills). `python3 tools/concepts.
 | 3 Geometry, rigging, motion | 10/0 | 17/17 | 7/0/0 |
 | 4 Shaders and materials | 24/0 | 23/23 | 6/0/1 |
 | 5 Physics, gameplay, multiplayer | 6/0 | 14/14 | 1/0/0 |
-| 6 Performance and streaming | 5/0 | 10/10 | 1/0/0 |
+| 6 Performance and streaming | 5/0 | 11/11 | 1/0/0 |
 
 - Skipped: Unreal automation (UE_ROOT not available) and dxc. The Unreal project was never built. Tier B performance has no GPU. The shader Tier A check is a lint for our own file style. Texture memory uses the format the pack declares.
 - No concept became verified from the new checks; they are linked as partial tests.

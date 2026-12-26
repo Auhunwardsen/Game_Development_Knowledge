@@ -15,7 +15,7 @@ def sfx(r,b,F=None):
  if F=='dc_offset':x=x+.03*np.clip((T-t)/.08,0,1)
  if F=='intersample_over':i=int(.3*sr);x[i:i+400]=.92*np.sign(np.sin(np.pi/2*np.arange(400)+np.pi/4))
  if F=='silence_before_the_sound':x=np.r_[np.zeros(int(.2*sr)),x]
- if F=='clipped_then_turned_down':m=np.percentile(abs(x),67);x=np.clip(x,-m,m);x*=10**((b['target_lufs']-lufs(x,sr))/20)
+ if F=='clipped_then_turned_down':m=np.percentile(abs(x),67);x=np.clip(x,-m,m)+r.uniform(-.0005,.0005,len(x));x*=10**((b['target_lufs']-lufs(x,sr))/20)
  if F=='dead_tail_left_on':x=np.r_[x,np.zeros(sr)]
  return x
 def loop(r,b,F=None):

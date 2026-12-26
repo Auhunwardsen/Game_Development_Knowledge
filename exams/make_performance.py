@@ -1,8 +1,8 @@
 """Draw the LOD set exam and its broken twins. Usage: make_performance.py OUT SEED"""
-import json,math,pathlib,shutil,struct,sys
+import io,json,math,pathlib,shutil,struct,sys
 import numpy as np
 from PIL import Image
-def glb(path,prims,joints,height):
+def glb(path,prims,joints,height,picture=None):
  """Minimal skinned GLB: a joint chain along Y and one mesh with the given primitives."""
  blob=bytearray();views=[];acc=[]
  def add(a,typ,ct,target=None,mm=False):
@@ -19,6 +19,8 @@ def glb(path,prims,joints,height):
  nodes=[dict(name='mesh',mesh=0,skin=0)]+[dict(name=f'j{i}',translation=[0,step if i else 0,0],**({'children':[i+2]} if i+1<joints else {})) for i in range(joints)]
  j=dict(asset=dict(version='2.0'),scene=0,scenes=[dict(nodes=[0,1])],nodes=nodes,meshes=[dict(primitives=P)],materials=[dict(name=f'm{k}',pbrMetallicRoughness=dict(metallicFactor=0)) for k in range(len(prims))],
   skins=[dict(joints=list(range(1,joints+1)),inverseBindMatrices=add(ibm.reshape(joints,16),'MAT4',5126))],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
+ if picture:
+  blob.extend(b'\0'*(-len(blob)%4));views.append(dict(buffer=0,byteOffset=len(blob),byteLength=len(picture)));blob.extend(picture);j['images']=[dict(bufferView=len(views)-1,mimeType='image/png')];j['buffers']=[dict(byteLength=len(blob))]
  js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4);blob.extend(b'\0'*(-len(blob)%4))
  pathlib.Path(path).write_bytes(struct.pack('<4sII',b'glTF',2,28+len(js)+len(blob))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(blob),0x004E4942)+bytes(blob))
 def tube(sides,rings,radius,height,joints,parts=1,five=False):
@@ -59,10 +61,12 @@ def lod_set(d,b,F=None):
   if F=='split_into_materials' and k==0:parts=6
   P=tube(sides,rings,rad,b['height'],joints,parts,five)
   if F=='unused_vertices':P=[dict(p,v=np.repeat(p['v'],4,0),n=np.repeat(p['n'],4,0),uv=np.repeat(p['uv'],4,0),skin=[(np.repeat(x,4,0),np.repeat(w,4,0)) for x,w in p['skin']],f=p['f']*4) for p in P]
-  glb(d/f'LOD{k}.glb',P,joints,b['height'])
+  pic=None
+  if F=='texture_hidden_in_mesh' and k==0:o=io.BytesIO();Image.new('RGB',(4096,4096)).save(o,'PNG');pic=o.getvalue()
+  glb(d/f'LOD{k}.glb',P,joints,b['height'],pic)
  textures(d,b['texture_size'],F)
  if F=='unlisted_texture':Image.new('RGB',(4096,4096)).save(d/'extra.jpg')
-FAULTS=('unused_vertices','unlisted_texture','lod1_barely_reduced','lod0_over_budget','last_lod_shrinks','too_many_bones','five_influences','left_uncompressed','texture_too_large','split_into_materials')
+FAULTS=('texture_hidden_in_mesh','unused_vertices','unlisted_texture','lod1_barely_reduced','lod0_over_budget','last_lod_shrinks','too_many_bones','five_influences','left_uncompressed','texture_too_large','split_into_materials')
 def main(out,seed):
  d=pathlib.Path(out);d.mkdir(parents=True,exist_ok=True);b=brief(np.random.default_rng(seed))
  (d/'performance.json').write_text(json.dumps(dict(lod_set=b))+'\n');lod_set(d/'lod_set',b)

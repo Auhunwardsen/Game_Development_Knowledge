@@ -1,5 +1,5 @@
 """Grade a LOD set folder from its files and the brief only."""
-import json,pathlib,sys
+import io,json,pathlib,sys
 import numpy as np
 from PIL import Image
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H))
@@ -43,6 +43,12 @@ def lod_set(path,b):
   for f in files:
    with Image.open(d/f) as im:w,h=im.size
    total+=bytes_on_gpu(w,h,man[f]['format'],man[f]['mips'])
+  for k in range(4): # pictures packed inside a mesh file count too, at full size unless textures.json says otherwise
+   g=Glb(d/f'LOD{k}.glb')
+   for i in g.j.get('images',[]):
+    if 'uri' in i:assert i['uri'] in files;continue
+    v=g.j['bufferViews'][i['bufferView']];o=v.get('byteOffset',0)
+    with Image.open(io.BytesIO(g.bin[o:o+v['byteLength']])) as im:total+=bytes_on_gpu(*im.size,'RGBA8',True)
   R.append(('texture_memory',total,f"<= {b['texture_budget_bytes']} GPU bytes with mips",total<=b['texture_budget_bytes']))
  except Exception as e:R.append(('texture_memory','unreadable: '+type(e).__name__,'every other file in the folder listed in textures.json with a known format',False))
  return R
@@ -65,6 +71,6 @@ def godot_load(work):
  ok=g['static_mb_added']<MB and g['frame_ms_p95']<MS and o['static_mb_added']>MB
  return (ok,f"headless, no GPU (CPU and memory only): 400 instances p95 {g['frame_ms_p95']:.1f} ms (<{MS}), +{g['static_mb_added']:.0f} MB (<{MB}); oversized +{o['static_mb_added']:.0f} MB (must exceed)")
 GRADE=dict(lod_set=lod_set)
-FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','unused_vertices':'vertex_budget','unlisted_texture':'texture_memory','too_many_bones':'bone_cap','five_influences':'bone_cap','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
+FAULTS=dict(lod_set={'lod1_barely_reduced':'triangle_budget','lod0_over_budget':'triangle_budget','last_lod_shrinks':'triangle_budget','unused_vertices':'vertex_budget','unlisted_texture':'texture_memory','texture_hidden_in_mesh':'texture_memory','too_many_bones':'bone_cap','five_influences':'bone_cap','left_uncompressed':'texture_memory','texture_too_large':'texture_memory','split_into_materials':'draw_calls'})
 EXT=dict(lod_set='')
 TIER_B=[dict(id='lod_set/godot_load_memory',needs='godot',run=godot_load)]
