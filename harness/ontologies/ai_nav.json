@@ -1,0 +1,27 @@
+{
+ "id": "ai_nav",
+ "schema_version": "1.0",
+ "section": "ai",
+ "matches": "asset",
+ "fields": {
+  "ai.agent_radius_m": {"type": "number", "min": 0.01, "max": 20, "check": "headless"},
+  "ai.agent_height_m": {"type": "number", "min": 0.05, "max": 100, "check": "headless"},
+  "ai.doorway_clearance_m": {"type": "number", "min": 0, "max": 5, "check": "headless"},
+  "ai.step_height_m": {"type": "number", "min": 0.001, "max": 20, "check": "headless"},
+  "ai.slope_max_deg": {"type": "number", "min": 0, "max": 89, "check": "headless"},
+  "ai.vision_half_angle_deg": {"type": "range", "min": 1, "max": 180, "check": "headless"},
+  "ai.vision_range_m": {"type": "range", "min": 0.1, "max": 2000, "check": "headless"},
+  "ai.hearing_range_m": {"type": "range", "min": 0, "max": 2000, "check": "headless"},
+  "ai.reaction_s": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "ai.squad_max": {"type": "int", "min": 1, "max": 64, "check": "handoff"}
+ },
+ "defaults": {"set": {"agent_radius_m": 0.35, "agent_height_m": 1.8, "doorway_clearance_m": 0.1, "step_height_m": 0.4, "slope_max_deg": 45, "vision_half_angle_deg": [30, 75], "vision_range_m": [8, 40], "hearing_range_m": [2, 30], "reaction_s": [0.15, 0.8], "squad_max": 4}, "status": "starting_point", "source": "own starting point, not checked in a finished asset. For comparison the engine defaults are radius .5, height 1.5, climb .25 and slope 45: https://docs.godotengine.org/en/4.8/classes/class_navigationmesh.html ; the agent is a walking person in every kind; doorway_clearance_m is the room left over in total; baking also takes about 2 cells from a doorway, see docs/domains/level-design-puzzles.md"},
+ "by_profile": {
+  "tactical_fps": {"set": {"vision_range_m": [10, 60], "reaction_s": [0.2, 0.6]}, "status": "starting_point", "source": "own starting point: longer sight lines"},
+  "stylized_rpg": {"set": {"vision_range_m": [6, 30], "reaction_s": [0.3, 0.8]}, "status": "starting_point", "source": "own starting point: slower, readable foes"},
+  "retro_ps1": {"set": {"vision_range_m": [4, 20], "reaction_s": [0.3, 0.8]}, "status": "starting_point", "source": "own starting point: short view distance"},
+  "toy_plastic": {"set": {"vision_range_m": [4, 20], "reaction_s": [0.3, 0.8]}, "status": "starting_point", "source": "own starting point"},
+  "aaa_nanite": {"set": {"vision_range_m": [10, 60]}, "status": "starting_point", "source": "own starting point"}
+ },
+ "rules": []
+}

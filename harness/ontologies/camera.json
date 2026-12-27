@@ -1,0 +1,31 @@
+{
+ "id": "camera",
+ "schema_version": "1.0",
+ "section": "camera",
+ "matches": "asset",
+ "fields": {
+  "camera.arm_length_m": {"type": "range", "min": 0.1, "max": 100, "check": "headless", "span_min": 0},
+  "camera.arm_probe_radius_m": {"type": "number", "min": 0.01, "max": 10, "check": "headless"},
+  "camera.arm_return_s": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "camera.near_clip_m": {"type": "number", "min": 0.001, "max": 10, "check": "headless"},
+  "camera.fov_axis": {"type": "enum", "values": ["horizontal", "vertical"], "check": "headless"},
+  "camera.fov_base_deg": {"type": "range", "min": 1, "max": 170, "check": "headless"},
+  "camera.fov_kick_deg_max": {"type": "number", "min": 0, "max": 60, "check": "headless"},
+  "camera.fov_kick_s_max": {"type": "number", "min": 0.01, "max": 10, "check": "headless"},
+  "camera.dof_pull_s_min": {"type": "number", "min": 0, "max": 10, "check": "headless"},
+  "camera.shake_deg_max": {"type": "number", "min": 0, "max": 45, "check": "headless"},
+  "camera.rails_speed_mps_max": {"type": "number", "min": 0.1, "max": 1000, "check": "handoff"},
+  "camera.cutscene_review": {"type": "bool", "check": "reviewer"}
+ },
+ "defaults": {"set": {"arm_length_m": [1.5, 4], "arm_probe_radius_m": 0.15, "arm_return_s": [0.1, 0.6], "near_clip_m": 0.05, "fov_axis": "horizontal", "fov_base_deg": [60, 90], "fov_kick_deg_max": 15, "fov_kick_s_max": 0.4, "dof_pull_s_min": 0.2, "shake_deg_max": 3, "rails_speed_mps_max": 10, "cutscene_review": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset. near_clip_m .05 and a vertical field of view of 75 are engine defaults: https://docs.godotengine.org/en/4.8/classes/class_camera3d.html ; fov_axis says which way fov_base_deg is measured; the probe must hold the near clip corners at 16:9 in the widest view with its kick (geometry, own calculation)"},
+ "by_profile": {
+  "tactical_fps": {"set": {"fov_kick_deg_max": 10, "fov_kick_s_max": 0.3, "shake_deg_max": 2}, "status": "starting_point", "source": "own starting point: aiming must stay readable"},
+  "stylized_rpg": {"set": {"arm_length_m": [2, 6], "fov_base_deg": [50, 80]}, "status": "starting_point", "source": "own starting point: a wider follow distance"},
+  "retro_ps1": {"set": {"fov_base_deg": [45, 70], "fov_kick_deg_max": 5, "shake_deg_max": 2}, "status": "starting_point", "source": "own starting point"},
+  "toy_plastic": {"set": {"fov_base_deg": [35, 60], "fov_kick_deg_max": 8}, "status": "starting_point", "source": "own starting point: a long lens keeps small things toy-like"},
+  "aaa_nanite": {"set": {"fov_base_deg": [55, 90]}, "status": "starting_point", "source": "own starting point"}
+ },
+ "rules": [
+  {"id": "chase.vehicle", "kinds": ["vehicle"], "set": {"arm_length_m": [3, 10]}, "status": "starting_point", "source": "own starting point: the camera must clear a vehicle of 4 to 7 m"}
+ ]
+}

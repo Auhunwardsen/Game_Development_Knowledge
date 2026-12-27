@@ -1,0 +1,30 @@
+{
+ "id": "economy_persistence",
+ "schema_version": "1.0",
+ "section": "economy",
+ "matches": "asset",
+ "fields": {
+  "economy.ttk_s": {"type": "range", "min": 0.01, "max": 600, "check": "headless"},
+  "economy.ttk_spread_max": {"type": "number", "min": 1, "max": 100, "check": "headless"},
+  "economy.loot_weight_sum_tolerance": {"type": "number", "min": 0, "max": 0.1, "check": "headless"},
+  "economy.rare_wait_p95_max": {"type": "int", "min": 1, "max": 1000000, "check": "headless"},
+  "economy.income_growth_max_per_day": {"type": "number", "min": 1, "max": 10, "check": "headless"},
+  "economy.sink_share": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "economy.xp_step_ratio_max": {"type": "number", "min": 1, "max": 100, "check": "headless"},
+  "economy.sim_seeds": {"type": "int", "min": 1, "max": 100000, "check": "headless"},
+  "economy.sim_confidence": {"type": "number", "min": 0.5, "max": 0.999999, "check": "headless"},
+  "economy.save.version_required": {"type": "bool", "check": "headless"},
+  "economy.save.atomic_write": {"type": "bool", "check": "handoff"},
+  "economy.save.checksum": {"type": "enum", "values": ["sha256"], "check": "headless"},
+  "economy.save.migrations_from": {"type": "int", "min": 1, "max": 10000, "check": "headless"}
+ },
+ "defaults": {"set": {"ttk_s": [0.3, 4], "ttk_spread_max": 2, "loot_weight_sum_tolerance": 1e-06, "rare_wait_p95_max": 200, "income_growth_max_per_day": 1.05, "sink_share": [0.6, 1.1], "xp_step_ratio_max": 2, "sim_seeds": 32, "sim_confidence": 0.999, "save.version_required": true, "save.atomic_write": true, "save.checksum": "sha256", "save.migrations_from": 1}, "status": "starting_point", "source": "own starting point, not checked in a finished asset. ttk_s is the time to kill in this fictional game; income_growth_max_per_day is a factor; rare_wait_p95_max counts pulls; save.atomic_write (write a new file, then rename) shows only while the game runs"},
+ "by_profile": {
+  "tactical_fps": {"set": {"ttk_s": [0.2, 1.5]}, "status": "starting_point", "source": "own starting point"},
+  "stylized_rpg": {"set": {"ttk_s": [2, 8]}, "status": "starting_point", "source": "own starting point"},
+  "retro_ps1": {"set": {"ttk_s": [0.5, 4]}, "status": "starting_point", "source": "own starting point"},
+  "toy_plastic": {"set": {"ttk_s": [0.5, 4]}, "status": "starting_point", "source": "own starting point"},
+  "aaa_nanite": {"set": {"ttk_s": [0.3, 3]}, "status": "starting_point", "source": "own starting point"}
+ },
+ "rules": []
+}

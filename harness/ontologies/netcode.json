@@ -1,0 +1,25 @@
+{
+ "id": "netcode",
+ "schema_version": "1.0",
+ "section": "netcode",
+ "matches": "asset",
+ "fields": {
+  "netcode.tick_hz": {"type": "int", "min": 1, "max": 240, "check": "headless"},
+  "netcode.snapshot_hz": {"type": "int", "min": 1, "max": 240, "check": "headless"},
+  "netcode.bytes_down_per_s_max": {"type": "int", "min": 100, "max": 100000000, "check": "headless"},
+  "netcode.bytes_up_per_s_max": {"type": "int", "min": 100, "max": 100000000, "check": "headless"},
+  "netcode.payload_max_bytes": {"type": "int", "min": 16, "max": 1472, "check": "headless"},
+  "netcode.header_bytes": {"type": "int", "min": 28, "max": 200, "check": "headless"},
+  "netcode.priority_tiers_min": {"type": "int", "min": 1, "max": 16, "check": "headless"},
+  "netcode.lag_compensation_ms_max": {"type": "int", "min": 0, "max": 1000, "check": "headless"},
+  "netcode.history_margin_ms": {"type": "int", "min": 0, "max": 1000, "check": "headless"},
+  "netcode.reconcile_history_ticks_min": {"type": "int", "min": 1, "max": 1000, "check": "headless"}
+ },
+ "defaults": {"set": {"tick_hz": 30, "snapshot_hz": 15, "bytes_down_per_s_max": 32000, "bytes_up_per_s_max": 8000, "priority_tiers_min": 3, "lag_compensation_ms_max": 200, "history_margin_ms": 50, "reconcile_history_ticks_min": 8}, "status": "starting_point", "source": "own starting point, not checked in a finished asset. For comparison an older shooter engine runs 66 steps and sends 20 snapshots a second and keeps 1 s of history: https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking . reconcile_history_ticks_min = (lag_compensation_ms_max + history_margin_ms) x tick_hz"},
+ "by_profile": {
+  "tactical_fps": {"set": {"tick_hz": 60, "snapshot_hz": 30, "reconcile_history_ticks_min": 15}, "status": "starting_point", "source": "own starting point: a shooter needs short steps; history = 250 ms at 60 steps a second"}
+ },
+ "rules": [
+  {"id": "packet", "always": true, "set": {"payload_max_bytes": 1200, "header_bytes": 28}, "status": "documented", "source": "https://rfc-editor.org/rfc/rfc9000.html section 14: a path must carry 1200 bytes of UDP payload; 1280 - 1252 = 28 bytes are the smallest IPv4 and UDP headers"}
+ ]
+}

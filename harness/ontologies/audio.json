@@ -11,14 +11,34 @@
   "audio.sounds.*.channels": {"type": "enum", "values": ["mono", "stereo"]},
   "audio.sounds.*.loudness_lufs": {"type": "number", "min": -70, "max": 0, "null": true},
   "audio.sounds.*.loudness_tolerance_lu": {"type": "number", "min": 0.1, "max": 20, "null": true},
-  "audio.sounds.*.gapless": {"type": "bool"}
+  "audio.sounds.*.gapless": {"type": "bool"},
+  "audio.vo.name_pattern": {"type": "string", "regex": true, "check": "headless"},
+  "audio.vo.subtitle_offset_max_s": {"type": "number", "min": 0, "max": 5, "check": "headless"},
+  "audio.vo.chars_per_s_max": {"type": "number", "min": 1, "max": 60, "check": "headless"},
+  "audio.vo.loudness_lufs": {"type": "number", "min": -60, "max": -5, "check": "headless"},
+  "audio.vo.loudness_tolerance_lu": {"type": "number", "min": 0.1, "max": 20, "check": "headless"},
+  "audio.vo.cleanup_review": {"type": "bool", "check": "reviewer"},
+  "audio.music.bar_error_max_ms": {"type": "number", "min": 0, "max": 1000, "check": "headless"},
+  "audio.music.bpm_equal": {"type": "bool", "check": "headless"},
+  "audio.music.stinger_max_s": {"type": "number", "min": 0.1, "max": 60, "check": "headless"},
+  "audio.bus.master_required": {"type": "bool", "check": "headless"},
+  "audio.bus.depth_max": {"type": "int", "min": 1, "max": 32, "check": "headless"},
+  "audio.duck.amount_db": {"type": "range", "min": 0, "max": 60, "check": "headless"},
+  "audio.duck.attack_ms": {"type": "range", "min": 0, "max": 5000, "check": "headless"},
+  "audio.duck.release_ms": {"type": "range", "min": 1, "max": 20000, "check": "headless"},
+  "audio.reverb.zones_required": {"type": "bool", "check": "handoff"},
+  "audio.reverb.occlusion_required": {"type": "bool", "check": "handoff"}
  },
  "fallback": [
   {"id": "unknown_sound", "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
  ],
  "defaults": {"set": {"sample_rate_hz": 48000, "true_peak_max_dbtp": -1.0, "formats": ["wav", "ogg"]}, "status": "tested", "source": "exams/grade_fps_slice.py; docs/domains/sound-design-spatial-audio.md; MP3 adds silence at the ends, so it is left out"},
- "by_profile": {},
+ "by_profile": {
+  "tactical_fps": {"set": {"duck.amount_db": [6, 18], "reverb.zones_required": true, "reverb.occlusion_required": true}, "status": "starting_point", "source": "own starting point: loud weapons over quiet surroundings, and rooms that can be heard"},
+  "aaa_nanite": {"set": {"reverb.zones_required": true, "reverb.occlusion_required": true}, "status": "starting_point", "source": "own starting point"}
+ },
  "rules": [
+  {"id": "systems", "always": true, "set": {"vo.name_pattern": "VO_[A-Z][A-Za-z0-9]*_[0-9]{4}_[a-z]{2}(-[A-Z]{2})?", "vo.subtitle_offset_max_s": 0.15, "vo.chars_per_s_max": 20, "vo.loudness_lufs": -18, "vo.loudness_tolerance_lu": 2, "vo.cleanup_review": true, "music.bar_error_max_ms": 1, "music.bpm_equal": true, "music.stinger_max_s": 4, "bus.master_required": true, "bus.depth_max": 6, "duck.amount_db": [3, 18], "duck.attack_ms": [5, 100], "duck.release_ms": [100, 1500], "reverb.zones_required": false, "reverb.occlusion_required": false}, "status": "starting_point", "source": "the vo, music, bus, duck and reverb fields are starting points, not checked in a finished asset; subtitle offset and characters per second match exams/grade_audio.py voice; 20 characters per second for adults and 17 for children: https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide ; vo.cleanup_review = a person listens for breaths and sharp s sounds"},
   {"id": "one_shot", "match": ["shot", "click", "explode", "explosion", "impact", "hit", "footstep", "step", "pull", "pin pull", "whoosh", "sfx", "door", "reload", "jump", "land", "swing", "gunshot", "gunfire", "bird", "bird call", "birdsong", "accel", "acceleration", "car acceleration"], "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "loop", "match": ["loop", "engine", "hum", "motor"], "rank": 1, "set": {"kind": "loop_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "one_shot_named", "match": ["engine accel", "engine acceleration", "engine rev", "bird song"], "rank": 2, "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},

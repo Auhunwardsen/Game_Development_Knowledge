@@ -5,9 +5,23 @@
  "fields": {
   "gameplay.player_height_m": {"type": "number", "min": 0.1, "max": 100},
   "gameplay.doorway_min_m": {"type": "sizes", "min": 0.1, "max": 100, "length": 2},
-  "gameplay.doorway_nav_min_m": {"type": "sizes", "min": 0.1, "max": 100, "length": 2}
+  "gameplay.doorway_nav_min_m": {"type": "sizes", "min": 0.1, "max": 100, "length": 2},
+  "gameplay.input_buffer_ms": {"type": "range", "min": 0, "max": 2000, "check": "headless"},
+  "gameplay.coyote_ms": {"type": "range", "min": 0, "max": 2000, "check": "headless"},
+  "gameplay.hit_stop_ms_max": {"type": "number", "min": 0, "max": 2000, "check": "headless"},
+  "gameplay.hit_stop_share_max": {"type": "number", "min": 0, "max": 1, "check": "headless"},
+  "gameplay.recoil.kick_s_max": {"type": "number", "min": 0.001, "max": 5, "check": "headless"},
+  "gameplay.recoil.recover_s": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "gameplay.haptic_amplitude": {"type": "range", "min": 0, "max": 1, "check": "headless"},
+  "gameplay.haptic_ms_max": {"type": "number", "min": 1, "max": 60000, "check": "headless"},
+  "gameplay.haptic_duty_max": {"type": "number", "min": 0, "max": 1, "check": "headless"}
  },
  "defaults": {"set": {"player_height_m": 1.8, "doorway_min_m": [0.9, 2.0], "doorway_nav_min_m": [1.5, 2.1]}, "status": "starting_point", "source": "docs/domains/environments-architecture-terrain.md (doorway 0.9 by 2.0 m, width then height, is tested there); player height and the navigation doorway are starting points"},
- "by_profile": {},
- "rules": []
+ "by_profile": {
+  "tactical_fps": {"set": {"input_buffer_ms": [60, 150], "coyote_ms": [50, 120], "hit_stop_ms_max": 60}, "status": "starting_point", "source": "own starting point: control must not pause for long"},
+  "stylized_rpg": {"set": {"coyote_ms": [80, 150]}, "status": "starting_point", "source": "own starting point: forgiving jumps"}
+ },
+ "rules": [
+  {"id": "systems", "always": true, "set": {"input_buffer_ms": [60, 200], "coyote_ms": [50, 150], "hit_stop_ms_max": 120, "hit_stop_share_max": 0.1, "recoil.kick_s_max": 0.1, "recoil.recover_s": [0.1, 0.6], "haptic_amplitude": [0, 1], "haptic_ms_max": 500, "haptic_duty_max": 0.5}, "status": "starting_point", "source": "input buffer, coyote time, hit stop, recoil and haptics are own starting points, not checked in a finished asset; recoil is the camera kick of a fictional weapon"}
+ ]
 }
