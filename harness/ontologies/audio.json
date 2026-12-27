@@ -19,8 +19,10 @@
  "defaults": {"set": {"sample_rate_hz": 48000, "true_peak_max_dbtp": -1.0, "formats": ["wav", "ogg"]}, "status": "tested", "source": "exams/grade_fps_slice.py; docs/domains/sound-design-spatial-audio.md; MP3 adds silence at the ends, so it is left out"},
  "by_profile": {},
  "rules": [
-  {"id": "one_shot", "match": ["shot", "click", "explode", "explosion", "impact", "hit", "footstep", "step", "pull", "pin pull", "whoosh", "sfx", "door", "reload", "jump", "land", "swing"], "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "one_shot", "match": ["shot", "click", "explode", "explosion", "impact", "hit", "footstep", "step", "pull", "pin pull", "whoosh", "sfx", "door", "reload", "jump", "land", "swing", "gunshot", "gunfire", "bird", "bird call", "birdsong", "accel", "acceleration", "car acceleration"], "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "loop", "match": ["loop", "engine", "hum", "motor"], "rank": 1, "set": {"kind": "loop_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "one_shot_named", "match": ["engine accel", "engine acceleration", "engine rev", "bird song"], "rank": 2, "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "loop_named", "match": ["accel loop", "acceleration loop", "rev loop", "bird song loop"], "rank": 3, "set": {"kind": "loop_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "ui", "match": ["ui", "menu", "button", "hover", "notification"], "rank": 2, "set": {"kind": "ui"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "ambience", "match": ["ambience", "ambient", "amb", "wind", "rain", "forest"], "rank": 2, "set": {"kind": "ambience"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
   {"id": "music", "match": ["music", "mus", "theme", "song"], "rank": 2, "set": {"kind": "music_loop"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},

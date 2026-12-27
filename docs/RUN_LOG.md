@@ -1,6 +1,26 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, wave A: characters, level pieces, scene light (user request)
+- New rules: `characters.json` (52 face shapes with Apple's names, hair, cloth), `environments.json` (grid kits, foliage, terrain, decals, broken pieces), `rendering.json` (lightmap, tone mapping, exposure, probes, shadows, distant groups).
+- New graders: `exams/grade_character_rig.py`, `exams/grade_environment_kit.py`, `exams/grade_scene_budget.py`, 13 good kinds and 88 broken twins. About 2,900 fresh briefs without a miss before the counted round.
+- Fixed in our own code: `exams/glb.py` ignored sparse accessors, the way Blender stores face shapes by default.
+- Differences from the request: kit walls keep their line, not their face, on the grid; terrain sizes are per profile, because engines disagree; faces cannot be part of a Nanite mesh; `COLOR_0` carries one meaning per mesh.
+- A pass on scene settings proves the declaration, not the look. No artist-made character, tree or terrain was tested. Not graded and said so: strand hair budgets, cloth motion, eye aim, impostors, erosion, scattering, debris.
+- Known limitation for a later polish pass: one name matches one rule per file, so "robot with cape" keeps a human face unless overridden.
+- Exams: 4,472 of 4,472 on seeds 1351-1358, 3,528 of 3,528 faults caught. 5 candidate lessons. No training, no new sources, tree unchanged.
+- Next: 2D and interface, movement and cameras, audio systems, game feel, AI, economy and saves, netcode in one wave.
+
+## 2026-12-26, reality alignment and reference briefs (user request)
+- `harness/ontologies/reality_alignment.json`: archetypes for 8 disciplines, chosen per part, sound and clip. `"reality": "toy"` changes all of them; a toy style alone changes the look only. `reference_brief` adds real dimensions and must-have traits; a size that does not fit is refused.
+- `tools/material_library.py`: texture breakup in meters instead of a share of the model, dirt from below, dust on top, cavities, separate tread, sidewall and hub. `tools/contact_sheet.py`: eye level for large things, tabletop view for small ones.
+- `exams/grade_audio_realism.py`: shape of shots, reloads, engine ramps and bird calls. `harness/critic_rubrics.json` with 43 questions and `tools/review_record.py`; no review has been run.
+- Proof in `lab/lookdev/`: truck at 2048 px, grenade and toy truck at 1024 px pass every material check. The truck no longer looks like a miniature; its panels are still plain, because chips and grain do not fit its texture and are listed for the engine.
+- Audio limits rest on synthetic sounds. Known wrong passes: a music box as a bird, decaying pink noise as a shot in 4 of 200. The golden rifle shot passes; the other four golden sounds are not graded.
+- One check passed on a single click in 4 of 953 briefs; fixed before the counted round.
+- Exams: 2,648 of 2,648 on seeds 1341-1348, 2,824 of 2,824 faults caught. 6 candidate lessons. No training, no new sources, tree unchanged.
+- Next: characters, environment kits and scene lighting.
+
 ## 2026-12-26, UV, LOD chain and bend topology graders (user request)
 - `exams/grade_uv_forensics.py` (padding, overlap, stretch, density), `exams/grade_lod_chain.py` (levels, triangles, bounds, outline, slots) and `exams/grade_deformation_topology.py` (loops, quads, poles, pinching, pose test, optional `.obj` cage). Limits come from `harness/ontologies/geometry.json` per genre and kind.
 - Golden and re-textured shooter files: all UV checks pass. Two misses stay open: the rifle keeps 16% at its last LOD step (35 to 60% asked), and the truck loses 10% of its bounds at LOD2 because the aerial is gone. Report: `lab/report_mesh_forensics.json`.

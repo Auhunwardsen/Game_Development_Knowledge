@@ -30,7 +30,7 @@
   },
   "metal_reflectance": {
    "value": {
-    "body": 170.5,
+    "body": 174.1,
     "fuse": 177.1
    },
    "limit": "median base color of the metal: f0_srgb_min or brighter on metal slots, 110 where paint is worn off",
@@ -40,7 +40,7 @@
    "value": {
     "body": [
      0.0,
-     0.01
+     0.003
     ],
     "fuse": [
      0.0,
@@ -54,13 +54,13 @@
    "value": {
     "body": [
      0.545,
-     0.627,
-     0.718
+     0.604,
+     0.663
     ],
     "fuse": [
-     0.333,
-     0.408,
-     0.486
+     0.345,
+     0.416,
+     0.482
     ]
    },
    "limit": "[5%, median, 95%]: median inside roughness_range, the others within 0.05 of it; painted slots without their bare metal",
@@ -68,16 +68,16 @@
   },
   "roughness_varies": {
    "value": {
-    "body": 0.0516,
-    "fuse": 0.0471
+    "body": 0.0361,
+    "fuse": 0.042
    },
    "limit": "standard deviation at least roughness_std_min on the visible surface",
    "passed": true
   },
   "roughness_not_noise": {
    "value": {
-    "body": 0.889,
-    "fuse": 0.882
+    "body": 0.919,
+    "fuse": 0.965
    },
    "limit": "texels 3 apart correlate by at least 0.3",
    "passed": true
@@ -85,13 +85,13 @@
   "normal_has_detail": {
    "value": {
     "body": [
-     5.75,
-     0.975,
+     4.37,
+     0.957,
      1.0
     ],
     "fuse": [
-     2.92,
-     0.841,
+     1.6,
+     0.687,
      1.0
     ]
    },
@@ -101,28 +101,107 @@
  },
  "reported": {
   "body": {
-   "edge_roughness": 0.01,
-   "edge_metal": 0.154,
-   "cavity_roughness": 0.388,
+   "edge_roughness": 0.07,
+   "edge_metal": -0.047,
+   "cavity_roughness": 0.543,
    "cavity_share": 0.091
   },
   "fuse": {
-   "edge_roughness": 0.127,
+   "edge_roughness": 0.206,
    "edge_metal": 0.0,
-   "cavity_roughness": 0.278,
+   "cavity_roughness": 0.496,
    "cavity_share": 0.23
   }
  },
  "unchanged_apart_from_materials": "yes",
- "bake": {},
+ "bake": {
+  "ao": 21.1,
+  "color": 11.3,
+  "data": 17.0,
+  "normal": 61.5,
+  "all": 111.8
+ },
+ "scale": {
+  "basis": "reality_alignment of the spec",
+  "texels_per_cm": 45.2,
+  "layers": {
+   "body": {
+    "smudge": 0.03,
+    "patch": 0.012,
+    "scuff": 0.006,
+    "chip": 0.004,
+    "grain": 0.001
+   },
+   "fuse": {
+    "smudge": 0.03,
+    "patch": 0.012,
+    "scuff": 0.006,
+    "chip": 0.003
+   }
+  },
+  "detail_handoff": [
+   {
+    "slot": "fuse",
+    "layer": "grain",
+    "width_m": 0.0002,
+    "texels": 0.9,
+    "why": "too fine: give it to a tiling detail texture"
+   }
+  ],
+  "edge_wear": {
+   "body": {
+    "width_m": 0.0018,
+    "texels": 7.9
+   },
+   "fuse": {
+    "width_m": 0.0013,
+    "texels": 5.7
+   }
+  },
+  "relief_mm": {
+   "body": {
+    "smudge": 0.06,
+    "patch": 0.042,
+    "scuff": 0.05,
+    "chip": 0.035,
+    "grain": 0.012
+   },
+   "fuse": {
+    "smudge": 0.048,
+    "patch": 0.0336,
+    "scuff": 0.0168,
+    "chip": 0.0084
+   }
+  },
+  "wheels": 0,
+  "zones": {},
+  "shared_parts_height_difference_m": 0.0
+ },
  "sheet": {
+  "camera": {
+   "kind": "tabletop",
+   "lens_mm": 85.0,
+   "height_m": 0.152,
+   "distance_m": 0.324
+  },
   "seconds": {
-   "beauty": 35.7,
-   "albedo": 0.5,
-   "roughness": 0.6,
-   "metallic": 0.6,
-   "normal": 0.5,
-   "wireframe": 0.6
-  }
+   "beauty": 45.8,
+   "albedo": 1.5,
+   "roughness": 1.5,
+   "metallic": 1.5,
+   "normal": 1.5,
+   "wireframe": 1.3
+  },
+  "size": [
+   0.0605,
+   0.0669,
+   0.1004
+  ],
+  "objects": [
+   "SK_FragGrenade_LOD0"
+  ],
+  "sheet": "sheet_grenade.png",
+  "burnt_share": 0.0,
+  "black_share": 0.0
  }
 }

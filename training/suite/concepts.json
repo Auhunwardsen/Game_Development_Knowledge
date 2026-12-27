@@ -344,8 +344,17 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "baked_asset/lightmap_density",
+   "baked_asset/lightmap_overlap",
+   "baked_asset/lightmap_padding",
+   "baked_scene/lightmap_density",
+   "baked_scene/lightmap_overlap",
+   "baked_scene/lightmap_padding",
    "lookdev_orm/metal_reflectance",
    "lookdev_smooth/metal_reflectance",
+   "scene_look/lightmap_density",
+   "scene_look/lightmap_overlap",
+   "scene_look/lightmap_padding",
    "uv_hero/island_padding",
    "uv_mirrored/island_padding",
    "uv_tiling/island_padding",
@@ -361,8 +370,14 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "decal_spots/trim_strips",
+   "foliage_card/trim_strips",
+   "fracture_prop/trim_strips",
    "kit/edge_profiles_match",
-   "kit/length_on_grid"
+   "kit/length_on_grid",
+   "kit_2m/trim_strips",
+   "kit_floor/trim_strips",
+   "terrain_map/trim_strips"
   ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
@@ -524,7 +539,25 @@
   "test": "Hair cost stays within its share of the frame at gameplay distance.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "cloak/hair_alpha",
+   "cloak/hair_anisotropy",
+   "cloak/hair_layers",
+   "cloak/hair_triangles",
+   "face_cloth/hair_alpha",
+   "face_cloth/hair_anisotropy",
+   "face_cloth/hair_layers",
+   "face_cloth/hair_triangles",
+   "face_simple/hair_alpha",
+   "face_simple/hair_anisotropy",
+   "face_simple/hair_layers",
+   "face_simple/hair_triangles",
+   "hair_cards/hair_alpha",
+   "hair_cards/hair_anisotropy",
+   "hair_cards/hair_layers",
+   "hair_cards/hair_triangles"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/character-and-creature-geometry/clothing": {
   "concept": "Copy the body weights to cloth that lies on the skin, offset 4 to 8 mm outward. Make the bend zone at least 1.3 x limb radius x bend angle in radians (6 cm at 90 degrees: 12 cm), or the inside folds through itself.",
@@ -764,7 +797,25 @@
   "test": "Any two shapes combine without breaking the lips.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "cloak/morph_distinct",
+   "cloak/morph_moves",
+   "cloak/morph_names",
+   "cloak/morph_sides",
+   "face_cloth/morph_distinct",
+   "face_cloth/morph_moves",
+   "face_cloth/morph_names",
+   "face_cloth/morph_sides",
+   "face_simple/morph_distinct",
+   "face_simple/morph_moves",
+   "face_simple/morph_names",
+   "face_simple/morph_sides",
+   "hair_cards/morph_distinct",
+   "hair_cards/morph_moves",
+   "hair_cards/morph_names",
+   "hair_cards/morph_sides"
+  ]
  },
  "game-dev/rigging-and-animation/locomotion-and-traversal": {
   "concept": "Match feet to ground speed first, then style.",
@@ -1115,7 +1166,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py expressive-emotes/gaze"
+  "check": "tools/drill.py expressive-emotes/gaze",
+  "exams": [
+   "cloak/eye_joints",
+   "face_cloth/eye_joints",
+   "face_simple/eye_joints",
+   "hair_cards/eye_joints"
+  ]
  },
  "game-dev/rigging-and-animation/expressive-emotes/body-language": {
   "concept": "Open shapes read as confident and closed shapes as guarded.",
@@ -1147,7 +1204,13 @@
   "sources": [
    "5fae57c91bc4939e0fc0308ae20d0d135242aeb7dfdbc775f14074242344c0b5"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "cloak/viseme_map",
+   "face_cloth/viseme_map",
+   "face_simple/viseme_map",
+   "hair_cards/viseme_map"
+  ]
  },
  "game-dev/rigging-and-animation/motion-systems": {
   "concept": "Choose between state blends and motion matching by how much animation you have. Judge the result with several measures plus viewers, because no single number predicted realism.",
@@ -1309,7 +1372,45 @@
    "e2f21562a8f3e27daa1f98f9e9f3b9a6022b741bd5c4558548cf586f7a1644fd"
   ],
   "updated": "2026-12-26",
-  "said_as": "cracks holes gaps between terrain chunks tiles far away lod seam"
+  "said_as": "cracks holes gaps between terrain chunks tiles far away lod seam",
+  "exams": [
+   "decal_spots/cliff_follows_slope",
+   "decal_spots/height_format",
+   "decal_spots/height_range",
+   "decal_spots/height_spikes",
+   "decal_spots/height_steps",
+   "decal_spots/splat_sum",
+   "foliage_card/cliff_follows_slope",
+   "foliage_card/height_format",
+   "foliage_card/height_range",
+   "foliage_card/height_spikes",
+   "foliage_card/height_steps",
+   "foliage_card/splat_sum",
+   "fracture_prop/cliff_follows_slope",
+   "fracture_prop/height_format",
+   "fracture_prop/height_range",
+   "fracture_prop/height_spikes",
+   "fracture_prop/height_steps",
+   "fracture_prop/splat_sum",
+   "kit_2m/cliff_follows_slope",
+   "kit_2m/height_format",
+   "kit_2m/height_range",
+   "kit_2m/height_spikes",
+   "kit_2m/height_steps",
+   "kit_2m/splat_sum",
+   "kit_floor/cliff_follows_slope",
+   "kit_floor/height_format",
+   "kit_floor/height_range",
+   "kit_floor/height_spikes",
+   "kit_floor/height_steps",
+   "kit_floor/splat_sum",
+   "terrain_map/cliff_follows_slope",
+   "terrain_map/height_format",
+   "terrain_map/height_range",
+   "terrain_map/height_spikes",
+   "terrain_map/height_steps",
+   "terrain_map/splat_sum"
+  ]
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits": {
   "concept": "Fix the grid, wall thickness and door size before modeling kit parts.",
@@ -1318,9 +1419,33 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "decal_spots/ends_match",
+   "decal_spots/length_on_grid",
+   "decal_spots/no_light_leak",
+   "decal_spots/pivot_bottom_corner",
+   "foliage_card/ends_match",
+   "foliage_card/length_on_grid",
+   "foliage_card/no_light_leak",
+   "foliage_card/pivot_bottom_corner",
+   "fracture_prop/ends_match",
+   "fracture_prop/length_on_grid",
+   "fracture_prop/no_light_leak",
+   "fracture_prop/pivot_bottom_corner",
    "kit/length_on_grid",
    "kit/pivot_on_grid_corner",
-   "runtime/kit_has_no_gaps_in_engine"
+   "kit_2m/ends_match",
+   "kit_2m/length_on_grid",
+   "kit_2m/no_light_leak",
+   "kit_2m/pivot_bottom_corner",
+   "kit_floor/ends_match",
+   "kit_floor/length_on_grid",
+   "kit_floor/no_light_leak",
+   "kit_floor/pivot_bottom_corner",
+   "runtime/kit_has_no_gaps_in_engine",
+   "terrain_map/ends_match",
+   "terrain_map/length_on_grid",
+   "terrain_map/no_light_leak",
+   "terrain_map/pivot_bottom_corner"
   ],
   "check": "exams/ kit/length_on_grid, kit/pivot_on_grid_corner, runtime/kit_has_no_gaps_in_engine"
  },
@@ -1348,7 +1473,45 @@
   ],
   "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)",
-  "said_as": "trees grass forest lag thousands draw calls slow"
+  "said_as": "trees grass forest lag thousands draw calls slow",
+  "exams": [
+   "decal_spots/card_layers",
+   "decal_spots/crown_normals",
+   "decal_spots/foliage_alpha",
+   "decal_spots/wind_leaf",
+   "decal_spots/wind_phase",
+   "decal_spots/wind_trunk",
+   "foliage_card/card_layers",
+   "foliage_card/crown_normals",
+   "foliage_card/foliage_alpha",
+   "foliage_card/wind_leaf",
+   "foliage_card/wind_phase",
+   "foliage_card/wind_trunk",
+   "fracture_prop/card_layers",
+   "fracture_prop/crown_normals",
+   "fracture_prop/foliage_alpha",
+   "fracture_prop/wind_leaf",
+   "fracture_prop/wind_phase",
+   "fracture_prop/wind_trunk",
+   "kit_2m/card_layers",
+   "kit_2m/crown_normals",
+   "kit_2m/foliage_alpha",
+   "kit_2m/wind_leaf",
+   "kit_2m/wind_phase",
+   "kit_2m/wind_trunk",
+   "kit_floor/card_layers",
+   "kit_floor/crown_normals",
+   "kit_floor/foliage_alpha",
+   "kit_floor/wind_leaf",
+   "kit_floor/wind_phase",
+   "kit_floor/wind_trunk",
+   "terrain_map/card_layers",
+   "terrain_map/crown_normals",
+   "terrain_map/foliage_alpha",
+   "terrain_map/wind_leaf",
+   "terrain_map/wind_phase",
+   "terrain_map/wind_trunk"
+  ]
  },
  "game-dev/worlds-and-level-development/environments-architecture-terrain/water": {
   "concept": "Ocean detail can come from stacked resolutions around the viewer, combining waves, foam and flow. Use view-centered wave detail for large water.",
@@ -1374,7 +1537,15 @@
   "sources": [
    "50b0ce572d7fe62fe284a781bdcb8db3040e3dde6222468f0b91bd245cfeb167"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "baked_asset/hlod_bounds",
+   "baked_asset/hlod_tree",
+   "baked_scene/hlod_bounds",
+   "baked_scene/hlod_tree",
+   "scene_look/hlod_bounds",
+   "scene_look/hlod_tree"
+  ]
  },
  "game-dev/worlds-and-level-development/level-design-puzzles": {
   "concept": "Teach an idea safely, test it, then twist it.",
@@ -1670,7 +1841,21 @@
   "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "said_as": "bullet hole decal stretched smeared corner wall"
+  "said_as": "bullet hole decal stretched smeared corner wall",
+  "exams": [
+   "decal_spots/decal_layers",
+   "decal_spots/decal_lift",
+   "foliage_card/decal_layers",
+   "foliage_card/decal_lift",
+   "fracture_prop/decal_layers",
+   "fracture_prop/decal_lift",
+   "kit_2m/decal_layers",
+   "kit_2m/decal_lift",
+   "kit_floor/decal_layers",
+   "kit_floor/decal_lift",
+   "terrain_map/decal_layers",
+   "terrain_map/decal_lift"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/procedural-materials": {
   "concept": "Fixes energy loss and dark rings in rough matte materials at about 3 times the evaluation cost. Consider it for clay, dust and stone.",
@@ -1724,7 +1909,12 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "baked_asset/shadow_cascades",
+   "baked_scene/shadow_cascades",
+   "scene_look/shadow_cascades"
+  ]
  },
  "game-dev/materials-and-rendering/rendering-pipeline/global-illumination": {
   "concept": "Bake static rooms and add reflection probes; use live light only where it changes. Move light probes out of walls and refresh them faster after a sudden change.",
@@ -1745,7 +1935,12 @@
    "24b3555cbebfca042cfaf271a86cc6a8685e2fac9a4a1ef25719a16f958ddc82",
    "bcb16e254953dc3373f695479e494bf12c1c85975793b9c7c6b2213d19224a4c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "baked_asset/probe_cover",
+   "baked_scene/probe_cover",
+   "scene_look/probe_cover"
+  ]
  },
  "game-dev/materials-and-rendering/rendering-pipeline/anti-aliasing": {
   "concept": "Temporal smoothing must read the old image where the point was: old position = position - motion vector. Every moving object, bone and scrolling material must write one.",
@@ -1782,7 +1977,21 @@
   "sources": [],
   "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)",
-  "said_as": "screen goes dark bright sun in view auto exposure too dark eye adaptation"
+  "said_as": "screen goes dark bright sun in view auto exposure too dark eye adaptation",
+  "exams": [
+   "baked_asset/exposure_clamp",
+   "baked_asset/post_budget",
+   "baked_asset/scene_keys",
+   "baked_asset/tone_mapping",
+   "baked_scene/exposure_clamp",
+   "baked_scene/post_budget",
+   "baked_scene/scene_keys",
+   "baked_scene/tone_mapping",
+   "scene_look/exposure_clamp",
+   "scene_look/post_budget",
+   "scene_look/scene_keys",
+   "scene_look/tone_mapping"
+  ]
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement": {
   "concept": "Use key, fill and rim, and give each light a visible source.",
@@ -1937,7 +2146,14 @@
   "test": "At least four usable takes per action.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_reload/stage_count",
+   "audio_reload/stages_apart",
+   "audio_reload/stages_differ",
+   "audio_reload/stages_not_copied",
+   "audio_reload/stages_sharp"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/material-acoustics": {
   "concept": "Limiting contact force and varying pressure made scraping and rolling sounds most believable to listeners. Drive scrape sounds from contact force and speed, not a loop.",
@@ -1946,7 +2162,13 @@
   "sources": [
    "00b78d3769f9e338dce69f82fa7cebba96458a3b0e39cb42d520cedaf8560d2e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_engine/brightness_rises",
+   "audio_engine/engine_tone",
+   "audio_engine/exhaust_body",
+   "audio_engine/pitch_rises"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/synthesis": {
   "concept": "6,000 synthetic clips in 30 categories; footsteps use physically informed plus additive synthesis. License not stated. Combine a thud and a texture layer for footsteps; do not train on it until the license is clear.",
@@ -1955,7 +2177,11 @@
   "sources": [
    "41effa5cf014fc76f8fad5d3729c2d17eaacd44f0fef123362a7d170a640c35f"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_toy/audible",
+   "audio_toy/quick_start"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/transient-design": {
   "concept": "The first 20 ms decides punch; shape it apart from the body.",
@@ -1964,6 +2190,12 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "audio_shot/bright_crack",
+   "audio_shot/decay_in_range",
+   "audio_shot/highs_fade_first",
+   "audio_shot/low_punch",
+   "audio_shot/sharp_attack",
+   "audio_shot/wide_band",
    "impact/fast_attack",
    "impact/heard_on_phone_speaker"
   ],
@@ -1976,7 +2208,13 @@
   "sources": [
    "d712f0c3aacaf7b796df15e3c107c08b225aeef746b8faf92d01c7655fc08b93"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_bird/level_moves",
+   "audio_bird/pauses_and_air",
+   "audio_bird/pitch_moves",
+   "audio_bird/tonal_calls"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/sound-variation": {
   "concept": "30 listeners rated learned variations above simple procedural ones, but real recordings scored best. Record several real takes first, then vary them. Generated effects also come as several variations; keep the files, because the model that made them can be withdrawn.",
@@ -2902,7 +3140,39 @@
    "c2cad1af0d0242f06c9a74e7b778c197a28a6925b4ddf2ecf80a75a4406131ef"
   ],
   "updated": "2026-12-25",
-  "check": "lab/godot/lab.gd"
+  "check": "lab/godot/lab.gd",
+  "exams": [
+   "decal_spots/chunk_count",
+   "decal_spots/chunks_closed",
+   "decal_spots/chunks_do_not_overlap",
+   "decal_spots/inner_faces",
+   "decal_spots/volumes_add_up",
+   "foliage_card/chunk_count",
+   "foliage_card/chunks_closed",
+   "foliage_card/chunks_do_not_overlap",
+   "foliage_card/inner_faces",
+   "foliage_card/volumes_add_up",
+   "fracture_prop/chunk_count",
+   "fracture_prop/chunks_closed",
+   "fracture_prop/chunks_do_not_overlap",
+   "fracture_prop/inner_faces",
+   "fracture_prop/volumes_add_up",
+   "kit_2m/chunk_count",
+   "kit_2m/chunks_closed",
+   "kit_2m/chunks_do_not_overlap",
+   "kit_2m/inner_faces",
+   "kit_2m/volumes_add_up",
+   "kit_floor/chunk_count",
+   "kit_floor/chunks_closed",
+   "kit_floor/chunks_do_not_overlap",
+   "kit_floor/inner_faces",
+   "kit_floor/volumes_add_up",
+   "terrain_map/chunk_count",
+   "terrain_map/chunks_closed",
+   "terrain_map/chunks_do_not_overlap",
+   "terrain_map/inner_faces",
+   "terrain_map/volumes_add_up"
+  ]
  },
  "game-dev/physics-and-vehicles/physics-destruction/stability": {
   "concept": "Explicit Euler gains energy on a damped spring at 1/100 s; semi-implicit Euler stays stable at the same cost. RK4 is not automatically better.",
@@ -3008,7 +3278,17 @@
    "5170b6476dc41cc183058112328896e4db4055077058480273ecd980667d551f",
    "864eea88db524ef53dacc7483a28bd0437b8e593fa363eff6831a6006ee4e6e4"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "cloak/cloth_mask",
+   "cloak/cloth_proxies",
+   "face_cloth/cloth_mask",
+   "face_cloth/cloth_proxies",
+   "face_simple/cloth_mask",
+   "face_simple/cloth_proxies",
+   "hair_cards/cloth_mask",
+   "hair_cards/cloth_proxies"
+  ]
  },
  "game-dev/physics-and-vehicles/soft-simulation/ropes": {
   "concept": "Use short segments with distance limits and extra sub-steps.",
@@ -3821,7 +4101,12 @@
   "sources": [
    "035b82590b3bbfc9b62134fa90200eff00d2cd16e1f6c50c3a27ab348b194b3d"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "baked_asset/occluders",
+   "baked_scene/occluders",
+   "scene_look/occluders"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/streaming": {
   "concept": "Load ahead by speed times load time plus a margin, not by a fixed distance.",

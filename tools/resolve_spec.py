@@ -1,6 +1,6 @@
 """Turn a short asset request into one full spec: every number a maker or grader needs, each with the rule it came from.
 python3 tools/resolve_spec.py REQUEST.json|- [-o resolved_spec.json]    exit 0 resolved (warnings on stderr), exit 2 invalid and nothing written
-Request: asset (required), genre, style, kind, engine, parts [names], slots {name: class or {field: value}}, actions [names], sounds [names], overrides {"dotted.path": value}, notes (ignored).
+Request: asset (required), genre, style, reality real|toy|stylized, reference_brief {sizes in meters, references, traits}, kind, engine, parts [names], slots {name: class or {field: value}}, actions [names], sounds [names], overrides {"dotted.path": value}, notes (ignored).
 Order: request > style > genre profile > ontology > safe fallback. A style replaces the look only; budgets, blending, clips and sound stay with the genre.
 Leaf: {"value", "source": explicit|inferred, "from": request:PATH | style:ID#RULE | profile:ID#RULE | ontology:FILE#RULE | assets:ID | fallback:RULE}. plain(spec) keeps the values only.
 Frames are whole numbers from 0; windows include both ends. A clip runs from frame 0 to last_key_frame at its own fps.
@@ -8,12 +8,18 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  section: where its values go ("geometry" -> geometry.*, "" -> full paths); fields: PATH -> type and limits (left out: the type of the default value counts)
  defaults, by_profile.ID: {set, status, source}; rules: [{id, set, status, source, and conditions: match words of the asset, kinds, modes, profiles}]; later wins: defaults, rules in order, by_profile, genre profile
  match picks one rule per name: highest rank, then longest keyword, then furthest right; the same keyword in two rules is refused
+ reality_alignment.json also has archetypes (one set of numbers per material, sound, motion and so on), picks (the first row that fits chooses one per slot, sound, clip and discipline) and under (values below the archetype)
+ reality: request > toy word in the name > genre > real. A toy also gets the toy look; the toy look alone does not make a toy. Archetype null = no rule fits: not graded, never a pass. Another choice: overrides {"reality_alignment.audio.sounds.NAME.archetype": "toy_arcade_sfx"}
+ reference_brief follows harness/schemas/reference_brief.schema.json; it is never opened or fetched. The command warns on stderr when a local reference is missing.
+ characters.*, environment.* and rendering.* : null = not graded, and rendering declares settings, never a look. environment.piece, characters.face.standard under overrides bring their own numbers; a toy environment has no kit grid
+ COLOR_0 has one meaning per asset: material masks, wind or cloth pins. Foliage is therefore single_asset_orm. A baked lightmap brings TEXCOORD_1, except on terrain
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;DATA=R/'harness'
-KEYS=('asset','genre','style','kind','engine','parts','slots','actions','sounds','overrides','notes');TOP={'genre':'profile'} # request keys and the field each one sets
+KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','overrides','notes');TOP={'genre':'profile','reality':'reality_alignment.target'} # request keys and the field each one sets
 LOOK=('preset','roughness_rule','roughness_range','roughness_std_min','metallic','metal_share_max','f0_srgb_min','wear_exposes_metal','albedo_srgb','normal_required','bevel_mm','wear','grime','tint_srgb')
 STATUS=('tested','documented','starting_point');DROP={'sk','sm','m','t','ucx','lod'};NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
+PART=dict(fabrication='fabrication.slots.x.',audio='audio.sounds.x.',motion='motion.clips.x.') # archetypes chosen per name; the others are chosen once per spec
 class SpecError(ValueError):
  """All problems at once in .errors: [{code, path, message}]."""
  def __init__(self,errors):self.errors=errors;super().__init__('; '.join(f"{e['path']}: {e['message']}" for e in errors))
@@ -60,6 +66,40 @@ def wrong(v,f):
  if t in('sizes','color'):
   n,lo,hi=(3,0,255) if t=='color' else (f['length'],lo,hi);return None if isinstance(v,list) and len(v)==n and all(num(x) and lo<=x<=hi and (t!='color' or type(x) is int) for x in v) else ('type',f'needs {n} numbers from {lo} to {hi}'+(' (whole)' if t=='color' else ''))
  return 'type',f'unknown field type {t}'
+# ---- a small JSON Schema reader for the reference brief
+KIND=dict(object=dict,array=list,string=str);SCHEMA={'$schema','$id','title','description','type','additionalProperties','properties','required','minProperties','items','maxItems','minLength','maxLength','pattern','minimum','maximum','enum','oneOf','anyOf'}
+def readable(s,at,bad):
+ """Report every part of a schema that conform() would not check."""
+ if not isinstance(s,dict) or s.get('type') not in(*KIND,'number'):return bad(at,'needs a type: object, array, string or number')
+ if set(s)-SCHEMA:bad(at,'schema keywords that are not supported: '+', '.join(sorted(set(s)-SCHEMA)))
+ if s['type']=='object' and s.get('additionalProperties') is not False:bad(at,'an object needs additionalProperties false')
+ for k in('oneOf','anyOf'):
+  if any(set(x)!={'required'} for x in s.get(k,[])):bad(at,k+' may only hold {required: [...]}')
+ try:re.compile(s.get('pattern',''))
+ except re.error:bad(at,'the pattern cannot be read')
+ for k,x in s.get('properties',{}).items():readable(x,f'{at}.{k}',bad)
+ if s['type']=='array':readable(s.get('items'),at+'[]',bad)
+def conform(v,s,at,err):
+ """Check v against a schema. Messages never repeat what was given: it may be a private path."""
+ t=s['type'];what=s.get('description','')
+ if not(num(v) if t=='number' else isinstance(v,KIND[t])):return err('type',at,'needs '+dict(object='an object',array='a list',string='a text',number='a number')[t]+(': '+what if what else ''))
+ if t=='number' and not s.get('minimum',-math.inf)<=v<=s.get('maximum',math.inf):err('range',at,f"must be from {s.get('minimum')} to {s.get('maximum')}")
+ if t=='string':
+  if not s.get('minLength',0)<=len(v)<=s.get('maxLength',math.inf):err('range',at,f"needs {s.get('minLength',0)} to {s.get('maxLength')} characters")
+  elif 'enum' in s and v not in s['enum']:err('value',at,'use one of: '+', '.join(s['enum']))
+  elif 'pattern' in s and not re.fullmatch(s['pattern'],v):err('value',at,'needs '+what)
+ if t=='array':
+  if len(v)>s.get('maxItems',math.inf):return err('range',at,f"has more than {s['maxItems']} entries")
+  for i,x in enumerate(v):conform(x,s['items'],f'{at}[{i}]',err)
+ if t=='object':
+  P=s['properties'];n=lambda G:', '.join(' and '.join(x['required']) for x in G);has=lambda G:sum(set(x['required'])<=set(v) for x in G)
+  if set(v)-set(P):err('unknown_key',at,'has a key it does not know; allowed: '+', '.join(P))
+  for k in s.get('required',[]):k in v or err('missing',f'{at}.{k}','is required')
+  if len(v)<s.get('minProperties',0):err('missing',at,'needs at least one of: '+', '.join(P))
+  if 'oneOf' in s and has(s['oneOf'])!=1:err('conflict' if has(s['oneOf']) else 'missing',at,'needs exactly one of: '+n(s['oneOf']))
+  if 'anyOf' in s and not has(s['anyOf']):err('missing',at,'needs at least one of: '+n(s['anyOf']))
+  for k in P:
+   if k in v:conform(v[k],P[k],f'{at}.{k}',err)
 def like(d):
  """A field description guessed from its default value, for data files that give none."""
  if type(d) is bool:return dict(type='bool')
@@ -72,11 +112,11 @@ def like(d):
 def field(D,path):
  """The declared field of a dotted path; one * in the data stands for one name."""
  if path in D['fields']:return D['fields'][path]
- p=path.split('.');n=1 if p[0]=='slots' else 2 if p[:2] in(['animation','clips'],['audio','sounds']) else 0;return D['fields'].get('.'.join([*p[:n],'*',*p[n+1:]])) if n and len(p)>n+1 else None
+ p=path.split('.');n=1 if p[0]=='slots' else 2 if p[:2] in(['animation','clips'],['audio','sounds']) else 3 if p[0]=='reality_alignment' and p[1:3] in(['fabrication','slots'],['audio','sounds'],['motion','clips']) else 0;return D['fields'].get('.'.join([*p[:n],'*',*p[n+1:]])) if n and len(p)>n+1 else None
 # ---- data files
 @functools.lru_cache(8)
 def _load(root):
- E=[];D=dict(onto={},prof={},fields={},rule={},home={},styles={});bad=lambda at,m:E.append(dict(code='data',path=at,message=m))
+ E=[];D=dict(onto={},prof={},fields={},rule={},home={},styles={},pick={});bad=lambda at,m:E.append(dict(code='data',path=at,message=m))
  def checked(at,r):
   if not isinstance(r,dict) or not isinstance(r.get('set'),dict) or r.get('status') not in STATUS or not isinstance(r.get('source'),str) or not r['source'].strip():bad(at,'a rule needs set, a source and a status: '+', '.join(STATUS));return False
   return True
@@ -111,6 +151,25 @@ def _load(root):
    for w in a['aliases']:
     for k in forms(w):
      if D.setdefault('known',{}).setdefault(k,a) is not a:bad('assets:'+a['id'],f"alias {' '.join(k)!r} is also in {D['known'][k]['id']}")
+ RA=D['onto'].get('reality_alignment',{});tag='ontology:reality_alignment#' # archetypes, under and picks, grouped by discipline
+ for i,r,g in [(a,r,'arch') for a,r in RA.get('archetypes',{}).items()]+[(r.get('id','?'),r,'under') for r in RA.get('under',[])]+[(r.get('id','?'),r|{'set':{}},'rows') for r in RA.get('picks',[])]:
+  d,_,a=i.removeprefix('pick.').partition('.');at='reality_alignment.'+PART.get(d,d+'.')
+  if not checked(tag+i,r):continue
+  if tag+i in D['rule']:bad(tag+i,'this id is used twice')
+  D['rule'][tag+i]=r;D['home'][tag+i]=at[:-1];P=D['pick'].setdefault(d,dict(arch={},under=[],rows=[],index={},longest=1,keys=[k[len(at)-('.x.' in at):].lstrip('.') for k in D['fields'] if k.startswith(at.replace('.x.','.*.')) and not k.endswith('.archetype')]))
+  for k in r['set']:k in P['keys'] or bad(tag+i,k+' is not a declared field')
+  if g=='arch':P[g][a]=r;continue
+  P[g].append(r)
+  if g=='rows' and r.get('archetype') not in P['arch']:bad(tag+i,'needs a known archetype')
+  for w in r.get('match',[]):
+   for k in forms(w):
+    if P['index'].setdefault(k,r) is not r:bad(tag+i,f"keyword {' '.join(k)!r} is also in {P['index'][k]['id']}")
+    P['longest']=max(P['longest'],len(k))
+ for k,f in D['fields'].items():
+  if k.startswith('reality_alignment.') and k.endswith('.archetype'):f['values']=sorted(D['pick'].get(k.split('.')[1],{'arch':()})['arch']) or [None]
+ p=pathlib.Path(root)/'schemas/reference_brief.schema.json'
+ try:D['brief']=json.loads((p if p.exists() else DATA/'schemas/reference_brief.schema.json').read_text());readable(D['brief'],'reference_brief.schema',bad)
+ except ValueError as e:bad(p.name,f'not JSON: {e}')
  for n,p in files('profiles'):
   D['prof'][n]=p;ids=set()
   for g in('rules','by_class'):
@@ -160,7 +219,7 @@ def resolve(request,data=None):
    smooth(at,v);v=[round(max(0,v-lim['scalar_spread']),4),round(min(1,v+lim['scalar_spread']),4)]
   if path in X:return None if same(X[path][0],v) else err('conflict',at,f'{path} is also given as {json.dumps(X[path][0])[:80]} by {X[path][1][8:]}; keep one')
   f=field(D,path);m=wrong(v,f) if f else None
-  if m:return err(m[0],at,(f"unknown {'genre' if path=='profile' else path.split('.')[-1]} {json.dumps(v)[:80]}; " if m[0]=='value' else '')+m[1])
+  if m:return err(m[0],at,(f"unknown {dict(profile='genre').get(path,'reality' if path==TOP['reality'] else path.split('.')[-1])} {json.dumps(v)[:80]}; " if m[0]=='value' else '')+m[1])
   if path.startswith('slots.') and path.endswith('.roughness_range') and not wide:smooth(at,v[0])
   X[path]=(v,'request:'+at)
  def names(key):
@@ -174,8 +233,12 @@ def resolve(request,data=None):
  if 'asset' not in q:err('missing','asset','name the asset to make, such as "tactical_truck"');name=''
  elif not isinstance(name,str) or len(name)>200 or not re.search('[A-Za-z0-9]',name):err('type','asset','needs a name with letters or digits, at most 200 characters');name=''
  else:X['asset']=(name,'request:asset')
- for k in('genre','style','kind','engine'):
+ for k in('genre','style','reality','kind','engine'):
   if k in q:give(k,q[k],k)
+ bf=q.get('reference_brief',{});BL=D['rule']['ontology:reality_alignment#brief']['set'];n=len(E)
+ if isinstance(bf,dict) and len(json.dumps(bf,ensure_ascii=False).encode('utf-8','surrogatepass'))>BL['brief_bytes_max']:err('range','reference_brief',f"is larger than {BL['brief_bytes_max']} bytes; keep it to short notes and links")
+ else:conform(bf,D['brief'],'reference_brief',err)
+ if len(E)>n:bf={}
  parts,actions,sounds=map(names,('parts','actions','sounds'));given=q.get('slots',{});ov=q.get('overrides',{})
  if not isinstance(given,dict):err('type','slots','needs {name: class or {field: value}}');given={}
  if not isinstance(ov,dict):err('type','overrides','needs {"dotted.path": value}');ov={}
@@ -207,7 +270,11 @@ def resolve(request,data=None):
  if not P and 'genre' not in q and 'profile' not in X:warn('no_genre','genre','no genre given, so budgets are general; use one of: '+', '.join(sorted(D['prof'])))
  mm=match(name,M,kind);modes=[(A['defaults']['set']['material_mode'],'ontology:assets#defaults')]+[(r['set']['material_mode'],'ontology:assets#'+r['id']) for r in A['rules'] if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])]
  if mm and 'material_mode' in mm['set'] and kind=='environment':modes.append((mm['set']['material_mode'],'ontology:materials#'+mm['id']))
- modes+=[(r['set']['material_mode'],f"profile:{prof}#{r['id']}") for r in (P or {}).get('rules',[]) if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])];mode=own('material_mode',*modes[-1])
+ modes+=[(r['set']['material_mode'],f"profile:{prof}#{r['id']}") for r in (P or {}).get('rules',[]) if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])]
+ EN=D['onto'].get('environments') if {'characters','environments','rendering'}<=set(D['onto']) else None;piece=X.get('environment.piece');said=lambda k:X[k][0] if k in X else None;toyish=said('reality_alignment.target') or (match(name,D['onto']['reality_alignment'],kind) or {'set':{}})['set'].get('target')
+ leafy=piece[0]=='foliage' if piece else EN and toyish!='toy' and (match(name,EN,kind) or {}).get('id')=='piece.foliage'
+ if leafy and modes[-1][0]=='master_material_blend' and said('geometry.mask_source')!='texture':modes.append(('single_asset_orm','ontology:environments#piece.foliage')) # COLOR_0 holds the wind, so no masks
+ mode=own('material_mode',*modes[-1])
  def fits(r,o=None):return kind in r.get('kinds',[kind]) and mode in r.get('modes',[mode]) and ('profiles' not in r or prof in r['profiles']) and ('match' not in r or o is not None and match(name,o,kind) is r)
  def put(st,src,sec=''):
   for k,v in st.items():
@@ -222,8 +289,19 @@ def resolve(request,data=None):
   if prof in o['by_profile']:put(o['by_profile'][prof]['set'],f'ontology:{n}#by_profile.{prof}',o['section'])
  for r in (P or {}).get('rules',[]):
   if fits(r):put(r['set'],f"profile:{prof}#{r['id']}")
- for path in ('style','animation.fps','geometry.nanite','geometry.blend_modes_allowed'):
+ for path in ('style','animation.fps','geometry.nanite','geometry.blend_modes_allowed','reality_alignment.target'):
   if path in X:own(path)
+ # ---- real, toy or stylized: one toy word makes this asset a toy, not the world around it
+ RT='reality_alignment.';FB=RT+'fabrication.';F0='ontology:reality_alignment#';none=F0+'defaults';toy,tsrc_=rule('reality_alignment','toy');target,tsrc=L[RT+'target']['value'],L[RT+'target']['from'];stated=RT+'target' in X
+ gt=next((r['set']['target'] for r in D['onto']['reality_alignment']['rules'] if prof in r.get('profiles',[]) and 'target' in r['set']),'real');world=gt if tsrc==F0+'target.toy_word' else target;molded=target=='toy' and 'style' not in X and L['style']['value']!=toy['style']
+ if molded:leaf('style',toy['style'],tsrc,stated)
+ # ---- a piece or face standard asked for by name brings its numbers; a toy environment has no kit grid
+ if EN:
+  if piece or target=='toy' and kind=='environment':
+   for i in('piece.none',*['pivot.prop']*(kind=='prop'),*['piece.'+str(said('environment.piece'))]*bool(said('environment.piece')),*['kit.toy']*(target=='toy')):put(*rule('environments',i),'environment')
+  if L['environment.piece']['value']=='terrain':put(*rule('rendering','baked.terrain'),'rendering')
+  if 'characters.face.standard' in X:
+   for i in dict(arkit_52=('face.simple','face.arkit','face.arkit_mouths'),simple_17=('face.simple',)).get(said('characters.face.standard'),('face.not_human',)):t=rule('characters',i);put({k:v for k,v in t[0].items() if k.startswith(('face.','eyes.')[:1+bool(said('characters.face.standard'))])},t[1],'characters')
  # ---- slots
  K=dict(known['slots']) if known else {};fresh={}
  if not known and not parts:
@@ -232,7 +310,7 @@ def resolve(request,data=None):
    if (kind=='prop' or kind=='environment') and mm:fresh[s]=mm['set']['class'],'ontology:materials#'+mm['id']
    elif c:fresh[s]=c,dsrc
    else:fresh[s]=None
- slots=sorted(set(parts or [*K,*fresh])|{s for s in given if NAME.fullmatch(s)});slug=re.sub(r'^(SK|SM|M|T)_','',re.sub(r'\W+','_',name).strip('_')) or 'asset';style=X.get('style')
+ slots=sorted(set(parts or [*K,*fresh])|{s for s in given if NAME.fullmatch(s)});slug=re.sub(r'^(SK|SM|M|T)_','',re.sub(r'\W+','_',name).strip('_')) or 'asset';style=X.get('style') or ((toy['style'],'') if molded else None)
  for s in slots:
   p=f'slots.{s}.';x=lambda k:X[p+k][0] if p+k in X else None;pre=x('preset');pr=rule('materials','preset.'+pre) if pre else ({},'')
   if s in K:c=K[s]['class'],ksrc
@@ -287,6 +365,43 @@ def resolve(request,data=None):
   p=f'audio.sounds.{a}.';r=match(a,S);k=(r['set']['kind'],'ontology:audio#'+r['id']) if r else (fall('unknown_sound')[0]['kind'],'fallback:unknown_sound')
   if not r and p+'kind' not in X:warn('unknown_sound','sounds',f'no audio rule knows {a!r}, so it is a mono one shot; set audio.sounds.{a}.kind if that is wrong')
   t=rule('audio','class.'+own(p+'kind',*k));put(t[0],t[1],p[:-1])
+ # ---- reality alignment: one archetype per slot, clip, sound and shared discipline
+ def lay(d,at,name=None,tgt=world,asked=None,**has):
+  g=D['pick'][d];at=RT+at;has|=dict(targets=tgt,kinds=kind,profiles=prof);hit=match(name,g,kind) if name else None;ok=lambda r:all(v in r[k] for k,v in has.items() if k in r) and ('match' not in r or r is hit) and (stated or not r.get('stated')) and ('names' not in r or any((w,) in forms(n) for w in words(name) for n in r['names']))
+  a=next(((r['archetype'],F0+r['id']) for r in g['rows'] if ok(r)),(None,none));S={k:(v,F0+r['id']) for r in g['under'] if ok(r) for k,v in r['set'].items()}
+  if asked:leaf(at+'archetype',*asked,True);a=asked[0]
+  else:a=own(at+'archetype',*a)
+  if a:S|={k:(v,F0+d+'.'+a) for k,v in g['arch'][a]['set'].items()}
+  for k in g['keys']:own(at+k,*S.get(k,(None,none)))
+  return a
+ up=own(FB+'up_axis',L[FB+'up_axis']['value'],L[FB+'up_axis']['from']);first=next((s for w in('hull','body','receiver','surface') for s in slots if w in words(s)),slots[0]);asked=X.get(FB+'archetype');mold='miniature_injection_molded'
+ for s in slots:
+  p=f'{FB}slots.{s}.';mine=X.get(p+'archetype');both=asked and s==first
+  if both and mine and mine[0]!=asked[0]:err('conflict',mine[1][8:],f'differs from {FB}archetype, which names the material of slot {s}; keep one')
+  a=lay('fabrication',p[len(RT):],s,target,asked if both and not mine else None,classes=L[f'slots.{s}.class']['value']);b=f'slots.{s}.bevel_mm'
+  if s==first:m=L[p+'archetype'];own(FB+'archetype',m['value'],m['from']);small=target=='toy' or a==mold
+  if target=='toy' or a==mold:leaf(b,toy['bevel_mm'],tsrc_)
+  elif a=='full_scale_stamped_metal' and kind=='vehicle' and target=='real' and L[b]['from']=='ontology:materials#class.painted':t=rule('reality_alignment','vehicle_bevel');leaf(b,t[0]['bevel_mm'],t[1])
+  if up is None:
+   for k in('wear_bottom','wear_top','grime_height_m'):
+    if X.get(p+k,(0,))[0]:err('conflict',X[p+k][1][8:],f'needs an up side: set {FB}up_axis to "+Y", or leave it out')
+    else:leaf(p+k,None if k=='grime_height_m' else 0,L[FB+'up_axis']['from'],FB+'up_axis' in X)
+  lo,hi=L[f'slots.{s}.roughness_range']['value'];Z=[k for k in(p+'zone_'+z for z in('tread','sidewall','shoulder','hub')) if L[k]['value'] is not None];out_=[k for k in Z if not lo<=L[k]['value']<=hi]
+  for k in out_:
+   if k in X:err('range',X[k][1][8:],f'is a roughness and must lie inside the band of the slot, {lo:g} to {hi:g}')
+  if out_:
+   for k in Z:k in X or leaf(k,None,none)
+ if small:
+  for k,v in toy.items():k.startswith('fabrication.') and leaf(RT+k,v,tsrc_)
+ for a in sorted({*C,*actions}):lay('motion',f'motion.clips.{a}.',a,target)
+ for a in sorted({*(known['sounds'] if known else []),*sounds}):lay('audio',f'audio.sounds.{a}.',a,target,delivery=L[f'audio.sounds.{a}.kind']['value'])
+ for d in('vfx','lighting','ui','level','dialogue'):
+  a=lay(d,d+'.',None,target if d=='vfx' else world)
+  if d=='lighting' and a and (RT+'lighting.archetype' in X or world=='toy' and gt!='toy'):
+   for k,v in D['pick'][d]['arch'][a]['scene'].items():leaf('scene_lookdev.'+k,v,F0+d+'.'+a)
+ if target!='toy' and L['style']['value']==toy['style']:warn('look_only','style',f'the toy look alone does not make a toy: size, sound and motion stay {target}; add "reality": "toy" to make one')
+ for k in('length','width','height'):v=bf.get('dimensions_m',{}).get(k);k='reference_brief.dimensions_m.'+k;leaf(k,v,'request:'+k if v else none,bool(v))
+ for k in('references','functional_anchors','must_have','must_avoid'):leaf('reference_brief.'+k,bf.get(k,[]),'request:reference_brief.'+k if k in bf else none,k in bf)
  # ---- the request wins, then everything must fit together
  for path,(v,at) in X.items():
   if path in L:
@@ -294,6 +409,41 @@ def resolve(request,data=None):
    if m:err(m[0],at[8:],m[1])
    else:leaf(path,v,at,True)
   else:g=[k for k in L if k.startswith(path+'.')];err('unknown_path',at[8:][:200],'is a group, set one field, such as '+g[0] if g else 'no such field in this spec; '+(near(path,L).split(' use one')[0] if difflib.get_close_matches(path[:200].lower(),L,1,.5) else 'fields start with '+', '.join(sorted({k.split('.')[0] for k in L if '.' in k})))+(' (add a new slot under slots or parts first)' if path.startswith('slots.') else ''))
+ # ---- the brief against the spec
+ z=max(bf.get('dimensions_m',{}).values(),default=None);lo,hi=L[FB+'size_m']['value']
+ if z and not lo<=z<=hi:err('scale','reference_brief.dimensions_m',f"the longest side is {z:g} m, but a {target} {kind} is {lo:g} to {hi:g} m; dimensions are in meters, so check the unit"+(', add "reality": "toy" for a toy' if z<lo and target!='toy' else ', or leave out the toy reality' if z>hi and target=='toy' else '')+f', or set {FB}size_m under overrides')
+ norm=lambda t:' '.join(t.casefold().split());avoid=bf.get('must_avoid',[]);A_=[norm(t) for t in avoid]
+ for k in('must_have','functional_anchors'):
+  for i,t in enumerate(bf.get(k,[])):
+   if norm(t) in A_:err('conflict',f'reference_brief.{k}[{i}]',f'is also in must_avoid[{A_.index(norm(t))}]; keep one')
+ W_=[set(words(t)) for t in avoid]
+ for path in sorted(k for k in L if k.startswith(RT) and k.endswith('.traits')) if avoid else []:
+  T=L[path]['value'] or [];hit=[t for t in T if any(w and (w<=set(words(t)) or w>=set(words(t))) for w in W_)]
+  if hit and path not in X:warn('brief_wins',path,'left out because the brief avoids it: '+', '.join(hit));leaf(path,[t for t in T if t not in hit] or None,'request:reference_brief.must_avoid',True)
+ h,m=L[RT+'level.doorway_height_m']['value'],L['gameplay.doorway_min_m']['value'][1]
+ if h is not None and h<m and RT+'level.doorway_height_m' not in X:leaf(RT+'level.doorway_height_m',m,L['gameplay.doorway_min_m']['from']) # a game with taller doors gets taller doors
+ elif h is not None and h<m:err('conflict',RT+'level.doorway_height_m',f'{h:g} m is lower than the smallest doorway the game allows, gameplay.doorway_min_m ({m:g} m)')
+ # ---- lightmap UVs, vertex colors, face names and shadow splits
+ if EN:
+  V=lambda k:L[k]['value'];at=lambda *K:next((X[k][1][8:] for k in K if k in X),K[0]);bake,uv,std,req='rendering.lightmap.baked','geometry.uv_sets_required','characters.face.standard','characters.face.shapes_required';cas,spl='rendering.shadows.cascades','rendering.shadows.splits'
+  if V(bake) and 'TEXCOORD_1' not in V(uv):
+   if uv not in X:leaf(uv,V(uv)+['TEXCOORD_1'],L[bake]['from'])
+   elif bake in X:err('conflict',at(uv),f'a baked lightmap needs TEXCOORD_1: add it, or set {bake} to false')
+   else:leaf(bake,False,L[uv]['from'])
+  use=[k for k,on in(('geometry.mask_source (material masks)',V('geometry.mask_channels_required') and V('geometry.mask_source')=='COLOR_0'),('environment.foliage.wind_channels (wind)',V('environment.piece')=='foliage'),('characters.cloth.pin_channel (cloth pins)',V('characters.cloth.required'))) if on]
+  if len(use)>1:err('conflict',at('material_mode','geometry.mask_source','geometry.mask_channels_required','environment.piece','characters.cloth.required'),f"COLOR_0 can hold one meaning, but is asked for by {' and '.join(use)}; use material_mode single_asset_orm, put the masks in a texture (geometry.mask_source \"texture\"), or make two assets")
+  names_=V(req) or []
+  if V(std) and not names_:err('conflict',at(req,std),f'{std} {V(std)} needs its list of names; leave {req} out, or set {std} to null')
+  elif V(std)=='arkit_52' and len(names_)<52:err('conflict',at(req,std),f'arkit_52 needs all 52 names, not {len(names_)}; leave {req} out, or set {std} to "simple_17" for a shorter list')
+  for k in[k for k in L if k.startswith('characters.face.visemes.') and not set(V(k) or [])<=set(names_)]: # a mouth can only use shapes the face must have
+   if k in X:err('conflict',at(k),f'uses shapes that are not in {req}')
+   else:leaf(k,None,L[req]['from'])
+  for k in('characters.hair.alpha_modes','environment.foliage.alpha_modes'):
+   ok=[x for x in V(k) if x in V('geometry.blend_modes_allowed')]
+   if k not in X and ok and ok!=V(k):leaf(k,ok,L['geometry.blend_modes_allowed']['from'])
+  if spl not in X and V(cas)!=4:leaf(spl,None,L[cas]['from'])
+  elif V(spl) and V(cas)!=4:err('conflict',at(spl),f'three splits belong to 4 cascades, not {V(cas)}')
+  elif V(spl) and V(spl)!=sorted(set(V(spl))):err('conflict',at(spl),'splits must rise')
  G=lambda k:L['geometry.'+k]['value'];need=len(G('uv_sets_required'))
  if need>G('uv_sets_max') and 'geometry.uv_sets_max' not in X:leaf('geometry.uv_sets_max',need,L['geometry.uv_sets_required']['from']) # a mode asked for by name brings its UV sets
  if need>G('uv_sets_max'):err('conflict','geometry.uv_sets_max',f"{need} UV sets are required but only {G('uv_sets_max')} allowed")
@@ -307,7 +457,7 @@ def resolve(request,data=None):
   seen[n]=s
   if L[f'slots.{s}.metallic']['value']==1 and f'slots.{s}.albedo_srgb' in X and X[f'slots.{s}.albedo_srgb'][0]:warn('metal_albedo',f'slots.{s}.albedo_srgb','this slot is metal: f0_srgb_min is the rule that counts')
  if E:raise SpecError(E)
- out=dict(schema_version='1.0',request=q,warnings=W,slots={});out['animation']={'clips':{}};out['audio']={'sounds':{}}
+ out=dict(schema_version='1.0',request=q,warnings=W,slots={});out['animation']={'clips':{}};out['audio']={'sounds':{}};out['reality_alignment']={'audio':{'sounds':{}},'motion':{'clips':{}}}
  for path,v in L.items():
   *a,z=path.split('.');d=out
   for k in a:d=d.setdefault(k,{})
@@ -337,6 +487,13 @@ def main(a):
   else:sys.stdout.write(text)
  except SpecError as e:print(*(f"ERROR {x['code']} {x['path']}: {x['message']}" for x in e.errors),sep='\n',file=sys.stderr);return 2
  except (OSError,UnicodeDecodeError) as e:print(f'ERROR file: {e}',file=sys.stderr);return 2
+ at=pathlib.Path('.') if o.request=='-' else pathlib.Path(o.request).parent
+ for i,x in enumerate(s['reference_brief']['references']['value']):
+  if 'path' in x:
+   try:n=(at/x['path']).stat().st_size
+   except OSError:n=None
+   big=load()['rule']['ontology:reality_alignment#brief']['set']['reference_bytes_warn']
+   if n is None or n>big:print(f"WARNING reference_{'missing' if n is None else 'large'} reference_brief.references[{i}].path: "+('no such file next to the request' if n is None else f'over {big//10**6} MB'),file=sys.stderr)
  for x in s['warnings']:print(f"WARNING {x['code']} {x['path']}: {x['message']}",file=sys.stderr)
  return 0
 if __name__=='__main__':sys.exit(main(sys.argv[1:]))

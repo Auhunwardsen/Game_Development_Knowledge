@@ -3,20 +3,22 @@ material_library.py IN.glb SPEC.json OUTDIR [--px N] [--slots SLOTS.json]     (r
 SPEC is a resolved spec, tagged or plain. Each slot becomes one material (material_name); all slots share the pictures T_*_BC, T_*_ORM (R occlusion, G roughness, B metal) and T_*_N (tangent space, +Y).
 T_*_MaskMap.png is the Unity mask map (R metal, G occlusion, B detail 128, A 255 minus roughness). glTF has no place for it, so it stays a separate file: import it as linear data.
 SLOTS says which faces belong to which slot: [{"rect":[u0,v0,u1,v1],"slot":"body","color":[r,g,b]}] in glTF UVs, color optional. Without it, the materials of IN.glb must already carry the names of the spec or of its slots.
-Three scales: occlusion darkens cavities; smudges, dirt and worn edges; fine bump and roughness. Knobs per slot: seed, wear, grime, tint_srgb. Wear 0 exposes no metal.
+Every size is in meters, so a truck and a toy get different detail: reality_alignment.fabrication.slots gives the width of five breakup layers (smudge, patch, scuff, chip, grain). A layer narrower than breakup_min_texels or wider than half the model is left out and listed under scale.detail_handoff: fine ones belong in a tiling detail texture in the engine.
+Dirt has three directions: wear_bottom (low parts, up to grime_height_m), wear_top (faces that look up), wear_cavity (occlusion). They say where, the slot's grime says how much. Tires get their own roughness on tread, sidewall and shoulder, hubs on wheels too. A spec without reality_alignment uses class defaults and the result says so.
+Knobs per slot: seed, wear, grime, tint_srgb. Wear 0 exposes no metal.
 Color, metal and roughness are baked through Emission, because a color bake turns metal black. Only materials, pictures and face lists change in the .glb: points, rig, clips, sockets, UCX_ hulls and detail levels stay byte for byte.
 Same input, seed and Blender build give the same pictures on the CPU. On another machine expect differences of a few steps of 255."""
 import json,pathlib,re,struct,subprocess,sys,time,zlib
 import numpy as np
 HERE=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(HERE.parent/'exams'))
 from glb import Glb
-METAL=(176,174,170);DUST=(104,92,72)
-# color in sRGB, where the roughness sits in its range (0 to 1), depth of the fine bump in texels, pattern of the bump
+METAL=(176,174,170);DUST=(112,99,77);FADE=(146,138,118);SOIL=(58,52,43) # bare metal; dried mud low down, pale dust on top, dark dirt in cavities
+# color in sRGB, where the roughness sits in its range (0 to 1), strength of the bump (1: heights as in RELIEF), pattern of the bump
 PRESETS=dict(
- tactical_metal=dict(color=(182,180,176),level=.42,bump=.42,pattern='brushed'),
- tactical_polymer=dict(color=(58,59,56),level=.5,bump=.55,pattern='stipple'),
- painted_military=dict(color=(98,100,68),level=.5,bump=.6,pattern='cast'),
- rubber_tire=dict(color=(50,49,48),level=.5,bump=.5,pattern='cast'),
+ tactical_metal=dict(color=(182,180,176),level=.42,bump=.8,pattern='brushed'),
+ tactical_polymer=dict(color=(58,59,56),level=.5,bump=.8,pattern='stipple'),
+ painted_military=dict(color=(98,100,68),level=.5,bump=1.,pattern='cast'),
+ rubber_tire=dict(color=(50,49,48),level=.5,bump=1.,pattern='cast'),
  reflective_glass=dict(color=(42,48,53),level=.33,bump=0.,pattern=None),
  toy_plastic=dict(color=(196,62,44),level=.4,bump=0.,pattern=None),
  stylized_matte=dict(color=(150,132,104),level=.5,bump=0.,pattern=None))
@@ -48,11 +50,73 @@ def assign(g,p,spec,rects):
   a,b,c_,d=r['rect'];m=(s<0)&(c[:,0]>=a)&(c[:,0]<=c_)&(c[:,1]>=b)&(c[:,1]<=d);s[m]=K.index(r['slot']);q[m]=i if r.get('color') else -1
  if (s<0).any():raise LookError(f'{(s<0).sum()} faces lie in no rectangle of the slots file')
  return s,q
+# ---- sizes in meters, from the reality_alignment section of the spec
+LAYERS=('smudge','patch','scuff','chip','grain')
+# widths of the breakup layers in meters, then how strongly dirt gathers low down, on top and in cavities. Starting points; only for specs without a reality_alignment section, and tests keep them equal to harness/ontologies/reality_alignment.json
+CLASS=dict(painted=((.25,.06,.02,.006,.0006),(.6,.3,.5)),metal=((.03,.012,.006,.003,.0002),(.1,.1,.4)),polymer=((.03,.01,.005,None,.0005),(.1,.1,.4)),tire=((.15,.05,.015,None,.001),(.6,.3,.5)),glass=((None,)*5,(0,0,0)),toy=((.02,.008,.003,None,.0002),(0,0,.1)),natural=((.5,.12,.03,None,.002),(.5,.4,.5)),other=((.1,.03,.01,None,.001),(.1,.1,.3)))
+STANDS=dict(vehicle=.9,environment=1,prop=.3,character=.5) # kinds that stand on the ground, and how high dirt climbs, in meters
+RELIEF=dict(smudge=.002,patch=.0035,scuff=.0035,chip=.0035,grain=.0035) # height of the bump (standard deviation) as a share of the layer width: 0.2 mm on 60 mm waves
+CAST=dict(scuff=.05,chip=.035,grain=.012) # the same in millimeters for the archetype cast_iron: a painted sand casting keeps a rough skin. Starting points
+FIELDS=[f'breakup_{k}_m' for k in LAYERS]+['wear_bottom','wear_top','wear_cavity','grime_height_m','zone_tread','zone_sidewall','zone_shoulder','zone_hub']
+def fabrication(spec):
+ """Sizes and wear directions of each slot, the smallest layer in texels, and a sentence that says where they come from."""
+ T=spec['slots'];F=(spec.get('reality_alignment') or {}).get('fabrication');up=F.get('up_axis') if F else '+Y' if spec.get('kind') in STANDS else None;out={}
+ if up not in('+Y',None):raise LookError(f'reality_alignment.fabrication.up_axis is {up!r}: +Y or null')
+ for k,t in T.items():
+  c=t.get('class');toy=t['preset']=='toy_plastic';b,w=CLASS['toy' if toy else 'natural' if c in('stone','wood') else c if c in CLASS else 'other'];d=dict(zip(FIELDS,(*b,*w,.02 if up and toy else STANDS[spec['kind']] if up else None,*((.95,.86,.90) if c=='tire' and not toy else (None,)*3),.55 if spec.get('kind')=='vehicle' and k=='trim' and not toy else None)))
+  if F:
+   x=F.get('slots',{}).get(k)
+   if x is None:raise LookError(f'reality_alignment.fabrication.slots lacks {k}')
+   x=dict(x);x.setdefault('grime_height_m',F.get('grime_height_m'));[x.setdefault(a,v) for a,v in (F.get('zones') or {}).items() if a in FIELDS];miss=[a for a in FIELDS[:8] if a not in x]
+   if miss:raise LookError(f"reality_alignment.fabrication.slots.{k} lacks {', '.join(miss)}")
+   d={a:x.get(a) for a in FIELDS};d['cast']=x.get('archetype')=='cast_iron'
+  for a in FIELDS:
+   v=d[a]
+   if v is not None and (isinstance(v,bool) or not isinstance(v,(int,float)) or not (0<=v<=1 if a[:5] in('wear_','zone_') else 0<v<1000)):raise LookError(f'{k}: {a} is {v!r}')
+  if not up:d.update(wear_bottom=0,wear_top=0,grime_height_m=None)
+  if not d['grime_height_m']:d['wear_bottom']=0
+  out[k]=d
+ n=(F or {}).get('breakup_min_texels',4)
+ return out,n,'reality_alignment of the spec' if F else 'no reality_alignment in the spec: class defaults for a real object'
+def smooth(t):return PRESETS[t['preset']]['bump']==0 and not (t['roughness_rule']=='varied' and t['roughness_std_min']>0)
+def depth(d,layer,w):
+ """Height of the bump of one layer in meters, as a standard deviation."""
+ return CAST[layer]/1000 if d.get('cast') and layer in CAST else RELIEF[layer]*w
+def split(d,dens,size,least):
+ """Layers that this texture can hold, and those it can't (too fine for the texels, or wider than half the model). dens: texels per meter."""
+ keep={};drop=[]
+ for k in LAYERS:
+  w=d[f'breakup_{k}_m']
+  if w is None:continue
+  if w*dens>=least and w<=size/2:keep[k]=w
+  else:drop.append(dict(layer=k,width_m=w,texels=round(w*dens,2),why='too fine: give it to a tiling detail texture' if w*dens<least else 'wider than half the model'))
+ return keep,drop
+def joined(f,n):
+ """A label for each of n points; points that share a row of f, directly or through others, get the same one."""
+ a=np.arange(n)
+ while 1:
+  b=a.copy()
+  for k in range(f.shape[1]):np.minimum.at(b,f[:,k],a[f].min(1))
+  b=b[b]
+  if (a==b).all():return a
+  a=b
+def wheels(V,F,own,nodes):
+ """Wheels found in the faces of the tire slot: center, axis, radius and half width of each. nodes: places of joints or nodes named wheel, if any."""
+ u=np.unique(F[own]);P=V[u];out=[]
+ if len(nodes):g=np.stack([np.linalg.norm(P-c,axis=1) for c in nodes]).argmin(0)
+ else: # without names: parts whose boxes touch belong together
+  i=np.unique(np.round(V/1e-5).astype(np.int64),axis=0,return_inverse=True)[1].ravel();q=joined(i[F[own]],i.max()+1)[i[u]];K,q=np.unique(q,return_inverse=True);q=q.ravel();lo=np.array([P[q==k].min(0) for k in range(len(K))]);hi=np.array([P[q==k].max(0) for k in range(len(K))]);g=joined(np.argwhere(((lo[:,None]<=hi[None])&(hi[:,None]>=lo[None])).all(2)),len(K))[q]
+ for k in np.unique(g):
+  p=P[g==k]
+  if len(p)<12:continue
+  c=(p.min(0)+p.max(0))/2;a=np.linalg.svd(p-p.mean(0),full_matrices=False)[2][2];z=(p-c)@a;r=np.linalg.norm(p-c-np.outer(z,a),axis=1).max()
+  if np.ptp(z)<1.6*r:out.append((c,a,r,np.ptp(z)/2))
+ return out
 # ---- Blender: shaders and bakes
-def surface(name,t,size,grain,rects_used):
- """One procedural material that ends in plain sockets: base color, roughness and metal, bump."""
+def surface(name,t,d,at,rects_used):
+ """One procedural material that ends in plain sockets: base color, roughness and metal, bump. d: sizes and wear of the slot in meters. at: size, ground height, texels per meter, smallest layer, turned masks."""
  import bpy
- k=PRESETS[t['preset']];metal=t['metallic']==1;wear,grime=float(t['wear'] or 0),float(t['grime'] or 0);lo,hi=t['roughness_range'];varied=t['roughness_rule']=='varied' and t['roughness_std_min']>0;flat=k['bump']==0 and not varied;m=bpy.data.materials.new(name);m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;N.clear();sock=bpy.types.NodeSocket
+ size,dens=at['size'],at['dens'];keep,_=split(d,dens,size,at['least']);k=PRESETS[t['preset']];metal=t['metallic']==1;wear,grime=float(t['wear'] or 0),float(t['grime'] or 0);lo,hi=t['roughness_range'];span=hi-lo;varied=t['roughness_rule']=='varied' and t['roughness_std_min']>0;flat=smooth(t);m=bpy.data.materials.new(name);m.use_nodes=True;N=m.node_tree.nodes;L=m.node_tree.links;N.clear();sock=bpy.types.NodeSocket
  def nd(kind,**o):
   x=N.new('ShaderNode'+kind);[setattr(x,a,v) for a,v in o.items()];return x
  def put(v,s):
@@ -62,48 +126,67 @@ def surface(name,t,size,grain,rects_used):
  add=lambda a,b:ma('ADD',a,b);mul=lambda a,b:ma('MULTIPLY',a,b);sub=lambda a,b:ma('SUBTRACT',a,b)
  def ramp(v,a,b):x=nd('MapRange',clamp=True);put(v,x.inputs[0]);x.inputs[1].default_value=a;x.inputs[2].default_value=b;return x.outputs[0]
  def mix(f,a,b,kind='MIX'):x=nd('Mix',data_type='RGBA',blend_type=kind);put(f,x.inputs[0]);put(a,x.inputs[6]);put(b,x.inputs[7]);return x.outputs[2]
- def space(stretch=(1,1,1)):
-  x=nd('Mapping');L.new(nd('TexCoord').outputs['Object'],x.inputs[0]);x.inputs['Location'].default_value=[float(v) for v in np.random.default_rng([int(t['seed']),17]).uniform(-40,40,3)*size];x.inputs['Scale'].default_value=stretch;return x.outputs[0]
- co=space()
- def noise(step,detail=3,at=None):
-  """Noise with features about `step` meters wide, moved to mean 0 and spread about 1."""
-  x=nd('TexNoise');L.new(at or co,x.inputs['Vector']);x.inputs['Scale'].default_value=1/step;x.inputs['Detail'].default_value=detail;return mul(sub(x.outputs[0],.5),13.)
- big,mid,fine=noise(size/5),noise(max(size/22,grain*2),4),noise(grain,1)
- # large scale: cavities, from the occlusion picture that was baked first
+ attr=lambda n:nd('Attribute',attribute_name=n).outputs['Fac']
+ def space(n,stretch=(1,1,1)):
+  x=nd('Mapping');L.new(nd('TexCoord').outputs['Object'],x.inputs[0]);x.inputs['Location'].default_value=[float(v) for v in np.random.default_rng([int(t['seed']),17,n]).uniform(-40,40,3)*size];x.inputs['Scale'].default_value=stretch;return x.outputs[0]
+ def noise(w,detail=3,stretch=(1,1,1),n=0):
+  """Noise with features about w meters wide and none under 2 texels, moved to mean 0 and spread about 1."""
+  x=nd('TexNoise');L.new(space(n,stretch),x.inputs['Vector']);x.inputs['Scale'].default_value=1/w;x.inputs['Detail'].default_value=max(0.,min(detail,np.log2(w*dens/2)));return mul(sub(x.outputs[0],.5),13. if detail>1 else 11.)
+ def total(L_):
+  y=L_[0]
+  for x in L_[1:]:y=add(y,x)
+  return y
+ tone={k_:noise(w,3 if k_ in('smudge','patch') else 1,n=i) for i,(k_,w) in enumerate(keep.items())};W=dict(smudge=.75,patch=.6,scuff=.4,chip=.25,grain=.2);norm=sum(W[x]**2 for x in keep)**.5 or 1.
+ broad=total([mul(v,W[x]/norm) for x,v in tone.items()]) if keep else 0.;fine=tone[list(keep)[-1]] if keep else 0. # broad: all layers together; fine: the finest one
+ # cavities, from the occlusion picture that was baked first
  a=nd('TexImage');a.image=bpy.data.images['ao'];cav=ma('SUBTRACT',1.,a.outputs['Color'],True)
- # middle scale: worn edges (a rounded normal differs from the real one near corners) and dirt
- bv=nd('Bevel',samples=8);bv.inputs['Radius'].default_value=max(size*.009,grain*.8);dt=nd('VectorMath',operation='DOT_PRODUCT');L.new(bv.outputs[0],dt.inputs[0]);L.new(nd('NewGeometry').outputs['Normal'],dt.inputs[1]);edge=mul(ramp(sub(1.,dt.outputs['Value']),.004,.16),ramp(cav,.62,.42))
- if wear>0 and not flat: # chips along corners, and a few scuffs on open surface; at wear 0 the mask does not exist
-  T=1.25-1.1*wear**.6;worn=ma('MAXIMUM',ramp(mul(edge,ma('MAXIMUM',add(.75,mul(mid,.2)),0.)),T,T+.08),ramp(sub(add(mul(noise(size/34,8,space((1.,1.,.55))),.85),mul(big,.55)),mul(cav,2.)),2.85-1.3*wear,2.95-1.3*wear))
- else:worn=0.
- dirt=mul(ma('ADD',ramp(cav,.25,.85),mul(ramp(add(big,mul(mid,.45)),.55,1.9),.6),True),grime) if not flat else 0.
+ # wear directions: low parts, faces that look up, cavities
+ geo=nd('NewGeometry');P=nd('SeparateXYZ');U=nd('SeparateXYZ');L.new(geo.outputs['Position'],P.inputs[0]);L.new(geo.outputs['Normal'],U.inputs[0]);side=0 if at['turn']=='sideways' else 2;z,up=P.outputs[side],U.outputs[side]
+ if at['turn']=='upside_down':z,up=sub(at['low'][2]+at['top'][2],z),mul(up,-1.)
+ low=ma('ADD',ramp(z,at['low'][side]+(d['grime_height_m'] or 1.),at['low'][side]),0.,True) if d['wear_bottom'] else 0.;top=ramp(up,.5,.9) if d['wear_top'] else 0.;deep=(ramp(cav,.25,.85) if at['turn']!='inside_out' else ramp(cav,.3,0.)) if d['wear_cavity'] else 0.
+ if d['wear_bottom'] and keep:low=mul(low,ma('MINIMUM',ma('MAXIMUM',add(1.,mul(broad,.3)),.2),1.6)) # splashes instead of an even band
+ low,top,deep=(mul(x,d[y]) if isinstance(x,sock) else 0. for x,y in((low,'wear_bottom'),(top,'wear_top'),(deep,'wear_cavity')))
+ # worn edges, outward ones only: a rounded normal differs from the real one near corners, and short occlusion rays find inward corners, also where two parts only touch
+ worn=0.
+ if wear>0 and not flat: # at wear 0 the mask does not exist
+  w=edge_width(t,dens,at['least']);T=1.25-1.1*wear**.6
+  if w:bv=nd('Bevel',samples=8);bv.inputs['Radius'].default_value=w;dt=nd('VectorMath',operation='DOT_PRODUCT');L.new(bv.outputs[0],dt.inputs[0]);L.new(geo.outputs['Normal'],dt.inputs[1]);near=nd('AmbientOcclusion',samples=16);near.inputs['Distance'].default_value=w*4;edge=mul(ramp(sub(1.,dt.outputs['Value']),.004,.16),ramp(near.outputs['AO'],.8,.95));worn=ramp(mul(edge,ma('MAXIMUM',add(.75,mul(fine,.2)),0.)),T,T+.08)
+  hit=[x for x in('chip','scuff') if x in keep] # chips on open surface only where the texture holds their real size
+  if hit:x=ramp(sub(add(mul(noise(keep[hit[0]],4,(1.,1.,.55),9),.85),mul(broad,.55)),mul(cav,2.)),2.85-1.3*wear,2.95-1.3*wear);worn=ma('MAXIMUM',worn,x) if isinstance(worn,sock) else x
  own=t['tint_srgb'] or k['color'];col=nd('Attribute',attribute_name='part_color');base=mix(col.outputs['Alpha'],lin(own),col.outputs['Color']) if rects_used else mix(0.,lin(own),lin(own))
  shade=1. if t['preset']=='reflective_glass' else ma('MAXIMUM',ma('SUBTRACT',1.,mul(cav,.22)),.6)
- if not flat:tone=add(1.,add(mul(big,.03),mul(mid,.03)));shade=mul(shade,tone)
- rough=lo+k['level']*(hi-lo);me=1. if metal else 0.;edge_rough=None
+ if not flat:shade=mul(shade,add(1.,mul(broad,.03)))
+ rough=lo+(.45*span if varied else k['level']*span);me=1. if metal else 0.
  if varied:
-  amp=max(t['roughness_std_min']*1.35,(hi-lo)*.13);rough=add(rough,mul(add(add(mul(big,.75),mul(mid,.6)),mul(fine,.22)),amp));rough=add(rough,mul(dirt,amp*1.1))
-  if not isinstance(worn,float):rough=sub(rough,mul(worn,amp*1.3 if metal else amp))
+  if d['zone_tread'] and at['wheels']:r,n=attr('wheel_r'),attr('wheel_n');tr=ramp(r,.92,.94);sw=mul(sub(1.,tr),mul(ramp(n,.3,.4),ramp(r,.58,.62)));ot=sub(sub(1.,tr),sw);rough=add(add(mul(tr,d['zone_tread']),mul(sw,d['zone_sidewall'])),mul(ot,d['zone_shoulder'] or .9))
+  elif d['zone_hub'] and at['wheels']:h_=attr('hub');rough=add(mul(sub(1.,h_),rough),mul(h_,d['zone_hub']))
+  amp=.8*max(t['roughness_std_min']*1.35,span*.13);rough=add(rough,mul(broad,amp)) if keep else rough
+  for x,g in((low,1.2),(top,1.8),(deep,.7)):rough=add(rough,mul(x,g*grime*span)) if isinstance(x,sock) else rough
+  if isinstance(worn,sock):rough=sub(rough,mul(worn,amp*1.3 if metal else amp))
   rough=ma('MINIMUM',ma('MAXIMUM',rough,lo+.01),hi-.01)
- elif not flat:rough=add(rough,mul(big,.01))
+ elif not flat and keep:rough=add(rough,mul(broad,.01))
  grey=nd('RGBToBW');L.new(base,grey.inputs[0]);dark=ma('DIVIDE',lin([150 if metal else 34]*3)[0],grey.outputs[0]);x=nd('VectorMath',operation='SCALE');L.new(base,x.inputs[0]);put(ma('MINIMUM',ma('MAXIMUM',shade,dark),1.12),x.inputs['Scale']);base=x.outputs[0] # darkening stops at sRGB 34, or 150 on metal, where it would leave the lawful range
- if not flat:base=mix(dirt,base,mix(.45,lin(own),lin(METAL if metal else DUST))) if not metal else base
- if not isinstance(worn,float):
+ if not flat and not metal:
+  for x,g,c in((deep,1.6,SOIL),(top,2.2,FADE),(low,2.2,DUST)):base=mix(ma('MULTIPLY',x,g*grime,True),base,lin(c)) if isinstance(x,sock) else base
+ if isinstance(worn,sock):
   if t['wear_exposes_metal'] and not metal:base=mix(worn,base,lin(METAL));me=worn;rough=add(mul(rough,sub(1.,worn)),mul(worn,.36))
   elif not metal:y=nd('VectorMath',operation='SCALE');L.new(base,y.inputs[0]);put(add(1.,mul(worn,.35)),y.inputs['Scale']);base=y.outputs[0]
- # small scale: bump about the size of a few texels, so the picture can hold it; lower where those texels are big, or a truck would look hammered
+ # bump in real meters: each layer that fits is as high as RELIEF says, so nothing is exaggerated to be seen
  bump=None
- if k['bump'] and t['normal_required']:
-  if k['pattern']=='brushed':h=add(mul(noise(grain*.8,1,space((.06,.06,1.))),.8),mul(fine,.25))
-  elif k['pattern']=='stipple':v=nd('TexVoronoi');L.new(co,v.inputs['Vector']);v.inputs['Scale'].default_value=1/(grain*1.1);h=add(mul(v.outputs['Distance'],-2.6),mul(fine,.3))
-  else:h=add(add(mul(fine,.75),mul(noise(grain*2.6,2),.9)),mul(mid,.2))
-  if not isinstance(worn,float):h=sub(h,mul(worn,1.5))
-  b=nd('Bump');b.inputs['Strength'].default_value=1.;b.inputs['Distance'].default_value=grain/5*k['bump']*.2*min(1.,max(.3,(.004/grain)**.35));L.new(h,b.inputs['Height']);bump=b.outputs[0]
+ if k['bump'] and t['normal_required'] and keep:
+  h=total([mul(noise(w,1,n=i),depth(d,x,w)*k['bump']) for i,(x,w) in enumerate(keep.items())]);x,w=list(keep.items())[-1]
+  if k['pattern']=='brushed':h=add(h,mul(noise(w,1,(.06,.06,1.),7),RELIEF[x]*w*k['bump']))
+  elif k['pattern']=='stipple':v=nd('TexVoronoi');L.new(space(8),v.inputs['Vector']);v.inputs['Scale'].default_value=1/w;h=sub(h,mul(v.outputs['Distance'],RELIEF[x]*w*3*k['bump']))
+  if isinstance(worn,sock):h=sub(h,mul(worn,.00012)) # about the thickness of a paint coat
+  b=nd('Bump');b.inputs['Strength'].default_value=1.;b.inputs['Distance'].default_value=1.;L.new(h,b.inputs['Height']);bump=b.outputs[0]
  j=nd('CombineColor');put(rough,j.inputs[0]);put(me,j.inputs[1]);E=nd('Emission');E.inputs['Strength'].default_value=1.;D=nd('BsdfDiffuse')
  if bump:L.new(bump,D.inputs['Normal'])
  out=nd('OutputMaterial');return m,dict(color=(base,E),data=(j.outputs[0],E),normal=(None,D)),out
-def bake(g,spec,rects,px,quick=False):
- """Bakes level 0 at px and returns color, ORM and normal pictures (rows from the top) and seconds."""
+def edge_width(t,dens,least):
+ """Width of worn edges in meters: the middle of the slot's bevel. None when that is narrower than the smallest layer."""
+ w=sum(t.get('bevel_mm') or [1,3])/2000;return w if w*dens>=least else None
+def bake(g,spec,rects,px,quick=False,turn=None):
+ """Bakes level 0 at px and returns color, ORM and normal pictures (rows from the top), seconds, and what was reported. turn: upside_down, sideways (heights and normals) or inside_out (cavities), broken wear directions for tests."""
  import bpy
  V=[];C=[];S=[];Q=[];U=[];M=[];o=0;W=g.world()
  for i,n in enumerate(g.nodes):
@@ -113,13 +196,25 @@ def bake(g,spec,rects,px,quick=False):
    if 'TEXCOORD_0' not in a or 'NORMAL' not in a:raise LookError(n.get('name','')+' needs UVs and normals')
    V.append(g.acc(a['POSITION']).astype(float)@W[i][:3,:3].T+W[i][:3,3]);M.append(g.acc(a['NORMAL']).astype(float)@W[i][:3,:3].T);U.append(g.acc(a['TEXCOORD_0']).astype(float));C.append(f+o);S.append(s);Q.append(q);o+=len(V[-1])
  V,M,U,F,S,Q=map(np.concatenate,(V,M,U,C,S,Q));ar=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2;keep=ar>1e-14;F,S,Q,ar=F[keep],S[keep],Q[keep],ar[keep]
- uv=U[F].copy();z=np.rint(uv*16384).astype(np.int64);_,first,back=np.unique(np.sort(z[:,:,0]+(z[:,:,1]<<24),axis=1),axis=0,return_index=True,return_inverse=True);twin=first[back.ravel()]!=np.arange(len(F));uv[twin,:,0]+=1. # parts that share one chart: only the first copy is baked
- d=uv[:,1]-uv[:,0],uv[:,2]-uv[:,0];dens=float(np.sqrt((abs(d[0][:,0]*d[1][:,1]-d[0][:,1]*d[1][:,0])/2)[~twin].sum()/ar[~twin].sum())*px);size=float(np.ptp(V,axis=0).max());B=lambda v:np.c_[v[:,0],-v[:,2],v[:,1]]
+ uv=U[F].copy();z=np.rint(uv*16384).astype(np.int64);_,first,back=np.unique(np.sort(z[:,:,0]+(z[:,:,1]<<24),axis=1),axis=0,return_index=True,return_inverse=True);back=back.ravel();twin=first[back]!=np.arange(len(F));uv[twin,:,0]+=1. # parts that share one chart: only the first copy is baked
+ d=uv[:,1]-uv[:,0],uv[:,2]-uv[:,0];dens=float(np.sqrt((abs(d[0][:,0]*d[1][:,1]-d[0][:,1]*d[1][:,0])/2)[~twin].sum()/ar[~twin].sum())*px);size=float(np.ptp(V,axis=0).max());fab,least,basis=fabrication(spec);Y=V[F][:,:,1].mean(1);lift=float(abs(Y-Y[first[back]]).max());B=lambda v:np.c_[v[:,0],-v[:,2],v[:,1]]
  bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.seed=0;sc.cycles.use_adaptive_sampling=False;sc.cycles.use_denoising=False;sc.world=bpy.data.worlds.new('w')
  me=bpy.data.meshes.new('bake');me.from_pydata(B(V).tolist(),[],F.tolist());k=uv.reshape(-1,2);me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.c_[k[:,0],1-k[:,1]].astype('f').ravel());me.shade_smooth();me.normals_split_custom_set_from_vertices(B(M).tolist())
  if rects:
   col=np.array([[*lin(r['color']),1.] if r.get('color') else [0.]*4 for r in rects]+[[0.]*4],'f')[Q];me.color_attributes.new('part_color','FLOAT_COLOR','CORNER').data.foreach_set('color',np.repeat(col,3,0).ravel())
- ob=bpy.data.objects.new('bake',me);sc.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob;ob.select_set(True);sec={};margin=max(4,px//128)
+ K=list(spec['slots']);tire=[i for i,k_ in enumerate(K) if fab[k_]['zone_tread']];hubs=[i for i,k_ in enumerate(K) if fab[k_]['zone_hub'] and not fab[k_]['zone_tread']];found=wheels(V,F,np.isin(S,tire),np.array([W[i][:3,3] for i,n in enumerate(g.nodes) if re.match('wheel',n.get('name',''),re.I)]).reshape(-1,3)) if np.isin(S,tire).any() else []
+ if found:
+  D_=np.stack([np.linalg.norm(V-c,axis=1) for c,*_ in found]);q=D_.argmin(0);c,a,R_,w_=(np.array([x[i] for x in found])[q] for i in range(4));z_=((V-c)*a).sum(1);rr=np.linalg.norm(V-c-a*z_[:,None],axis=1)/R_
+  for n_,v_ in(('wheel_r',rr),('wheel_n',abs((M*a).sum(1))/np.maximum(np.linalg.norm(M,axis=1),1e-9)),('hub',((rr<.8)&(abs(z_)<w_*1.25)).astype(float))):me.attributes.new(n_,'FLOAT','POINT').data.foreach_set('value',v_.astype('f'))
+ told=dict(basis=basis,texels_per_cm=round(dens/100,2),layers={},detail_handoff=[],edge_wear={},relief_mm={},wheels=len(found),zones={K[i]:[a[5:] for a in FIELDS if a[:5]=='zone_' and fab[K[i]][a] and found] for i in tire+hubs},shared_parts_height_difference_m=round(lift,3))
+ for k_ in K:
+  if smooth(spec['slots'][k_]):told['layers'][k_]='smooth on purpose: no breakup, relief or dirt';continue
+  keep_,drop_=split(fab[k_],dens,size,least);told['layers'][k_]=keep_;told['detail_handoff']+=[dict(slot=k_,**x) for x in drop_];t_=spec['slots'][k_];told['relief_mm'][k_]={x:round(depth(fab[k_],x,w)*PRESETS[t_['preset']]['bump']*1000,4) for x,w in keep_.items()}
+  if (t_['wear'] or 0)>0:
+   w_=edge_width(t_,dens,least);b_=sum(t_.get('bevel_mm') or [1,3])/2000
+   if w_:told['edge_wear'][k_]=dict(width_m=round(w_,4),texels=round(w_*dens,1))
+   else:told['detail_handoff'].append(dict(slot=k_,layer='worn edges',width_m=round(b_,4),texels=round(b_*dens,2),why='too fine: give it to an edge mask or decals in the engine'))
+ at=dict(size=size,dens=dens,least=least,low=B(V[np.unique(F)]).min(0).tolist(),top=B(V[np.unique(F)]).max(0).tolist(),turn=turn,wheels=len(found));ob=bpy.data.objects.new('bake',me);sc.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob;ob.select_set(True);sec={};margin=max(4,px//128)
  def run(mats,key,kind,samples,linear=True,**kw):
   im=bpy.data.images.new(key,px,px);im.colorspace_settings.name='Non-Color' if linear else 'sRGB'
   for m in mats:t=m.node_tree.nodes.new('ShaderNodeTexImage');t.image=im;t.name='target';m.node_tree.nodes.active=t
@@ -128,7 +223,7 @@ def bake(g,spec,rects,px,quick=False):
   return np.round(a.reshape(px,px,4)[::-1,:,:3].clip(0,1)*255).astype('u1')
  # occlusion first, on one plain material: four times faster than under the procedural ones, and the shaders then read it
  p=bpy.data.materials.new('plain');p.use_nodes=True;me.materials.append(p);sc.world.light_settings.distance=size*spec['ao_distance_fraction'];ao=run([p],'ao','AO',16 if quick else 64)
- K=list(spec['slots']);me.materials.clear();made=[surface(k_,spec['slots'][k_],size,5/dens,bool(rects)) for k_ in K];[me.materials.append(x[0]) for x in made];me.polygons.foreach_set('material_index',S);me.update()
+ me.materials.clear();made=[surface(k_,spec['slots'][k_],fab[k_],at,bool(rects)) for k_ in K];[me.materials.append(x[0]) for x in made];me.polygons.foreach_set('material_index',S);me.update()
  def show(what):
   for m,ways,out in made:
    src,sh=ways[what]
@@ -136,7 +231,7 @@ def bake(g,spec,rects,px,quick=False):
    m.node_tree.links.new(sh.outputs[0],out.inputs['Surface'])
   return [x[0] for x in made]
  n=2 if quick else 8;color=run(show('color'),'color','EMIT',n,False);data=run(show('data'),'data','EMIT',n);nor=run(show('normal'),'normal','NORMAL',n,normal_space='TANGENT')
- return color,np.ascontiguousarray(np.dstack([ao[...,0],data[...,0],np.where(data[...,1]>127,255,0).astype('u1')])),nor,dict(sec,texels_per_cm=round(dens/100,2)) # metal is on or off; the bake leaves in-between values where it smooths edges
+ return color,np.ascontiguousarray(np.dstack([ao[...,0],data[...,0],np.where(data[...,1]>127,255,0).astype('u1')])),nor,sec,told # metal is on or off; the bake leaves in-between values where it smooths edges
 # ---- materials through Blender's glTF exporter, then into the original file
 def carrier(spec,files,out):
  """A triangle per slot, exported by Blender: this is where 'glTF Material Output' gives the occlusion channel its place."""
@@ -198,10 +293,11 @@ def check(spec):
   for w in('wear','grime'):
    if not 0<=float(t[w] or 0)<=1:raise LookError(f'{k}: {w} must be 0 to 1')
  if len({t['material_name'] for t in spec['slots'].values()})<len(spec['slots']):raise LookError('two slots share one material name')
-def inside(src,spec,out,px,rects,quick):
- spec=plain(spec);check(spec);out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);src=pathlib.Path(src);g=Glb(src);n=src.stem.split('_',1)[-1] if src.stem.startswith(('SK_','SM_')) else src.stem;px=int(px or spec['geometry']['texture_px']);t0=time.time();color,orm,nor,sec=bake(g,spec,rects,px,quick);F=[out/f'T_{n}_{k}.png' for k in('BC','ORM','N')]
+ fabrication(spec)
+def inside(src,spec,out,px,rects,quick,turn=None):
+ spec=plain(spec);check(spec);out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);src=pathlib.Path(src);g=Glb(src);n=src.stem.split('_',1)[-1] if src.stem.startswith(('SK_','SM_')) else src.stem;px=int(px or spec['geometry']['texture_px']);t0=time.time();color,orm,nor,sec,told=bake(g,spec,rects,px,quick,turn);F=[out/f'T_{n}_{k}.png' for k in('BC','ORM','N')]
  for f,a in zip(F,(color,orm,nor)):png(f,np.ascontiguousarray(a))
- png(out/f'T_{n}_MaskMap.png',mask_map(orm));tmp=out/'carrier.glb';c=carrier(spec,F,tmp);graft(g,c,spec,rects,out/src.name);tmp.unlink();return dict(file=str(out/src.name),px=px,seconds=dict(sec,all=round(time.time()-t0,1)),pictures=[str(f) for f in (*F,out/f'T_{n}_MaskMap.png')])
+ png(out/f'T_{n}_MaskMap.png',mask_map(orm));tmp=out/'carrier.glb';c=carrier(spec,F,tmp);graft(g,c,spec,rects,out/src.name);tmp.unlink();return dict(file=str(out/src.name),px=px,seconds=dict(sec,all=round(time.time()-t0,1)),scale=told,pictures=[str(f) for f in (*F,out/f'T_{n}_MaskMap.png')])
 def blender():
  import toolbox
  e=toolbox.find('blender')
@@ -212,9 +308,9 @@ def in_blender(script,*args,timeout=1800):
  e=blender();a=[e,script] if 'python' in pathlib.Path(e).name else [e,'-b','--factory-startup','--python-exit-code','1','-P',script,'--'];r=subprocess.run([str(x) for x in (*a,*args)],capture_output=True,text=True,errors='replace',timeout=timeout);m=[x for x in r.stdout.splitlines() if x.startswith('RESULT=')]
  if r.returncode or not m:raise RuntimeError((r.stdout+r.stderr)[-900:])
  return json.loads(m[-1][7:])
-def retexture(src,spec,out,px=None,rects=None,quick=False):
- """Bake and write; returns the paths and seconds. spec is a dict; quick uses fewer samples, for tests."""
- out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);check(plain(spec));job=out/'job.json';job.write_text(json.dumps(dict(src=str(pathlib.Path(src).resolve()),spec=plain(spec),out=str(out.resolve()),px=px,rects=rects,quick=quick)))
+def retexture(src,spec,out,px=None,rects=None,quick=False,turn=None):
+ """Bake and write; returns the paths and seconds. spec is a dict; quick uses fewer samples, and turn breaks the wear directions; both are for tests."""
+ out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);check(plain(spec));job=out/'job.json';job.write_text(json.dumps(dict(src=str(pathlib.Path(src).resolve()),spec=plain(spec),out=str(out.resolve()),px=px,rects=rects,quick=quick,turn=turn)))
  try:return in_blender(pathlib.Path(__file__).resolve(),'--job',job)
  finally:job.unlink()
 if __name__=='__main__':
