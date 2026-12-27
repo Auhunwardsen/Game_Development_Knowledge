@@ -50,7 +50,9 @@ def game_project(path,b,r,F=None):
  B={f'props/{f}.png':png(r,64),f'audio/{n}_hit.wav':wav(r)}
  if F=='wrong_case_in_a_path':k=f'levels/{n}_room.tscn';T[k]=T[k].replace(f'props/{f}.gd',f'props/{f.capitalize()}.gd')
  if F=='capitals_and_spaces':B[f'props/{n.capitalize()} Copy.png']=B[f'props/{f}.png']
- if F=='two_names_one_file':B[f'props/{f.upper()}.png']=B[f'props/{f}.png']
+ if F=='two_names_one_file':
+  # Keep the unsafe spelling on case-insensitive volumes. Other volumes retain both.
+  B={f'props/{f.upper()}.png':B[f'props/{f}.png'],**B}
  if F=='generated_folder_not_ignored':T['.gitignore']='/build/\n'
  if F=='build_output_committed':B['build/game.pck']=b'GDPC'+b'\0'*64
  if F=='exported_program_elsewhere':B['exports/game.x86_64']=b'\x7fELF'+b'\0'*64

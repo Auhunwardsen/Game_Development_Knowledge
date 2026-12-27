@@ -109,10 +109,10 @@ class RepositoryTests(unittest.TestCase):
   """Commits use the caller's name: environment, then Git settings, then a neutral default."""
   import os,unittest.mock as k
   sys.path.insert(0,str(root/'harness'));import sync
-  with k.patch.dict(os.environ,{'AGENT_GIT_NAME':'Ada','AGENT_GIT_EMAIL':'ada@example.org'}):self.assertEqual(sync.identity(),['-c','user.name=Ada','-c','user.email=ada@example.org'])
+  with k.patch.object(os,'environ',dict(os.environ,AGENT_GIT_NAME='Ada',AGENT_GIT_EMAIL='ada@example.org')):self.assertEqual(sync.identity(),['-c','user.name=Ada','-c','user.email=ada@example.org'])
   E={x:v for x,v in os.environ.items() if not x.startswith('AGENT_GIT')}
-  with k.patch.dict(os.environ,E,clear=True),k.patch.object(sync,'g',lambda *a,ok=True:k.Mock(stdout='')):self.assertEqual(sync.identity(),['-c','user.name=GameDev-Agent','-c','user.email=agent@localhost'])
-  with k.patch.dict(os.environ,{'AGENT_ROLE':'game-specialist'}),self.assertRaises(SystemExit):sync.main(['finish','x'])
+  with k.patch.object(os,'environ',E),k.patch.object(sync,'g',lambda *a,ok=True:k.Mock(stdout='')):self.assertEqual(sync.identity(),['-c','user.name=GameDev-Agent','-c','user.email=agent@localhost'])
+  with k.patch.object(os,'environ',dict(os.environ,AGENT_ROLE='game-specialist')),self.assertRaises(SystemExit):sync.main(['finish','x'])
  def test_write_limits(self):
   sys.path.insert(0,str(root/'harness'));import gate
   F=['exams/x.py','training/suite/tree.json','harness/playbook.json','docs/domains/vehicles.md','a/ledger.json']

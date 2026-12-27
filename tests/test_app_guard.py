@@ -14,7 +14,7 @@ class Flags(unittest.TestCase):
 class Guarded(unittest.TestCase):
  def setUp(s):
   t=tempfile.TemporaryDirectory();s.addCleanup(t.cleanup);s.d=pathlib.Path(t.name).resolve();s.addCleanup(A.SESSION.close);A.FAILED.clear();s.addCleanup(A.FAILED.clear);s.open=[('explorer.exe',1)]
-  (s.d/'bpy.py').write_text('class R:\n def read_factory_settings(s,**k):pass\nclass O:wm=R()\nops=O()\n');p=mock.patch.object(A,'processes',lambda:s.open);p.start();s.addCleanup(p.stop);p=mock.patch.dict(os.environ,PYTHONPATH=str(s.d),BLENDER_PYTHON=sys.executable);p.start();s.addCleanup(p.stop);s.before=A.SESSION.starts
+  (s.d/'bpy.py').write_text('class R:\n def read_factory_settings(s,**k):pass\nclass O:wm=R()\nops=O()\n');p=mock.patch.object(A,'processes',lambda:s.open);p.start();s.addCleanup(p.stop);p=mock.patch.object(os,'environ',dict(os.environ,PYTHONPATH=str(s.d),BLENDER_PYTHON=sys.executable));p.start();s.addCleanup(p.stop);s.before=A.SESSION.starts
  def script(s,name,text):p=s.d/name;p.write_text(text);return p
  def test_one_blender_for_many_scripts(s):
   a=s.script('a.py','import sys,os\nprint("A",sys.argv[1:],os.getpid())');b=s.script('b.py','import sys\nprint("B");sys.exit(3)');c=s.script('c.py','print(1/0)')
