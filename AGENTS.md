@@ -64,6 +64,11 @@
 
 **Evidence.** After a real run add one line per finding with `python3 harness/evidence.py add` (short, no logs, no private paths). Normal build and MCP runs only read and add notes. Playbook, profiles, rubrics and graders change only in a separate retrain run.
 
+## Extensible Roles & Skills
+1. **On demand.** Never preload all roles or skills. The five core roles are in `agents/roles/`; extra specialists are `roles/*.md`. Load one only when the task needs it. An extra role follows the same precedence and permission rules as a core role.
+2. **Propose.** When a bottleneck, quality gap or multi-step workflow keeps coming back and a dedicated role or skill would make it faster or cleaner, propose it briefly (name and a one-line benefit). Create it from `roles/ROLE_TEMPLATE.md` only once the user approves.
+3. **Portable.** Roles and skills stay plain Markdown (`roles/*.md`, `SKILL.md`), so any agent that pulls this repository can use them at once. Setup on a new PC or agent: `SETUP_AGENT.md`.
+
 ## Concepts apply to every agent and sub-agent
 "Tree branch" means a skill-tree category; "Git branch" means a saved line of changes. The record is `training/suite/concepts.json`, readable as `docs/CONCEPTS.md`.
 1. Before a task, read its concepts: `python3 tools/concepts.py --brief "vehicles"`, or give a whole request to `python3 harness/context.py "the request, plus technical words"`. Do not load the whole record.

@@ -1,6 +1,8 @@
 # Game Development Knowledge
 An open, vendor-neutral knowledge base for making 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
+**New PC or new coding agent? Start with [SETUP_AGENT.md](SETUP_AGENT.md).**
+
 ## For people
 | You want | Go to |
 |---|---|
