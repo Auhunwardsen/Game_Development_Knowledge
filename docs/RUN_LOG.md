@@ -13,6 +13,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 - Harness: finder retrained and adopted. Everyday words for 59 more skills and one new rule: 25 to 30 of 44 sealed requests, none lost, adopted; the author of the requests also wrote the words, so part of it may be memory. Exact values 37 of 40 from memory, 40 of 40 with the finder. Five new candidate lessons.
 - Corrected rules: three holds at all times when climbing; 440 problems, not 440 reports.
 - Looked for missing skills in all 18 tree branches through drafts and new sources; new ones came in testing, audio, geometry, performance, multiplayer, story, tools and research. Nothing new was found in the others.
+- The first two promotions were refused: one test of the loop runner hangs when the checks are started in the background, because Ctrl-C is then ignored. The test now resets it, and `harness/sync.py` names the test that failed.
 - Shortfalls: see the batch. Next: everyday requests from real users; fresh movement styles for the radius model; exam checks for production and toolchains; the 133 drafts.
 
 ## 2026-12-27, wave E: mesh intake and high to low baking (user request)
