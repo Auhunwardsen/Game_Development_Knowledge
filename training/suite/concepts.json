@@ -325,6 +325,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "bake_detail/uv_padding",
+   "bake_panel/uv_padding",
+   "bake_relief/uv_padding",
+   "bake_smooth/uv_padding",
    "door/texture_even",
    "lightmap_mesh/lightmap_gap",
    "lightmap_mesh/second_uv_is_unique",
@@ -358,6 +362,14 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "bake_detail/ao_not_flat",
+   "bake_detail/ray_miss",
+   "bake_panel/ao_not_flat",
+   "bake_panel/ray_miss",
+   "bake_relief/ao_not_flat",
+   "bake_relief/ray_miss",
+   "bake_smooth/ao_not_flat",
+   "bake_smooth/ray_miss",
    "baked_asset/lightmap_density",
    "baked_asset/lightmap_overlap",
    "baked_asset/lightmap_padding",
@@ -442,6 +454,11 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "refs_full/blueprints_used",
+   "refs_hybrid/blueprints_used",
+   "refs_planned/blueprints_used",
+   "refs_prop/blueprints_used",
+   "refs_video/blueprints_used",
    "vase/key_ratios"
   ],
   "check": "exams/ vase/key_ratios"
@@ -453,6 +470,26 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "refs_full/core_angles",
+   "refs_full/core_not_duplicates",
+   "refs_full/core_view_count",
+   "refs_full/one_variant",
+   "refs_hybrid/core_angles",
+   "refs_hybrid/core_not_duplicates",
+   "refs_hybrid/core_view_count",
+   "refs_hybrid/one_variant",
+   "refs_planned/core_angles",
+   "refs_planned/core_not_duplicates",
+   "refs_planned/core_view_count",
+   "refs_planned/one_variant",
+   "refs_prop/core_angles",
+   "refs_prop/core_not_duplicates",
+   "refs_prop/core_view_count",
+   "refs_prop/one_variant",
+   "refs_video/core_angles",
+   "refs_video/core_not_duplicates",
+   "refs_video/core_view_count",
+   "refs_video/one_variant",
    "vase/side_outline_matches"
   ],
   "check": "exams/ vase/side_outline_matches"
@@ -505,7 +542,14 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "refs_full/no_raw_video",
+   "refs_hybrid/no_raw_video",
+   "refs_planned/no_raw_video",
+   "refs_prop/no_raw_video",
+   "refs_video/no_raw_video"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/video-modeling/temporal-consistency": {
   "concept": "Smooth tracks forward and backward together so contacts and impacts keep their time. One-way smoothing makes every hit late.",
@@ -1799,6 +1843,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "bake_detail/metal_present",
+   "bake_panel/metal_present",
+   "bake_relief/metal_present",
+   "bake_smooth/metal_present",
    "lookdev_orm/albedo_range",
    "lookdev_orm/metal_on_or_off",
    "lookdev_orm/roughness_level",
@@ -1860,6 +1908,18 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "bake_detail/normal_green_up",
+   "bake_detail/normal_relief",
+   "bake_detail/unit_normals",
+   "bake_panel/normal_green_up",
+   "bake_panel/normal_relief",
+   "bake_panel/unit_normals",
+   "bake_relief/normal_green_up",
+   "bake_relief/normal_relief",
+   "bake_relief/unit_normals",
+   "bake_smooth/normal_green_up",
+   "bake_smooth/normal_relief",
+   "bake_smooth/unit_normals",
    "lookdev_orm/normal_has_detail",
    "lookdev_smooth/normal_has_detail",
    "material/bumps_look_raised",
@@ -1877,7 +1937,9 @@
   "exams": [
    "lookdev_master/blend_modes",
    "lookdev_orm/blend_modes",
-   "lookdev_smooth/blend_modes"
+   "lookdev_smooth/blend_modes",
+   "runtime_scene/overdraw",
+   "runtime_shared/overdraw"
   ]
  },
  "game-dev/materials-and-rendering/materials-shaders/decals": {
@@ -2467,7 +2529,11 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "runtime_scene/voices",
+   "runtime_shared/voices"
+  ]
  },
  "game-dev/audio-and-music/original-adaptive-music": {
   "concept": "Compose in parts that can change with the action. Source: Shipped games mostly use rules; research systems are hard to fit into engines and are judged subjectively. Start with rules and layers before generation.",
@@ -4365,7 +4431,11 @@
   "sources": [
    "a984ac4affc1f6d96094b8a7ca67650279020904a01e76c7165006c678b57058"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "runtime_scene/triangles_in_view",
+   "runtime_shared/triangles_in_view"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets": {
   "concept": "Plan for the worst scene plus headroom.",
@@ -4377,7 +4447,12 @@
   "updated": "2026-12-25",
   "check": "tools/drill.py performance-streaming-lod/memory-budgets",
   "exams": [
-   "lod_set/texture_memory"
+   "lod_set/texture_memory",
+   "runtime_scene/scene_memory",
+   "runtime_shared/scene_memory",
+   "vram_folder/texture_sizes",
+   "vram_shipping/texture_sizes",
+   "vram_source/texture_sizes"
   ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/bandwidth": {
@@ -4388,7 +4463,15 @@
    "518da6be4e5609d11480c9781336865373fff87cafdc7c0b8544aeb839560060",
    "d78edda6b52e5c266379d6c2d2d8f15020a16b814bdc764f70db18655d297c22"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "vram_folder/texture_formats",
+   "vram_folder/vertex_layout",
+   "vram_shipping/texture_formats",
+   "vram_shipping/vertex_layout",
+   "vram_source/texture_formats",
+   "vram_source/vertex_layout"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/batching": {
   "concept": "Share materials and use instancing for repeated meshes. Move far crowds and fish in the vertex shader instead of with bones.",
@@ -4404,7 +4487,11 @@
    "lod_nanite/same_slots",
    "lod_set/draw_calls",
    "lod_small_prop/same_slots",
-   "prop/material_slots"
+   "prop/material_slots",
+   "runtime_scene/draw_calls",
+   "runtime_scene/repeated_meshes",
+   "runtime_shared/draw_calls",
+   "runtime_shared/repeated_meshes"
   ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/occlusion": {
@@ -4427,7 +4514,11 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "runtime_scene/audio_memory",
+   "runtime_shared/audio_memory"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/lod": {
   "concept": "A simplifier for messy, multi-part meshes was preferred by 82.5% of viewers over an earlier method. Clean or repair messy meshes before making LODs. Source: Order matters: index, vertex cache, overdraw, vertex fetch, then compress. Detail error is relative to mesh size, so convert it to pixels before switching. Switch detail levels by on-screen error, not fixed distance.",
@@ -4440,6 +4531,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "bake_detail/silhouette",
+   "bake_panel/silhouette",
+   "bake_relief/silhouette",
+   "bake_smooth/silhouette",
    "lod_chain/bounds_kept",
    "lod_chain/levels_complete",
    "lod_chain/outline_kept",
@@ -4530,7 +4625,11 @@
   "sources": [
    "464c8bf40046b0f6be8cd9a1245611895b52ba235cb8d0e4b59d120fd209224e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime_scene/keys",
+   "runtime_shared/keys"
+  ]
  },
  "game-dev/performance-and-platforms/platform-adaptation/device-capabilities": {
   "concept": "Ask what the device and controller support instead of guessing by name. Some controllers lack lights or motion sensors, so never put needed information only there. Some effects are missing on whole platforms: Unreal's volumetric clouds do not run on mobile, so plan a sky without them.",
@@ -5068,7 +5167,14 @@
   "sources": [
    "c4fbd60390b790274b9bb6e44bc0ed710aa6cbca2c4d1b39790fd56a42871bb9"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "refs_full/lookups_within_budget",
+   "refs_hybrid/lookups_within_budget",
+   "refs_planned/lookups_within_budget",
+   "refs_prop/lookups_within_budget",
+   "refs_video/lookups_within_budget"
+  ]
  },
  "game-dev/research-and-model-training/data-engineering/dataset-normalization": {
   "concept": "Fix units, axes, rate and names in one step that reads the stored unit first, so it can be run again safely.",
@@ -5113,7 +5219,23 @@
   "sources": [
    "d324b4e3c04c8d6f6603484c36c8b395b4be0ed6767000af2e59e9be4a1a38a1"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "bake_detail/provenance",
+   "bake_panel/provenance",
+   "bake_relief/provenance",
+   "bake_smooth/provenance",
+   "refs_full/clean_paths",
+   "refs_full/manifest_schema",
+   "refs_hybrid/clean_paths",
+   "refs_hybrid/manifest_schema",
+   "refs_planned/clean_paths",
+   "refs_planned/manifest_schema",
+   "refs_prop/clean_paths",
+   "refs_prop/manifest_schema",
+   "refs_video/clean_paths",
+   "refs_video/manifest_schema"
+  ]
  },
  "game-dev/research-and-model-training/model-families": {
   "concept": "Match the model to the data and time limit, starting small.",
@@ -5304,7 +5426,12 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "pack/outside_assets_are_credited"
+   "pack/outside_assets_are_credited",
+   "refs_full/core_quality",
+   "refs_hybrid/core_quality",
+   "refs_planned/core_quality",
+   "refs_prop/core_quality",
+   "refs_video/core_quality"
   ]
  },
  "game-dev/research-and-model-training/reference-coverage/authorized-mocap": {
@@ -6476,8 +6603,15 @@
   "updated": "2026-12-25",
   "check": "lab/tool_checks.py",
   "exams": [
+   "bake_detail/detail_maps_schema",
+   "bake_panel/detail_maps_schema",
+   "bake_relief/detail_maps_schema",
+   "bake_smooth/detail_maps_schema",
    "prop/meters_y_up",
-   "ue_pack/orm_packing"
+   "ue_pack/orm_packing",
+   "vram_folder/shipping_extensions",
+   "vram_shipping/shipping_extensions",
+   "vram_source/shipping_extensions"
   ]
  },
  "game-dev/application-toolchains/asset-libraries-formats/gltf/validation": {
@@ -6990,7 +7124,11 @@
   "sources": [
    "ccec3a0e94a1f39bb7e3e04409f7efaa0d23a82b5286cf7af4977df1299e4934"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime_scene/frame_split",
+   "runtime_shared/frame_split"
+  ]
  },
  "game-dev/tools-and-content-pipeline/tooling-build-qa/reproducible-packaging/deterministic-content-packs": {
   "concept": "Build the same content twice and compare. Sort triangles before hashing, because Blender can write the same geometry in another order.",
@@ -7881,7 +8019,11 @@
   "sources": [
    "820d7097edba18c7c342b10236d2f013d2b951df400a0c5a12f2a7052392c84f"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "runtime_scene/pso_coverage",
+   "runtime_shared/pso_coverage"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets/texture-memory-arithmetic": {
   "concept": "Texture memory is width times height times bits per pixel, plus a third for smaller copies. The size of the PNG on disk says nothing about it.",
@@ -7891,7 +8033,12 @@
    "419ac45e25633af774f20b0633632723823582ade8fa51e18daf5e1550dd7a3a"
   ],
   "updated": "2026-12-25",
-  "check": "tools/drill.py performance-streaming-lod/memory-budgets/texture-memory-arithmetic"
+  "check": "tools/drill.py performance-streaming-lod/memory-budgets/texture-memory-arithmetic",
+  "exams": [
+   "vram_folder/texture_memory",
+   "vram_shipping/texture_memory",
+   "vram_source/texture_memory"
+  ]
  },
  "game-dev/tools-and-content-pipeline/asset-pipeline/asset-validation/release-pack-checks": {
   "concept": "Check the finished package, not the project: names, list of contents, leftovers, texts in every language, credits and private paths.",

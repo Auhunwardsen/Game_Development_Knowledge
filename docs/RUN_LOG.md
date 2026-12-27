@@ -1,6 +1,15 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-27, wave E: mesh intake and high to low baking (user request)
+- New rules: `ingestion.json`, `detail_maps.schema.json`; the critic rubrics got 3 questions (no reviewer has used them yet). New tools: `ingest_mesh.py`, `bake_high_to_low.py`. New grader: `grade_bake_fidelity.py`.
+- Saving data maps: with the Non-Color tag every way of saving was exact; with a wrong tag `save_render` moved values by up to 131 of 255. The baker checks the tag and reads each map back.
+- Two real 1024 px bakes from our own dense meshes, a ribbed panel and the grenade: no missed rays, all checks pass. Still visible: small dashes under the grenade's yellow band, sparkles where paint chips meet steep louver edges.
+- The first large sweep found 3 misses of one planted fault in 738 briefs: the grader tested too few points. Fixed; the three seeds and 414 further briefs were clean.
+- Waves D, E and F together: 40,000 random old requests gave the same output; 7,000 fresh briefs for the three D and F areas were clean. Exams: 7,768 of 7,768 on seeds 1371-1378, 5,656 of 5,656 faults caught.
+- Not proven: artist-made sculpts, rigged input (refused), any engine reading the detail maps, curvature maps.
+- 7 candidate lessons. No training, no new sources, tree unchanged.
+
 ## 2026-12-26, waves D and F: hardware budgets and reference intake (user request)
 - New rules: `optimization.json`, `reference_intake.json`, `reference_manifest.schema.json`; request keys `hardware` and `shipping`. 3,000 random old requests gave the same output.
 - New graders: `grade_vram_compression`, `grade_runtime_budgets`, `grade_reference_pack`. New tools: `optimize_asset.py`, `curate_references.py`. Smoke check of 200 briefs per area only; the large sweep and the counted round come with wave E.
