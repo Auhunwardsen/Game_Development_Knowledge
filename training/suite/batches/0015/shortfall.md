@@ -1,0 +1,11 @@
+# Batch 0015 shortfall
+- **No counted exam round and no new exam checks.** Godot was not available again. This session may use only this repository on GitHub, the lab script fetches Godot from another one, and apt, pip, npm and conda-forge have no Godot 4. Changing exam code would have voided the recorded round. New checks on real files are in `lab/file_checks.py` instead.
+- **Three small requests went to the Godot repositories by mistake** (a header request and two test downloads that were thrown away) before the limit was noticed. Nothing from them was kept or used.
+- **27 example sources on GitHub were not refreshed.** 13,077 of the older examples could not be compared with their source. All 400 sampled from the others match.
+- **100 of 100 web calls used.** 10 of them went to old addresses that the page reader refuses without a person. Seven other pages were already in the ledger, some under another address, and count as read again. Nine of the 53 new sources are documentation inside published packages, read there word for word.
+- **Five older sources were checked against the copy in a published package**, not the web page.
+- **Talks:** five new lectures or slide decks were read and four known ones again; one lecture was read to 79% and one to 73%. No video was watched.
+- **The new predictor is not in the Godot script.** It passed the test here, but porting it needs a parity run in Godot.
+- **Everyday wording is far from the goal:** 21 of 40, wanted 90%.
+- **Unreal, dxc and Godot checks were skipped.**
+- **Memory:** two exam briefs graded at the same time went over 8 GB and were stopped by the system; one at a time works.

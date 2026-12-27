@@ -1,6 +1,6 @@
-# Version 15 skill tree
+# Version 16 skill tree
 
-829 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+836 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -192,6 +192,7 @@
     - Persistent Objects (`game-dev/worlds-and-level-development/world-simulation-persistence/persistent-objects`)
     - Chunk Lifecycle (`game-dev/worlds-and-level-development/world-simulation-persistence/chunk-lifecycle`)
     - State Migration (`game-dev/worlds-and-level-development/world-simulation-persistence/state-migration`)
+    - State On Demand (`game-dev/worlds-and-level-development/world-simulation-persistence/state-on-demand`)
 - Materials and rendering (`game-dev/materials-and-rendering`)
   - Materials shaders (`game-dev/materials-and-rendering/materials-shaders`)
     - Pbr (`game-dev/materials-and-rendering/materials-shaders/pbr`)
@@ -316,6 +317,7 @@
       - Shuffle bag (`game-dev/gameplay-and-controls/gameplay-progression-inventory/rewards/shuffle-bag`)
     - Game Economy (`game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy`)
     - Balance Simulation (`game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation`)
+    - Trade Acceptance Resets (`game-dev/gameplay-and-controls/gameplay-progression-inventory/trade-acceptance-resets`)
   - Game modes (`game-dev/gameplay-and-controls/game-modes`)
     - Campaign (`game-dev/gameplay-and-controls/game-modes/campaign`)
     - Sandbox (`game-dev/gameplay-and-controls/game-modes/sandbox`)
@@ -359,6 +361,7 @@
     - Avoidance (`game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance`)
     - Perception (`game-dev/npc-ai-and-behavior/npc-ai-navigation/perception`)
     - Group Behavior (`game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior`)
+      - Attack Tokens (`game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior/attack-tokens`)
   - Simulation intelligence (`game-dev/npc-ai-and-behavior/simulation-intelligence`)
     - Scheduling (`game-dev/npc-ai-and-behavior/simulation-intelligence/scheduling`)
     - Social Simulation (`game-dev/npc-ai-and-behavior/simulation-intelligence/social-simulation`)
@@ -613,6 +616,8 @@
     - Blind visual tests (`game-dev/research-and-model-training/training-and-evaluation/blind-visual-tests`)
     - Input importance (`game-dev/research-and-model-training/training-and-evaluation/input-importance`)
     - Graders attacked by others (`game-dev/research-and-model-training/training-and-evaluation/graders-attacked-by-others`)
+    - Time Limit Is Not An Ending (`game-dev/research-and-model-training/training-and-evaluation/time-limit-is-not-an-ending`)
+    - Fixed Share Per Parallel Game (`game-dev/research-and-model-training/training-and-evaluation/fixed-share-per-parallel-game`)
   - Reference coverage (`game-dev/research-and-model-training/reference-coverage`)
     - Technical Docs (`game-dev/research-and-model-training/reference-coverage/technical-docs`)
     - Research Papers (`game-dev/research-and-model-training/reference-coverage/research-papers`)
@@ -642,6 +647,8 @@
     - Report the harness (`game-dev/research-and-model-training/agent-harness-learning/report-the-harness`)
     - Repeats From A Power Rule (`game-dev/research-and-model-training/agent-harness-learning/repeats-from-a-power-rule`)
     - Drop Old Output Before Summarizing (`game-dev/research-and-model-training/agent-harness-learning/drop-old-output-before-summarizing`)
+    - Honest Way Out (`game-dev/research-and-model-training/agent-harness-learning/honest-way-out`)
+    - Same Call Same Result (`game-dev/research-and-model-training/agent-harness-learning/same-call-same-result`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

@@ -36,6 +36,9 @@ Covers combat animation states, warnings, cancel windows, reactions, fictional p
 Tier A: `runtime/effect_matches_pose_at_any_speed`, `runtime/effects_clean_up`, `blast/enough_warning`, `blast/marker_size_in_picture`, `telegraph/marker_matches_damage_area`, `session/server_owns_state`.
 Grade one file with `python3 exams/run.py --file KIND FILE BRIEF.json`. Engine runs: `python3 exams/run.py --tier b`.
 
+- A new attack needs at least 0.5 s from its first sign to the hit. Reaction plus input delay adds up to 0.17 to 0.57 s. [T, simulated] ([0015](../../training/suite/batches/0015/README.md))
+- Start a stroke 0.33 s before the moment it should be fastest, for gestures as well. [T] ([0015](../../training/suite/batches/0015/README.md))
+
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [choreography](fictional-fighting-choreography.md), [equipment](fictional-weapons-equipment.md), [effects](vfx-particles.md), [networking](multiplayer-networking.md). Needed: move table (windup, active, recovery frames), event IDs, sockets, authority owner.
 

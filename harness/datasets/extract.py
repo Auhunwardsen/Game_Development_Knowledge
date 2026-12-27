@@ -113,7 +113,19 @@ WHEELS={ # published Python packages: (tree branch by module path, first match w
  'textual':[(None,'/(demo|_tree_sitter|_xterm|drivers|rlock|_[a-z])'),('ui','')],
  'pymunk':[(None,'/(tests|examples|_|vec2d|cp)'),('phys','')],
  'trimesh':[(None,'/(resources|util|viewer|scene/lighting)'),('geo','')],
- 'pettingzoo':[(None,'/(test|classic|atari|butterfly|__)'),('ai','')]}
+ 'pettingzoo':[(None,'/(test|classic|atari|butterfly|__)'),('ai','')],
+ 'jira':[(None,'/(jirashell|config|utils)'),('prod','')],
+ 'python-gitlab':[(None,'/(_backends|cli|const|exceptions)|/v4/cli'),('prod','/objects/(issue|milestone|epic|board|label|project|group|member|event|todo|user|note|award|iteration|invit)'),(None,'')],
+ 'evennia':[(None,'/(migrations|tests?|game_template|verb_conjugation|idmapper|web|locale|settings|picklefield|contrib/base_systems|contrib/utils)|/__|/test_|/commands/(cmd|default/(tests|unl|sys|adm|bat|build))|evmenu|ansi|/utils/'),('net','/server/|/comms/'),('world','/grid/|/ingame_map|/xyzgrid'),('play','/commands/|/game_systems/|/turnbattle|/objects/'),('story','')],
+ 'textworld':[(None,'/(tests|version|helpers|gym/)'),('story','')],
+ 'gymnasium':[(None,'/(tests|envs/mujoco|error|logger|deprecated|__)'),('ml','')],
+ 'optuna':[(None,'/(logging|tests|testing|integration|_deprecated|_experimental|alembic|_gp|__)'),('ml','')],
+ 'doit':[(None,'/(cmd_(zsh|tabcompletion)|_tabcompletion|__)'),('tools','')],
+ 'watchdog':[(None,'/(tests|_watchdog|__)'),('tools','')],
+ 'ue4-docker':[(None,'/(tests|dockerfiles|__)|Logger|PrettyPrint'),('tools','')],
+ 'ue4cli':[(None,'/__'),('tools','')],
+ 'websockets':[(None,'/(legacy|cli|version|__)'),('net','')],
+ 'aioquic':[(None,'/(h0|__|tls)'),('net','')]}
 def wheel(src,R):
  """Docstrings of a published Python package. The files are only parsed, never imported or run."""
  import ast

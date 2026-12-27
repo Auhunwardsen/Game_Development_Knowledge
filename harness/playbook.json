@@ -489,7 +489,27 @@
    "when": "impact, thump, low and long, phone speaker, attack too weak",
    "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
    "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
-   "status": "candidate"
+   "status": "adopted",
+   "decision": "fixes 16 held-out briefs, breaks 0 (p=1.5e-05)",
+   "evidence": {
+    "seeds": [
+     31001,
+     32600
+    ],
+    "without": "1575/1600",
+    "with_lesson": "1600/1600",
+    "dev": {
+     "fixed": 9,
+     "broke": 0,
+     "p": 0.001953125
+    },
+    "held_out": {
+     "fixed": 16,
+     "broke": 0,
+     "p": 1.52587890625e-05
+    },
+    "regressions": []
+   }
   },
   {
    "id": "close-every-part",
@@ -799,6 +819,66 @@
    "when": "heightmap noise, swapped bytes, RAW byte order",
    "do": "Test that neighboring heights go together, not only for single spikes.",
    "came_from": "A height file with swapped bytes passed the spike check, because its own slope was just as rough.",
+   "status": "candidate"
+  },
+  {
+   "id": "median-after-tracking-check",
+   "area": "tools",
+   "check": "drill video-modeling/tracking",
+   "switch": false,
+   "when": "camera or point tracking, something covers the view, stabilize",
+   "do": "After the forward and backward check, take the median movement, not the average.",
+   "came_from": "The check still left one wrong point in five, and the average missed the true movement in 84% of cases.",
+   "status": "candidate"
+  },
+  {
+   "id": "choose-by-worst-group",
+   "area": "training",
+   "check": "training/suite/batches/0015/round14",
+   "switch": false,
+   "when": "model choice, router, threshold, validation average",
+   "do": "Pick a setting only if every group of the validation data stays safe, not the average, and include a group for each kind of input.",
+   "came_from": "Round 13 looked fine on average and lost 1 to 2% on fast smooth curves.",
+   "status": "candidate"
+  },
+  {
+   "id": "back-up-with-the-database",
+   "area": "multiplayer",
+   "check": "lab/file_checks.py live_database_restores",
+   "switch": false,
+   "when": "backup, database, server running, restore",
+   "do": "Use the database's own backup command and open the copy elsewhere.",
+   "came_from": "A plain copy of an open database held none of the newest trades.",
+   "status": "candidate"
+  },
+  {
+   "id": "label-room-by-length",
+   "area": "interfaces",
+   "check": "lab/file_checks.py short_labels_need_the_most_room",
+   "switch": false,
+   "when": "translated button, label cut off, text too long",
+   "do": "Give short labels twice the English width; long texts need about 1.3 times.",
+   "came_from": "Our own rule of 30% cut off 28% of short labels in 72 languages.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-result-not-only-call",
+   "area": "harness",
+   "check": "drill agent-harness-learning/same-call-same-result",
+   "switch": false,
+   "when": "agent stuck, loop, repeated command",
+   "do": "Raise the loop alarm only when call and result repeat.",
+   "came_from": "An alarm on the call alone fires on every edit-and-test round.",
+   "status": "candidate"
+  },
+  {
+   "id": "frames-keep-their-times",
+   "area": "video",
+   "check": "lab/file_checks.py uneven_recording_keeps_sync",
+   "switch": false,
+   "when": "screen recording, sound drifts, variable frame rate",
+   "do": "Convert uneven recordings by their time stamps.",
+   "came_from": "Spreading the frames evenly put the picture 0.4 to 0.9 s away from the sound.",
    "status": "candidate"
   }
  ]

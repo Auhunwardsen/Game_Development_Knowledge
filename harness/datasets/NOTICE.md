@@ -11,7 +11,7 @@ This repository is public, so these passages are published. Each example quotes 
 |---|---|---|---|
 | [godot](https://github.com/godotengine/godot) | [MIT](https://opensource.org/license/mit) | Godot Engine contributors | 4424 |
 | [godot-docs](https://github.com/godotengine/godot-docs) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Juan Linietsky, Ariel Manzur and the Godot community | 1616 |
-| [blender](https://www.blender.org) | [GPL-2.0-or-later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) | Blender Foundation and contributors | 2101 |
+| [blender](https://www.blender.org) | [GPL-2.0-or-later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) | Blender Foundation and contributors | 2174 |
 | [jolt](https://github.com/jrouwe/JoltPhysics) | [MIT](https://opensource.org/license/mit) | Jorrit Rouwe | 168 |
 | [bevy](https://github.com/bevyengine/bevy) | [MIT or Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | Bevy contributors | 1810 |
 | [ffmpeg](https://github.com/FFmpeg/FFmpeg) | [LGPL-2.1-or-later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) | FFmpeg developers | 544 |
@@ -37,12 +37,24 @@ This repository is public, so these passages are published. Each example quotes 
 | [opensource-guide](https://github.com/github/opensource.guide) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | GitHub, Inc. and Open Source Guides contributors | 17 |
 | [cesium-unreal](https://github.com/CesiumGS/cesium-unreal) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | CesiumGS, Inc. and contributors | 20 |
 | [ue-style-guide](https://github.com/Allar/ue5-style-guide) | [MIT](https://opensource.org/license/mit) | Gamemakin LLC and contributors | 3 |
-| [arcade](https://pypi.org/project/arcade/) | [MIT](https://opensource.org/license/mit) | Paul Vincent Craven and the Arcade contributors | 58 |
-| [librosa](https://pypi.org/project/librosa/) | [ISC](https://opensource.org/license/isc-license-txt) | Brian McFee and the librosa development team | 6 |
-| [tcod](https://pypi.org/project/tcod/) | [BSD-2-Clause](https://opensource.org/license/bsd-2-clause) | Kyle Benesch and the libtcod contributors | 37 |
-| [locust](https://pypi.org/project/locust/) | [MIT](https://opensource.org/license/mit) | Jonatan Heyman, Lars Holmberg and contributors | 18 |
-| [pytest](https://pypi.org/project/pytest/) | [MIT](https://opensource.org/license/mit) | Holger Krekel and the pytest contributors | 18 |
-| [textual](https://pypi.org/project/textual/) | [MIT](https://opensource.org/license/mit) | Will McGugan and Textualize | 6 |
-| [pymunk](https://pypi.org/project/pymunk/) | [MIT](https://opensource.org/license/mit) | Victor Blomqvist | 4 |
-| [trimesh](https://pypi.org/project/trimesh/) | [MIT](https://opensource.org/license/mit) | Michael Dawson-Haggerty and contributors | 7 |
-| [pettingzoo](https://pypi.org/project/pettingzoo/) | [MIT](https://opensource.org/license/mit) | Farama Foundation and contributors | 9 |
+| [arcade](https://pypi.org/project/arcade/) | [MIT](https://opensource.org/license/mit) | Paul Vincent Craven and the Arcade contributors | 105 |
+| [librosa](https://pypi.org/project/librosa/) | [ISC](https://opensource.org/license/isc-license-txt) | Brian McFee and the librosa development team | 15 |
+| [tcod](https://pypi.org/project/tcod/) | [BSD-2-Clause](https://opensource.org/license/bsd-2-clause) | Kyle Benesch and the libtcod contributors | 67 |
+| [locust](https://pypi.org/project/locust/) | [MIT](https://opensource.org/license/mit) | Jonatan Heyman, Lars Holmberg and contributors | 36 |
+| [pytest](https://pypi.org/project/pytest/) | [MIT](https://opensource.org/license/mit) | Holger Krekel and the pytest contributors | 36 |
+| [textual](https://pypi.org/project/textual/) | [MIT](https://opensource.org/license/mit) | Will McGugan and Textualize | 11 |
+| [pymunk](https://pypi.org/project/pymunk/) | [MIT](https://opensource.org/license/mit) | Victor Blomqvist | 7 |
+| [trimesh](https://pypi.org/project/trimesh/) | [MIT](https://opensource.org/license/mit) | Michael Dawson-Haggerty and contributors | 13 |
+| [pettingzoo](https://pypi.org/project/pettingzoo/) | [MIT](https://opensource.org/license/mit) | Farama Foundation and contributors | 22 |
+| [jira](https://pypi.org/project/jira/) | [BSD-2-Clause](https://opensource.org/license/bsd-2-clause) | Ben Speakmon and the jira-python contributors | 9 |
+| [python-gitlab](https://pypi.org/project/python-gitlab/) | [LGPL-3.0-or-later](https://www.gnu.org/licenses/lgpl-3.0.html) | Gauvain Pocentek and the python-gitlab contributors | 8 |
+| [evennia](https://pypi.org/project/evennia/) | [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) | Griatch and the Evennia contributors | 26 |
+| [textworld](https://pypi.org/project/textworld/) | [MIT](https://opensource.org/license/mit) | Marc-Alexandre Côté and Microsoft | 9 |
+| [gymnasium](https://pypi.org/project/gymnasium/) | [MIT](https://opensource.org/license/mit) | Farama Foundation and contributors | 9 |
+| [optuna](https://pypi.org/project/optuna/) | [MIT](https://opensource.org/license/mit) | Preferred Networks and the Optuna contributors | 9 |
+| [doit](https://pypi.org/project/doit/) | [MIT](https://opensource.org/license/mit) | Eduardo Schettino and contributors | 5 |
+| [watchdog](https://pypi.org/project/watchdog/) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | Mickaël Schoentgen, Yesudeep Mangalapilly and contributors | 4 |
+| [ue4-docker](https://pypi.org/project/ue4-docker/) | [MIT](https://opensource.org/license/mit) | Adam Rehn and contributors | 5 |
+| [ue4cli](https://pypi.org/project/ue4cli/) | [MIT](https://opensource.org/license/mit) | Adam Rehn and contributors | 4 |
+| [websockets](https://pypi.org/project/websockets/) | [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) | Aymeric Augustin and contributors | 6 |
+| [aioquic](https://pypi.org/project/aioquic/) | [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) | Jeremy Lainé and contributors | 6 |

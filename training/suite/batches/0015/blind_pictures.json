@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-26 evening",
+ "score": "12/12",
+ "key": {
+  "1": "biped stand",
+  "2": "biped walk",
+  "3": "biped jog",
+  "4": "biped stand",
+  "5": "biped jog",
+  "6": "biped grab",
+  "7": "biped walk",
+  "8": "biped jump",
+  "9": "biped grab",
+  "10": "biped grab",
+  "11": "quadruped walk",
+  "12": "biped grab"
+ },
+ "answers": {
+  "1": "biped stand",
+  "2": "biped walk",
+  "3": "biped jog",
+  "4": "biped stand",
+  "5": "biped jog",
+  "6": "biped grab",
+  "7": "biped walk",
+  "8": "biped jump",
+  "9": "biped grab",
+  "10": "biped grab",
+  "11": "quadruped walk",
+  "12": "biped grab"
+ }
+}
