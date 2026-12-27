@@ -800,6 +800,46 @@
    "do": "Test that neighboring heights go together, not only for single spikes.",
    "came_from": "A height file with swapped bytes passed the spike check, because its own slope was just as rough.",
    "status": "candidate"
+  },
+  {
+   "id": "probe-holds-near-clip",
+   "area": "gameplay",
+   "check": "exams/grade_locomotion_camera.py",
+   "switch": false,
+   "when": "camera clips through walls, spring arm probe radius, near clip, wide field of view",
+   "do": "Make the camera probe at least as large as the corner distance of the near clip plane at the widest view, kick included.",
+   "came_from": "Our own first numbers paired a 0.15 m probe with a 0.1 m near clip, which needs 0.17 m at 100 degrees.",
+   "status": "candidate"
+  },
+  {
+   "id": "sample-the-sprite-edge",
+   "area": "models",
+   "check": "exams/grade_2d_ui.py",
+   "switch": false,
+   "when": "sprite atlas bleeding, lines at tile edges, padding looks right",
+   "do": "Test an atlas by bilinear samples along sprite edges, not only by the gaps between rectangles.",
+   "came_from": "One wrong corner pixel in the border showed only in the samples.",
+   "status": "candidate"
+  },
+  {
+   "id": "snapshot-gap-in-history",
+   "area": "gameplay",
+   "check": "exams/grade_netcode_contracts.py",
+   "switch": false,
+   "when": "reconciliation history, rollback buffer too short, low snapshot rate",
+   "do": "Give the input history the delay plus one snapshot gap plus one tick, not a fixed margin.",
+   "came_from": "A fixed 50 ms margin is too short at 15 snapshots a second, where an input can wait 67 ms.",
+   "status": "candidate"
+  },
+  {
+   "id": "checksum-covers-version",
+   "area": "gameplay",
+   "check": "exams/grade_economy_save.py",
+   "switch": false,
+   "when": "save file checksum, corrupted or edited save, version number",
+   "do": "Let the checksum of a save cover the version number too.",
+   "came_from": "A checksum over the data alone accepted a save whose version had been overwritten.",
+   "status": "candidate"
   }
  ]
 }

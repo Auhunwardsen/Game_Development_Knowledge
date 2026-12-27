@@ -7,9 +7,22 @@
   "ui.anchor": {"type": "enum", "values": ["nearest_corner", "nearest_edge", "center"]},
   "ui.text_contrast_min": {"type": "number", "min": 1, "max": 21},
   "ui.text_px_min_1080p": {"type": "int", "min": 1, "max": 400},
-  "ui.text_px_min_1080p_console": {"type": "int", "min": 1, "max": 400}
+  "ui.text_px_min_1080p_console": {"type": "int", "min": 1, "max": 400},
+  "ui.safe_margin_16_9": {"type": "number", "min": 0, "max": 0.25, "check": "headless"},
+  "ui.safe_margin_21_9_x": {"type": "number", "min": 0, "max": 0.4, "check": "headless", "null": true},
+  "ui.safe_margin_handheld": {"type": "number", "min": 0, "max": 0.25, "check": "headless", "null": true},
+  "ui.aspects_required": {"type": "list", "values": ["16:9", "21:9", "handheld"], "check": "handoff"},
+  "ui.focus_required": {"type": "bool", "check": "headless"},
+  "ui.text_expansion_min": {"type": "number", "min": 0, "max": 3, "check": "headless"},
+  "ui.sdf_px_range_min": {"type": "number", "min": 1, "max": 64, "check": "headless"},
+  "ui.sdf_glyph_px_min": {"type": "int", "min": 8, "max": 512, "check": "headless"},
+  "ui.touch_target_px_min": {"type": "int", "min": 8, "max": 400, "check": "headless"},
+  "ui.icon_master": {"type": "enum", "values": ["svg", "png"], "check": "handoff"},
+  "ui.diegetic_hud": {"type": "bool", "check": "reviewer", "null": true}
  },
  "defaults": {"set": {"safe_margin_fraction": 0.05, "anchor": "nearest_corner", "text_contrast_min": 4.5, "text_px_min_1080p": 18, "text_px_min_1080p_console": 26}, "status": "starting_point", "source": "docs/domains/ui-ux-accessibility.md (documented there: contrast: WCAG 2.2; text size: Xbox Accessibility Guideline 101); docs/CONCEPTS.md Responsive Layouts (margin and anchor, a draft)"},
  "by_profile": {},
- "rules": []
+ "rules": [
+  {"id": "systems", "always": true, "set": {"safe_margin_16_9": 0.05, "safe_margin_21_9_x": 0.12, "safe_margin_handheld": 0.05, "aspects_required": ["16:9", "21:9", "handheld"], "focus_required": true, "text_expansion_min": 0.35, "sdf_px_range_min": 4, "sdf_glyph_px_min": 32, "touch_target_px_min": 44, "icon_master": "svg", "diegetic_hud": null}, "status": "starting_point", "source": "the new fields are own starting points, not checked in a finished asset. safe_margin_16_9 is the same number as safe_margin_fraction; 5% is also the television margin of https://developer.android.com/design/ui/tv/guides/styles/layouts ; safe_margin_21_9_x .12 keeps critical parts inside the middle 16:9 area, top and bottom use safe_margin_16_9; touch target 44: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced (level AAA, CSS pixels); on a small handheld text needs 9 px at 1280x800: https://partner.steamgames.com/doc/steamdeck/compat ; text over 70 characters grows to about 130%, short labels to 200 to 300%, so .35 is too little for labels of 10 characters or fewer: https://www.w3.org/International/articles/article-text-size/index.en"}
+ ]
 }

@@ -1,6 +1,15 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, waves B and C: 2D, interface, movement, cameras, audio systems, feel, AI, economy, netcode (user request)
+- New rules: `2d_art.json`, `camera.json`, `ai_nav.json`, `economy_persistence.json`, `netcode.json`; more in `ui.json`, `animation.json`, `audio.json`, `gameplay.json`. 103 new fields; 50,000 random old requests gave the same output.
+- Seven new graders: `grade_2d_ui`, `grade_locomotion_camera`, `grade_audio_systems`, `grade_game_feel`, `grade_ai_contracts`, `grade_economy_save`, `grade_netcode_contracts`. About 13,000 fresh briefs before the counted round found one chance failure (a palette with the same color twice), fixed.
+- They read neutral JSON, pictures and sound. Bank files of audio middleware and engine files are "not checkable", never a pass. A pass proves the declared numbers fit together, not that the game is fun, fair or fast.
+- Corrected in the plan: the camera probe was too small for its near clip; a fixed history margin is too short at low snapshot rates.
+- Known limits: very short labels can need far more than 35% extra room; a file can declare its own small network delay; voices in the tests are synthetic; no real font, atlas or recording was tested.
+- Exams: 6,768 of 6,768 on seeds 1361-1368, 4,976 of 4,976 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: optimization with reference intake, then high to low baking.
+
 ## 2026-12-26, wave A: characters, level pieces, scene light (user request)
 - New rules: `characters.json` (52 face shapes with Apple's names, hair, cloth), `environments.json` (grid kits, foliage, terrain, decals, broken pieces), `rendering.json` (lightmap, tone mapping, exposure, probes, shadows, distant groups).
 - New graders: `exams/grade_character_rig.py`, `exams/grade_environment_kit.py`, `exams/grade_scene_budget.py`, 13 good kinds and 88 broken twins. About 2,900 fresh briefs without a miss before the counted round.

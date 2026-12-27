@@ -6,12 +6,14 @@ Leaf: {"value", "source": explicit|inferred, "from": request:PATH | style:ID#RUL
 Frames are whole numbers from 0; windows include both ends. A clip runs from frame 0 to last_key_frame at its own fps.
 The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every ontology file there is read:
  section: where its values go ("geometry" -> geometry.*, "" -> full paths); fields: PATH -> type and limits (left out: the type of the default value counts)
- defaults, by_profile.ID: {set, status, source}; rules: [{id, set, status, source, and conditions: match words of the asset, kinds, modes, profiles}]; later wins: defaults, rules in order, by_profile, genre profile
+ defaults, by_profile.ID: {set, status, source}; rules: [{id, set, status, source, and conditions: match words of the asset, kinds, modes, profiles; or always true: a second block of defaults with its own source}]; later wins: defaults, always, rules in order, by_profile, genre profile
  match picks one rule per name: highest rank, then longest keyword, then furthest right; the same keyword in two rules is refused
  reality_alignment.json also has archetypes (one set of numbers per material, sound, motion and so on), picks (the first row that fits chooses one per slot, sound, clip and discipline) and under (values below the archetype)
  reality: request > toy word in the name > genre > real. A toy also gets the toy look; the toy look alone does not make a toy. Archetype null = no rule fits: not graded, never a pass. Another choice: overrides {"reality_alignment.audio.sounds.NAME.archetype": "toy_arcade_sfx"}
  reference_brief follows harness/schemas/reference_brief.schema.json; it is never opened or fetched. The command warns on stderr when a local reference is missing.
  characters.*, environment.* and rendering.* : null = not graded, and rendering declares settings, never a look. environment.piece, characters.face.standard under overrides bring their own numbers; a toy environment has no kit grid
+ art2d, ui, animation, camera, audio, gameplay, ai, economy and netcode numbers belong to the whole game: they are the same for every asset (a vehicle only moves the camera back). Numbers that depend on each other follow the one you set; two you set that contradict are refused
+ A field's "check": headless = a grader can read it from a file, reviewer = a person must look, handoff = only the engine shows it; the last two are never graded
  COLOR_0 has one meaning per asset: material masks, wind or cloth pins. Foliage is therefore single_asset_orm. A baked lightmap brings TEXCOORD_1, except on terrain
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
@@ -49,7 +51,10 @@ def wrong(v,f):
  if v is None:return None if f.get('null') else ('type','null is not allowed here')
  pair=isinstance(v,list) and len(v)==2 and all(map(num,v))
  if t=='bool':return None if type(v) is bool else ('type','needs true or false')
- if t=='string':return None if isinstance(v,str) and v.strip() else ('type','needs a text that is not empty')
+ if t=='string':
+  if not isinstance(v,str) or not v.strip():return 'type','needs a text that is not empty'
+  try:return f.get('regex') and re.compile(v) and None
+  except (re.error,OverflowError,RecursionError):return 'value','is not a pattern that can be read (a regular expression)'
  if t in('int','number'):
   if not num(v) or t=='int' and type(v) is not int:return 'type','needs a whole number' if t=='int' else 'needs a number'
   if not lo<=v<=hi:return 'range','must be from '+span
@@ -201,6 +206,63 @@ def _load(root):
  if E:raise SpecError(E)
  return D
 def load(root=DATA):return _load(str(root))
+# ---- 2D, interface, camera, sound, feel, AI, economy and network numbers that must agree
+SYSTEMS={'2d_art','camera','ai_nav','economy_persistence','netcode'}
+def probe_min(near,fov,axis,aspect=16/9):
+ """Radius of a ball around the camera that holds the near clip corners."""
+ a=math.tan(math.radians(fov/2));b=a/aspect if axis=='horizontal' else a*aspect;return near*math.sqrt(1+a*a+b*b)
+def systems(L,X,leaf,err):
+ """A number nobody asked for follows the one that was asked for; two asked for that contradict are an error."""
+ V=lambda k:L[k]['value'];at=lambda *K:next((X[k][1][8:] for k in K if k in X),K[0]);up=lambda v:math.ceil(v*1e4-1e-6)/1e4;down=lambda v:math.floor(v*1e4+1e-6)/1e4
+ def follow(k,v,by):leaf(k,v,L[by]['from'])
+ a,b='ui.safe_margin_fraction','ui.safe_margin_16_9' # one number under two names
+ if a in X and b not in X:follow(b,V(a),a)
+ elif b in X and a not in X:follow(a,V(b),b)
+ elif V(a)!=V(b):err('conflict',at(b),f'is the same margin as {a} ({V(a):g}); keep one, or give both the same value')
+ asp='ui.aspects_required'
+ for n,k in(('21:9','ui.safe_margin_21_9_x'),('handheld','ui.safe_margin_handheld')):
+  if V(k) is None and n in V(asp):
+   if asp in X:err('conflict',at(k,asp),f'{asp} asks for {n} screens, so {k} needs a number, such as 0.05')
+   else:follow(asp,[x for x in V(asp) if x!=n],k)
+ a,b='ui.sdf_px_range_min','ui.sdf_glyph_px_min'
+ if 2*V(a)>V(b):err('conflict',at(a,b),f'a distance range of {V(a):g} px does not fit in glyphs of {V(b)} px; use at most {V(b)/2:g}, or raise {b}')
+ a,b='art2d.atlas_extrude_px','art2d.atlas_padding_px'
+ if 2*V(a)>V(b):
+  if a not in X:follow(a,V(b)//2,b)
+  elif b not in X:follow(b,2*V(a),a)
+  else:err('conflict',at(a),f'{V(a)} px on both sides do not fit in a gap of {V(b)} px; use at most {V(b)//2}, or raise {b} to {2*V(a)}')
+ b='art2d.atlas_max_px'
+ if 2*V('art2d.atlas_padding_px')>=V(b):err('conflict',at('art2d.atlas_padding_px',b),f'the border alone fills a sheet of {V(b)} px')
+ n,f,k,p='camera.near_clip_m','camera.fov_base_deg','camera.fov_kick_deg_max','camera.arm_probe_radius_m';fov=V(f)[1]+V(k)
+ if fov>=179:err('range',at(f,k),f'the widest view with its kick is {fov:g} degrees; it must stay under 179')
+ else:
+  need=up(probe_min(V(n),fov,V('camera.fov_axis')))
+  if V(p)<need:
+   if p in X or need>10:err('conflict',at(p,n,f,k),f'a probe of {V(p):g} m lets walls cut the view: near clip {V(n):g} m at {fov:g} degrees needs at least {need:g} m; raise {p}, or lower {n}')
+   else:follow(p,need,next((x for x in(n,f,k,'camera.fov_axis') if x in X),f))
+ a='camera.arm_length_m'
+ if V(p)>=V(a)[0]:err('conflict',at(p,a,n,f,k),f'a probe of {V(p):g} m does not fit in an arm of {V(a)[0]:g} m; lower {p} or {n}, or raise {a}')
+ r,c,d,h,s='ai.agent_radius_m','ai.doorway_clearance_m','gameplay.doorway_nav_min_m','ai.agent_height_m','ai.step_height_m';w,t=V(d);wide=2*V(r)+V(c)
+ if wide>w+1e-9:
+  if r in X or c in X:err('conflict',at(r,c),f'an agent {2*V(r):g} m wide with {V(c):g} m of room does not pass {d} ({w:g} m wide); use a radius of at most {max(0,down((w-V(c))/2)):g}, or raise {d}')
+  else:x=w/wide;follow(r,down(V(r)*x),d);follow(c,down(V(c)*x),d)
+ if V(h)>t:
+  if h in X:err('conflict',at(h),f'an agent {V(h):g} m tall does not pass {d} ({t:g} m high); lower it, or raise {d}')
+  else:follow(h,t,d)
+ if V(s)>=V(h):
+  if s in X:err('conflict',at(s,h),f'a step of {V(s):g} m must be lower than the agent, {h} ({V(h):g} m)')
+  else:follow(s,down(V(h)/4),h)
+ t,s,i,m,l='netcode.tick_hz','netcode.snapshot_hz','netcode.reconcile_history_ticks_min','netcode.history_margin_ms','netcode.lag_compensation_ms_max'
+ if V(s)>V(t):
+  if s in X:err('conflict',at(s),f'{V(s)} snapshots a second need at least as many steps, but {t} is {V(t)}; raise {t}, or lower {s}')
+  else:follow(s,V(t),t)
+ need=max(1,-(-(V(l)+V(m))*V(t)//1000))
+ if V(i)<need and i in X:err('conflict',at(i),f'{V(i)} steps are {1000*V(i)/V(t):.0f} ms, but {l} and {m} together need {V(l)+V(m)} ms: at least {need} at {V(t)} steps a second')
+ elif V(i)!=need and i not in X:follow(i,need,next((x for x in(t,l,m) if x in X),t))
+ a,b='netcode.payload_max_bytes','netcode.header_bytes'
+ if V(a)+V(b)>1500:err('conflict',at(b,a),f'{V(a)} bytes and a header of {V(b)} are over the 1500 bytes of one Ethernet packet; use a payload of at most {1500-V(b)}')
+ for k,rate in(('netcode.bytes_down_per_s_max',s),('netcode.bytes_up_per_s_max',t)):
+  if V(rate)*(V(b)+1)>V(k):err('conflict',at(k,rate,b,t),f'{V(rate)} packets a second carry {V(rate)*V(b)} bytes of headers alone, over {k} ({V(k)}); raise it, or lower {rate}')
 # ---- resolving
 def resolve(request,data=None):
  """Pure: the same request always gives the same spec, and the request is not changed. data: load(folder) to use other files."""
@@ -283,6 +345,8 @@ def resolve(request,data=None):
  for n,o in D['onto'].items():
   if o['section']=='slots':continue
   put(o['defaults']['set'],f'ontology:{n}#defaults',o['section'])
+  for r in o['rules']:
+   if r.get('always'):put(r['set'],f"ontology:{n}#{r['id']}",o['section'])
   if o.get('matches','asset')=='asset':
    for r in o['rules']:
     if any(k in r for k in('match','kinds','modes','profiles')) and fits(r,o):put(r['set'],f"ontology:{n}#{r['id']}",o['section'])
@@ -444,6 +508,7 @@ def resolve(request,data=None):
   if spl not in X and V(cas)!=4:leaf(spl,None,L[cas]['from'])
   elif V(spl) and V(cas)!=4:err('conflict',at(spl),f'three splits belong to 4 cascades, not {V(cas)}')
   elif V(spl) and V(spl)!=sorted(set(V(spl))):err('conflict',at(spl),'splits must rise')
+ if SYSTEMS<=set(D['onto']) and 'ui.safe_margin_16_9' in L:systems(L,X,leaf,err)
  G=lambda k:L['geometry.'+k]['value'];need=len(G('uv_sets_required'))
  if need>G('uv_sets_max') and 'geometry.uv_sets_max' not in X:leaf('geometry.uv_sets_max',need,L['geometry.uv_sets_required']['from']) # a mode asked for by name brings its UV sets
  if need>G('uv_sets_max'):err('conflict','geometry.uv_sets_max',f"{need} UV sets are required but only {G('uv_sets_max')} allowed")

@@ -73,7 +73,21 @@
   "test": "A new prop can be judged in or out of style from the page alone.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "level_palette/palette_locked",
+   "level_palette/value_keys",
+   "sprite_atlas/palette_locked",
+   "sprite_atlas/value_keys",
+   "tile_atlas/palette_locked",
+   "tile_atlas/value_keys",
+   "ui_font/palette_locked",
+   "ui_font/value_keys",
+   "ui_pack/palette_locked",
+   "ui_pack/value_keys",
+   "ui_screens/palette_locked",
+   "ui_screens/value_keys"
+  ]
  },
  "game-dev/production-and-design/production-management": {
   "concept": "Plan in short cycles that each end in something playable, using your own last project as the guide. Advice averaged from other studios’ postmortems was right a third of the time.",
@@ -377,7 +391,13 @@
    "kit/length_on_grid",
    "kit_2m/trim_strips",
    "kit_floor/trim_strips",
-   "terrain_map/trim_strips"
+   "level_palette/autotile_complete",
+   "sprite_atlas/autotile_complete",
+   "terrain_map/trim_strips",
+   "tile_atlas/autotile_complete",
+   "ui_font/autotile_complete",
+   "ui_pack/autotile_complete",
+   "ui_screens/autotile_complete"
   ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/scale-and-pivots": {
@@ -756,7 +776,12 @@
    "f96adc58a6559b14855bd85121f27cb40be258d1c6c6134dbdded4bf1c0ae3de"
   ],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "camera_rig/foot_locks",
+   "locomotion/foot_locks",
+   "motion_pack/foot_locks"
+  ]
  },
  "game-dev/rigging-and-animation/skeletal-rigging/constraints": {
   "concept": "Give each elbow and knee its own bend limit inside the solver, and choose the bend side from that limit instead of clamping afterwards.",
@@ -1246,7 +1271,15 @@
    "d81cdbeb6165d9a3e4c5e2c414524e1c06dbb70c84cf78d57d824a56523f1af1",
    "4153eb5db59cd055f976ebfab0ded58ece260857e0facf8c30059d87e14bb121"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "camera_rig/blendspace_no_holes",
+   "camera_rig/blendspace_quadrants",
+   "locomotion/blendspace_no_holes",
+   "locomotion/blendspace_quadrants",
+   "motion_pack/blendspace_no_holes",
+   "motion_pack/blendspace_quadrants"
+  ]
  },
  "game-dev/rigging-and-animation/motion-systems/root-motion": {
   "concept": "Let one owner move the body, code or clip, never both. When code moves it, play the clip at wanted speed / clip speed, or the feet slide. In Unreal, warping a move onto a target needs root motion to be on.",
@@ -1785,6 +1818,8 @@
   ],
   "updated": "2026-12-26",
   "exams": [
+   "level_palette/atlas_inside",
+   "level_palette/atlas_padding",
    "lookdev_master/slots_and_maps",
    "lookdev_orm/roughness_not_noise",
    "lookdev_orm/roughness_varies",
@@ -1794,9 +1829,19 @@
    "lookdev_smooth/slots_and_maps",
    "material/tiles_without_seam",
    "pack/texture_sizes_fit_the_gpu",
+   "sprite_atlas/atlas_inside",
+   "sprite_atlas/atlas_padding",
    "texture_set/compressed_format",
    "texture_set/orm_packing",
    "texture_set/power_of_two",
+   "tile_atlas/atlas_inside",
+   "tile_atlas/atlas_padding",
+   "ui_font/atlas_inside",
+   "ui_font/atlas_padding",
+   "ui_pack/atlas_inside",
+   "ui_pack/atlas_padding",
+   "ui_screens/atlas_inside",
+   "ui_screens/atlas_padding",
    "unity_pack/mask_map_channels"
   ]
  },
@@ -2008,7 +2053,21 @@
    "bd02236d99910fa30c381a88bae5e8e925a59dcc3c48611ac7d7cb0b17e922c2"
   ],
   "updated": "2026-12-25",
-  "check": "tools/drill.py lighting-camera-cinematics/camera-controls"
+  "check": "tools/drill.py lighting-camera-cinematics/camera-controls",
+  "exams": [
+   "camera_rig/arm_collision",
+   "camera_rig/arm_range",
+   "camera_rig/dof_pull",
+   "camera_rig/rails_smooth",
+   "locomotion/arm_collision",
+   "locomotion/arm_range",
+   "locomotion/dof_pull",
+   "locomotion/rails_smooth",
+   "motion_pack/arm_collision",
+   "motion_pack/arm_range",
+   "motion_pack/dof_pull",
+   "motion_pack/rails_smooth"
+  ]
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/framing": {
   "concept": "Leave space in the direction of movement or look.",
@@ -2032,7 +2091,15 @@
   "sources": [
    "1e90445b538138772c8713a5700e53f8c0ddff42d4d925fac42c8ab10965efe4"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "camera_rig/fov_kick",
+   "camera_rig/shake_limit",
+   "locomotion/fov_kick",
+   "locomotion/shake_limit",
+   "motion_pack/fov_kick",
+   "motion_pack/shake_limit"
+  ]
  },
  "game-dev/materials-and-rendering/lighting-camera-cinematics/cutscene-transitions": {
   "concept": "Blend camera angles the short way: difference = ((b - a + 180) mod 360) - 180 degrees.",
@@ -2283,7 +2350,10 @@
   "updated": "2026-12-25",
   "exams": [
    "loop/stereo_in_phase",
-   "mix/speech_over_music"
+   "middleware/ducking_valid",
+   "mix/speech_over_music",
+   "music_set/ducking_valid",
+   "vo_batch/ducking_valid"
   ]
  },
  "game-dev/audio-and-music/audio-modeling/dynamics": {
@@ -2307,10 +2377,13 @@
   "exams": [
    "loop/loudness_range",
    "loop/true_peak",
+   "middleware/vo_levels",
    "mix/loudness_on_target",
    "mix/true_peak_headroom",
+   "music_set/vo_levels",
    "sfx/loudness_range",
-   "sfx/true_peak"
+   "sfx/true_peak",
+   "vo_batch/vo_levels"
   ],
   "check": "exams/ mix/loudness_on_target, mix/true_peak_headroom"
  },
@@ -2378,7 +2451,15 @@
   "sources": [
    "cd940e1b960cb5a6766f6d7ffa97a70ca001ab574a085d0ab2acda8d49f73053"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "middleware/bus_tree",
+   "middleware/events_in_banks",
+   "music_set/bus_tree",
+   "music_set/events_in_banks",
+   "vo_batch/bus_tree",
+   "vo_batch/events_in_banks"
+  ]
  },
  "game-dev/audio-and-music/sound-design-spatial-audio/voice-priority": {
   "concept": "Drop the quietest and least important voices at the limit.",
@@ -2416,7 +2497,15 @@
   "sources": [
    "54f9b048cf829a7ab83a474b235e8bd9cbecca0cbbe183cec243723b393eba1c"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "middleware/stems_on_beat",
+   "middleware/stems_same_length",
+   "music_set/stems_on_beat",
+   "music_set/stems_same_length",
+   "vo_batch/stems_on_beat",
+   "vo_batch/stems_same_length"
+  ]
  },
  "game-dev/audio-and-music/original-adaptive-music/beat-transitions": {
   "concept": "Wait for the next bar, or use a short stinger to hide a quick change.",
@@ -2424,7 +2513,18 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "middleware/segments_whole_bars",
+   "middleware/stinger_length",
+   "middleware/transitions_on_grid",
+   "music_set/segments_whole_bars",
+   "music_set/stinger_length",
+   "music_set/transitions_on_grid",
+   "vo_batch/segments_whole_bars",
+   "vo_batch/stinger_length",
+   "vo_batch/transitions_on_grid"
+  ]
  },
  "game-dev/audio-and-music/original-adaptive-music/looping": {
   "concept": "Fold the reverb tail that runs past the end back onto the start of the loop. Cutting it off changes the sound at every repeat.",
@@ -2449,7 +2549,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
-   "music/drums_on_the_beat"
+   "middleware/stems_whole_bars",
+   "music/drums_on_the_beat",
+   "music_set/stems_whole_bars",
+   "vo_batch/stems_whole_bars"
   ]
  },
  "game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing": {
@@ -2493,6 +2596,9 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "middleware/vo_names",
+   "music_set/vo_names",
+   "vo_batch/vo_names",
    "voice/lines_equal_loudness"
   ]
  },
@@ -2503,6 +2609,9 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "middleware/subtitles_in_sync",
+   "music_set/subtitles_in_sync",
+   "vo_batch/subtitles_in_sync",
    "voice/subtitle_readable",
    "voice/subtitle_starts_with_speech"
   ],
@@ -2590,7 +2699,25 @@
    "250b4714b0e4bd21f3a052a6c000c5f1b762208151a3fad924ca558f12563989",
    "d19a9d84abb37d38343e027b9d029c6529b756c89f7710d4f8ae0af51abb3470"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "feel_at_limits/feel_keys",
+   "feel_at_limits/haptics",
+   "feel_at_limits/hit_stop",
+   "feel_at_limits/recoil_curve",
+   "feel_brawler/feel_keys",
+   "feel_brawler/haptics",
+   "feel_brawler/hit_stop",
+   "feel_brawler/recoil_curve",
+   "feel_plain/feel_keys",
+   "feel_plain/haptics",
+   "feel_plain/hit_stop",
+   "feel_plain/recoil_curve",
+   "feel_shooter/feel_keys",
+   "feel_shooter/haptics",
+   "feel_shooter/hit_stop",
+   "feel_shooter/recoil_curve"
+  ]
  },
  "game-dev/gameplay-and-controls/game-mechanics": {
   "concept": "A few rules that combine beat many rules that stand alone. Source: Unreal ships systems for abilities, AI, navigation, vehicles, destruction and networking. Check for a built-in system before writing one.",
@@ -2632,7 +2759,17 @@
   "test": "Every strategy has at least one answer.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "economy_at_limits/ttk_in_range",
+   "economy_at_limits/ttk_no_dominant",
+   "economy_balance_sheet/ttk_in_range",
+   "economy_balance_sheet/ttk_no_dominant",
+   "save_first_version/ttk_in_range",
+   "save_first_version/ttk_no_dominant",
+   "save_folder/ttk_in_range",
+   "save_folder/ttk_no_dominant"
+  ]
  },
  "game-dev/gameplay-and-controls/game-mechanics/puzzles": {
   "concept": "Keep one main idea per puzzle and make resets free. Watch new players on video to the end before changing anything.",
@@ -2689,7 +2826,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py gameplay-progression-inventory/progression"
+  "check": "tools/drill.py gameplay-progression-inventory/progression",
+  "exams": [
+   "economy_at_limits/xp_curve",
+   "economy_balance_sheet/xp_curve",
+   "save_first_version/xp_curve",
+   "save_folder/xp_curve"
+  ]
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/crafting": {
   "concept": "Price a crafted item from the full cost of its raw materials, not from already marked-up parts, and show what is missing and where it comes from.",
@@ -2705,7 +2848,17 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py gameplay-progression-inventory/rewards"
+  "check": "tools/drill.py gameplay-progression-inventory/rewards",
+  "exams": [
+   "economy_at_limits/loot_rare_wait",
+   "economy_at_limits/loot_weights",
+   "economy_balance_sheet/loot_rare_wait",
+   "economy_balance_sheet/loot_weights",
+   "save_first_version/loot_rare_wait",
+   "save_first_version/loot_weights",
+   "save_folder/loot_rare_wait",
+   "save_folder/loot_weights"
+  ]
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/game-economy": {
   "concept": "Balance sources against sinks and watch the richest players.",
@@ -2713,7 +2866,17 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "economy_at_limits/economy_balance",
+   "economy_at_limits/economy_keys",
+   "economy_balance_sheet/economy_balance",
+   "economy_balance_sheet/economy_keys",
+   "save_first_version/economy_balance",
+   "save_first_version/economy_keys",
+   "save_folder/economy_balance",
+   "save_folder/economy_keys"
+  ]
  },
  "game-dev/gameplay-and-controls/gameplay-progression-inventory/balance-simulation": {
   "concept": "Choosing the next test settings with active learning reached in about 70 samples a level random testing never did. Let results pick the next balance test.",
@@ -2958,7 +3121,13 @@
   "sources": [
    "bb123e1c0a9c40523bc76154cfb25af65bff8f16e15afca3703ef0a2c9dfc54a"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ai_at_limits/goap_plans",
+   "ai_guard/goap_plans",
+   "ai_loops/goap_plans",
+   "ai_planner/goap_plans"
+  ]
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/behavior-trees": {
   "concept": "Both controlled the robot equally well; behavior trees stayed easier to maintain as the task grew. State machines for small fixed NPCs, behavior trees for growing ones.",
@@ -2967,7 +3136,21 @@
   "sources": [
    "e59129c0cc4d361d4d576ed557f5d041d851ee4affc61494cfc4a054ecdd4cdf"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ai_at_limits/ai_keys",
+   "ai_at_limits/tree_can_fail",
+   "ai_at_limits/tree_shape",
+   "ai_guard/ai_keys",
+   "ai_guard/tree_can_fail",
+   "ai_guard/tree_shape",
+   "ai_loops/ai_keys",
+   "ai_loops/tree_can_fail",
+   "ai_loops/tree_shape",
+   "ai_planner/ai_keys",
+   "ai_planner/tree_can_fail",
+   "ai_planner/tree_shape"
+  ]
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/utility-ai": {
   "concept": "Score options on one shared scale and add a bonus for the current choice.",
@@ -2985,7 +3168,17 @@
    "e0850e3669c86c34f32637d9b22fbac91bbb256500c54b870b4c0e0186053e7b",
    "83163ed427b796f79c9a128956d12033304d335882e60f2fb8ded8765bc94046"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "ai_at_limits/links_valid",
+   "ai_at_limits/nav_fits",
+   "ai_guard/links_valid",
+   "ai_guard/nav_fits",
+   "ai_loops/links_valid",
+   "ai_loops/nav_fits",
+   "ai_planner/links_valid",
+   "ai_planner/nav_fits"
+  ]
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/avoidance": {
   "concept": "Treat local avoidance and pathfinding as different systems; avoid applying outdated API without version check.",
@@ -3002,7 +3195,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "ai_at_limits/perception_valid",
+   "ai_guard/perception_valid",
+   "ai_loops/perception_valid",
+   "ai_planner/perception_valid"
+  ]
  },
  "game-dev/npc-ai-and-behavior/npc-ai-navigation/group-behavior": {
   "concept": "Share targets and roles so members do not stack up.",
@@ -3305,7 +3504,15 @@
   "sources": [
    "97d7e706b87d8a91f697ada3966c0ca55cc700cbd814288c0037a57456fe8913"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "camera_rig/spring_damping",
+   "camera_rig/spring_stable",
+   "locomotion/spring_damping",
+   "locomotion/spring_stable",
+   "motion_pack/spring_damping",
+   "motion_pack/spring_stable"
+  ]
  },
  "game-dev/physics-and-vehicles/soft-simulation/fluids": {
   "concept": "Use height fields for water surfaces and particles only for splashes. Move water as flow between columns, so what leaves one enters the next and none is lost.",
@@ -3324,7 +3531,12 @@
    "3084f60bc7e3ace288a063786c47a318a59d5fee498fed9615b4dd43d9860f65",
    "6e025979ea03f16794aebf64fa3c2ea850c26149b71b29869d156cb4ce8eb2ed"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "camera_rig/ragdoll_limits",
+   "locomotion/ragdoll_limits",
+   "motion_pack/ragdoll_limits"
+  ]
  },
  "game-dev/physics-and-vehicles/soft-simulation/physics-animation-blending": {
   "concept": "After a hit, pull the ragdoll joint back to the clip with a spring at 1.5 to 3 Hz and full damping (damping ratio 1). Measure its speed against the moving clip. How a walker reacts also depends on when in the step the shove comes.",
@@ -3378,7 +3590,17 @@
   "sources": [
    "744d95007b241965c676412971679ffd58c2dbde2dafe29f396daed0509a4045"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "net_at_limits/bandwidth",
+   "net_at_limits/net_keys",
+   "net_coop/bandwidth",
+   "net_coop/net_keys",
+   "net_shooter/bandwidth",
+   "net_shooter/net_keys",
+   "net_slow_things/bandwidth",
+   "net_slow_things/net_keys"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/relevancy": {
   "concept": "Send only what each player can see or needs, with a cull distance per kind of object. Always send what the player owns.",
@@ -3403,7 +3625,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "net_at_limits/prediction_schema",
+   "net_coop/prediction_schema",
+   "net_shooter/prediction_schema",
+   "net_slow_things/prediction_schema"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/reconciliation": {
   "concept": "Four families: feedback, prediction, time manipulation and world adjustment, split into 11 techniques. Pick a technique per action instead of one for the whole game.",
@@ -3412,7 +3640,13 @@
   "sources": [
    "1894b561533ce3069da00161a731a4f88dbfa4cb40e87660b1d3afa6b2cd3272"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "net_at_limits/history_covers_rtt",
+   "net_coop/history_covers_rtt",
+   "net_shooter/history_covers_rtt",
+   "net_slow_things/history_covers_rtt"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/lag-testing": {
   "concept": "42 players: a precise rifle lost about 15% accuracy per 100 ms while a shotgun barely changed. Test each tool or weapon type separately under lag.",
@@ -3432,7 +3666,17 @@
   ],
   "updated": "2026-12-26",
   "check": "tools/drill.py (small simulation)",
-  "said_as": "other players stutter lag ping jittery teleport"
+  "said_as": "other players stutter lag ping jittery teleport",
+  "exams": [
+   "net_at_limits/packet_size",
+   "net_at_limits/tick_rates",
+   "net_coop/packet_size",
+   "net_coop/tick_rates",
+   "net_shooter/packet_size",
+   "net_shooter/tick_rates",
+   "net_slow_things/packet_size",
+   "net_slow_things/tick_rates"
+  ]
  },
  "game-dev/multiplayer-and-online/session-lifecycle": {
   "concept": "Run a match in order: create, register players, start, play, end, unregister, then update or destroy, and wait for each step to report done. Treat a crash or a leave as a normal event.",
@@ -3618,7 +3862,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py online-persistence/data-migration"
+  "check": "tools/drill.py online-persistence/data-migration",
+  "exams": [
+   "economy_at_limits/migrates_forward",
+   "economy_balance_sheet/migrates_forward",
+   "save_first_version/migrates_forward",
+   "save_folder/migrates_forward"
+  ]
  },
  "game-dev/interfaces-and-accessibility": {
   "concept": "Show what matters now, and let players change how it looks and controls.",
@@ -3673,7 +3923,15 @@
    "eb7042c8c9211906c41f654a8e396d069d36b9b18623bef9676d112359e596ed"
   ],
   "updated": "2026-12-25",
-  "check": "lab/godot/lab.gd"
+  "check": "lab/godot/lab.gd",
+  "exams": [
+   "level_palette/focus_graph",
+   "sprite_atlas/focus_graph",
+   "tile_atlas/focus_graph",
+   "ui_font/focus_graph",
+   "ui_pack/focus_graph",
+   "ui_screens/focus_graph"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography": {
   "concept": "Default text at 1080p should be at least 18 px on PC and 26 px on console, and scale to 200% without loss. Set these as minimum font sizes.",
@@ -3682,7 +3940,21 @@
   "sources": [
    "73a5659ec7624593cc8ca9368eb9cfa3bcd225c0c000c89d413121d010488c71"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "level_palette/sdf_font",
+   "level_palette/text_size",
+   "sprite_atlas/sdf_font",
+   "sprite_atlas/text_size",
+   "tile_atlas/sdf_font",
+   "tile_atlas/text_size",
+   "ui_font/sdf_font",
+   "ui_font/text_size",
+   "ui_pack/sdf_font",
+   "ui_pack/text_size",
+   "ui_screens/sdf_font",
+   "ui_screens/text_size"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast": {
   "concept": "4.5:1 for standard text, 3:1 for large text, 7:1 in high contrast mode. Automate contrast checks with these ratios.",
@@ -3703,7 +3975,12 @@
   "sources": [
    "b987bdbc556555f727958221f25fec294805fb8f54124c0089cb91900bf21742"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "middleware/subtitles_readable",
+   "music_set/subtitles_readable",
+   "vo_batch/subtitles_readable"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/alternative-input": {
   "concept": "Support switches, eye tracking or single-button play through remapping. Let players replace any gesture, and never tie speech to a timed action.",
@@ -3713,7 +3990,15 @@
    "304af7c18da0fa4b99862f42f5ff08207ec19bb94c3bd8e93cc1d19582c25b89",
    "7466820a3c5991b7d5577666fa12eee7466022dca5ed65df1e966f517bf3cc96"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "level_palette/touch_target",
+   "sprite_atlas/touch_target",
+   "tile_atlas/touch_target",
+   "ui_font/touch_target",
+   "ui_pack/touch_target",
+   "ui_screens/touch_target"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion": {
   "concept": "Offer switches for camera shake, motion blur and screen effects.",
@@ -3766,7 +4051,15 @@
    "07f45e0e88c75dad7ea80745958d15e272dc4a0600f2a15aeaabeb7f644b1fea",
    "47e35603f3f23eed045d3f0133271e122cf59df6179f54c1509461dc01f7f58e"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "level_palette/text_expansion",
+   "sprite_atlas/text_expansion",
+   "tile_atlas/text_expansion",
+   "ui_font/text_expansion",
+   "ui_pack/text_expansion",
+   "ui_screens/text_expansion"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ux-testing/responsive-layouts": {
   "concept": "Anchor each element to the nearest safe corner or edge (5% inside the screen) and scale it by screen height / 1080.",
@@ -3774,7 +4067,21 @@
   "status": "draft",
   "sources": [],
   "updated": "2026-12-26",
-  "said_as": "ui hud off screen ultrawide 4k tiny buttons cut off resolution"
+  "said_as": "ui hud off screen ultrawide 4k tiny buttons cut off resolution",
+  "exams": [
+   "level_palette/nine_slice",
+   "level_palette/safe_zone",
+   "sprite_atlas/nine_slice",
+   "sprite_atlas/safe_zone",
+   "tile_atlas/nine_slice",
+   "tile_atlas/safe_zone",
+   "ui_font/nine_slice",
+   "ui_font/safe_zone",
+   "ui_pack/nine_slice",
+   "ui_pack/safe_zone",
+   "ui_screens/nine_slice",
+   "ui_screens/safe_zone"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ux-testing/assist-settings": {
   "concept": "Let players change difficulty at any time without losing progress, with about four levels and separate help for each kind of challenge. Use respectful names.",
@@ -3924,7 +4231,13 @@
   "test": "A save loads after a code refactor.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "economy_at_limits/round_trip",
+   "economy_balance_sheet/round_trip",
+   "save_first_version/round_trip",
+   "save_folder/round_trip"
+  ]
  },
  "game-dev/engine-architecture/data-architecture/configuration": {
   "concept": "Layer defaults, platform, user and command line in that order. Check the layout of settings when the program starts, as Unreal does for lobby attributes.",
@@ -4331,7 +4644,19 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
-   "pack/texture_sizes_fit_the_gpu"
+   "camera_rig/known_keys",
+   "level_palette/known_keys",
+   "locomotion/known_keys",
+   "middleware/known_keys",
+   "motion_pack/known_keys",
+   "music_set/known_keys",
+   "pack/texture_sizes_fit_the_gpu",
+   "sprite_atlas/known_keys",
+   "tile_atlas/known_keys",
+   "ui_font/known_keys",
+   "ui_pack/known_keys",
+   "ui_screens/known_keys",
+   "vo_batch/known_keys"
   ],
   "check": "exams/ pack/texture_sizes_fit_the_gpu"
  },
@@ -4555,7 +4880,13 @@
   "test": "All old saves load each build.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "economy_at_limits/unknown_fields_kept",
+   "economy_balance_sheet/unknown_fields_kept",
+   "save_first_version/unknown_fields_kept",
+   "save_folder/unknown_fields_kept"
+  ]
  },
  "game-dev/testing-release-and-operations/quality-assurance/visual-regression": {
   "concept": "Compare fixed camera shots with a small per-pixel tolerance and a limit on changed area. Exact comparison fails on harmless noise.",
@@ -6721,7 +7052,17 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "feel_at_limits/coyote_time",
+   "feel_at_limits/input_buffer",
+   "feel_brawler/coyote_time",
+   "feel_brawler/input_buffer",
+   "feel_plain/coyote_time",
+   "feel_plain/input_buffer",
+   "feel_shooter/coyote_time",
+   "feel_shooter/input_buffer"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/lag-compensation-rewind": {
   "concept": "Judge a hit where the target was on the shooter's screen: rewind targets by the shooter's delay, with a cap.",
@@ -6729,7 +7070,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "net_at_limits/lag_compensation",
+   "net_coop/lag_compensation",
+   "net_shooter/lag_compensation",
+   "net_slow_things/lag_compensation"
+  ]
  },
  "game-dev/multiplayer-and-online/multiplayer-networking/clock-synchronization": {
   "concept": "Estimate server time from the reply with the shortest round trip among about 100, not the first or the average. With only 40 replies, one case in a few thousand was still over 20 ms off.",
@@ -6987,7 +7334,13 @@
    "e7412aba721f89b50e6aa1f75199d2a80591579e9b233a8b7fcde019196a4629"
   ],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "net_at_limits/tiers_ordered",
+   "net_coop/tiers_ordered",
+   "net_shooter/tiers_ordered",
+   "net_slow_things/tiers_ordered"
+  ]
  },
  "game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion/photosensitive-flash-limits": {
   "concept": "Count brightness swings of 10% or more. Stay under about 3 per second or 20% of the screen, and watch saturated red separately.",
@@ -7016,7 +7369,13 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "economy_at_limits/corruption_found",
+   "economy_balance_sheet/corruption_found",
+   "save_first_version/corruption_found",
+   "save_folder/corruption_found"
+  ]
  },
  "game-dev/performance-and-platforms/performance-streaming-lod/lod/lod-switch-hysteresis": {
   "concept": "Use a farther distance for dropping detail than for restoring it, so models do not flicker at the border.",
