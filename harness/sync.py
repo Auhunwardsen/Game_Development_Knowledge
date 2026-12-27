@@ -3,7 +3,7 @@
 start: needs a clean copy, fetches, and begins from the newest learned/latest.
 finish: runs every check, commits, fetches again, merges learned/latest if another run moved it, re-checks, then pushes the branch and moves learned/latest forward.
 It never forces, never touches main and never deletes. If any check fails, only the new Git branch is pushed and learned/latest stays put."""
-import os,pathlib,subprocess,sys
+import os,pathlib,re,subprocess,sys
 R=pathlib.Path(__file__).resolve().parent.parent
 def g(*a,ok=True):
  r=subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True)
@@ -19,7 +19,8 @@ def remote():
 def checks():
  bad=[]
  for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py'],['harness/gate.py']):
-  if subprocess.run([sys.executable,*c],cwd=R,capture_output=True).returncode:bad.append(' '.join(c))
+  r=subprocess.run([sys.executable,*c],cwd=R,capture_output=True,text=True,errors='replace')
+  if r.returncode:bad.append(' '.join(c));L=(r.stdout+r.stderr).splitlines();print('failed:',' '.join(c),*([l[:300] for l in L if re.match(r'(FAIL|ERROR)\b|\w*(Error|Exception):',l)] or L[-5:])[:10],sep='\n  ',flush=True) # say which test failed, so a chance failure can be traced
  return bad
 def main(a):
  role=os.environ.get('AGENT_ROLE','retrain-curator')
