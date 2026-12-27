@@ -612,6 +612,27 @@
    "caught": 5752,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-27",
+   "briefs": [
+    "202612280",
+    "202612281",
+    "202612282",
+    "202612283",
+    "202612284",
+    "202612285",
+    "202612286",
+    "202612287"
+   ],
+   "checks": 985,
+   "checks_with_broken_twins": 450,
+   "passed": 7880,
+   "graded": 7880,
+   "faults": 5824,
+   "caught": 5824,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -2882,6 +2903,24 @@
    "passed": 8,
    "faults": 24,
    "caught": 24
+  },
+  "shape_craft/silhouette_and_forms": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "shape_craft/edges_and_shading": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "shape_craft/functional_assembly": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
   },
   "bend_limb/mesh_and_weights": {
    "briefs": 8,

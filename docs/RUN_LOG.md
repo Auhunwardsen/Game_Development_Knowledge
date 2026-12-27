@@ -1,6 +1,12 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-27, Windows portability and evidence refresh
+- Base 172d73c. Fixed Windows audio metering, filename fixtures, path classification and test environment isolation. Symlink checks require Windows link privileges or a Linux filesystem.
+- Eight new briefs (202612280 through 202612287) on Blender 5.3.1 and Godot 4.8. Fingerprint 5b2f50f2f9e06d2d passed 7,880 of 7,880 checks and caught 5,824 of 5,824 faults.
+- Windows seed 433420095 passed all 908 offline checks. Linux optional checks passed 18 and skipped 16. Unreal Editor was unavailable.
+- The evidence runner now regenerates the concept and scope guides. Next, validate the Unreal integration in a configured editor.
+
 ## 2026-12-27, morning scheduled run
 - Batch 0016. Sources: 58 new over 16 tree branches, 547 in total, 7 leads, 99 of 100 web calls, 11 older ones read again.
 - Concepts: 77 updated, at least 2 per tree branch, 49 drafts settled, 8 new skills (tree version 17). 711 of 844 skills verified, 133 drafts.

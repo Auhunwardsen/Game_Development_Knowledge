@@ -210,3 +210,11 @@
 {"date": "2026-12-27", "source": "ue59_run", "kind": "real_failure", "asset_or_domain": "project/lighting_setup", "symptom": "Metal of the ammo crate looked black in the level", "root_cause": "Shader Model 6 was missing from the project settings, so Lumen stayed off", "verified_fix": "Set D3D12TargetedShaderFormats to PCD3D_SM6 and Lumen before the first start", "mode": "shipping", "seen": 1}
 {"date": "2026-12-27", "source": "ue59_run", "kind": "real_failure", "asset_or_domain": "project/editor_restarts", "symptom": "The editor was closed and opened twice in one run", "root_cause": "Settings that only load at startup were changed one at a time in the running editor", "verified_fix": "Write all startup settings before the first start and keep one editor open", "mode": "shipping", "seen": 1}
 {"date": "2026-12-27", "source": "ue59_run", "kind": "real_failure", "asset_or_domain": "props/ammo_crate", "symptom": "The imported crate had Nanite on although the spec said no", "root_cause": "The MCP file import turns Nanite on by default", "verified_fix": "Switch Nanite off after the import when the spec says so", "mode": "shipping", "seen": 1}
+{"seed": 202612280, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "d75c1dd008ea5187"}
+{"seed": 202612281, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "35538e780656286a"}
+{"seed": 202612282, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "b9a8eb5f85d85692"}
+{"seed": 202612283, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "b8a12090784dae93"}
+{"seed": 202612284, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "2d3c2e252e067749"}
+{"seed": 202612285, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "47ab4af3181a3cee"}
+{"seed": 202612286, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "1fb7f4dbad0fcc0d"}
+{"seed": 202612287, "code": "5b2f50f2f9e06d2d", "date": "2026-12-27", "checks": 985, "failed": [], "missed_faults": [], "files": "193d8ed1f9599474"}

@@ -26,14 +26,21 @@ class Pack(unittest.TestCase):
   def brighter(J,p):write(J,p,1,M.raw(pic(p,J,0).point(lambda v:min(255,int(v*1.1+12))),'jpg',70))
   def gif(J,p):b=io.BytesIO();noise(520).save(b,'GIF');(p/J['core_views'][0]['path']).write_bytes(b.getvalue())
   def moving(J,p):b=io.BytesIO();noise(520).save(b,'WEBP',save_all=True,append_images=[noise(520).rotate(90)],lossless=True);(p/J['core_views'][0]['path']).write_bytes(b.getvalue())
-  def link(J,p):q=s.d/f'outside{s.i}.png';q.write_bytes(M.raw(noise(520)));(p/'link.png').symlink_to(q);J['core_views'][0]['path']='link.png'
+  def link(J,p):
+   q=s.d/f'outside{s.i}.png';q.write_bytes(M.raw(noise(520)))
+   try:(p/'link.png').symlink_to(q)
+   except OSError as e:
+    if getattr(e,'winerror',None)==1314:s.skipTest('Windows symlink privilege unavailable')
+    raise
+   J['core_views'][0]['path']='link.png'
   up=lambda k,i,**v:lambda J,p:J[k][i].update(v);bp=lambda i,**v:lambda J,p:J['orthographic_blueprints']['views'][i].update(v)
   C=dict(brighter_copy=('refs_prop',brighter,'core_not_duplicates'),flat_gray=('refs_prop',lambda J,p:write(J,p,0,M.raw(Image.new('RGB',(600,600),(90,90,90)))),'core_quality'),gif_named_png=('refs_prop',gif,'no_raw_video'),animated=('refs_prop',moving,'no_raw_video'),link_to_outside=('refs_prop',link,'clean_paths'),cut_off_file=('refs_prop',lambda J,p:(p/J['core_views'][0]['path']).write_bytes(b'\x89PNG\r\n\x1a\n'),'core_quality'),
    hash_of_another_picture=('refs_prop',lambda J,p:J['core_views'][0].update(hash=J['core_views'][1]['hash']),'core_quality'),sharpness_not_a_number=('refs_prop',up('core_views',0,sharpness=float('nan')),'core_quality'),file_deleted=('refs_prop',lambda J,p:(p/J['core_views'][0]['path']).unlink(),'clean_paths'),no_core_views=('refs_prop',lambda J,p:J.update(core_views=[]),'core_view_count'),key_unknown=('refs_prop',lambda J,p:J.update(frames=[]),'manifest_schema'),listed_twice=('refs_hybrid',lambda J,p:J['detail_bank'].append({**J['detail_bank'][0],**J['core_views'][0]}),'clean_paths'),
    crop_outside=('refs_full',bp(0,crop=[0,0,9000,50]),'blueprints_used'),scale_in_centimeters=('refs_full',lambda J,p:[v.update(meters_per_px=v['meters_per_px']*100) for v in J['orthographic_blueprints']['views']],'blueprints_used'),height_only_wrong=('refs_full',lambda J,p:J['orthographic_blueprints']['dimensions_m'].update(height=J['orthographic_blueprints']['dimensions_m']['height']*1.1),'blueprints_used'),sizes_dropped=('refs_full',lambda J,p:J['orthographic_blueprints'].update(dimensions_m=None),'blueprints_used'),new_drawing_not_used=('refs_full',lambda J,p:(p/'truck_blueprint_back.png').write_bytes(M.raw(noise(80))),'blueprints_used'),
    variant_of_the_pack_differs=('refs_full',lambda J,p:J.update(variant='winter'),'one_variant'),planned_though_there=('refs_hybrid',lambda J,p:J['planned_views'].append(dict(angle='front',query='front')),'core_angles'),plan_without_angle=('refs_planned',lambda J,p:J['planned_views'][0].update(angle='unknown'),'core_angles'),picture_ignored_by_a_plan=('refs_planned',lambda J,p:(p/'mine.jpg').write_bytes(b'x'),'core_view_count'),link_with_a_token=('refs_planned',lambda J,p:J.update(ambiguity_lookups=[dict(part='lid',query='lid',answer='lookup',path=None,url='https://example.org/a?key=1',license='CC0')]),'lookups_within_budget'),
    bank_answer_shows_another_part=('refs_hybrid',lambda J,p:J['ambiguity_lookups'][0].update(part='rear axle'),'lookups_within_budget'),web_picture_without_note=('refs_hybrid',up('core_views',0,origin='lookup'),'lookups_within_budget'),second_as_text=('refs_video',lambda J,p:J['core_views'][0]['source'].update(time_s='3'),'no_raw_video'),windows_path=('refs_prop',up('core_views',0,path='C:\\pictures\\a.png'),'clean_paths'))
-  for n,(k,f,c) in C.items():s.assertIn(c,s.bad(*s.pack(k,2,None,f)),n)
+  for n,(k,f,c) in C.items():
+   with s.subTest(fault=n):s.assertIn(c,s.bad(*s.pack(k,2,None,f)),n)
  def test_bad_paths_are_not_repeated(s):
   for F in('absolute_path','private_path_in_a_note'):
    for seed in range(4):t=str(G.grade(*s.pack('refs_hybrid',seed,F)));s.assertNotIn('someone',t);s.assertNotIn('/mnt',t)

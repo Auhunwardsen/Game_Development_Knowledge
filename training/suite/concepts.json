@@ -302,7 +302,10 @@
   ],
   "updated": "2026-12-25",
   "exams": [
-   "door/surface_closed"
+   "door/surface_closed",
+   "shape_craft/edges_and_shading",
+   "shape_craft/functional_assembly",
+   "shape_craft/silhouette_and_forms"
   ],
   "said_as": "metal box, machine, robot panel, ugly shading on flat parts, edges"
  },

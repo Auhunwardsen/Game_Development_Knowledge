@@ -35,7 +35,7 @@ def godot(R,src='godot'):
  for f in sorted([*R.glob('**/doc_classes/*.xml'),*R.glob('doc/classes/*.xml')]):
   x=ET.parse(f).getroot();n=x.get('name')
   if not n:continue
-  b=first(n,GODOT,'core') if src=='godot' else dict(terrain3d='world',limboai='ai')[src];p=str(f.relative_to(R));yield make(src,b,n,(x.findtext('brief_description') or '')+' '+(x.findtext('description') or ''),p,'class inherits '+str(x.get('inherits')))
+  b=first(n,GODOT,'core') if src=='godot' else dict(terrain3d='world',limboai='ai')[src];p=f.relative_to(R).as_posix();yield make(src,b,n,(x.findtext('brief_description') or '')+' '+(x.findtext('description') or ''),p,'class inherits '+str(x.get('inherits')))
   for s,t in (('methods','method'),('members','member'),('signals','signal'),('constants','constant'),('theme_items','theme_item'),('annotations','annotation'),('constructors','')):
    for m in x.findall(f'{s}/{t}') if t else []:
     if m.get('deprecated') is not None:continue
@@ -44,7 +44,7 @@ def godot(R,src='godot'):
 def sections(src,R,g,branch,rst):
  for pat in g:
   for f in sorted(R.glob(pat)):
-   p=str(f.relative_to(R));b=branch(p)
+   p=f.relative_to(R).as_posix();b=branch(p)
    if not b:continue
    t=f.read_text(errors='ignore');title='';H=[]
    if rst:
@@ -59,7 +59,7 @@ def sections(src,R,g,branch,rst):
     if P:yield make(src,b,clean((title+': ' if title and h!=title else '')+h)[:120],' '.join(P[:3]),p,'','section')
 def rust(R,src='bevy',pat=('crates/*/src/**/*.rs',),br=None):
  for f in sorted(q for p in pat for q in R.glob(p)):
-  p=str(f.relative_to(R));c=p.split('/')[1] if src!='bevy-replicon' else f.stem;b=br or next((k for k,v in BEVY.items() if re.match(f'({v})$|({v})_',c)),'core');d=[]
+  p=f.relative_to(R).as_posix();c=p.split('/')[1] if src!='bevy-replicon' else f.stem;b=br or next((k for k,v in BEVY.items() if re.match(f'({v})$|({v})_',c)),'core');d=[]
   for l in f.read_text(errors='ignore').split('\n'):
    s=l.strip()
    if s.startswith('///'):d.append(s[3:].strip());continue
@@ -69,7 +69,7 @@ def rust(R,src='bevy',pat=('crates/*/src/**/*.rs',),br=None):
    d=[]
 def headers(src,R,pats,br):
  for f in sorted(q for p in pats for q in R.glob(p)):
-  d=[];p=str(f.relative_to(R));own=f.stem;blk=False;raw=f.read_text(errors='ignore')
+  d=[];p=f.relative_to(R).as_posix();own=f.stem;blk=False;raw=f.read_text(errors='ignore')
   if src=='cesium-unreal':raw=re.sub(r'\bU(?:PROPERTY|FUNCTION|CLASS|STRUCT|ENUM|INTERFACE)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)','',raw) # Unreal's markup sits between a comment and the thing it describes
   for l in raw.split('\n'):
    s=l.strip()
@@ -87,7 +87,7 @@ def headers(src,R,pats,br):
     d=[]
 def gdscript(src,R,g,br):
  for f in sorted(R.glob(g)):
-  d=[];p=str(f.relative_to(R))
+  d=[];p=f.relative_to(R).as_posix()
   for l in f.read_text(errors='ignore').split('\n'):
    s=l.strip()
    if s.startswith('##'):d.append(s[2:].strip());continue
@@ -97,7 +97,7 @@ def gdscript(src,R,g,br):
 def python(R):
  import ast
  for f in sorted(R.glob('sklearn/**/*.py')):
-  p=str(f.relative_to(R))
+  p=f.relative_to(R).as_posix()
   if '/tests/' in p or '/externals/' in p:continue
   try:t=ast.parse(f.read_text())
   except SyntaxError:continue
@@ -142,7 +142,7 @@ def wheel(src,R):
  """Docstrings of a published Python package. The files are only parsed, never imported or run."""
  import ast
  for f in sorted(R.glob('**/*.py')):
-  p=str(f.relative_to(R));b=next((k for k,z in WHEELS[src] if re.search(z,'/'+p)),None)
+  p=f.relative_to(R).as_posix();b=next((k for k,z in WHEELS[src] if re.search(z,'/'+p)),None)
   if not b or '.dist-info' in p:continue
   try:t=ast.parse(f.read_text(errors='ignore'))
   except SyntaxError:continue
@@ -182,7 +182,7 @@ def cards(R):
  for f in sorted(R.glob('_methods/*.md')):
   h=f.read_text(errors='ignore').split('\n---')[0];g=lambda k:(re.search(r'^'+k+r':\s*(.+)$',h,re.M) or ['',''])[1].strip().strip('"\'')
   if f.name.startswith('_') or not g('title'):continue
-  for k in ('what','description','why'):yield make('18f-methods','prod',g('title'),g(k),str(f.relative_to(R)),g('category')+' method, '+g('timeRequired'),'section')
+  for k in ('what','description','why'):yield make('18f-methods','prod',g('title'),g(k),f.relative_to(R).as_posix(),g('category')+' method, '+g('timeRequired'),'section')
 def everything(S):
  S=pathlib.Path(S);gh=lambda p:None if 'codeql-cli' in p or 'query-help' in p else 'prod' if re.search(r'content/(issues|discussions|communities|organizations/(collab|organizing|managing-(org|mem|user|peop)|creat)|education|contributing|get-started/(using-github|writing|learning-about|exploring-p))/|/projects?/|planning-and-tracking|roadmap|milestone',p) and not re.search('credential|ssh|codespace|billing',p) else 'test' if re.search(r'content/(actions|code-security|pull-requests)|releas|depend',p) else 'tools' if re.search(r'content/(repositories|packages|github-cli|codespaces|webhooks|apps|migrations|integrations|desktop|get-started)',p) else None
  yield from godot(S/'godot');yield from godot(S/'terrain3d','terrain3d');yield from sections('godot-docs',S/'godot-docs',['tutorials/**/*.rst','getting_started/**/*.rst'],lambda p:first(p,DOCS,'core'),True)

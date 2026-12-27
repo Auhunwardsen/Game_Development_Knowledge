@@ -9,8 +9,10 @@ box=lambda x,n:np.maximum(uniform_filter1d(x,n,mode='constant'),0)
 db=lambda x:20*np.log10(max(float(x),1e-9));rms=lambda x:float(np.sqrt((np.asarray(x)**2).mean()))
 def band(x,sr,a,b):return sosfiltfilt(butter(4,[a,b],'bandpass',fs=sr,output='sos'),x)
 def loudness(x,sr=48000):
- with tempfile.NamedTemporaryFile(suffix='.wav') as f:
-  wavfile.write(f.name,sr,np.asarray(x,np.float32));o=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f.name,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
+ # Both SciPy and FFmpeg reopen the path. Windows locks an open NamedTemporaryFile.
+ with tempfile.TemporaryDirectory() as folder:
+  path=pathlib.Path(folder)/'meter.wav'
+  wavfile.write(path,sr,np.asarray(x,np.float32));o=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(path),'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr
  o=o[o.rindex('Summary:'):];return float(re.search(r'I:\s+(-?[\d.]+)',o)[1]),float(re.search(r'Peak:\s+(-?[\d.]+|-inf)',o)[1])
 def spec(x,sr):return np.fft.rfftfreq(len(x),1/sr),abs(np.fft.rfft(x))**2
 def impact(p,b):

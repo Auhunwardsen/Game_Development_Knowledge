@@ -105,5 +105,13 @@ class Curate(unittest.TestCase):
   s.assertEqual(rc,1);s.assertIn('SKIPPED (ffmpeg not available)',' '.join(J['provenance_notes']));s.assertEqual(len(J['core_views']),4);s.assertNotIn('.mp4',json.dumps(J['core_views']+J['detail_bank']));s.assertEqual(s.fails(),[])
  def test_bad_calls_write_nothing(s):
   s.assertEqual(s.run_('../x')[0],2);s.assertEqual(s.run_(args=('--frames','0'))[0],2);s.assertEqual(s.run_(args=('--spec',str(s.d/'none.json')))[0],2);s.assertEqual(list(s.d.iterdir()),[])
-  q=s.d.parent/'secret.png';q.write_bytes(M.raw(s.P.im['front']));(s.d/'front.png').symlink_to(q);s.put('fake.png',M.MP4);rc,J,t=s.run_();s.assertEqual((J['core_views'],J['detail_bank']),([],[]));s.assertNotIn(str(s.d.parent),json.dumps(J))
+  s.put('fake.png',M.MP4)
+  rc,J,t=s.run_();s.assertEqual((J['core_views'],J['detail_bank']),([],[]))
+ def test_outside_symlink_is_ignored(s):
+  q=s.d.parent/'secret.png';q.write_bytes(M.raw(s.P.im['front']))
+  try:(s.d/'front.png').symlink_to(q)
+  except OSError as e:
+   if getattr(e,'winerror',None)==1314:s.skipTest('Windows symlink privilege unavailable')
+   raise
+  s.put('fake.png',M.MP4);rc,J,t=s.run_();s.assertEqual((J['core_views'],J['detail_bank']),([],[]));s.assertNotIn(str(s.d.parent),json.dumps(J))
 if __name__=='__main__':unittest.main()
