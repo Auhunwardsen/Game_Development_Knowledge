@@ -1,0 +1,53 @@
+{
+ "adopted": true,
+ "decision": "fixes 8 held-out briefs, breaks 0 (p=0.0039)",
+ "skills_with_words": [
+  69,
+  524
+ ],
+ "used_requests": {
+  "before": 246,
+  "after": 277,
+  "of": 302,
+  "fixed": 31,
+  "broke": 0,
+  "p": 4.656612873077393e-10
+ },
+ "sealed": {
+  "file": "sealed_requests_7.json",
+  "before": 13,
+  "after": 21,
+  "of": 40,
+  "first_three": [
+   10,
+   15
+  ],
+  "plain_search": 9,
+  "fixed": 8,
+  "broke": 0,
+  "p": 0.00390625
+ },
+ "misses": [
+  "everything i make looks like it comes from a different game",
+  "her ponytail is stiff as a board",
+  "he should look like hes running for his life not jogging",
+  "guy gets knocked over and then just pops back upright",
+  "i drop a sword, walk away, come back and its gone",
+  "my street has bumps and cars bounce on it",
+  "bullet holes look smeared around corners",
+  "shadowy crevices vanish after i send the model to the engine",
+  "the words on screen show up after the person already spoke",
+  "my friend's mic makes every line sound far away and hissy",
+  "scammer switched the item right as i hit ok",
+  "it says 1 coins",
+  "zombies take a silly long way round instead of the short one",
+  "leftover rubble piles up until it lags",
+  "i see my own rocket twice when online",
+  "my cousin can only use one hand, can he play",
+  "cant read the menu from the couch",
+  "i typed a wrong number in the item sheet and nobody noticed till launch",
+  "paint a brick wall that repeats without a line"
+ ],
+ "broken_used": [],
+ "broken_sealed": []
+}

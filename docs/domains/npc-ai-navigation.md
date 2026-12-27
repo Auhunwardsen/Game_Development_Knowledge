@@ -37,6 +37,8 @@ Pathfinding and local avoidance are separate systems. [D] ([Godot avoidance](htt
 ## Checks
 No exam file checks navigation yet. The engine lab (`t_navigation` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`) covers reroute, sealed goals and bake time. A headless pass says nothing about whether behavior looks sensible.
 
+- At most two ordinary enemies attack at once: a shared pool of tokens, longest wait first. [T, simulated; talk] ([0015](../../training/suite/batches/0015/README.md))
+
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: agent radius and height (level design), action events (animation), authority and action IDs ([networking](multiplayer-networking.md)). Related: [level design](level-design-puzzles.md), [world simulation](world-simulation-persistence.md).
 

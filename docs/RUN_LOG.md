@@ -18,6 +18,19 @@ Newest first. One entry per rerun, including runs that found nothing.
 - 5 candidate lessons. No training, tree unchanged.
 - Next: high to low baking.
 
+## 2026-12-26, evening scheduled run
+- Batch 0015. Sources: 53 new over 14 tree branches, 489 in total, 10 leads, all 100 web calls used, 12 older ones read again. Seven pages first taken for new were already in the ledger.
+- Concepts: 69 updated, at least 2 per tree branch, and 7 new skills (tree version 16). 654 of 836 skills verified, 182 drafts.
+- Drills: 27 new, 184 in total, eleven clean rounds. Point tracking failed first: the average of checked points is still wrong, the median is right; the rule was corrected.
+- Real files: new `lab/file_checks.py`, 5 checks, all hold and each wrong way fails. Our rule "30% longer covers most languages" was wrong for short labels and is corrected.
+- Exams: practice round on seeds 1361-1368 without Godot, 4,432 of 4,432 passed and 3,488 of 3,488 broken twins caught. Not counted: Godot could not be installed, so no exam code was changed. Real programs: 19 PASS, 0 FAIL, 15 SKIPPED. Blind pictures: 12 of 12.
+- Training: round 13 refused (fast smooth curves up to 1.5% worse). Round 14 adopted: a third network answers only for rough movement, 1 to 2% better there and unchanged elsewhere, confirmed on fresh seeds. Updates and seeds are at a plateau. Not in the Godot script yet.
+- Examples: 322 added, 15,663 in total (2.10%), twelve Python packages as new sources, two of them Unreal tools. The 27 GitHub sources were not refreshed.
+- Harness: everyday words for 455 more skills, 13 to 21 of 40 sealed requests, none lost, adopted. `check-low-long-thumps` adopted (1,575 to 1,600 of 1,600). Six new candidate lessons.
+- Looked for missing skills in all 18 tree branches through the drafts and the new sources; new ones came in worlds, NPCs, gameplay and research. Nothing new was found in the others.
+- Merged with waves B and C, which were pushed while this ran; both sides kept. Their label rule asks for about 35% extra room; measured here, labels up to 10 letters need twice the width.
+- Shortfalls: see the batch. Next: bring that label rule in line; a run that may fetch Godot, to port the new predictor and add exam checks for story, interfaces and production; everyday requests from real users; a straight-line choice for dashes in the predictor.
+
 ## 2026-12-26, waves B and C: 2D, interface, movement, cameras, audio systems, feel, AI, economy, netcode (user request)
 - New rules: `2d_art.json`, `camera.json`, `ai_nav.json`, `economy_persistence.json`, `netcode.json`; more in `ui.json`, `animation.json`, `audio.json`, `gameplay.json`. 103 new fields; 50,000 random old requests gave the same output.
 - Seven new graders: `grade_2d_ui`, `grade_locomotion_camera`, `grade_audio_systems`, `grade_game_feel`, `grade_ai_contracts`, `grade_economy_save`, `grade_netcode_contracts`. About 13,000 fresh briefs before the counted round found one chance failure (a palette with the same color twice), fixed.

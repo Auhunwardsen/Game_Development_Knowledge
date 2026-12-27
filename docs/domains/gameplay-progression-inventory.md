@@ -35,6 +35,8 @@ Items, resources, cooldowns, progression, economy and transactions in a game. Pr
 ## Checks
 `session/server_owns_state` (duplicate event IDs apply once, out-of-range requests rejected) and `session/save_round_trip` (Tier A). Engine lab `t_inventory` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
 
+- Any change to a trade offer clears both acceptances. [T, simulated] ([0015](../../training/suite/batches/0015/README.md))
+
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: item and ability IDs, caps, award events. Related: [narrative](single-player-narrative.md), [networking](multiplayer-networking.md), [persistence](world-simulation-persistence.md), [UI](ui-ux-accessibility.md), [props](interactive-props.md).
 

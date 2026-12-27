@@ -416,5 +416,101 @@
   "kind": "docstrings of the published package",
   "folder": "pettingzoo",
   "version": "1.28.0"
+ },
+ "jira": {
+  "repo": "pip:jira==3.10.5",
+  "license": "BSD-2-Clause",
+  "credit": "Ben Speakmon and the jira-python contributors",
+  "kind": "docstrings of the published package",
+  "folder": "jira",
+  "version": "3.10.5"
+ },
+ "python-gitlab": {
+  "repo": "pip:python-gitlab==9.1.0",
+  "license": "LGPL-3.0-or-later",
+  "credit": "Gauvain Pocentek and the python-gitlab contributors",
+  "kind": "docstrings of the published package",
+  "folder": "python-gitlab",
+  "version": "9.1.0"
+ },
+ "evennia": {
+  "repo": "pip:evennia==6.1.0",
+  "license": "BSD-3-Clause",
+  "credit": "Griatch and the Evennia contributors",
+  "kind": "docstrings of the published package",
+  "folder": "evennia",
+  "version": "6.1.0"
+ },
+ "textworld": {
+  "repo": "pip:textworld==1.8.0",
+  "license": "MIT",
+  "credit": "Marc-Alexandre C\u00f4t\u00e9 and Microsoft",
+  "kind": "docstrings of the published package",
+  "folder": "textworld",
+  "version": "1.8.0"
+ },
+ "gymnasium": {
+  "repo": "pip:gymnasium==1.4.0",
+  "license": "MIT",
+  "credit": "Farama Foundation and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "gymnasium",
+  "version": "1.4.0"
+ },
+ "optuna": {
+  "repo": "pip:optuna==5.1.0",
+  "license": "MIT",
+  "credit": "Preferred Networks and the Optuna contributors",
+  "kind": "docstrings of the published package",
+  "folder": "optuna",
+  "version": "5.1.0"
+ },
+ "doit": {
+  "repo": "pip:doit==0.37.0",
+  "license": "MIT",
+  "credit": "Eduardo Schettino and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "doit",
+  "version": "0.37.0"
+ },
+ "watchdog": {
+  "repo": "pip:watchdog==7.1.1",
+  "license": "Apache-2.0",
+  "credit": "Micka\u00ebl Schoentgen, Yesudeep Mangalapilly and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "watchdog",
+  "version": "7.1.1"
+ },
+ "ue4-docker": {
+  "repo": "pip:ue4-docker==0.0.124",
+  "license": "MIT",
+  "credit": "Adam Rehn and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "ue4-docker",
+  "version": "0.0.124"
+ },
+ "ue4cli": {
+  "repo": "pip:ue4cli==0.0.54",
+  "license": "MIT",
+  "credit": "Adam Rehn and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "ue4cli",
+  "version": "0.0.54"
+ },
+ "websockets": {
+  "repo": "pip:websockets==17.4",
+  "license": "BSD-3-Clause",
+  "credit": "Aymeric Augustin and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "websockets",
+  "version": "17.4"
+ },
+ "aioquic": {
+  "repo": "pip:aioquic==1.10.0",
+  "license": "BSD-3-Clause",
+  "credit": "Jeremy Lain\u00e9 and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "aioquic",
+  "version": "1.10.0"
  }
 }

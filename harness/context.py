@@ -14,8 +14,8 @@ def words(s):
  return o
 FIELDS=('name','path','concept','test','lesson','fails')
 class Index:
- def __init__(s):
-  c=json.loads((R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
+ def __init__(s,record=None):
+  c=json.loads(pathlib.Path(record or R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
   for l in s.P:
    for k in M.get(l['check'],{}).get('proves',[])+M.get(l['check'],{}).get('partly_tests',[]):L[k]+=f" {l['when']} {l['do']}"
   s.ids=list(c);s.F={};fails={n['id']:n.get('failure_mode','') for n in json.loads((R/'training/suite/tree.json').read_text())['nodes']} # how the mistake looks, plus the everyday words people use for it

@@ -41,6 +41,9 @@ Covers skeletons, skin weights, creature morphology and rig export. Primary cate
 Tier A: `biped/control_bones_hidden`, `biped/left_right_axes_match`, `biped/knees_bend_forward`, `quadruped/walk_footfall_order`, `quadruped/trot_uses_diagonal_pairs`, `swimmer/tail_swings_more_than_head`, `swimmer/wave_travels_to_tail`, `robot/one_axis_per_joint`, `mocap/hierarchy_complete`.
 Build with `BPY_PYTHON exams/make_animations.py /tmp/rig/1 1`, grade with `python3 exams/run.py /tmp/rig animations`. Engine runs: `python3 exams/run.py --tier b`. The lab is [run_lab.sh](../../lab/run_lab.sh).
 
+- When cutting face shapes, keep open mouth, closed eyes and smile longest; below 20% strength almost none is seen (140 viewers, still pictures). [D] ([0015](../../training/suite/batches/0015/README.md))
+- Fold wings to about half the span on the way up; a stiff wing leaves no lift. Hovering hummingbirds are the exception. [T] ([0015](../../training/suite/batches/0015/README.md))
+
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [everyday motion](everyday-human-motion.md), [locomotion](locomotion-traversal.md). Hand other areas: bone names and rest pose, height in meters, socket names, collision proxy and contact labels.
 
