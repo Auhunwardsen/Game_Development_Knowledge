@@ -650,6 +650,46 @@
    "do": "Size the finest grain by texels, about 5 wide, not by a fixed length in meters.",
    "came_from": "Truck tires baked at 256 px gave roughness that read as noise: neighbor correlation 0.289, limit 0.3.",
    "status": "candidate"
+  },
+  {
+   "id": "quads-before-poles",
+   "area": "models",
+   "check": "bend_limb/crease_poles",
+   "switch": false,
+   "when": "edge poles, topology check, triangulated mesh, elbow or knee crease",
+   "do": "Rebuild the quads before counting edges at a point, and judge poles only on the bend.",
+   "came_from": "In a triangulated clean quad grid every inner point has 6 edges, so a plain count would reject it.",
+   "status": "candidate"
+  },
+  {
+   "id": "weld-before-rigid",
+   "area": "models",
+   "check": "bend_limb/mesh_and_weights",
+   "switch": false,
+   "when": "rigid or skinned, hard weights, robot arm, split mesh at a joint",
+   "do": "Weld the points before calling a mesh rigid; a limb cut open exactly between two bones is not rigid.",
+   "came_from": "A hand-made limb cut between two bones passed as rigid while the bend grader was built.",
+   "status": "candidate"
+  },
+  {
+   "id": "recheck-near-limit-pixels",
+   "area": "research",
+   "check": "lod_chain/outline_kept",
+   "switch": false,
+   "when": "score close to the limit, silhouette, raster measurement, low resolution",
+   "do": "Measure again at 4 times the resolution when a pixel score lies within 0.02 of its limit, on either side.",
+   "came_from": "The rifle LOD2 outline scored 0.944 at 256 px and 0.964 at 1024 px; the limit is 0.95.",
+   "status": "candidate"
+  },
+  {
+   "id": "last-lod-keeps-a-third",
+   "area": "models",
+   "check": "lod_chain/triangles_fall",
+   "switch": false,
+   "when": "LOD chain, last level too simple, popping, thin parts vanish",
+   "do": "Keep 35 to 60% of the triangles at every LOD step, and keep thin parts such as an aerial in the last level or drop them in all.",
+   "came_from": "The golden rifle keeps only 16% at its last step, and the truck loses 10% of its bounds there.",
+   "status": "candidate"
   }
  ]
 }

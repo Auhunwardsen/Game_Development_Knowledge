@@ -5,7 +5,7 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Tree branch | Skills | Written | Read | Practiced | Made | In engine | Combined |
 |---|---|---|---|---|---|---|---|
 | Production and design | 26 | 6 | 13 | 0 | 7 | 0 | 0 |
-| Geometry and asset modeling | 47 | 16 | 4 | 10 | 15 | 1 | 1 |
+| Geometry and asset modeling | 47 | 16 | 3 | 10 | 16 | 1 | 1 |
 | Rigging and animation | 80 | 27 | 12 | 19 | 20 | 1 | 1 |
 | Worlds and level development | 37 | 5 | 18 | 11 | 2 | 1 | 0 |
 | Materials and rendering | 47 | 7 | 14 | 15 | 9 | 1 | 1 |
@@ -22,7 +22,7 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Testing release and operations | 26 | 4 | 14 | 7 | 1 | 0 | 0 |
 | Research and model training | 66 | 17 | 22 | 25 | 1 | 0 | 1 |
 | Application Toolchains | 189 | 66 | 54 | 55 | 14 | 0 | 0 |
-| **Total** | 829 | 195 | 276 | 242 | 105 | 5 | 6 |
+| **Total** | 829 | 195 | 275 | 242 | 106 | 5 | 6 |
 
 Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
 

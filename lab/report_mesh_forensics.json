@@ -1,0 +1,749 @@
+{
+ "about": "The golden and re-textured shooter files under the tactical_fps rules of tools/resolve_spec.py. Two known misses of the LOD rules are kept, not hidden.",
+ "files": {
+  "golden/SK_Rifle_Carbine": {
+   "island_padding": {
+    "value": {
+     "M_Rifle_Carbine": [
+      16.02,
+      8.0,
+      "needs 16.0 at 2048"
+     ]
+    },
+    "passed": true
+   },
+   "no_partial_overlap": {
+    "value": {
+     "M_Rifle_Carbine": {
+      "partial": 0,
+      "charts": 430,
+      "shared": 0,
+      "shared_texels": 0,
+      "size_of_copies": 1.0
+     }
+    },
+    "passed": true
+   },
+   "stretch": {
+    "value": {
+     "M_Rifle_Carbine": [
+      1.0,
+      7.7e-05,
+      0,
+      37.35
+     ]
+    },
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": {
+     "M_Rifle_Carbine": [
+      0.9998,
+      1.1052
+     ]
+    },
+    "passed": true
+   },
+   "levels_complete": {
+    "value": {
+     "SK_Rifle_Carbine": [
+      0,
+      1,
+      2
+     ]
+    },
+    "passed": true
+   },
+   "triangles_fall": {
+    "value": {
+     "SK_Rifle_Carbine": {
+      "triangles": [
+       10820,
+       4644,
+       740
+      ],
+      "kept": [
+       0.429,
+       0.159
+      ]
+     }
+    },
+    "passed": false
+   },
+   "bounds_kept": {
+    "value": {
+     "SK_Rifle_Carbine": [
+      0.27,
+      4.87
+     ]
+    },
+    "passed": true
+   },
+   "outline_kept": {
+    "value": {
+     "SK_Rifle_Carbine": [
+      1.0,
+      0.9643
+     ]
+    },
+    "passed": true
+   },
+   "same_slots": {
+    "value": {
+     "SK_Rifle_Carbine": [
+      "M_Rifle_Carbine"
+     ]
+    },
+    "passed": true
+   },
+   "mesh_and_weights": {
+    "value": "rigid; weights add up to 1 within 0; 10820 triangles, 1 skinned and 0 unskinned meshes, 2 lower levels left out",
+    "passed": true
+   },
+   "bend_loops": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "quads_on_the_bend": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_poles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "no_dead_triangles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_girth": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "bend_stretch": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "pivot_on_the_crease": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "seam_weights": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_matches": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_sides": {
+    "value": "not required: rigid",
+    "passed": true
+   }
+  },
+  "golden/SK_FragGrenade": {
+   "island_padding": {
+    "value": {
+     "M_FragGrenade": [
+      8.01,
+      4.0,
+      "needs 8.0 at 1024"
+     ]
+    },
+    "passed": true
+   },
+   "no_partial_overlap": {
+    "value": {
+     "M_FragGrenade": {
+      "partial": 0,
+      "charts": 30,
+      "shared": 0,
+      "shared_texels": 0,
+      "size_of_copies": 1.0
+     }
+    },
+    "passed": true
+   },
+   "stretch": {
+    "value": {
+     "M_FragGrenade": [
+      1.29,
+      0.0,
+      0,
+      2.19
+     ]
+    },
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": {
+     "M_FragGrenade": [
+      0.8614,
+      1.0261
+     ]
+    },
+    "passed": true
+   },
+   "levels_complete": {
+    "value": {
+     "SK_FragGrenade": [
+      0,
+      1,
+      2
+     ]
+    },
+    "passed": true
+   },
+   "triangles_fall": {
+    "value": {
+     "SK_FragGrenade": {
+      "triangles": [
+       3332,
+       1558,
+       676
+      ],
+      "kept": [
+       0.468,
+       0.434
+      ]
+     }
+    },
+    "passed": true
+   },
+   "bounds_kept": {
+    "value": {
+     "SK_FragGrenade": [
+      0.28,
+      0.98
+     ]
+    },
+    "passed": true
+   },
+   "outline_kept": {
+    "value": {
+     "SK_FragGrenade": [
+      1.0,
+      0.9744
+     ]
+    },
+    "passed": true
+   },
+   "same_slots": {
+    "value": {
+     "SK_FragGrenade": [
+      "M_FragGrenade"
+     ]
+    },
+    "passed": true
+   },
+   "mesh_and_weights": {
+    "value": "rigid; weights add up to 1 within 0; 3332 triangles, 1 skinned and 0 unskinned meshes, 2 lower levels left out",
+    "passed": true
+   },
+   "bend_loops": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "quads_on_the_bend": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_poles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "no_dead_triangles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_girth": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "bend_stretch": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "pivot_on_the_crease": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "seam_weights": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_matches": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_sides": {
+    "value": "not required: rigid",
+    "passed": true
+   }
+  },
+  "retextured/SK_FragGrenade": {
+   "island_padding": {
+    "value": {
+     "M_frag_grenade_body+M_frag_grenade_fuse": [
+      8.01,
+      4.0,
+      "needs 8.0 at 1024"
+     ]
+    },
+    "passed": true
+   },
+   "no_partial_overlap": {
+    "value": {
+     "M_frag_grenade_body+M_frag_grenade_fuse": {
+      "partial": 0,
+      "charts": 30,
+      "shared": 0,
+      "shared_texels": 0,
+      "size_of_copies": 1.0
+     }
+    },
+    "passed": true
+   },
+   "stretch": {
+    "value": {
+     "M_frag_grenade_body": [
+      1.29,
+      0.0,
+      0,
+      1.46
+     ],
+     "M_frag_grenade_fuse": [
+      1.18,
+      0.0,
+      0,
+      2.19
+     ]
+    },
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": {
+     "M_frag_grenade_body": [
+      0.8422,
+      1.0
+     ],
+     "M_frag_grenade_fuse": [
+      0.9998,
+      1.0482
+     ]
+    },
+    "passed": true
+   },
+   "levels_complete": {
+    "value": {
+     "SK_FragGrenade": [
+      0,
+      1,
+      2
+     ]
+    },
+    "passed": true
+   },
+   "triangles_fall": {
+    "value": {
+     "SK_FragGrenade": {
+      "triangles": [
+       3332,
+       1558,
+       676
+      ],
+      "kept": [
+       0.468,
+       0.434
+      ]
+     }
+    },
+    "passed": true
+   },
+   "bounds_kept": {
+    "value": {
+     "SK_FragGrenade": [
+      0.28,
+      0.98
+     ]
+    },
+    "passed": true
+   },
+   "outline_kept": {
+    "value": {
+     "SK_FragGrenade": [
+      1.0,
+      0.9744
+     ]
+    },
+    "passed": true
+   },
+   "same_slots": {
+    "value": {
+     "SK_FragGrenade": [
+      "M_frag_grenade_body",
+      "M_frag_grenade_fuse"
+     ]
+    },
+    "passed": true
+   },
+   "mesh_and_weights": {
+    "value": "rigid; weights add up to 1 within 0; 3332 triangles, 1 skinned and 0 unskinned meshes, 2 lower levels left out",
+    "passed": true
+   },
+   "bend_loops": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "quads_on_the_bend": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_poles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "no_dead_triangles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_girth": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "bend_stretch": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "pivot_on_the_crease": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "seam_weights": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_matches": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_sides": {
+    "value": "not required: rigid",
+    "passed": true
+   }
+  },
+  "golden/SK_TacticalTruck": {
+   "island_padding": {
+    "value": {
+     "M_TacticalTruck": [
+      16.03,
+      8.0,
+      "needs 16.0 at 2048"
+     ]
+    },
+    "passed": true
+   },
+   "no_partial_overlap": {
+    "value": {
+     "M_TacticalTruck": {
+      "partial": 0,
+      "charts": 974,
+      "shared": 522,
+      "shared_texels": 276123,
+      "size_of_copies": 1.0
+     }
+    },
+    "passed": true
+   },
+   "stretch": {
+    "value": {
+     "M_TacticalTruck": [
+      1.07,
+      4.4e-05,
+      0,
+      13.52
+     ]
+    },
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": {
+     "M_TacticalTruck": [
+      0.9931,
+      1.1028
+     ]
+    },
+    "passed": true
+   },
+   "levels_complete": {
+    "value": {
+     "SK_TacticalTruck": [
+      0,
+      1,
+      2
+     ]
+    },
+    "passed": true
+   },
+   "triangles_fall": {
+    "value": {
+     "SK_TacticalTruck": {
+      "triangles": [
+       17932,
+       8036,
+       3372
+      ],
+      "kept": [
+       0.448,
+       0.42
+      ]
+     }
+    },
+    "passed": true
+   },
+   "bounds_kept": {
+    "value": {
+     "SK_TacticalTruck": [
+      0.01,
+      10.22
+     ]
+    },
+    "passed": false
+   },
+   "outline_kept": {
+    "value": {
+     "SK_TacticalTruck": [
+      0.9991,
+      0.9629
+     ]
+    },
+    "passed": true
+   },
+   "same_slots": {
+    "value": {
+     "SK_TacticalTruck": [
+      "M_TacticalTruck"
+     ]
+    },
+    "passed": true
+   },
+   "mesh_and_weights": {
+    "value": "rigid; weights add up to 1 within 0; 17932 triangles, 1 skinned and 0 unskinned meshes, 2 lower levels left out",
+    "passed": true
+   },
+   "bend_loops": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "quads_on_the_bend": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_poles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "no_dead_triangles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_girth": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "bend_stretch": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "pivot_on_the_crease": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "seam_weights": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_matches": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_sides": {
+    "value": "not required: rigid",
+    "passed": true
+   }
+  },
+  "retextured/SK_TacticalTruck": {
+   "island_padding": {
+    "value": {
+     "M_tactical_truck_glass+M_tactical_truck_hull+M_tactical_truck_tires+M_tactical_truck_trim": [
+      8.01,
+      4.0,
+      "needs 8.0 at 1024"
+     ]
+    },
+    "passed": true
+   },
+   "no_partial_overlap": {
+    "value": {
+     "M_tactical_truck_glass+M_tactical_truck_hull+M_tactical_truck_tires+M_tactical_truck_trim": {
+      "partial": 0,
+      "charts": 974,
+      "shared": 522,
+      "shared_texels": 276123,
+      "size_of_copies": 1.0
+     }
+    },
+    "passed": true
+   },
+   "stretch": {
+    "value": {
+     "M_tactical_truck_glass": [
+      1.0,
+      0.0,
+      0,
+      2.2
+     ],
+     "M_tactical_truck_hull": [
+      1.0,
+      7.4e-05,
+      0,
+      13.52
+     ],
+     "M_tactical_truck_tires": [
+      1.15,
+      0.0,
+      0,
+      1.23
+     ],
+     "M_tactical_truck_trim": [
+      1.02,
+      1.8e-05,
+      0,
+      7.96
+     ]
+    },
+    "passed": true
+   },
+   "even_texel_density": {
+    "value": {
+     "M_tactical_truck_glass": [
+      1.0,
+      1.0109
+     ],
+     "M_tactical_truck_hull": [
+      1.0,
+      1.0004
+     ],
+     "M_tactical_truck_tires": [
+      0.907,
+      1.0108
+     ],
+     "M_tactical_truck_trim": [
+      0.8832,
+      1.1028
+     ]
+    },
+    "passed": true
+   },
+   "levels_complete": {
+    "value": {
+     "SK_TacticalTruck": [
+      0,
+      1,
+      2
+     ]
+    },
+    "passed": true
+   },
+   "triangles_fall": {
+    "value": {
+     "SK_TacticalTruck": {
+      "triangles": [
+       17932,
+       8036,
+       3372
+      ],
+      "kept": [
+       0.448,
+       0.42
+      ]
+     }
+    },
+    "passed": true
+   },
+   "bounds_kept": {
+    "value": {
+     "SK_TacticalTruck": [
+      0.01,
+      10.22
+     ]
+    },
+    "passed": false
+   },
+   "outline_kept": {
+    "value": {
+     "SK_TacticalTruck": [
+      0.9991,
+      0.9629
+     ]
+    },
+    "passed": true
+   },
+   "same_slots": {
+    "value": {
+     "SK_TacticalTruck": [
+      "M_tactical_truck_glass",
+      "M_tactical_truck_hull",
+      "M_tactical_truck_tires",
+      "M_tactical_truck_trim"
+     ]
+    },
+    "passed": true
+   },
+   "mesh_and_weights": {
+    "value": "rigid; weights add up to 1 within 0; 17932 triangles, 1 skinned and 0 unskinned meshes, 2 lower levels left out",
+    "passed": true
+   },
+   "bend_loops": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "quads_on_the_bend": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_poles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "no_dead_triangles": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "crease_girth": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "bend_stretch": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "pivot_on_the_crease": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "seam_weights": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_matches": {
+    "value": "not required: rigid",
+    "passed": true
+   },
+   "cage_sides": {
+    "value": "not required: rigid",
+    "passed": true
+   }
+  }
+ }
+}

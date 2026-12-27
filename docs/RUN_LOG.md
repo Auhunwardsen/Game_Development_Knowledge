@@ -1,6 +1,15 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, UV, LOD chain and bend topology graders (user request)
+- `exams/grade_uv_forensics.py` (padding, overlap, stretch, density), `exams/grade_lod_chain.py` (levels, triangles, bounds, outline, slots) and `exams/grade_deformation_topology.py` (loops, quads, poles, pinching, pose test, optional `.obj` cage). Limits come from `harness/ontologies/geometry.json` per genre and kind.
+- Golden and re-textured shooter files: all UV checks pass. Two misses stay open: the rifle keeps 16% at its last LOD step (35 to 60% asked), and the truck loses 10% of its bounds at LOD2 because the aerial is gone. Report: `lab/report_mesh_forensics.json`.
+- Differences from the request: n-gons cannot be seen in a `.glb`, so they need the source mesh beside it, otherwise "not checkable"; poles are counted after the quads are rebuilt; exact shared charts are allowed and reported.
+- Checked twice: a near-limit outline score is measured again at a higher resolution. Separate code gave the same verdict for the rifle.
+- Bend limits come from generated limbs and Blender-made bodies. A plausible Blender body with 7 edges at the hip fails. No artist-made character was tested.
+- Exams: 2,480 of 2,480 on seeds 1331-1338, 2,624 of 2,624 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: rebuild the rifle's and truck's last LOD, try an artist-made character, first import in Unreal 5.9.
+
 ## 2026-12-26, spec resolver, material library, look-dev grader (user request)
 - `tools/resolve_spec.py` turns a short request into a full spec from 5 genre profiles and 8 ontologies; every value names its rule. Most numbers are starting points, not measured.
 - `tools/material_library.py` bakes 7 material presets in Blender, `tools/contact_sheet.py` draws six panels, `exams/grade_lookdev.py` grades each slot against the spec (24 checks, 22 broken twins).
