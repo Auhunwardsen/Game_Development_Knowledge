@@ -11,7 +11,9 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  reality_alignment.json also has archetypes (one set of numbers per material, sound, motion and so on), picks (the first row that fits chooses one per slot, sound, clip and discipline) and under (values below the archetype)
  reality: request > toy word in the name > genre > real. A toy also gets the toy look; the toy look alone does not make a toy. Archetype null = no rule fits: not graded, never a pass. Another choice: overrides {"reality_alignment.audio.sounds.NAME.archetype": "toy_arcade_sfx"}
  hardware left out or null = the tier in the defaults of optimization.json, marked inferred. Only a request that names hardware or shipping lets the tier lower geometry.texture_px. Budgets are for plans and files, never a measured frame rate
- check_document(value, 'reference_manifest') checks a finished document against harness/schemas/NAME.schema.json and returns [{code, path, message}], empty when it fits
+ ingestion.* : meshes that come in and baking; bake_px, margin_px, silhouette_iou_min, bounds_max_percent and metallic_slots follow geometry.* and slots.*
+ detail_maps.slots.SLOT: the tiling detail texture for the finest layer. micro_surface_class null = none, and reason says why. Without reference_brief.dimensions_m the layer counts as too fine; material_library.py measures it on the mesh. detail_documents(spec) gives what goes into material.extras.detail_maps
+ check_document(value, 'reference_manifest' | 'detail_maps') checks a finished document against harness/schemas/NAME.schema.json and returns [{code, path, message}], empty when it fits
  reference_brief follows harness/schemas/reference_brief.schema.json; it is never opened or fetched. The command warns on stderr when a local reference is missing.
  characters.*, environment.* and rendering.* : null = not graded, and rendering declares settings, never a look. environment.piece, characters.face.standard under overrides bring their own numbers; a toy environment has no kit grid
  art2d, ui, animation, camera, audio, gameplay, ai, economy and netcode numbers belong to the whole game: they are the same for every asset (a vehicle only moves the camera back). Numbers that depend on each other follow the one you set; two you set that contradict are refused
@@ -64,7 +66,7 @@ def wrong(v,f):
   return ('range','must be a power of two, such as 1024') if f.get('power_of_two') and v&(v-1) else None
  if t=='enum':return None if any(type(v) is type(x) and v==x for x in f['values']) else ('value',near(v,f['values']) if isinstance(f['values'][0],str) else 'must be '+' or '.join(map(str,f['values'])))
  if t=='list':
-  if not isinstance(v,list) or not v or not all(isinstance(x,str) and x.strip() for x in v) or len(set(v))<len(v):return 'type','needs a list of different texts, at least one'
+  if not isinstance(v,list) or not (v or f.get('empty')) or not all(isinstance(x,str) and x.strip() for x in v) or len(set(v))<len(v):return 'type','needs a list of different texts'+('' if f.get('empty') else ', at least one')
   bad=[x for x in v if x not in f.get('values',v)];return ('value',f'{bad[0][:80]!r} '+(f.get('why',{}).get(bad[0]) or 'is not allowed; '+near(bad[0],f['values']))) if bad else None
  if t=='names':return None if isinstance(v,dict) and set(v)==set(f['keys']) and all(x in f['values'] for x in v.values()) else ('type',f"needs {' and '.join(f['keys'])}, each one of: {', '.join(f['values'])}")
  if t in('range','window'):
@@ -135,7 +137,7 @@ def like(d):
 def field(D,path):
  """The declared field of a dotted path; one * in the data stands for one name."""
  if path in D['fields']:return D['fields'][path]
- p=path.split('.');n=1 if p[0]=='slots' else 2 if p[:2] in(['animation','clips'],['audio','sounds']) else 3 if p[0]=='reality_alignment' and p[1:3] in(['fabrication','slots'],['audio','sounds'],['motion','clips']) else 0;return D['fields'].get('.'.join([*p[:n],'*',*p[n+1:]])) if n and len(p)>n+1 else None
+ p=path.split('.');n=1 if p[0]=='slots' else 2 if p[:2] in(['animation','clips'],['audio','sounds'],['detail_maps','slots']) else 3 if p[0]=='reality_alignment' and p[1:3] in(['fabrication','slots'],['audio','sounds'],['motion','clips']) else 0;return D['fields'].get('.'.join([*p[:n],'*',*p[n+1:]])) if n and len(p)>n+1 else None
 # ---- data files
 @functools.lru_cache(8)
 def _load(root):
@@ -334,6 +336,49 @@ def intake(L,X,leaf,err):
  if len(V(w))>V(b):
   if r+w in X:err('conflict',at(w),f'{len(V(w))} angles do not fit in {V(b)} core views; name fewer, or raise {r}{b} (at most 4)')
   else:leaf(r+w,V(w)[:V(b)],L[r+b]['from'])
+# ---- ingested meshes, baking and detail maps
+def detail(L,X,D,s,z):
+ """The first rule of ingestion.json that fits a slot: (values, reason, from). z: longest side in meters or None."""
+ P=f'detail_maps.slots.{s}.';V=lambda k:L[k]['value'];o='ontology:ingestion#';F=f'reality_alignment.fabrication.slots.{s}.';G=[r for r in D['onto']['ingestion']['rules'] if r['id'].startswith('detail.')];said=P+'micro_surface_class' in X;c=V(P+'micro_surface_class') if said else None
+ if said and not c:return None,'turned off by the request',X[P+'micro_surface_class'][1]
+ r=next((r for r in G if (r['id'][7:]==c if said else V(F+'archetype') in r['archetypes'] and V(f'slots.{s}.class') in r.get('classes',[V(f'slots.{s}.class')]) and ('names' not in r or any((w,) in forms(n) for w in words(s) for n in r['names'])))),None)
+ if not r:return None,'no class fits',o+'defaults'
+ S=dict(r['set']);y=S['layer']=(P+'layer' in X and V(P+'layer')) or S['layer'];w=V(f'{F}breakup_{y}_m');f=D['fields']['detail_maps.slots.*.tile_size_meters'];lo,hi=V(f'slots.{s}.roughness_range')
+ if not said:
+  if V('material_mode')=='master_material_blend':return None,'the blended material of the engine already repeats its textures',L['material_mode']['from']
+  if V(f'slots.{s}.roughness_rule')=='smooth_intentional':return None,'smooth on purpose',L[f'slots.{s}.roughness_rule']['from']
+  if w is None:return None,f'the slot has no {y} layer',L[f'{F}breakup_{y}_m']['from']
+  if z and w*V('ingestion.texel_share')*V('geometry.texture_px')/z>=V('reality_alignment.fabrication.breakup_min_texels'):return None,f'the baked texture can hold the {y} layer',o+'defaults'
+ S['detail_roughness_delta']=min(S['detail_roughness_delta'],math.floor((hi-lo)*5e3+1e-6)/1e4) # stays inside the roughness band of the slot
+ return S|dict(micro_surface_class=r['id'][7:],tile_size_meters=w and min(f['max'],max(f['min'],float(f"{w*V('ingestion.detail_tile_widths'):.3g}")))),None,o+r['id']
+def refine(L,X,D,slots,z,leaf,err):
+ """As in systems(): fills what follows from geometry.*, slots.* and the size, and explains what contradicts."""
+ g='ingestion.';o='ontology:ingestion#';V=lambda k:L[k]['value'];at=lambda *K:next((X[k][1][8:] for k in K if k in X),K[0]);px,pad,least='geometry.texture_px','geometry.uv_padding_ratio','geometry.uv_padding_px_min'
+ def follow(k,v,by):k in X or leaf(k,v,L[by]['from'])
+ follow(g+'bake_px',V(px),px);m=math.ceil(V(pad)*V(px)-1e-6),math.ceil(V(least));follow(g+'margin_px',max(m),pad if m[0]>=m[1] else least);follow(g+'silhouette_iou_min',V('geometry.lod_outline_min')[0],'geometry.lod_outline_min');follow(g+'bounds_max_percent',V('geometry.lod_bounds_max_percent'),'geometry.lod_bounds_max_percent')
+ c,r=g+'cage_extrusion_ratio',g+'ray_distance_ratio';std=D['rule'][o+'defaults']['set'];n=std['ray_distance_ratio']/std['cage_extrusion_ratio']
+ if V(r)<1e-4:err('range',at(r),'0 means no limit in the baker, so rays would hit far parts of the mesh; use a share of the bounding diagonal of at least 0.0001, such as 0.05')
+ elif V(r)<=V(c):
+  if r not in X:follow(r,round(V(c)*n,6),c)
+  elif c not in X:follow(c,round(V(r)/n,6),r)
+  else:err('conflict',at(r),f'rays start on the cage, {V(c):g} outside, so {V(r):g} does not reach the surface; use more than {c}, such as {V(c)*n:g}')
+ a,p=g+'origin','environment.pivot';w=dict(base_center='ground_center').get(L[p]['value'],L[p]['value']) if p in L else None
+ if w and a in X and V(a)!=w:err('conflict',at(a),f'{p} is {V(p)}, which is origin {w}; set {p} as well, or leave origin out')
+ elif w:follow(a,w,p)
+ k=g+'metallic_slots'
+ if k not in X:leaf(k,[s for s in slots if V(f'slots.{s}.metallic')==1],o+'derived')
+ for s in V(k) if k in X else []:
+  if s not in slots:err('value',at(k),f'{s[:80]!r} is not a slot of this asset; '+near(s,slots))
+  elif V(f'slots.{s}.metal_share_max')<=.01:err('conflict',at(k),f'slot {s} may show no metal (slots.{s}.metal_share_max is {V(f"slots.{s}.metal_share_max"):g}); set slots.{s}.metallic to 1, or raise that share')
+ for s in slots:
+  P=f'detail_maps.slots.{s}.';S,why,src=detail(L,X,D,s,z);own=[P+x for x in('tile_size_meters','detail_normal_strength','detail_roughness_delta','layer') if P+x in X and V(P+x) is not None];leaf(P+'reason',why,src)
+  if not S and own:err('conflict',at(*own),f'slot {s} has no detail map ({why}); set {P}micro_surface_class, or leave this out')
+  for x in('micro_surface_class','tile_size_meters','detail_normal_strength','detail_roughness_delta','layer'):
+   P+x in X or leaf(P+x,S and S[x],src)
+   if S and V(P+x) is None:err('conflict',at(P+x,P+'micro_surface_class'),f'{x} needs a value while {P}micro_surface_class is {V(P+"micro_surface_class")}'+(f'; the slot has no width for its {S["layer"]} layer' if x[:4]=='tile' and P+x not in X else ''))
+def detail_documents(spec):
+ """{slot: document} for material.extras.detail_maps, only for slots that need one. spec: tagged or plain. Each fits check_document(document,'detail_maps')."""
+ return {s:dict(schema_version='1.0',**{k:v for k,v in plain(d).items() if k!='reason'}) for s,d in (spec.get('detail_maps') or {}).get('slots',{}).items() if plain(d).get('micro_surface_class')}
 # ---- resolving
 def resolve(request,data=None):
  """Pure: the same request always gives the same spec, and the request is not changed. data: load(folder) to use other files."""
@@ -538,6 +583,10 @@ def resolve(request,data=None):
  if target!='toy' and L['style']['value']==toy['style']:warn('look_only','style',f'the toy look alone does not make a toy: size, sound and motion stay {target}; add "reality": "toy" to make one')
  for k in('length','width','height'):v=bf.get('dimensions_m',{}).get(k);k='reference_brief.dimensions_m.'+k;leaf(k,v,'request:'+k if v else none,bool(v))
  for k in('references','functional_anchors','must_have','must_avoid'):leaf('reference_brief.'+k,bf.get(k,[]),'request:reference_brief.'+k if k in bf else none,k in bf)
+ ING='ingestion' in D['onto'] and 'geometry.uv_padding_ratio' in L
+ if ING: # places for what is worked out at the end
+  for k in D['onto']['ingestion']['fields']:
+   for p in[k.replace('*',s) for s in slots] if '*' in k else [k]:p in L or leaf(p,None,'ontology:ingestion#derived')
  # ---- the request wins, then everything must fit together
  for path,(v,at) in X.items():
   if path in L:
@@ -583,6 +632,7 @@ def resolve(request,data=None):
  if SYSTEMS<=set(D['onto']) and 'ui.safe_margin_16_9' in L:systems(L,X,leaf,err)
  if 'optimization.tier' in L and 'audio.sample_rate_hz' in L:budgets(L,X,D,leaf,err,warn)
  if 'reference.core_views_min' in L:intake(L,X,leaf,err)
+ if ING:refine(L,X,D,slots,z,leaf,err)
  G=lambda k:L['geometry.'+k]['value'];need=len(G('uv_sets_required'))
  if need>G('uv_sets_max') and 'geometry.uv_sets_max' not in X:leaf('geometry.uv_sets_max',need,L['geometry.uv_sets_required']['from']) # a mode asked for by name brings its UV sets
  if need>G('uv_sets_max'):err('conflict','geometry.uv_sets_max',f"{need} UV sets are required but only {G('uv_sets_max')} allowed")

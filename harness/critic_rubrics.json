@@ -1,5 +1,5 @@
 {
- "schema_version": "1.0",
+ "schema_version": "1.1",
  "about": "Questions for a reviewer who looks, listens or reads. They add to the measured checks and never replace them. No review has been made with them. A review is a list of records checked by tools/review_record.py.",
  "reviews_run": 0,
  "rules": [
@@ -172,6 +172,63 @@
      "reference_brief.must_avoid"
     ],
     "fail_when": "One entry of must_have is missing or one of must_avoid is visible."
+   },
+   {
+    "id": "geometry.silhouette_curvature",
+    "question": "Do round parts of the outline look round at the distance of play?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "ingestion.silhouette_iou_min",
+     "geometry.lod_outline_min",
+     "geometry.triangles_max"
+    ],
+    "fail_when": "A wheel, barrel or dome shows straight segments or corners in its outline, or a curve of the dense mesh has become flat."
+   },
+   {
+    "id": "geometry.normal_relief",
+    "question": "Do seams, ribs, bolts and rough skin catch light instead of looking printed on?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "slots.*.normal_required",
+     "ingestion.cage_extrusion_ratio",
+     "detail_maps.slots.*.micro_surface_class"
+    ],
+    "fail_when": "A surface that should have relief is flat in the normal panel, its relief is lit from the wrong side, or it has black blotches or spikes."
+   },
+   {
+    "id": "geometry.metal_contrast",
+    "question": "Can bare metal be told apart from paint, plastic and rubber?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "ingestion.metallic_slots",
+     "slots.*.metallic",
+     "slots.*.f0_srgb_min"
+    ],
+    "fail_when": "A slot listed as metal looks like gray paint or is black in the metallic panel, or painted parts shine like bare metal."
    }
   ],
   "audio": [

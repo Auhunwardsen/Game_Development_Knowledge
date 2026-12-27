@@ -48,6 +48,8 @@ Add `"hardware"` (handheld, mid-range PC, high-end, mobile) and `"shipping": tru
 
 Own reference pictures, videos and drawings go into `lab/local_ingest/refs/ASSET/` (never tracked by Git). `python3 tools/curate_references.py ASSET` keeps the 2 to 4 best views, puts the rest in the detail bank and writes `reference_manifest.json`. It never downloads anything and never guesses an angle: name files like `truck_front.jpg`.
 
+Dense to light meshes, headless: `tools/ingest_mesh.py` cleans a .glb, .fbx or .obj (meters, normals, slots, optional light mesh with UVs), `tools/bake_high_to_low.py` bakes normal, occlusion and curvature maps, `exams/grade_bake_fidelity.py` checks the result. Each prints its options with `--help`. Where parts sit close together, lower the cage size and look at the maps. `detail_maps` in the spec and in glTF extras only work once an engine material reads them.
+
 Characters, level pieces and scenes resolve too: `characters.*` (face shapes, hair, cloth), `environment.*` (kit grid, foliage, terrain, broken pieces) and `rendering.*` (lightmap, tone mapping, exposure, probes, distant groups). `COLOR_0` carries one meaning per mesh: material masks, cloth pins or wind.
 
 `reality_alignment` in the spec says what each part, sound and clip should resemble. `null` there means that no rule fits: such a part is not graded, and that is not a pass.

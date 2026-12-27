@@ -3,7 +3,7 @@ material_library.py IN.glb SPEC.json OUTDIR [--px N] [--slots SLOTS.json]     (r
 SPEC is a resolved spec, tagged or plain. Each slot becomes one material (material_name); all slots share the pictures T_*_BC, T_*_ORM (R occlusion, G roughness, B metal) and T_*_N (tangent space, +Y).
 T_*_MaskMap.png is the Unity mask map (R metal, G occlusion, B detail 128, A 255 minus roughness). glTF has no place for it, so it stays a separate file: import it as linear data.
 SLOTS says which faces belong to which slot: [{"rect":[u0,v0,u1,v1],"slot":"body","color":[r,g,b]}] in glTF UVs, color optional. Without it, the materials of IN.glb must already carry the names of the spec or of its slots.
-Every size is in meters, so a truck and a toy get different detail: reality_alignment.fabrication.slots gives the width of five breakup layers (smudge, patch, scuff, chip, grain). A layer narrower than breakup_min_texels or wider than half the model is left out and listed under scale.detail_handoff: fine ones belong in a tiling detail texture in the engine.
+Every size is in meters, so a truck and a toy get different detail: reality_alignment.fabrication.slots gives the width of five breakup layers (smudge, patch, scuff, chip, grain). A layer narrower than breakup_min_texels or wider than half the model is left out and listed under scale.detail_handoff: fine ones belong in a tiling detail texture in the engine. scale.detail_maps holds the documents for material.extras.detail_maps (harness/schemas/detail_maps.schema.json) of slots whose layer really is too fine at the measured texel density; the row of that layer carries the same document as detail_map. They are reported, not written into the .glb.
 Dirt has three directions: wear_bottom (low parts, up to grime_height_m), wear_top (faces that look up), wear_cavity (occlusion). They say where, the slot's grime says how much. Tires get their own roughness on tread, sidewall and shoulder, hubs on wheels too. A spec without reality_alignment uses class defaults and the result says so.
 Knobs per slot: seed, wear, grime, tint_srgb. Wear 0 exposes no metal.
 Color, metal and roughness are baked through Emission, because a color bake turns metal black. Only materials, pictures and face lists change in the .glb: points, rig, clips, sockets, UCX_ hulls and detail levels stay byte for byte.
@@ -11,6 +11,8 @@ Same input, seed and Blender build give the same pictures on the CPU. On another
 import json,pathlib,re,struct,subprocess,sys,time,zlib
 import numpy as np
 HERE=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(HERE.parent/'exams'))
+sys.path.insert(0,str(HERE))
+import resolve_spec as R
 from glb import Glb
 METAL=(176,174,170);DUST=(112,99,77);FADE=(146,138,118);SOIL=(58,52,43) # bare metal; dried mud low down, pale dust on top, dark dirt in cavities
 # color in sRGB, where the roughness sits in its range (0 to 1), strength of the bump (1: heights as in RELIEF), pattern of the bump
@@ -78,6 +80,9 @@ def fabrication(spec):
   out[k]=d
  n=(F or {}).get('breakup_min_texels',4)
  return out,n,'reality_alignment of the spec' if F else 'no reality_alignment in the spec: class defaults for a real object'
+def handoff(rows,docs):
+ """Rows of left-out layers and {slot: detail map document}, joined: only a layer that is really too fine keeps its detail map."""
+ rows=[dict(x,detail_map=docs[x['slot']]) if x['layer']==docs.get(x['slot'],{}).get('layer') and 'tiling' in x['why'] else x for x in rows];return rows,{x['slot']:x['detail_map'] for x in rows if 'detail_map' in x}
 def smooth(t):return PRESETS[t['preset']]['bump']==0 and not (t['roughness_rule']=='varied' and t['roughness_std_min']>0)
 def depth(d,layer,w):
  """Height of the bump of one layer in meters, as a standard deviation."""
@@ -214,6 +219,7 @@ def bake(g,spec,rects,px,quick=False,turn=None):
    w_=edge_width(t_,dens,least);b_=sum(t_.get('bevel_mm') or [1,3])/2000
    if w_:told['edge_wear'][k_]=dict(width_m=round(w_,4),texels=round(w_*dens,1))
    else:told['detail_handoff'].append(dict(slot=k_,layer='worn edges',width_m=round(b_,4),texels=round(b_*dens,2),why='too fine: give it to an edge mask or decals in the engine'))
+ told['detail_handoff'],told['detail_maps']=handoff(told['detail_handoff'],R.detail_documents(spec))
  at=dict(size=size,dens=dens,least=least,low=B(V[np.unique(F)]).min(0).tolist(),top=B(V[np.unique(F)]).max(0).tolist(),turn=turn,wheels=len(found));ob=bpy.data.objects.new('bake',me);sc.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob;ob.select_set(True);sec={};margin=max(4,px//128)
  def run(mats,key,kind,samples,linear=True,**kw):
   im=bpy.data.images.new(key,px,px);im.colorspace_settings.name='Non-Color' if linear else 'sRGB'
@@ -294,6 +300,9 @@ def check(spec):
    if not 0<=float(t[w] or 0)<=1:raise LookError(f'{k}: {w} must be 0 to 1')
  if len({t['material_name'] for t in spec['slots'].values()})<len(spec['slots']):raise LookError('two slots share one material name')
  fabrication(spec)
+ for k,d in R.detail_documents(spec).items():
+  e=R.check_document(d,'detail_maps')
+  if e:raise LookError(f"detail_maps.slots.{k}: {e[0]['path']} {e[0]['message']}")
 def inside(src,spec,out,px,rects,quick,turn=None):
  spec=plain(spec);check(spec);out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);src=pathlib.Path(src);g=Glb(src);n=src.stem.split('_',1)[-1] if src.stem.startswith(('SK_','SM_')) else src.stem;px=int(px or spec['geometry']['texture_px']);t0=time.time();color,orm,nor,sec,told=bake(g,spec,rects,px,quick,turn);F=[out/f'T_{n}_{k}.png' for k in('BC','ORM','N')]
  for f,a in zip(F,(color,orm,nor)):png(f,np.ascontiguousarray(a))

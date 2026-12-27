@@ -119,7 +119,7 @@ class WaveA(unittest.TestCase):
      s.assertEqual(c.exception.errors,e.errors);continue
     try:b=R.resolve(q)
     except R.SpecError as e:s.assertIn('overrides',q);s.assertTrue(all('COLOR_0' in x['message'] for x in e.errors),q);moved+=1;continue
-    leafy=b['environment']['piece']['value']=='foliage';[b.pop(k) for k in BLOCK]
+    leafy=b['environment']['piece']['value']=='foliage';[b.pop(k) for k in BLOCK];[x.pop(k,None) for x in(a,b) for k in('ingestion','detail_maps')] # ingestion.origin follows environment.pivot, which the old data lacks
     if a==b:same+=1
     else:moved+=1;s.assertTrue(leafy and b['kind']['value']=='environment' and (a[S]['value'],b[S]['value'])==(M,'single_asset_orm'),q)
   s.assertGreater(same,2000);s.assertLess(moved,60)

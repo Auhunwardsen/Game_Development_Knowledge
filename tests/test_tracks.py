@@ -3,7 +3,7 @@ import contextlib,io,json,pathlib,random,sys,tempfile,unittest
 from unittest import mock
 root=pathlib.Path(__file__).resolve().parent.parent;sys.path.insert(0,str(root/'exams'))
 import run,toolbox
-NEW=('unreal','interchange','audiotech','audio_realism','shaders','systems','game_feel','ai_contracts','economy_save','netcode_contracts','performance','pipeline','mesh3d','deformation_topology','depth','uv_forensics','lod_chain','vram_compression','runtime_budgets','character_rig','environment_kit','scene_budget','2d_ui','locomotion_camera','audio_systems','unity','lookdev','reference_pack')
+NEW=('unreal','interchange','audiotech','audio_realism','shaders','systems','game_feel','ai_contracts','economy_save','netcode_contracts','performance','pipeline','mesh3d','deformation_topology','depth','uv_forensics','lod_chain','bake_fidelity','vram_compression','runtime_budgets','character_rig','environment_kit','scene_budget','2d_ui','locomotion_camera','audio_systems','unity','lookdev','reference_pack')
 class Tracks(unittest.TestCase):
  def test_tier_a_on_a_fresh_brief(self):
   R=run.tier_a(random.randrange(10**6,10**9));M=json.loads((root/'exams/map.json').read_text());self.assertEqual(len(R),6)

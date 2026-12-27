@@ -890,6 +890,76 @@
    "do": "Find duplicate pictures with a hash and a brightness-evened difference together.",
    "came_from": "In tests a hash alone missed recompressed copies on plain backgrounds.",
    "status": "candidate"
+  },
+  {
+   "id": "noncolor-tag-first",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "save normal map, roughness map, Non-Color, bpy image",
+   "do": "Tag data maps Non-Color before saving, then read the file back and compare.",
+   "came_from": "A test with known pixels: an image tagged sRGB moved by up to 131 of 255 through save_render; with the right tag every way was exact.",
+   "status": "candidate"
+  },
+  {
+   "id": "count-missed-rays",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "high to low bake, cage, ray distance",
+   "do": "Count missed bake rays with a separate white bake.",
+   "came_from": "In our bakes a missed ray left a flat normal and black occlusion, which looks like a plain surface.",
+   "status": "candidate"
+  },
+  {
+   "id": "slope-dense-walls",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "high-poly panel, ribs, vertical walls, bake",
+   "do": "Slope the side walls of details on the dense mesh; straight walls bake badly.",
+   "came_from": "Our first panel gave normals lying sideways and the baker refused it; sloped ribs passed the same limit.",
+   "status": "candidate"
+  },
+  {
+   "id": "smooth-dense-normals",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "subdivide high-poly, faceted bake",
+   "do": "Give the dense mesh smooth normals before baking, or its facets end up in the map.",
+   "came_from": "The first grenade bake showed the facets of our own dense mesh.",
+   "status": "candidate"
+  },
+  {
+   "id": "cage-for-close-parts",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "cage extrusion, thin parts, parts close together",
+   "do": "Use a small cage where parts sit close together, and let rays hit the same material slot only.",
+   "came_from": "The default cage of .02 was too large for the grenade; .002 worked.",
+   "status": "candidate"
+  },
+  {
+   "id": "detail-map-extras",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "detail map, glTF extras, micro surface",
+   "do": "Treat detail_maps in glTF extras as instructions for an engine material; a plain viewer ignores them.",
+   "came_from": "Design review of this wave: plain glTF has no second tiling normal.",
+   "status": "candidate"
+  },
+  {
+   "id": "enough-points-for-small-shares",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "grader samples points, small share limit, random points",
+   "do": "Test enough points that a share at the limit gives at least 20 hits.",
+   "came_from": "150 points were too few for a limit of .2% of the surface: the bake grader missed a planted fault in 3 of 738 briefs; 1,500 points found all three.",
+   "status": "candidate"
   }
  ]
 }
