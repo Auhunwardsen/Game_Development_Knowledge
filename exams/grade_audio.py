@@ -30,16 +30,18 @@ def onsets(x,sr):
   if all(abs(i-j)>.12*sr/h for j in o):o.append(int(i))
  return np.sort(np.array(o))*h/sr
 def music(p,b):
- sr,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)));beat=60/b['bpm'];want=b['bars']*4*beat;add('length_is_whole_bars',len(x)/sr-want,'within 1 ms',abs(len(x)/sr-want)<.001)
+ """scale (steps above the root, major unless named) and beats_per_bar (4) may stand in the brief."""
+ bpb=b.get('beats_per_bar',4)
+ sr,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)));beat=60/b['bpm'];want=b['bars']*bpb*beat;add('length_is_whole_bars',len(x)/sr-want,'within 1 ms',abs(len(x)/sr-want)<.001)
  y=x.sum(1);st=abs(y[0]-y[-1]);ty=np.percentile(abs(np.diff(y)),99.5);add('loop_point_has_no_step',st/ty,'no bigger than normal sample steps',st<=ty*1.2)
  r=rms(x[:int(.03*sr),0])/rms(x[-int(.03*sr):,0]);r3=rms(x[:int(.02*sr),0]);a=x[:int(.012*sr),0];add('tails_carry_over_loop',rms(a)/rms(x[-int(.03*sr):,0]),'chord level just after the loop is over 40% of just before',rms(a)>.4*rms(x[-int(.03*sr):,0]))
  o=onsets(x[:,2],sr);g=(o/(beat)+.5)%1-.5;off=abs(np.median(g))*beat*1000;add('drums_on_the_beat',off,'median within 10 ms',off<10 and len(o)>=8)
- scale=np.array([0,2,4,5,7,9,11]);bad=tot=0;inter=[]
+ scale=np.array(b.get('scale',[0,2,4,5,7,9,11]));bad=tot=0;inter=[]
  R=lambda bar:[0,1,2,3] if bar%2==0 else [0,.5,1,2.5]
  for bar in range(b['bars']):
   N=[]
-  for at in R(bar):
-   i=int((bar*4+at)*beat*sr);s=x[i+int(.03*sr):i+int(.03*sr)+int(beat*.45*sr),3];f,q=spec(np.r_[s*np.hanning(len(s)),np.zeros(3*len(s))],sr);k=(f>b['root_hz']*1.9)&(f<b['root_hz']*8);n=12*np.log2(f[k][q[k].argmax()]/b['root_hz']);N.append(n);tot+=1;bad+=min(abs((n-scale+6)%12-6))>.4
+  for at in [q for q in R(bar) if q<bpb]:
+   i=int((bar*bpb+at)*beat*sr);s=x[i+int(.03*sr):i+int(.03*sr)+int(beat*.45*sr),3];f,q=spec(np.r_[s*np.hanning(len(s)),np.zeros(3*len(s))],sr);k=(f>b['root_hz']*1.9)&(f<b['root_hz']*8);n=12*np.log2(f[k][q[k].argmax()]/b['root_hz']);N.append(n);tot+=1;bad+=min(abs((n-scale+6)%12-6))>.4
   inter.append(np.sign(np.round(np.diff(N))))
  add('melody_in_key',bad,f'0 of {tot} notes out of key',bad==0);same=np.mean([np.array_equal(inter[0],q) for q in inter]);add('motif_returns',same,'same rise and fall in every version',same==1);return C
 def mix(p,b):

@@ -15,7 +15,12 @@ def next_(kind,bpy,ctx=True):
  import context
  t=T[kind];seed=1_000_000+secrets.randbelow(10**9);area=t['area']
  with tempfile.TemporaryDirectory() as d:
-  c=[bpy if area in ('models','animations') else sys.executable,str(E/f'make_{area}.py'),d,str(seed)]+(['good'] if area=='animations' else []);subprocess.run(c,check=True,capture_output=True);b=json.loads((pathlib.Path(d)/f'{area}.json').read_text())[kind]
+  c=[bpy if area in ('models','animations') else sys.executable,str(E/f'make_{area}.py'),d,str(seed)]+(['good'] if area=='animations' else [])
+  if area in ('models','animations'):
+   import app_guard;code,o=app_guard.run(c,'blender',timeout=1800)
+   if code:raise SystemExit(o[-600:])
+  else:subprocess.run(c,check=True,capture_output=True)
+  b=json.loads((pathlib.Path(d)/f'{area}.json').read_text())[kind]
  n=secrets.token_hex(4);p=context.pack(t['words'],8) if ctx else '';add(dict(event='brief',id=n,kind=kind,seed=seed,brief=b,context=ctx,context_print=hashlib.sha256(p.encode()).hexdigest()[:16],time=datetime.datetime.now().isoformat(timespec='seconds')))
  return n,'\n'.join([f'# Attempt {n}: {t["make"]}','','Brief: '+json.dumps(b),'File: '+t['file'],'You may not open exams/, harness/attempts.jsonl or earlier answers. You get one submission for this brief.','',p])
 def submit(n,f,agent):

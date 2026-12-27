@@ -7,13 +7,13 @@ Count verified and hollow leaves: python3 tools/concepts.py --density
 Prints coverage per branch and the next skills due; --write also refreshes docs/CONCEPTS.md."""
 import collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
-def load():return json.loads((S/'tree.json').read_text()),json.loads((S/'concepts.json').read_text()),json.loads((S/'ledger.json').read_text())
+def load():return json.loads((S/'tree.json').read_text(encoding='utf-8')),json.loads((S/'concepts.json').read_text(encoding='utf-8')),json.loads((S/'ledger.json').read_text(encoding='utf-8'))
 def validate(t,c,l):
  ids={n['id'] for n in t['nodes'] if n['parent']};ref={r['canonical_source_id']:r for r in l['references'] if r['status']=='inspected'};src=set(ref);talk={k for k,r in ref.items() if 'conference' in r['source_type'] or 'forum' in r['uri'] or r['source_type']=='industry article'};e=[]
  for n in t['nodes']:
   if 'source_ref' not in n:continue
   kind,_,x=n['source_ref'].partition(':')
-  if not {'source':x in src,'batch':(S/'batches'/x).is_dir(),'exam':x in json.loads((R/'exams/map.json').read_text()),'drill':x in json.loads((S/'drills.json').read_text())['latest'],'lab':(R/'lab'/x).exists(),'worker':(S/'batches'/x).is_file()}.get(kind):e.append('source_ref does not resolve '+n['id'])
+  if not {'source':x in src,'batch':(S/'batches'/x).is_dir(),'exam':x in json.loads((R/'exams/map.json').read_text(encoding='utf-8')),'drill':x in json.loads((S/'drills.json').read_text(encoding='utf-8'))['latest'],'lab':(R/'lab'/x).exists(),'worker':(S/'batches'/x).is_file()}.get(kind):e.append('source_ref does not resolve '+n['id'])
   if c.get(n['id'],{}).get('concept')!=n.get('concept'):e.append('tree and concept record disagree '+n['id'])
  for k,v in c.items():
   if k not in ids:e.append('unknown skill '+k)
@@ -34,7 +34,7 @@ def render(t,c):
  return '\n'.join(L)
 def tests_for():
  """Skill id -> the exam checks and drills that exercise it."""
- m=json.loads((R/'exams/map.json').read_text());D=json.loads((S/'drills.json').read_text())['latest'];return m,D
+ m=json.loads((R/'exams/map.json').read_text(encoding='utf-8'));D=json.loads((S/'drills.json').read_text(encoding='utf-8'))['latest'];return m,D
 def outline(t,c,ids):
  """The given skills in tree order, Root > Branch > Sub-branch > Leaf. Each parent's rule appears once; no siblings."""
  N={n['id']:n for n in t['nodes']};M,D=tests_for();ids=[i for i in ids if i in c];best={};direct={N[i]['parent'] for i in ids}

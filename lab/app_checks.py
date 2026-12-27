@@ -7,7 +7,12 @@ L=pathlib.Path(__file__).resolve().parent;NODE=pathlib.Path(sys.argv[2]) if len(
 def app(name,needs=()):
  def w(f):C[name]=(f,needs);return f
  return w
-def run(*a,**k):return subprocess.run([str(x) for x in a],capture_output=True,text=True,timeout=240,**k)
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'exams'))
+import app_guard
+def run(*a,**k):
+ """One quiet run. Blender, Godot, Unity and Unreal go through app_guard: no window, no second instance, one retry."""
+ if app_guard.app_of(a[0]):c,o=app_guard.run([str(x) for x in a],timeout=240,**k);return subprocess.CompletedProcess(a,c,o,'')
+ return subprocess.run([str(x) for x in a],capture_output=True,text=True,timeout=240,**k)
 def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def wav(p):
  with wave.open(str(p)) as w:n,c,r,s=w.getnframes(),w.getnchannels(),w.getframerate(),w.getsampwidth();b=w.readframes(n)
@@ -174,6 +179,7 @@ def main():
   T=pathlib.Path(tempfile.mkdtemp())
   try:o=f(T)
   except ImportError as e:S.append(f'{n}: {e}');continue
+  except app_guard.AppBlocked as e:S.append(f'{n}: BLOCKED {e}');continue
   except Exception as e:F.append(f'{n}: {type(e).__name__} {e}');continue
   finally:shutil.rmtree(T,ignore_errors=True)
   R[n]={k:dict(recommended=bool(a),wrong_way=bool(b),numbers=x) for k,(a,b,x) in o.items()};F+=[f'{n}/{k}' for k,(a,b,_) in o.items() if not a or b]

@@ -149,7 +149,8 @@ class RepositoryTests(unittest.TestCase):
   c=json.loads((root/'training/suite/concepts.json').read_text());m=json.loads((root/'exams/map.json').read_text());h=json.loads((root/'training/suite/exams.json').read_text());K=h['latest'];r=h['rounds'][-1]
   self.assertGreaterEqual(len(r['briefs']),8);self.assertEqual(r['faults'],r['caught'])
   for k,v in m.items():
-   self.assertIn(k,K);self.assertTrue(not v['proves'] or K[k]['faults'],k+' has no broken twin')
+   if k not in K:self.assertTrue(v.get('awaiting_round') and not v['proves'],k+' is in no recorded round') # a new check proves nothing until exams/run.py --record has run it
+   else:self.assertTrue(not v['proves'] or K[k]['faults'],k+' has no broken twin')
    for s in v['proves']+v['partly_tests']:self.assertEqual(sum(i.endswith('/'+s) for i in c),1,s)
   for i,v in c.items():
    if v['status']=='verified' and v.get('check','').startswith('exams/ '):

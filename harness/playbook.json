@@ -1090,6 +1090,61 @@
    "do": "Give every grader a wrapper that turns any error into a fail of all its checks, and test it with a junk file before the counted round.",
    "came_from": "The new story grader crashed on a junk file; the full test suite found it only after a counted round, which had to be repeated.",
    "status": "candidate"
+  },
+  {
+   "id": "parts-as-shells",
+   "area": "models",
+   "check": "rubric geometry.functional_assembly",
+   "switch": false,
+   "when": "prop looks like one block, no seams, hard surface detail",
+   "do": "Build a prop from separate closed shells that touch, kept together in a few objects, instead of one welded surface.",
+   "came_from": "14 CC0 props read on 2026-12-27 (harness/craft_baseline.json): a middle of 22 loose shells in 2 objects; 8 of 14 had large, middle and small shells.",
+   "status": "candidate",
+   "layer": "B"
+  },
+  {
+   "id": "weighted-normals-last",
+   "area": "models",
+   "check": "rubric geometry.edge_craft",
+   "switch": false,
+   "when": "dark pinches, hard surface shading, bevel looks dented",
+   "do": "Shade everything smooth and put Weighted Normal after every modifier that changes the shape; only Triangulate may follow.",
+   "came_from": "14 CC0 props read on 2026-12-27 (harness/craft_baseline.json): all had smooth faces; every stack with Weighted Normal kept this order; 10 of 14 carried their own normals.",
+   "status": "candidate",
+   "layer": "B"
+  },
+  {
+   "id": "rounding-in-mesh-or-map",
+   "area": "models",
+   "check": "rubric geometry.edge_craft",
+   "switch": false,
+   "when": "sharp edges, bevel or normal map, triangle budget",
+   "do": "Give each visible edge its rounding in one place: a modeled bevel, or the normal map when triangles are short.",
+   "came_from": "14 CC0 props read on 2026-12-27 (harness/craft_baseline.json): 4 of 14 left most outer edges sharp in the mesh and had strong normal maps; the others modeled more than half.",
+   "status": "candidate",
+   "layer": "B"
+  },
+  {
+   "id": "roughness-varies",
+   "area": "models",
+   "check": "exams/grade_unreal.py",
+   "switch": false,
+   "when": "surface looks like plastic, flat material, roughness",
+   "do": "Give a worn or handled surface a roughness map with variation; take level and pattern from the asset's own references.",
+   "came_from": "14 CC0 props read on 2026-12-27 (harness/craft_baseline.json): 85% of materials had a roughness map and the middle spread was 0.12; clean glass had almost none.",
+   "status": "candidate",
+   "layer": "B"
+  },
+  {
+   "id": "pack-on-export",
+   "area": "models",
+   "check": "exams/grade_unreal.py",
+   "switch": false,
+   "when": "separate roughness, metal and occlusion maps, texture memory",
+   "do": "Keep roughness, metal and occlusion as separate maps while working and pack them into one on export.",
+   "came_from": "14 CC0 props read on 2026-12-27 (harness/craft_baseline.json): no source file was packed, 13 of 14 glTF exports were.",
+   "status": "candidate",
+   "layer": "B"
   }
  ]
 }

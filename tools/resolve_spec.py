@@ -1,5 +1,5 @@
 """Turn a short asset request into one full spec: every number a maker or grader needs, each with the rule it came from.
-python3 tools/resolve_spec.py REQUEST.json|- [-o resolved_spec.json]    exit 0 resolved (warnings on stderr), exit 2 invalid and nothing written
+python3 tools/resolve_spec.py REQUEST.json|- [-o resolved_spec.json] [--mode prototype|vertical_slice|shipping]    exit 0 resolved (warnings on stderr), exit 2 invalid and nothing written
 Request: asset (required), genre, style, reality real|toy|stylized, reference_brief {sizes in meters, references, traits}, kind, engine, parts [names], slots {name: class or {field: value}}, actions [names], sounds [names], hardware (a tier of optimization.json), shipping true|false, overrides {"dotted.path": value}, notes (ignored).
 Order: request > style > genre profile > ontology > safe fallback. A style replaces the look only; budgets, blending, clips and sound stay with the genre.
 Leaf: {"value", "source": explicit|inferred, "from": request:PATH | style:ID#RULE | profile:ID#RULE | ontology:FILE#RULE | assets:ID | fallback:RULE}. plain(spec) keeps the values only.
@@ -22,7 +22,7 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;DATA=R/'harness'
-KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','hardware','shipping','overrides','notes');TOP={'genre':'profile','reality':'reality_alignment.target','hardware':'optimization.tier','shipping':'optimization.shipping'} # request keys and the field each one sets
+KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','hardware','shipping','overrides','creative_override','notes');MODES=('prototype','vertical_slice','shipping');TOP={'genre':'profile','reality':'reality_alignment.target','hardware':'optimization.tier','shipping':'optimization.shipping'} # request keys and the field each one sets
 SAID={'profile':'genre','reality_alignment.target':'reality','optimization.tier':'hardware tier'} # how a message calls them
 LOOK=('preset','roughness_rule','roughness_range','roughness_std_min','metallic','metal_share_max','f0_srgb_min','wear_exposes_metal','albedo_srgb','normal_required','bevel_mm','wear','grime','tint_srgb')
 STATUS=('tested','documented','starting_point');DROP={'sk','sm','m','t','ucx','lod'};NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
@@ -212,6 +212,8 @@ def _load(root):
      if x or not r.get('classes'):bad(at,'needs known classes, not '+str(x))
      for k in r['set']:
       if k not in LOOK:bad(at,k+' is not a look value')
+  j=p.get('project',{})
+  if not isinstance(j,dict) or j.get('default_mode') not in (None,*MODES):bad('profile:'+n,'project is an object, and its default_mode one of '+', '.join(MODES))
   for s in p.get('styles',[]):
    if s in D['styles']:bad('profile:'+n,f'style {s} is used twice')
    D['styles'][s]=n
@@ -380,7 +382,7 @@ def detail_documents(spec):
  """{slot: document} for material.extras.detail_maps, only for slots that need one. spec: tagged or plain. Each fits check_document(document,'detail_maps')."""
  return {s:dict(schema_version='1.0',**{k:v for k,v in plain(d).items() if k!='reason'}) for s,d in (spec.get('detail_maps') or {}).get('slots',{}).items() if plain(d).get('micro_surface_class')}
 # ---- resolving
-def resolve(request,data=None):
+def resolve(request,data=None,grading=None):
  """Pure: the same request always gives the same spec, and the request is not changed. data: load(folder) to use other files."""
  E=[];W=[];X={};L={};D=data or load();err=lambda c,p,m:E.append(dict(code=c,path=p,message=m));warn=lambda c,p,m:W.append(dict(code=c,path=p,message=m))
  try:q=json.loads(json.dumps(request,allow_nan=False));ok=isinstance(q,dict) and q==request
@@ -407,6 +409,8 @@ def resolve(request,data=None):
   if key=='parts' and key in q and not v:err('type',key,'needs at least one part, or leave it out')
   return sorted(set(v))
  for k in sorted(set(q)-set(KEYS)):err('unknown_key',k,'unknown request key; '+near(k,KEYS,99)+(' (or put a dotted path under overrides)' if '.' in k else ''))
+ for i,x in enumerate(q['creative_override'] if isinstance(q.get('creative_override'),list) else [None] if 'creative_override' in q else []):
+  if not isinstance(x,dict) or set(x)!={'check','reason'} or not all(isinstance(v,str) and v.strip() for v in x.values()) or len(x['reason'].split())<2:err('type',f'creative_override[{i}]','needs exactly a check name and a reason in words: {"check":"roughness_level","reason":"wet look asked for"}')
  name=q.get('asset')
  if 'asset' not in q:err('missing','asset','name the asset to make, such as "tactical_truck"');name=''
  elif not isinstance(name,str) or len(name)>200 or not re.search('[A-Za-z0-9]',name):err('type','asset','needs a name with letters or digits, at most 200 characters');name=''
@@ -458,7 +462,7 @@ def resolve(request,data=None):
  def put(st,src,sec=''):
   for k,v in st.items():
    if k not in('kind','material_mode','default_slots'):leaf(sec+'.'*bool(sec)+k,v,src)
- if not P:put({k:v for k,v in base.items() if k!='profile'},bsrc)
+ put({k:v for k,v in base.items() if k!='profile'},bsrc) # a new project profile only names what differs
  for n,o in D['onto'].items():
   if o['section']=='slots':continue
   put(o['defaults']['set'],f'ontology:{n}#defaults',o['section'])
@@ -647,6 +651,9 @@ def resolve(request,data=None):
   if L[f'slots.{s}.metallic']['value']==1 and f'slots.{s}.albedo_srgb' in X and X[f'slots.{s}.albedo_srgb'][0]:warn('metal_albedo',f'slots.{s}.albedo_srgb','this slot is metal: f0_srgb_min is the rule that counts')
  if E:raise SpecError(E)
  out=dict(schema_version='1.0',request=q,warnings=W,slots={});out['animation']={'clips':{}};out['audio']={'sounds':{}};out['reality_alignment']={'audio':{'sounds':{}},'motion':{'clips':{}}}
+ grading=grading or ((P or {}).get('project') or {}).get('default_mode') or 'shipping' # named by the caller, else by the project, else shipping
+ if grading!='shipping':out['grading_mode']=grading # how strictly to grade, never which numbers to aim for; absent means shipping
+ if q.get('creative_override'):out['creative_override']=copy.deepcopy(q['creative_override'])
  for path,v in L.items():
   *a,z=path.split('.');d=out
   for k in a:d=d.setdefault(k,{})
@@ -656,7 +663,7 @@ def is_leaf(x):return isinstance(x,dict) and set(x)=={'value','source','from'} a
 def plain(spec):
  """The spec with bare values in place of tagged leaves."""
  f=lambda x:copy.deepcopy(x['value']) if is_leaf(x) else {k:f(v) for k,v in x.items()} if isinstance(x,dict) else x
- return {k:copy.deepcopy(v) if k in('schema_version','request','warnings') else f(v) for k,v in spec.items()}
+ return {k:copy.deepcopy(v) if k in('schema_version','request','warnings','grading_mode','creative_override') else f(v) for k,v in spec.items()}
 def parse(text):
  """JSON that refuses a key given twice and numbers that are not finite."""
  def pairs(p):
@@ -668,9 +675,9 @@ def parse(text):
  except (ValueError,RecursionError) as e:raise SpecError([dict(code='json',path='request',message=f'not readable JSON: {e}')])
 def main(a):
  import argparse
- p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);p.add_argument('request',help='a JSON file, or - for standard input');p.add_argument('-o',dest='out',help='write the spec here instead of printing it');o=p.parse_args(a)
+ p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);p.add_argument('request',help='a JSON file, or - for standard input');p.add_argument('-o',dest='out',help='write the spec here instead of printing it');p.add_argument('--mode',choices=MODES,default=None,help='written into the spec so that the grader is run with the same --mode; targets stay the same and contradictory requests are still refused');o=p.parse_args(a)
  try:
-  t=sys.stdin.read() if o.request=='-' else pathlib.Path(o.request).read_text(encoding='utf-8');s=resolve(parse(t))
+  t=sys.stdin.read() if o.request=='-' else pathlib.Path(o.request).read_text(encoding='utf-8');s=resolve(parse(t),grading=o.mode)
   text=json.dumps(s,sort_keys=True,indent=1)+'\n'
   if o.out:pathlib.Path(o.out).write_text(text)
   else:sys.stdout.write(text)

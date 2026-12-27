@@ -1,6 +1,9 @@
 """Small cross-tool smoke check. Original nonfunctional utility prop; audio fixture is nonmusical transient noise. Requires installed Blender, Godot and ffprobe. No engine training."""
-import argparse, json, os, pathlib, random, shutil, struct, subprocess, sys, wave
+import argparse, json, os, pathlib, random, re, shutil, struct, subprocess, sys, wave
+GUARD=next((p/'exams' for p in pathlib.Path(__file__).resolve().parents if (p/'exams/app_guard.py').is_file()),None) # the shared start rules, when the whole repository is here
+if GUARD:sys.path.insert(0,str(GUARD));import app_guard
 BLENDER_SCRIPT='''import bpy, pathlib, sys
+print('Blender',bpy.app.version_string)
 p=pathlib.Path(sys.argv[sys.argv.index("--")+1])
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
@@ -38,6 +41,7 @@ def main():
  missing=[x for x in ['blender','godot','ffprobe','ffmpeg'] if not shutil.which(x)]
  if missing:raise SystemExit('Unavailable tools: '+', '.join(missing))
  def run(cmd,log):
+  if GUARD and app_guard.app_of(cmd[0]):c,o=app_guard.run([shutil.which(cmd[0]),*cmd[1:]],timeout=120);(d/log).write_text(o);return subprocess.CompletedProcess(cmd,c,o)
   r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120);(d/log).write_text(r.stdout);return r
  (d/'make_prop.py').write_text(BLENDER_SCRIPT)
  b=run(['blender','-b','--factory-startup','--python',str(d/'make_prop.py'),'--',str(d)],'blender.log')
@@ -51,7 +55,8 @@ def main():
   w.setparams((1,2,48000,0,'NONE','not compressed'));w.writeframes(b''.join(struct.pack('<h',int(9000*rng.uniform(-1,1)*(1-i/n)**4)) for i in range(n)))
  f=run(['ffmpeg','-hide_banner','-y','-i',str(d/'test_transient.wav'),'-ar','44100',str(d/'test_transient_44100.wav')],'ffmpeg.log');assert f.returncode==0
  q=run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(d/'test_transient_44100.wav')],'ffprobe.json');j=json.loads(q.stdout);assert q.returncode==0 and j['streams'][0]['sample_rate']=='44100' and abs(float(j['format']['duration'])-.1)<.01
- versions={x:subprocess.check_output([x,'--version' if x in ('blender','godot') else '-version'],text=True).splitlines()[0] for x in ('blender','godot','ffmpeg')}
+ said=lambda t,w:next((l.strip() for l in t.splitlines() if l.strip().startswith(w)),'not printed') # read from the runs above; no program is started again for its version
+ versions=dict(blender=said(b.stdout,'Blender '),godot=said(g.stdout,'Godot Engine'),ffmpeg=said(f.stdout,'ffmpeg version'))
  (d/'report.json').write_text(json.dumps({'status':'passed','versions':versions,'checks':['original Blender static prop exported nonempty BLEND/GLB/FBX','Godot GLTFDocument parsed and instantiated three mesh nodes','FFmpeg resampled nonmusical test transient; ffprobe confirmed sample rate and duration'],'limitations':['No visual rendering or full imported scene interaction tested','Unity, FL Studio, ElevenLabs, Unreal not executed','No external model trained or retrained','Audio fixture only, no music']},indent=2))
  print((d/'report.json').read_text())
 if __name__=='__main__':main()

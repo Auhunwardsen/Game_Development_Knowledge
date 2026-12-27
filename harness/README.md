@@ -20,9 +20,11 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 | `profiles/`, `ontologies/` | Numbers per genre and per kind of part, each with a status and a source. Read by `tools/resolve_spec.py`; most are starting points, not measured. |
 | `schemas/` | The form of a reference brief: dimensions in meters, references, must-have and must-avoid traits. |
 | `critic_rubrics.json` | Questions for a reviewer in 8 disciplines. No review has been run. |
+| `craft_baseline.json` | How 14 finished CC0 props are built, as ranges. Layer B: what is usual, never a limit. Made by `datasets/extract_blender.py --cc0 14`, which keeps no prop on disk. |
+| `evidence.py` | Adds, lists and groups short notes from real runs; finds lessons to prune. |
 | `ablate.py` | Builds the same briefs with and without each lesson. |
 | `gate.py` | The arithmetic that decides. |
-| `evidence.jsonl`, `verify.py` | Seed, code fingerprint and outcome of each exam brief, with replay. |
+| `evidence.jsonl`, `verify.py` | Two kinds of rows: exam rounds (`code`: seed, fingerprint, outcome, with replay) and run notes (`source`). Rows are only added. |
 
 ## Training data
 `datasets/` holds at least 10,000 checked examples, with at least 500 in each of the 18 tree branches, and must grow by 2% or more on every run. Tests fail otherwise.

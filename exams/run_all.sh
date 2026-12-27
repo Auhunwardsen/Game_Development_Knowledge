@@ -2,6 +2,7 @@
 # Hands-on exams on fresh random briefs. Use a new WORK_DIR for each round; run the same command again to resume a stopped round. Usage: exams/run_all.sh APPS_DIR WORK_DIR FIRST_SEED COUNT   (run lab/run_lab.sh APPS_DIR first; needs ffmpeg, numpy, scipy and Pillow)
 set -euo pipefail
 A=$(cd "$1" && pwd); H=$(cd "$(dirname "$0")" && pwd); mkdir -p "$2"; W=$(cd "$2" && pwd)
+python3 "$H/app_guard.py" --check || { echo "BLOCKED: an engine or Blender is open; ask the user"; exit 1; }
 for s in $(seq "$3" $(($3+$4-1))); do
   D="$W/$s"; if [ -f "$W/$s.done" ]; then continue; fi; rm -rf "$D"
   for m in models animations; do "$A/bpy/bin/python" "$H/make_$m.py" "$D" "$s" > "$W/make.log" 2>&1 || { tail -5 "$W/make.log"; exit 1; }; done

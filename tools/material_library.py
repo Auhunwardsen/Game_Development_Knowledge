@@ -314,8 +314,8 @@ def blender():
  return e
 def in_blender(script,*args,timeout=1800):
  """Run a script in Blender's Python; returns its last RESULT= line."""
- e=blender();a=[e,script] if 'python' in pathlib.Path(e).name else [e,'-b','--factory-startup','--python-exit-code','1','-P',script,'--'];r=subprocess.run([str(x) for x in (*a,*args)],capture_output=True,text=True,errors='replace',timeout=timeout);m=[x for x in r.stdout.splitlines() if x.startswith('RESULT=')]
- if r.returncode or not m:raise RuntimeError((r.stdout+r.stderr)[-900:])
+ e=blender();a=[e,script] if 'python' in pathlib.Path(e).name else [e,'-b','--factory-startup','--python-exit-code','1','-P',script,'--'];import app_guard;code,text=app_guard.run([str(x) for x in (*a,*args)],'blender',timeout=timeout);m=[x for x in text.splitlines() if x.startswith('RESULT=')]
+ if code or not m:raise RuntimeError(text[-900:])
  return json.loads(m[-1][7:])
 def retexture(src,spec,out,px=None,rects=None,quick=False,turn=None):
  """Bake and write; returns the paths and seconds. spec is a dict; quick uses fewer samples, and turn breaks the wear directions; both are for tests."""

@@ -48,6 +48,14 @@ If a floor cannot be met, write the shortfall and its reason in the batch folder
 - Examples come only from openly licensed official sources or published datasets, with credit in `harness/datasets/NOTICE.md`. No example is written by a model or repeated to raise a count.
 - Benchmarks in `harness/benchmarks.json` stay sealed. Nothing from `harness/experiments/` goes into a context pack.
 
+## Learning from notes and reference models
+1. **Cluster first.** `python3 harness/evidence.py clusters`. Act only on `READY` groups: the same cause on 3 or more assets. A `ONE-OFF` stays a note.
+2. **Craft goes to layer B** (`playbook.json` with `"layer": "B"`, `profiles/`, `critic_rubrics.json`). Never tighten `exams/` for taste. A `false_positive_grader` group may loosen a grader, after its broken twins still fail.
+3. **Prune every pass.** `python3 harness/evidence.py prune` must print nothing. Retire a lesson that repeats another, whose check is gone, or that newer evidence contradicts.
+4. **Never read `harness/sealed_requests_*.json` or benchmark tasks while mining.** `gate.py` refuses mining code that names them.
+5. **Promotion.** `ablate.py` and `gate.py` refuse a lesson that does not beat luck on held-out briefs (p < 0.05), breaks anything that passed before, or adds more than 10 tokens per held-out fix or 120 in all.
+6. Reference models: `python3 harness/datasets/extract_blender.py --cc0 14 --out REPORT.json`, once; it deletes the props itself. Record how things are built, never the look of one asset.
+
 ## Growing the tree
 Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. Every new leaf defines:
 

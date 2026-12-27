@@ -108,14 +108,64 @@ def lod_switch(d,b,r,F=None):
  if F=='lower_levels_inside_out':L[1:]=[(v,f[:,::-1]) for v,f in L[1:]]
  if F=='distance_for_a_wider_view':w=math.radians(b['fov_deg']+20)/2;dist=[x*math.tan(math.radians(b['fov_deg'])/2)/math.tan(w) for x in dist]
  pack(d/'lods.glb',[dict(name=f'LOD{i}',mesh=i) for i in range(3)],[[dict(v=v,f=f,n=normals(v,f))] for v,f in L]);(d/'switch.json').write_text(json.dumps(dict(distance_m=[round(x,3) for x in dist]))+'\n')
+def chamfer(size,w,at=(0,0,0)):
+ """A box with chamfered edges and weighted normals: each of the 24 points keeps the normal of its large face, so large faces shade flat."""
+ h=np.asarray(size,float)/2;v=[];n=[];ix={}
+ for s in np.array([(x,y,z) for x in (-1,1) for y in (-1,1) for z in (-1,1)]):
+  for a in range(3):p=s*(h-w);p[a]=s[a]*h[a];ix[(*s,a)]=len(v);v.append(p);n.append(np.eye(3)[a]*s[a])
+ v=np.array(v)+at;n=np.array(n);F=[];c=np.asarray(at,float)
+ def quad(*q):F.extend([(q[0],q[1],q[2]),(q[0],q[2],q[3])])
+ for a in range(3):
+  o,m=[i for i in range(3) if i!=a]
+  for s in (-1,1):
+   g=lambda p,q,a=a,s=s,o=o,m=m,ax=None:ix[tuple({a:s,o:p,m:q}[i] for i in range(3))+(a if ax is None else ax,)];quad(g(-1,-1),g(1,-1),g(1,1),g(-1,1))
+  for p in (-1,1):
+   for q in (-1,1):k=lambda e,ax:ix[tuple({a:e,o:p,m:q}[i] for i in range(3))+(ax,)];quad(k(-1,o),k(1,o),k(1,m),k(-1,m))
+ for s in {k[:3] for k in ix}:F.append(tuple(ix[(*s,a)] for a in range(3)))
+ F=np.array(F);x=np.cross(v[F[:,1]]-v[F[:,0]],v[F[:,2]]-v[F[:,0]]);bad=(x*(v[F].mean(1)-c)).sum(1)<0;F[bad]=F[bad][:,::-1];return dict(v=v,n=n,f=F)
+def peg(r,h,w,sides,at=(0,0,0),axis=1):
+ """A round peg with a chamfered rim: smooth sides, flat caps."""
+ t=np.arange(sides)/sides*2*np.pi;c=np.c_[np.cos(t),np.zeros(sides),np.sin(t)];up=np.array([0,1.,0]);R=[(r-w,0,-up),(r,w,c),(r,h-w,c),(r-w,h,up)];v=np.concatenate([c*a+up*y for a,y,_ in R]+[[[0,0,0],[0,h,0]]]);n=np.concatenate([np.broadcast_to(m,(sides,3)) for *_,m in R]+[[-up,up]]);F=[]
+ for i in range(3):
+  for j in range(sides):a,b_=i*sides+j,i*sides+(j+1)%sides;F+=[(a,a+sides,b_),(b_,a+sides,b_+sides)]
+ for j in range(sides):k=(j+1)%sides;F+=[(4*sides,j,k),(4*sides+1,3*sides+k,3*sides+j)]
+ if axis!=1:p=[2,0,1] if axis==0 else [0,2,1];v,n=v[:,p],n[:,p];F=[q[::-1] for q in F] if axis==2 else F;F=[(q[0],q[1],q[2]) for q in F]
+ o=dict(v=v,n=np.array(n),f=np.array(F));x=np.cross(o['v'][o['f'][:,1]]-o['v'][o['f'][:,0]],o['v'][o['f'][:,2]]-o['v'][o['f'][:,0]]);m=o['v'].mean(0)
+ if ((x*(o['v'][o['f']].mean(1)-m)).sum(1)).sum()<0:o['f']=o['f'][:,::-1]
+ o['v']=o['v']+at;return o
+def shape_craft(path,b,r,F=None):
+ """A field case: body, lid, two latches, a handle on two posts, four feet and bolts. The twins are the usual shortcuts."""
+ x,y,z=b['size_m'];w=.012*max(x,y,z);k=.7*y;U=[]
+ A=lambda s,c,at:U.append(chamfer(s,c,at))
+ A((x,k,z),w,(0,k/2,0));A((x*1.03,y-k,z*1.03),w*1.6,(0,k+(y-k)/2,0))
+ for s in (-1,1):A((.09*x,.3*y,.05*z),w*.35,(s*.3*x,k,z*.53));A((.05*x,.12*y,.08*z),w*.35,(s*.14*x,y*1.05,0));[A((.12*x,.06*y,.14*z),w*.5,(s*.4*x,-.02*y,q*.38*z)) for q in (-1,1)]
+ A((.34*x,.045*y,.08*z),w*.35,(0,y*1.12,0));bolt=[peg(.018*x,.02*z,.004*x,12,(s*.44*x,q*k,.495*z),2) for s in (-1,1) for q in (.2,.5,.8)];U+=bolt
+ if F=='primitive_box':U=[chamfer((x,y,z),w,(0,y/2,0))]
+ if F=='stretched_blob':
+  v,f=lathe(24,12,dict(radius_m=x/2,height_m=y));U=[dict(v=v,f=f,n=normals(v,f))]
+ if F=='razor_edges':
+  U=[]
+  for q in [((x,k,z),(0,k/2,0)),((x*1.03,y-k,z*1.03),(0,k+(y-k)/2,0)),*[((.09*x,.3*y,.05*z),(s*.3*x,k,z*.53)) for s in (-1,1)],((.34*x,.09*y,.08*z),(0,y*1.03,0)),*[((.03*x,.03*x,.03*z),(s*.44*x,h*k,.5*z)) for s in (-1,1) for h in (.2,.8)]]:
+   c=chamfer(*[q[0],1e-9,q[1]]);t=c['f'][areas_(c)>1e-7];U.append(dict(v=c['v'],n=c['n'],f=t))
+ if F=='smoothed_over_hard_edges':
+  for q in U[:2]:c=(q['v'].max(0)+q['v'].min(0))/2;n=np.sign(q['v']-c);q['n']=n/np.linalg.norm(n,axis=1)[:,None]
+ if F=='faceted_curves':U=[flat(q) if any(q is p for p in bolt) else q for q in U]
+ if F=='single_shell':U=U[:1]
+ if F=='parts_hidden_inside':U=U[:2]+[dict(q,v=(q['v']-[0,y/2,0])*.4+[0,k/2,0]) for q in U[2:]]
+ if F=='floating_parts':U[2]=dict(U[2],v=U[2]['v']+[0,0,.4*z])
+ if F=='same_bolt_repeated':U=[chamfer((x,y,z),w,(0,y/2,0))]+[dict(q,v=q['v']+[0,0,.0]) for q in bolt]
+ off=np.cumsum([0]+[len(q['v']) for q in U]);pack(path,[dict(name='SM_Case',mesh=0)],[[dict(v=np.concatenate([q['v'] for q in U]),n=np.concatenate([q['n'] for q in U]),f=np.concatenate([q['f']+o for q,o in zip(U,off)]))]])
+def areas_(q):v,f=q['v'],q['f'];return np.linalg.norm(np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]),axis=1)/2
+def flat(q):v=q['v'][q['f']];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None];return dict(v=v.reshape(-1,3),n=np.repeat(n,3,0),f=np.arange(3*len(v)).reshape(-1,3))
 
-MAKE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch)
+MAKE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch,shape_craft=shape_craft)
 def briefs(seed):
  r=np.random.default_rng([seed,31]);u=lambda a,b:round(float(r.uniform(a,b)),3);T=int(r.choice([512,1024]))
  return dict(uv_sheet=dict(size_m=[u(.5,1.5),u(.5,1.5),u(.5,1.5)],texture_size=T,padding_px=T//128,density_spread=.2,max_stretch=1.2),
   skin_loop=dict(joints=int(r.integers(5,9)),height_m=u(1,2),cycle_frames=int(r.integers(24,49)),fps=30,sway_deg=u(8,16)),
   godot_scene=dict(body=str(r.choice(['Pump','Lathe','Oven','Safe'])),body_m=[u(.6,1.4),u(.8,1.6),u(.6,1.2)],collider='convex, hidden',loops=['spin'],once=['open'],moves=dict(spin='Wheel',open='Lid')),
-  lod_switch=dict(radius_m=u(.2,.5),height_m=u(.6,1.8),screen_height_px=int(r.choice([1080,1440])),fov_deg=int(r.integers(45,76)),max_error_px=1,max_triangle_share=.6,sides_rings=[[64,32],[32,16],[16,8]]))
+  lod_switch=dict(radius_m=u(.2,.5),height_m=u(.6,1.8),screen_height_px=int(r.choice([1080,1440])),fov_deg=int(r.integers(45,76)),max_error_px=1,max_triangle_share=.6,sides_rings=[[64,32],[32,16],[16,8]]),
+  shape_craft=dict(size_m=[u(.5,1.1),u(.3,.5),u(.3,.5)],detail='detailed',min_secondary=2,min_tertiary=3,min_parts=5,edges='modeled'))
 def main(O,seed,only=None):
  import grade_mesh3d as G
  O=pathlib.Path(O);O.mkdir(parents=True,exist_ok=True);B=briefs(seed);(O/'mesh3d.json').write_text(json.dumps(B,indent=1))

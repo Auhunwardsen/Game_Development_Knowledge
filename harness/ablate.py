@@ -13,7 +13,11 @@ def one(j):
  bpy,work,area,lesson,seed=j;c=pathlib.Path(work)/f'{run.code()}_{ONLY}_{area}_{lesson}_{seed}.json'
  if c.exists():return json.loads(c.read_text())
  d=pathlib.Path(work)/f'{area}_{lesson}_{seed}';d.mkdir(parents=True,exist_ok=True);env=dict(os.environ,DROP_LESSON=lesson if lesson!='all' else '',ONLY_KIND=ONLY or '',OPENBLAS_NUM_THREADS='1')
- if area=='animations':subprocess.run([bpy,str(E/'make_animations.py'),str(d),str(seed),'good'],env=env,check=True,capture_output=True);import grade_animations as G;x='.glb'
+ if area=='animations':
+  import app_guard
+  c,o=app_guard.run([bpy,str(E/'make_animations.py'),str(d),str(seed),'good'],'blender',timeout=1800,env=env) # own process: the dropped lesson is an environment variable
+  assert c==0,o[-600:]
+  import grade_animations as G;x='.glb'
  elif area=='plans':
   subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{str(E)!r});import make_plans as A,grade_plans as G,pathlib;[v.clear() for v in G.FAULTS.values()];A.main(pathlib.Path({str(d)!r}),{seed})"],env=env,check=True,capture_output=True);import grade_plans as G;x='.csv'
  else:
@@ -25,6 +29,6 @@ def main(a):
  for l in P['lessons']:
   if (l['area'],l['id']) not in L:continue
   on=[R[l['area'],'all',s] for s in S];off=[R[l['area'],l['id'],s] for s in S];k=l['check'];h=n//2;v=lambda q:[x[k] for x in q];dev,held=gate.better(v(off)[:h],v(on)[:h]),gate.better(v(off)[h:],v(on)[h:])
-  reg=sorted({c for x,y in zip(off,on) for c in x if x[c] and not y[c]});ok,why=gate.accept(dev,held,len(reg));l.update(status='adopted' if ok else 'candidate',decision=why,evidence=dict(seeds=[s0,s0+n-1],without=f'{sum(v(off))}/{n}',with_lesson=f'{sum(v(on))}/{n}',dev=dev,held_out=held,regressions=reg));print(l['status'].upper(),l['id'],l['evidence']['without'],'->',l['evidence']['with_lesson'],why)
+  reg=sorted({c for x,y in zip(off,on) for c in x if x[c] and not y[c]});ok,why=gate.accept(dev,held,len(reg),cost=gate.tokens(l));l.update(status='adopted' if ok else 'candidate',decision=why,evidence=dict(seeds=[s0,s0+n-1],without=f'{sum(v(off))}/{n}',with_lesson=f'{sum(v(on))}/{n}',dev=dev,held_out=held,regressions=reg));print(l['status'].upper(),l['id'],l['evidence']['without'],'->',l['evidence']['with_lesson'],why)
  (H/'playbook.json').write_text(json.dumps(P,indent=1,ensure_ascii=False)+'\n')
 if __name__=='__main__':main(sys.argv[1:])

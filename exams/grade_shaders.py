@@ -54,16 +54,20 @@ def read_ktx2(p):
  for i in range(n):
   o,ln,un=struct.unpack_from('<3Q',b,80+24*i);d=b[o:o+ln];assert len(d)==ln,'level cut short';d=zlib.decompress(d) if scheme==3 else d;assert len(d)==un,'level size';levels.append(d)
  return vk,w,h,scheme,levels
+def flipped_somewhere(slope,rise):
+ """Does the green channel run against the height map in any quarter of the picture? Weak agreement alone is a matter of style."""
+ n,m=(k//2 for k in rise.shape);return any(np.corrcoef(slope[i:i+n,j:j+m].ravel(),rise[i:i+n,j:j+m].ravel())[0,1]<-.5 for i in (0,n) for j in (0,m))
 def texture_set(p,b):
  p=pathlib.Path(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)));load=lambda n:np.asarray(Image.open(p/n)).astype(float)/255
  T={n:load(n+'.png') for n in ('albedo','height','normal','orm','sprite')};n=b['size']
  odd=sum(not all(s==n and s&(s-1)==0 for s in a.shape[:2]) for a in T.values());add('power_of_two',odd,f'all five maps are {n} px, a power of two',odd==0)
  h=T['height'];O=T['orm'];m=O.shape[0];hs=h[:m,:m];M=O[...,2]
- err=max(abs(O[...,1].mean()-b['roughness'])/.03,abs(M.mean()-b['metal_fraction'])/.03,((M>.1)&(M<.9)).mean()/.05,(.9-np.corrcoef(O[...,0].ravel(),hs.ravel())[0,1])/.1+1)
- add('orm_packing',err,'R occlusion follows height, G mean roughness and B metal share match the brief (score at most 1)',err<=1)
+ def fit(o,g,M):return max(abs(g.mean()-b['roughness'])/.03,abs(M.mean()-b['metal_fraction'])/.03,((M>.1)&(M<.9)).mean()/.05,(.9-np.corrcoef(o.ravel(),hs.ravel())[0,1])/.1+1)
+ err=fit(O[...,0],O[...,1],M);swapped=any(fit(*(O[...,i] for i in k))<=1 for k in ((0,2,1),(1,0,2),(1,2,0),(2,0,1),(2,1,0))) # the right maps in the wrong channels
+ C.append(('orm_packing',round(float(err),4),'R occlusion follows height, G mean roughness and B metal share match the brief (score at most 1)',bool(err<=1),swapped))
  v=T['normal']*2-1;gx=np.roll(h,-1,1)-np.roll(h,1,1);gy=np.roll(h,1,0)-np.roll(h,-1,0);sign=1 if b['normal_convention']=='opengl' else -1
  cx=np.corrcoef((-v[...,0]/v[...,2]).ravel(),gx.ravel())[0,1];cy=np.corrcoef((-v[...,1]/v[...,2]*sign).ravel(),gy.ravel())[0,1]
- add('normal_y_direction',min(cx,cy),f"agrees with the height map, {b['normal_convention']} green",min(cx,cy)>.9)
+ C.append(('normal_y_direction',round(float(min(cx,cy)),4),f"agrees with the height map, {b['normal_convention']} green",bool(min(cx,cy)>.9),bool(min(cx,cy)<0 or flipped_somewhere(-v[...,1]/v[...,2]*sign,gy))))
  try:
   vk,w,hh,scheme,L=read_ktx2(p/'albedo.ktx2');want=int(math.log2(n))+1
   good=(vk,w,hh,scheme,len(L))==(b['vk_format'],n,n,b['supercompression'],want) and all(len(q)==max(1,n>>i)**2*4 for i,q in enumerate(L)) and L[0]==np.asarray(Image.open(p/'albedo.png')).tobytes();got=len(L)

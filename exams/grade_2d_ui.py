@@ -12,7 +12,7 @@ SCREENS {"screens": [{"name", "aspect", "size", "nodes": [{"id", "parent", "rect
 FONT {"px_range", "glyph_px", "atlas": [w, h], "glyphs": [{"unicode", "advance", "plane": [l, b, r, t], "atlas": [l, b, r, t]}]}
  sdf_font: range and size, letters, digits, space and .,!?:;'"-() present once, glyph boxes inside, not over each other, larger than the range, drawn at glyph_px, and at least 1 screen pixel of range at the smallest text.
 Cannot prove: how anything looks, bleeding on smaller mip levels or with straight-alpha filtering (dark fringes), that a tile shows the edges its mask names, that a real translation fits, that a font file has the declared range, that an engine or device uses these numbers. A look at a real screen is still needed. Reported only: silhouette fill, console text size. Not graded: 2D bones, icon masters, diegetic displays, required aspects."""
-import json,math,pathlib,sys
+import json,math,pathlib,re,sys
 import numpy as np
 from PIL import Image
 from grade_character_rig import Skip,broken,judge,once
@@ -206,8 +206,10 @@ def measure(path,spec):
  def safe_zone():
   X=nodes();V={};bad=[];y=U('safe_margin_16_9','number');M={'16:9':(y,y),'21:9':(U('safe_margin_21_9_x','number',True),y),'handheld':(U('safe_margin_handheld','number',True),)*2};on={}
   for n,a,w,h,N,_ in X:
-   if a not in M:raise Unfit(f'{n}: aspect {a!r}, not {" or ".join(M)}')
-   if a!='handheld' and abs(w/h/dict([('16:9',16/9),('21:9',2.37)])[a]-1)>.03:bad.append(f'{n}: {w}x{h} is not {a}')
+   k=re.fullmatch(r'([1-9]\d?):([1-9]\d?)',str(a))
+   if a not in M and not k:raise Unfit(f'{n}: aspect {a!r}, not W:H or handheld')
+   M.setdefault(a,(y,y)) # any other shape, such as 4:3, keeps the 16:9 margin
+   if a!='handheld' and abs(w/h/(2.37 if a=='21:9' else int(k[1])/int(k[2]))-1)>.03:bad.append(f'{n}: {w}x{h} is not {a}')
    if a in on.setdefault(n,[]):bad.append(f'{n}: two layouts for {a}')
    on[n].append(a);mx,my=M[a];q=[]
    if mx is None:V[f'{n} {a}']='not required';continue

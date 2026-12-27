@@ -1,5 +1,5 @@
 {
- "schema_version": "1.1",
+ "schema_version": "1.2",
  "about": "Questions for a reviewer who looks, listens or reads. They add to the measured checks and never replace them. No review has been made with them. A review is a list of records checked by tools/review_record.py.",
  "reviews_run": 0,
  "rules": [
@@ -229,6 +229,60 @@
      "slots.*.f0_srgb_min"
     ],
     "fail_when": "A slot listed as metal looks like gray paint or is black in the metallic panel, or painted parts shine like bare metal."
+   },
+   {
+    "id": "geometry.form_hierarchy",
+    "question": "Do one main form, several middle forms and small details read as three clear sizes?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.must_have",
+     "reality_alignment.fabrication.traits"
+    ],
+    "fail_when": "The object is one plain box, ball or tube, or all details have about the same size, although the brief asks for a detailed object."
+   },
+   {
+    "id": "geometry.edge_craft",
+    "question": "Do edges catch light in different widths, with clean shading around them?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "slots.*.bevel_mm",
+     "slots.*.normal_required"
+    ],
+    "fail_when": "Every edge is razor sharp, or dark pinches or facets show on surfaces that should be smooth, unless the brief or its references ask for hard or faceted shapes."
+   },
+   {
+    "id": "geometry.functional_assembly",
+    "question": "Can you see how it is put together and used, from seams, panels, fasteners, handles or recesses?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.functional_anchors",
+     "reality_alignment.fabrication.slots.*.seam_mm"
+    ],
+    "fail_when": "It is one shell without seams or parts, or parts float, repeat without a purpose or could not work, unless the brief or its references ask for that."
    }
   ],
   "audio": [

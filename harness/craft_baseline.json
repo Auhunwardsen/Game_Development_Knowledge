@@ -1,0 +1,123 @@
+{
+ "about": "Layer B. How 14 finished CC0 props are built: ranges as [10th, 50th, 90th percentile], shares from 0 to 1. Use it to see what is usual, never as a target or a limit. The look of one asset comes from its own reference pictures.",
+ "made_by": "harness/datasets/extract_blender.py --cc0 14",
+ "date": "2026-12-27",
+ "blender": "5.3.1",
+ "source": "Poly Haven, CC0",
+ "limits": "One library and one style of work. Bevels were already applied in these files, so widths and the full modifier order cannot be read from them. The packing share describes the glTF downloads.",
+ "not_recorded": [
+  "colors",
+  "average roughness or metalness",
+  "wear and rust placement",
+  "normal or height strength",
+  "texture content",
+  "exact bevel width of an asset"
+ ],
+ "summary": {
+  "assets": 14,
+  "ranges": {
+   "objects": [
+    1,
+    2.0,
+    8
+   ],
+   "loose_parts": [
+    3,
+    21.5,
+    165
+   ],
+   "parts_large": [
+    0,
+    1.0,
+    6
+   ],
+   "parts_middle": [
+    0,
+    8.0,
+    22
+   ],
+   "parts_small": [
+    0,
+    11.0,
+    156
+   ],
+   "triangles": [
+    2682,
+    10543.0,
+    33902
+   ],
+   "flat_faces": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "uv_layers": [
+    1,
+    1.0,
+    1
+   ],
+   "uv_outside_tile": [
+    0.0,
+    0.0,
+    0.025
+   ],
+   "texels_per_m_at_1k": [
+    324,
+    914.5,
+    3605
+   ],
+   "texel_ratio_p90_p10": [
+    1.18,
+    1.56,
+    4.72
+   ]
+  },
+  "three_part_sizes": 0.57,
+  "with_modifiers": 0.21,
+  "stacks": [
+   [
+    [
+     "NODES",
+     "WEIGHTED_NORMAL"
+    ],
+    2
+   ],
+   [
+    [
+     "WEIGHTED_NORMAL",
+     "TRIANGULATE"
+    ],
+    1
+   ],
+   [
+    [
+     "TRIANGULATE"
+    ],
+    1
+   ],
+   [
+    [
+     "WEIGHTED_NORMAL"
+    ],
+    1
+   ]
+  ],
+  "bevel_modifier": 0.0,
+  "several_bevel_widths": 0.0,
+  "custom_normals": 0.71,
+  "scale_applied": 1.0,
+  "materials": 34,
+  "roughness_map": 0.85,
+  "metal_map": 0.79,
+  "normal_map": 0.85,
+  "data_maps_tagged": 1.0,
+  "ao_in_color": 0.0,
+  "packed_in_blend": 0.0,
+  "packed_in_gltf": 0.93,
+  "roughness_spread": [
+   0.0,
+   0.124,
+   0.584
+  ]
+ }
+}

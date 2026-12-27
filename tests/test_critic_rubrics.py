@@ -25,8 +25,11 @@ class Rubrics(unittest.TestCase):
    if q['id'].split('.')[0] in('animation','vfx','lighting'):s.assertNotIn('contact_sheet',q['evidence'],q['id'])
   s.assertEqual(V.items(B)['audio.believable_event']['evidence'],['listening'])
  def test_questions_about_baked_meshes(s):
-  I=V.items(B);s.assertEqual((B['schema_version'],B['reviews_run']),('1.1',0))
+  I=V.items(B);s.assertEqual((B['schema_version'],B['reviews_run']),('1.2',0))
   for k,t in(('silhouette_curvature','ingestion.silhouette_iou_min'),('normal_relief','detail_maps.slots.*.micro_surface_class'),('metal_contrast','ingestion.metallic_slots')):s.assertIn(t,I['geometry.'+k]['ties_to'])
+ def test_shape_craft_questions(s):
+  I=V.items(B)
+  for k in('form_hierarchy','edge_craft','functional_assembly'):s.assertIn('contact_sheet',I['geometry.'+k]['evidence'])
  def test_no_review_is_shipped(s):
   for p in root.rglob('*.json'):
    if p.name!='benchmarks.json' and p.stat().st_size<200000:s.assertNotIn('"evidence_sha256"',p.read_text(encoding='utf-8'),p)

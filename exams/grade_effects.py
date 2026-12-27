@@ -34,7 +34,7 @@ def material(p,b):
  s=max(seam(h),seam(h.T));add('tiles_without_seam',s,'the step across each edge under 1.6 times the steps right beside it',s<1.6)
  v=N*2-1;l=np.linalg.norm(v,axis=2);add('normals_are_unit_length',abs(l-1).max(),'within 3%',abs(l-1).max()<.03)
  gy=np.roll(h,1,0)-np.roll(h,-1,0);gx=np.roll(h,-1,1)-np.roll(h,1,1);cy=np.corrcoef((-v[...,1]/v[...,2])[2:-2,2:-2].ravel(),gy[2:-2,2:-2].ravel())[0,1];cx=np.corrcoef((-v[...,0]/v[...,2])[2:-2,2:-2].ravel(),gx[2:-2,2:-2].ravel())[0,1]
- add('bumps_look_raised',min(cx,cy),'normals agree with height, green up',min(cx,cy)>.9);m=O[...,2];mid=((m>.1)&(m<.9)).mean();add('metal_is_yes_or_no',mid,'under 5% in between',mid<.05)
+ C.append(('bumps_look_raised',round(float(min(cx,cy)),4),'normals agree with height, green up',bool(min(cx,cy)>.9),bool(min(cx,cy)<0)));m=O[...,2];mid=((m>.1)&(m<.9)).mean();add('metal_is_yes_or_no',mid,'under 5% in between',mid<.05)
  g=(B[m<=.55] if (m<=.55).any() else B.reshape(-1,3))*255;lo,hi=np.percentile(g.max(1),2),np.percentile(g,99);add('base_color_in_real_range',lo,'between 30 and 240 of 255',lo>=30 and hi<=240)
  q=B.mean(2)[:n//4*4];dv=[np.median(k) for k in np.where(m[:n//4*4]<=.5,q,np.nan).reshape(4,-1) for k in [k[~np.isnan(k)]] if len(k)] or [1.];e=max(dv)/min(dv);add('no_baked_shadow',e,'top to bottom brightness within 12%',e<1.12);return C
 GRADE=dict(explosion=explosion,telegraph=telegraph,material=material)

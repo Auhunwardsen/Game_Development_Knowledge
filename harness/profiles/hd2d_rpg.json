@@ -1,0 +1,45 @@
+{
+ "id": "hd2d_rpg",
+ "schema_version": "1.0",
+ "description": "HD-2D role-playing game: 3D environments with 2D sprite characters.",
+ "styles": [
+  "hd2d"
+ ],
+ "project": {
+  "engine": "UE 5.9",
+  "style": "HD-2D (3D environment + 2D sprites)",
+  "combat": "hybrid turn-based + real-time timed hits/parries",
+  "pipeline": [
+   "Blender SpriteSheetMaker",
+   "PaperZD",
+   "Mixamo",
+   "Inkpot"
+  ],
+  "default_mode": "prototype",
+  "open_points": [
+   "PaperZD: no official 5.9 release found; a community pull request reports that 5.9 needs a CascadeRuntime dependency to compile (looked up 2026-12-27)",
+   "Inkpot: ships as source, asks for 5.4 or later; 5.9 not confirmed (looked up 2026-12-27)",
+   "Mixamo: needs the user's own Adobe sign-in",
+   "Budgets are the general ones until the first scenes are measured"
+  ]
+ },
+ "rules": [
+  {
+   "id": "style",
+   "set": {
+    "style": "hd2d"
+   },
+   "status": "starting_point",
+   "source": "chosen by the project owner"
+  },
+  {
+   "id": "target",
+   "set": {
+    "reality_alignment.target": "stylized"
+   },
+   "status": "starting_point",
+   "source": "follows from the chosen style; not checked in a finished asset"
+  }
+ ],
+ "by_class": []
+}

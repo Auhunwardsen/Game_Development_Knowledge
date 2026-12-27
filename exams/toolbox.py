@@ -1,6 +1,7 @@
 """Finds optional programs for Tier B checks. A missing one is SKIPPED, never passed.
 Looks at an environment variable (GODOT_BIN, BLENDER_PYTHON, PD_BIN ...), then PATH, then APPS_DIR (the folder given to lab/run_lab.sh)."""
 import os,pathlib,shutil,subprocess
+import app_guard
 A=pathlib.Path(os.environ.get('APPS_DIR','/tmp/labapps'))
 WHERE={ # name: (environment variable, names on PATH, places inside APPS_DIR)
  'godot':('GODOT_BIN',('godot','godot4'),('godot',)),
@@ -26,6 +27,8 @@ def find(name):
  return next((str(A/p) for p in inside if (A/p).exists()),None)
 def missing(name):return f"SKIPPED ({'UE_ROOT' if name=='UnrealEditor-Cmd' else name} not available)"
 def sh(*cmd,timeout=300,**k):
- """Run quietly; returns (exit code, last lines). A run over the 300 s limit is a failure."""
+ """Run quietly; returns (exit code, last lines). A run over the 300 s limit is a failure. Blender, Godot, Unity and Unreal go through app_guard, which may refuse."""
+ app=app_guard.app_of(cmd[0])
+ if app:return app_guard.run(cmd,app,timeout=timeout,**k)
  try:r=subprocess.run([str(c) for c in cmd],capture_output=True,text=True,errors='replace',timeout=timeout,**k);return r.returncode,(r.stdout+r.stderr)
  except subprocess.TimeoutExpired:return 124,f'stopped after {timeout} s'

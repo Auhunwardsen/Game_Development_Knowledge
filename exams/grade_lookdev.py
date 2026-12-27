@@ -121,7 +121,7 @@ def measure(path,spec):
   if t['albedo_srgb'] is None:return None
   d=R['L'][R['me']<.5]
   if len(d)<200:return 'no non-metal surface',False
-  lo,hi=t['albedo_srgb'];m,out=float(np.median(d)),float(((d<30)|(d>240)).mean());return [round(m,1),r3(out)],lo<=m<=hi and out<=.05
+  lo,hi=t['albedo_srgb'];m,out=float(np.median(d)),float(((d<min(30,lo))|(d>max(240,hi))).mean());return [round(m,1),r3(out)],lo<=m<=hi and out<=.05
  def f0(t,R):
   on=R['me']>=.5
   if t['metallic']==1:x=float(np.median(R['L'][on])) if on.sum()>=200 else 0.;return round(x,1),x>=t['f0_srgb_min']

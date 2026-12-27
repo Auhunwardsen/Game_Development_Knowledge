@@ -27,7 +27,7 @@ def biped(p,b):
  a,d=feet('walk');add('walk_never_leaves_ground',(~a&~d).sum(),'0 frames in the air',(~a&~d).sum()==0);a,d=feet('jog');fl=int((~a&~d).sum());add('jog_has_flight',fl,'at least 3 frames in the air',fl>=3)
  ct=[np.mean([np.mean(runs(q)) for q in feet(c)])/FPS for c in ('jog','sprint')];le=[np.degrees(np.arctan2((X[c]['neck']-X[c]['spine'])[:,2],(X[c]['neck']-X[c]['spine'])[:,1])).mean() for c in ('jog','sprint')]
  add('sprint_shorter_contact_more_lean',ct[1]/ct[0],'ground contact under 0.75 of jog, and more lean',ct[1]<.75*ct[0] and le[1]>le[0]+3)
- j=X['jump'];y=j['hips'][:,1];fy=np.minimum(j['foot.L'][:,1],j['foot.R'][:,1]);air=np.flatnonzero(fy>fy[0]+.03);air=air[2:-2];t=air/FPS;q=np.polyfit(t,y[air],2);gr=-2*q[0];add('jump_follows_gravity',gr,'8.3 to 11.3 m/s2',8.3<gr<11.3)
+ j=X['jump'];y=j['hips'][:,1];fy=np.minimum(j['foot.L'][:,1],j['foot.R'][:,1]);air=np.flatnonzero(fy>fy[0]+.03);air=air[2:-2];t=air/FPS;q=np.polyfit(t,y[air],2);gr=-2*q[0];G=b.get('gravity_mps2',9.81)/9.81;add('jump_follows_gravity',gr,f'{8.3*G:.3g} to {11.3*G:.3g} m/s2',8.3*G<gr<11.3*G)
  dip=y[0]-y[:air[0]].min();add('jump_crouches_first',dip,'hips dip at least 8 cm',dip>.08);land=y[0]-y[air[-1]:].min();add('landing_absorbs',land,'hips dip at least 6 cm',land>.06)
  s=X['stand'];com=sum(m*(s[n]) for n,m in MASS.items())/sum(MASS.values());up=int(np.argmax(s['hips'][:,1]>s['hips'][0,1]+.03));ft=(s['foot.L'][up,2]+s['foot.R'][up,2])/2;off=com[up,2]-ft;tr=s['neck']-s['spine'];pt=np.arctan2(tr[:,2],tr[:,1]);lead=(up-onset(pt,.2))/FPS
  add('rises_after_leaning',lead,f'chest leans at least 0.1 s before the hips leave, weight within 25 cm of the ankles (behind by {-off:.2f} m)',lead>.1 and off>-.25*S and pt.max()-pt[0]>.3)

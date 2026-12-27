@@ -15,7 +15,7 @@ Concepts are checked on finished files, not on descriptions. A maker builds an a
 | Recognition | naming nine movements from video, and from one picture | `.mp4` |
 
 ## Six test tracks, two tiers
-`python3 exams/run.py --tier a` runs offline with Python, NumPy, SciPy and Pillow: a fresh random brief, every check, and a broken twin for each new check. `--tier b` runs real programs and prints `SKIPPED (<name> not available)` for missing ones; `--all` runs both. `--tools` lists what was found, and `lab/install_tools.sh APPS_DIR` installs most of it. Programs are found through PATH, `APPS_DIR`, or variables such as `GODOT_BIN` and `UE_ROOT`. A broken twin that is not caught is a FAIL. Track 2 uses FFmpeg for the older audio set; without it that part is `SKIPPED` and the rest still runs.
+`python3 exams/run.py --tier a` runs offline with Python, NumPy, SciPy and Pillow: a fresh random brief, every check, and a broken twin for each new check. `--tier b` runs real programs and prints `SKIPPED (<name> not available)` for missing ones; `--all` runs both. `--tools` lists what was found, and `lab/install_tools.sh APPS_DIR` installs most of it. Blender, Godot, Unity and Unreal start only through [app_guard.py](app_guard.py): no window, never next to an open one, one retry. Blender runs once for all checks and Unreal once for both suites; the Godot checks still start one short headless Godot after another, because they test what a fresh import does. Programs are found through PATH, `APPS_DIR`, or variables such as `GODOT_BIN` and `UE_ROOT`. A broken twin that is not caught is a FAIL. Track 2 uses FFmpeg for the older audio set; without it that part is `SKIPPED` and the rest still runs.
 
 | Track | Tier A graders | Tier B |
 |---|---|---|
@@ -37,9 +37,12 @@ Small broken copies in [`twins/`](twins/README.md), run by `tests/test_twins.py`
 ## The hands-on set
 Run all: `lab/run_lab.sh APPS_DIR`, then `exams/run_all.sh APPS_DIR WORK_DIR FIRST_SEED COUNT` with seeds not used before (see training/suite/exams.json).
 Grade your own asset: `python3 exams/run.py --file door my_door.glb brief.json`. The grader expects the part names used in `make_models.py`, such as `Door`, `Frame` and `Socket_Hand_Out`; copy the brief layout from that maker.
+Add `--mode prototype` or `--mode vertical_slice` while the asset is still in work: most failures become `WARN`, and only what [modes.py](modes.py) names still fails. The default, `shipping`, is the full set. `creative_override` tags go into the brief.
+`shape_craft` asks if a model is more than a valid box: forms of three sizes, varied edges with clean shading, visible parts. Its limits were set on generated props, one crate and 14 professional CC0 props, all of which pass, so those props are no independent proof. It cannot tell whether the shape is the right one.
+Style switches a brief may set: `edges: hard`, `shading: flat`, `assembled: false` (shape_craft), `scale` and `beats_per_bar` (music), `gravity_mps2` (biped), `albedo_srgb` (look), any `W:H` aspect (screens). What no tag can excuse is listed in `modes.py`.
 Recognition: make clips with `make_animations.py OUT SEED good`, then `python3 exams/recognize.py CLIPS --write`. For a blind test use `--blind OUT N`, write answers, then `--score KEY ANSWERS`. Do not open the key first.
 
-`map.json` links each check to concepts. `proves` can make a concept verified; `partly_tests` only records the link. A concept that later fails its exam goes back to draft by itself.
+`map.json` links each check to concepts. `proves` can make a concept verified; `partly_tests` only records the link. `awaiting_round` marks a new check that no recorded round has run yet, so it proves nothing. A concept that later fails its exam goes back to draft by itself.
 
 Rules
 - When an answer fails, fix the asset or prove the measurement wrong. Do not loosen a limit to get a pass.

@@ -3,6 +3,7 @@
 # Usage: lab/run_lab.sh APPS_DIR   Needs Python 3.13, ffmpeg and network access to PyPI and GitHub releases. Without GitHub, run lab/godot_from_ubuntu.sh APPS_DIR first.
 set -euo pipefail
 A=$(mkdir -p "$1" && cd "$1" && pwd); L=$(cd "$(dirname "$0")" && pwd); V=4.8; Z=Godot_v$V-stable_linux.x86_64.zip; U=https://github.com/godotengine/godot/releases/download/$V-stable
+python3 "$L/../exams/app_guard.py" --check || { echo "BLOCKED: an engine or Blender is open; ask the user"; exit 1; }
 if [ ! -x "$A/godot" ]; then
   curl -fsSL -o "$A/$Z" "$U/$Z"; curl -fsSL "$U/SHA512-SUMS.txt" | grep "  $Z\$" | (cd "$A" && sha512sum -c -)
   python3 -m zipfile -e "$A/$Z" "$A"; mv "$A/Godot_v$V-stable_linux.x86_64" "$A/godot"; chmod +x "$A/godot"

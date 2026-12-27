@@ -5,7 +5,7 @@ D=R.load();G=sorted(D['prof']);KNOWN=['frag_grenade','tactical_truck','rifle'];M
 text=lambda s:json.dumps(s,sort_keys=True,indent=1)
 def leaves(x,at=''):
  for k,v in x.items():
-  if at or k not in('request','warnings','schema_version'):
+  if at or k not in('request','warnings','schema_version','grading_mode'):
    if R.is_leaf(v):yield at+k,v
    elif isinstance(v,dict):yield from leaves(v,at+k+'.')
    else:raise AssertionError(f'{at+k} has no tag')
@@ -89,7 +89,7 @@ class ResolveSpec(unittest.TestCase):
   for a in KNOWN+['temple_wall','old_crate','knight','zorb','village_cart']:
    for g in G:
     for st in(None,*sorted(D['styles'])):
-     s=self.ok(dict(asset=a,genre=g)|({'style':st} if st else {}));self.assertFalse([k for k,v in leaves(s) if v['from']=='fallback:no_genre']);self.assertEqual(shape(s),first.setdefault(a,shape(s)),(a,g,st))
+     s=self.ok(dict(asset=a,genre=g)|({'style':st} if st else {}));self.assertFalse('project' not in D['prof'][g] and [k for k,v in leaves(s) if v['from']=='fallback:no_genre'],'only a project profile may lean on the general budgets');self.assertEqual(shape(s),first.setdefault(a,shape(s)),(a,g,st))
    self.assertEqual(shape(self.ok(dict(asset=a))),first[a])
  def test_retro_profile(self):
   p=self.flat(dict(asset='temple_wall',genre='retro_ps1',actions=['walk']));self.assertEqual((p['material_mode'],p['geometry']['texture_px'],p['animation']['fps'],p['animation']['curve_style'],p['animation']['clips']['walk']['last_key_frame'],p['slots']['surface']['normal_required']),('single_asset_orm',128,15,'stepped',15,False))

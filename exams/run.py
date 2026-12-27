@@ -3,7 +3,8 @@
 Every exam also grades broken twins, and each must fail the check meant for it, so a grader that passes everything cannot pass.
 Usage: run.py DIR AREA...      grade every set in DIR (made by the make_* scripts)
        run.py --record DIR            grade all areas plus runtime.json, save training/suite/exams.json and update concept status
-       run.py --file KIND FILE BRIEF.json   grade one asset, for example your own door
+       run.py --file KIND FILE BRIEF.json [--mode prototype|vertical_slice|shipping]   grade one asset, for example your own door
+            shipping (default): every check counts. The two others turn most failures into WARN; see exams/modes.py. A brief may carry creative_override tags
        run.py --tier a | --tier b | --all [--seed N] [--save FILE]     the six test tracks as a PASS / FAIL / SKIPPED table
             tier a: offline, Python only, every check with its broken twins on a fresh brief. tier b: real programs; a missing one is SKIPPED
        run.py --tools                 which optional programs were found"""
@@ -81,18 +82,21 @@ def tier_a(seed):
 def tier_b():
  """Real programs. Missing ones are SKIPPED; a crash is a FAIL."""
  import toolbox
- out={}
- for n,_,areas in TRACKS:
-  rows=[]
-  for area in areas:
-   for t in getattr(importlib.import_module(AREAS[area][0]),'TIER_B',[]):
-    if not toolbox.find(t['needs']):rows.append((t['id'],'SKIPPED',toolbox.missing(t['needs'])));continue
-    with tempfile.TemporaryDirectory() as d:
-     try:ok,why=t['run'](pathlib.Path(d))
-     except Exception as e:ok,why=False,repr(e)[:300]
-    rows.append((t['id'],'SKIPPED',toolbox.missing(why)) if ok=='SKIPPED' else (t['id'],'PASS' if ok else 'FAIL',str(why)[:300]))
-  out[n]=(rows,0,0)
- return out
+ from app_guard import AppBlocked,SESSION,app_of,check
+ L=[(n,t) for n,_,areas in TRACKS for area in areas for t in getattr(importlib.import_module(AREAS[area][0]),'TIER_B',[])];done={}
+ def one(t):
+  if not toolbox.find(t['needs']):return t['id'],'SKIPPED',toolbox.missing(t['needs'])
+  with tempfile.TemporaryDirectory() as d:
+   try:
+    if app_of(t['needs']):check(app_of(t['needs'])) # refuse before any work is done
+    ok,why=t['run'](pathlib.Path(d))
+   except AppBlocked as e:return t['id'],'SKIPPED',f'SKIPPED (BLOCKED, ask the user: {e})'[:400] # refused by app_guard: never a pass, never forced
+   except Exception as e:ok,why=False,repr(e)[:300]
+  return (t['id'],'SKIPPED',toolbox.missing(why)) if ok=='SKIPPED' else (t['id'],'PASS' if ok else 'FAIL',str(why)[:300])
+ try:
+  for i in sorted(range(len(L)),key=lambda i:L[i][1]['needs']):done[i]=one(L[i][1]) # all checks of one program in a row, so Blender starts once
+ finally:SESSION.close()
+ return {n:([done[i] for i,(m,_) in enumerate(L) if m==n],0,0) for n,_,_ in TRACKS}
 def tiers(a):
  at=lambda k,z:a[a.index(k)+1] if k in a and a.index(k)+1<len(a) else z
  which=('a','b') if '--all' in a else (at('--tier',''),)
@@ -107,6 +111,12 @@ def tiers(a):
  if at('--save',''):pathlib.Path(at('--save','')).write_text(json.dumps(dict(date=str(datetime.date.today()),seed=seed if 'a' in which else None,code=code(),tracks=S),indent=1)+'\n')
  return bad>0
 def main(a):
+ mode='shipping'
+ if '--mode' in a:
+  import modes
+  i=a.index('--mode');mode=a[i+1] if i+1<len(a) else '';a=a[:i]+a[i+2:]
+  if mode not in modes.MODES:raise SystemExit('--mode needs one of '+', '.join(modes.MODES))
+  if mode!='shipping' and a[:1]!=['--file']:raise SystemExit('--mode is for --file. Tiers, --record and sets test the graders themselves and are always strict')
  if a and a[0]=='--tools':
   import toolbox
   for n in toolbox.WHERE:print(f"{n:<20}{toolbox.find(n) or toolbox.missing(n)}")
@@ -118,7 +128,10 @@ def main(a):
   for m,x in AREAS.values():
    g=importlib.import_module(m)
    if a[1] in g.GRADE:
-    b=json.loads(pathlib.Path(a[3]).read_text());R=g.GRADE[a[1]](pathlib.Path(a[2]),b.get(a[1],b));[print('PASS' if c[3] else 'FAIL',c[0],c[1],'| needs',c[2]) for c in R];return not all(c[3] for c in R)
+    import modes
+    b=json.loads(pathlib.Path(a[3]).read_text());R=modes.grade(g.GRADE[a[1]],pathlib.Path(a[2]),b.get(a[1],b),mode);[print(s,n,v,'| needs',l,*(['|',note] if note else [])) for s,n,v,l,note in R]
+    if mode!='shipping':print(f"mode {mode}: {sum(r[0]=='FAIL' for r in R)} FAIL, {sum(r[0]=='WARN' for r in R)} WARN; not a shipping grade")
+    return any(r[0]=='FAIL' for r in R)
   raise SystemExit('unknown kind '+a[1])
  bad=0
  for d in sorted(p for p in pathlib.Path(a[0]).iterdir() if p.is_dir()):

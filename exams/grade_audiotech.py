@@ -36,7 +36,7 @@ def clipped(x):
  m=abs(x);top=m.max();return float((m>=.98*top).mean()) if top>0 else 1.
 def sfx(p,b):
  sr,bits,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)))
- add('sample_format',sr,'44100 or 48000 Hz at 16 or 24 bit, as in the brief',sr in (44100,48000) and bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
+ add('sample_format',sr,'the sample rate of the brief at 16 or 24 bit',bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
  t=true_peak(x);add('true_peak',t,'at or under -1 dBTP (4x oversampled)',t<=-1)
  I=lufs(x,sr);add('loudness_range',I,f"within 1 LU of {b['target_lufs']} LUFS",abs(I-b['target_lufs'])<=1)
  d=abs(x.mean(0)).max();add('no_dc_offset',d,'under 0.005',d<.005)
@@ -46,7 +46,7 @@ def sfx(p,b):
  q=clipped(x);add('not_clipped',q,'under 2% of samples within 2% of the peak',q<.02);return C
 def loop(p,b):
  sr,bits,x=read(p);C=[];add=lambda n,v,l,k:C.append((n,round(float(v),4),l,bool(k)))
- add('sample_format',sr,'44100 or 48000 Hz at 16 or 24 bit, as in the brief',sr in (44100,48000) and bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
+ add('sample_format',sr,'the sample rate of the brief at 16 or 24 bit',bits in (16,24) and sr==b['sample_rate'] and bits==b['bits'])
  t=true_peak(x);q=clipped(x);add('true_peak',t,'at or under -1 dBTP, and under 16% of samples within 2% of the peak',t<=-1 and q<.16);I=lufs(x,sr);add('loudness_range',I,f"within 1 LU of {b['target_lufs']} LUFS",abs(I-b['target_lufs'])<=1);o=abs(x.mean(0)).max();add('no_dc_offset',o,'under 0.005',o<.005)
  d=np.diff(x,axis=0);dd=np.diff(d,axis=0);w=np.r_[x[-2:],x[:2]];e=np.diff(w,axis=0)
  step=(abs(e[1])/(np.percentile(abs(d),99.9,axis=0)+1e-9)).max();slope=(abs(np.diff(e,axis=0)).max(0)/(np.percentile(abs(dd),99.9,axis=0)+1e-9)).max()

@@ -19,7 +19,9 @@ def islands(uv,f,v):
 def uv_sheet(path,b):
  from scipy.ndimage import distance_transform_edt
  g=Glb(path);P=prims(g);assert all(p['uv'] is not None for p in P),'no UVs';off=np.cumsum([0]+[len(p['v']) for p in P]);v=np.concatenate([p['v'] for p in P]);uv=np.concatenate([p['uv'] for p in P]);f=np.concatenate([p['f']+o for p,o in zip(P,off)])
- assert np.isfinite(uv).all() and uv.min()>=-1e-6 and uv.max()<=1+1e-6,'UV outside 0..1';T=b['texture_size'];A=areas(v,f);f=f[A>1e-10];A=A[A>1e-10];C=[];add=lambda n,v,l,k:C.append((n,v,l,bool(k)))
+ assert np.isfinite(uv).all(),'UV not finite'
+ if uv.min()<-1e-6 or uv.max()>1+1e-6:return [(n,f'UV from {uv.min():.2f} to {uv.max():.2f}: tiling or a trim sheet','one sheet inside 0..1',False) for n in UV]
+ T=b['texture_size'];A=areas(v,f);f=f[A>1e-10];A=A[A>1e-10];C=[];add=lambda n,v,l,k:C.append((n,v,l,bool(k)))
  t=uv[f]*T;x,y=t[:,1]-t[:,0],t[:,2]-t[:,0];S=(x[:,0]*y[:,1]-x[:,1]*y[:,0])/2
  # a texel is used where its center lies inside a triangle
  n=T;X=np.zeros((n,n),np.int32);lab=islands(uv,f,v);M=[]
@@ -111,12 +113,82 @@ def lod_switch(path,b):
  K=b['screen_height_px']/(2*math.tan(math.radians(b['fov_deg'])/2));px=[gap(L[0],x)*K/q for x,q in zip(L[1:],s)];size=np.ptp(L[0][0],axis=0);same=np.allclose(size,[2*b['radius_m'],b['height_m'],2*b['radius_m']],rtol=.35)
  add(LS[0],[round(x,2) for x in px],f"distance from LOD0's surface, seen at each switch, 0.1 to {b['max_error_px']} pixel at {b['screen_height_px']} px and {b['fov_deg']} degrees; distances rise",min(px)>=.1 and max(px)<=b['max_error_px'] and all(y>x for x,y in zip(s,s[1:])) and same)
  t=[len(f) for _,f in L];add(LS[1],t,f"each level at most {b['max_triangle_share']:.0%} of the one before, all closed solids with the outside facing out",t[-1]>0 and all(volume(u,f)>0 and open_edges(f)==0 for u,f in L) and all(y<=b['max_triangle_share']*x for x,y in zip(t,t[1:])));return C
-GRADE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch)
-EXT=dict(uv_sheet='.glb',skin_loop='.glb',godot_scene='.glb',lod_switch='')
+SC=['silhouette_and_forms','edges_and_shading','functional_assembly']
+def parts(v,f):
+ """Separate pieces of a welded mesh: the piece number of every triangle."""
+ from scipy.sparse import coo_matrix
+ from scipy.sparse.csgraph import connected_components
+ e=np.r_[f[:,[0,1]],f[:,[1,2]]];_,l=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(v),len(v))),directed=False);return np.unique(l[f[:,0]],return_inverse=True)[1].ravel()
+def steps(v,f,n,a,size):
+ """Panels and recesses of one piece: flat areas that face the same way at another height than the largest one. The walls and the floor of one recess count once. Returns the diagonal of each."""
+ o=np.zeros(len(f),bool);left=np.ones(len(f),bool);c=v[f].mean(1)
+ while left.any():
+  i=np.flatnonzero(left)[np.argmax(a[left])];same=left&(n@n[i]>.9998);left&=~same;h=c[same]@n[i];q=np.flatnonzero(same);k=np.argsort(h);cut=np.flatnonzero(np.diff(h[k])>.004*size)+1;G=[q[x] for x in np.split(k,cut)]
+  if len(G)<2 or a[same].sum()<1e-4*size*size:continue
+  G.sort(key=lambda x:-a[x].sum())
+  for x in G[1:]:o[x]=a[x].sum()>1e-5*size*size
+ if not o.any():return []
+ q=f[o];k=parts(v,q);return [float(np.linalg.norm(np.ptp(v[q[k==i]].reshape(-1,3),axis=0))) for i in range(k.max()+1)]
+def seen(p,n,v,f):
+ """Can any of 26 directions reach these surface points without hitting the mesh? Pieces buried inside others add nothing to a shape."""
+ D=np.array([(x,y,z) for x in (-1,0,1) for y in (-1,0,1) for z in (-1,0,1) if x or y or z],float);D/=np.linalg.norm(D,axis=1)[:,None];a=v[f[:,0]];e1,e2=v[f[:,1]]-a,v[f[:,2]]-a
+ for q,m in zip(p,n):
+  for d in D[D@m>.05]:
+   h=np.cross(d,e2);det=(e1*h).sum(1);ok=np.abs(det)>1e-15;s=q-a;u=(s*h).sum(1)/np.where(ok,det,1);k=np.cross(s,e1);w=(k@d)/np.where(ok,det,1);t=(k*e2).sum(1)/np.where(ok,det,1)
+   if not (ok&(u>=0)&(w>=0)&(u+w<=1)&(t>1e-9)).any():return True
+ return False
+def relief(g):
+ """Share of the normal map that is bent by over 6 degrees: small forms that live in the texture. 0 without one."""
+ import io
+ r=0.
+ for m in g.j.get('materials',[]):
+  t=m.get('normalTexture')
+  if t is None:continue
+  i=g.j['images'][g.j['textures'][t['index']]['source']]
+  if 'bufferView' not in i:continue
+  b=g.j['bufferViews'][i['bufferView']];o=b.get('byteOffset',0);n=np.asarray(Image.open(io.BytesIO(g.bin[o:o+b['byteLength']])).convert('RGB'),float)/127.5-1;n[...,:2]*=t.get('scale',1);r=max(r,float((n[...,2]/np.maximum(np.linalg.norm(n,axis=2),1e-9)<math.cos(math.radians(6))).mean()))
+ return r
+@guard(SC)
+def shape_craft(path,b):
+ """Is this a made thing or a valid box? Reads geometry only, so it cannot say whether the shape is the right one: that is a question for a reviewer (harness/critic_rubrics.json).
+ Brief: detail 'detailed' or 'simple' (a crate that is meant to be plain), min_secondary, min_tertiary, min_parts, edges 'modeled', 'baked' (rounding lives in the normal map) or 'hard' (sharp on purpose), shading 'smooth' or 'flat' (facets on purpose), and assembled false for a kit or a set whose pieces lie apart.
+ The limits only separate broken work from the 14 professional CC0 props they were compared with; how much bevel or detail looks right belongs to the asset's own references."""
+ g=Glb(path);P=[p for p in prims(g) if not re.search(r'(^|_)LOD[1-9]|^(UCX|UBX|USP|UCP)_|colonly',p['node'],re.I)];C=[];add=lambda n,v,l,k:C.append((n,v,l,bool(k)));rich=b['detail']=='detailed';assert b['detail'] in ('detailed','simple') and b['edges'] in ('modeled','baked','hard') and b.get('shading','smooth') in ('smooth','flat') and all(p['n'] is not None for p in P),'brief or normals'
+ off=np.cumsum([0]+[len(p['v']) for p in P]);V=np.concatenate([p['v'] for p in P]);N=np.concatenate([p['n'] for p in P]);N=N/np.maximum(np.linalg.norm(N,axis=1),1e-12)[:,None];F=np.concatenate([p['f']+o for p,o in zip(P,off)])
+ u,f=weld(V,F);A=areas(u,f);k=A>1e-12;F,f,A=F[k],f[k],A[k];fn=np.cross(u[f[:,1]]-u[f[:,0]],u[f[:,2]]-u[f[:,0]]);fn/=np.linalg.norm(fn,axis=1)[:,None];lab=parts(u,f);size=float(np.linalg.norm(np.ptp(u[f].reshape(-1,3),axis=0)))
+ # ---- pieces that can be seen, and the panels cut into or raised from them
+ Q=[]
+ for i in range(lab.max()+1):
+  m=lab==i;x=u[f[m]].reshape(-1,3);big=np.argsort(-A[m])[:24];c=u[f[m][big]].mean(1)+fn[m][big]*1e-5*size
+  Q.append(dict(lo=x.min(0),hi=x.max(0),d=float(np.linalg.norm(np.ptp(x,axis=0)))/size,seen=seen(c,fn[m][big],u,f),steps=[s/size for s in steps(u,f[m],fn[m],A[m],size)],shape=tuple(np.round(np.sort(np.ptp(x,axis=0))/size/.02).astype(int))))
+ S=[q for q in Q if q['seen']];forms=[q['d'] for q in S]+[s for q in S for s in q['steps']];one,two,three=(sum(lo<=d<hi for d in forms) for lo,hi in ((.5,9),(.1,.5),(0,.1)));r=relief(g);small=three+(b['min_tertiary'] if r>=.02 else 0)
+ add(SC[0],dict(primary=one,secondary=two,tertiary=three,normal_map_relief=round(r,3)),f"{b['min_secondary']+b['min_tertiary']} or more forms in two or more sizes; relief in the normal map counts as small forms" if rich else 'at least one form; the brief asks for a simple shape',forms and (not rich or one+two+small>=b['min_secondary']+b['min_tertiary'] and sum(map(bool,(one,two,small)))>=2))
+ # ---- edges: angle between the two triangles at each edge, split by whether it bends outward
+ e=np.sort(np.r_[f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]],1);t=np.tile(np.arange(len(f)),3);o=np.lexsort((e[:,1],e[:,0]));e,t=e[o],t[o];_,first,count=np.unique(e,axis=0,return_index=True,return_counts=True);two_=first[count==2];ea,x,y=e[two_],t[two_],t[two_+1];L=np.linalg.norm(u[ea[:,0]]-u[ea[:,1]],axis=1);ang=np.degrees(np.arccos(np.clip((fn[x]*fn[y]).sum(1),-1,1)));out=((u[f[y]].mean(1)-u[f[x]].mean(1))*fn[x]).sum(1)<0
+ sharp=out&(ang>=70);soft=out&(ang>=20)&(ang<70);razor=float(L[sharp].sum()/max(L[sharp].sum()+L[soft].sum()/2,1e-12)) # a chamfer has two soft edges where a razor edge has one
+ long=np.linalg.norm(u[f]-u[np.roll(f,1,1)],axis=2).max(1);wide=2*A/long;slim=wide<.06*size;bent=np.zeros(len(f),int);turn=soft&(ang>=35);np.add.at(bent,np.r_[x[turn],y[turn]],1)
+ q=np.flatnonzero(slim&(bent>0)&(long>3*wide));q=q[np.argsort(wide[q])];same=1. # chamfers: long narrow faces beside a soft edge; same is the length share of the commonest width
+ if len(q):k=np.cumsum(np.r_[0,np.diff(np.log(wide[q]))>math.log(1.1)]);same=float(np.bincount(k,long[q]).max()/long[q].sum())
+ corner=N[F];dev=np.degrees(np.arccos(np.clip((corner*fn[:,None]).sum(2),-1,1))).max(1);pinch=float(A[(dev>40)&~(slim&(dev<60))].sum()/A.sum()) # a normal pulled far off a large face shades dark; a chamfer may lean to its neighbors
+ curve=(ang>4)&(ang<35);own={};split=0.
+ for j in np.flatnonzero(curve):
+  a_=[corner[z][f[z]==ea[j,0]][0] for z in (x[j],y[j])];split+=L[j]*(a_[0]@a_[1]<math.cos(math.radians(3)))
+ facet=float(split/max(L[curve].sum(),1e-12)) if curve.any() else 0.
+ baked=r>=.02 or b['edges']=='baked' and r>0;edge=baked or b['edges']=='hard' or razor<=.5
+ add(SC[1],dict(razor_edges=round(razor,2),one_bevel_width=round(same,2),pinched=round(pinch,3),faceted_curves=round(facet,2)),('edge rounding baked in the normal map' if baked else 'at most half of the outer edge length razor sharp')+'; one_bevel_width is only reported; at most 10% of the surface with normals over 40 degrees off; at most 30% of curved edges split',edge and pinch<=.1 and (facet<=.3 or b.get('shading')=='flat'))
+ # ---- assembly: different pieces that touch each other
+ Q.sort(key=lambda q:(not q['seen'],-q['d']));reach=[0] if S else [];todo=set(range(1,len(Q))) # a hidden piece can hold others, so it takes part here
+ while reach: # boxes that touch, starting from the largest piece
+  i=reach.pop();hit={j for j in todo if (Q[j]['lo']<=Q[i]['hi']+.01*size).all() and (Q[i]['lo']<=Q[j]['hi']+.01*size).all()};todo-=hit;reach+=hit
+ whole=b.get('assembled',True);todo={j for j in todo if Q[j]['seen']} if whole else set();n=len(S)-len(todo)+sum(len(q['steps']) for q in S);sorts=len({q['shape'] for q in S}|{('step',round(s/.05)) for q in S for s in q['steps']})
+ add(SC[2],dict(parts=n,different=sorts,floating=len(todo),hidden=len(Q)-len(S)),f"{b['min_parts']} or more visible parts, panels or recesses of 3 or more different shapes"+(', none floating' if whole else '') if rich else 'nothing floating',not todo and (not rich or n>=b['min_parts'] and sorts>=3));return C
+GRADE=dict(uv_sheet=uv_sheet,skin_loop=skin_loop,godot_scene=godot_scene,lod_switch=lod_switch,shape_craft=shape_craft)
+EXT=dict(shape_craft='.glb',uv_sheet='.glb',skin_loop='.glb',godot_scene='.glb',lod_switch='')
 FAULTS=dict(uv_sheet=dict(islands_stacked=UV[0],islands_overlap_by_a_sliver=UV[0],half_a_percent_overlap=UV[0],no_gap_between_islands=UV[1],gap_two_texels_short=UV[1],one_island_three_times_smaller=UV[2],one_island_squeezed_one_way=UV[2]),
  skin_loop=dict(nothing_moves=SK[1],last_bone_jumps_for_a_frame=SK[1],bound_in_another_pose=SK[0],one_joint_moved_after_binding=SK[0],loop_pops=SK[1],last_frame_held=SK[1]),
  godot_scene=dict(collider_without_suffix=GS[0],collider_named_for_unreal=GS[0],loop_misspelled=GS[0],one_shot_ends_in_loop=GS[0],scale_left_on_the_collider=GS[1],part_mirrored_by_scale=GS[1],clip_without_movement=GS[2],clip_drives_another_part=GS[2]),
- lod_switch=dict(distances_in_centimeters=LS[0],lower_levels_inside_out=LS[1],switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]))
+ lod_switch=dict(distances_in_centimeters=LS[0],lower_levels_inside_out=LS[1],switches_far_too_early=LS[0],distance_for_a_wider_view=LS[0],last_level_same_mesh=LS[1],last_level_saves_a_tenth=LS[1]),
+ shape_craft=dict(primitive_box=SC[0],stretched_blob=SC[0],razor_edges=SC[1],smoothed_over_hard_edges=SC[1],faceted_curves=SC[1],single_shell=SC[2],parts_hidden_inside=SC[2],same_bolt_repeated=SC[2],floating_parts=SC[2]))
 
 # ---- Tier B: real programs. Each one also shows the common mistake failing.
 def made(w):

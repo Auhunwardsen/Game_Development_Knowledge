@@ -3,7 +3,7 @@
 Usage: check_local_env.py [--profile minimal|3d-fps|3d-rpg|2d-pixel|narrative|all] [--json]
 minimal: 1 engine, Blender, Krita or GIMP, Audacity, FFmpeg, SoX, uv, Python 3.10+, Node.js 20+, Git, Git LFS, Git Bash or WSL. The others add optional tools.
 A tool in an unusual folder: set GODOT_PATH, UNITY_PATH, UNREAL_PATH, BLENDER_PATH, KRITA_PATH and so on to its program file.
-Only git, node, uv, ffmpeg, sox, ktx and toktx are asked for their version; everything else is looked up by path. Exit: 0 complete, 1 something required is missing."""
+Only git, node, uv, ffmpeg, sox, ktx and toktx are asked for their version; everything else is looked up by path. It also names engines and Blender windows that are open now, because checks refuse to start next to them (exams/app_guard.py). Exit: 0 complete, 1 something required is missing."""
 import argparse,json,os,pathlib,re,subprocess,sys
 PF,X86,LOCAL,WG='{ProgramFiles}/','{ProgramFiles(x86)}/','{LOCALAPPDATA}/','{LOCALAPPDATA}/Microsoft/WinGet/'
 def T(name,exe,page,paths=(),winget='',ask=None,least=0,note=''):return dict(name=name,exe=exe.split(),page=page,paths=paths,winget=winget,ask=ask,least=least,note=note)
@@ -60,7 +60,7 @@ class Look:
   p=s.on_path(t['exe'])
   if p:return p
   for g in t['paths']:
-   k,rest=re.match(r'\{(.+?)\}/(.+)',g).groups();base=s.env.get(k)
+   k,rest=re.match(r'\{(.+?)\}/(.+)',g).groups();base=s.env.get(k) or (s.win and s.env.get(k.upper())) # Windows Python stores ProgramFiles as PROGRAMFILES
    if base and os.path.isabs(base):
     try:f=sorted(q for q in pathlib.Path(base).glob(rest) if q.is_file())
     except OSError:f=[]
@@ -71,13 +71,19 @@ class Look:
   try:r=subprocess.run([str(p),*args],stdin=subprocess.DEVNULL,capture_output=True,text=True,errors='replace',timeout=5,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
   except (OSError,subprocess.SubprocessError):return None
   m=re.search(r'\d+(\.\d+)+',r.stdout+r.stderr) if r.returncode==0 else None;return m and m[0]
+ def running(s):
+  """Unreal, Blender, Godot and Unity windows that are open; None when that cannot be told. Starts and closes nothing."""
+  sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'exams'))
+  try:import app_guard;return sorted({n for _,n,_ in app_guard.running()})
+  except (ImportError,RuntimeError):return None
+  finally:sys.path.pop(0)
  def tool(s,i):
   t=TOOLS[i];r=dict(id=i,name=t['name'],installed=False,version=None,path=None,note='')
   if i=='python':r.update(version='.'.join(map(str,s.version)),path=sys.executable,installed=s.version[:2]>=t['least']);r['note']='' if r['installed'] else 'too old';return r
   p=s.find('git' if i=='git-lfs' else i)
   if not p:return r
   r['path']=str(p)
-  if t['ask']:
+  if t['ask'] and i not in ('godot','unity','unreal','blender'): # these are never started, not even for their version
    v=r['version']=s.ask(p,t['ask'])
    if not v:r['note']='Git is there, LFS is not' if i=='git-lfs' else 'found, but it gave no version';return r
    if t['least'] and int(v.split('.')[0])<t['least']:r['note']='too old';return r
@@ -112,5 +118,5 @@ def table(d):
  return '\n'.join(L)
 def main(a=None):
  p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);p.add_argument('--profile',choices=list(EXTRA),default='minimal');p.add_argument('--json',action='store_true');a=p.parse_args(a)
- d=report(a.profile);print(json.dumps(d,indent=1) if a.json else table(d));return 0 if d['complete'] else 1
+ d=report(a.profile);d['running']=o=Look().running();print(json.dumps(d,indent=1) if a.json else table(d)+'\n\nOpen now: '+('unknown' if o is None else ', '.join(o)+' (checks that need an engine or Blender will refuse to start)' if o else 'no engine and no Blender'));return 0 if d['complete'] else 1
 if __name__=='__main__':raise SystemExit(main())

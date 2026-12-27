@@ -19,10 +19,50 @@
 2. Load little. Find the area in [docs/INDEX.md](docs/INDEX.md), read one or two files in `docs/domains/`, and use `python3 tools/search_knowledge.py "words"` for anything else. Never load whole JSON, JSONL or CSV files. For work from pictures, video or sound add [docs/MULTIMODAL_MODELING.md](docs/MULTIMODAL_MODELING.md); for research and model training rules, [docs/RESEARCH_AND_TRAINING.md](docs/RESEARCH_AND_TRAINING.md).
 3. Use the units, axes, IDs and events in [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md) so parts fit together.
 4. When you make a model, animation, sound, effect or video, grade the finished file (`python3 exams/run.py --file KIND FILE BRIEF.json`), look at a rendered picture of it, and report what failed. If no check fits, say so.
+   Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` and to `exams/run.py --file` (`exams/modes.py`). `shipping` is the default and keeps every check. `prototype` fails only on unreadable files, crashes and sizes about 100 times wrong. `vertical_slice` also fails on what breaks an engine: normals, color space, open meshes, rigs, sample rate, clipping, memory. Other failures become `WARN`: report them, and never call such a grade shipping. In `shipping` only an explicit `creative_override` (check and reason) in the brief excuses a check of taste; add one only when the user asks.
 5. One failed check is a fail. Graders decide, never the agent that did the work. Fix the asset, not the limit. Stop after 3 attempts and report the blocker as `UNCHECKED`.
 6. Keep output short: `PASS / FAIL / SKIPPED` counts and the first 10 lines of a failure. Never paste whole logs.
 7. New records go in files named `asset-records.json` or `reference-records.json` and must match `schemas/`. IDs stay stable: category ID from `research/category-registry.json`; asset ID = category + batch + unique name; reference ID = source + exact edition; experiment ID = area + hash of its settings. Mirrored files stay identical; `python3 tools/package_skills.py --sync` does it.
 8. Make small, reviewable commits. Before each one run `python3 tools/audit_repository.py` and `python3 -m unittest discover -s tests`. Optional: `git config core.hooksPath .githooks`.
+
+## Starting engines and Blender (all apps, always)
+1. **One session.** Put all pending work for Blender, Godot, Unity or Unreal into one background run, or use the one open editor over MCP. Never open and close a program per check. Python code starts them only through `exams/app_guard.py` (`toolbox.sh` does), which keeps one Blender for the whole run.
+2. **No windows.** `--background` (Blender), `--headless` (Godot), `-batchmode -nographics` (Unity), `-nullrhi` with `UnrealEditor-Cmd` (Unreal).
+3. **Look first.** `python3 exams/app_guard.py` lists open programs. If one is open, do not start another and do not close it: use it or ask.
+4. **Never relaunch.** After `ECONNREFUSED`, `NOT_CONNECTED` or a time limit from MCP, stop and ask the user. At most **1** retry after any app, MCP or graphics error. Set everything that needs a restart before the first start. `python3 exams/mcp_client.py` is the read-only connection check.
+
+## Token & Context Discipline
+1. **Ask, do not open.** Use `harness/context.py`, `tools/resolve_spec.py`, or a line range. Never open or print whole `docs/CONCEPTS.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `exams/map.json` or `harness/datasets/items/*.jsonl`.
+2. **Pointers stay thin.** This file and `.claude/agents/*.md` only say where to look. Craft knowledge lives in `harness/` and is read when needed.
+3. **Quiet logs.** From Blender, Unreal, FFmpeg and tests show pass or fail, or the last 20 lines of an error. No raw logs or whole JSON specs in chat.
+4. **One MCP server per session**, the one in use. Status reports have 3 to 5 short bullets.
+
+## Collaborative Feedback & Clarification
+1. **Terse logs, active partner.** Keep status and errors short, but never hold back creative feedback, technical suggestions or pushback.
+2. **Ask before guessing.** If a design, visual, story or mechanic detail is unclear or has a major trade-off, ask 1 or 2 quick questions before building.
+3. **Suggest.** Briefly offer cleaner patterns for the target engine, better animation or camera feel, free assets or plugins, and bottleneck warnings, marked as optional.
+4. **Respect creative intent.** Flag technical, memory and readability trade-offs, not personal taste. The final creative call is the user's.
+
+## Zero-Hoarding & Disk Safety
+1. **No bulk packs.** Never download whole asset packs or keep reference models or textures on disk.
+2. **Studies clean up.** Check sizes first (`1k` at most), download to a temporary folder, keep only the anonymous JSON statistics, and delete the files at the end, also after an error. `python3 harness/datasets/extract_blender.py --cc0 COUNT --out REPORT.json` does all of this.
+3. **One asset at a time.** During development fetch only the exact asset the current scene needs (`harness/datasets/fetch_cc0.py --asset NAME --out DIR`). Delete raw `.fbx` and `.glb` downloads once imported or baked to sprites. Delete only what you downloaded, never the user's own files.
+
+## Three layers of rules
+| Layer | Where | Holds |
+|---|---|---|
+| A, hard | `exams/grade_*.py` | only what breaks an engine, crashes, clips, bursts memory or contradicts the project's own story and data. Never taste |
+| B, craft | `harness/playbook.json`, `harness/profiles/`, `harness/critic_rubrics.json`, `harness/craft_baseline.json` | how things are usually built: modifier order, mesh or normal map, bevel habits, unlit base color, varied roughness, packed maps. Advice |
+| C, look | the asset's own reference pack and `creative_override` | bevel sharpness, relief depth, colors, wear and texture of this one asset. Never averaged into A or B |
+
+`shape_craft` is the one craft check that `shipping` scores; in the other modes it only warns.
+
+## Genre-Agnostic Core, Swappable Project Profiles
+1. **Global rules stay universal.** Never write a genre, art style, camera perspective or plugin workflow (such as HD-2D, PaperZD or an RPG system) into this file or a global `exams/grade_*.py`. A grader takes such choices from the brief or spec.
+2. **Project choices live in one place per game:** `harness/profiles/<project_name>.json`. That covers genre, 2.5D or 3D, sprites or meshes, target plugins and style overrides. Values the resolver knows go under `rules`; the rest goes in a `project` block, which agents read directly. Its `default_mode` applies when no `--mode` is given to `resolve_spec.py`; pass the spec's `grading_mode` on to `exams/run.py --file`. Changing style means changing the profile, never the harness.
+3. Setting up a profile when the user starts a game is project setup, not a retrain run. Workers propose profile changes; they do not write to `harness/`. This repository is public: story and other unannounced details stay in a brief inside the game's own project.
+
+**Evidence.** After a real run add one line per finding with `python3 harness/evidence.py add` (short, no logs, no private paths). Normal build and MCP runs only read and add notes. Playbook, profiles, rubrics and graders change only in a separate retrain run.
 
 ## Concepts apply to every agent and sub-agent
 "Tree branch" means a skill-tree category; "Git branch" means a saved line of changes. The record is `training/suite/concepts.json`, readable as `docs/CONCEPTS.md`.
@@ -30,7 +70,7 @@
 2. Apply verified concepts and run their tests on the work. Test drafts or call them unchecked.
 3. Sub-agents start with no knowledge of this repository. Whoever starts one pastes in its role file, the `--brief` output for its task, the engine and its file limits. Give agents working at the same time separate files.
 4. Start sub-agents only when the user or the task's own instructions ask for them.
-5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Workers never edit the tree, ledger, concepts or harness.
+5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Workers never edit the tree, ledger, concepts or harness; adding lines with `harness/evidence.py` is the one exception.
 6. Assistant memory holds a pointer to this record, not a copy. Read the newest `learned/latest`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.

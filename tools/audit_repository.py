@@ -8,7 +8,7 @@ FIRST_BATCH_WITH_RECORDS='0010' # older batches keep their original form
 def mirrors():
  import package_skills as P
  e=[f'{b} differs from {a}' for a,b in MIRRORS if (R/a).read_bytes()!=(R/b).read_bytes()]
- if (R/'docs/FULL_SKILL_TREE.md').read_text()!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text())):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
+ if (R/'docs/FULL_SKILL_TREE.md').read_text(encoding='utf-8')!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8'))):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
  return e
 def conform(v,s,at='record'):
  """The parts of JSON Schema that schemas/ uses, without a dependency."""
@@ -30,9 +30,9 @@ def schemas():
  """Every file named reference-records.json or asset-records.json must match its schema; new batches must have one."""
  e=[]
  for kind in ('reference','asset'):
-  S=json.loads((R/f'schemas/{kind}-record.schema.json').read_text())
+  S=json.loads((R/f'schemas/{kind}-record.schema.json').read_text(encoding='utf-8'))
   for p in sorted(R.rglob(f'{kind}-records.json')):
-   rows=json.loads(p.read_text());n=p.relative_to(R).as_posix()
+   rows=json.loads(p.read_text(encoding='utf-8'));n=p.relative_to(R).as_posix()
    if not isinstance(rows,list) or not rows or not all(isinstance(x,dict) for x in rows):e.append(n+' is not a non-empty list of records');continue
    ids=[x.get('id') for x in rows]
    if len(set(ids))!=len(ids):e.append(n+' repeats an id')
@@ -40,23 +40,23 @@ def schemas():
  for b in sorted((R/'training/suite/batches').iterdir()):
   if b.name>=FIRST_BATCH_WITH_RECORDS and (b/'references.json').exists():
    if not (b/'reference-records.json').exists():e.append(f'batch {b.name} has no reference-records.json');continue
-   if {x['canonical_source_id'] for x in json.loads((b/'references.json').read_text())}!={x['id'] for x in json.loads((b/'reference-records.json').read_text())}:e.append(f'batch {b.name}: records and references differ')
+   if {x['canonical_source_id'] for x in json.loads((b/'references.json').read_text(encoding='utf-8'))}!={x['id'] for x in json.loads((b/'reference-records.json').read_text(encoding='utf-8'))}:e.append(f'batch {b.name}: records and references differ')
  return e
 def neutral():
  """One set of instructions for every agent: small root file, five roles, thin adapters, no vendor identity in the tools."""
- e=[];a=(R/'AGENTS.md').read_text()
+ e=[];a=(R/'AGENTS.md').read_text(encoding='utf-8')
  if len(a.encode())>=20480:e.append('AGENTS.md is 20 KiB or more')
  if 'Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md' not in a:e.append('AGENTS.md lacks the precedence block')
  if 'agents/ROUTING.md' not in a[:600]:e.append('AGENTS.md does not link ROUTING near the top')
  have={p.stem for p in (R/'agents/roles').glob('*.md')}
  if have!=set(ROLES):e.append('roles differ: '+', '.join(sorted(have^set(ROLES))))
  for r,perm in ROLES.items():
-  p=R/f'agents/roles/{r}.md';t=p.read_text() if p.exists() else ''
+  p=R/f'agents/roles/{r}.md';t=p.read_text(encoding='utf-8') if p.exists() else ''
   for w in ('--brief','`'+perm+'`','## Stop and report','300 s','**10**'):
    if w not in t:e.append(f'role {r} lacks {w}')
   if perm=='scoped-write' and ('Retrain candidates' not in t or '**3**' not in t):e.append(f'role {r} lacks the retry limit or Retrain candidates')
  for p in [*(R/'.claude/agents').glob('*.md'),*R.glob('skills/*/agents/openai.yaml')]:
-  t=p.read_text();m=re.findall(r'agents/roles/([a-z-]+)\.md',t);n=p.relative_to(R).as_posix()
+  t=p.read_text(encoding='utf-8');m=re.findall(r'agents/roles/([a-z-]+)\.md',t);n=p.relative_to(R).as_posix()
   if not m or set(m)-set(ROLES):e.append(n+' does not point to a role')
   if len(t)>900:e.append(n+' is not a thin adapter')
  for d in ('harness','exams','tools','lab','agents','skills','skills-combined','.claude','.githooks','README.md','AGENTS.md','docs/MAINTENANCE.md','docs/INDEX.md','docs/GAME_CREATION_TOOLCHAIN.md'):
@@ -67,7 +67,7 @@ def checksums():
  """Finished batches are frozen: every file listed in their SHA256SUMS.txt must be unchanged."""
  e=[]
  for s in sorted(R.glob('assets/batches/*/SHA256SUMS.txt')):
-  for l in s.read_text().splitlines():
+  for l in s.read_text(encoding='utf-8').splitlines():
    d,n=l.split(maxsplit=1);f=s.parent/n.lstrip('*')
    if not f.is_file() or digest(f)!=d:e.append(f'{s.parent.name}/{n} differs from its checksum')
  return e
@@ -75,26 +75,26 @@ def audit():
  errors=[*mirrors(),*checksums(),*schemas(),*neutral()]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
- reg=json.loads((R/'research/category-registry.json').read_text());cats={x['id'] for x in reg['categories']}
- index=json.loads((R/'research/domain-index.json').read_text())
+ reg=json.loads((R/'research/category-registry.json').read_text(encoding='utf-8'));cats={x['id'] for x in reg['categories']}
+ index=json.loads((R/'research/domain-index.json').read_text(encoding='utf-8'))
  assert_(len(cats)==len(reg['categories']),'duplicate category IDs')
  assert_(cats=={x['id'] for x in index},'registry/index mismatch')
  for x in index:assert_((R/x['path']).is_file(),'missing domain: '+x['id'])
  for p in R.rglob('*.json'):
   if '.git' in p.parts:continue
-  try:json.loads(p.read_text())
+  try:json.loads(p.read_text(encoding='utf-8'))
   except Exception as e:errors.append(str(p)+': '+str(e))
- p=R/'assets/batches/human-0001';m=json.loads((p/'batch-manifest.json').read_text());ids=set();hashes=set()
+ p=R/'assets/batches/human-0001';m=json.loads((p/'batch-manifest.json').read_text(encoding='utf-8'));ids=set();hashes=set()
  for a in m['clips']:
   f=p/a['file'];assert_(f.is_file() and digest(f)==a['sha256'],'clip checksum '+a['id'])
   assert_(a['id'] not in ids and a['sha256'] not in hashes,'duplicate asset '+a['id']);ids.add(a['id']);hashes.add(a['sha256'])
  assert_(len(ids)==m['counts']['exported'],'exported count mismatch')
  assert_(sum(x['training_approved'] for x in m['clips'])==m['counts']['training_approved'],'approval count mismatch')
- d=R/'training/human-motion/references';s=json.loads((d/'catalog-summary.json').read_text());f=d/'humanml3d-index.csv'
+ d=R/'training/human-motion/references';s=json.loads((d/'catalog-summary.json').read_text(encoding='utf-8'));f=d/'humanml3d-index.csv'
  with f.open() as fp:rows=list(csv.DictReader(fp))
  assert_(len(rows)==s['entries'] and len({x['new_name'] for x in rows})==s['unique_clip_ids'],'catalog count mismatch')
  assert_(digest(f)==s['sha256'],'catalog checksum mismatch')
- report=json.loads((R/'training/human-motion/evaluation/training-report.json').read_text())
+ report=json.loads((R/'training/human-motion/evaluation/training-report.json').read_text(encoding='utf-8'))
  assert_(report['fine_tuning_updates']==1000000 and report['post_tuning_updates']==10000,'historical update count mismatch')
  return dict(category_count=len(cats),indexed_motion_metadata_records=len(rows),known_batch_exported=len(ids),known_batch_training_approved=m['counts']['training_approved'],historical_optimizer_updates=report['fine_tuning_updates'],historical_post_updates=report['post_tuning_updates'],errors=errors,scope='local structural checks; not independent rights, quality, or engine validation')
 if __name__=='__main__':

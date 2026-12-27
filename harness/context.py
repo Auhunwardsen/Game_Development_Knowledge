@@ -15,10 +15,10 @@ def words(s):
 FIELDS=('name','path','concept','test','lesson','fails')
 class Index:
  def __init__(s,record=None):
-  c=json.loads(pathlib.Path(record or R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
+  c=json.loads(pathlib.Path(record or R/'training/suite/concepts.json').read_text(encoding='utf-8'));s.c=c;s.P=json.loads((H/'playbook.json').read_text(encoding='utf-8'))['lessons'];M=json.loads((R/'exams/map.json').read_text(encoding='utf-8'));L=collections.defaultdict(str)
   for l in s.P:
    for k in M.get(l['check'],{}).get('proves',[])+M.get(l['check'],{}).get('partly_tests',[]):L[k]+=f" {l['when']} {l['do']}"
-  s.ids=list(c);s.F={};fails={n['id']:n.get('failure_mode','') for n in json.loads((R/'training/suite/tree.json').read_text())['nodes']} # how the mistake looks, plus the everyday words people use for it
+  s.ids=list(c);s.F={};fails={n['id']:n.get('failure_mode','') for n in json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8'))['nodes']} # how the mistake looks, plus the everyday words people use for it
   for f in FIELDS:
    T=[words({'name':i.split('/')[-1].replace('-',' '),'path':' '.join(i.split('/')[1:-1]).replace('-',' '),'concept':c[i]['concept'],'test':c[i]['test'],'lesson':next((v for k,v in L.items() if i.endswith('/'+k)),''),'fails':fails.get(i,'')+' '+c[i].get('said_as','')}[f]) for i in s.ids];D=collections.Counter(w for t in T for w in set(t));a=sum(map(len,T))/len(T) or 1;n=len(T);inv=collections.defaultdict(list)
    for j,t in enumerate(T):
@@ -36,7 +36,7 @@ class Index:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [(s.ids[j],o[j]) for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
-def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text())['weights'] if p.exists() else {})}
+def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
 class Everyday:
  """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
  def __init__(s,x,d,skip=()):
@@ -65,13 +65,13 @@ class Everyday:
    m=collections.Counter(i for b in {v[:5] if len(v)>5 else v for v in words(q)} for i in s.said.get(b,()));m=sorted((i for i in m if m[i]>=near and i not in r[:8]),key=lambda i:(-m[i],i))[:1];r=r[:8-len(m)]+m+[i for i in r[8-len(m):] if i not in m] # a skill whose everyday words share that many word beginnings takes the last of the eight places
   return r
 def everyday(x):
- p=H/'phrases.json';d=json.loads(p.read_text()) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
-def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text())['weights'] if p.exists() else {})}
+ p=H/'phrases.json';d=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
+def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
 def references(q,n=4):
  """Entries from the checked example set, ranked with the settings that passed the held-out test."""
  p=H/'reference_finder.json';D=H/'datasets/items'
  if not p.exists() or not D.exists():return []
- r=json.loads(p.read_text());s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75);X=[json.loads(l) for f in sorted(D.glob('*.jsonl')) for l in f.read_text().splitlines()];tk=lambda z:words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',z));Q=set(tk(q));o=[0.]*len(X)
+ r=json.loads(p.read_text(encoding='utf-8'));s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75);X=[json.loads(l) for f in sorted(D.glob('*.jsonl')) for l in f.read_text(encoding='utf-8').splitlines()];tk=lambda z:words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',z));Q=set(tk(q));o=[0.]*len(X)
  for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
   T=[tk(g(x)) for x in X];df=collections.Counter(w for t in T for w in set(t)&Q);a=sum(map(len,T))/len(T)
   for i,t in enumerate(T):
@@ -83,13 +83,13 @@ def pack(q,n=8,refs=4):
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*concepts.outline(json.loads((R/'training/suite/tree.json').read_text()),x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8')),x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
 def learn():
  import gate,itertools
- x=Index();A=json.loads((H/'retrieval_tasks.json').read_text());bad=[g for _,G in A for g in G if sum(i.endswith('/'+g) for i in x.ids)!=1]
+ x=Index();A=json.loads((H/'retrieval_tasks.json').read_text(encoding='utf-8'));bad=[g for _,G in A for g in G if sum(i.endswith('/'+g) for i in x.ids)!=1]
  if bad:raise SystemExit(f'unknown or unclear skills: {bad}')
  S={k:[t for t in A if split(t[0])==k] for k in ('dev','val','test')};flat={f:1. for f in FIELDS};C=[flat];W=dict(flat)
  mr=lambda T,w:sum(1/(1+next((k for k,i in enumerate(x.rank(q,w)) if any(i.endswith('/'+g) for g in G)),999)) for q,G in T)/len(T)

@@ -59,7 +59,7 @@ def ue_pack(path,b):
  try:return grade(pathlib.Path(path),b)
  except Exception as e:return [(n,f'unreadable: {type(e).__name__}','a readable pack',False) for n in CHECKS]
 def grade(path,b):
- man=json.loads((path/'manifest.json').read_text(encoding='utf-8-sig'));C=[];add=lambda n,v,l,k:C.append((n,v,l,bool(k)))
+ man=json.loads((path/'manifest.json').read_text(encoding='utf-8-sig'));C=[];add=lambda n,v,l,k,*x:C.append((n,v,l,bool(k),*x))
  A=next(a for a in man['assets'] if a['type']=='static_mesh');sm=A['name'];M=meshes(Glb(path/A['file']))
  lods=sorted((int(m[1]),n) for n in M for m in [re.fullmatch(re.escape(sm)+r'_LOD(\d+)',n)] if m);assert lods,'no LOD0';v=M[lods[0][1]][0];lo,hi=v.min(0),v.max(0)
  # glTF meters (x, y up, z front) stand for Unreal cm (Y, Z, X)
@@ -85,7 +85,7 @@ def grade(path,b):
  T=next(t for t in man['textures'] if t['role']=='orm');im=Image.open(path/T['file']);im.load();a=np.asarray(im.convert('RGB'),float)/255;o,g,m=a[...,0],a[...,1],a[...,2]
  metal=m>.9;binary=float(((m<.1)|metal).mean());share=float(metal.mean());rough=metal.any() and (~metal).any() and abs(g[metal].mean()-b['metal_roughness'])<.05 and abs(g[~metal].mean()-b['paint_roughness'])<.05
  occ=.02<float((o<.6).mean())<.4 and float((o>.9).mean())>.5;linear=im.size==(b['texture_size'],)*2 and T['srgb'] is False and 'srgb' not in im.info and not str(path/T['file']).endswith('.jpg')
- add('orm_packing',round(share,3),'R occlusion, G roughness, B metal (0 or 1) as the brief, stored as linear data',occ and rough and binary>.95 and abs(share-b['metal_share'])<.05 and linear)
+ add('orm_packing',round(share,3),'R occlusion, G roughness, B metal (0 or 1) as the brief, stored as linear data',occ and rough and binary>.95 and abs(share-b['metal_share'])<.05 and linear,not linear) # last: is it the color space that failed
  try:unit,up,q=read_fbx(path/A['fbx']);d=(q.max(0)-q.min(0))*unit;same=np.abs(d/[b['front_cm']+b['back_cm'],b['width_cm'],b['height_cm']]-1).max()<.01
  except Exception as e:unit,up,same=f'unreadable: {type(e).__name__}',None,False
  add('fbx_settings',unit,'UnitScaleFactor 1 (centimeters), Z up, front/width/height match the brief in cm',abs(unit-1)<1e-6 and up==2 and same);return C
@@ -122,12 +122,27 @@ def run_suite(exe,project,suite,work):
  out=pathlib.Path(tempfile.mkdtemp(prefix='report_',dir=work)) # always new and empty, so an old report can never pass
  toolbox.sh(exe,project,'-NullRHI','-nosplash','-unattended','-nop4',f'-ReportExportPath={out}',f'-ExecCmds=Automation RunTests {suite}; Quit')
  return read_report(out)
+def split(folder,suites):
+ """{suite: (passed, detail)} from the one report of a run that asked for several suites. The counts of the report must agree with its list of tests, and a test outside the suites is an error."""
+ _,d=read_report(folder)
+ try:
+  r=json.loads((pathlib.Path(folder)/'index.json').read_text(encoding='utf-8-sig'));L=[(t['fullTestPath'],t['state']) for t in r['tests']];total=sum(r[k] for k in ('succeeded','succeededWithWarnings','failed','notRun','inProcess'));own=lambda n:[s for s in suites if n==s or n.startswith(s+'.')]
+  assert len(L)==total and all(len(own(n))==1 for n,_ in L) and sum(s=='Success' for _,s in L)==r['succeeded']+r['succeededWithWarnings'] and sum(s=='Fail' for _,s in L)==r['failed']
+ except Exception as e:return {s:(False,f'no usable list of tests ({type(e).__name__}; {d})') for s in suites}
+ o={}
+ for s in suites:S=[x for n,x in L if own(n)==[s]];o[s]=(bool(S) and all(x=='Success' for x in S),f"total {len(S)} succeeded {S.count('Success')} failed {S.count('Fail')} other {len(S)-S.count('Success')-S.count('Fail')}")
+ return o
+def run_suites(exe,project,suites,work):
+ """All suites in one start of the engine: Automation RunTests takes several names joined by +."""
+ out=pathlib.Path(tempfile.mkdtemp(prefix='report_',dir=work))
+ toolbox.sh(exe,project,'-NullRHI','-nosplash','-unattended','-nop4',f'-ReportExportPath={out}',f"-ExecCmds=Automation RunTests {'+'.join(suites)}; Quit")
+ return split(out,suites)
 def automation(work):
  wrong=self_test()
  if wrong:return False,f'report reader self-test failed: {wrong}'
  project=lab_project()
  if not project:return 'SKIPPED','an Unreal lab project (UE_PROJECT)'
- exe=toolbox.find('UnrealEditor-Cmd');good,d=run_suite(exe,project,'GdkLab.Pass',work);bad,d2=run_suite(exe,project,'GdkLab.MustFail',work)
+ exe=toolbox.find('UnrealEditor-Cmd');R=run_suites(exe,project,('GdkLab.Pass','GdkLab.MustFail'),work);(good,d),(bad,d2)=R['GdkLab.Pass'],R['GdkLab.MustFail']
  # the must-fail suite has to produce a report that counts a failure, not merely no report
  rejected=not bad and re.search(r' failed [1-9]',d2) is not None
  return good and rejected,f'pass suite: {d}; must-fail suite rejected: {rejected}'
