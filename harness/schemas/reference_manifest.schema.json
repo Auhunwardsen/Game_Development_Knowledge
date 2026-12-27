@@ -1,0 +1,531 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "reference_manifest.schema.json",
+ "title": "Reference manifest",
+ "description": "What tools/curate_references.py found for one asset: a few core views, everything else in the detail bank, blueprints with declared sizes, and planned lookups. Paths are relative to the asset folder. Angles, parts and variants are declared by a person or a file name, never read from pixels. Sizes feed reference_brief.dimensions_m, which stays the owner.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "asset_id",
+  "variant",
+  "source_mode",
+  "orthographic_blueprints",
+  "core_views",
+  "detail_bank",
+  "ambiguity_lookups",
+  "provenance_notes"
+ ],
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "enum": [
+    "1.0"
+   ]
+  },
+  "asset_id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+   "description": "a name made of letters, digits, _ and -"
+  },
+  "variant": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "minLength": 1,
+   "maxLength": 160,
+   "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+   "description": "one line of text, not blank"
+  },
+  "source_mode": {
+   "type": "string",
+   "enum": [
+    "user_override",
+    "hybrid",
+    "autonomous_lookup"
+   ]
+  },
+  "orthographic_blueprints": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "dimensions_m",
+    "dimensions_from",
+    "views"
+   ],
+   "properties": {
+    "dimensions_m": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "real size in meters",
+     "additionalProperties": false,
+     "minProperties": 1,
+     "properties": {
+      "length": {
+       "type": "number",
+       "minimum": 0.0001,
+       "maximum": 10000
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0.0001,
+       "maximum": 10000
+      },
+      "height": {
+       "type": "number",
+       "minimum": 0.0001,
+       "maximum": 10000
+      }
+     }
+    },
+    "dimensions_from": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "declared",
+      "file_name",
+      "brief",
+      null
+     ]
+    },
+    "views": {
+     "type": "array",
+     "maxItems": 64,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "view",
+       "path",
+       "crop",
+       "meters_per_px"
+      ],
+      "properties": {
+       "view": {
+        "type": "string",
+        "enum": [
+         "front",
+         "side",
+         "top",
+         "back"
+        ]
+       },
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+        "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+       },
+       "crop": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100000
+        },
+        "description": "x, y, width and height in pixels"
+       },
+       "meters_per_px": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 1e-07,
+        "maximum": 1000
+       }
+      }
+     }
+    }
+   }
+  },
+  "core_views": {
+   "type": "array",
+   "maxItems": 4,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "angle",
+     "variant",
+     "origin",
+     "source",
+     "px",
+     "sharpness",
+     "hash"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+      "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+     },
+     "angle": {
+      "type": "string",
+      "enum": [
+       "front",
+       "back",
+       "left",
+       "right",
+       "side",
+       "top",
+       "bottom",
+       "three_quarter",
+       "unknown"
+      ]
+     },
+     "variant": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "photo",
+       "video_frame",
+       "blueprint",
+       "lookup"
+      ]
+     },
+     "source": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "time_s"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+        "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+       },
+       "time_s": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000.0
+       }
+      },
+      "description": "the file a frame or crop was made from, and the second in a video"
+     },
+     "px": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000
+      },
+      "description": "width and height in pixels"
+     },
+     "sharpness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000.0
+     },
+     "hash": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 16,
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16 hex digits, a 64-bit difference hash"
+     }
+    }
+   },
+   "description": "the few pictures the model is built from; 2 to 4, depending on reference.core_views_min and core_views_max"
+  },
+  "detail_bank": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "angle",
+     "variant",
+     "origin",
+     "source",
+     "px",
+     "sharpness",
+     "hash",
+     "parts",
+     "materials",
+     "why"
+    ],
+    "properties": {
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+      "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+     },
+     "angle": {
+      "type": "string",
+      "enum": [
+       "front",
+       "back",
+       "left",
+       "right",
+       "side",
+       "top",
+       "bottom",
+       "three_quarter",
+       "unknown"
+      ]
+     },
+     "variant": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "photo",
+       "video_frame",
+       "blueprint",
+       "lookup"
+      ]
+     },
+     "source": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "time_s"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+        "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+       },
+       "time_s": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000.0
+       }
+      },
+      "description": "the file a frame or crop was made from, and the second in a video"
+     },
+     "px": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100000
+      },
+      "description": "width and height in pixels"
+     },
+     "sharpness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000.0
+     },
+     "hash": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 16,
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16 hex digits, a 64-bit difference hash"
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80,
+       "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+       "description": "one line of text, not blank"
+      }
+     },
+     "materials": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80,
+       "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+       "description": "one line of text, not blank"
+      }
+     },
+     "why": {
+      "type": "string",
+      "enum": [
+       "extra",
+       "too_soft",
+       "too_small",
+       "duplicate"
+      ]
+     }
+    }
+   },
+   "description": "every other picture, kept for one question at a time; no limit"
+  },
+  "planned_views": {
+   "type": "array",
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "angle",
+     "query"
+    ],
+    "properties": {
+     "angle": {
+      "type": "string",
+      "enum": [
+       "front",
+       "back",
+       "left",
+       "right",
+       "side",
+       "top",
+       "bottom",
+       "three_quarter",
+       "unknown"
+      ]
+     },
+     "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     }
+    }
+   },
+   "description": "a plan for a search, not a picture; only for angles nothing local covers"
+  },
+  "ambiguity_lookups": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "part",
+     "query",
+     "answer",
+     "path",
+     "url",
+     "license"
+    ],
+    "properties": {
+     "part": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "answer": {
+      "type": "string",
+      "enum": [
+       "detail_bank",
+       "lookup",
+       "open"
+      ]
+     },
+     "path": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+      "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+     },
+     "url": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(/[^\\s@?#\\\\\\x00-\\x1f]*)?$",
+      "description": "a plain https address with a host name, without user name, port, query or fragment"
+     },
+     "license": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     }
+    }
+   }
+  },
+  "provenance_notes": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 400,
+    "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+    "description": "one line of text, not blank"
+   }
+  }
+ }
+}

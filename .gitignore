@@ -9,3 +9,4 @@ rerun/
 local-private/
 .godot/
 logs/
+lab/local_ingest/

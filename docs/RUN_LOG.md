@@ -1,6 +1,14 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, waves D and F: hardware budgets and reference intake (user request)
+- New rules: `optimization.json`, `reference_intake.json`, `reference_manifest.schema.json`; request keys `hardware` and `shipping`. 3,000 random old requests gave the same output.
+- New graders: `grade_vram_compression`, `grade_runtime_budgets`, `grade_reference_pack`. New tools: `optimize_asset.py`, `curate_references.py`. Smoke check of 200 briefs per area only; the large sweep and the counted round come with wave E.
+- Our golden grenade, rifle and truck are over their texture budgets as PNG sources (16, 64, 64 MB) and fail shipping mode. BC7 would bring them inside (estimates from file data, no engine). They stay as they are.
+- Not proven: real KTX2 encoding (no official package installs here), frame rate, real memory, sharpness limits on real photos, that a picture's angle label is true.
+- 5 candidate lessons. No training, tree unchanged.
+- Next: high to low baking.
+
 ## 2026-12-26, waves B and C: 2D, interface, movement, cameras, audio systems, feel, AI, economy, netcode (user request)
 - New rules: `2d_art.json`, `camera.json`, `ai_nav.json`, `economy_persistence.json`, `netcode.json`; more in `ui.json`, `animation.json`, `audio.json`, `gameplay.json`. 103 new fields; 50,000 random old requests gave the same output.
 - Seven new graders: `grade_2d_ui`, `grade_locomotion_camera`, `grade_audio_systems`, `grade_game_feel`, `grade_ai_contracts`, `grade_economy_save`, `grade_netcode_contracts`. About 13,000 fresh briefs before the counted round found one chance failure (a palette with the same color twice), fixed.

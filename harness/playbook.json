@@ -840,6 +840,56 @@
    "do": "Let the checksum of a save cover the version number too.",
    "came_from": "A checksum over the data alone accepted a save whose version had been overwritten.",
    "status": "candidate"
+  },
+  {
+   "id": "budget-gpu-format",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "texture memory, VRAM budget, 2K or 4K maps",
+   "do": "Budget textures by the bytes of their GPU format with all detail levels, not by file size.",
+   "came_from": "Three 2048 PNG maps of our own truck count as 64 MB uncompressed; the vehicle limit is 48 MB.",
+   "status": "candidate"
+  },
+  {
+   "id": "packer-keeps-names",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "gltfpack, node names, instancing, optimize .glb",
+   "do": "Use gltfpack -mi only where no node name matters: -kn switches instancing off.",
+   "came_from": "A run of gltfpack 1.3 with -mi and -kn made no instances.",
+   "status": "candidate"
+  },
+  {
+   "id": "basis-only-in-glb",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "KTX2 in .glb, KHR_texture_basisu, BC7",
+   "do": "Inside a .glb use UASTC or ETC1S KTX2; keep BC7 and ASTC in loose engine files.",
+   "came_from": "Found while reading the KHR_texture_basisu text: a plan had put BC7 KTX2 inside the .glb.",
+   "status": "candidate"
+  },
+  {
+   "id": "frame-softness-in-video",
+   "area": "recognition",
+   "check": "exams/grade_reference_pack.py",
+   "switch": false,
+   "when": "reference video, pick frames, blurry reference",
+   "do": "Compare the sharpness of video frames within one video first, then against a fixed floor.",
+   "came_from": "The sharpness score of flat synthetic pictures stopped falling beyond about 5 px of blur.",
+   "status": "candidate"
+  },
+  {
+   "id": "duplicate-two-measures",
+   "area": "recognition",
+   "check": "exams/grade_reference_pack.py",
+   "switch": false,
+   "when": "duplicate reference pictures, picture hash",
+   "do": "Find duplicate pictures with a hash and a brightness-evened difference together.",
+   "came_from": "In tests a hash alone missed recompressed copies on plain backgrounds.",
+   "status": "candidate"
   }
  ]
 }

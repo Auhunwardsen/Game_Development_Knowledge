@@ -1,15 +1,17 @@
 """Turn a short asset request into one full spec: every number a maker or grader needs, each with the rule it came from.
 python3 tools/resolve_spec.py REQUEST.json|- [-o resolved_spec.json]    exit 0 resolved (warnings on stderr), exit 2 invalid and nothing written
-Request: asset (required), genre, style, reality real|toy|stylized, reference_brief {sizes in meters, references, traits}, kind, engine, parts [names], slots {name: class or {field: value}}, actions [names], sounds [names], overrides {"dotted.path": value}, notes (ignored).
+Request: asset (required), genre, style, reality real|toy|stylized, reference_brief {sizes in meters, references, traits}, kind, engine, parts [names], slots {name: class or {field: value}}, actions [names], sounds [names], hardware (a tier of optimization.json), shipping true|false, overrides {"dotted.path": value}, notes (ignored).
 Order: request > style > genre profile > ontology > safe fallback. A style replaces the look only; budgets, blending, clips and sound stay with the genre.
 Leaf: {"value", "source": explicit|inferred, "from": request:PATH | style:ID#RULE | profile:ID#RULE | ontology:FILE#RULE | assets:ID | fallback:RULE}. plain(spec) keeps the values only.
 Frames are whole numbers from 0; windows include both ends. A clip runs from frame 0 to last_key_frame at its own fps.
 The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every ontology file there is read:
  section: where its values go ("geometry" -> geometry.*, "" -> full paths); fields: PATH -> type and limits (left out: the type of the default value counts)
- defaults, by_profile.ID: {set, status, source}; rules: [{id, set, status, source, and conditions: match words of the asset, kinds, modes, profiles; or always true: a second block of defaults with its own source}]; later wins: defaults, always, rules in order, by_profile, genre profile
+ defaults, by_profile.ID: {set, status, source}; rules: [{id, set, status, source, and conditions: match words of the asset, kinds, modes, profiles, tiers (hardware); or always true: a second block of defaults with its own source}]; later wins: defaults, always, rules in order, by_profile, genre profile
  match picks one rule per name: highest rank, then longest keyword, then furthest right; the same keyword in two rules is refused
  reality_alignment.json also has archetypes (one set of numbers per material, sound, motion and so on), picks (the first row that fits chooses one per slot, sound, clip and discipline) and under (values below the archetype)
  reality: request > toy word in the name > genre > real. A toy also gets the toy look; the toy look alone does not make a toy. Archetype null = no rule fits: not graded, never a pass. Another choice: overrides {"reality_alignment.audio.sounds.NAME.archetype": "toy_arcade_sfx"}
+ hardware left out or null = the tier in the defaults of optimization.json, marked inferred. Only a request that names hardware or shipping lets the tier lower geometry.texture_px. Budgets are for plans and files, never a measured frame rate
+ check_document(value, 'reference_manifest') checks a finished document against harness/schemas/NAME.schema.json and returns [{code, path, message}], empty when it fits
  reference_brief follows harness/schemas/reference_brief.schema.json; it is never opened or fetched. The command warns on stderr when a local reference is missing.
  characters.*, environment.* and rendering.* : null = not graded, and rendering declares settings, never a look. environment.piece, characters.face.standard under overrides bring their own numbers; a toy environment has no kit grid
  art2d, ui, animation, camera, audio, gameplay, ai, economy and netcode numbers belong to the whole game: they are the same for every asset (a vehicle only moves the camera back). Numbers that depend on each other follow the one you set; two you set that contradict are refused
@@ -18,7 +20,8 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;DATA=R/'harness'
-KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','overrides','notes');TOP={'genre':'profile','reality':'reality_alignment.target'} # request keys and the field each one sets
+KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','hardware','shipping','overrides','notes');TOP={'genre':'profile','reality':'reality_alignment.target','hardware':'optimization.tier','shipping':'optimization.shipping'} # request keys and the field each one sets
+SAID={'profile':'genre','reality_alignment.target':'reality','optimization.tier':'hardware tier'} # how a message calls them
 LOOK=('preset','roughness_rule','roughness_range','roughness_std_min','metallic','metal_share_max','f0_srgb_min','wear_exposes_metal','albedo_srgb','normal_required','bevel_mm','wear','grime','tint_srgb')
 STATUS=('tested','documented','starting_point');DROP={'sk','sm','m','t','ucx','lod'};NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
 PART=dict(fabrication='fabrication.slots.x.',audio='audio.sounds.x.',motion='motion.clips.x.') # archetypes chosen per name; the others are chosen once per spec
@@ -39,8 +42,8 @@ def match(name,o,kind=None):
  """The rule whose keyword is longest, then furthest right. Material words before a structural noun (frame, mount) do not count; a rule with a higher rank goes first."""
  W=words(name);H=[(r.get('rank',0),b-a,b,r) for a in range(len(W)) for b in range(a+1,min(len(W),a+o['longest'])+1) for r in [o['index'].get(tuple(W[a:b]))] if r and kind in (None,*r.get('kinds',[kind]))]
  wall=max([b for *_,b,r in H if r.get('structural')],default=0);H=[h for h in H if h[2]>=wall];return max(H,key=lambda h:h[:3])[3] if H else None
-def near(x,names):
- m=difflib.get_close_matches(x[:200].lower(),sorted(names),1,.5) if isinstance(x,str) else [];return f'did you mean {m[0]}?' if m else 'use one of: '+', '.join(sorted(names)[:14])
+def near(x,names,most=14):
+ m=difflib.get_close_matches(x[:200].lower(),sorted(names),1,.5) if isinstance(x,str) else [];return f'did you mean {m[0]}?' if m else 'use one of: '+', '.join(sorted(names)[:most])
 # ---- value checks
 num=lambda v:type(v) in(int,float) and (type(v) is int or math.isfinite(v))
 same=lambda a,b:json.dumps(a,sort_keys=True)==json.dumps(b,sort_keys=True) or num(a) and num(b) and a==b
@@ -62,7 +65,7 @@ def wrong(v,f):
  if t=='enum':return None if any(type(v) is type(x) and v==x for x in f['values']) else ('value',near(v,f['values']) if isinstance(f['values'][0],str) else 'must be '+' or '.join(map(str,f['values'])))
  if t=='list':
   if not isinstance(v,list) or not v or not all(isinstance(x,str) and x.strip() for x in v) or len(set(v))<len(v):return 'type','needs a list of different texts, at least one'
-  bad=[x for x in v if x not in f.get('values',v)];return ('value',f'{bad[0][:80]!r} is not allowed; '+near(bad[0],f['values'])) if bad else None
+  bad=[x for x in v if x not in f.get('values',v)];return ('value',f'{bad[0][:80]!r} '+(f.get('why',{}).get(bad[0]) or 'is not allowed; '+near(bad[0],f['values']))) if bad else None
  if t=='names':return None if isinstance(v,dict) and set(v)==set(f['keys']) and all(x in f['values'] for x in v.values()) else ('type',f"needs {' and '.join(f['keys'])}, each one of: {', '.join(f['values'])}")
  if t in('range','window'):
   if not pair or (t=='window' or f.get('whole')) and any(type(x) is not int for x in v):return 'type','needs two numbers, low then high'+(' (whole)' if t=='window' or f.get('whole') else '')
@@ -71,30 +74,36 @@ def wrong(v,f):
  if t in('sizes','color'):
   n,lo,hi=(3,0,255) if t=='color' else (f['length'],lo,hi);return None if isinstance(v,list) and len(v)==n and all(num(x) and lo<=x<=hi and (t!='color' or type(x) is int) for x in v) else ('type',f'needs {n} numbers from {lo} to {hi}'+(' (whole)' if t=='color' else ''))
  return 'type',f'unknown field type {t}'
-# ---- a small JSON Schema reader for the reference brief
-KIND=dict(object=dict,array=list,string=str);SCHEMA={'$schema','$id','title','description','type','additionalProperties','properties','required','minProperties','items','maxItems','minLength','maxLength','pattern','minimum','maximum','enum','oneOf','anyOf'}
+# ---- a small JSON Schema reader for the reference brief and the reference manifest
+KIND=dict(object=dict,array=list,string=str,boolean=bool);SCHEMA={'$schema','$id','title','description','type','additionalProperties','properties','required','minProperties','items','minItems','maxItems','minLength','maxLength','pattern','minimum','maximum','enum','oneOf','anyOf'}
+def types(s):
+ """The type of a schema and whether null is allowed: "string" or ["string", "null"]."""
+ t=s.get('type') if isinstance(s,dict) else None;n=isinstance(t,list) and len(t)==2 and t[1]=='null';t=t[0] if n else t;return (t if isinstance(t,str) and t in(*KIND,'number','integer') else None),n
 def readable(s,at,bad):
  """Report every part of a schema that conform() would not check."""
- if not isinstance(s,dict) or s.get('type') not in(*KIND,'number'):return bad(at,'needs a type: object, array, string or number')
+ t,null=types(s)
+ if not t:return bad(at,'needs a type: object, array, string, number, integer or boolean, or a list of one of them and null')
  if set(s)-SCHEMA:bad(at,'schema keywords that are not supported: '+', '.join(sorted(set(s)-SCHEMA)))
- if s['type']=='object' and s.get('additionalProperties') is not False:bad(at,'an object needs additionalProperties false')
+ if t=='object' and s.get('additionalProperties') is not False:bad(at,'an object needs additionalProperties false')
  for k in('oneOf','anyOf'):
   if any(set(x)!={'required'} for x in s.get(k,[])):bad(at,k+' may only hold {required: [...]}')
  try:re.compile(s.get('pattern',''))
  except re.error:bad(at,'the pattern cannot be read')
  for k,x in s.get('properties',{}).items():readable(x,f'{at}.{k}',bad)
- if s['type']=='array':readable(s.get('items'),at+'[]',bad)
+ if t=='array':readable(s.get('items'),at+'[]',bad)
 def conform(v,s,at,err):
  """Check v against a schema. Messages never repeat what was given: it may be a private path."""
- t=s['type'];what=s.get('description','')
- if not(num(v) if t=='number' else isinstance(v,KIND[t])):return err('type',at,'needs '+dict(object='an object',array='a list',string='a text',number='a number')[t]+(': '+what if what else ''))
- if t=='number' and not s.get('minimum',-math.inf)<=v<=s.get('maximum',math.inf):err('range',at,f"must be from {s.get('minimum')} to {s.get('maximum')}")
+ t,null=types(s);what=s.get('description','')
+ if v is None and null:return
+ if not(num(v) if t=='number' else type(v) is int if t=='integer' else isinstance(v,KIND[t])):return err('type',at,'needs '+dict(object='an object',array='a list',string='a text',number='a number',integer='a whole number',boolean='true or false')[t]+(' or null' if null else '')+(': '+what if what else ''))
+ if t in('number','integer') and not s.get('minimum',-math.inf)<=v<=s.get('maximum',math.inf):err('range',at,f"must be from {s.get('minimum')} to {s.get('maximum')}")
  if t=='string':
   if not s.get('minLength',0)<=len(v)<=s.get('maxLength',math.inf):err('range',at,f"needs {s.get('minLength',0)} to {s.get('maxLength')} characters")
-  elif 'enum' in s and v not in s['enum']:err('value',at,'use one of: '+', '.join(s['enum']))
+  elif 'enum' in s and v not in s['enum']:err('value',at,'use one of: '+', '.join(x for x in s['enum'] if x))
   elif 'pattern' in s and not re.fullmatch(s['pattern'],v):err('value',at,'needs '+what)
  if t=='array':
   if len(v)>s.get('maxItems',math.inf):return err('range',at,f"has more than {s['maxItems']} entries")
+  if len(v)<s.get('minItems',0):return err('range',at,f"needs at least {s['minItems']} entries")
   for i,x in enumerate(v):conform(x,s['items'],f'{at}[{i}]',err)
  if t=='object':
   P=s['properties'];n=lambda G:', '.join(' and '.join(x['required']) for x in G);has=lambda G:sum(set(x['required'])<=set(v) for x in G)
@@ -105,6 +114,15 @@ def conform(v,s,at,err):
   if 'anyOf' in s and not has(s['anyOf']):err('missing',at,'needs at least one of: '+n(s['anyOf']))
   for k in P:
    if k in v:conform(v[k],P[k],f'{at}.{k}',err)
+@functools.lru_cache(8)
+def schema(name):
+ """harness/schemas/NAME.schema.json, refused when it uses a keyword that conform() would skip."""
+ E=[];s=json.loads((DATA/f'schemas/{name}.schema.json').read_text(encoding='utf-8'));readable(s,name+'.schema',lambda at,m:E.append(dict(code='data',path=at,message=m)))
+ if E:raise SpecError(E)
+ return s
+def check_document(value,name='reference_manifest'):
+ """Every way a finished document breaks its schema: [{code, path, message}], empty when it fits. Messages never repeat a value. Read files with parse(), which also refuses a key given twice."""
+ E=[];conform(value,schema(name),name,lambda c,p,m:E.append(dict(code=c,path=p,message=m)));return E
 def like(d):
  """A field description guessed from its default value, for data files that give none."""
  if type(d) is bool:return dict(type='bool')
@@ -146,6 +164,7 @@ def _load(root):
     if not checked(at,r):continue
     if r.get('id') in ids or at in D['rule']:bad(at,'this id is used twice')
     ids.add(r.get('id'));D['rule'][at]=r;D['home'][at]=o['section']
+    if set(r.get('tiers',[]))-set(o.get('fields',{}).get('optimization.tier',{}).get('values',[])):bad(at,'names a hardware tier that optimization.tier does not have')
     if 'modes' in r and 'material_mode' in r['set']:bad(at,'a rule that depends on the mode cannot set it')
     for w in r.get('match',[]):
      for k in forms(w):
@@ -263,6 +282,58 @@ def systems(L,X,leaf,err):
  if V(a)+V(b)>1500:err('conflict',at(b,a),f'{V(a)} bytes and a header of {V(b)} are over the 1500 bytes of one Ethernet packet; use a payload of at most {1500-V(b)}')
  for k,rate in(('netcode.bytes_down_per_s_max',s),('netcode.bytes_up_per_s_max',t)):
   if V(rate)*(V(b)+1)>V(k):err('conflict',at(k,rate,b,t),f'{V(rate)} packets a second carry {V(rate)*V(b)} bytes of headers alone, over {k} ({V(k)}); raise it, or lower {rate}')
+# ---- hardware budgets and reference intake: numbers that must agree
+def budgets(L,X,D,leaf,err,warn):
+ """As in systems(): what nobody asked for follows, two that were asked for and contradict are an error."""
+ o='optimization.';V=lambda k:L[k]['value'];at=lambda *K:next((X[k][1][8:] for k in K if k in X),K[0]);down=lambda v:math.floor(v*1000+1e-6)/1000;asked=o+'tier' in X or o+'shipping' in X;tier=V(o+'tier')
+ def follow(k,v,by):leaf(k,v,L[by]['from'])
+ fps,fr=o+'fps_target',o+'frame_ms';old=1000/D['rule']['ontology:optimization#tier.'+tier]['set']['fps_target'];ms=1000/V(fps);T=[o+'cpu_game_ms',o+'cpu_render_ms',o+'gpu_ms'];P=[k for k in L if k.startswith(o+'gpu_passes_ms.')];g=T[2]
+ if fps in X:
+  follow(fr,round(ms,3),fps)
+  for k in T+P:k in X or follow(k,down(V(k)*ms/old),fps)
+ for k in T:
+  if V(k)>ms+1e-3:err('conflict',at(k,fps),f'{V(k):g} ms is longer than one frame at {V(fps)} frames a second ({ms:.3f} ms); lower it, or lower {fps}')
+ mine=sum(V(k) for k in P if k in X);rest=[k for k in P if k not in X];need=sum(V(k) for k in rest)
+ if mine+need>V(g)+1e-6:
+  if mine>V(g)+1e-6 or mine and rest and V(g)-mine<1e-3:err('conflict',at(*[k for k in P if k in X],g),f'the GPU passes add up to {mine:g} ms and leave no room inside {g} ({V(g):g} ms); lower a pass, or raise {g}')
+  else:
+   for k in rest:follow(k,down(V(k)*(V(g)-mine)/need),g if g in X else next((x for x in P if x in X),g))
+ v,t,a,c=o+'vram_pool_mb',o+'texture_pool_mb',o+'asset_texture_mb_max',V(o+'card_memory_mb')
+ if c and V(v)>c:err('conflict',at(v),f'{V(v)} MB is more than the {c} MB of the smallest card in {tier}; lower it, or choose a larger tier')
+ for big,small,what in((v,t,'textures are a part of that pool'),(t,a,'one asset cannot fill more than the whole texture pool')):
+  if V(small)>V(big):
+   if small in X:err('conflict',at(small),f'{V(small):g} MB is over {big} ({V(big):g} MB); {what}: lower it, or raise {big}')
+   else:follow(small,max(8,V(big)//2) if small==t else V(big),big)
+ can=D['rule']['ontology:optimization#tier.'+tier]['set']['formats_allowed'];f,n,c=o+'formats_allowed',o+'normal_format',o+'transcode_format';bad=[x for x in V(f) if x not in can]
+ if bad:err('conflict',at(f,o+'tier'),f"{tier} cannot read {', '.join(bad)} on its GPU; use {', '.join(can)}, or choose another hardware tier")
+ else:
+  for k,what in((n,'normal maps'),(c,'KTX2 transfer files')):
+   if V(k) not in can:err('conflict',at(k),f'{tier} cannot read {V(k)} on its GPU; use {", ".join(x for x in D["fields"][k]["values"] if x in can)}')
+   elif V(k) not in V(f) and (k==n or V(o+'transfer_formats')):
+    err('conflict',at(f,k),f'{what} become {V(k)}, which is not in {f}; add it'+('' if k==n else f', or set {o}transfer_formats to null'))
+ s,m='optimization.stream_over_s','optimization.decompressed_audio_mb_max';rate=V('audio.sample_rate_hz')*4/2**20 # two channels of 16 bit
+ if V(s)*rate>V(m):
+  if s in X:err('conflict',at(s),f'one stereo sound of {V(s):g} s takes {V(s)*rate:.1f} MB in memory, over {m} ({V(m):g} MB); stream sooner, or raise it')
+  else:follow(s,math.floor(V(m)/rate*10)/10,m)
+ p,q='geometry.texture_px',o+'texture_px_max';A,B='geometry.triangles_max',o+'triangles_in_view_max';three=lambda px:3*sum(max(1,-(-(px>>i)//4))**2*16 for i in range(px.bit_length()))/2**20 # color, normal and ORM with mips, 16 bytes a block
+ if p in L and (asked or q in X or a in X):
+  if p in X and V(p)>V(q):err('conflict',at(p),f'{V(p)} px is over {q} ({V(q)} px); lower it, or raise {q}')
+  elif p in X:three(V(p))>V(a) and warn('texture_memory',at(p),f'one color, normal and ORM set of {V(p)} px takes {three(V(p)):.1f} MB, over {a} ({V(a):g} MB); use smaller maps for some of them')
+  else:
+   px=min(V(p),V(q))
+   while px>16 and three(px)>V(a):px//=2
+   if px<V(p):warn('texture_lowered',p,f'{V(p)} px of the genre drops to {px}: {q} is {V(q)} and one color, normal and ORM set must fit in {V(a):g} MB');follow(p,px,next(x for x in(q,a,o+'tier',o+'shipping') if x in X))
+ if A in L and V(A)>V(B):
+  if A in X and B in X:err('conflict',at(A),f'{V(A)} triangles for one asset are over {B} ({V(B)}) for everything in view; keep it lower')
+  elif asked or B in X:warn('triangles_in_view',at(A),f'one asset may have {V(A)} triangles, but {tier} plans {V(B)} for everything in view; lower {A}')
+def intake(L,X,leaf,err):
+ r='reference.';V=lambda k:L[r+k]['value'];at=lambda *K:next((X[r+k][1][8:] for k in K if r+k in X),r+K[0]);a,b,w='core_views_min','core_views_max','core_angles_wanted'
+ if V(a)>V(b):
+  if r+a in X:err('conflict',at(a),f'{V(a)} views are more than {r}{b} allows ({V(b)})')
+  else:leaf(r+a,V(b),L[r+b]['from'])
+ if len(V(w))>V(b):
+  if r+w in X:err('conflict',at(w),f'{len(V(w))} angles do not fit in {V(b)} core views; name fewer, or raise {r}{b} (at most 4)')
+  else:leaf(r+w,V(w)[:V(b)],L[r+b]['from'])
 # ---- resolving
 def resolve(request,data=None):
  """Pure: the same request always gives the same spec, and the request is not changed. data: load(folder) to use other files."""
@@ -281,7 +352,7 @@ def resolve(request,data=None):
    smooth(at,v);v=[round(max(0,v-lim['scalar_spread']),4),round(min(1,v+lim['scalar_spread']),4)]
   if path in X:return None if same(X[path][0],v) else err('conflict',at,f'{path} is also given as {json.dumps(X[path][0])[:80]} by {X[path][1][8:]}; keep one')
   f=field(D,path);m=wrong(v,f) if f else None
-  if m:return err(m[0],at,(f"unknown {dict(profile='genre').get(path,'reality' if path==TOP['reality'] else path.split('.')[-1])} {json.dumps(v)[:80]}; " if m[0]=='value' else '')+m[1])
+  if m:return err(m[0],at,(f"unknown {SAID.get(path,path.split('.')[-1])} {json.dumps(v)[:80]}; " if m[0]=='value' else '')+m[1])
   if path.startswith('slots.') and path.endswith('.roughness_range') and not wide:smooth(at,v[0])
   X[path]=(v,'request:'+at)
  def names(key):
@@ -290,13 +361,13 @@ def resolve(request,data=None):
   if len(set(v))<len(v):err('conflict',key,'has the same name twice')
   if key=='parts' and key in q and not v:err('type',key,'needs at least one part, or leave it out')
   return sorted(set(v))
- for k in sorted(set(q)-set(KEYS)):err('unknown_key',k,'unknown request key; '+near(k,KEYS)+(' (or put a dotted path under overrides)' if '.' in k else ''))
+ for k in sorted(set(q)-set(KEYS)):err('unknown_key',k,'unknown request key; '+near(k,KEYS,99)+(' (or put a dotted path under overrides)' if '.' in k else ''))
  name=q.get('asset')
  if 'asset' not in q:err('missing','asset','name the asset to make, such as "tactical_truck"');name=''
  elif not isinstance(name,str) or len(name)>200 or not re.search('[A-Za-z0-9]',name):err('type','asset','needs a name with letters or digits, at most 200 characters');name=''
  else:X['asset']=(name,'request:asset')
- for k in('genre','style','reality','kind','engine'):
-  if k in q:give(k,q[k],k)
+ for k in('genre','style','reality','kind','engine','hardware','shipping'):
+  if k in q and (k!='hardware' or q[k] is not None):give(k,q[k],k)
  bf=q.get('reference_brief',{});BL=D['rule']['ontology:reality_alignment#brief']['set'];n=len(E)
  if isinstance(bf,dict) and len(json.dumps(bf,ensure_ascii=False).encode('utf-8','surrogatepass'))>BL['brief_bytes_max']:err('range','reference_brief',f"is larger than {BL['brief_bytes_max']} bytes; keep it to short notes and links")
  else:conform(bf,D['brief'],'reference_brief',err)
@@ -337,7 +408,8 @@ def resolve(request,data=None):
  leafy=piece[0]=='foliage' if piece else EN and toyish!='toy' and (match(name,EN,kind) or {}).get('id')=='piece.foliage'
  if leafy and modes[-1][0]=='master_material_blend' and said('geometry.mask_source')!='texture':modes.append(('single_asset_orm','ontology:environments#piece.foliage')) # COLOR_0 holds the wind, so no masks
  mode=own('material_mode',*modes[-1])
- def fits(r,o=None):return kind in r.get('kinds',[kind]) and mode in r.get('modes',[mode]) and ('profiles' not in r or prof in r['profiles']) and ('match' not in r or o is not None and match(name,o,kind) is r)
+ hw=said('optimization.tier') or D['onto'].get('optimization',{'defaults':{'set':{}}})['defaults']['set'].get('tier')
+ def fits(r,o=None):return kind in r.get('kinds',[kind]) and mode in r.get('modes',[mode]) and ('profiles' not in r or prof in r['profiles']) and ('tiers' not in r or hw in r['tiers']) and ('match' not in r or o is not None and match(name,o,kind) is r)
  def put(st,src,sec=''):
   for k,v in st.items():
    if k not in('kind','material_mode','default_slots'):leaf(sec+'.'*bool(sec)+k,v,src)
@@ -349,7 +421,7 @@ def resolve(request,data=None):
    if r.get('always'):put(r['set'],f"ontology:{n}#{r['id']}",o['section'])
   if o.get('matches','asset')=='asset':
    for r in o['rules']:
-    if any(k in r for k in('match','kinds','modes','profiles')) and fits(r,o):put(r['set'],f"ontology:{n}#{r['id']}",o['section'])
+    if any(k in r for k in('match','kinds','modes','profiles','tiers')) and fits(r,o):put(r['set'],f"ontology:{n}#{r['id']}",o['section'])
   if prof in o['by_profile']:put(o['by_profile'][prof]['set'],f'ontology:{n}#by_profile.{prof}',o['section'])
  for r in (P or {}).get('rules',[]):
   if fits(r):put(r['set'],f"profile:{prof}#{r['id']}")
@@ -509,6 +581,8 @@ def resolve(request,data=None):
   elif V(spl) and V(cas)!=4:err('conflict',at(spl),f'three splits belong to 4 cascades, not {V(cas)}')
   elif V(spl) and V(spl)!=sorted(set(V(spl))):err('conflict',at(spl),'splits must rise')
  if SYSTEMS<=set(D['onto']) and 'ui.safe_margin_16_9' in L:systems(L,X,leaf,err)
+ if 'optimization.tier' in L and 'audio.sample_rate_hz' in L:budgets(L,X,D,leaf,err,warn)
+ if 'reference.core_views_min' in L:intake(L,X,leaf,err)
  G=lambda k:L['geometry.'+k]['value'];need=len(G('uv_sets_required'))
  if need>G('uv_sets_max') and 'geometry.uv_sets_max' not in X:leaf('geometry.uv_sets_max',need,L['geometry.uv_sets_required']['from']) # a mode asked for by name brings its UV sets
  if need>G('uv_sets_max'):err('conflict','geometry.uv_sets_max',f"{need} UV sets are required but only {G('uv_sets_max')} allowed")

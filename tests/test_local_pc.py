@@ -74,6 +74,15 @@ class Checker(unittest.TestCase):
   for n,v in s.VERSIONS.items():s.program(s.bin/n,v)
   for n in ('uvx','npx','bash','godot','blender','gimp','audacity'):s.program(s.bin/n)
   k=C.Look({'PATH':f'.{os.pathsep}{s.bin}','HOME':str(s.d)},False,(3,12,0));d=C.report('minimal',k);s.assertTrue(d['complete'],C.table(d));s.assertNotIn('winget',C.table(C.report('all',k)));s.assertFalse({x.split()[0] for x in s.started()}&{'godot','blender','gimp','audacity','bash'})
+ def test_optimizing_tools_are_optional(s):
+  k=s.windows();need=('gltfpack','ktx (KTX-Software) or toktx','renderdoccmd');d=C.report('all',k);s.assertTrue(d['complete']);t=C.table(d)
+  for n in need:r=s.row(d,n);s.assertFalse(r['installed'] or r['required'],n);s.assertTrue(all(x['page'].startswith('https://') for x in r['install']))
+  for w in ('github.com/zeux/meshoptimizer/releases','github.com/KhronosGroup/KTX-Software/releases'):s.assertIn(w,t)
+  s.assertFalse(any(n in r['need'] for n in need for r in C.report('minimal',k)['tools']))
+  s.program(s.bin/'gltfpack.exe');s.program(s.d/'Program Files/RenderDoc/renderdoccmd.exe');s.program(s.d/'Program Files/KTX-Software/bin/toktx.exe','toktx v4.4.2');d=C.report('3d-fps',k)
+  for n in need:s.assertTrue(s.row(d,n)['installed'],n)
+  s.assertEqual(s.row(d,'ktx')['found'][0]['version'],'4.4.2');s.assertEqual({x for x in s.started() if x.split()[0] in('gltfpack.exe','renderdoccmd.exe','toktx.exe')},{'toktx.exe --version'})
+  s.program(s.bin/'ktx.exe','ktx version: v4.4.2');s.assertEqual([x['id'] for x in s.row(C.report('all',k),'ktx')['found']],['ktx','toktx'])
  def test_command_line(s):
   r=subprocess.run([sys.executable,str(L/'check_local_env.py'),'--json'],capture_output=True,text=True,env={'PATH':str(s.bin),'HOME':str(s.d)});d=json.loads(r.stdout);s.assertEqual((r.returncode,d['profile'],d['complete']),(1,'minimal',False));s.assertEqual(list(s.d.glob('*')),[s.bin])
   with contextlib.redirect_stderr(io.StringIO()),s.assertRaises(SystemExit):C.main(['--profile','other'])

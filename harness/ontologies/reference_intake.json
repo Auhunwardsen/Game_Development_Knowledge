@@ -1,0 +1,29 @@
+{
+ "id": "reference_intake",
+ "schema_version": "1.0",
+ "section": "reference",
+ "matches": "asset",
+ "fields": {
+  "reference.core_views_min": {"type": "int", "min": 1, "max": 4, "check": "headless"},
+  "reference.core_views_max": {"type": "int", "min": 1, "max": 4, "check": "headless"},
+  "reference.core_angles_wanted": {"type": "list", "values": ["front", "back", "left", "right", "side", "top", "bottom", "three_quarter"], "check": "headless"},
+  "reference.ambiguity_lookups_max": {"type": "int", "min": 0, "max": 3, "check": "headless"},
+  "reference.image_px_min": {"type": "int", "min": 64, "max": 8192, "check": "headless"},
+  "reference.sharpness_min": {"type": "number", "min": 0, "max": 100, "check": "headless"},
+  "reference.sharpness_source_ratio_min": {"type": "number", "min": 0, "max": 1, "check": "headless"},
+  "reference.duplicate_distance_max": {"type": "int", "min": 0, "max": 32, "check": "headless"},
+  "reference.duplicate_difference_max": {"type": "number", "min": 0, "max": 1, "check": "headless"},
+  "reference.video_frames": {"type": "int", "min": 1, "max": 16, "check": "headless"},
+  "reference.detail_bank_max": {"type": "int", "min": 1, "max": 100000, "null": true, "check": "headless"},
+  "reference.formats": {"type": "list", "values": ["png", "jpg", "webp"], "check": "headless"},
+  "reference.video_formats": {"type": "list", "values": ["mp4", "mov", "webm", "mkv"], "check": "headless"},
+  "reference.source_priority": {"type": "list", "values": ["blueprint", "user_photo_or_video", "lookup"], "check": "headless"},
+  "reference.folder": {"fixed": "it is the folder that Git ignores; pass another one to the curator with --input-dir", "check": "headless"}
+ },
+ "defaults": {"set": {"core_views_min": 3, "core_views_max": 4, "core_angles_wanted": ["front", "side", "back", "three_quarter"], "ambiguity_lookups_max": 3, "image_px_min": 512, "sharpness_min": 0.02, "sharpness_source_ratio_min": 0.5, "duplicate_distance_max": 6, "duplicate_difference_max": 0.03, "video_frames": 4, "detail_bank_max": null, "formats": ["png", "jpg", "webp"], "video_formats": ["mp4", "mov", "webm", "mkv"], "source_priority": ["blueprint", "user_photo_or_video", "lookup"], "folder": "lab/local_ingest/refs"}, "status": "starting_point", "source": "user specification for this wave: 2 to 4 views of one object, at most 3 lookups, blueprints before own photos before a lookup, everything else in the detail bank. The score is the variance of the Laplacian divided by the variance of the gray picture, longest side 512 px. Measured on 40 synthetic pictures of 1200 x 900 only, not on photos: sharp ones scored .039 (flat color shapes) to 3.5 (rough texture), a blur of 5 px left at most .024; the score falls steadily only up to about that blur, so compare frames of one video with each other first (sharpness_source_ratio_min, a share of the median of that video). The same picture made smaller, softer or as JPEG 40 differed by at most 3 of 64 bits and .002, different pictures by at least 23 bits and .07. duplicate_difference_max is measured by exams/grade_reference_pack.py after evening out brightness and contrast (unit: standard deviation), lowest over crops up to 8%; a hash within duplicate_distance_max allows 2.5 times as much. On 60 synthetic objects copies reached .020 and other views started at .137 (.04 on plain ones). Real sizes stay reference_brief.dimensions_m"},
+ "by_profile": {},
+ "rules": [
+  {"id": "views.prop", "kinds": ["prop"], "set": {"core_views_min": 2, "core_angles_wanted": ["front", "three_quarter"]}, "status": "starting_point", "source": "user specification: 2 views are enough for a simple symmetric prop"},
+  {"id": "views.environment", "kinds": ["environment"], "set": {"core_views_min": 2}, "status": "starting_point", "source": "own starting point: a place often shows two sides only"}
+ ]
+}

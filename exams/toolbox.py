@@ -10,6 +10,7 @@ WHERE={ # name: (environment variable, names on PATH, places inside APPS_DIR)
  'ffmpeg':('FFMPEG_BIN',('ffmpeg',),()),'ffprobe':('FFPROBE_BIN',('ffprobe',),()),'sox':('SOX_BIN',('sox',),()),
  'gltf-validator':('GLTF_VALIDATOR',('gltf_validator','gltf-validator'),('node/node_modules/gltf-validator/index.js',)),
  'gltf-transform':('GLTF_TRANSFORM',('gltf-transform',),('node/node_modules/.bin/gltf-transform',)),
+ 'gltfpack':('GLTFPACK_BIN',('gltfpack',),('gltfpack','node/node_modules/.bin/gltfpack')),'toktx':('TOKTX_BIN',('toktx',),('ktx/bin/toktx',)),'ktx':('KTX_BIN',('ktx',),('ktx/bin/ktx',)),
  'usdchecker':('USDCHECKER',('usdchecker',),('usd/bin/python',)), # a Python with usd-core also counts
  'glslangValidator':('GLSLANG_BIN',('glslangValidator','glslang'),()),'spirv-val':('SPIRV_VAL',('spirv-val',),()),
  'dxc':('DXC_BIN',('dxc',),()),'naga':('NAGA_BIN',('naga',),('naga/bin/naga',)),'assimp':('ASSIMP_BIN',('assimp',),()),'node':('NODE_BIN',('node',),())}

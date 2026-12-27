@@ -3,7 +3,7 @@
 Usage: check_local_env.py [--profile minimal|3d-fps|3d-rpg|2d-pixel|narrative|all] [--json]
 minimal: 1 engine, Blender, Krita or GIMP, Audacity, FFmpeg, SoX, uv, Python 3.10+, Node.js 20+, Git, Git LFS, Git Bash or WSL. The others add optional tools.
 A tool in an unusual folder: set GODOT_PATH, UNITY_PATH, UNREAL_PATH, BLENDER_PATH, KRITA_PATH and so on to its program file.
-Only git, node, uv, ffmpeg and sox are asked for their version; everything else is looked up by path. Exit: 0 complete, 1 something required is missing."""
+Only git, node, uv, ffmpeg, sox, ktx and toktx are asked for their version; everything else is looked up by path. Exit: 0 complete, 1 something required is missing."""
 import argparse,json,os,pathlib,re,subprocess,sys
 PF,X86,LOCAL,WG='{ProgramFiles}/','{ProgramFiles(x86)}/','{LOCALAPPDATA}/','{LOCALAPPDATA}/Microsoft/WinGet/'
 def T(name,exe,page,paths=(),winget='',ask=None,least=0,note=''):return dict(name=name,exe=exe.split(),page=page,paths=paths,winget=winget,ask=ask,least=least,note=note)
@@ -31,11 +31,15 @@ TOOLS={
  'wwise':T('Wwise','Wwise','https://www.audiokinetic.com/en/download/',(PF+'Audiokinetic/Wwise*/Authoring/x64/Release/bin/Wwise.exe',X86+'Audiokinetic/Wwise*/Authoring/x64/Release/bin/Wwise.exe'),note='read its license terms first'),
  'inky':T('Inky','inky','https://github.com/inkle/inky/releases',(LOCAL+'Programs/Inky*/Inky.exe',PF+'Inky*/Inky.exe')),
  'renderdoc':T('RenderDoc','qrenderdoc','https://renderdoc.org/',(PF+'RenderDoc/qrenderdoc.exe',),'BaldurKarlsson.RenderDoc'),
+ 'renderdoccmd':T('renderdoccmd (RenderDoc command line)','renderdoccmd','https://renderdoc.org/',(PF+'RenderDoc/renderdoccmd.exe',),'BaldurKarlsson.RenderDoc',note='comes with RenderDoc'),
+ 'gltfpack':T('gltfpack','gltfpack','https://github.com/zeux/meshoptimizer/releases',note='unpack it and add its folder to PATH'), # its documentation names no version option, so it is only looked up
+ 'ktx':T('ktx (KTX-Software)','ktx','https://github.com/KhronosGroup/KTX-Software/releases',(PF+'KTX-Software*/bin/ktx.exe',),ask=['--version']),
+ 'toktx':T('toktx (KTX-Software)','toktx','https://github.com/KhronosGroup/KTX-Software/releases',(PF+'KTX-Software*/bin/toktx.exe',),ask=['--version'],note='the older tool; later releases drop it for ktx'),
  'gltf-validator':T('glTF Validator','gltf_validator gltf-validator','https://github.com/KhronosGroup/glTF-Validator/releases',note='unpack it and add its folder to PATH')}
 CONFIRMED={'astral-sh.uv'} # its maker documents this ID; the others were only seen in catalogs of other people
 CORE=['godot|unity|unreal','blender','krita|gimp','audacity','ffmpeg','sox','uv','python','node','git','git-lfs','bash'] # a|b: one of them is enough
-EXTRA={'minimal':[],'3d-fps':['material-maker','renderdoc','gltf-validator','fmod|wwise'],'3d-rpg':['material-maker','inkscape','gltf-validator','inky','fmod|wwise'],'2d-pixel':['aseprite|libresprite','inkscape'],'narrative':['inky','inkscape','fmod|wwise'],
- 'all':['aseprite|libresprite','material-maker','inkscape','fmod|wwise','inky','renderdoc','gltf-validator']}
+EXTRA={'minimal':[],'3d-fps':['material-maker','renderdoc','renderdoccmd','gltf-validator','gltfpack','ktx|toktx','fmod|wwise'],'3d-rpg':['material-maker','inkscape','gltf-validator','gltfpack','ktx|toktx','inky','fmod|wwise'],'2d-pixel':['aseprite|libresprite','inkscape'],'narrative':['inky','inkscape','fmod|wwise'],
+ 'all':['aseprite|libresprite','material-maker','inkscape','fmod|wwise','inky','renderdoc','renderdoccmd','gltf-validator','gltfpack','ktx|toktx']}
 class Look:
  """Finds programs by path. env and windows can be replaced, so tests can imitate another computer."""
  def __init__(s,env=None,windows=None,version=None):s.env=dict(os.environ if env is None else env);s.env.setdefault('HOME',s.env.get('USERPROFILE',''));s.win=os.name=='nt' if windows is None else windows;s.version=tuple(version or sys.version_info[:3])
