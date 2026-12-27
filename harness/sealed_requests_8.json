@@ -1,0 +1,281 @@
+[
+ [
+  "when five goons rush me they all swing at the same time and i die instantly",
+  [
+   "attack-tokens"
+  ]
+ ],
+ [
+  "my smooth ball looks a bit different after another program cuts its faces",
+  [
+   "triangulation-independent-normals"
+  ]
+ ],
+ [
+  "a big crowd in the square, only the ones close to me need brains",
+  [
+   "simulation-detail-tiers",
+   "crowds"
+  ]
+ ],
+ [
+  "the ai pretends it finished even when the job was impossible",
+  [
+   "honest-way-out"
+  ]
+ ],
+ [
+  "chunks of the wall i blew up stay on the ground forever and the game gets slow",
+  [
+   "debris-lifetime-budget"
+  ]
+ ],
+ [
+  "the robot helper keeps running the same command over and over and nothing changes",
+  [
+   "same-call-same-result"
+  ]
+ ],
+ [
+  "other people look wobbly between network updates",
+  [
+   "velocity-aware-interpolation-under-noise",
+   "interpolation",
+   "snapshots"
+  ]
+ ],
+ [
+  "everyone gangs up on whoever is winning and it feels unfair but i want a free for all",
+  [
+   "promises-in-conflict"
+  ]
+ ],
+ [
+  "the cup floats next to her fingers when she grabs it",
+  [
+   "object-manipulation"
+  ]
+ ],
+ [
+  "my guy has legs that are way too short for his body",
+  [
+   "anatomical-proportions"
+  ]
+ ],
+ [
+  "i filmed my friend walking on my phone, what settings should i have used",
+  [
+   "video-recording",
+   "capture-workflow"
+  ]
+ ],
+ [
+  "players buy parts cheap, build a chair and sell it for more, endless money",
+  [
+   "crafting"
+  ]
+ ],
+ [
+  "she holds a heavy bucket but walks as if it weighs nothing",
+  [
+   "carry"
+  ]
+ ],
+ [
+  "from a clip on my phone, tell me the exact moment his shoe hits the floor",
+  [
+   "contact-timing-from-video"
+  ]
+ ],
+ [
+  "could my blinking lights make someone sick or have a seizure",
+  [
+   "photosensitive-flash-limits"
+  ]
+ ],
+ [
+  "trees end up on cliffs and inside each other when i scatter them",
+  [
+   "placement-rules"
+  ]
+ ],
+ [
+  "volume drops for a second when one song fades into the other",
+  [
+   "equal-power-crossfade"
+  ]
+ ],
+ [
+  "bullet marks stay on the wall all day and stretch at the edges",
+  [
+   "decals"
+  ]
+ ],
+ [
+  "the baker should be in the shop in the morning and in bed at night",
+  [
+   "simulation-intelligence/scheduling",
+   "scheduling"
+  ]
+ ],
+ [
+  "edges look jagged in unreal, which way of drawing should i pick",
+  [
+   "lighting-buffers",
+   "rasterization"
+  ]
+ ],
+ [
+  "i put the walk from a tall man on a kid and his feet slide",
+  [
+   "stride-scaled-by-hip-height",
+   "retargeting"
+  ]
+ ],
+ [
+  "people pay for a dark outfit because nobody can see them in it",
+  [
+   "cosmetic-effects"
+  ]
+ ],
+ [
+  "a website made me a 3d chair from text, is it good enough to use",
+  [
+   "geometry-models"
+  ]
+ ],
+ [
+  "game hiccups every time i walk into a new part of the map",
+  [
+   "chunk-lifecycle",
+   "streaming"
+  ]
+ ],
+ [
+  "my two friends sort the clips and never agree which is which",
+  [
+   "annotation"
+  ]
+ ],
+ [
+  "i quit in the middle of a talk and loading puts me in a weird spot",
+  [
+   "resume-points",
+   "campaign-persistence"
+  ]
+ ],
+ [
+  "the echo switches on all at once when i step into the cave",
+  [
+   "reverb-zones"
+  ]
+ ],
+ [
+  "the boss talk keeps going even after i ran out of the room",
+  [
+   "scripted-scenes"
+  ]
+ ],
+ [
+  "how far off could the guess of where the other car is be",
+  [
+   "error-radius",
+   "learned-remote-movement-prediction"
+  ]
+ ],
+ [
+  "it rains but the street looks dry and cars grip the same",
+  [
+   "weather"
+  ]
+ ],
+ [
+  "i fixed one rule and broke three others without noticing",
+  [
+   "unit-tests",
+   "quality-assurance"
+  ]
+ ],
+ [
+  "things shake and act weird because i made my house 5000 big",
+  [
+   "units",
+   "scale-and-pivots"
+  ]
+ ],
+ [
+  "the middle of my story drags and nothing really happens",
+  [
+   "narrative-structure"
+  ]
+ ],
+ [
+  "a thrown hammer spins faster and faster in the air",
+  [
+   "rotation-integration"
+  ]
+ ],
+ [
+  "when i fly really far from the start everything jitters",
+  [
+   "floating-origin"
+  ]
+ ],
+ [
+  "one foot hangs in the air when he stands on the steps",
+  [
+   "stairs-and-slopes"
+  ]
+ ],
+ [
+  "walking out of a dark tunnel the screen is all white",
+  [
+   "exposure"
+  ]
+ ],
+ [
+  "it recognizes my dog in my garden but not in the park",
+  [
+   "vision-models"
+  ]
+ ],
+ [
+  "the rooms i built with a tape measure feel tiny when i play",
+  [
+   "interiors",
+   "blockout"
+  ]
+ ],
+ [
+  "townspeople should remember that i stole from one of them",
+  [
+   "social-simulation"
+  ]
+ ],
+ [
+  "one line she says is much louder than the next and you hear her inhale",
+  [
+   "dialogue-editing"
+  ]
+ ],
+ [
+  "two players both think they opened the same chest first",
+  [
+   "authority",
+   "server-validation"
+  ]
+ ],
+ [
+  "other players stutter although my internet is fine",
+  [
+   "snapshots",
+   "interpolation"
+  ]
+ ],
+ [
+  "he waves his hand a moment too late when he talks",
+  [
+   "gesture-beats"
+  ]
+ ]
+]
