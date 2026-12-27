@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-27 morning",
+ "score": "12/12",
+ "key": {
+  "1": "biped jog",
+  "2": "quadruped trot",
+  "3": "biped grab",
+  "4": "biped jump",
+  "5": "quadruped trot",
+  "6": "biped jog",
+  "7": "quadruped trot",
+  "8": "biped sprint",
+  "9": "quadruped walk",
+  "10": "biped jump",
+  "11": "biped grab",
+  "12": "quadruped walk"
+ },
+ "answers": {
+  "1": "biped jog",
+  "2": "quadruped trot",
+  "3": "biped grab",
+  "4": "biped jump",
+  "5": "quadruped trot",
+  "6": "biped jog",
+  "7": "quadruped trot",
+  "8": "biped sprint",
+  "9": "quadruped walk",
+  "10": "biped jump",
+  "11": "biped grab",
+  "12": "quadruped walk"
+ }
+}

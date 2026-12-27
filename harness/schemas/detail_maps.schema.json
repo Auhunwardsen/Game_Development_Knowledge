@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "detail_maps.schema.json",
+ "title": "Detail map of one material",
+ "description": "One tiling detail texture for one material, written to material.extras.detail_maps of a glTF file. glTF viewers ignore it: a material set up in the engine has to read it and supply the texture. slot is given in a list of slots and left out in extras.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "micro_surface_class",
+  "tile_size_meters",
+  "detail_normal_strength",
+  "detail_roughness_delta",
+  "layer"
+ ],
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "enum": [
+    "1.0"
+   ]
+  },
+  "slot": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+   "description": "the name of a slot: letters, digits, _ and -"
+  },
+  "micro_surface_class": {
+   "type": "string",
+   "enum": [
+    "cast_iron_pitting",
+    "automotive_paint_grain",
+    "machined_brushed_metal",
+    "polymer_stipple",
+    "wood_grain",
+    "woven_fabric"
+   ]
+  },
+  "tile_size_meters": {
+   "type": "number",
+   "minimum": 0.001,
+   "maximum": 1,
+   "description": "length of one repeat on the real surface, in meters"
+  },
+  "detail_normal_strength": {
+   "type": "number",
+   "minimum": 0.01,
+   "maximum": 2,
+   "description": "factor on the x and y of the detail normal map (+Y)"
+  },
+  "detail_roughness_delta": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 0.3,
+   "description": "largest amount that the detail map adds to or takes from roughness"
+  },
+  "layer": {
+   "type": "string",
+   "enum": [
+    "smudge",
+    "patch",
+    "scuff",
+    "chip",
+    "grain"
+   ],
+   "description": "the breakup layer that is too fine for the baked texture"
+  }
+ }
+}

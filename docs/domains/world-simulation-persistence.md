@@ -35,6 +35,9 @@ Keep a neutral save (meters, seconds, stable string IDs) if a world must move be
 ## Checks
 `session/save_round_trip` (version, required fields, types, round trip, migration) and `session/server_owns_state` (Tier A). The engine lab `t_saves` in [`lab.gd`](../../lab/godot/lab.gd) ([`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`) covers truncation and one migration.
 
+- Back up a running database with its own backup command; a plain copy of the open file can be empty. Backup interval = allowed loss minus the time one backup takes. [T] ([0015](../../training/suite/batches/0015/README.md))
+- Slow changes such as plant growth: store the start time and work out the stage when someone looks. [T, simulated] ([0015](../../training/suite/batches/0015/README.md))
+
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: clock, weather mix (materials, VFX, audio), persistent keys. Related: [narrative](single-player-narrative.md), [inventory](gameplay-progression-inventory.md), [networking](multiplayer-networking.md), [streaming](performance-streaming-lod.md).
 

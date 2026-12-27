@@ -43,7 +43,10 @@ Exact cross-machine sync needs fixed or integer math and a fixed order; float su
 - Round 3 was better at gliding, round 2 at walking; no model foresaw dashes. [T] ([0004](../../training/suite/batches/0004/README.md))
 - Default now: two networks and a gate on the last 8 snapshots ([`gated_predictor.gd`](../../lab/godot/gated_predictor.gd)). It beat round 2 on 10 of 11 styles (tied dashes), then all 11 in a larger repeat. Cost about 0.27 against 0.07 ms per player in GDScript; keep the small one for many players. [T] (0006)
 - Test learned prediction on jittery positions too. [T] (0005)
+- Round 14 adds a third network for rough movement only: about 1 to 2% better on dashes, circling and hits, unchanged on smooth paths. It is not in the Godot script yet. [T] ([0015](../../training/suite/batches/0015/README.md))
 - **[D]** Keep [lobby](https://dev.epicgames.com/documentation/en-us/unreal-engine/lobbies-interface-in-unreal-engine) and match apart: the group stays, and the leader posts the ID of each new match. A sudden host loss costs everything since the last [snapshot](https://docs.unity.com/lobby/host-migration.html), 3 s by default in Unity.
+- The Godot predictor now has the third network for rough movement, 0.04 mm from the training code, about 0.3 ms per player. Two attempts to learn how far off it may be were refused. [T] ([0016](../../training/suite/batches/0016/README.md))
+- Version check: each side names its oldest and newest message version; use the newest both know. [T, simulated] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [physics](physics-destruction.md), [persistence](world-simulation-persistence.md). Others need: player IDs, tick, event IDs, ownership.

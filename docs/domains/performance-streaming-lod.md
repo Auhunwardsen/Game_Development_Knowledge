@@ -36,6 +36,7 @@ Tracy: CPU and GPU frame zones ([D](https://raw.githubusercontent.com/wolfpld/tr
 
 ## Checks
 `lod_set/triangle_budget`, `lod_set/bone_cap`, `lod_set/texture_memory`, `lod_set/draw_calls` (Tier A, a folder with LOD0 to LOD3). Tier B `lod_set/godot_load_memory` (`python3 exams/run.py --tier b`) is headless: CPU and memory only, no GPU. Engine lab: `t_performance`, `t_pooling` in [`lab.gd`](../../lab/godot/lab.gd) via [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
+- Timing probes make tiny, often called functions look slow. Subtract calls times probe cost, or sample. [T, simulated; D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Art needs from here: triangle, bone, texture and draw budgets per asset. Related: [environments](environments-architecture-terrain.md), [VFX](vfx-particles.md), [tooling](tooling-build-qa.md).

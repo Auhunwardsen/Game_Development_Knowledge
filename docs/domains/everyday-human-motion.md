@@ -41,6 +41,7 @@ Tier A: `biped/object_follows_hand`, `biped/rises_after_leaning`, `biped/eyes_th
 Build with `BPY_PYTHON exams/make_animations.py /tmp/ev/1 1`, grade with `python3 exams/run.py /tmp/ev animations`. Engine runs: `python3 exams/run.py --tier b`.
 
 - **[D]** [Measured](https://pmc.ncbi.nlm.nih.gov/articles/PMC8183776/) on 30 men from a 43 cm seat: standing up takes 1.6 s; the body center goes 11 cm forward and 7 cm up first, then 4 cm forward and 17 cm up.
+- Talkers stand 1.3 to 1.5 m apart. A character that gives way in a corridor reads as friendlier. Nodding showed no gain in one study of 36 people. [D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [interactive props](interactive-props.md), [emotes](expressive-emotes.md), [rigs](creatures-character-rigs.md). Needed from others: object size and weight, grip and seat anchors, hand occupancy, floor height. Game rules own who holds the object; animation only shows it.

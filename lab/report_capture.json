@@ -1,0 +1,51 @@
+{
+ "ffmpeg": "6.1.1-3ubuntu5",
+ "seed": 1,
+ "checks": {
+  "recording_survives_a_crash": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "recorded_seconds": 8.0,
+    "readable_seconds": {
+     "mkv": 4.1,
+     "fragments": 4.1,
+     "mp4": 0.0
+    }
+   }
+  },
+  "remux_changes_no_picture": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "pictures": 120
+   }
+  },
+  "stems_start_together": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "worst_difference": 3.1e-05,
+    "trimmed": 0.941
+   }
+  },
+  "uneven_recording_keeps_its_length": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "seconds": 5.8,
+    "by_time_stamps": 5.8,
+    "evenly_spaced": 2.33
+   }
+  },
+  "dropped_pictures_are_counted": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "removed": 8,
+    "found": 8
+   }
+  }
+ },
+ "failures": []
+}

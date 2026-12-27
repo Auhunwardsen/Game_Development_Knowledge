@@ -1,0 +1,20 @@
+{
+ "what": "Practice round of the unchanged exam code on eight new briefs. Godot was not available, so the runtime checks did not run and this round is not counted in training/suite/exams.json.",
+ "code": "6dca349fc752dd24",
+ "seeds": [
+  1361,
+  1362,
+  1363,
+  1364,
+  1365,
+  1366,
+  1367,
+  1368
+ ],
+ "checks": 554,
+ "passed": 4432,
+ "graded": 4432,
+ "caught": 3488,
+ "planted": 3488,
+ "runtime": "SKIPPED (godot not available)"
+}

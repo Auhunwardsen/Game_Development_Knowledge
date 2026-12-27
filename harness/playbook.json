@@ -489,7 +489,27 @@
    "when": "impact, thump, low and long, phone speaker, attack too weak",
    "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
    "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
-   "status": "candidate"
+   "status": "adopted",
+   "decision": "fixes 16 held-out briefs, breaks 0 (p=1.5e-05)",
+   "evidence": {
+    "seeds": [
+     31001,
+     32600
+    ],
+    "without": "1575/1600",
+    "with_lesson": "1600/1600",
+    "dev": {
+     "fixed": 9,
+     "broke": 0,
+     "p": 0.001953125
+    },
+    "held_out": {
+     "fixed": 16,
+     "broke": 0,
+     "p": 1.52587890625e-05
+    },
+    "regressions": []
+   }
   },
   {
    "id": "close-every-part",
@@ -802,6 +822,66 @@
    "status": "candidate"
   },
   {
+   "id": "median-after-tracking-check",
+   "area": "tools",
+   "check": "drill video-modeling/tracking",
+   "switch": false,
+   "when": "camera or point tracking, something covers the view, stabilize",
+   "do": "After the forward and backward check, take the median movement, not the average.",
+   "came_from": "The check still left one wrong point in five, and the average missed the true movement in 84% of cases.",
+   "status": "candidate"
+  },
+  {
+   "id": "choose-by-worst-group",
+   "area": "training",
+   "check": "training/suite/batches/0015/round14",
+   "switch": false,
+   "when": "model choice, router, threshold, validation average",
+   "do": "Pick a setting only if every group of the validation data stays safe, not the average, and include a group for each kind of input.",
+   "came_from": "Round 13 looked fine on average and lost 1 to 2% on fast smooth curves.",
+   "status": "candidate"
+  },
+  {
+   "id": "back-up-with-the-database",
+   "area": "multiplayer",
+   "check": "lab/file_checks.py live_database_restores",
+   "switch": false,
+   "when": "backup, database, server running, restore",
+   "do": "Use the database's own backup command and open the copy elsewhere.",
+   "came_from": "A plain copy of an open database held none of the newest trades.",
+   "status": "candidate"
+  },
+  {
+   "id": "label-room-by-length",
+   "area": "interfaces",
+   "check": "lab/file_checks.py short_labels_need_the_most_room",
+   "switch": false,
+   "when": "translated button, label cut off, text too long",
+   "do": "Give short labels twice the English width; long texts need about 1.3 times.",
+   "came_from": "Our own rule of 30% cut off 28% of short labels in 72 languages.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-result-not-only-call",
+   "area": "harness",
+   "check": "drill agent-harness-learning/same-call-same-result",
+   "switch": false,
+   "when": "agent stuck, loop, repeated command",
+   "do": "Raise the loop alarm only when call and result repeat.",
+   "came_from": "An alarm on the call alone fires on every edit-and-test round.",
+   "status": "candidate"
+  },
+  {
+   "id": "frames-keep-their-times",
+   "area": "video",
+   "check": "lab/file_checks.py uneven_recording_keeps_sync",
+   "switch": false,
+   "when": "screen recording, sound drifts, variable frame rate",
+   "do": "Convert uneven recordings by their time stamps.",
+   "came_from": "Spreading the frames evenly put the picture 0.4 to 0.9 s away from the sound.",
+   "status": "candidate"
+  },
+  {
    "id": "probe-holds-near-clip",
    "area": "gameplay",
    "check": "exams/grade_locomotion_camera.py",
@@ -839,6 +919,176 @@
    "when": "save file checksum, corrupted or edited save, version number",
    "do": "Let the checksum of a save cover the version number too.",
    "came_from": "A checksum over the data alone accepted a save whose version had been overwritten.",
+   "status": "candidate"
+  },
+  {
+   "id": "budget-gpu-format",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "texture memory, VRAM budget, 2K or 4K maps",
+   "do": "Budget textures by the bytes of their GPU format with all detail levels, not by file size.",
+   "came_from": "Three 2048 PNG maps of our own truck count as 64 MB uncompressed; the vehicle limit is 48 MB.",
+   "status": "candidate"
+  },
+  {
+   "id": "packer-keeps-names",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "gltfpack, node names, instancing, optimize .glb",
+   "do": "Use gltfpack -mi only where no node name matters: -kn switches instancing off.",
+   "came_from": "A run of gltfpack 1.3 with -mi and -kn made no instances.",
+   "status": "candidate"
+  },
+  {
+   "id": "basis-only-in-glb",
+   "area": "toolchain",
+   "check": "exams/grade_vram_compression.py",
+   "switch": false,
+   "when": "KTX2 in .glb, KHR_texture_basisu, BC7",
+   "do": "Inside a .glb use UASTC or ETC1S KTX2; keep BC7 and ASTC in loose engine files.",
+   "came_from": "Found while reading the KHR_texture_basisu text: a plan had put BC7 KTX2 inside the .glb.",
+   "status": "candidate"
+  },
+  {
+   "id": "frame-softness-in-video",
+   "area": "recognition",
+   "check": "exams/grade_reference_pack.py",
+   "switch": false,
+   "when": "reference video, pick frames, blurry reference",
+   "do": "Compare the sharpness of video frames within one video first, then against a fixed floor.",
+   "came_from": "The sharpness score of flat synthetic pictures stopped falling beyond about 5 px of blur.",
+   "status": "candidate"
+  },
+  {
+   "id": "duplicate-two-measures",
+   "area": "recognition",
+   "check": "exams/grade_reference_pack.py",
+   "switch": false,
+   "when": "duplicate reference pictures, picture hash",
+   "do": "Find duplicate pictures with a hash and a brightness-evened difference together.",
+   "came_from": "In tests a hash alone missed recompressed copies on plain backgrounds.",
+   "status": "candidate"
+  },
+  {
+   "id": "noncolor-tag-first",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "save normal map, roughness map, Non-Color, bpy image",
+   "do": "Tag data maps Non-Color before saving, then read the file back and compare.",
+   "came_from": "A test with known pixels: an image tagged sRGB moved by up to 131 of 255 through save_render; with the right tag every way was exact.",
+   "status": "candidate"
+  },
+  {
+   "id": "count-missed-rays",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "high to low bake, cage, ray distance",
+   "do": "Count missed bake rays with a separate white bake.",
+   "came_from": "In our bakes a missed ray left a flat normal and black occlusion, which looks like a plain surface.",
+   "status": "candidate"
+  },
+  {
+   "id": "slope-dense-walls",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "high-poly panel, ribs, vertical walls, bake",
+   "do": "Slope the side walls of details on the dense mesh; straight walls bake badly.",
+   "came_from": "Our first panel gave normals lying sideways and the baker refused it; sloped ribs passed the same limit.",
+   "status": "candidate"
+  },
+  {
+   "id": "smooth-dense-normals",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "subdivide high-poly, faceted bake",
+   "do": "Give the dense mesh smooth normals before baking, or its facets end up in the map.",
+   "came_from": "The first grenade bake showed the facets of our own dense mesh.",
+   "status": "candidate"
+  },
+  {
+   "id": "cage-for-close-parts",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "cage extrusion, thin parts, parts close together",
+   "do": "Use a small cage where parts sit close together, and let rays hit the same material slot only.",
+   "came_from": "The default cage of .02 was too large for the grenade; .002 worked.",
+   "status": "candidate"
+  },
+  {
+   "id": "detail-map-extras",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "detail map, glTF extras, micro surface",
+   "do": "Treat detail_maps in glTF extras as instructions for an engine material; a plain viewer ignores them.",
+   "came_from": "Design review of this wave: plain glTF has no second tiling normal.",
+   "status": "candidate"
+  },
+  {
+   "id": "enough-points-for-small-shares",
+   "area": "models",
+   "check": "exams/grade_bake_fidelity.py",
+   "switch": false,
+   "when": "grader samples points, small share limit, random points",
+   "do": "Test enough points that a share at the limit gives at least 20 hits.",
+   "came_from": "150 points were too few for a limit of .2% of the surface: the bake grader missed a planted fault in 3 of 738 briefs; 1,500 points found all three.",
+   "status": "candidate"
+  },
+  {
+   "id": "kill-the-writer",
+   "area": "tooling",
+   "check": "lab/capture_checks.py",
+   "switch": false,
+   "when": "crash test, recording, save file, truncated file",
+   "do": "Test a crash by killing the program while it writes. Cutting a finished file short is a different and easier case.",
+   "came_from": "A cut MP4 still played, so plain MP4 looked safe. When the recorder was killed instead, nothing of it could be read.",
+   "status": "candidate"
+  },
+  {
+   "id": "size-the-sample-for-the-limit",
+   "area": "drills",
+   "check": "tools/drill.py",
+   "switch": false,
+   "when": "random test, share within a limit, fails once in a while",
+   "do": "Before trusting a random check, run it a few thousand times and make the sample large enough that chance alone does not cross the limit.",
+   "came_from": "Two new drills failed 1 of 200 and 1 of 1,500 cases only because they counted too few strands and positions.",
+   "status": "candidate"
+  },
+  {
+   "id": "cases-from-one-track-stay-together",
+   "area": "training",
+   "check": "training/suite/batches/0016/round15.py",
+   "switch": false,
+   "when": "confidence interval, bootstrap, several samples per track",
+   "do": "Draw whole tracks when you compute an interval. Neighbors in the file are not always from the same track.",
+   "came_from": "The first version drew blocks of neighboring rows, which came from different tracks; found before any result was read.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-with-the-simple-rule-everywhere",
+   "area": "training",
+   "check": "training/suite/batches/0016/round16.py",
+   "switch": false,
+   "when": "model wins on average, new kind of movement, adopt a model",
+   "do": "Judge a model on every held-out style against the best simple rule, not on the average.",
+   "came_from": "A radius network won on 13 of 18 styles and lost up to 18% on skating, weaving and wandering, so it was refused twice.",
+   "status": "candidate"
+  },
+  {
+   "id": "unreadable-file-fails-every-check",
+   "area": "story_ops",
+   "check": "exams/grade_story_ops.py",
+   "switch": false,
+   "when": "grader, damaged file, new exam area",
+   "do": "Give every grader a wrapper that turns any error into a fail of all its checks, and test it with a junk file before the counted round.",
+   "came_from": "The new story grader crashed on a junk file; the full test suite found it only after a counted round, which had to be repeated.",
    "status": "candidate"
   }
  ]

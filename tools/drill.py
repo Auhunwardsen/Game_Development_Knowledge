@@ -1064,8 +1064,350 @@ def _(r):
         for _ in range(int(40/dt)):want=f(goal-h);b+=np.clip(want-b,-roll*dt,roll*dt);h+=9.81*math.tan(b)/v*dt;H.append(goal-h)
         return max(abs(x) for x in H[-int(5/dt):])<math.radians(3) and -min(x*np.sign(goal) for x in H)<math.radians(5)
     return go(lambda e:np.clip(e*v/(9.81*4),-cap,cap)),go(lambda e:cap*np.sign(e))
+@drill('climb/networked-climbing-hand-contact-on-moving-platforms')
+def _(r):
+    A,w,ph=r.uniform(.5,3),r.uniform(.5,2),r.uniform(0,6);spin=r.uniform(-.6,.6);lag=.15;grip=r.uniform(-1,1,2)
+    def plat(t):a=spin*t;return np.array([A*math.sin(w*t+ph),.3*t]),np.array([[math.cos(a),-math.sin(a)],[math.sin(a),math.cos(a)]])
+    def err(local):
+        e=0.
+        for t in np.arange(0,6,.1):
+            p,R=plat(t);q,Q=plat(t-lag);ledge=p+R@grip;hand=p+R@(np.round(grip*1000)/1000) if local else q+Q@grip;e=max(e,np.linalg.norm(hand-ledge))
+        return e
+    return err(True)<.01,err(False)<.01
+@drill('motion-systems/root-motion')
+def _(r):
+    # a planted foot in the clip runs backward at clip speed; the body runs forward at wanted speed
+    c=r.uniform(1.2,4.5);v=c*r.choice([r.uniform(.6,.9),r.uniform(1.12,1.5)]);T=.35;t=np.arange(0,T,1/60)
+    slide=lambda rate:np.ptp(v*t-c*rate*t);return slide(np.round(v/c,3))<.01*v*T,slide(1.)<.01*v*T
+@drill('materials-shaders/decals')
+def _(r):
+    R=r.uniform(.3,3);x=np.linspace(-.999,.999,400)*R;cos=np.sqrt(1-(x/R)**2);w=np.clip((cos-.35)/.3,0,1);stretch=1/cos # decal pushed straight down onto a pipe
+    return stretch[w>0].max()<3 and w[cos>math.cos(math.radians(49))].min()>.99,stretch.max()<3
+@drill('rendering-pipeline/gpu-compute')
+def _(r):
+    g=int(r.choice([4,8,16]));s=r.integers(200,2200,2)
+    def full(n):m=np.zeros(s,bool);m[:n[0]*g,:n[1]*g]=True;return bool(m.all())
+    return full((s+g-1)//g),full(s//g)
+@drill('lighting-camera-cinematics/cutscene-transitions')
+def _(r):
+    a,b=r.uniform(-180,180,2);t=np.linspace(0,1,61);end=lambda y:abs(((y[-1]-b+180)%360)-180)<1e-6
+    y=a+t*(((b-a+180)%360)-180);z=a+t*(b-a);return end(y) and np.ptp(y)<=180.001,end(z) and np.ptp(z)<=180.001
+@drill('environments-architecture-terrain/terrain')
+def _(r):
+    k=int(r.choice([2,4]));n=8*k;h=np.cumsum(r.normal(0,.4,n+1));x=np.arange(n+1.);cx=x[::k];ch=h[::k];snap=np.interp(x,cx,ch);q=np.linspace(0,n,2000)
+    gap=lambda e:np.abs(np.interp(q,x,e)-np.interp(q,cx,ch)).max();return gap(snap)<1e-9,gap(h)<1e-3
+@drill('data-architecture/data-driven-design')
+def _(r):
+    n=int(r.integers(10,40));base=[dict(id=f'i{i}',price=int(r.integers(1,500)),needs=f'i{int(r.integers(n))}') for i in range(n)]
+    def fault(k):
+        d=[dict(x) for x in base];x=d[int(r.integers(1,n))]
+        if k==0:x['price']=str(x['price'])
+        if k==1:x['price']=-int(r.integers(1,99))
+        if k==2:x['id']=d[0]['id']
+        if k==3:x['needs']='missing'
+        return d
+    def full(d):
+        ids=[x['id'] for x in d];return len(set(ids))==len(ids) and all(type(x['price']) is int and 0<x['price']<=1000 and x['needs'] in ids for x in d)
+    types=lambda d:all(type(x['price']) is int and isinstance(x['id'],str) and isinstance(x['needs'],str) for x in d)
+    F=[fault(k) for k in range(4)];ok=lambda f:f(base) and not any(f(d) for d in F);return ok(full),ok(types)
+@drill('fictional-equipment/virtual-equipment-attachment')
+def _(r):
+    n=int(r.integers(8,16));u=np.arange(n+1)/n;a,b=r.uniform(-1,1,(2,3));L=np.linalg.norm(b-a);step=lambda e:np.linalg.norm(np.diff(a+np.outer(e,b-a),axis=0),axis=1).max()
+    lim=1.5*L/n+1e-9;soft=lambda e:np.diff(e)[0]<.5/n and np.diff(e)[-1]<.5/n # starts and ends gently, and no frame moves too far
+    s=u*u*(3-2*u);late=1-(1-u)**4;return step(s)<=lim and soft(s),step(late)<=lim and soft(late)
+@drill('interactive-props/state-variants')
+def _(r):
+    w=r.uniform(.6,1.4);ang=math.radians(r.uniform(40,110));shut=np.array([[0,0],[w,0],[w,.05],[0,.05]]);R=np.array([[math.cos(ang),-math.sin(ang)],[math.sin(ang),math.cos(ang)]]);opened=shut@R.T;pos=r.uniform(-5,5,2)
+    jump=lambda own:np.linalg.norm((opened[0]-(opened.mean(0) if own else 0)+pos)-(shut[0]-(shut.mean(0) if own else 0)+pos));return jump(False)<.001,jump(True)<.001
+@drill('dialogue-authoring/most-specific-line-wins')
+def _(r):
+    F=list('abcdef');state={k:int(r.integers(3)) for k in F};L=[]
+    for i in range(30):
+        k=r.choice(F,int(r.integers(0,4)),False);L.append({q:(state[q] if r.random()<.75 else int(r.integers(3))) for q in k})
+    k=r.choice(F,5,False);L.append({q:state[q] for q in k});L.append({});r.shuffle(L) # one line made for exactly this moment, one for any moment
+    met=lambda l:all(state[q]==v for q,v in l.items());best=max(len(l) for l in L if met(l));f=lambda S:len(next(l for l in S if met(l)))==best
+    return f(sorted(L,key=len,reverse=True)),f(L)
+@drill('fictional-game-combat-animation/interruption')
+def _(r):
+    def go(one):
+        q=np.random.default_rng(k);live=0
+        for _ in range(40):
+            live+=2;how=q.choice(['finished','cancelled','hit','removed'],p=[.6,.2,.15,.05])
+            if one or how in ('finished','cancelled'):live-=2 # the common gap: only the exits someone thought of are cleaned
+        return live==0
+    k=int(r.integers(1e9));return go(True),go(False)
+@drill('ux-testing/responsive-layouts')
+def _(r):
+    S=[(1280,720),(1280,800),(1920,1080),(2560,1080),(2560,1600),(3440,1440)];ew,eh=r.uniform(60,420),r.uniform(30,220);cx,cy=r.integers(0,2,2)
+    def ok(f):
+        for W,H in S:
+            x,y,w,h=f(W,H);mx,my=.05*W,.05*H
+            if not(x>=mx-1 and y>=my-1 and x+w<=W-mx+1 and y+h<=H-my+1):return False
+            if abs((x+w-(W-mx)) if cx else x-mx)>2 or abs((y+h-(H-my)) if cy else y-my)>2:return False
+        return True
+    def anchored(W,H):k=H/1080;w,h=ew*k,eh*k;return (W*.95-w if cx else W*.05),(H*.95-h if cy else H*.05),w,h
+    def fixed(W,H):return (1824-ew if cx else 96),(1026-eh if cy else 54),ew,eh
+    return ok(anchored),ok(fixed)
+@drill('video-modeling/tracking')
+def _(r):
+    # two real little pictures: the second is moved and partly covered by something new
+    from numpy.lib.stride_tricks import sliding_window_view as win
+    n=96;z=np.fft.fft2(r.normal(size=(2,n+16,n+16)));f=np.fft.fftfreq(n+16);z=np.real(np.fft.ifft2(z*np.exp(-(f[:,None]**2+f**2)*60)));z/=z.std((1,2),keepdims=True);d=r.integers(-4,5,2)
+    A=z[0][8:8+n,8:8+n];B=z[0][8+d[0]:8+d[0]+n,8+d[1]:8+d[1]+n].copy();o=r.integers(10,40,2);B[o[0]:o[0]+44,o[1]:o[1]+44]=z[1][:44,:44];k=5;m=7
+    def track(P,I,J):
+        W=win(J,(2*k+1,2*k+1));out=[]
+        for y,x in P:
+            t=I[y-k:y+k+1,x-k:x+k+1];y0,x0=max(0,y-m-k),max(0,x-m-k);C=((W[y0:y+m-k+1,x0:x+m-k+1]-t)**2).sum((2,3));i,j=np.unravel_index(C.argmin(),C.shape);out.append((y0+i+k,x0+j+k))
+        return out
+    P=[(int(a),int(b)) for a,b in r.integers(k+m,n-k-m,(60,2))];Q=track(P,A,B);Q=[(min(max(a,k),n-k-1),min(max(b,k),n-k-1)) for a,b in Q];S=track(Q,B,A);P,Q,S=map(np.array,(P,Q,S));keep=np.hypot(*(S-P).T)<=1.5
+    m2=lambda M,f:np.linalg.norm(f(M,axis=0)+d) if len(M) else 9;return m2((Q-P)[keep],np.median)<.3,m2((Q-P)[keep],np.mean)<.3
+@drill('online-persistence/recovery')
+def _(r):
+    goal=r.uniform(1,24)*60;D=goal*r.uniform(.05,.3) # minutes of play that may be lost, minutes one backup takes
+    def worst(I):
+        s=np.arange(0,60*goal,I)+0.;done=s+D;c=r.uniform(5*goal,55*goal,3000);i=np.searchsorted(done,c)-1;return (c-s[i]).max()
+    return worst(goal-D)<=goal,worst(goal)<=goal
+@drill('tools-and-content-pipeline/asset-pipeline')
+def _(r):
+    import hashlib
+    H=lambda x:hashlib.sha256(repr(x).encode()).hexdigest();n=8;dep=[sorted({int(v) for v in r.integers(0,i,min(i,2))}) if i>3 else [] for i in range(n)];src=[int(v) for v in r.integers(0,9,n)];mt=[0]*n;clock=1
+    def build(i,out):return H((i,src[i],[out[j] for j in dep[i]]))
+    a=[];b=[]
+    for i in range(n):a.append(build(i,a));b.append(build(i,b))
+    key=[H((src[i],[a[j] for j in dep[i]])) for i in range(n)];bt=[clock]*n
+    for _ in range(12):
+        clock+=1;i=int(r.integers(n));src[i]=int(r.integers(9));mt[i]=clock if r.random()<.6 else int(r.integers(0,clock)) # files unpacked or restored keep an old date
+        for i in range(n):
+            q=H((src[i],[a[j] for j in dep[i]]))
+            if q!=key[i]:a[i]=build(i,a);key[i]=q
+            if mt[i]>=bt[i] or any(bt[j]>bt[i] for j in dep[i]):b[i]=build(i,b);bt[i]=clock
+    clean=[]
+    for i in range(n):clean.append(build(i,clean))
+    return a==clean,b==clean
+@drill('simulation-intelligence/social-simulation')
+def _(r):
+    n=8;P=r.uniform(0,40,(n,2));ok=okb=True;R=np.zeros(n);G=np.zeros(n)
+    for _ in range(20):
+        at=r.uniform(0,40,2);v=float(r.choice([-1,1])*r.uniform(1,5));saw=np.hypot(*(P-at).T)<12;R0,G0=R.copy(),G.copy();R[saw]+=v;G+=v
+        ok&=np.array_equal(R[~saw],R0[~saw]) and np.all(R[saw]!=R0[saw]);okb&=np.array_equal(G[~saw],G0[~saw])
+    return ok,okb
+@drill('fictional-game-combat-animation/windup-and-recovery')
+def _(r):
+    # published ranges in seconds: seeing .05-.20, choosing .03-.10, moving .025-.17, and .06-.10 from button to screen
+    t=sum(r.uniform(a,b,400) for a,b in ((.05,.2),(.03,.1),(.025,.17),(.06,.1)));return (t<=.5).mean()>=.95,(t<=.34).mean()>=.95
+@drill('world-simulation-persistence/state-on-demand')
+def _(r):
+    T=np.cumsum(r.uniform(50,400,4));looks=np.sort(r.uniform(0,1.5*T[-1],int(r.integers(2,9))));true=[int((T<=t).sum()) for t in looks]
+    s=0;b=[]
+    for t in looks:s=min(4,s+(t>=T[min(s,3)]));b.append(int(s)) # moves on one stage per visit
+    return [int(np.searchsorted(T,t,'right')) for t in looks]==true,b==true
+@drill('training-and-evaluation/time-limit-is-not-an-ending')
+def _(r):
+    g=r.uniform(.9,.97);T=int(r.integers(10,50));R=r.uniform(.5,2)
+    def learn(boot):
+        V=0.
+        for k in range(12000):
+            cut=k%T==T-1;V+=.02*(R+r.normal(0,.1*R)+(g*V if boot or not cut else 0)-V)
+        return V
+    f=lambda V:abs(V*(1-g)/R-1)<.1;return f(learn(True)),f(learn(False))
+@drill('training-and-evaluation/fixed-share-per-parallel-game')
+def _(r):
+    p=r.uniform(.3,.7);S,L=int(r.integers(5,20)),int(r.integers(150,400));E=32;ep=np.where(r.random((E,60))<p,S,L);true=p*S+(1-p)*L # score = survival time
+    end=np.cumsum(ep,1).ravel();first=ep.ravel()[np.argsort(end,kind='stable')[:64]].mean();fair=ep.mean();ok=lambda m:abs(m/true-1)<.2;return ok(fair),ok(first)
+@drill('npc-ai-navigation/group-behavior/attack-tokens')
+def _(r):
+    n=int(r.integers(4,13));pool=2;dt=.1;hit=.8;ready=r.uniform(0,2,n);end=np.full(n,-1.);last=np.zeros(n);re2=ready.copy();end2=end.copy();most=most2=0;wait=0.
+    for k in range(600):
+        t=k*dt
+        for i in np.argsort(last): # whoever has waited longest asks first
+            if t>=ready[i] and end[i]<=t and (end>t).sum()<pool:end[i]=t+hit;wait=max(wait,t-last[i]);last[i]=t;ready[i]=t+hit+r.uniform(.5,1.5)
+        for i in range(n):
+            if t>=re2[i] and end2[i]<=t:end2[i]=t+hit;re2[i]=t+hit+r.uniform(.5,1.5)
+        most=max(most,int((end>t).sum()));most2=max(most2,int((end2>t).sum()))
+    return most<=pool and wait<12,most2<=pool
+@drill('agent-harness-learning/same-call-same-result')
+def _(r):
+    # healthy: change something, run the same test again, read a different result. Stuck: one to three calls repeated with the same results.
+    ok=[]
+    for i in range(12):ok+=[(f'edit{int(r.integers(6))}',i),('test',i if r.random()<.9 else i-1)]
+    p=int(r.integers(1,4));stuck=ok[:int(r.integers(2,12))]+[(f'try{k%p}',k%p) for k in range(12)]
+    def alarm(L,key):return any(max(sum(key(a)==key(b) for a in L[max(0,i-20):i]) for b in L[max(0,i-20):i])>=3 for i in range(1,len(L)+1))
+    f=lambda key:alarm(stuck,key) and not alarm(ok,key);return f(lambda c:c),f(lambda c:c[0])
+@drill('gameplay-progression-inventory/trade-acceptance-resets')
+def _(r):
+    seed=int(r.integers(1e9))
+    def go(reset):
+        q=np.random.default_rng(seed);offer=[1,1];yes=[None,None];fair=True
+        for _ in range(60):
+            i=int(q.integers(2))
+            if q.random()<.6:
+                offer[i]=int(q.integers(0,9))
+                if reset:yes=[None,None]
+            else:yes[i]=tuple(offer) # what this player saw when agreeing
+            if yes[0] is not None and yes[1] is not None:
+                fair&=yes[0]==yes[1]==tuple(offer);yes=[None,None]
+        return bool(fair)
+    return go(True),go(False)
+@drill('vehicles/damage-visuals')
+def _(r):
+    a=r.uniform(0,2*np.pi);c=r.uniform(-20,20,2);R=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]);half=np.array([2.2,.9]);ok=okb=True # forward, left
+    def side(p):q=p/half;return ('front' if q[0]>0 else 'back') if abs(q[0])>=abs(q[1]) else ('left' if q[1]>0 else 'right')
+    for z,p in dict(front=[2.2,.3],back=[-2.2,-.3],left=[.4,.9],right=[-.4,-.9]).items():
+        w=c+R@np.array(p);ok&=side(R.T@(w-c))==z;okb&=side(w-c)==z # turn the hit point into the car's own space first
+    return ok,okb
+@drill('physics-and-vehicles')
+def _(r):
+    w=2*np.pi*r.uniform(.5,3);dt=1/60;x0=r.uniform(.2,1.5)
+    def go(first):
+        x,v,m=x0,0.,0.
+        for _ in range(60*60):
+            if first:v-=w*w*x*dt;x+=v*dt
+            else:x,v=x+v*dt,v-w*w*x*dt
+            m=max(m,abs(x))
+            if m>1e6:break
+        return m
+    return go(True)<1.3*x0,go(False)<1.3*x0
+@drill('data-architecture/save-formats')
+def _(r):
+    F=['hp','gold','level','x'];v={k:int(r.integers(1,1000)) for k in F};new=F.copy();new.insert(int(r.integers(0,4)),'stamina') # an update adds a field somewhere in the middle
+    named=json.loads(json.dumps(v));a={k:named.get(k,100) for k in new};raw=[v[k] for k in F];b=dict(zip(new,raw+[100]));f=lambda s:all(s.get(k)==v[k] for k in F) and s['stamina']==100;return f(a),f(b)
+@drill('multiplayer-and-online/online-persistence')
+def _(r):
+    import sqlite3
+    G,H=(int(z) for z in r.integers(50,500,2));n=int(r.integers(1,40));stop=int(r.integers(1,2*20)) # the server dies after this many writes
+    def go(whole):
+        db=sqlite3.connect(':memory:',isolation_level=None);db.execute('create table p(id,gold)');db.execute('insert into p values(1,?),(2,?)',(G+1000,H));k=0
+        for _ in range(20):
+            if whole:db.execute('begin')
+            for i,d in ((1,-n),(2,n)):
+                if k==stop:
+                    if whole:db.execute('rollback')
+                    return db.execute('select sum(gold) from p').fetchone()[0]==G+H+1000
+                db.execute('update p set gold=gold+? where id=?',(d,i));k+=1
+            if whole:db.execute('commit')
+        return True
+    return go(True),go(False)
+@drill('production-management/task-dependencies')
+def _(r):
+    n=int(r.integers(8,16));d=r.integers(1,8,n);need=[sorted({int(k) for k in r.integers(0,i,int(r.integers(1,3)))}) if i else [] for i in range(n)];chain=[]
+    for i in range(n):chain.append(int(d[i])+max([chain[k] for k in need[i]],default=0))
+    def days(P): # each free person takes the ready task with the longest work behind it
+        kids=[[j for j in range(n) if i in need[j]] for i in range(n)];tail=[0]*n
+        for i in reversed(range(n)):tail[i]=int(d[i])+max([tail[j] for j in kids[i]],default=0)
+        end={};free=[0]*P
+        while len(end)<n:
+            i=max((i for i in range(n) if i not in end and all(k in end for k in need[i])),key=lambda i:tail[i]);p=int(np.argmin(free));s=max([free[p]]+[end[k] for k in need[i]]);end[i]=free[p]=s+int(d[i])
+        return max(end.values())
+    P=int(r.integers(3,7));real=days(P);best=days(n);say=max(max(chain),d.sum()/P);return best==max(chain) and real>=say-1e-9 and real<=say*2,abs(real-d.sum()/P)<=.1*real # a promise from hours divided by people
+@drill('fictional-game-combat-animation/state-transitions')
+def _(r):
+    n=int(r.integers(4,9));jump={int(k):int(r.integers(0,n)) for k in r.choice(n,2,False)};jump={k:v for k,v in jump.items() if v!=k and v not in jump} or {0:n-1};go=[int(x) for x in r.integers(0,n,30)]
+    def play(queue):
+        log=[];st=[n];todo=[];busy=[False]
+        def enter(s): # leaving, entering and finishing are three steps; some states send the character on at once
+            log.append(('out',st[0]));st[0]=s;log.append(('in',s))
+            if s in jump:ask(jump[s])
+            log.append(('ready',s))
+        def ask(s):
+            if not queue:return enter(s)
+            todo.append(s)
+            if busy[0]:return
+            busy[0]=True
+            while todo:enter(todo.pop(0))
+            busy[0]=False
+        for s in go:ask(s)
+        return all(log[i][0]=='out' and log[i+1][0]=='in' and log[i+2]==('ready',log[i+1][1]) for i in range(0,len(log),3))
+    return play(True),play(False)
+@drill('npc-ai-navigation/goals')
+def _(r):
+    n=int(r.integers(30,80));door=int(r.integers(5,n-15));threat=int(r.integers(3,n-10)) # goals in order: flee from a threat, reach the item (its way closes), patrol
+    def go(fresh):
+        cur=None;late=0;stuck=0
+        for t in range(n):
+            can=dict(flee=t>=threat and t<threat+6,item=t<door,patrol=True)
+            if fresh or cur is None:cur=next(g for g in ('flee','item','patrol') if can[g])
+            late=max(late,int(can['flee'] and cur!='flee'));stuck+=not can[cur]
+        return late==0 and stuck==0
+    return go(True),go(False)
+@drill('quality-assurance/save-compatibility')
+def _(r):
+    V=int(r.integers(4,9));bad=int(r.integers(1,V)) # one of the upgrade steps forgets a field
+    def load(v,broken):
+        s=dict(v=v,gold=100,hp=int(r.integers(1,100)));want=s['hp']
+        while s['v']<V:
+            s=dict(s,v=s['v']+1)
+            if broken and s['v']==bad+1:s['hp']=100
+        return s['hp']==want
+    seen=lambda S,b:all(load(v,b) for v in S for _ in range(3));every=range(1,V+1);last=[V] if r.random()<.5 else [V,V-1]
+    return seen(every,False) and not seen(every,True),seen(last,False) and not seen(last,True)
+@drill('live-operations/version-compatibility')
+def _(r):
+    a=int(r.integers(1,20));A=(a,a+int(r.integers(0,5)));b=int(r.integers(max(1,a-5),a+8));B=(b,b+int(r.integers(0,5)));truth=[v for v in range(A[0],A[1]+1) if B[0]<=v<=B[1]] # oldest and newest message version each side speaks
+    lo,hi=max(A[0],B[0]),min(A[1],B[1]);pick=hi if lo<=hi else None;return pick==(max(truth) if truth else None),(A[1] if A[1]==B[1] else None)==(max(truth) if truth else None)
+@drill('release-engineering/telemetry-privacy/whole-session-sampling')
+def _(r):
+    n=40000;p=r.uniform(.2,.8);start=np.ones(n,bool);done=r.random(n)<p;s=.1;keep=r.random(n)<s;ok=lambda q:abs(q-p)<.05
+    a=done[keep].mean();e1,e2=r.random(n)<s,r.random(n)<s;b=(done&e1&e2).sum()/max(1,(start&e1).sum());return ok(a),ok(b) # the wrong way draws every event on its own and then follows players from step to step
+@drill('environments-architecture-terrain/roads')
+def _(r):
+    import heapq
+    n=28;k=np.fft.fftfreq(n);f=np.hypot(*np.meshgrid(k,k));f[0,0]=1;h=np.real(np.fft.ifft2(np.fft.fft2(r.normal(size=(n,n)))/f**2.2));h=(h-h.min())/np.ptp(h)*float(r.uniform(18,30));cell=10.;lim=.12;K=[(i,j) for i in range(-3,4) for j in range(-3,4) if math.gcd(i,j)==1] # meters, 12% grade
+    def grade(a,b): # steepest step along the piece, not only between its ends
+        d=max(abs(b[0]-a[0]),abs(b[1]-a[1]));P=[(a[0]+(b[0]-a[0])*t/d,a[1]+(b[1]-a[1])*t/d) for t in range(d+1)];z=[h[round(x),round(y)] for x,y in P];return max(abs(z[i+1]-z[i])/(cell*math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])) for i in range(d))
+    s=(0,0);g=(n-1,n-1);D={s:0};prev={};Q=[(0,s)]
+    while Q:
+        c,a=heapq.heappop(Q)
+        if a==g:break
+        if c>D[a]:continue
+        for i,j in K:
+            b=(a[0]+i,a[1]+j)
+            if 0<=b[0]<n and 0<=b[1]<n:
+                q=grade(a,b);w=c+math.hypot(i,j)*(1+4*q/lim) if q<=lim else np.inf
+                if w<D.get(b,np.inf):D[b]=w;prev[b]=a;heapq.heappush(Q,(w,b))
+    straight=max(grade((i,i),(i+1,i+1)) for i in range(n-1))
+    if g not in D:return True,straight<=lim # no legal road here: the search says so instead of building a cliff
+    b=g;worst=0
+    while b!=s:worst=max(worst,grade(prev[b],b));b=prev[b]
+    return worst<=lim,straight<=lim
+@drill('original-adaptive-music/tempo-map')
+def _(r):
+    ppq=480;k=int(r.integers(2,6));at=np.r_[0,np.sort(r.choice(np.arange(4,60),k-1,False))]*ppq;bpm=r.uniform(70,170,k);tick=int(r.integers(at[-1],at[-1]+20*ppq));sec=60/bpm/ppq # ticks to seconds with tempo changes
+    true=sum(sec[int(np.searchsorted(at,t,'right'))-1] for t in range(0,tick,8))*8;ends=np.r_[at[1:],tick];a=float(((ends-at)*sec).sum());b=tick*sec[-1];ok=lambda x:abs(x-true)<.02;return ok(a),ok(b)
+@drill('hair-and-grooming/shuffled-strands-for-detail-levels')
+def _(r):
+    n=16000;root=r.random((n,2));o=np.lexsort((root[:,1],np.floor(root[:,0]*20)));sort=root[o];keep=float(r.uniform(.15,.5));m=int(n*keep);mix=sort[r.permutation(n)] # the file lists strands patch by patch; with 4,000 strands and 64 patches chance alone left a patch thin in 1 of 1,000 cases
+    bald=lambda P:float((np.histogram2d(*P.T,8,[[0,1],[0,1]])[0]<.4*m/64).mean());return bald(mix[:m])<=.02,bald(sort[:m])<=.02
+@drill('simulation-intelligence/enemy-game-difficulty')
+def _(r):
+    skill=float(r.uniform(-2.2,2.2));L=np.linspace(-3,3,25);u=r.random(400) # the chance that the player wins a round depends on the gap between player and enemy aim
+    def go(adapt):
+        i=12;d=0;won=0
+        for t in range(400):
+            w=u[t]<1/(1+math.exp(-(skill-L[i])));d+=1 if w else -1;won+=w if t>=100 else 0
+            if adapt and abs(d)>=3:i=int(np.clip(i+np.sign(d),0,24));d=0
+        return .4<=won/300<=.6
+    return go(True),go(False)
+@drill('game-modes/custom-modes')
+def _(r):
+    lim=dict(gravity=(1.,30.),speed=(.5,3.),lives=(1.,99.));s={k:float(r.uniform(*v)) for k,v in lim.items()};k=str(r.choice(list(lim)));bad=r.choice([np.nan,np.inf,-np.inf,-1.,1e9]);evil=dict(s,**{k:float(bad)})
+    a=lambda q:set(q)==set(lim) and all(lo<=q[k]<=hi for k,(lo,hi) in lim.items());b=lambda q:not any(q[k]<lo or q[k]>hi for k,(lo,hi) in lim.items()) # "refuse if too small or too large" lets not-a-number through
+    f=lambda c:c(s) and not c(evil);return f(a),f(b)
+@drill('single-player-narrative/campaign-persistence')
+def _(r):
+    n=int(r.integers(8,30));names=[f'npc_{i}' for i in range(n)];facts={names[int(i)] for i in r.choice(n,int(r.integers(2,6)),False)};slots=[names.index(f) for f in facts] # facts by name, or by place in the level
+    new=names.copy();new.insert(int(r.integers(0,n)),'npc_new')
+    if r.random()<.5:new.remove(str(r.choice([x for x in names if x not in facts])))
+    return {x for x in new if x in facts}==facts,{new[i] for i in slots if i<len(new)}==facts
+@drill('performance-streaming-lod/cpu-profiling/probe-cost-correction')
+def _(r):
+    n=6;calls=r.integers(1,60,n)*np.where(np.arange(n)==0,4000,20);true=r.uniform(.5,3,n);true[0]=true[1:].max()*r.uniform(.3,.7);probe=2e-5 # milliseconds a probe adds to each call; the first function is tiny and called very often
+    probe=true.max()*r.uniform(.5,2.5)/calls[0];seen=true+calls*probe;fixed=seen-calls*probe*r.uniform(.97,1.03);top=lambda x:int(np.argmax(x))==int(np.argmax(true));near=lambda x:true[int(np.argmax(x))]>=.9*true.max();return near(fixed),near(seen)
+@drill('multiplayer-networking/prediction/error-radius')
+def _(r):
+    n=16000;H=r.uniform(.05,.25,n);a=r.uniform(2,12,n);e=.5*a*H*H*np.abs(r.normal(size=n));known=.5*a*H*H;k=np.quantile((e/known)[:8000],.9);one=np.quantile(e[:8000],.9);calm=known[8000:]<np.quantile(known,.3);wild=known[8000:]>np.quantile(known,.7);t=e[8000:]
+    f=lambda R:all(.84<=(t[m]<=R[m]).mean()<=.96 for m in (calm,wild));return f(k*known[8000:]),f(np.full(8000,one))
 def run(rnd,trials):
-    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80,'competitive-objectives/cyclic-counter-window':40,'training-and-evaluation/pre-training':60}
+    out={};slow={'environments-architecture-terrain/roads':12,'original-adaptive-music/tempo-map':60,'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80,'competitive-objectives/cyclic-counter-window':40,'training-and-evaluation/pre-training':60}
     for i,(s,f) in enumerate(D.items()):
         n=min(trials,slow.get(s,trials));r=np.random.default_rng([rnd,i]);R=np.array([[bool(v) for v in f(r)] for _ in range(n)])
         out[s]={'cases':n,'with_concept':int(R[:,0].sum()),'without_concept':int(R[:,1].sum()),'pass':bool(R[:,0].all() and not R[:,1].all())}

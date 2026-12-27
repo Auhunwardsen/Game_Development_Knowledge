@@ -113,7 +113,31 @@ WHEELS={ # published Python packages: (tree branch by module path, first match w
  'textual':[(None,'/(demo|_tree_sitter|_xterm|drivers|rlock|_[a-z])'),('ui','')],
  'pymunk':[(None,'/(tests|examples|_|vec2d|cp)'),('phys','')],
  'trimesh':[(None,'/(resources|util|viewer|scene/lighting)'),('geo','')],
- 'pettingzoo':[(None,'/(test|classic|atari|butterfly|__)'),('ai','')]}
+ 'pettingzoo':[(None,'/(test|classic|atari|butterfly|__)'),('ai','')],
+ 'jira':[(None,'/(jirashell|config|utils)'),('prod','')],
+ 'python-gitlab':[(None,'/(_backends|cli|const|exceptions)|/v4/cli'),('prod','/objects/(issue|milestone|epic|board|label|project|group|member|event|todo|user|note|award|iteration|invit)'),(None,'')],
+ 'evennia':[(None,'/(migrations|tests?|game_template|verb_conjugation|idmapper|web|locale|settings|picklefield|contrib/base_systems|contrib/utils)|/__|/test_|/commands/(cmd|default/(tests|unl|sys|adm|bat|build))|evmenu|ansi|/utils/'),('net','/server/|/comms/'),('world','/grid/|/ingame_map|/xyzgrid'),('play','/commands/|/game_systems/|/turnbattle|/objects/'),('story','')],
+ 'textworld':[(None,'/(tests|version|helpers|gym/)'),('story','')],
+ 'gymnasium':[(None,'/(tests|envs/mujoco|error|logger|deprecated|__)'),('ml','')],
+ 'optuna':[(None,'/(logging|tests|testing|integration|_deprecated|_experimental|alembic|_gp|__)'),('ml','')],
+ 'doit':[(None,'/(cmd_(zsh|tabcompletion)|_tabcompletion|__)'),('tools','')],
+ 'watchdog':[(None,'/(tests|_watchdog|__)'),('tools','')],
+ 'ue4-docker':[(None,'/(tests|dockerfiles|__)|Logger|PrettyPrint'),('tools','')],
+ 'ue4cli':[(None,'/__'),('tools','')],
+ 'websockets':[(None,'/(legacy|cli|version|__)'),('net','')],
+ 'aioquic':[(None,'/(h0|__|tls)'),('net','')],
+ 'py-trees':[(None,'/(demos|programs|tests|version|logging|__)'),('ai','')],
+ 'networkx':[(None,'/(tests|drawing|readwrite|testing|utils|conftest|__)'),('prod','/dag[.]py'),('ai','/(shortest_paths|traversal|components|matching|coloring|centrality|flow|approximation)')],
+ 'psutil':[(None,'/(tests|_compat|_ps)'),('perf','')],
+ 'pyinstrument':[(None,'/(vendor|magic|middleware|__)'),('perf','')],
+ 'opentelemetry-sdk':[(None,'/(version|environment|__|_configuration|_logs)'),('perf','')],
+ 'esper':[('core','')],
+ 'pyglet':[(None,'/(libs|extlibs|experimental|com|lib[.]py|customtypes|info)|headless|cocoa|win32|xlib|wayland|directsound|pulse|xaudio|openal'),('audio','/media/'),('ui','/(gui|text|font)/'),('play','/input/'),('mat','/(image|gl|sprite|shapes|graphics)'),('core','')],
+ 'mido':[(None,'/(scripts|version|__)'),('audio','')],
+ 'audiomentations':[(None,'/(version|__)'),('audio','')],
+ 'music21':[('audio','/(midi/(__init__|realtime|percussion|channels)|scale/|key|tempo|meter/base|dynamics|harmony|roman|interval|instrument|pitch|duration|chord/__init__|voiceLeading|articulations|volume)')],
+ 'hypothesis':[(None,'/(vendor|internal|extra|_internal|version|__|_hypothesis)'),('test','')],
+ 'simpy':[(None,'/__'),('prod','')]}
 def wheel(src,R):
  """Docstrings of a published Python package. The files are only parsed, never imported or run."""
  import ast

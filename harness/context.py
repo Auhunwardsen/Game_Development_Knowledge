@@ -14,8 +14,8 @@ def words(s):
  return o
 FIELDS=('name','path','concept','test','lesson','fails')
 class Index:
- def __init__(s):
-  c=json.loads((R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
+ def __init__(s,record=None):
+  c=json.loads(pathlib.Path(record or R/'training/suite/concepts.json').read_text());s.c=c;s.P=json.loads((H/'playbook.json').read_text())['lessons'];M=json.loads((R/'exams/map.json').read_text());L=collections.defaultdict(str)
   for l in s.P:
    for k in M.get(l['check'],{}).get('proves',[])+M.get(l['check'],{}).get('partly_tests',[]):L[k]+=f" {l['when']} {l['do']}"
   s.ids=list(c);s.F={};fails={n['id']:n.get('failure_mode','') for n in json.loads((R/'training/suite/tree.json').read_text())['nodes']} # how the mistake looks, plus the everyday words people use for it
@@ -41,6 +41,9 @@ class Everyday:
  """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
  def __init__(s,x,d,skip=()):
   s.x,s.d=x,d;s.P=[(s.key(q),[i for i in x.ids if any(i.endswith('/'+g) for g in G)]) for q,G in d['phrases'] if q not in skip];s.df=collections.Counter(k for K,_ in s.P for k in K);s.W=collections.defaultdict(set)
+  s.said=collections.defaultdict(set)
+  for i in x.ids:
+   for v in words(x.c[i].get('said_as','')):s.said[v[:5] if len(v)>5 else v].add(i)
   for a,b in d['words'].items():
    for w in words(a):s.W[w]|=set(words(b))
  def key(s,q):return frozenset((re.sub(r'(er|ly|ed|en|e)$','',w) if len(w)>5 else w)[:5] for w in (re.sub(r'(.)\1$',r'\1',v) for v in words(q)))
@@ -57,7 +60,10 @@ class Everyday:
    c=sum(I(k)**2 for k in K&P)
    if c:
     for i in G:o[i]+=s.d['strength']['phrases']*c/math.sqrt(n*sum(I(k)**2 for k in P))
-  k=s.d['strength'].get('keep',0);first=x.rank(q,w)[:k];new=[i for i in sorted(o,key=lambda i:(-o[i],i)) if i not in first];return sorted(new[:8-k]+first,key=lambda i:(-o[i],i))+new[8-k:] # the best plain matches always stay in the first eight, and those eight are in order of score
+  k=s.d['strength'].get('keep',0);first=x.rank(q,w)[:k];new=[i for i in sorted(o,key=lambda i:(-o[i],i)) if i not in first];r=sorted(new[:8-k]+first,key=lambda i:(-o[i],i))+new[8-k:];near=s.d['strength'].get('near',0) # the best plain matches always stay in the first eight, and those eight are in order of score
+  if near:
+   m=collections.Counter(i for b in {v[:5] if len(v)>5 else v for v in words(q)} for i in s.said.get(b,()));m=sorted((i for i in m if m[i]>=near and i not in r[:8]),key=lambda i:(-m[i],i))[:1];r=r[:8-len(m)]+m+[i for i in r[8-len(m):] if i not in m] # a skill whose everyday words share that many word beginnings takes the last of the eight places
+  return r
 def everyday(x):
  p=H/'phrases.json';d=json.loads(p.read_text()) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
 def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text())['weights'] if p.exists() else {})}

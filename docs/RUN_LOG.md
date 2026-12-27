@@ -1,6 +1,51 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-27, morning scheduled run
+- Batch 0016. Sources: 58 new over 16 tree branches, 547 in total, 7 leads, 99 of 100 web calls, 11 older ones read again.
+- Concepts: 77 updated, at least 2 per tree branch, 49 drafts settled, 8 new skills (tree version 17). 711 of 844 skills verified, 133 drafts.
+- Godot is available again without GitHub: Ubuntu's archive carries 4.7.2 (`lab/godot_from_ubuntu.sh`). All engine checks pass on both physics engines, and the adopted movement predictor with its third network now runs there, at most 0.04 mm from the training code.
+- Drills: 14 new, 198 in total, ten clean rounds. Two failed a rare case first, because their samples were too small; limits unchanged.
+- Exams: new area `story_ops`, a branching story and a play log, 11 checks and 12 broken twins. Counted round on seeds 1391-1398: 7,856 of 7,856 passed, 5,752 of 5,752 faults caught. A first round (1381-1388) was repeated because the new grader crashed on a junk file. Real programs: 32 PASS, 0 FAIL, 2 SKIPPED. Blind pictures: 12 of 12.
+- Real files: new `lab/capture_checks.py`, 5 checks on recordings and stems. Its first crash test was too easy and passed the wrong way; killing the recorder showed that plain MP4 keeps nothing.
+- Training: rounds 15 and 16 ask how far off a prediction may be. Both refused: better than the simple rule on 12 of 17 and 13 of 18 styles, but up to 39% and 18% worse on others. Updates and seeds are at a plateau.
+- Examples: 324 added, 15,987 in total (2.07%), twelve Python packages as new sources. The 27 GitHub sources were not refreshed.
+- Harness: finder retrained and adopted. Everyday words for 59 more skills and one new rule: 25 to 30 of 44 sealed requests, none lost, adopted; the author of the requests also wrote the words, so part of it may be memory. Exact values 37 of 40 from memory, 40 of 40 with the finder. Five new candidate lessons.
+- Corrected rules: three holds at all times when climbing; 440 problems, not 440 reports.
+- Looked for missing skills in all 18 tree branches through drafts and new sources; new ones came in testing, audio, geometry, performance, multiplayer, story, tools and research. Nothing new was found in the others.
+- The first two promotions were refused: one test of the loop runner hangs when the checks are started in the background, because Ctrl-C is then ignored. The test now resets it, and `harness/sync.py` names the test that failed.
+- Shortfalls: see the batch. Next: everyday requests from real users; fresh movement styles for the radius model; exam checks for production and toolchains; the 133 drafts.
+
+## 2026-12-27, wave E: mesh intake and high to low baking (user request)
+- New rules: `ingestion.json`, `detail_maps.schema.json`; the critic rubrics got 3 questions (no reviewer has used them yet). New tools: `ingest_mesh.py`, `bake_high_to_low.py`. New grader: `grade_bake_fidelity.py`.
+- Saving data maps: with the Non-Color tag every way of saving was exact; with a wrong tag `save_render` moved values by up to 131 of 255. The baker checks the tag and reads each map back.
+- Two real 1024 px bakes from our own dense meshes, a ribbed panel and the grenade: no missed rays, all checks pass. Still visible: small dashes under the grenade's yellow band, sparkles where paint chips meet steep louver edges.
+- The first large sweep found 3 misses of one planted fault in 738 briefs: the grader tested too few points. Fixed; the three seeds and 414 further briefs were clean.
+- Waves D, E and F together: 40,000 random old requests gave the same output; 7,000 fresh briefs for the three D and F areas were clean. Exams: 7,768 of 7,768 on seeds 1371-1378, 5,656 of 5,656 faults caught.
+- Not proven: artist-made sculpts, rigged input (refused), any engine reading the detail maps, curvature maps.
+- 7 candidate lessons. No training, no new sources, tree unchanged.
+
+## 2026-12-26, waves D and F: hardware budgets and reference intake (user request)
+- New rules: `optimization.json`, `reference_intake.json`, `reference_manifest.schema.json`; request keys `hardware` and `shipping`. 3,000 random old requests gave the same output.
+- New graders: `grade_vram_compression`, `grade_runtime_budgets`, `grade_reference_pack`. New tools: `optimize_asset.py`, `curate_references.py`. Smoke check of 200 briefs per area only; the large sweep and the counted round come with wave E.
+- Our golden grenade, rifle and truck are over their texture budgets as PNG sources (16, 64, 64 MB) and fail shipping mode. BC7 would bring them inside (estimates from file data, no engine). They stay as they are.
+- Not proven: real KTX2 encoding (no official package installs here), frame rate, real memory, sharpness limits on real photos, that a picture's angle label is true.
+- 5 candidate lessons. No training, tree unchanged.
+- Next: high to low baking.
+
+## 2026-12-26, evening scheduled run
+- Batch 0015. Sources: 53 new over 14 tree branches, 489 in total, 10 leads, all 100 web calls used, 12 older ones read again. Seven pages first taken for new were already in the ledger.
+- Concepts: 69 updated, at least 2 per tree branch, and 7 new skills (tree version 16). 654 of 836 skills verified, 182 drafts.
+- Drills: 27 new, 184 in total, eleven clean rounds. Point tracking failed first: the average of checked points is still wrong, the median is right; the rule was corrected.
+- Real files: new `lab/file_checks.py`, 5 checks, all hold and each wrong way fails. Our rule "30% longer covers most languages" was wrong for short labels and is corrected.
+- Exams: practice round on seeds 1361-1368 without Godot, 4,432 of 4,432 passed and 3,488 of 3,488 broken twins caught. Not counted: Godot could not be installed, so no exam code was changed. Real programs: 19 PASS, 0 FAIL, 15 SKIPPED. Blind pictures: 12 of 12.
+- Training: round 13 refused (fast smooth curves up to 1.5% worse). Round 14 adopted: a third network answers only for rough movement, 1 to 2% better there and unchanged elsewhere, confirmed on fresh seeds. Updates and seeds are at a plateau. Not in the Godot script yet.
+- Examples: 322 added, 15,663 in total (2.10%), twelve Python packages as new sources, two of them Unreal tools. The 27 GitHub sources were not refreshed.
+- Harness: everyday words for 455 more skills, 13 to 21 of 40 sealed requests, none lost, adopted. `check-low-long-thumps` adopted (1,575 to 1,600 of 1,600). Six new candidate lessons.
+- Looked for missing skills in all 18 tree branches through the drafts and the new sources; new ones came in worlds, NPCs, gameplay and research. Nothing new was found in the others.
+- Merged with waves B and C, which were pushed while this ran; both sides kept. Their label rule asks for about 35% extra room; measured here, labels up to 10 letters need twice the width.
+- Shortfalls: see the batch. Next: bring that label rule in line; a run that may fetch Godot, to port the new predictor and add exam checks for story, interfaces and production; everyday requests from real users; a straight-line choice for dashes in the predictor.
+
 ## 2026-12-26, waves B and C: 2D, interface, movement, cameras, audio systems, feel, AI, economy, netcode (user request)
 - New rules: `2d_art.json`, `camera.json`, `ai_nav.json`, `economy_persistence.json`, `netcode.json`; more in `ui.json`, `animation.json`, `audio.json`, `gameplay.json`. 103 new fields; 50,000 random old requests gave the same output.
 - Seven new graders: `grade_2d_ui`, `grade_locomotion_camera`, `grade_audio_systems`, `grade_game_feel`, `grade_ai_contracts`, `grade_economy_save`, `grade_netcode_contracts`. About 13,000 fresh briefs before the counted round found one chance failure (a palette with the same color twice), fixed.

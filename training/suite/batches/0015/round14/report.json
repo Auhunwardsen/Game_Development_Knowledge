@@ -1,0 +1,948 @@
+{
+ "round": 14,
+ "frozen": [
+  "adopted pair (rounds 5 and 7)",
+  "round 13 network"
+ ],
+ "rule": "log cubic residual above the cut goes to the round 13 network",
+ "cut": -3.6,
+ "validation": {
+  "-3.6": {
+   "walk": [
+    0.999,
+    1.0014
+   ],
+   "walk shaky": [
+    0.9889,
+    0.9955
+   ],
+   "turning": [
+    0.9984,
+    1.0004
+   ],
+   "turning shaky": [
+    0.9838,
+    0.9905
+   ],
+   "varied": [
+    0.9977,
+    1.0009
+   ],
+   "varied shaky": [
+    0.9795,
+    0.9864
+   ],
+   "smooth": [
+    0.9999,
+    1.0006
+   ],
+   "smooth shaky": [
+    0.9882,
+    0.9926
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9772,
+    0.9844
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9819,
+    0.9882
+   ]
+  },
+  "-3.4": {
+   "walk": [
+    0.999,
+    1.0008
+   ],
+   "walk shaky": [
+    0.9904,
+    0.9965
+   ],
+   "turning": [
+    1.0,
+    1.0004
+   ],
+   "turning shaky": [
+    0.9865,
+    0.9925
+   ],
+   "varied": [
+    0.9994,
+    1.001
+   ],
+   "varied shaky": [
+    0.9815,
+    0.9879
+   ],
+   "smooth": [
+    0.9999,
+    1.0
+   ],
+   "smooth shaky": [
+    0.99,
+    0.9939
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9821,
+    0.9885
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9858,
+    0.991
+   ]
+  },
+  "-3.2": {
+   "walk": [
+    0.9991,
+    1.0006
+   ],
+   "walk shaky": [
+    0.9928,
+    0.9974
+   ],
+   "turning": [
+    1.0,
+    1.0002
+   ],
+   "turning shaky": [
+    0.9913,
+    0.996
+   ],
+   "varied": [
+    1.0,
+    1.001
+   ],
+   "varied shaky": [
+    0.9873,
+    0.993
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    0.9924,
+    0.9957
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9886,
+    0.9936
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9912,
+    0.9952
+   ]
+  },
+  "-3.0": {
+   "walk": [
+    0.999,
+    1.0
+   ],
+   "walk shaky": [
+    0.9955,
+    0.9984
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    0.9962,
+    0.9992
+   ],
+   "varied": [
+    1.0,
+    1.0007
+   ],
+   "varied shaky": [
+    0.9935,
+    0.9973
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    0.9962,
+    0.9986
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9946,
+    0.9979
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9958,
+    0.9986
+   ]
+  },
+  "-2.8": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    0.9987,
+    1.0002
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    0.9982,
+    1.0001
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    0.9973,
+    0.9992
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    0.9996,
+    1.0008
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9982,
+    1.0001
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9982,
+    0.9996
+   ]
+  },
+  "-2.6": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    0.9993,
+    1.0002
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    0.9997,
+    1.0003
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    0.9995,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    0.9998,
+    1.0001
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    0.9997,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9995,
+    0.9999
+   ]
+  },
+  "-2.4": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0001
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    0.9997,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0002
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0001
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    0.9999,
+    1.0
+   ]
+  },
+  "-2.2": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  },
+  "-2.0": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  },
+  "-1.8": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  },
+  "-1.6": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  },
+  "-1.4": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  },
+  "-1.2": {
+   "walk": [
+    1.0,
+    1.0
+   ],
+   "walk shaky": [
+    1.0,
+    1.0
+   ],
+   "turning": [
+    1.0,
+    1.0
+   ],
+   "turning shaky": [
+    1.0,
+    1.0
+   ],
+   "varied": [
+    1.0,
+    1.0
+   ],
+   "varied shaky": [
+    1.0,
+    1.0
+   ],
+   "smooth": [
+    1.0,
+    1.0
+   ],
+   "smooth shaky": [
+    1.0,
+    1.0
+   ],
+   "gentle": [
+    1.0,
+    1.0
+   ],
+   "gentle shaky": [
+    1.0,
+    1.0
+   ],
+   "carried": [
+    1.0,
+    1.0
+   ],
+   "carried shaky": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "validation_mean_ratio": 0.99314,
+ "test_seed": 1791000,
+ "test_tracks_per_style": 8000,
+ "tests": {
+  "walk": {
+   "rmse_m": {
+    "straight_line": 0.26146,
+    "pair": 0.19825,
+    "switch": 0.19836
+   },
+   "share_to_new_network": 0.014,
+   "switch_vs_pair_95ci": [
+    0.9999,
+    1.0013
+   ]
+  },
+  "vehicle": {
+   "rmse_m": {
+    "straight_line": 0.12351,
+    "pair": 0.06645,
+    "switch": 0.06645
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "skate": {
+   "rmse_m": {
+    "straight_line": 0.12483,
+    "pair": 0.09247,
+    "switch": 0.09247
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "dash": {
+   "rmse_m": {
+    "straight_line": 0.73134,
+    "pair": 0.77324,
+    "switch": 0.75595
+   },
+   "share_to_new_network": 0.49,
+   "switch_vs_pair_95ci": [
+    0.9754,
+    0.98
+   ]
+  },
+  "circling": {
+   "rmse_m": {
+    "straight_line": 0.35894,
+    "pair": 0.32439,
+    "switch": 0.3202
+   },
+   "share_to_new_network": 0.699,
+   "switch_vs_pair_95ci": [
+    0.9855,
+    0.9888
+   ]
+  },
+  "weaving": {
+   "rmse_m": {
+    "straight_line": 0.52622,
+    "pair": 0.38089,
+    "switch": 0.37985
+   },
+   "share_to_new_network": 0.004,
+   "switch_vs_pair_95ci": [
+    0.9958,
+    0.9985
+   ]
+  },
+  "npc_wander": {
+   "rmse_m": {
+    "straight_line": 0.09086,
+    "pair": 0.06964,
+    "switch": 0.06964
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "strafing": {
+   "rmse_m": {
+    "straight_line": 0.3999,
+    "pair": 0.28688,
+    "switch": 0.28738
+   },
+   "share_to_new_network": 0.02,
+   "switch_vs_pair_95ci": [
+    1.001,
+    1.0026
+   ]
+  },
+  "knockback": {
+   "rmse_m": {
+    "straight_line": 0.36961,
+    "pair": 0.33348,
+    "switch": 0.32995
+   },
+   "share_to_new_network": 0.216,
+   "switch_vs_pair_95ci": [
+    0.9867,
+    0.9921
+   ]
+  },
+  "spiral": {
+   "rmse_m": {
+    "straight_line": 0.1092,
+    "pair": 0.04365,
+    "switch": 0.04365
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "jittery_strafing": {
+   "rmse_m": {
+    "straight_line": 0.4549,
+    "pair": 0.39976,
+    "switch": 0.39752
+   },
+   "share_to_new_network": 0.47,
+   "switch_vs_pair_95ci": [
+    0.9925,
+    0.9963
+   ]
+  },
+  "peeking": {
+   "rmse_m": {
+    "straight_line": 0.26814,
+    "pair": 0.25691,
+    "switch": 0.25614
+   },
+   "share_to_new_network": 0.081,
+   "switch_vs_pair_95ci": [
+    0.9961,
+    0.9979
+   ]
+  },
+  "grappling": {
+   "rmse_m": {
+    "straight_line": 0.29871,
+    "pair": 0.22416,
+    "switch": 0.22416
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    0.9999,
+    1.0001
+   ]
+  },
+  "wall_slide": {
+   "rmse_m": {
+    "straight_line": 0.26299,
+    "pair": 0.26855,
+    "switch": 0.26565
+   },
+   "share_to_new_network": 0.128,
+   "switch_vs_pair_95ci": [
+    0.9861,
+    0.992
+   ]
+  },
+  "swinging": {
+   "rmse_m": {
+    "straight_line": 0.0858,
+    "pair": 0.06376,
+    "switch": 0.06376
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  },
+  "hopping": {
+   "rmse_m": {
+    "straight_line": 0.28396,
+    "pair": 0.32208,
+    "switch": 0.32086
+   },
+   "share_to_new_network": 0.197,
+   "switch_vs_pair_95ci": [
+    0.9948,
+    0.9976
+   ]
+  },
+  "orbiting": {
+   "rmse_m": {
+    "straight_line": 0.24306,
+    "pair": 0.09285,
+    "switch": 0.09285
+   },
+   "share_to_new_network": 0.0,
+   "switch_vs_pair_95ci": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "runs": 0,
+ "optimizer_updates": 0,
+ "adopt": true,
+ "wall_seconds": 23,
+ "confirmation": {
+  "test_seed": 2391000,
+  "switch_vs_pair_95ci": {
+   "walk": [
+    1.0,
+    1.0016
+   ],
+   "vehicle": [
+    1.0,
+    1.0
+   ],
+   "skate": [
+    1.0,
+    1.0
+   ],
+   "dash": [
+    0.9751,
+    0.9802
+   ],
+   "circling": [
+    0.9868,
+    0.9905
+   ],
+   "weaving": [
+    0.9944,
+    0.9984
+   ],
+   "npc_wander": [
+    1.0,
+    1.0
+   ],
+   "strafing": [
+    1.0012,
+    1.003
+   ],
+   "knockback": [
+    0.9882,
+    0.9936
+   ],
+   "spiral": [
+    1.0,
+    1.0
+   ],
+   "jittery_strafing": [
+    0.9921,
+    0.9958
+   ],
+   "peeking": [
+    0.9964,
+    0.9982
+   ],
+   "grappling": [
+    0.9998,
+    1.0
+   ],
+   "wall_slide": [
+    0.9865,
+    0.992
+   ],
+   "swinging": [
+    1.0,
+    1.0
+   ],
+   "hopping": [
+    0.994,
+    0.9969
+   ],
+   "orbiting": [
+    1.0,
+    1.0
+   ]
+  },
+  "adopt": true
+ }
+}

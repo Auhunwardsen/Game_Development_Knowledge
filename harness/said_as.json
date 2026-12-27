@@ -1,0 +1,49 @@
+{
+ "adopted": true,
+ "decision": "fixes 5 held-out briefs, breaks 0 (p=0.031)",
+ "near": 3,
+ "skills_with_words": [
+  532,
+  591
+ ],
+ "used_requests": {
+  "before": 294,
+  "after": 299,
+  "of": 342,
+  "fixed": 5,
+  "broke": 0,
+  "p": 0.03125
+ },
+ "sealed": {
+  "file": "sealed_requests_8.json",
+  "before": 25,
+  "after": 30,
+  "of": 44,
+  "first_three": [
+   12,
+   12
+  ],
+  "plain_search": 24,
+  "fixed": 5,
+  "broke": 0,
+  "p": 0.03125
+ },
+ "misses": [
+  "when five goons rush me they all swing at the same time and i die instantly",
+  "my smooth ball looks a bit different after another program cuts its faces",
+  "the robot helper keeps running the same command over and over and nothing changes",
+  "everyone gangs up on whoever is winning and it feels unfair but i want a free for all",
+  "i filmed my friend walking on my phone, what settings should i have used",
+  "from a clip on my phone, tell me the exact moment his shoe hits the floor",
+  "edges look jagged in unreal, which way of drawing should i pick",
+  "game hiccups every time i walk into a new part of the map",
+  "the boss talk keeps going even after i ran out of the room",
+  "i fixed one rule and broke three others without noticing",
+  "things shake and act weird because i made my house 5000 big",
+  "walking out of a dark tunnel the screen is all white",
+  "townspeople should remember that i stole from one of them",
+  "two players both think they opened the same chest first"
+ ],
+ "broken_used": [],
+ "broken_sealed": []
+}

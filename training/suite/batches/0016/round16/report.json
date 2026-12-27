@@ -1,0 +1,532 @@
+{
+ "round": 16,
+ "question": "radius that holds the true position 9 times out of 10",
+ "frozen": [
+  "rounds 5, 7 and 13 with the round 14 switch"
+ ],
+ "inputs": 37,
+ "training_samples": 768000,
+ "test_seed": 2700000,
+ "test_tracks_per_style": 6000,
+ "runs": 10,
+ "optimizer_updates": 520000,
+ "validation_baselines": {
+  "horizon": 0.046449,
+  "hindsight": 0.037442,
+  "linear": 0.033199
+ },
+ "updates_curve": {
+  "32000": 0.029484,
+  "64000": 0.029546
+ },
+ "seed_curve": [
+  0.029481,
+  0.02939,
+  0.02939,
+  0.02939
+ ],
+ "updates_plateau": true,
+ "seeds_plateau": true,
+ "selected": {
+  "hidden": 48,
+  "fine_updates": 32000,
+  "seed": 100,
+  "phase": "fine_tuning",
+  "val_pinball_m": 0.02939,
+  "shift": 0.00376,
+  "sha256": "3b1d13ed648d6a23d5b18cf98d4e320fa74c902486e7b80b69cb45181a53c79c"
+ },
+ "tests": {
+  "walk": {
+   "pinball_m": {
+    "horizon": 0.03509,
+    "hindsight": 0.03631,
+    "linear": 0.03534,
+    "network": 0.03187
+   },
+   "holds": {
+    "horizon": 0.945,
+    "hindsight": 0.876,
+    "linear": 0.874,
+    "network": 0.896
+   },
+   "mean_radius_m": 0.257,
+   "network_vs_linear_95ci": [
+    0.8914,
+    0.912
+   ],
+   "linear_vs_horizon_95ci": [
+    0.9856,
+    1.0286
+   ],
+   "network_vs_horizon_95ci": [
+    0.8927,
+    0.9227
+   ]
+  },
+  "vehicle": {
+   "pinball_m": {
+    "horizon": 0.03433,
+    "hindsight": 0.01259,
+    "linear": 0.01192,
+    "network": 0.00972
+   },
+   "holds": {
+    "horizon": 1.0,
+    "hindsight": 0.971,
+    "linear": 0.985,
+    "network": 0.957
+   },
+   "mean_radius_m": 0.129,
+   "network_vs_linear_95ci": [
+    0.8055,
+    0.8262
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3443,
+    0.3502
+   ],
+   "network_vs_horizon_95ci": [
+    0.2793,
+    0.2875
+   ]
+  },
+  "skate": {
+   "pinball_m": {
+    "horizon": 0.03257,
+    "hindsight": 0.01215,
+    "linear": 0.01112,
+    "network": 0.01301
+   },
+   "holds": {
+    "horizon": 1.0,
+    "hindsight": 0.94,
+    "linear": 0.944,
+    "network": 0.932
+   },
+   "mean_radius_m": 0.171,
+   "network_vs_linear_95ci": [
+    1.1559,
+    1.1843
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3373,
+    0.3449
+   ],
+   "network_vs_horizon_95ci": [
+    0.3948,
+    0.4041
+   ]
+  },
+  "dash": {
+   "pinball_m": {
+    "horizon": 0.23521,
+    "hindsight": 0.14021,
+    "linear": 0.14824,
+    "network": 0.13903
+   },
+   "holds": {
+    "horizon": 0.588,
+    "hindsight": 0.78,
+    "linear": 0.756,
+    "network": 0.776
+   },
+   "mean_radius_m": 0.657,
+   "network_vs_linear_95ci": [
+    0.9303,
+    0.9454
+   ],
+   "linear_vs_horizon_95ci": [
+    0.6212,
+    0.6395
+   ],
+   "network_vs_horizon_95ci": [
+    0.5818,
+    0.6004
+   ]
+  },
+  "circling": {
+   "pinball_m": {
+    "horizon": 0.04002,
+    "hindsight": 0.05826,
+    "linear": 0.03872,
+    "network": 0.03592
+   },
+   "holds": {
+    "horizon": 0.771,
+    "hindsight": 0.921,
+    "linear": 0.851,
+    "network": 0.873
+   },
+   "mean_radius_m": 0.462,
+   "network_vs_linear_95ci": [
+    0.9195,
+    0.9357
+   ],
+   "linear_vs_horizon_95ci": [
+    0.9552,
+    0.9799
+   ],
+   "network_vs_horizon_95ci": [
+    0.8869,
+    0.909
+   ]
+  },
+  "weaving": {
+   "pinball_m": {
+    "horizon": 0.05771,
+    "hindsight": 0.02615,
+    "linear": 0.02237,
+    "network": 0.02445
+   },
+   "holds": {
+    "horizon": 0.86,
+    "hindsight": 0.903,
+    "linear": 0.908,
+    "network": 0.851
+   },
+   "mean_radius_m": 0.351,
+   "network_vs_linear_95ci": [
+    1.0745,
+    1.1131
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3762,
+    0.4002
+   ],
+   "network_vs_horizon_95ci": [
+    0.4108,
+    0.4371
+   ]
+  },
+  "npc_wander": {
+   "pinball_m": {
+    "horizon": 0.03518,
+    "hindsight": 0.0142,
+    "linear": 0.01336,
+    "network": 0.01448
+   },
+   "holds": {
+    "horizon": 1.0,
+    "hindsight": 0.935,
+    "linear": 0.935,
+    "network": 0.94
+   },
+   "mean_radius_m": 0.149,
+   "network_vs_linear_95ci": [
+    1.0738,
+    1.0944
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3738,
+    0.3858
+   ],
+   "network_vs_horizon_95ci": [
+    0.406,
+    0.4173
+   ]
+  },
+  "strafing": {
+   "pinball_m": {
+    "horizon": 0.03974,
+    "hindsight": 0.06034,
+    "linear": 0.05934,
+    "network": 0.04854
+   },
+   "holds": {
+    "horizon": 0.883,
+    "hindsight": 0.825,
+    "linear": 0.812,
+    "network": 0.834
+   },
+   "mean_radius_m": 0.337,
+   "network_vs_linear_95ci": [
+    0.81,
+    0.8258
+   ],
+   "linear_vs_horizon_95ci": [
+    1.4723,
+    1.5135
+   ],
+   "network_vs_horizon_95ci": [
+    1.2065,
+    1.2378
+   ]
+  },
+  "knockback": {
+   "pinball_m": {
+    "horizon": 0.05483,
+    "hindsight": 0.0638,
+    "linear": 0.06159,
+    "network": 0.05767
+   },
+   "holds": {
+    "horizon": 0.823,
+    "hindsight": 0.834,
+    "linear": 0.827,
+    "network": 0.838
+   },
+   "mean_radius_m": 0.378,
+   "network_vs_linear_95ci": [
+    0.9285,
+    0.9443
+   ],
+   "linear_vs_horizon_95ci": [
+    1.1026,
+    1.1436
+   ],
+   "network_vs_horizon_95ci": [
+    1.0336,
+    1.0698
+   ]
+  },
+  "spiral": {
+   "pinball_m": {
+    "horizon": 0.03531,
+    "hindsight": 0.01189,
+    "linear": 0.01094,
+    "network": 0.00756
+   },
+   "holds": {
+    "horizon": 1.0,
+    "hindsight": 0.988,
+    "linear": 0.998,
+    "network": 0.991
+   },
+   "mean_radius_m": 0.111,
+   "network_vs_linear_95ci": [
+    0.687,
+    0.6961
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3079,
+    0.3115
+   ],
+   "network_vs_horizon_95ci": [
+    0.2129,
+    0.2154
+   ]
+  },
+  "jittery_strafing": {
+   "pinball_m": {
+    "horizon": 0.06,
+    "hindsight": 0.05747,
+    "linear": 0.0557,
+    "network": 0.05407
+   },
+   "holds": {
+    "horizon": 0.71,
+    "hindsight": 0.879,
+    "linear": 0.799,
+    "network": 0.831
+   },
+   "mean_radius_m": 0.507,
+   "network_vs_linear_95ci": [
+    0.9622,
+    0.9791
+   ],
+   "linear_vs_horizon_95ci": [
+    0.9135,
+    0.9434
+   ],
+   "network_vs_horizon_95ci": [
+    0.8882,
+    0.9135
+   ]
+  },
+  "peeking": {
+   "pinball_m": {
+    "horizon": 0.0288,
+    "hindsight": 0.03671,
+    "linear": 0.03848,
+    "network": 0.03846
+   },
+   "holds": {
+    "horizon": 0.964,
+    "hindsight": 0.829,
+    "linear": 0.827,
+    "network": 0.825
+   },
+   "mean_radius_m": 0.24,
+   "network_vs_linear_95ci": [
+    0.9913,
+    1.0079
+   ],
+   "linear_vs_horizon_95ci": [
+    1.31,
+    1.3622
+   ],
+   "network_vs_horizon_95ci": [
+    1.3096,
+    1.3615
+   ]
+  },
+  "grappling": {
+   "pinball_m": {
+    "horizon": 0.0323,
+    "hindsight": 0.0307,
+    "linear": 0.02762,
+    "network": 0.02767
+   },
+   "holds": {
+    "horizon": 0.945,
+    "hindsight": 0.892,
+    "linear": 0.901,
+    "network": 0.889
+   },
+   "mean_radius_m": 0.239,
+   "network_vs_linear_95ci": [
+    0.9924,
+    1.0113
+   ],
+   "linear_vs_horizon_95ci": [
+    0.8376,
+    0.8729
+   ],
+   "network_vs_horizon_95ci": [
+    0.8371,
+    0.8762
+   ]
+  },
+  "wall_slide": {
+   "pinball_m": {
+    "horizon": 0.05683,
+    "hindsight": 0.05606,
+    "linear": 0.05294,
+    "network": 0.05161
+   },
+   "holds": {
+    "horizon": 0.926,
+    "hindsight": 0.901,
+    "linear": 0.907,
+    "network": 0.92
+   },
+   "mean_radius_m": 0.282,
+   "network_vs_linear_95ci": [
+    0.9669,
+    0.9835
+   ],
+   "linear_vs_horizon_95ci": [
+    0.9145,
+    0.9486
+   ],
+   "network_vs_horizon_95ci": [
+    0.8945,
+    0.9216
+   ]
+  },
+  "swinging": {
+   "pinball_m": {
+    "horizon": 0.03403,
+    "hindsight": 0.00971,
+    "linear": 0.00896,
+    "network": 0.00663
+   },
+   "holds": {
+    "horizon": 1.0,
+    "hindsight": 0.974,
+    "linear": 0.985,
+    "network": 0.945
+   },
+   "mean_radius_m": 0.109,
+   "network_vs_linear_95ci": [
+    0.7331,
+    0.7464
+   ],
+   "linear_vs_horizon_95ci": [
+    0.2618,
+    0.2649
+   ],
+   "network_vs_horizon_95ci": [
+    0.193,
+    0.1966
+   ]
+  },
+  "hopping": {
+   "pinball_m": {
+    "horizon": 0.04695,
+    "hindsight": 0.07406,
+    "linear": 0.07016,
+    "network": 0.05828
+   },
+   "holds": {
+    "horizon": 0.843,
+    "hindsight": 0.75,
+    "linear": 0.766,
+    "network": 0.825
+   },
+   "mean_radius_m": 0.395,
+   "network_vs_linear_95ci": [
+    0.8239,
+    0.8374
+   ],
+   "linear_vs_horizon_95ci": [
+    1.4764,
+    1.5139
+   ],
+   "network_vs_horizon_95ci": [
+    1.2263,
+    1.257
+   ]
+  },
+  "orbiting": {
+   "pinball_m": {
+    "horizon": 0.03302,
+    "hindsight": 0.01697,
+    "linear": 0.01322,
+    "network": 0.0085
+   },
+   "holds": {
+    "horizon": 0.998,
+    "hindsight": 0.992,
+    "linear": 0.995,
+    "network": 0.974
+   },
+   "mean_radius_m": 0.143,
+   "network_vs_linear_95ci": [
+    0.6374,
+    0.6476
+   ],
+   "linear_vs_horizon_95ci": [
+    0.3965,
+    0.4044
+   ],
+   "network_vs_horizon_95ci": [
+    0.2545,
+    0.2602
+   ]
+  },
+  "zipline": {
+   "pinball_m": {
+    "horizon": 0.0331,
+    "hindsight": 0.01834,
+    "linear": 0.01692,
+    "network": 0.01515
+   },
+   "holds": {
+    "horizon": 0.992,
+    "hindsight": 0.933,
+    "linear": 0.952,
+    "network": 0.941
+   },
+   "mean_radius_m": 0.174,
+   "network_vs_linear_95ci": [
+    0.8805,
+    0.9093
+   ],
+   "linear_vs_horizon_95ci": [
+    0.4989,
+    0.5238
+   ],
+   "network_vs_horizon_95ci": [
+    0.4486,
+    0.4672
+   ]
+  }
+ },
+ "worst_upper_bound": 1.1843,
+ "lowest_share_held": 0.776,
+ "adopt": false,
+ "wall_seconds": 125,
+ "processes": 2
+}

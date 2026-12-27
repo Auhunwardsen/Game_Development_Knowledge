@@ -32,6 +32,8 @@ Quest graphs, branching outcomes, dialogue, recovery and persistence. Primary ca
 
 ## Checks
 `session/save_round_trip`, `voice/subtitle_starts_with_speech`, `voice/subtitle_readable`, `voice/lines_equal_loudness`. Engine lab `t_quests` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`. No check judges story quality.
+- A line mentions only what was seen on every way there; save facts by name, never by place in the level. [T] ([0016](../../training/suite/batches/0016/README.md))
+- Before a forced change of hero, show the new one with friends and in trouble (12 interviews). [D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: flags, trigger IDs, line IDs and voice files, rewards. Related: [level design](level-design-puzzles.md), [inventory](gameplay-progression-inventory.md), [UI](ui-ux-accessibility.md), [sound](sound-design-spatial-audio.md), [persistence](world-simulation-persistence.md).

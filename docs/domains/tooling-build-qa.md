@@ -44,6 +44,10 @@ All Tier A exams (`python3 exams/run.py`), Tier B with `--tier b` (SKIPPED when 
 
 - **[T]** Watch live numbers against the usual value for that hour, not a fixed limit, which fails at night.
 - **[D]** Unreal patches need the [named release version](https://dev.epicgames.com/documentation/unreal-engine/using-the-project-launcher-in-unreal-engine) of the shipped build, so create and keep it.
+- Decide rebuilds from file content, not dates: restored files keep old dates. [T, simulated] ([0015](../../training/suite/batches/0015/README.md))
+- Uneven screen recordings: convert by time stamps (`-vf fps=60`) before cutting. Spreading frames evenly moved picture and sound 0.4 to 0.9 s apart. [T] ([0015](../../training/suite/batches/0015/README.md))
+- Record in MKV or hybrid MP4: after a killed recording plain MP4 kept nothing, the others all but the last 1 to 4 s. Remux for editing, never encode again. [T] ([0016](../../training/suite/batches/0016/README.md))
+- Play logs: nothing before a yes, whole sessions instead of drawn events, minors off by default (`exams/run.py --file event_log FILE BRIEF.json`). [T] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). All areas depend on build IDs and test reports. Related: [performance](performance-streaming-lod.md), [persistence](world-simulation-persistence.md).

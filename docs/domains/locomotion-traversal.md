@@ -39,6 +39,7 @@ Build with `BPY_PYTHON exams/make_animations.py /tmp/loco/1 1`, grade with `pyth
 
 - **[T]** Stop clip: travel = speed x speed / (2 x braking) - speed x step time / 2, because the controller slows down before it moves. Without the last part exported clips ended about 5 cm off (`lab/asset_checks.py`).
 - **[T]** Crawl: opposite hand and knee move together, so the two supports form a diagonal under the body.
+- Climbing: hand and opposite foot as a pair, long arms, push from the legs, about 3 s a rung. People on ladders had three holds only 42 to 77% of the time. [D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Human animation skill](../../skills/human-animation/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md), [rigs](creatures-character-rigs.md), [stunts](cinematic-stunts.md), [environments](environments-architecture-terrain.md), [NPC navigation](npc-ai-navigation.md). Needed: requested speed, surface normal, step height, capsule size, leg length.

@@ -15,7 +15,6 @@ Menus, HUD, input, text, contrast, subtitles, motion and translation. Primary ca
 - Remap everything, avoid required holds or chords, at least 50% sensitivity range. [D] ([XAG 107](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107)) Remapping, subtitles and text size were most used by 230 disabled players. [D] ([study](https://arxiv.org/pdf/1805.11352))
 - Difficulty changes at any time without losing progress ([D](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/108)); vital cues use 2 senses, never color alone ([D](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)).
 - Add a view that prints what the screen reader would say (Ren’Py). [D] ([0009](../../training/suite/batches/0009/README.md))
-- Fake translations 30% longer cover most languages. [D] ([0009](../../training/suite/batches/0009/README.md))
 
 ## Across engines and text
 - Godot: Control focus neighbors, containers, `tr()`; Unreal: UMG/CommonUI, `FText`; Unity: UI Toolkit or uGUI. Screen reader support differs; test with a real one. [S]
@@ -32,6 +31,9 @@ Menus, HUD, input, text, contrast, subtitles, motion and translation. Primary ca
 
 ## Checks
 `voice/subtitle_readable`, `voice/subtitle_starts_with_speech`, `explosion/no_strobing`, `telegraph/shape_tells_them_apart`, `telegraph/visible_on_every_ground`. Engine lab `t_ui`, `t_dialog` in [`lab.gd`](../../lab/godot/lab.gd) via [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`.
+
+- Room for translated labels depends on the English length: up to 10 letters twice as wide, 11 to 20 about 1.7 times, 21 to 50 about 1.5, longer 1.3 to 1.4. Measured on 49,271 texts in 72 languages; 30% everywhere cut off a quarter of the short ones. [T] ([0015](../../training/suite/batches/0015/README.md))
+- Give shake, bob, blur, speed lines and moving backgrounds separate switches, plus the field of view. [D] ([0015](../../training/suite/batches/0015/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Needs: action names, state, string IDs. Related: [narrative](single-player-narrative.md), [inventory](gameplay-progression-inventory.md), [sound](sound-design-spatial-audio.md).

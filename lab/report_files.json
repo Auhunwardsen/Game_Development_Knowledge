@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-26",
+ "seed": 4242,
+ "checks": {
+  "gesture_lands_on_the_beat": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "fastest hand +2 ms from the pitch peak when the stroke starts 330 ms early, +327 ms when it starts on the word"
+  },
+  "wing_folds_on_the_way_up": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "76% of the force is left as lift when the span folds to 41%, -0% with a stiff wing"
+  },
+  "uneven_recording_keeps_sync": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "picture is -9 ms from the beep when frames keep their own times, +858 ms when they are spread evenly"
+  },
+  "live_database_restores": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "157 of 157 trades come back from the database's own backup, 0 from a plain copy of the open file"
+  },
+  "short_labels_need_the_most_room": {
+   "recommended": true,
+   "wrong_way": false,
+   "detail": "49271 texts in 72 languages: in the worst length group 95% fit with room by length, 72% with 30% extra everywhere. 95% need at most this many times the English length: {'1-10': 2.0, '11-20': 1.72, '21-30': 1.55, '31-50': 1.43, '51-70': 1.38, '71-400': 1.31}"
+  }
+ },
+ "skipped": [],
+ "failures": []
+}

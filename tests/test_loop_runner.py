@@ -120,7 +120,7 @@ class Runner(unittest.TestCase):
  def test_signal(s):
   for sig in (signal.SIGTERM,signal.SIGINT):
    s.agent(f'echo half > half.txt; sleep 88 & echo $! > "{s.d}/child"; touch "{s.d}/ready"; wait');(s.d/'ready').unlink(missing_ok=True)
-   p=subprocess.Popen(['bash','tools/run_auto_loop.sh'],cwd=s.r,env=s.env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+   p=subprocess.Popen(['bash','tools/run_auto_loop.sh'],cwd=s.r,env=s.env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,preexec_fn=lambda:signal.signal(signal.SIGINT,signal.SIG_DFL)) # tests started in the background inherit an ignored Ctrl-C, which bash cannot take back
    for _ in range(200):
     if (s.d/'ready').exists():break
     time.sleep(.05)

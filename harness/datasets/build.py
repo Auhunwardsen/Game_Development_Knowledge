@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The checked example set. Every example comes word for word from an openly licensed official source and can be traced to it.
-  build.py fetch SRC [--newest]     download the sources at their pinned versions (--newest: move the pins forward)
+  build.py fetch SRC [--newest]     download the sources at their pinned versions (--newest: move the pins forward; --packages: published packages only, for a session that may not read other Git repositories)
   build.py init SRC PER_BRANCH      first balanced set
   build.py grow SRC [PERCENT]       add at least PERCENT (default 2) new examples, in every tree branch that still has some
   build.py check                    rules that must always hold
@@ -30,7 +30,7 @@ def pools(S,have):
  import extract
  P=collections.defaultdict(list)
  for x in extract.pool(S):
-  if x['id'] not in have and not re.search(r'this this|deprecated|internal use|twisted',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
+  if x['id'] not in have and not re.search(r'this this|\b(the|a|an|its|return|base|task.s) this\b|deprecated|removed in v|internal use|internal version|twisted|@ivar|override (this|in)',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
  return {b:order(v) for b,v in P.items()}
 def note(before,D,left,missing=()):
  g=json.loads(G.read_text()) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,**({'not_downloaded':sorted(missing)} if missing else {}),sources={k:v['version'] for k,v in json.loads(SO.read_text()).items()}));G.write_text(json.dumps(g,indent=1)+'\n');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
@@ -56,9 +56,10 @@ def check():
  if any(not v.get('license') or not v.get('version') or not v.get('credit') for v in S.values()):e.append('source without license, version or credit')
  if g[-1]['total']!=n:e.append('growth log does not match the files')
  e+=[f"run {i+1} grew only {x['percent']}%" for i,x in enumerate(g) if i and x['percent']<MIN_GROWTH];return e
-def fetch(S,newest):
+def fetch(S,newest,packages=False):
  S=pathlib.Path(S);S.mkdir(parents=True,exist_ok=True);J=json.loads(SO.read_text())
  for k,v in J.items():
+  if packages and not v['repo'].startswith('pip:'):continue
   if k=='blender':print('blender: run BPY_PYTHON harness/datasets/extract_blender.py',S/'blender.jsonl');continue
   if v['repo'].startswith('pip:'): # a published package: unpacked and parsed, never installed or run
    n=v['repo'][4:].split('==')[0];w=S/'wheels'/n;w.mkdir(parents=True,exist_ok=True);subprocess.run([sys.executable,'-m','pip','download','-q','--no-deps','--only-binary',':all:','-d',str(w),n if newest else f"{n}=={v['version']}"],check=True)
@@ -69,7 +70,7 @@ def fetch(S,newest):
   r('fetch','-q','--depth','1','--filter=blob:none','origin','HEAD' if newest else v['version']);r('checkout','-q','FETCH_HEAD');v['version']=r('rev-parse','HEAD');print(k,v['version'][:9])
  SO.write_text(json.dumps(J,indent=1)+'\n')
 def main(a):
- if a[0]=='fetch':fetch(a[1],'--newest' in a)
+ if a[0]=='fetch':fetch(a[1],'--newest' in a,'--packages' in a)
  elif a[0]=='init':
   if G.exists():raise SystemExit('already started; use grow')
   P=pools(a[1],set());D={b:v[:int(a[2])] for b,v in P.items()};save(D);note(0,D,{b:len(P[b])-len(D[b]) for b in D})
