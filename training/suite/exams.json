@@ -528,6 +528,27 @@
    "caught": 3528,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1361",
+    "1362",
+    "1363",
+    "1364",
+    "1365",
+    "1366",
+    "1367",
+    "1368"
+   ],
+   "checks": 846,
+   "checks_with_broken_twins": 386,
+   "passed": 6768,
+   "graded": 6768,
+   "faults": 4976,
+   "caught": 4976,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1628,6 +1649,774 @@
    "passed": 8,
    "faults": 24,
    "caught": 24
+  },
+  "feel_shooter/feel_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "feel_shooter/input_buffer": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "feel_shooter/coyote_time": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_shooter/hit_stop": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_shooter/recoil_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 56,
+   "caught": 56
+  },
+  "feel_shooter/haptics": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_brawler/feel_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_brawler/input_buffer": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "feel_brawler/coyote_time": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "feel_brawler/hit_stop": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "feel_brawler/recoil_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_brawler/haptics": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "feel_at_limits/feel_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_at_limits/input_buffer": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_at_limits/coyote_time": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_at_limits/hit_stop": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_at_limits/recoil_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_at_limits/haptics": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/feel_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/input_buffer": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/coyote_time": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/hit_stop": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/recoil_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "feel_plain/haptics": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_guard/ai_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ai_guard/tree_shape": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "ai_guard/tree_can_fail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ai_guard/goap_plans": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_guard/nav_fits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "ai_guard/links_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ai_guard/perception_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ai_planner/ai_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_planner/tree_shape": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_planner/tree_can_fail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_planner/goap_plans": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "ai_planner/nav_fits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_planner/links_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ai_planner/perception_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ai_at_limits/ai_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/tree_shape": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/tree_can_fail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/goap_plans": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/nav_fits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/links_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_at_limits/perception_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/ai_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/tree_shape": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/tree_can_fail": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/goap_plans": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/nav_fits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/links_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ai_loops/perception_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_balance_sheet/economy_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "economy_balance_sheet/ttk_in_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "economy_balance_sheet/ttk_no_dominant": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "economy_balance_sheet/loot_weights": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "economy_balance_sheet/loot_rare_wait": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "economy_balance_sheet/economy_balance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "economy_balance_sheet/xp_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "economy_balance_sheet/migrates_forward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_balance_sheet/round_trip": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_balance_sheet/corruption_found": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_balance_sheet/unknown_fields_kept": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/economy_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/ttk_in_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/ttk_no_dominant": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/loot_weights": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/loot_rare_wait": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/economy_balance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/xp_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/migrates_forward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/round_trip": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/corruption_found": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "economy_at_limits/unknown_fields_kept": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/economy_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/ttk_in_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/ttk_no_dominant": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/loot_weights": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/loot_rare_wait": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/economy_balance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/xp_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_folder/migrates_forward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "save_folder/round_trip": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "save_folder/corruption_found": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "save_folder/unknown_fields_kept": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "save_first_version/economy_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/ttk_in_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/ttk_no_dominant": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/loot_weights": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/loot_rare_wait": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/economy_balance": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/xp_curve": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/migrates_forward": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/round_trip": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/corruption_found": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "save_first_version/unknown_fields_kept": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_shooter/net_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_shooter/tick_rates": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_shooter/bandwidth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "net_shooter/packet_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_shooter/tiers_ordered": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "net_shooter/prediction_schema": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "net_shooter/history_covers_rtt": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_shooter/lag_compensation": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_coop/net_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_coop/tick_rates": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_coop/bandwidth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_coop/packet_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_coop/tiers_ordered": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "net_coop/prediction_schema": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "net_coop/history_covers_rtt": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "net_coop/lag_compensation": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/net_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/tick_rates": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/bandwidth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/packet_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/tiers_ordered": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/prediction_schema": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/history_covers_rtt": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_at_limits/lag_compensation": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/net_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/tick_rates": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/bandwidth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/packet_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/tiers_ordered": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/prediction_schema": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/history_covers_rtt": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "net_slow_things/lag_compensation": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
   },
   "lod_set/triangle_budget": {
    "briefs": 8,
@@ -3698,6 +4487,960 @@
    "passed": 8,
    "faults": 0,
    "caught": 0
+  },
+  "sprite_atlas/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "sprite_atlas/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "sprite_atlas/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "sprite_atlas/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "sprite_atlas/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "tile_atlas/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "tile_atlas/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "tile_atlas/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "level_palette/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "level_palette/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "level_palette/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_screens/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_screens/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ui_screens/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "ui_screens/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "ui_screens/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_screens/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_screens/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_font/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 40,
+   "caught": 40
+  },
+  "ui_pack/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/atlas_inside": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/atlas_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_pack/autotile_complete": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/nine_slice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_pack/palette_locked": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/value_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/safe_zone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/focus_graph": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "ui_pack/text_expansion": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/text_size": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/touch_target": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "ui_pack/sdf_font": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "locomotion/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/blendspace_quadrants": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "locomotion/blendspace_no_holes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "locomotion/foot_locks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "locomotion/spring_stable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "locomotion/spring_damping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "locomotion/ragdoll_limits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "locomotion/arm_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/arm_collision": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/fov_kick": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/dof_pull": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/shake_limit": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "locomotion/rails_smooth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "camera_rig/blendspace_quadrants": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/blendspace_no_holes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/foot_locks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/spring_stable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/spring_damping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/ragdoll_limits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "camera_rig/arm_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "camera_rig/arm_collision": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "camera_rig/fov_kick": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "camera_rig/dof_pull": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "camera_rig/shake_limit": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "camera_rig/rails_smooth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "motion_pack/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/blendspace_quadrants": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "motion_pack/blendspace_no_holes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/foot_locks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/spring_stable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "motion_pack/spring_damping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/ragdoll_limits": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/arm_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/arm_collision": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "motion_pack/fov_kick": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/dof_pull": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/shake_limit": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "motion_pack/rails_smooth": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/vo_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "vo_batch/subtitles_in_sync": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "vo_batch/subtitles_readable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "vo_batch/vo_levels": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "vo_batch/stems_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/stems_same_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/stems_on_beat": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/segments_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/transitions_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/stinger_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/bus_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/events_in_banks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "vo_batch/ducking_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/vo_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/subtitles_in_sync": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/subtitles_readable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/vo_levels": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/stems_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "music_set/stems_same_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "music_set/stems_on_beat": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "music_set/segments_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "music_set/transitions_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "music_set/stinger_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "music_set/bus_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/events_in_banks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "music_set/ducking_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/known_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "middleware/vo_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/subtitles_in_sync": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/subtitles_readable": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/vo_levels": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/stems_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/stems_same_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/stems_on_beat": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/segments_whole_bars": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/transitions_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/stinger_length": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "middleware/bus_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "middleware/events_in_banks": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "middleware/ducking_valid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
   },
   "unity_pack/mask_map_channels": {
    "briefs": 8,

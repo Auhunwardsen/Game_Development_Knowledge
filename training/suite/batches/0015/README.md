@@ -29,7 +29,7 @@
 - 8 runs, 808,000 updates, three phases each, about 10 minutes on two cores for round 13 and under a minute for round 14.
 
 ## Exams, pictures and quiz
-- Practice round of the unchanged exam code, seeds 1361-1368, without the Godot checks: 554 checks, 4,432 of 4,432 passed, 3,488 of 3,488 broken twins caught. It is not counted.
+- Practice round of the unchanged exam code, seeds 1361-1368, without the Godot checks: 554 checks, 4,432 of 4,432 passed, 3,488 of 3,488 broken twins caught. It is not counted. Another session changed the exam code meanwhile (waves B and C) and ran its own counted round on the same seeds; this practice round belongs to the code before that.
 - Real programs: 19 PASS, 0 FAIL, 15 SKIPPED (Unreal, Godot, dxc).
 - Blind picture test: 12 of 12. The draw was easy: four of the twelve were the same movement.
 - Exact values: 34 of 40 from memory, 40 of 40 with the finder. Four quizzes together: 138 against 160 of 160.

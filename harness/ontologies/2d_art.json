@@ -1,0 +1,24 @@
+{
+ "id": "2d_art",
+ "schema_version": "1.0",
+ "section": "art2d",
+ "matches": "asset",
+ "fields": {
+  "art2d.atlas_padding_px": {"type": "int", "min": 0, "max": 64, "check": "headless"},
+  "art2d.atlas_extrude_px": {"type": "int", "min": 0, "max": 32, "check": "headless"},
+  "art2d.atlas_max_px": {"type": "int", "min": 64, "max": 16384, "check": "headless", "power_of_two": true},
+  "art2d.sprite_ppu": {"type": "number", "min": 1, "max": 4096, "check": "headless", "null": true},
+  "art2d.autotile_scheme": {"type": "enum", "values": ["blob_47", "wang_16"], "check": "headless", "null": true},
+  "art2d.bones2d_max": {"type": "int", "min": 1, "max": 1024, "check": "handoff"},
+  "art2d.palette_max_colors": {"type": "int", "min": 2, "max": 65536, "check": "headless", "null": true},
+  "art2d.palette_lock_delta_e_max": {"type": "number", "min": 0, "max": 100, "check": "headless"},
+  "art2d.value_steps_min": {"type": "int", "min": 2, "max": 16, "check": "headless"},
+  "art2d.silhouette_fill": {"type": "range", "min": 0, "max": 1, "check": "reviewer", "span_min": 0.01}
+ },
+ "defaults": {"set": {"atlas_padding_px": 2, "atlas_extrude_px": 1, "atlas_max_px": 4096, "sprite_ppu": 100, "autotile_scheme": "blob_47", "bones2d_max": 64, "palette_max_colors": null, "palette_lock_delta_e_max": 5, "value_steps_min": 3, "silhouette_fill": [0.15, 0.85]}, "status": "starting_point", "source": "own starting point, not checked in a finished asset. palette_max_colors null and autotile_scheme null = not graded. blob_47: corners count only when both neighbors are there. Delta E is CIEDE2000. value_steps_min counts lightness groups in a level sheet; silhouette_fill is for a reviewer: no file proves that a drawing reads well"},
+ "by_profile": {
+  "retro_ps1": {"set": {"atlas_max_px": 1024, "palette_max_colors": 256}, "status": "starting_point", "source": "own starting point: small sheets and one palette of 256 colors"},
+  "aaa_nanite": {"set": {"atlas_max_px": 8192}, "status": "starting_point", "source": "own starting point: large sheets"}
+ },
+ "rules": []
+}

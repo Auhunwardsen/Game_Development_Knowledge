@@ -21,14 +21,32 @@
   "animation.clips.*.frame_data.contact_frame": {"fixed": "it is the first active frame, equal to startup"},
   "animation.clips.*.frame_data.cancel_window": {"type": "window", "min": 0, "max": 10000, "null": true},
   "animation.clips.*.frame_data.root_motion_window": {"type": "window", "min": 0, "max": 10000, "null": true},
-  "animation.clips.*.frame_data.sfx_sync": {"type": "names", "keys": ["whoosh", "impact"], "values": ["notify", "confirmed_hit"]}
+  "animation.clips.*.frame_data.sfx_sync": {"type": "names", "keys": ["whoosh", "impact"], "values": ["notify", "confirmed_hit"]},
+  "animation.blendspace.axes": {"type": "list", "values": ["speed", "direction"], "check": "headless"},
+  "animation.blendspace.required": {"type": "list", "values": ["idle", "walk_f", "run_f", "walk_b", "strafe_l", "strafe_r"], "check": "headless"},
+  "animation.blendspace.gap_max": {"type": "number", "min": 0.01, "max": 1, "check": "headless"},
+  "animation.foot_ik.lock_speed_max_mps": {"type": "number", "min": 0, "max": 5, "check": "headless"},
+  "animation.foot_ik.release_s": {"type": "range", "min": 0, "max": 5, "check": "headless"},
+  "animation.spring.damping_ratio": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "animation.spring.step_factor_max": {"type": "number", "min": 0.01, "max": 2, "check": "headless"},
+  "animation.ragdoll.damping_min": {"type": "number", "min": 0, "max": 10, "check": "headless"},
+  "animation.aim_offset_deg": {"type": "sizes", "length": 2, "min": 0, "max": 180, "check": "handoff"},
+  "animation.turn_in_place_deg": {"type": "number", "min": 0, "max": 180, "check": "handoff"},
+  "animation.motion_matching_s_min": {"type": "number", "min": 1, "max": 100000, "check": "handoff", "null": true},
+  "animation.hit_reaction_blend_s": {"type": "range", "min": 0, "max": 5, "check": "handoff"}
  },
  "fallback": [
   {"id": "unknown_action", "set": {"loop": false, "seconds": 1, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
  ],
  "defaults": {"set": {"loop_gap_max_mm": 3, "notifies_file": "notifies.json"}, "status": "starting_point", "source": "resolver contract: a loop returns to frame 0 within 3 mm; events live in one file"},
- "by_profile": {},
+ "by_profile": {
+  "stylized_rpg": {"set": {"spring.damping_ratio": [0.25, 1.5]}, "status": "starting_point", "source": "own starting point: more overshoot"},
+  "retro_ps1": {"set": {"foot_ik.lock_speed_max_mps": 0.1}, "status": "starting_point", "source": "own starting point: low key rates slide more"},
+  "toy_plastic": {"set": {"spring.damping_ratio": [0.2, 1.5]}, "status": "starting_point", "source": "own starting point: bouncy"},
+  "aaa_nanite": {"set": {"foot_ik.lock_speed_max_mps": 0.03}, "status": "starting_point", "source": "own starting point: close cameras show a sliding foot"}
+ },
  "rules": [
+  {"id": "systems", "always": true, "set": {"blendspace.axes": ["speed", "direction"], "blendspace.required": ["idle", "walk_f", "run_f", "walk_b", "strafe_l", "strafe_r"], "blendspace.gap_max": 0.5, "foot_ik.lock_speed_max_mps": 0.05, "foot_ik.release_s": [0.05, 0.3], "spring.damping_ratio": [0.3, 1.5], "spring.step_factor_max": 1.0, "ragdoll.damping_min": 0.05, "aim_offset_deg": [90, 45], "turn_in_place_deg": 90, "motion_matching_s_min": null, "hit_reaction_blend_s": [0.05, 0.3]}, "status": "starting_point", "source": "blendspace, foot_ik, spring, ragdoll and the handoff fields are own starting points, not checked in a finished asset; spring.damping_ratio is for a declared spring, the ratio measured in a finished clip is reality_alignment.motion.clips.*.damping_ratio; motion_matching_s_min null = no database asked for"},
   {"id": "light_attack", "match": ["light attack", "quick attack", "attack", "slash", "jab", "punch", "stab"], "set": {"loop": false, "root_motion": true, "frame_data": {"fps": 60, "startup": 8, "active": 3, "recovery": 15, "cancel_after_active": 3, "sfx_sync": {"whoosh": "notify", "impact": "confirmed_hit"}}}, "status": "starting_point", "source": "docs/domains/fictional-game-combat-animation.md (6 to 12 frames of windup for a small move, 20 or more for a heavy one, at 60 fps); active, recovery and cancel frames are own starting points"},
   {"id": "heavy_attack", "match": ["heavy attack", "charged attack", "smash", "slam", "overhead swing"], "set": {"loop": false, "root_motion": true, "frame_data": {"fps": 60, "startup": 22, "active": 4, "recovery": 32, "cancel_after_active": 18, "sfx_sync": {"whoosh": "notify", "impact": "confirmed_hit"}}}, "status": "starting_point", "source": "docs/domains/fictional-game-combat-animation.md (6 to 12 frames of windup for a small move, 20 or more for a heavy one, at 60 fps); active, recovery and cancel frames are own starting points"},
   {"id": "idle", "match": ["idle", "breathe"], "set": {"loop": true, "seconds": 2, "root_motion": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},

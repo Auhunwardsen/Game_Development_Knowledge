@@ -11,7 +11,17 @@ Newest first. One entry per rerun, including runs that found nothing.
 - Examples: 322 added, 15,663 in total (2.10%), twelve Python packages as new sources, two of them Unreal tools. The 27 GitHub sources were not refreshed.
 - Harness: everyday words for 455 more skills, 13 to 21 of 40 sealed requests, none lost, adopted. `check-low-long-thumps` adopted (1,575 to 1,600 of 1,600). Six new candidate lessons.
 - Looked for missing skills in all 18 tree branches through the drafts and the new sources; new ones came in worlds, NPCs, gameplay and research. Nothing new was found in the others.
-- Shortfalls: see the batch. Next: a run that may fetch Godot, to port the new predictor and add exam checks for story, interfaces and production; everyday requests from real users; a straight-line choice for dashes in the predictor.
+- Merged with waves B and C, which were pushed while this ran; both sides kept. Their label rule asks for about 35% extra room; measured here, labels up to 10 letters need twice the width.
+- Shortfalls: see the batch. Next: bring that label rule in line; a run that may fetch Godot, to port the new predictor and add exam checks for story, interfaces and production; everyday requests from real users; a straight-line choice for dashes in the predictor.
+
+## 2026-12-26, waves B and C: 2D, interface, movement, cameras, audio systems, feel, AI, economy, netcode (user request)
+- New rules: `2d_art.json`, `camera.json`, `ai_nav.json`, `economy_persistence.json`, `netcode.json`; more in `ui.json`, `animation.json`, `audio.json`, `gameplay.json`. 103 new fields; 50,000 random old requests gave the same output.
+- Seven new graders: `grade_2d_ui`, `grade_locomotion_camera`, `grade_audio_systems`, `grade_game_feel`, `grade_ai_contracts`, `grade_economy_save`, `grade_netcode_contracts`. About 13,000 fresh briefs before the counted round found one chance failure (a palette with the same color twice), fixed.
+- They read neutral JSON, pictures and sound. Bank files of audio middleware and engine files are "not checkable", never a pass. A pass proves the declared numbers fit together, not that the game is fun, fair or fast.
+- Corrected in the plan: the camera probe was too small for its near clip; a fixed history margin is too short at low snapshot rates.
+- Known limits: very short labels can need far more than 35% extra room; a file can declare its own small network delay; voices in the tests are synthetic; no real font, atlas or recording was tested.
+- Exams: 6,768 of 6,768 on seeds 1361-1368, 4,976 of 4,976 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: optimization with reference intake, then high to low baking.
 
 ## 2026-12-26, wave A: characters, level pieces, scene light (user request)
 - New rules: `characters.json` (52 face shapes with Apple's names, hair, cloth), `environments.json` (grid kits, foliage, terrain, decals, broken pieces), `rendering.json` (lightmap, tone mapping, exposure, probes, shadows, distant groups).
