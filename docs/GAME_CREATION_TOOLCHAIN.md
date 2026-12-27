@@ -35,6 +35,17 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 - `UCX_` hulls and `_LOD0` to `_LOD2` meshes are all drawn. [`fps_slice_post_import.gd`](../lab/fps_slice/godot/fps_slice_post_import.gd) fixes names, looping, hulls and detail levels.
 - The glTF validator reports 0 errors on models with a turned socket, a fifth bone influence, no occlusion, a late clip or sunken wheels. Use it next to other checks.
 
+## From a short request to a graded material
+```sh
+echo '{"asset":"tactical_truck","genre":"tactical_fps"}' | python3 tools/resolve_spec.py - -o spec.json
+python3 tools/material_library.py IN.glb spec.json OUT --slots slots.json   # needs Blender
+python3 exams/grade_lookdev.py OUT/IN.glb spec.json
+python3 tools/contact_sheet.py OUT/IN.glb sheet.png                          # needs Blender
+```
+The same spec also grades the mesh: `exams/grade_uv_forensics.py`, `exams/grade_lod_chain.py` and `exams/grade_deformation_topology.py`, each with `FILE.glb spec.json`. A `.glb` holds triangles only, so put the source mesh beside it as `FILE.obj` (Y up) to have n-gons checked. Limits: `harness/ontologies/geometry.json`.
+
+A full example is `lab/lookdev/proof.py`. Then look at the sheet: the grader reads numbers, not beauty.
+
 ## Install the free tools
 Use a separate folder for applications and pin versions.
 

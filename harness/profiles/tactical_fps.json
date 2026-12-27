@@ -1,0 +1,20 @@
+{
+ "id": "tactical_fps",
+ "schema_version": "1.0",
+ "description": "Grounded first-person shooter with realistic, worn equipment.",
+ "styles": ["tactical_realistic", "tactical_fps"],
+ "rules": [
+  {"id": "style", "set": {"style": "tactical_realistic"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "triangles.weapon", "kinds": ["weapon"], "set": {"geometry.triangles_max": 18000}, "status": "tested", "source": "exams/grade_fps_slice.py"},
+  {"id": "triangles.throwable", "kinds": ["throwable"], "set": {"geometry.triangles_max": 3500}, "status": "tested", "source": "exams/grade_fps_slice.py"},
+  {"id": "triangles.vehicle", "kinds": ["vehicle"], "set": {"geometry.triangles_max": 25000}, "status": "tested", "source": "exams/grade_fps_slice.py"},
+  {"id": "triangles.prop", "kinds": ["prop"], "set": {"geometry.triangles_max": 5000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.environment", "kinds": ["environment"], "set": {"geometry.triangles_max": 20000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.character", "kinds": ["character"], "set": {"geometry.triangles_max": 30000}, "status": "starting_point", "source": "own starting point"},
+  {"id": "textures", "set": {"geometry.texture_px": 2048}, "status": "tested", "source": "exams/grade_fps_slice.py (rifle and truck; the grenade there uses 1024)"},
+  {"id": "geometry", "set": {"geometry.uv_sets_max": 2, "geometry.blend_modes_allowed": ["OPAQUE", "MASK", "BLEND"], "geometry.nanite": false, "geometry.lod_chain_required": true}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "animation", "set": {"animation.fps": 30, "animation.curve_style": "realistic"}, "status": "starting_point", "source": "exams/grade_fps_slice.py (tests clips at 30 fps; the curve style is a starting point)"},
+  {"id": "scene_lookdev", "set": {"scene_lookdev.lighting": "overcast sky light with one hard sun, exposure fixed", "scene_lookdev.atmosphere": "thin haze, dust near the ground", "scene_lookdev.shader_hints": ["subtle film tone curve", "no colored rim light"]}, "status": "starting_point", "source": "own starting point for a local engine session; never graded"}
+ ],
+ "by_class": []
+}

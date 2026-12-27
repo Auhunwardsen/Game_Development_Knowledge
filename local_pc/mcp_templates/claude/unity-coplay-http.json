@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "unity-coplay-http": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    }
+  }
+}

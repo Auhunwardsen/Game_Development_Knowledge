@@ -16,6 +16,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 | `learn_phrases.py`, `phrases.json` | Everyday wording: stored requests and a word list, tested on sealed requests. |
 | `compare.py`, `experiments/` | Matched agent trials with a plan saved first. |
 | `playbook.json` | One small entry per lesson, each tied to the failure it came from. |
+| `profiles/`, `ontologies/` | Numbers per genre and per kind of part, each with a status and a source. Read by `tools/resolve_spec.py`; most are starting points, not measured. |
 | `ablate.py` | Builds the same briefs with and without each lesson. |
 | `gate.py` | The arithmetic that decides. |
 | `evidence.jsonl`, `verify.py` | Seed, code fingerprint and outcome of each exam brief, with replay. |

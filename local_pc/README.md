@@ -1,0 +1,49 @@
+# Local PC: live editors and tools
+Optional. Nothing in this repository needs it, and nothing here installs or starts anything by itself. The paths were tested only with an imitated Windows folder layout, **not on a real Windows PC**. No server below was started here.
+
+## What is missing?
+```
+python local_pc/check_local_env.py                    # the small set: one engine, Blender, painting, sound, command line tools
+python local_pc/check_local_env.py --profile 3d-fps   # adds optional tools; also 3d-rpg, 2d-pixel, narrative, all
+```
+It only looks, and prints Installed or Missing with the install commands. Only the uv ID for winget is confirmed by its maker. For the others read what `winget show` says about the publisher first. Download pages for Aseprite, FMOD, Wwise and most tools could not be opened from here; they are the makers' usual addresses.
+
+## 1. MCP has two halves
+The agent starts or calls a **server**, and the server talks to an **add-on inside the editor**. Both must run. Copy the part you need from `mcp_templates/`:
+- Claude: merge a file from `claude/` into `.mcp.json` of your **game project**, not of this repository.
+- Codex: append a file from `codex/` to `~/.codex/config.toml`, or use `codex/commands.md`. The files are off until you set `enabled = true`.
+
+| Editor | Inside the editor | From |
+|---|---|---|
+| Blender | `uvx mcp-for-blender@2.7.0 install-addon`, then Edit > Preferences > Add-ons: enable `Interface: MCP for Blender`. In the 3D view press N, open its tab, start the server | [third party](https://github.com/ahujasid/blender-mcp), GPL-3.0-or-later |
+| Unity, Coplay | Package Manager > Add from git URL: `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main`, then Window > MCP for Unity. Unity 2021.3 or newer. `#main` moves; a release tag is safer | [third party](https://github.com/CoplayDev/unity-mcp), MIT |
+| Unity, official | Package `com.unity.ai.assistant`, Unity 6000.0 or newer, open beta. Approve the client in Edit > Project Settings > AI > Unity MCP. Cost not checked | [Unity](https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.7/manual/integration/unity-mcp-get-started.html) |
+| Godot | Nothing. Node.js 18 or newer; set `GODOT_PATH` to your Godot program | [third party](https://github.com/Coding-Solo/godot-mcp), MIT |
+| Unreal 5.9 | Edit > Plugins: `Unreal MCP` and `All Toolsets`, restart. Experimental. Check Editor Preferences > Agentic Workflows > Model Context Protocol > Auto Start Server | [Epic](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor) |
+
+The templates start `uvx` and `npx` through `cmd /c`, for Windows. If `uvx` is still not found, put the full path from `where uvx` in `command` and drop `/c` and `uvx`. On Linux or macOS drop `cmd /c`.
+
+**Safety**
+- These servers can run code in your editor and change your files. Blender's can run any Python. Save and commit your project first.
+- Use exactly the names and versions in the templates. Similar package names belong to other people, or to nobody yet.
+- Keep the addresses on `localhost` or `127.0.0.1`. The Unreal server has no login, so any program on your PC can use it.
+- Put no passwords or keys in these files.
+
+## 2. Turn on only 1 or 2 at a time
+Each server adds its tool list to every request, and each open editor takes graphics memory. Turn on what this session needs, then turn it off.
+
+The unattended loop (`tools/run_auto_loop.sh`) must not reach live editors. For Claude it ignores all MCP servers. For Codex keep `enabled = false`; for Gemini remove the servers first. It also resets its folder after a failed run, so give it a separate one:
+```
+git worktree add ../gdk-loop -b my-loop
+```
+
+## 3. Bugs you find in a live editor
+Write the failure into `harness/playbook.json` as **one** lesson with status `candidate`: `id`, `area`, `when` (words that describe the situation), `do` (the rule), `came_from` (what went wrong, editor and version). Never set `adopted` yourself; only the gate does. Then run `python3 tools/audit_repository.py`.
+
+## 4. Free starter assets
+- [Poly Haven](https://polyhaven.com/license): models, textures, skies. All CC0.
+- [Kenney](https://kenney.nl/assets): 2D, 3D, interface, sound. CC0.
+- [Quaternius](https://quaternius.com/): low-poly models. **Not all CC0**: each kit names its license, CC0 or its own QAL, which forbids reselling the kit.
+- [Freesound](https://freesound.org/): sounds. **The license differs per sound**, some forbid commercial use. Filter for CC0 and note the link and license of each sound.
+
+glTF files: the validator is a program from its [release page](https://github.com/KhronosGroup/glTF-Validator/releases). The npm package of that name is a library without a command.

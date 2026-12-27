@@ -10,12 +10,13 @@ def add_uv2(path,uv2):
 def lightmap_mesh(path,b,r,F=None):
  """A box whose first UVs repeat a tile on every side and whose second UVs give each side its own place."""
  v,f=box((-b['size_m'][0]/2,0,-b['size_m'][2]/2),(b['size_m'][0]/2,b['size_m'][1],b['size_m'][2]/2),2);n=9;T=b['lightmap_px'];gap=b['gap_px']+1;c=(T-4*gap)/3;q=np.array([[i/2,j/2] for i in range(3) for j in range(3)]);u1=np.tile(q*2,(6,1));u2=[]
+ e=v[f];A=np.linalg.norm(np.cross(e[:,1]-e[:,0],e[:,2]-e[:,0]),axis=1);D=np.array([A[f[:,0]//n==k].sum()**-.5 for k in range(6)]);thin=min(1,(.18*np.median(np.delete(D,4))/D[4])**2) # 18% of the usual detail, whatever the shape of the box
  for k in range(6):
   o=np.array([gap+(k%3)*(c+gap),gap+(k//3)*(c+gap)],float)
   if F=='islands_cross_by_two_texels' and k==1:o[0]-=gap+2
   if F=='islands_touch' and k%3:o[0]-=gap*(k%3)
   if F=='gap_one_texel_short' and k==1:o[0]-=2
-  u2.append((o+q*[c*(.03 if F=='one_face_squashed' and k==4 else 1),c])/T)
+  u2.append((o+q*[c*(thin if F=='one_face_squashed' and k==4 else 1),c])/T)
  pack(path,[dict(name='SM_Box',mesh=0)],[[dict(v=v,f=f,n=normals(v,f),uv=u1)]]);add_uv2(path,u1/2 if F=='copy_of_the_first_set' else np.concatenate(u2))
 def rig_clip(path,b,r,F=None):
  """A bone chain with four influences or fewer, and a clip from 0 to a whole number of frames."""

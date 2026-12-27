@@ -1,59 +1,60 @@
-"""The prompt picker, and the loop runner in a throwaway repository with a stand-in agent and stand-in gates."""
-import json,os,pathlib,subprocess,sys,tempfile,unittest
-root=pathlib.Path(__file__).resolve().parent.parent;sys.path.insert(0,str(root/'tools'))
+"""The prompt picker: modes, weights, cooldown and the text of every prompt. The loop runner has its own tests in test_loop_runner.py."""
+import collections,contextlib,importlib,io,json,pathlib,re,sys,tempfile,unittest
+root=pathlib.Path(__file__).resolve().parent.parent;sys.path[:0]=[str(root/'tools'),str(root/'exams'),str(root/'exams/twins')]
 import pick_random_prompt as P
+NONE=pathlib.Path('/no/such/history')
 class Picker(unittest.TestCase):
- def test_same_seed_same_prompt(self):
-  A=[P.build(s) for s in range(12)];self.assertEqual(A,[P.build(s) for s in range(12)]);self.assertGreater(len({a[0] for a in A}),6)
- def test_every_action_is_a_complete_prompt(self):
-  c=json.loads((root/'training/suite/concepts.json').read_text())
-  for a in P.ACTIONS:
-   i,k,t=P.build(5,action=a);self.assertEqual(k,a);self.assertIn(i,c);self.assertGreater(len(t),1500);self.assertNotIn('{seed}',t);self.assertEqual(t.split('\n')[0],'Skill: '+i)
-   for w in ('exactly 1 read-only sub-agent','.claude/agents/skill-researcher.md','start no other','only one who edits files','Do not open or change harness/benchmarks.json','Tier A','--sync','Do not commit, push'):self.assertIn(w,t)
- def test_picks_only_work_that_is_left(self):
-  C=P.candidates();self.assertTrue(C);t=json.loads((root/'training/suite/tree.json').read_text());kids={n['parent'] for n in t['nodes']};self.assertFalse({i for i,_ in C}&kids)
-  for b,x in (('rigging','rigging-and-animation'),('Audio and music','audio-and-music')):self.assertTrue(all(i.split('/')[1]==x for i,_ in P.candidates(b)) and P.candidates(b))
-  i=C[0][0];self.assertNotIn(i,[k for k,_ in P.candidates(exclude=[i])]);self.assertIsNone(P.shallow(dict(status='verified',concept='Under 5 cm.',test=''),True))
-  with self.assertRaises(SystemExit):P.build(1,'no such branch')
- def test_researcher_can_only_read(self):
-  t=(root/'.claude/agents/skill-researcher.md').read_text();tools=next(l for l in t.split('\n') if l.startswith('tools:'));self.assertFalse(set(tools[6:].replace(' ','').split(','))-{'Read','Grep','Glob','WebSearch','WebFetch'})
-class Loop(unittest.TestCase):
- def setUp(s):
-  s.t=tempfile.TemporaryDirectory();s.addCleanup(s.t.cleanup);s.d=pathlib.Path(s.t.name).resolve();s.r=s.d/'repo';s.bin=s.d/'bin';s.bin.mkdir()
-  F={'tools/run_auto_loop.sh':(root/'tools/run_auto_loop.sh').read_text(),'tools/pick_random_prompt.py':"import sys\nn=sys.argv[sys.argv.index('--seed')+1]\nprint(f'Skill: game-dev/b/s{n}\\nAction: spec\\ntext')\n",'tools/audit_repository.py':"import pathlib,sys\nsys.exit(pathlib.Path('bad').exists())\n",'harness/verify.py':'','harness/gate.py':'','harness/sync.py':'','harness/benchmarks.json':'{}\n','tests/__init__.py':'','tests/test_x.py':'import unittest\nclass T(unittest.TestCase):\n def test_a(s):pass\n','.gitignore':'__pycache__/\n'}
-  for k,v in F.items():p=s.r/k;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(v)
-  s.git('init','-q','-b','work');s.git('add','-A');s.git('commit','-qm','start')
- def git(s,*a):return subprocess.run(['git','-c','user.name=t','-c','user.email=t@localhost',*a],cwd=s.r,check=True,capture_output=True,text=True).stdout
- def loop(s,agent,*a):
-  for n in ('codex','claude','gemini'):p=s.bin/n;p.write_text('#!/usr/bin/env bash\ncat > /dev/null\nn=$(cat ../n 2>/dev/null || echo 0); echo $((n+1)) > ../n\n'+agent+'\n');p.chmod(0o755)
-  r=subprocess.run(['bash','tools/run_auto_loop.sh','--seed','1',*a],cwd=s.r,capture_output=True,text=True,env={**os.environ,'PATH':f"{s.bin}:{os.environ['PATH']}",'HOME':str(s.d)});return r.returncode,r.stdout+r.stderr
- def runs(s):return int((s.d/'n').read_text()) if (s.d/'n').exists() else 0
- def branches(s):return [b.strip(' *+') for b in s.git('branch').splitlines() if 'auto-loop/' in b]
- def clean_home(s,h):s.assertEqual((s.git('rev-parse','HEAD'),s.git('symbolic-ref','--short','HEAD').strip()),(h,'work'));s.assertEqual(s.git('status','--porcelain'),'');s.assertEqual(list(s.d.glob('repo-auto-loop-*')),[])
- def test_good_changes_are_committed_on_their_own_branch(s):
-  h=s.git('rev-parse','HEAD')
-  for a in ('codex','claude','gemini'):
-   n=len(s.branches());c,o=s.loop('echo $RANDOM$n >> note; sleep 1','--runs','2','--agent',a);s.assertEqual(c,0,o);s.assertIn('kept 2, undone 0',o);B=s.branches();s.assertEqual(len(B),n+1);s.clean_home(h)
-  s.assertEqual(len(s.git('log','--oneline',s.branches()[0]).splitlines()),3)
- def test_failures_are_undone_and_stop_the_loop(s):
-  h=s.git('rev-parse','HEAD')
-  for bad in ('touch bad','touch junk; exit 1','echo x > harness/benchmarks.json','echo x >> tests/test_x.py; touch new','echo pass > harness/gate.py','touch y; git add y; git -c user.name=t -c user.email=t@localhost commit -qm own'):
-   n=s.runs();c,o=s.loop(bad+'; sleep .4');s.assertEqual((c,s.runs()-n),(1,3),o);s.assertIn('stopped after 3 failures',o);s.clean_home(h)
- def test_a_success_resets_the_count(s):
-  c,o=s.loop('if [ $((n%3)) = 2 ]; then echo $n >> note; else touch bad; fi','--runs','7');s.assertEqual((c,s.runs()),(0,7),o);s.assertIn('kept 2, undone 5',o)
- def test_no_change_is_not_a_failure(s):c,o=s.loop('true','--runs','4');s.assertEqual(c,0);s.assertIn('unchanged 4',o);s.assertEqual(s.branches(),[])
- def test_the_users_files_survive(s):
-  """Work saved before or during the loop stays, whatever Git is told to show, and switching branches in the user's folder moves nothing."""
-  h=s.git('rev-parse','HEAD');s.git('config','status.showUntrackedFiles','no');(s.r/'before.txt').write_text('keep');(s.r/'tests/test_x.py').write_text('edited')
-  c,o=s.loop(f'echo keep > "{s.r}/during$n.txt"; git -C "{s.r}" switch -q main 2>/dev/null || git -C "{s.r}" switch -q -c main; touch bad');s.assertEqual(c,1,o);s.assertIn('undone 3',o)
-  for f in ('before.txt','during0.txt','during2.txt'):s.assertTrue((s.r/f).exists(),f)
-  s.assertEqual((s.r/'tests/test_x.py').read_text(),'edited');s.assertEqual(s.git('rev-parse','main'),h);s.assertEqual(s.git('rev-parse','work'),h)
- def test_a_changed_branch_stops_without_undo(s):
-  c,o=s.loop('touch mine; git switch -q -c other');s.assertEqual((c,s.runs()),(1,1),o);s.assertIn('Nothing was undone',o);s.assertTrue(list(s.d.glob('repo-auto-loop-*/mine')))
- def test_refusals(s):
-  s.assertEqual(s.loop('true','--agent','other')[0],2);s.assertEqual(s.loop('true','--runs','x')[0],2)
-  for b in ('main','master'):s.git('switch','-qc',b);c,o=s.loop('true');s.assertEqual(c,1);s.assertIn('refused',o)
-  s.assertEqual(s.runs(),0)
- def test_dry_run_changes_nothing(s):
-  (s.r/'mine.txt').write_text('keep');c,o=s.loop('touch bad','--dry-run','--runs','3');s.assertEqual((c,s.runs()),(0,0),o);s.assertEqual(o.count('Skill: '),3);s.assertEqual(s.git('status','--porcelain').strip(),'?? mine.txt')
+ @classmethod
+ def setUpClass(k):k.data=P.load()
+ def log(s,rows):t=tempfile.NamedTemporaryFile('w',suffix='.jsonl',delete=False);s.addCleanup(pathlib.Path(t.name).unlink);t.write('\n'.join(x if isinstance(x,str) else json.dumps(x) for x in rows)+'\n');t.close();return pathlib.Path(t.name)
+ def row(s,skill,outcome='pass'):return dict(skill=skill,mode='harden_draft',outcome=outcome)
+ def draw(s,seed,**k):return P.draw(seed,**{'path':NONE,'data':s.data,**k})[1:3]
+ def build(s,seed,**k):return P.build(seed,**{'path':NONE,'data':s.data,**k})
+ def test_same_seed_same_prompt(s):
+  h=s.log([s.row(P.candidates()[0][0],'timeout')]);A=[s.build(i,path=h) for i in range(12)];s.assertEqual(A,[P.build(i,path=h) for i in range(12)]);s.assertGreater(len({a[0] for a in A}),6)
+ def test_every_mode_is_a_complete_prompt(s):
+  Q={}
+  for m in P.MODES:
+   for seed in range(25):
+    i,k,t=s.build(seed,mode=m);Q[m]=Q.get(m,'')+t;s.assertEqual(k,m);s.assertIn(i,s.data[1]);s.assertEqual(t.split('\n')[:3],['Skill: '+i,'Action: '+m,'']);s.assertNotRegex(t,r'\{\w+\}|  +\(|: \n');s.assertLess(len(t),6500)
+    for w in ('exactly 1 read-only sub-agent','.claude/agents/skill-researcher.md','start no other','only one who edits files','Do not open or change harness/benchmarks.json','Tier A','--sync','Do not commit, push','about 12 minutes','never make a filler edit','exams/*.py','.gitignore','harness/verify.py','Skip the whole suite'):s.assertIn(w,t)
+    for x in re.findall(r'(?<![\w./])(?:tools|harness|exams|training|docs|agents|tests)/[\w/.-]+\.(?:py|md|json)',t):s.assertTrue('NAME' in x or (root/x).exists(),x)
+    for x in re.findall(r'tests\.(\w+)',t):s.assertTrue((root/f'tests/{x}.py').exists(),x)
+  for m,W in dict(harden_draft=('units and axis','pass or fail limit','Top 3 Failure Modes'),dirty_repair=('_dirty.py','repair()','candidate','answer key'),style_triple_engine=('UCX_','-col','DirectX','left-handed','scale 1.0','R metal, G occlusion, B detail, A smoothness','no Mask Map slot','notify','variations','chain',*P.STYLES),adversarial_twin=("EXPECT = 'missed'",'just past the limit'),retrieval_drill=('--brief','drill.py --write','said_as','undo')).items():
+   for w in W:s.assertIn(w,Q[m],m)
+ def test_picks_only_work_that_is_left(s):
+  C=P.candidates();s.assertTrue(C);t=s.data[0];kids={n['parent'] for n in t['nodes']}
+  for m in P.MODES:x=P.candidates(mode=m,data=s.data);s.assertTrue(x);s.assertEqual(x,sorted(x));s.assertFalse({i for i,_ in x}&kids)
+  for b,x in (('rigging','rigging-and-animation'),('Audio and music','audio-and-music')):s.assertTrue(all(i.split('/')[1]==x for i,_ in P.candidates(b)) and P.candidates(b))
+  i=C[0][0];s.assertNotIn(i,[k for k,_ in P.candidates(exclude=[i])]);s.assertIsNone(P.shallow(dict(status='verified',concept='Under 5 cm.',test=''),True))
+  for k in (dict(branch='no such branch'),dict(mode='style_triple_engine',branch='multiplayer'),dict(mode='dirty_repair',exclude=['game-dev/'+x for x in P.FAULTS.values()])):
+   with s.assertRaisesRegex(SystemExit,'no skill left'):s.draw(1,**k)
+  s.assertNotIn('style_triple_engine',{s.draw(i,branch='multiplayer')[0] for i in range(60)})
+ def test_mode_weights(s):
+  s.assertEqual(sum(P.MODES.values()),100);n=collections.Counter(s.draw(i)[0] for i in range(400))
+  for m,w in P.MODES.items():s.assertAlmostEqual(n[m]/400,w/100,delta=.08,msg=m)
+ def test_cooldown_and_its_limits(s):
+  D=[i for i,_ in P.candidates(mode='dirty_repair',data=s.data)];h=s.log([s.row(i) for i in D[:10]]);got={s.draw(i,mode='dirty_repair',path=h)[1] for i in range(80)};s.assertEqual(got,set(D[10:]))
+  few=s.log([s.row(D[0]),s.row(D[1]),s.row(D[2])]);left={s.draw(i,mode='dirty_repair',path=few,exclude=D[3:])[1] for i in range(20)};s.assertEqual(left,{D[0]}) # the window shrinks to 2; --exclude never gives way
+  s.assertEqual({s.draw(i,mode='dirty_repair',path=few,exclude=D[1:])[1] for i in range(5)},{D[0]})
+  free=s.log([s.row(D[0],o) for o in P.UNCOUNTED]);s.assertIn(D[0],{s.draw(i,mode='dirty_repair',path=free)[1] for i in range(80)})
+ def test_weak_branches_come_up_more(s):
+  a='game-dev/audio-and-music/x/y';share=lambda h:sum(P.domain(s.draw(i,mode='retrieval_drill',path=h)[1])=='audio-and-music' for i in range(300))
+  weak,strong=share(s.log([s.row(a,'gate_fail')]*50)),share(s.log([s.row(a)]*50));s.assertGreater(weak,strong*1.8);s.assertGreater(share(s.log([s.row(a,'timeout')]*50+[s.row(a)]*50)),0)
+ def test_bad_history_lines_are_ignored(s):
+  h=s.log(['','{','[]','3','null','{"skill":5,"mode":"x","outcome":"pass"}','{"skill":"a/b","mode":"x","outcome":"new"}','{"skill":"odd","mode":"x","outcome":"timeout"}','{"skill":"a","mode":["x"],"outcome":"pass"}','[' *100000]);H,bad=P.history(h);s.assertEqual((len(H),bad),(1,8));s.build(1,path=h);s.assertEqual(P.history(NONE),([],0))
+ def test_command_line(s):
+  def run(*a):
+   with contextlib.redirect_stdout(io.StringIO()) as o:P.main(['--seed','3','--history',str(NONE),*a])
+   return o.getvalue()
+  for old,new in P.ALIAS.items():s.assertEqual(run('--action',old,'--id'),run('--mode',new,'--id'));s.assertTrue(run('--action',old,'--id').strip().endswith(' '+new))
+  x=run('--id').split()[0];s.assertNotEqual(run('--exclude',x,'--id').split()[0],x);s.assertNotEqual(run('--exclude',x,'--exclude','y','--id').split()[0],x);s.assertEqual(run().split('\n')[0],'Skill: '+x)
+  with s.assertRaises(SystemExit),contextlib.redirect_stderr(io.StringIO()):run('--mode','other')
+ def test_tables_match_the_graders(s):
+  import run,_dirty
+  for a,K in P.OFFLINE.items():s.assertEqual(set(K),set(importlib.import_module('grade_'+a).GRADE),a)
+  s.assertFalse({'models','animations','audio','video'}&set(P.OFFLINE));s.assertFalse(set(run.AREAS)-set(P.OFFLINE)-{'models','animations','audio','video'},'a new area is missing in OFFLINE')
+  s.assertEqual(set(P.FAULTS),set(_dirty.POOL));s.assertEqual({'game-dev/'+x for x in P.FAULTS.values()},{i for i,_ in P.candidates(mode='dirty_repair',data=s.data)})
+ def test_researcher_can_only_read(s):
+  t=(root/'.claude/agents/skill-researcher.md').read_text();tools=next(l for l in t.split('\n') if l.startswith('tools:'));s.assertFalse(set(tools[6:].replace(' ','').split(','))-{'Read','Grep','Glob','WebSearch','WebFetch'});s.assertLessEqual(len(t),900);s.assertIn('agents/roles/',t)
 if __name__=='__main__':unittest.main()

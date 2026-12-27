@@ -1,0 +1,15 @@
+{
+ "id": "ui",
+ "schema_version": "1.0",
+ "section": "ui",
+ "fields": {
+  "ui.safe_margin_fraction": {"type": "number", "min": 0, "max": 0.25},
+  "ui.anchor": {"type": "enum", "values": ["nearest_corner", "nearest_edge", "center"]},
+  "ui.text_contrast_min": {"type": "number", "min": 1, "max": 21},
+  "ui.text_px_min_1080p": {"type": "int", "min": 1, "max": 400},
+  "ui.text_px_min_1080p_console": {"type": "int", "min": 1, "max": 400}
+ },
+ "defaults": {"set": {"safe_margin_fraction": 0.05, "anchor": "nearest_corner", "text_contrast_min": 4.5, "text_px_min_1080p": 18, "text_px_min_1080p_console": 26}, "status": "starting_point", "source": "docs/domains/ui-ux-accessibility.md (documented there: contrast: WCAG 2.2; text size: Xbox Accessibility Guideline 101); docs/CONCEPTS.md Responsive Layouts (margin and anchor, a draft)"},
+ "by_profile": {},
+ "rules": []
+}

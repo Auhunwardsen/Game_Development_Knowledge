@@ -1,0 +1,5 @@
+# Epic's own experimental plugin for Unreal 5.9. The editor must be open.
+# Off by default, so the unattended loop never reaches a live editor. Set enabled = true for a live session, then turn it off again.
+[mcp_servers.unreal]
+enabled = false
+url = "http://127.0.0.1:8000/mcp"

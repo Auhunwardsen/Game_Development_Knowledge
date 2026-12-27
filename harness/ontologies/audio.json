@@ -1,0 +1,35 @@
+{
+ "id": "audio",
+ "schema_version": "1.0",
+ "section": "audio",
+ "matches": "sound",
+ "fields": {
+  "audio.sample_rate_hz": {"type": "enum", "values": [44100, 48000, 96000]},
+  "audio.true_peak_max_dbtp": {"type": "number", "min": -60, "max": 0},
+  "audio.formats": {"type": "list", "values": ["wav", "ogg"]},
+  "audio.sounds.*.kind": {"type": "enum", "values": ["one_shot_3d", "loop_3d", "ui", "ambience", "music_loop", "full_mix"]},
+  "audio.sounds.*.channels": {"type": "enum", "values": ["mono", "stereo"]},
+  "audio.sounds.*.loudness_lufs": {"type": "number", "min": -70, "max": 0, "null": true},
+  "audio.sounds.*.loudness_tolerance_lu": {"type": "number", "min": 0.1, "max": 20, "null": true},
+  "audio.sounds.*.gapless": {"type": "bool"}
+ },
+ "fallback": [
+  {"id": "unknown_sound", "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ],
+ "defaults": {"set": {"sample_rate_hz": 48000, "true_peak_max_dbtp": -1.0, "formats": ["wav", "ogg"]}, "status": "tested", "source": "exams/grade_fps_slice.py; docs/domains/sound-design-spatial-audio.md; MP3 adds silence at the ends, so it is left out"},
+ "by_profile": {},
+ "rules": [
+  {"id": "one_shot", "match": ["shot", "click", "explode", "explosion", "impact", "hit", "footstep", "step", "pull", "pin pull", "whoosh", "sfx", "door", "reload", "jump", "land", "swing"], "set": {"kind": "one_shot_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "loop", "match": ["loop", "engine", "hum", "motor"], "rank": 1, "set": {"kind": "loop_3d"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "ui", "match": ["ui", "menu", "button", "hover", "notification"], "rank": 2, "set": {"kind": "ui"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "ambience", "match": ["ambience", "ambient", "amb", "wind", "rain", "forest"], "rank": 2, "set": {"kind": "ambience"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "music", "match": ["music", "mus", "theme", "song"], "rank": 2, "set": {"kind": "music_loop"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "mix", "match": ["mix", "master", "trailer", "cutscene"], "rank": 2, "set": {"kind": "full_mix"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "class.one_shot_3d", "set": {"channels": "mono", "loudness_lufs": null, "loudness_tolerance_lu": null, "gapless": false}, "status": "tested", "source": "exams/grade_fps_slice.py (mono, peak only; a sound under 0.4 s has no loudness value)"},
+  {"id": "class.loop_3d", "set": {"channels": "mono", "loudness_lufs": -18, "loudness_tolerance_lu": 0.5, "gapless": true}, "status": "tested", "source": "exams/grade_fps_slice.py (engine loop at -18 LUFS within 0.5)"},
+  {"id": "class.ui", "set": {"channels": "mono", "loudness_lufs": null, "loudness_tolerance_lu": null, "gapless": false}, "status": "starting_point", "source": "own starting point; 48 kHz, mono for 3D one shots and stereo for music follow docs/domains/sound-design-spatial-audio.md"},
+  {"id": "class.ambience", "set": {"channels": "stereo", "loudness_lufs": -18, "loudness_tolerance_lu": 1, "gapless": true}, "status": "starting_point", "source": "own starting point; 48 kHz, mono for 3D one shots and stereo for music follow docs/domains/sound-design-spatial-audio.md"},
+  {"id": "class.music_loop", "set": {"channels": "stereo", "loudness_lufs": -18, "loudness_tolerance_lu": 1, "gapless": true}, "status": "starting_point", "source": "own starting point; 48 kHz, mono for 3D one shots and stereo for music follow docs/domains/sound-design-spatial-audio.md"},
+  {"id": "class.full_mix", "set": {"channels": "stereo", "loudness_lufs": -16, "loudness_tolerance_lu": 1, "gapless": false}, "status": "tested", "source": "exams/make_audio.py; docs/domains/sound-design-spatial-audio.md (within 1 LU of the target)"}
+ ]
+}

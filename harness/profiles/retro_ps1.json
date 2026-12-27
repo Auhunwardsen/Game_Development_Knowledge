@@ -1,0 +1,24 @@
+{
+ "id": "retro_ps1",
+ "schema_version": "1.0",
+ "description": "Low-polygon look of 1990s consoles.",
+ "styles": ["retro_ps1"],
+ "rules": [
+  {"id": "style", "set": {"style": "retro_ps1"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "triangles.weapon", "kinds": ["weapon"], "set": {"geometry.triangles_max": 500}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.throwable", "kinds": ["throwable"], "set": {"geometry.triangles_max": 150}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.vehicle", "kinds": ["vehicle"], "set": {"geometry.triangles_max": 800}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.prop", "kinds": ["prop"], "set": {"geometry.triangles_max": 200}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.environment", "kinds": ["environment"], "set": {"geometry.triangles_max": 600}, "status": "starting_point", "source": "own starting point"},
+  {"id": "triangles.character", "kinds": ["character"], "set": {"geometry.triangles_max": 700}, "status": "starting_point", "source": "own starting point"},
+  {"id": "textures", "set": {"geometry.texture_px": 128}, "status": "starting_point", "source": "own starting point"},
+  {"id": "geometry", "set": {"geometry.uv_sets_max": 1, "geometry.blend_modes_allowed": ["OPAQUE", "MASK", "BLEND"], "geometry.nanite": false, "geometry.lod_chain_required": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "one_material", "kinds": ["environment"], "set": {"material_mode": "single_asset_orm"}, "status": "starting_point", "source": "one UV set and one small picture per asset"},
+  {"id": "animation", "set": {"animation.fps": 15, "animation.curve_style": "stepped"}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "scene_lookdev", "set": {"scene_lookdev.lighting": "vertex light, no soft shadows", "scene_lookdev.atmosphere": "short fog that hides the draw distance", "scene_lookdev.shader_hints": ["nearest texture filter", "affine texture mapping", "vertex snapping", "ordered dither"]}, "status": "starting_point", "source": "own starting point for a local engine session; never graded"}
+ ],
+ "by_class": [
+  {"id": "flat_maps", "classes": ["metal", "painted", "tire", "polymer", "stone", "wood", "unknown"], "set": {"preset": "stylized_matte", "roughness_rule": "smooth_intentional", "roughness_std_min": 0, "normal_required": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"},
+  {"id": "flat_glass", "classes": ["glass"], "set": {"normal_required": false}, "status": "starting_point", "source": "own starting point, not checked in a finished asset"}
+ ]
+}

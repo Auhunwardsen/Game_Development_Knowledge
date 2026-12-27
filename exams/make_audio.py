@@ -2,7 +2,7 @@
 import json,os,pathlib,sys
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter,sosfilt
+from scipy.signal import butter,resample_poly,sosfilt
 from scipy.ndimage import minimum_filter1d
 SR=48000
 OFF=lambda lesson:lesson in os.environ.get('DROP_LESSON','').split(',')
@@ -12,7 +12,12 @@ def save(p,x):wavfile.write(p,SR,np.round(np.clip(np.asarray(x),-1,1)*32767).ast
 def fade(x,a=.002,b=.02):x=x.copy();i,j=int(a*SR),int(b*SR);x[:i]*=np.linspace(0,1,i);x[-j:]*=np.linspace(1,0,j);return x
 def impact(r,b,F=None):
  n=int(1.4*SR);t=np.arange(n)/SR;f=b['pitch_hz'];click=filt(r.normal(size=n),1500,'highpass')*env(n,.0005,.006 if OFF('bright-attack') else .012);body=np.sin(2*np.pi*(f*t+f*.6*.03*(1-np.exp(-t/.03))))*env(n,.002,b['decay_s'])
- ring=sum(np.sin(2*np.pi*f*k*t)*env(n,.001,b['decay_s']/k)/k for k in (3.7,6.3,9.1))*.5;tail=filt(r.normal(size=n),[200,5000],'bandpass')*env(n,.02,.28)*.12;x=(.8 if OFF('bright-attack') else 1.1)*click/abs(click).max()+.7*body+.35*ring+tail
+ ring=sum(np.sin(2*np.pi*f*k*t)*env(n,.001,b['decay_s']/k)/k for k in (3.7,6.3,9.1))*.5;tail=filt(r.normal(size=n),[200,5000],'bandpass')*env(n,.02,.28)*.12;c=click/abs(click).max();x=(.8 if OFF('bright-attack') else 1.1)*c+.7*body+.35*ring+tail
+ q=np.fft.rfftfreq(n,1/SR)>1000;hi=lambda y:(lambda p:p[q].sum()/p.sum())(abs(np.fft.rfft(y))**2)
+ if not OFF('check-low-long-thumps'):
+  for _ in range(40): # long, low bodies need a louder click to be heard on a phone
+   if hi(x)>.05:break
+   x=x+.05*c
  if F=='bass_only':x=filt(x,150,'lowpass',4)
  if F=='slow_attack':x=x*np.minimum(1,t/.08)
  x=fade(x/abs(x).max()*.8)
@@ -46,9 +51,9 @@ def music(r,b,F=None):
   for k in range(4):put(1,T+k*beat,.2*tone(hz(c,-1),beat*.9,.005,.3))
   for k in range(4):n=int(.1*SR);put(2,T+k*beat,.35*np.sin(2*np.pi*60*np.arange(n)/SR)*env(n,.001,.05) if k%2==0 else .16*filt(r.normal(size=n),1800,'highpass')*env(n,.001,.03))
   m=[int(x)+(bar%4 if bar<4 else 0) for x in b['motif']];m=[(m[0]+m[1]-x) if F=='motif_is_lost' and bar==2 else x for x in m];R=[0,1,2,3] if bar%2==0 else [0,.5,1,2.5]
-  for x,at in zip(m,R):
+  for x,at,to in zip(m,R,R[1:]+[R[-1]+1.4]):
    f=hz(x,1)*(2**(1/12) if F=='wrong_notes' and bar%2 else 1)
-   for e,w in ((0,1),(.75,.35),(1.5,.15)):put(3,T+(at+e)*beat,.16*w*tone(f,beat*1.4,.004,.35))
+   for e,w in ((0,1),(.75,.35),(1.5,.15)):put(3,T+(at+e)*beat,.16*w*tone(f,beat*(1.4 if e else min(1.4,to-at)),.004,.35)) # one voice: a note stops when the next begins, or it hides it
  if F=='drums_late':S[2]=np.roll(S[2],int(.045*SR))
  x=S[:,:N].copy()
  if F!='tail_cut_at_loop':x+=S[:,N:]
@@ -74,8 +79,8 @@ def mix(r,b,F=None):
   S*=10**((b['target_lufs']-G.loudness(S.sum(1))[0])/20)
   if OFF('limit-whole-mix'):pk=G.loudness(S.sum(1))[1];S[:,2]=np.clip(S[:,2],-1,1) if pk<=-1 else np.sign(S[:,2])*np.minimum(abs(S[:,2]),abs(S[:,2]).max()*10**(-pk/20-.09))
   elif F!='no_headroom':
-   # limit the whole mix together: limiting only the effects flattened loud and quiet ones to the same level
-   need=np.minimum(1,.72/np.maximum(abs(S.sum(1)),1e-6));w=480;low=minimum_filter1d(need,2*w);S*=np.convolve(np.pad(low,w,'edge'),np.ones(w)/w,'same')[w:-w,None]
+   # limit the whole mix together: limiting only the effects flattened loud and quiet ones to the same level; peaks between the samples count too
+   hot=abs(resample_poly(S.sum(1),4,1)).reshape(-1,4).max(1);need=np.minimum(1,.78/np.maximum(np.maximum(hot,np.roll(hot,1)),1e-6));w=480;low=minimum_filter1d(need,2*w);S*=np.convolve(np.pad(low,w,'edge'),np.ones(w)/w,'same')[w:-w,None]
  if F=='too_loud':S*=2
  return S
 def spatial(r,b,F=None):

@@ -1,6 +1,34 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, UV, LOD chain and bend topology graders (user request)
+- `exams/grade_uv_forensics.py` (padding, overlap, stretch, density), `exams/grade_lod_chain.py` (levels, triangles, bounds, outline, slots) and `exams/grade_deformation_topology.py` (loops, quads, poles, pinching, pose test, optional `.obj` cage). Limits come from `harness/ontologies/geometry.json` per genre and kind.
+- Golden and re-textured shooter files: all UV checks pass. Two misses stay open: the rifle keeps 16% at its last LOD step (35 to 60% asked), and the truck loses 10% of its bounds at LOD2 because the aerial is gone. Report: `lab/report_mesh_forensics.json`.
+- Differences from the request: n-gons cannot be seen in a `.glb`, so they need the source mesh beside it, otherwise "not checkable"; poles are counted after the quads are rebuilt; exact shared charts are allowed and reported.
+- Checked twice: a near-limit outline score is measured again at a higher resolution. Separate code gave the same verdict for the rifle.
+- Bend limits come from generated limbs and Blender-made bodies. A plausible Blender body with 7 edges at the hip fails. No artist-made character was tested.
+- Exams: 2,480 of 2,480 on seeds 1331-1338, 2,624 of 2,624 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: rebuild the rifle's and truck's last LOD, try an artist-made character, first import in Unreal 5.9.
+
+## 2026-12-26, spec resolver, material library, look-dev grader (user request)
+- `tools/resolve_spec.py` turns a short request into a full spec from 5 genre profiles and 8 ontologies; every value names its rule. Most numbers are starting points, not measured.
+- `tools/material_library.py` bakes 7 material presets in Blender, `tools/contact_sheet.py` draws six panels, `exams/grade_lookdev.py` grades each slot against the spec (24 checks, 22 broken twins).
+- Proof: golden grenade and truck re-textured at 1024 px; all checks pass, rig, clips and triangles unchanged, results in `lab/lookdev/`. The golden files themselves were not changed; they would fail the new color rule (dark parts under sRGB 30).
+- Changed from the request because tests showed it cannot work: every color is baked as emission (the plain bake is also wrong for non-metals); the Unity mask map is a separate picture; -18 LUFS is for loops only; the clean paint spread limit is 0.03.
+- Weak: truck glass looks flat, truck grain is coarse at 1024 px, wear is not placed by use. Nothing was opened in an engine.
+- Exams: 1,792 of 1,792 on seeds 1321-1328, 2,304 of 2,304 faults caught. 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: UV, LOD chain and bend topology graders.
+
+## 2026-12-26, loop runner v2, Unity check, local PC setup (user request)
+- `tools/run_auto_loop.sh` v2 works in place, with a lock, time limits, limits on changed files and deleted lines, retries for rate limits, `logs/STOP_LOOP`, and a saved copy in Git before every undo. A run without a change counts as a failure, as the user asked. The 25 runs were not started.
+- `tools/pick_random_prompt.py`: five weighted kinds of task, a 10-run pause per skill, more weight on areas that failed lately. `tools/loop_dashboard.py` reads the history.
+- `exams/grade_unity.py`: HDRP mask map channels and applied scale, 2 broken twins. No Unity was run. Twins made by the loop go in `exams/twins/`.
+- `local_pc/`: settings for Blender, Unity, Godot and Unreal 5.9 servers, and a read-only tool check. Tested with an imitated Windows layout, not on a real PC; no server was started.
+- Chance failures found and fixed in our own makers: overlapping melody notes (56 of 4,000 briefs), low impacts too dull (47 of 4,000), a mix over its true peak (1 of 40), a planted UV fault that was not always one (2.5%). The limits stayed the same.
+- Exams: a first round on seeds 1301-1308 missed 2 of 2,128 faults (that UV one) and was not counted. After the fix: 1,600 of 1,600 on seeds 1311-1318, 2,128 of 2,128 caught.
+- 4 candidate lessons. No training, no new sources, tree unchanged.
+- Next: spec resolver and look-dev, then mesh graders.
+
 ## 2026-12-26, shooter asset pack (user request)
 - New golden pack in `exams/golden/fps_slice`: rifle, grenade, truck and five sounds, with a grader, 26 broken twins and a Godot import script. Report: `lab/report_fps_slice.json`.
 - Result: 36 of 36 model checks and 18 of 18 sound checks pass; 26 of 26 twins fail the check meant for them. Blender, Godot, the glTF validator, FFmpeg and SoX pass. Unreal: `SKIPPED (UE_ROOT not available)`.

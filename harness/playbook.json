@@ -485,7 +485,7 @@
    "id": "check-low-long-thumps",
    "area": "audio",
    "check": "impact/heard_on_phone_speaker",
-   "switch": false,
+   "switch": true,
    "when": "impact, thump, low and long, phone speaker, attack too weak",
    "do": "Measure the share of energy above 1 kHz after mixing and raise the click until it is over 4%; low, long hits need more than short ones.",
    "came_from": "Our own impact maker misses the limit in 47 of 4,000 random briefs, all with a long body.",
@@ -569,6 +569,126 @@
    "when": "Blender glTF import, clip length wrong, 24 fps, frame count",
    "do": "Set the Blender scene to the clip frame rate before importing a glTF file.",
    "came_from": "Imported into a scene at 24 fps, the 30-frame wheel loop became 24 frames.",
+   "status": "candidate"
+  },
+  {
+   "id": "normal-green-direction",
+   "area": "models",
+   "check": "exams/twins/normal_green_inverted.py",
+   "switch": false,
+   "when": "normal map, green channel, OpenGL, DirectX, dents look like bumps",
+   "do": "Measure the green direction of a normal map before export: OpenGL is green up, DirectX is green down.",
+   "came_from": "A rifle with its green channel inverted passed every check of the shooter pack.",
+   "status": "candidate"
+  },
+  {
+   "id": "one-voice-melody",
+   "area": "audio",
+   "check": "music/motif_returns",
+   "switch": false,
+   "when": "melody, notes ring over each other, lead line, muddy motif, fast tempo",
+   "do": "In a one-voice melody stop each note when the next begins; let only the quieter echo ring on.",
+   "came_from": "Our music maker let notes overlap, and in 56 of 4,000 random briefs the old note hid the new one.",
+   "status": "candidate"
+  },
+  {
+   "id": "limit-between-samples",
+   "area": "audio",
+   "check": "mix/true_peak_headroom",
+   "switch": false,
+   "when": "limiter, true peak, dBTP, peak over the limit after export",
+   "do": "Drive the limiter from the signal at 4 times the sample rate; the loudest point can lie between two samples.",
+   "came_from": "A mix limited to -2.9 dB on its samples reached -0.9 dBTP in 1 of 40 briefs.",
+   "status": "candidate"
+  },
+  {
+   "id": "scale-the-planted-fault",
+   "area": "research",
+   "check": "lightmap_mesh/second_uv_is_unique",
+   "switch": false,
+   "when": "broken twin, planted fault slips through sometimes, random briefs, flaky test",
+   "do": "Size a planted fault from the brief, just past the limit it must break; then try it on 1,000 briefs.",
+   "came_from": "A side squashed to a fixed 3% still had enough detail on some boxes, so 2.5% of the twins were not broken.",
+   "status": "candidate"
+  },
+  {
+   "id": "style-changes-look-only",
+   "area": "toolchain",
+   "check": "tools/resolve_spec.py",
+   "switch": false,
+   "when": "style and genre together, toy style in a shooter, short request, missing numbers",
+   "do": "Resolve the request with tools/resolve_spec.py first; let a style change materials only, and take budgets, clips and sound from the genre.",
+   "came_from": "Found in a design review, not in a finished file: the request format did not say what a style may change.",
+   "status": "candidate"
+  },
+  {
+   "id": "bake-color-as-emission",
+   "area": "models",
+   "check": "tools/material_library.py",
+   "switch": false,
+   "when": "Cycles bake, black metal, base color wrong, bake procedural material",
+   "do": "Bake base color and metal as Emission with strength 1, never as Diffuse color.",
+   "came_from": "A Diffuse color bake gave 0,0,0 for metal and 157,118,29 instead of 160,120,30 for paint.",
+   "status": "candidate"
+  },
+  {
+   "id": "active-color-is-the-mask",
+   "area": "toolchain",
+   "check": "lookdev_master/mask_channels",
+   "switch": false,
+   "when": "vertex color mask, glTF export, COLOR_0 all white, blend mask missing",
+   "do": "Export the mask as the active color, then check that COLOR_0 of the file really varies.",
+   "came_from": "Blender 5.3.1 wrote the unused mask to COLOR_1 behind an all white COLOR_0.",
+   "status": "candidate"
+  },
+  {
+   "id": "grain-in-texels",
+   "area": "models",
+   "check": "lookdev_orm/roughness_not_noise",
+   "switch": false,
+   "when": "procedural noise, fine grain, low texture size, sparkle, roughness looks like static",
+   "do": "Size the finest grain by texels, about 5 wide, not by a fixed length in meters.",
+   "came_from": "Truck tires baked at 256 px gave roughness that read as noise: neighbor correlation 0.289, limit 0.3.",
+   "status": "candidate"
+  },
+  {
+   "id": "quads-before-poles",
+   "area": "models",
+   "check": "bend_limb/crease_poles",
+   "switch": false,
+   "when": "edge poles, topology check, triangulated mesh, elbow or knee crease",
+   "do": "Rebuild the quads before counting edges at a point, and judge poles only on the bend.",
+   "came_from": "In a triangulated clean quad grid every inner point has 6 edges, so a plain count would reject it.",
+   "status": "candidate"
+  },
+  {
+   "id": "weld-before-rigid",
+   "area": "models",
+   "check": "bend_limb/mesh_and_weights",
+   "switch": false,
+   "when": "rigid or skinned, hard weights, robot arm, split mesh at a joint",
+   "do": "Weld the points before calling a mesh rigid; a limb cut open exactly between two bones is not rigid.",
+   "came_from": "A hand-made limb cut between two bones passed as rigid while the bend grader was built.",
+   "status": "candidate"
+  },
+  {
+   "id": "recheck-near-limit-pixels",
+   "area": "research",
+   "check": "lod_chain/outline_kept",
+   "switch": false,
+   "when": "score close to the limit, silhouette, raster measurement, low resolution",
+   "do": "Measure again at 4 times the resolution when a pixel score lies within 0.02 of its limit, on either side.",
+   "came_from": "The rifle LOD2 outline scored 0.944 at 256 px and 0.964 at 1024 px; the limit is 0.95.",
+   "status": "candidate"
+  },
+  {
+   "id": "last-lod-keeps-a-third",
+   "area": "models",
+   "check": "lod_chain/triangles_fall",
+   "switch": false,
+   "when": "LOD chain, last level too simple, popping, thin parts vanish",
+   "do": "Keep 35 to 60% of the triangles at every LOD step, and keep thin parts such as an aerial in the last level or drop them in all.",
+   "came_from": "The golden rifle keeps only 16% at its last step, and the truck loses 10% of its bounds there.",
    "status": "candidate"
   }
  ]

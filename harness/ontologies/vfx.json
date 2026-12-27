@@ -1,0 +1,13 @@
+{
+ "id": "vfx",
+ "schema_version": "1.0",
+ "section": "vfx",
+ "fields": {
+  "vfx.overdraw_layers_max": {"type": "int", "min": 1, "max": 64},
+  "vfx.cpu_particles_max": {"type": "int", "min": 0, "max": 10000000},
+  "vfx.flashes_per_second_max": {"type": "int", "min": 0, "max": 3}
+ },
+ "defaults": {"set": {"overdraw_layers_max": 4, "cpu_particles_max": 2000, "flashes_per_second_max": 3}, "status": "starting_point", "source": "docs/domains/vfx-particles.md (overdraw and particles are starting points there; 3 flashes a second is tested by explosion/no_strobing)"},
+ "by_profile": {},
+ "rules": []
+}

@@ -1,0 +1,10 @@
+# Unity, third-party server by Coplay, started by the agent. Use this one or unity-coplay-http, not both.
+# Off by default, so the unattended loop never reaches a live editor. Set enabled = true for a live session, then turn it off again.
+[mcp_servers.unity-coplay]
+enabled = false
+command = "cmd"
+args = ["/c", "uvx", "--from", "mcpforunityserver==10.3.0", "mcp-for-unity", "--transport", "stdio"]
+startup_timeout_sec = 60
+
+[mcp_servers.unity-coplay.env]
+DISABLE_TELEMETRY = "true"

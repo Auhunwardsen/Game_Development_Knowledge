@@ -1,0 +1,179 @@
+{
+ "checks": {
+  "slots_and_maps": {
+   "value": {
+    "glass": 1024,
+    "hull": 1024,
+    "tires": 1024,
+    "trim": 1024
+   },
+   "limit": "exactly one drawn material per slot with its maps, and none outside the spec",
+   "passed": true
+  },
+  "blend_modes": {
+   "value": "ok",
+   "limit": "alphaMode in ['OPAQUE', 'MASK', 'BLEND'], BLEND only for slots that ask for it, no transmission",
+   "passed": true
+  },
+  "uv_sets": {
+   "value": "ok",
+   "limit": "['TEXCOORD_0'] on every mesh, at most 2; further sets differ from the best fitted copy of the first by 0.02 of their span",
+   "passed": true
+  },
+  "albedo_range": {
+   "value": {
+    "glass": [
+     47.2,
+     0.0
+    ],
+    "hull": [
+     93.0,
+     0.0
+    ],
+    "tires": [
+     56.4,
+     0.0
+    ],
+    "trim": [
+     65.7,
+     0.0
+    ]
+   },
+   "limit": "[median, share outside 30 to 240] of the non-metal surface: median inside albedo_srgb, share at most 0.05",
+   "passed": true
+  },
+  "metal_reflectance": {
+   "value": {
+    "hull": 166.8,
+    "trim": 146.0
+   },
+   "limit": "median base color of the metal: f0_srgb_min or brighter on metal slots, 110 where paint is worn off",
+   "passed": true
+  },
+  "metal_on_or_off": {
+   "value": {
+    "glass": [
+     0.0,
+     0.0
+    ],
+    "hull": [
+     0.0,
+     0.006
+    ],
+    "tires": [
+     0.0,
+     0.0
+    ],
+    "trim": [
+     0.0,
+     0.008
+    ]
+   },
+   "limit": "[half metal, metal]: at most 0.02 half metal; metal slots at least 0.9 metal, others at most metal_share_max",
+   "passed": true
+  },
+  "roughness_level": {
+   "value": {
+    "glass": [
+     0.149,
+     0.149,
+     0.149
+    ],
+    "hull": [
+     0.549,
+     0.631,
+     0.718
+    ],
+    "tires": [
+     0.855,
+     0.902,
+     0.949
+    ],
+    "trim": [
+     0.549,
+     0.635,
+     0.725
+    ]
+   },
+   "limit": "[5%, median, 95%]: median inside roughness_range, the others within 0.05 of it; painted slots without their bare metal",
+   "passed": true
+  },
+  "roughness_varies": {
+   "value": {
+    "hull": 0.0516,
+    "tires": 0.0291,
+    "trim": 0.0534
+   },
+   "limit": "standard deviation at least roughness_std_min on the visible surface",
+   "passed": true
+  },
+  "roughness_not_noise": {
+   "value": {
+    "hull": 0.871,
+    "tires": 0.867,
+    "trim": 0.871
+   },
+   "limit": "texels 3 apart correlate by at least 0.3",
+   "passed": true
+  },
+  "normal_has_detail": {
+   "value": {
+    "hull": [
+     2.42,
+     0.858,
+     1.0
+    ],
+    "tires": [
+     1.92,
+     0.806,
+     1.0
+    ],
+    "trim": [
+     2.96,
+     0.872,
+     1.0
+    ]
+   },
+   "limit": "[mean tilt, share over 1 degree, share of valid normals]: at least 0.6 degrees, 0.1 and 0.95",
+   "passed": true
+  }
+ },
+ "reported": {
+  "glass": {
+   "edge_roughness": 0.0,
+   "edge_metal": 0.0,
+   "cavity_roughness": 0.0,
+   "cavity_share": 0.26
+  },
+  "hull": {
+   "edge_roughness": 0.035,
+   "edge_metal": 0.124,
+   "cavity_roughness": 0.294,
+   "cavity_share": 0.458
+  },
+  "tires": {
+   "edge_roughness": -0.042,
+   "edge_metal": 0.0,
+   "cavity_roughness": -0.044,
+   "cavity_share": 0.597
+  },
+  "trim": {
+   "edge_roughness": -0.12,
+   "edge_metal": 0.197,
+   "cavity_roughness": 0.395,
+   "cavity_share": 0.583
+  }
+ },
+ "unchanged_apart_from_materials": "yes",
+ "bake": {},
+ "sheet": {
+  "seconds": {
+   "beauty": 36.1,
+   "albedo": 0.6,
+   "roughness": 0.7,
+   "metallic": 0.7,
+   "normal": 0.7,
+   "wireframe": 0.7
+  }
+ }
+}

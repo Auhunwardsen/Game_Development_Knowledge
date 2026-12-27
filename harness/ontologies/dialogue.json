@@ -1,0 +1,15 @@
+{
+ "id": "dialogue",
+ "schema_version": "1.0",
+ "section": "dialogue",
+ "fields": {
+  "dialogue.formats": {"type": "list", "values": ["json", "ink", "yarn"]},
+  "dialogue.line_ids_required": {"type": "bool"},
+  "dialogue.subtitle_lines_max": {"type": "int", "min": 1, "max": 4},
+  "dialogue.subtitle_chars_per_line_max": {"type": "int", "min": 10, "max": 120},
+  "dialogue.banned_phrases": {"type": "list"}
+ },
+ "defaults": {"set": {"formats": ["json", "ink", "yarn"], "line_ids_required": true, "subtitle_lines_max": 2, "subtitle_chars_per_line_max": 40, "banned_phrases": ["we have company", "you have no idea what you are dealing with", "it is quiet, too quiet", "this ends now", "we are not so different, you and I", "i have a bad feeling about this", "chosen one"]}, "status": "starting_point", "source": "docs/domains/single-player-narrative.md (subtitle size is documented: Xbox Accessibility Guideline 104); the phrase list is an own starting point"},
+ "by_profile": {},
+ "rules": []
+}

@@ -268,7 +268,39 @@
   "sources": [
    "585871c1bc496bf31cdf9744dc33eabbd731a6090d50f5114ee2c2007d83a7d5"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "bend_cage/bend_loops",
+   "bend_cage/cage_matches",
+   "bend_cage/cage_sides",
+   "bend_cage/crease_girth",
+   "bend_cage/crease_poles",
+   "bend_cage/quads_on_the_bend",
+   "bend_limb/bend_loops",
+   "bend_limb/cage_matches",
+   "bend_limb/cage_sides",
+   "bend_limb/crease_girth",
+   "bend_limb/crease_poles",
+   "bend_limb/quads_on_the_bend",
+   "bend_pole_far/bend_loops",
+   "bend_pole_far/cage_matches",
+   "bend_pole_far/cage_sides",
+   "bend_pole_far/crease_girth",
+   "bend_pole_far/crease_poles",
+   "bend_pole_far/quads_on_the_bend",
+   "bend_retro/bend_loops",
+   "bend_retro/cage_matches",
+   "bend_retro/cage_sides",
+   "bend_retro/crease_girth",
+   "bend_retro/crease_poles",
+   "bend_retro/quads_on_the_bend",
+   "bend_rigid/bend_loops",
+   "bend_rigid/cage_matches",
+   "bend_rigid/cage_sides",
+   "bend_rigid/crease_girth",
+   "bend_rigid/crease_poles",
+   "bend_rigid/quads_on_the_bend"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/uv-unwrapping": {
   "concept": "Keep texel density even across a scene and hide seams along hard edges. Source: Artists preferred layouts with fewer, better placed pieces (about 20 instead of 57) 81% of the time. Aim for few large UV pieces with seams along natural edges.",
@@ -282,9 +314,24 @@
    "door/texture_even",
    "lightmap_mesh/lightmap_gap",
    "lightmap_mesh/second_uv_is_unique",
+   "lookdev_master/uv_sets",
+   "lookdev_orm/uv_sets",
+   "lookdev_smooth/uv_sets",
+   "uv_hero/even_texel_density",
+   "uv_hero/no_partial_overlap",
+   "uv_hero/stretch",
+   "uv_mirrored/even_texel_density",
+   "uv_mirrored/no_partial_overlap",
+   "uv_mirrored/stretch",
    "uv_sheet/even_texel_density",
    "uv_sheet/gap_between_islands",
-   "uv_sheet/islands_do_not_overlap"
+   "uv_sheet/islands_do_not_overlap",
+   "uv_tiling/even_texel_density",
+   "uv_tiling/no_partial_overlap",
+   "uv_tiling/stretch",
+   "uv_unique/even_texel_density",
+   "uv_unique/no_partial_overlap",
+   "uv_unique/stretch"
   ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/baking": {
@@ -295,7 +342,15 @@
    "826fb38218ba3925146d41024477f51899605692e91c07e886609abdec119e97",
    "d2a80851945f849594d5842e7c349e23b8715e036d0f5a64b9b89b8cf78260a9"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lookdev_orm/metal_reflectance",
+   "lookdev_smooth/metal_reflectance",
+   "uv_hero/island_padding",
+   "uv_mirrored/island_padding",
+   "uv_tiling/island_padding",
+   "uv_unique/island_padding"
+  ]
  },
  "game-dev/geometry-and-asset-modeling/direct-3d-modeling/modular-design": {
   "concept": "Make kit pieces snap to one grid with shared edge profiles. For Lumen, keep walls, floors and ceilings separate and at least 10 cm thick.",
@@ -322,7 +377,8 @@
   "exams": [
    "door/pivot_on_hinge",
    "door/scale_applied",
-   "prop/pivot_at_base"
+   "prop/pivot_at_base",
+   "unity_pack/applied_scale"
   ]
  },
  "game-dev/geometry-and-asset-modeling/image-referenced-modeling": {
@@ -621,6 +677,11 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "bend_cage/pivot_on_the_crease",
+   "bend_limb/pivot_on_the_crease",
+   "bend_pole_far/pivot_on_the_crease",
+   "bend_retro/pivot_on_the_crease",
+   "bend_rigid/pivot_on_the_crease",
    "biped/left_right_axes_match"
   ],
   "check": "exams/ biped/left_right_axes_match"
@@ -634,6 +695,21 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "bend_cage/bend_stretch",
+   "bend_cage/mesh_and_weights",
+   "bend_cage/seam_weights",
+   "bend_limb/bend_stretch",
+   "bend_limb/mesh_and_weights",
+   "bend_limb/seam_weights",
+   "bend_pole_far/bend_stretch",
+   "bend_pole_far/mesh_and_weights",
+   "bend_pole_far/seam_weights",
+   "bend_retro/bend_stretch",
+   "bend_retro/mesh_and_weights",
+   "bend_retro/seam_weights",
+   "bend_rigid/bend_stretch",
+   "bend_rigid/mesh_and_weights",
+   "bend_rigid/seam_weights",
    "rig_clip/weights_capped_and_whole",
    "skin_loop/bind_matches_rest",
    "skin_loop/loop_has_no_hitch"
@@ -1519,6 +1595,12 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "lookdev_orm/albedo_range",
+   "lookdev_orm/metal_on_or_off",
+   "lookdev_orm/roughness_level",
+   "lookdev_smooth/albedo_range",
+   "lookdev_smooth/metal_on_or_off",
+   "lookdev_smooth/roughness_level",
    "material/base_color_in_real_range",
    "material/metal_is_yes_or_no"
   ]
@@ -1532,11 +1614,19 @@
   ],
   "updated": "2026-12-26",
   "exams": [
+   "lookdev_master/slots_and_maps",
+   "lookdev_orm/roughness_not_noise",
+   "lookdev_orm/roughness_varies",
+   "lookdev_orm/slots_and_maps",
+   "lookdev_smooth/roughness_not_noise",
+   "lookdev_smooth/roughness_varies",
+   "lookdev_smooth/slots_and_maps",
    "material/tiles_without_seam",
    "pack/texture_sizes_fit_the_gpu",
    "texture_set/compressed_format",
    "texture_set/orm_packing",
-   "texture_set/power_of_two"
+   "texture_set/power_of_two",
+   "unity_pack/mask_map_channels"
   ]
  },
  "game-dev/materials-and-rendering/materials-shaders/color-space": {
@@ -1554,6 +1644,8 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "lookdev_orm/normal_has_detail",
+   "lookdev_smooth/normal_has_detail",
    "material/bumps_look_raised",
    "texture_set/normal_y_direction"
   ],
@@ -1565,7 +1657,12 @@
   "status": "verified",
   "sources": [],
   "updated": "2026-12-25",
-  "check": "tools/drill.py (small simulation)"
+  "check": "tools/drill.py (small simulation)",
+  "exams": [
+   "lookdev_master/blend_modes",
+   "lookdev_orm/blend_modes",
+   "lookdev_smooth/blend_modes"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/decals": {
   "concept": "Fade a decal by the angle between its direction and the surface: full below 49 degrees, gone at about 69 degrees (cosine 0.65 to 0.35). Stretch is 1 / cosine.",
@@ -1583,7 +1680,10 @@
    "536327d3f5410b680ff94af6c04c9699290a0ed314ffbb24968f2fccd7ed99a7",
    "a6f358c552171a8109020b5b122a57fec32b9c0e356c0d961575938ddc993e6a"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "lookdev_master/mask_channels"
+  ]
  },
  "game-dev/materials-and-rendering/materials-shaders/shader-variants": {
   "concept": "Every on or off switch doubles builds; remove unused combinations. In Unreal, usage flags and options such as custom depth writes compile extra shaders too.",
@@ -3707,7 +3807,10 @@
   ],
   "updated": "2026-12-26",
   "exams": [
+   "lod_chain/same_slots",
+   "lod_nanite/same_slots",
    "lod_set/draw_calls",
+   "lod_small_prop/same_slots",
    "prop/material_slots"
   ]
  },
@@ -3739,8 +3842,20 @@
   ],
   "updated": "2026-12-25",
   "exams": [
+   "lod_chain/bounds_kept",
+   "lod_chain/levels_complete",
+   "lod_chain/outline_kept",
+   "lod_chain/triangles_fall",
+   "lod_nanite/bounds_kept",
+   "lod_nanite/levels_complete",
+   "lod_nanite/outline_kept",
+   "lod_nanite/triangles_fall",
    "lod_set/triangle_budget",
    "lod_set/vertex_budget",
+   "lod_small_prop/bounds_kept",
+   "lod_small_prop/levels_complete",
+   "lod_small_prop/outline_kept",
+   "lod_small_prop/triangles_fall",
    "lod_switch/each_level_saves_triangles",
    "lod_switch/switch_error_below_a_pixel",
    "ue_pack/lod_group",
@@ -4696,7 +4811,10 @@
   "sources": [
    "cf43f6ba01e61947a8b838114a3daecdab87d1af1f110426e391f72f98fb16e3"
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-26",
+  "exams": [
+   "unity_pack/applied_scale"
+  ]
  },
  "game-dev/application-toolchains/unity/unity/validation": {
   "concept": "Run edit and play tests in batch mode; the build has no errors.",
@@ -6062,6 +6180,11 @@
   "updated": "2026-12-25",
   "check": "lab/blender/build_assets.py",
   "exams": [
+   "bend_cage/no_dead_triangles",
+   "bend_limb/no_dead_triangles",
+   "bend_pole_far/no_dead_triangles",
+   "bend_retro/no_dead_triangles",
+   "bend_rigid/no_dead_triangles",
    "door/faces_point_outward",
    "prop/closed_and_clean",
    "prop/uv_coverage"
