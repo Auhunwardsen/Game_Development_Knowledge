@@ -38,9 +38,10 @@ Pathfinding and local avoidance are separate systems. [D] ([Godot avoidance](htt
 No exam file checks navigation yet. The engine lab (`t_navigation` in [`lab.gd`](../../lab/godot/lab.gd), run by [`lab/run_lab.sh`](../../lab/run_lab.sh)` APPS_DIR`) covers reroute, sealed goals and bake time. A headless pass says nothing about whether behavior looks sensible.
 
 - At most two ordinary enemies attack at once: a shared pool of tokens, longest wait first. [T, simulated; talk] ([0015](../../training/suite/batches/0015/README.md))
+- Ask goals in order of urgency at every step; a goal locked in until it ends walks past danger. Balance by stepping aim one level when the score gap reaches 3 to 5. [T, simulated; D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Others need from here: agent radius and height (level design), action events (animation), authority and action IDs ([networking](multiplayer-networking.md)). Related: [level design](level-design-puzzles.md), [world simulation](world-simulation-persistence.md).
 
 ## Limits
-Tested in Godot 4.8 only. Crowds, jump links and Unreal or Unity behavior are untested. Judge behavior by scenario results, not by claims of human-like thinking.
+Tested in Godot 4.7 and 4.8 only. Crowds, jump links and Unreal or Unity behavior are untested. Judge behavior by scenario results, not by claims of human-like thinking.

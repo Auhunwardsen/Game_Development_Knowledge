@@ -1040,6 +1040,56 @@
    "do": "Test enough points that a share at the limit gives at least 20 hits.",
    "came_from": "150 points were too few for a limit of .2% of the surface: the bake grader missed a planted fault in 3 of 738 briefs; 1,500 points found all three.",
    "status": "candidate"
+  },
+  {
+   "id": "kill-the-writer",
+   "area": "tooling",
+   "check": "lab/capture_checks.py",
+   "switch": false,
+   "when": "crash test, recording, save file, truncated file",
+   "do": "Test a crash by killing the program while it writes. Cutting a finished file short is a different and easier case.",
+   "came_from": "A cut MP4 still played, so plain MP4 looked safe. When the recorder was killed instead, nothing of it could be read.",
+   "status": "candidate"
+  },
+  {
+   "id": "size-the-sample-for-the-limit",
+   "area": "drills",
+   "check": "tools/drill.py",
+   "switch": false,
+   "when": "random test, share within a limit, fails once in a while",
+   "do": "Before trusting a random check, run it a few thousand times and make the sample large enough that chance alone does not cross the limit.",
+   "came_from": "Two new drills failed 1 of 200 and 1 of 1,500 cases only because they counted too few strands and positions.",
+   "status": "candidate"
+  },
+  {
+   "id": "cases-from-one-track-stay-together",
+   "area": "training",
+   "check": "training/suite/batches/0016/round15.py",
+   "switch": false,
+   "when": "confidence interval, bootstrap, several samples per track",
+   "do": "Draw whole tracks when you compute an interval. Neighbors in the file are not always from the same track.",
+   "came_from": "The first version drew blocks of neighboring rows, which came from different tracks; found before any result was read.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-with-the-simple-rule-everywhere",
+   "area": "training",
+   "check": "training/suite/batches/0016/round16.py",
+   "switch": false,
+   "when": "model wins on average, new kind of movement, adopt a model",
+   "do": "Judge a model on every held-out style against the best simple rule, not on the average.",
+   "came_from": "A radius network won on 13 of 18 styles and lost up to 18% on skating, weaving and wandering, so it was refused twice.",
+   "status": "candidate"
+  },
+  {
+   "id": "unreadable-file-fails-every-check",
+   "area": "story_ops",
+   "check": "exams/grade_story_ops.py",
+   "switch": false,
+   "when": "grader, damaged file, new exam area",
+   "do": "Give every grader a wrapper that turns any error into a fail of all its checks, and test it with a junk file before the counted round.",
+   "came_from": "The new story grader crashed on a junk file; the full test suite found it only after a counted round, which had to be repeated.",
+   "status": "candidate"
   }
  ]
 }

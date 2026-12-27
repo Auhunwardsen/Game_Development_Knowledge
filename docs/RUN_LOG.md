@@ -1,6 +1,20 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-27, morning scheduled run
+- Batch 0016. Sources: 58 new over 16 tree branches, 547 in total, 7 leads, 99 of 100 web calls, 11 older ones read again.
+- Concepts: 77 updated, at least 2 per tree branch, 49 drafts settled, 8 new skills (tree version 17). 711 of 844 skills verified, 133 drafts.
+- Godot is available again without GitHub: Ubuntu's archive carries 4.7.2 (`lab/godot_from_ubuntu.sh`). All engine checks pass on both physics engines, and the adopted movement predictor with its third network now runs there, at most 0.04 mm from the training code.
+- Drills: 14 new, 198 in total, ten clean rounds. Two failed a rare case first, because their samples were too small; limits unchanged.
+- Exams: new area `story_ops`, a branching story and a play log, 11 checks and 12 broken twins. Counted round on seeds 1391-1398: 7,856 of 7,856 passed, 5,752 of 5,752 faults caught. A first round (1381-1388) was repeated because the new grader crashed on a junk file. Real programs: 32 PASS, 0 FAIL, 2 SKIPPED. Blind pictures: 12 of 12.
+- Real files: new `lab/capture_checks.py`, 5 checks on recordings and stems. Its first crash test was too easy and passed the wrong way; killing the recorder showed that plain MP4 keeps nothing.
+- Training: rounds 15 and 16 ask how far off a prediction may be. Both refused: better than the simple rule on 12 of 17 and 13 of 18 styles, but up to 39% and 18% worse on others. Updates and seeds are at a plateau.
+- Examples: 324 added, 15,987 in total (2.07%), twelve Python packages as new sources. The 27 GitHub sources were not refreshed.
+- Harness: finder retrained and adopted. Everyday words for 59 more skills and one new rule: 25 to 30 of 44 sealed requests, none lost, adopted; the author of the requests also wrote the words, so part of it may be memory. Exact values 37 of 40 from memory, 40 of 40 with the finder. Five new candidate lessons.
+- Corrected rules: three holds at all times when climbing; 440 problems, not 440 reports.
+- Looked for missing skills in all 18 tree branches through drafts and new sources; new ones came in testing, audio, geometry, performance, multiplayer, story, tools and research. Nothing new was found in the others.
+- Shortfalls: see the batch. Next: everyday requests from real users; fresh movement styles for the radius model; exam checks for production and toolchains; the 133 drafts.
+
 ## 2026-12-27, wave E: mesh intake and high to low baking (user request)
 - New rules: `ingestion.json`, `detail_maps.schema.json`; the critic rubrics got 3 questions (no reviewer has used them yet). New tools: `ingest_mesh.py`, `bake_high_to_low.py`. New grader: `grade_bake_fidelity.py`.
 - Saving data maps: with the Non-Color tag every way of saving was exact; with a wrong tag `save_render` moved values by up to 131 of 255. The baker checks the tag and reads each map back.

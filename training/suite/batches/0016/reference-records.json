@@ -1,0 +1,1093 @@
+[
+ {
+  "id": "a2fc74dfc6641801767d515bc5c99e36c0d121620fedcc3f8e4271124de150b1",
+  "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-assets-using-interchange-in-unreal-engine",
+  "title": "Importing Assets Using Interchange in Unreal Engine",
+  "author": "Epic Games",
+  "version": "Unreal Engine 5.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Import runs through a stack of steps that is remembered and offered again on reimport. Changed material slots or bones are shown as conflicts first. FBX through this route is still experimental in 5.9 and behind a console flag; import straight into a level works with glTF and MaterialX."
+  ],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "f1edcf48c10cf4ddc55b5b9cadba58fab1128ed43379d7d82025fee63accf95a",
+  "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/interchange-import-reference-in-unreal-engine",
+  "title": "Interchange Import Reference in Unreal Engine",
+  "author": "Epic Games",
+  "version": "Unreal Engine 5.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Import can make a full material or only an instance of a parent material. Collision comes from name starts UBX_, UCP_, USP_ and UCX_. Normals and tangents can be rebuilt with MikkTSpace. An empty skeleton field makes a new skeleton."
+  ],
+  "related_categories": [
+   "materials-and-rendering"
+  ]
+ },
+ {
+  "id": "d05a5c483aa9ab6b18ba1715ed1c149c765b5e5ea379d8e2ff052d6dcd052cb5",
+  "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/data-validation-in-unreal-engine",
+  "title": "Data Validation in Unreal Engine",
+  "author": "Epic Games",
+  "version": "Unreal Engine 5.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Asset rules run on save and from the command line with -run=DataValidation. Only C++ rules run there by default. Each rule must report pass or fail on every path. Python rules have to be registered by hand."
+  ],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "14ba5a1760145ca11ac659af1a8e7acae37beef9cd9af9f770bf29d2780812f6",
+  "url": "https://dev.epicgames.com/documentation/unreal-engine/dynamic-wind-for-nanite-foliage-in-unreal-engine?lang=en-US",
+  "title": "Dynamic Wind for Nanite Foliage in Unreal Engine",
+  "author": "Epic Games",
+  "version": "Unreal Engine 5.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Experimental. Plants bend by bones on the graphics card. Every bone is its own spring and nothing holds two bones together. 256 moving plants per mesh by default; wind data must come with the import."
+  ],
+  "related_categories": [
+   "physics-and-vehicles"
+  ]
+ },
+ {
+  "id": "0d83e8decc7d9d72100e1b355615dac78b955df821bd864d064b6bf48b392a67",
+  "url": "https://dev.epicgames.com/documentation/unreal-engine/hair-rendering-and-simulation-in-unreal-engine",
+  "title": "Hair Rendering and Simulation in Unreal Engine",
+  "author": "Epic Games",
+  "version": "Unreal Engine 5.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Strands are drawn and moved one by one; cards are the older, cheaper stand-in. One groom can use strands near and cards or a plain mesh at farther detail levels."
+  ],
+  "related_categories": [
+   "geometry-and-asset-modeling"
+  ]
+ },
+ {
+  "id": "179253d5f7d804c480b54828337dea27def7b0a9d7530892617fe4cb438beea8",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4237397",
+  "title": "The Effect of Furnishing on Perceived Spatial Dimensions and Spaciousness of Interior Space",
+  "author": "von Castell, Oberfeld and Hecht",
+  "version": "PLoS ONE 2014",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "In virtual rooms of 16 to 100 square meters, 40 people judged size the same with and without furniture. Depth and height were guessed too small, most of all in small rooms."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "7a52e4cfc92e3d63bafdaac1ed5beebb0c8e5aa2792305c1c18775066ab72c45",
+  "url": "https://par.nsf.gov/servlets/purl/10143339",
+  "title": "A Virtual Reality Investigation of the Impact of Wallpaper Pattern Scale on Spaciousness Judgments",
+  "author": "Simpson, Sinnis-Bourozikas, Zhao, Aseeri and Interrante",
+  "version": "EuroVR 2018",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "14 people in virtual rooms walked about 30% short of the far wall. Large wallpaper patterns made rooms feel smaller than fine ones."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "8b80c38e4aec0f29c35ac4cc41fad1381eede74f9c8b26af31dc1cfc4cf9fc0d",
+  "url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2024.1473520/full",
+  "title": "Exploring sense of spaciousness in interior settings",
+  "author": "Elif Tural",
+  "version": "Frontiers in Psychology 2024",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "35 students rated 16 rooms. Windows with a view made rooms feel larger, the strongest effect in virtual reality. Brick and natural surfaces felt larger than concrete. Ceiling shape did not matter clearly."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "0fa595d1ab3b99e3db1ef58450cd55ba0409071984cebb351d1aa61eaa3387cc",
+  "url": "https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain",
+  "title": "Why are the doors so big in video games?",
+  "author": "Leon Hurley, GamesRadar",
+  "version": "2021-08-03",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Developers make doors oversized because the camera makes true sizes look tiny, and because the character capsule and the camera both have to pass. Doors that play well can look wrong in cutscenes, so some are swapped there."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "c826c18e4e93a64b4d6741c8bb929e64a60716723aaf4d565c1c4fd48fd523b4",
+  "url": "https://gamedeveloper.com/design/the-metrics-of-space-tactical-level-design",
+  "title": "The Metrics of Space: Tactical Level Design",
+  "author": "Luke McMillan",
+  "version": "2012-09-04",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Long views give the player time to plan. Tight spaces cut both the ways an enemy can come and the ways to get out. Build the hard version first and ease it by opening the space."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "6b321d8940bf2d110691d60190d82728b154e3483e2d22b05caf54eb4c3a50fe",
+  "url": "https://perso.liris.cnrs.fr/egalin/Articles/2010-roads.pdf",
+  "title": "Procedural Generation of Roads",
+  "author": "Galin, Peytavie, Marechal and Guerin",
+  "version": "Eurographics 2010",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A road is the cheapest path over the ground, with a price for slope and bends and no way over too steep ground. Looking up to 5 cells away gives 80 directions. The ground near the road is set to its height and blended back farther out."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "ed63daa89c65ac20bc7b8373599d66ebbb349583c8aa74a3f795941b6f121c4d",
+  "url": "https://perso.liris.cnrs.fr/eric.guerin/download/pg2011.pdf",
+  "title": "Authoring Hierarchical Road Networks",
+  "author": "Galin, Peytavie, Guerin and Benes",
+  "version": "Pacific Graphics 2011",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Highways, main roads and small roads are searched one level after the other. A painted map lets the author push roads away or pull them in. Roads that run close together are merged into junctions."
+  ],
+  "related_categories": [
+   "tools-and-content-pipeline"
+  ]
+ },
+ {
+  "id": "a6000694a8610e737a161985062bcd5611193eb19d292d952d5525d504bc20e2",
+  "url": "https://www.arxiv.org/pdf/2210.14496",
+  "title": "Visually Improved Erosion Algorithm for the Procedural Generation of Tile-Based Terrain",
+  "author": "Lim, Tan and Bhojan",
+  "version": "arXiv, October 2022",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Water erosion on tiles that keep to a given height map, with a moisture map for how strong it is. About 50 steps looked done against 150 in the older method. Realism was judged by eye only, and tiles can leave straight marks."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "5d7d5b20972b288494e04b631436a516f6185057f556bef1b0e27b0b8e33b581",
+  "url": "https://history.siggraph.org/wp-content/uploads/2022/10/2015-Talks-Nilsendahl_A-Landscape-Engine-for-A-New-Generation-of-Open-World-Games.pdf",
+  "title": "A Landscape Engine for a New Generation of Open World Games",
+  "author": "Christian Nilsendahl, Avalanche Studios",
+  "version": "SIGGRAPH 2015 talk",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Over 1,000 square km built from layers that add or cut ground and stay editable on their own. A road is a line that cuts its own tunnel and lays its own flat bed. Plants follow water, slope, curve and painted maps."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "24dccd8f437a5a99286811992d463d24571c553f0d43bd0311f71ec5bbc9185d",
+  "url": "https://www.advances.realtimerendering.com/s2025/content/Strand%20Hair%20in%20IJGC%20-%20Final%20Slides%20(Post-Conference).pdf",
+  "title": "Strand Hair in Indiana Jones and the Great Circle",
+  "author": "Sergei Kulikov, MachineGames",
+  "version": "SIGGRAPH 2025 slides",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Up to 65,000 strands per head on strong machines and 32,000 on weak ones, 2 ms for about a dozen people at 60 fps, 10 to 30 MB per head. Strands are stored in random order, so a farther level is simply the first part of the list with thicker hairs."
+  ],
+  "related_categories": [
+   "geometry-and-asset-modeling"
+  ]
+ },
+ {
+  "id": "6783e4b5b7edaf7d9e30c23f7d6f233b2c0ff9575d8650343aa401c09661ccbc",
+  "url": "https://arxiv.org/html/2606.08043v3",
+  "title": "OmniFaceRig: Fully Automatic Inner-Mouth-Aware Face Rigging",
+  "author": "Chao Wang and others, Meta",
+  "version": "arXiv v3, 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Up to 155 face shapes made for any mesh without a mouth inside. Worked for 99% of 300 human faces and 97.5% of 200 animals. Sharp beaks, fish mouths, insects and very long snouts are outside its reach, and wide mouth poses can still poke through."
+  ],
+  "related_categories": [
+   "geometry-and-asset-modeling"
+  ]
+ },
+ {
+  "id": "db773e5dba920b489ee5a76536cac912bdb2560ec995c45f0330b650ac4d87a0",
+  "url": "https://arxiv.org/pdf/2609.15746",
+  "title": "TopoRig: Topology-Agnostic Facial Rigging via Multi-Source Supervision",
+  "author": "Andrew Fleet and others",
+  "version": "arXiv, September 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Face shapes are predicted straight on the given mesh, whatever its edge flow, about 0.3 to 0.4 mm off its reference. Only single movements were tested, not mixed expressions."
+  ],
+  "related_categories": [
+   "geometry-and-asset-modeling"
+  ]
+ },
+ {
+  "id": "85da5256e5e954f2b9799c2302a7ef58f45ed2ae45eeb6ed7808f9b95a0639ae",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7215462/",
+  "title": "Ladder Safety: A Taxonomy of Limb-Movement Patterns for Three Points of Control",
+  "author": "Jensen and Holland",
+  "version": "IJERPH 2020",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "20 people climbed two ladders in 80 trials. They used six different limb patterns and had three or more points of hold in only 42 to 77% of the pictures."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "8d354ecf0b9bc1b779dc50472edf092a17436ddfaefede225732b4fff468a13e",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13027491/",
+  "title": "Biomechanical Principles and Techniques: A Systematization for Sport Climbing",
+  "author": "Dech and Kittel",
+  "version": "J. Funct. Morphol. Kinesiol. 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A framework without new data. One hand and the opposite foot carry most of the load, arms stay long, the hips turn to the wall and the push starts in the legs."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "333d78ec0bea733257cbc7c111dcb4712c389ced277cc115ad6b96be61570a35",
+  "url": "https://arxiv.org/html/2606.05873v1",
+  "title": "LadderMan: Learning Humanoid Perceptive Ladder Climbing",
+  "author": "Siheng Zhao and others",
+  "version": "arXiv, June 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A 1.3 m robot climbs at about 3.4 s per rung, people at 3.2 s. Each hand and foot has a planned spot on the rung, and an attempt ends when a needed hold is lost for 30 frames."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "114178bd440eac13e798270f2fb831b9c7f2f07634c052c11f50ddd16ecfecc4",
+  "url": "https://arxiv.org/html/2502.20990v1",
+  "title": "The Impact of Navigation on Proxemics in an Immersive Virtual Environment with Conversational Agents",
+  "author": "Rose Connolly and others, Trinity College Dublin",
+  "version": "arXiv, February 2025",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "70 people talked with virtual characters. They stood 1.5 m away when walking and 1.3 m when teleporting."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "6f3108fabc372587f6e96307caaf165513e7f7cd46bfbb80651679d4ff769cc8",
+  "url": "https://arxiv.org/html/2607.13357",
+  "title": "TANDE: Verbal and Nonverbal Backchannels in Emotional AI-Avatar Conversations",
+  "author": "Ann-Kareen Gedeus and others, Cornell University",
+  "version": "arXiv, July 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "36 young adults. A listener that nodded about 8 times a minute, with uneven gaps of 3.5 to 12 s, was not rated better or worse than one that did not. 39% liked the nodding one most."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "326d38538ded5121d05c40d32f905c9c34d3ac9e590f8f17f1568f711fcdc1bb",
+  "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2013.00859/pdf",
+  "title": "Toward understanding social cues and signals in human-robot interaction",
+  "author": "Fiore, Wiltshire, Lobato, Jentsch, Huang and Axelrod",
+  "version": "Frontiers in Psychology 2013",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "72 students met a robot in a hallway. One that gave way was seen as more social and friendlier than one that pushed on. Where it looked made no difference."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "3a5d65d729024ea55f42e0b6d1c7732418bab1cde975ea331ac96fc179849ae9",
+  "url": "https://80.lv/articles/tips-on-making-fluid-and-powerful-animations",
+  "title": "Tips on Making Fluid and Powerful Animations",
+  "author": "80 Level, on a talk by Mariel Cartwright",
+  "version": "about a 2014 GDC talk",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Even one frame of wind-up makes a move easier to read. With few frames, spend them on the key poses. One frame that goes too far and settles back adds force."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "39cf5ca514ef84ce45681e92f8c80ac14004f75ca2779fa82d4450a6a9870b08",
+  "url": "https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games",
+  "title": "The 12 principles of animation in video games",
+  "author": "Jonathan Cooper, book excerpt",
+  "version": "2019-05-13",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Enemies get long wind-ups so players can react; player moves get short ones so controls feel quick. Let the settling play out, but give control back at a set frame. Hold the pose after a swing."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "d677b2385cb2790905e123b616dbdee54f3a6c0dd6be0ac53bc02a191458e427",
+  "url": "https://80.lv/articles/studying-game-animation-principles/",
+  "title": "Studying Game Animation Principles",
+  "author": "Jamie Lozada, interviewed by 80 Level",
+  "version": "2019-05-06",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Start with the poses at the beginning and the peak and test whether they read before adding frames between. Heavy things get a lift first, light ones may start at once."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "245df92b18a1a0c3444eb307400a1a83dc1f41a5883fabb5c4e9f3fa22f70111",
+  "url": "https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-2-anticipation",
+  "title": "Adding Weight to Your Game Design, Part 2: Anticipation",
+  "author": "Michael Jungbluth",
+  "version": "2010-12-30",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A longer wind-up promises a stronger hit, and the hit has to keep the promise. Overdone wind-ups break belief."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "ce926b119aea0f37461764492d4b15676cbd7f1341499f98dd76d61df15e16dd",
+  "url": "https://cs.utexas.edu/~theshark/courses/cs354p/lectures/cs354p-14.pdf",
+  "title": "CS354P: Overview, Animations",
+  "author": "Sarah Abraham",
+  "version": "University of Texas course",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A character is in exactly one state. A way out of a state is a yes or no rule that counts only in that state. State machines may sit inside each other, and changes are usually blended."
+  ],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "678aebcd9e99899eaa8c8e38067d330bf7559316f679adebb41b354a2e88193b",
+  "url": "https://ocw.mit.edu/courses/cms-608-game-design-spring-2014/aa525f10300b23a8f10a0ba956d301c1_1506649.srt",
+  "title": "Game Design, lecture transcript on brainstorming",
+  "author": "MIT OpenCourseWare",
+  "version": "MIT CMS.608, Spring 2014",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Collect ideas without judging, in two rounds of 10 minutes with a new note-taker each, and judge only at the end. Teams of at most four, and at least as many people as the game has players."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "72066793c781efec3c454e1013ac68fd0c7f200fec3a46189a373a32e694968b",
+  "url": "https://ocw.mit.edu/courses/cms-611j-creating-video-games-fall-2014/348ee58d265e61e4760d196bd97b1ad1_MITCMS_611JF14_Paper_Prot.pdf",
+  "title": "Paper Prototyping",
+  "author": "Philip Tan, MIT Game Lab",
+  "version": "MIT CMS.611J, Fall 2014",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Keep paper versions rough, large and in one dark ink. One person plays the computer and does only what a computer would. Watchers stay silent. To learn what a number does, double it or halve it."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "0ed7c79a8cb143fdfd55dfefdda6bbec359fd8462b396f1d430ffd9851bc9d6b",
+  "url": "https://ocw.mit.edu/courses/cms-608-game-design-spring-2008/b2e6910ddd10af5eadc49acf6dab1a68_MITCMS_608s08_lec30.pdf",
+  "title": "Puzzle Design",
+  "author": "MIT OpenCourseWare, methods by Scott Kim",
+  "version": "MIT CMS.608, Spring 2008",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A puzzle has one solution, best reached by more than one path. The task is stated exactly, with neither too much nor too little. New puzzles come from changing one rule, the size or the theme of an old one, then ordering them from easy to hard."
+  ],
+  "related_categories": [
+   "worlds-and-level-development"
+  ]
+ },
+ {
+  "id": "9b0e3f00268bb82759052af836ca83cfb7e209d36eedbac5deecf34a5c5374e6",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13824068/",
+  "title": "Behavior Analysis and Game Design: The Contingencies of Video Game Genres",
+  "author": "de Oliveira, Mazza and Neves Filho",
+  "version": "Perspectives on Behavior Science 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A theory paper on three genres. Platformers build skill in small steps with mild losses. Exploration games open old places with new abilities, so old ground is worth visiting again. Role-playing games live on delayed rewards marked by small signals."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "f75b6fab86eea0f6ebfb6b75ea6591a6843848dce517ba66b337767b798a0834",
+  "url": "https://arxiv.org/html/2505.08891v1",
+  "title": "Clicking some of the silly options: Player Motivation in Educational Interactive Narratives",
+  "author": "Daeun Hwang, UC Santa Cruz",
+  "version": "arXiv, May 2025",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A story with 4 to 6 answers per line did not feel freer than one with 1 or 2, because the answers changed little. Half of all comments were about having to go through the same talk again."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "15bfccd1a44a42a722c1fa6c264890359f0519adce0d0eb96c9a1141bfafcd19",
+  "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.709926/full",
+  "title": "Player-Character Relationship and Game Satisfaction in Narrative Game",
+  "author": "Erb, Lee and Doh",
+  "version": "Frontiers in Psychology 2021",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "12 interviews about a game that makes players switch to an opponent. Those who came to like her did so through her friends and her weak moments. Those who saw the first hero as themselves refused."
+  ],
+  "related_categories": [
+   "single-player-narrative"
+  ]
+ },
+ {
+  "id": "89cb0c16ba6922faa9b99d7138f3d3f49870c121962121f910e305c74c4cb8a0",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12487717/",
+  "title": "Elaborating the Role of Narrative and Self-Determination Theory in Video Game Design Research",
+  "author": "Lu and Moller",
+  "version": "Interacting with Computers 2024",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A review without new data. It suggests that a straight story helps players feel able, a branching one helps them feel free, and rich characters help them feel close to someone. None of this is tested yet."
+  ],
+  "related_categories": [
+   "single-player-narrative"
+  ]
+ },
+ {
+  "id": "131fda3aa02b34986b4f8348cee77ba280b612af7ff28c32e8771953af39006b",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9872527/",
+  "title": "The Gaming Motivation Inventory",
+  "author": "Kiraly and others",
+  "version": "Journal of Behavioral Addictions 2022",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "14,740 keen players, mostly young men. 26 motives fall into six groups: mastery, immersion, competition, stimulation, social and habit. Immersion, social and competition go with more hours played."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "1f19a1d19715a3b381808b6f3d85541366f12d4ef67d83bc3d3a5194303de8f1",
+  "url": "https://arxiv.org/pdf/1806.07637v1",
+  "title": "Skilled Experience Catalogue: A Skill-Balancing Mechanism for Non-Player Characters",
+  "author": "Glavin and Madden",
+  "version": "arXiv, June 2018",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "An enemy that changed only its aim, one step up or down whenever the score gap passed 5, kept wins and losses even (0.99 to 1.03) against five levels of opponent. Without it the ratio ran from 0.70 to 3.90. Tested against programs, not people."
+  ],
+  "related_categories": [
+   "npc-ai-and-behavior"
+  ]
+ },
+ {
+  "id": "abe9c37c7f18de82b655b53f7d7ca85cf5361e53a5422238d703ac8b3892e5d8",
+  "url": "https://arxiv.org/pdf/2408.06818",
+  "title": "Personalized Dynamic Difficulty Adjustment: Imitation Learning Meets Reinforcement Learning",
+  "author": "Fuchs, Gieseke and Dockhorn",
+  "version": "arXiv, August 2024",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A fighter trained live against a copy of the player got 7.0 of 10, a search program 6.6. Only five players, so no proof."
+  ],
+  "related_categories": [
+   "npc-ai-and-behavior"
+  ]
+ },
+ {
+  "id": "77af3d89c8b0a596653ea116176a8eaf64ec83b2fa4a41f7887633db1e38623b",
+  "url": "https://arxiv.org/html/2610.20344v1",
+  "title": "Doc2Harness: Benchmarking LLMs on Long-Horizon Harness Engineering of Coding Agents",
+  "author": "Yuyao Ge and others",
+  "version": "arXiv, October 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "19 models each built an agent harness from its description; the best passed 53% of 328 tests. Harnesses split into more parts passed less, also when code size is taken into account (-0.42). Faults sat where one job was spread over several parts."
+  ],
+  "related_categories": [
+   "research-and-model-training"
+  ]
+ },
+ {
+  "id": "22f755d439bac5d3363fb87575c53dd3232e9676732471c01a5f0653ae9b1cb6",
+  "url": "https://arxiv.org/pdf/2610.34577",
+  "title": "Rethinking Verification in Agent Harnesses",
+  "author": "Zhengxin Zhang and others",
+  "version": "arXiv, October 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "17 ways of checking with seven models. A second, cheap model that reviews the finished work against the task added 5.9 to 9.5 points for 13 to 25% more cost. Telling the maker to check itself before finishing cost 60 to 76% more."
+  ],
+  "related_categories": [
+   "research-and-model-training"
+  ]
+ },
+ {
+  "id": "d6177a3f495b679f520a2111e021fa7f6651c09985ba0e9c07e953f9fd575fbf",
+  "url": "https://arxiv.org/abs/2605.18747",
+  "title": "Code as Agent Harness",
+  "author": "Xuying Ning and others",
+  "version": "arXiv v1, May 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A survey, read in summary only. It names judging more than the final success, checking with incomplete feedback, and human control over risky steps as open problems."
+  ],
+  "related_categories": [
+   "research-and-model-training"
+  ]
+ },
+ {
+  "id": "ab139557c5a10d31350752d4635e3019a0b3788ab4ce8c3f4449a0230be7c58b",
+  "url": "https://arxiv.org/html/2609.26891v1",
+  "title": "Harness as a Language: A Minimalist Agent Framework With Maximal Expressivity",
+  "author": "Zhening Li and others, MIT CSAIL",
+  "version": "arXiv, September 2026",
+  "type": "paper",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A harness with one basic action keeps history and inputs as named values that helpers receive by name. 72.6% on one benchmark, and 69.9% against 61.8% for tasks that need old facts, at under half the cost."
+  ],
+  "related_categories": [
+   "research-and-model-training"
+  ]
+ },
+ {
+  "id": "df7e0fe08a5dd21fd5f33560703d12259f64121a50914ceb1bf7e6c863dc403d",
+  "url": "https://opengameart.org/content/faq",
+  "title": "OpenGameArt FAQ",
+  "author": "OpenGameArt.org",
+  "version": "site page, read 2026-12-27",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "CC0 needs no credit. CC-BY needs credit and forbids copy protection; OGA-BY is the same without that ban. CC-BY-SA also puts changed art under its own license. Pick one license where several are offered. The preview picture may not be free."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "6a58ae6bba5d1750b348422e6a2ad85930825ef00b727856bd490a700d5d45f6",
+  "url": "https://bevy.org/learn/migration-guides/0-18-to-0-19/",
+  "title": "Bevy migration guide: 0.18 to 0.19",
+  "author": "Bevy contributors",
+  "version": "0.19",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A material loaded from a glTF file is now its own type; add /std to the path for the standard one. Spawning a glTF scene uses a new component name. Window code and sound must be switched on when default parts are off."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "a0160486576ec98facbd0d6476dbf94d6b52f980886ad7a6dfb012aef493e3e7",
+  "url": "https://obsproject.com/kb/audio-video-formats-guide",
+  "title": "OBS Studio: Audio/Video Formats Guide",
+  "author": "OBS Project",
+  "version": "site page, read 2026-12-27",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A plain MP4 or MOV is lost if recording is cut off. MKV and the newer hybrid MP4 survive. Turn MKV into MP4 by remuxing before editing."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "a6ec4fc5f96697071bdf29861c34ad33d2559d9efd1eed391ec1df525598f04f",
+  "url": "https://manual.ardour.org/working-with-sessions/interchange-with-other-daws/stem-exports/",
+  "title": "The Ardour Manual: Stem Exports",
+  "author": "Ardour community",
+  "version": "current manual",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Every chosen track or bus becomes its own file and starts at the same point, silence included, so the files line up elsewhere. Effects can be written into the files, so the other program does not need the plugins."
+  ],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "c91e566fc868e5a4896f5437f2cca755090909bd6ce6bad6af4cf2fb1cfbfd39",
+  "url": "https://ico.org.uk/for-organisations/childrens-code-hub/top-tips-for-games-designers-how-to-comply-with-the-children-s-code",
+  "title": "Top tips for games designers: the Children's code",
+  "author": "UK Information Commissioner's Office",
+  "version": "site page, read 2026-12-27",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "For players under 18 in the UK: optional data uses, profiling and voice chat off by default, friend requests set to no one, separate consent for marketing, waiting time before a birth date can be tried again, and breaks and saves built in."
+  ],
+  "related_categories": [
+   "testing-release-and-operations"
+  ]
+ },
+ {
+  "id": "c618752c63827eb8f60046928e475d8e49b9be171eb8fb1b406f8772cc1d3972",
+  "url": "https://studio.blender.org/projects/dogwalk/production-log/288/",
+  "title": "Project DogWalk production log, 2025-02-10",
+  "author": "Julien Kaspar, Blender Studio",
+  "version": "2025-02-10",
+  "type": "other",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Assets sit inside sets in Blender, both can be edited on their own, and the whole goes to Godot by script. The team first tested play in rough levels while characters were still being finished."
+  ],
+  "related_categories": [
+   "tools-and-content-pipeline"
+  ]
+ },
+ {
+  "id": "c6ea1557c9523988dea52a36cc7ed54cc4ba2db71e90876889ada7ad9431d190",
+  "url": "https://pypi.org/project/py_trees/2.6.0/",
+  "title": "py_trees documentation",
+  "author": "Daniel Stonier and contributors",
+  "version": "2.6.0",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A choice node with memory skips its more important options while something is running; without memory it asks them again each time. When a more important branch takes over, the old one gets a stop signal and must clean up."
+  ],
+  "related_categories": [
+   "npc-ai-and-behavior"
+  ]
+ },
+ {
+  "id": "d1a91bca1cd024b6eb9a186c8864723e72267f492e4cfb3b3f7e833b22889348",
+  "url": "https://pypi.org/project/transitions/0.9.3/",
+  "title": "transitions documentation",
+  "author": "Alexander Neumann, Tal Yarkoni and contributors",
+  "version": "0.9.3",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "When entering a state starts the next change at once, steps run in the wrong order. With a queue each change finishes first, but the call can then no longer say whether the change worked."
+  ],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "ee9361f32c4ac00a5a11ec59a11d2cbe3d300ad62b44dd41690111014d129bc4",
+  "url": "https://pypi.org/project/esper/3.9/",
+  "title": "Esper documentation",
+  "author": "Benjamin Moran and contributors",
+  "version": "3.9",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Components hold data only and know nothing of each other. Rules live in processors that run once a frame in a set order of priority."
+  ],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "bb28085e5e127b680246fb68094b26381052e61d003377735ca0157bf8cb7beb",
+  "url": "https://pypi.org/project/memray/1.21.0/",
+  "title": "Memray documentation",
+  "author": "Bloomberg",
+  "version": "1.21.0",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A memory profiler that follows every call instead of taking samples, so the call path to each allocation is exact. It can also follow C code. Linux and macOS only."
+  ],
+  "related_categories": [
+   "performance-and-platforms"
+  ]
+ },
+ {
+  "id": "0eb9de1130e6f31d39d7b15ecac04a35c828210bcbbf8612802d7a8e266961c8",
+  "url": "https://pypi.org/project/pyinstrument/5.1.4/",
+  "title": "Pyinstrument documentation",
+  "author": "Joe Rickerby and contributors",
+  "version": "5.1.4",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "A sampling profiler. Reading the clock at each call adds real cost on machines where that is slow, such as some containers; it then warns and offers a separate timing thread or a coarser clock."
+  ],
+  "related_categories": [
+   "performance-and-platforms"
+  ]
+ },
+ {
+  "id": "82a84483c9b19928e9d49d5d7b5ade74996af0f73a863c88e25dfd9cfc37f18f",
+  "url": "https://pypi.org/project/mido/1.3.3/",
+  "title": "Mido documentation",
+  "author": "Ole Martin Bjorndalen and contributors",
+  "version": "1.3.3",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "MIDI time is counted in ticks. Seconds are ticks times tempo divided by ticks per beat, and tempo is stored as microseconds per quarter note, so each stretch of tempo has to be added up on its own."
+  ],
+  "related_categories": [
+   "audio-and-music"
+  ]
+ },
+ {
+  "id": "d9fc75fd3287293dadb0e5fea4d07bbda6532c4c2686de8018596811b91f323b",
+  "url": "https://pypi.org/project/hypothesis/6.179.0/",
+  "title": "Hypothesis documentation: stateful testing",
+  "author": "The Hypothesis Authors",
+  "version": "6.179.0",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "The tool looks for a whole sequence of actions that breaks the program, not just one bad value. Which steps are allowed may depend on what happened before."
+  ],
+  "related_categories": [
+   "testing-release-and-operations"
+  ]
+ },
+ {
+  "id": "5237be5c9d5a45edc6c50edb656919dd01c55e9051f895e3ea810dc35737c765",
+  "url": "https://pypi.org/project/opentelemetry-sdk/1.46.2/",
+  "title": "OpenTelemetry SDK documentation: sampling",
+  "author": "OpenTelemetry Authors",
+  "version": "1.46.2",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "The choice to keep or drop is made once at the start of a trace, from its ID, and everything inside follows that choice."
+  ],
+  "related_categories": [
+   "testing-release-and-operations"
+  ]
+ },
+ {
+  "id": "a39fef235be535757ed2fb1de6c721d1fefc01a9a80409d4e9b86dee6d1d9f8a",
+  "url": "https://pypi.org/project/networkx/3.7/",
+  "title": "NetworkX documentation: directed acyclic graphs",
+  "author": "NetworkX developers",
+  "version": "3.7",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "The longest path through a graph without loops can be found directly, with the length of each step as its weight."
+  ],
+  "related_categories": [
+   "production-and-design"
+  ]
+ },
+ {
+  "id": "6a2adee579d523eac3c250efe62814b5aa5889fe263515775bfe9c4788dd9650",
+  "url": "https://learn.microsoft.com/en-us/xbox/accessibility/xag-version-history",
+  "title": "Xbox Accessibility Guidelines: Version History",
+  "author": "Microsoft",
+  "version": "3.2, 2023-06-08",
+  "type": "documentation",
+  "inspection": "opened",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [
+   "Version 3.2 of June 2023 is the newest listed; touch input rules came with 3.1. The guideline pages now say they are archived and point to docs.xbox.com."
+  ],
+  "related_categories": [
+   "interfaces-and-accessibility"
+  ]
+ },
+ {
+  "id": "372af39d7ee1c9fb2a42a138712437ea727e8e65b05923ce0289bb311c897530",
+  "url": "https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html",
+  "title": "Static typing in GDScript",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "4a0afe8fe6d5e4d55d50d398c692f3ce9fdcd75f2053d0f5f2dd7c5326896375",
+  "url": "https://dev.epicgames.com/community/learning/tutorials/YDpo/unreal-engine-mixing-blueprints-and-c",
+  "title": "Mixing blueprints and C++",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "engine-architecture"
+  ]
+ },
+ {
+  "id": "e8d64f2e8923e0de5c455be876ca10729f42aa0fdad340869c45bd8c497bdcf0",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13322126/",
+  "title": "Hand-rung forces after a ladder climbing perturbation",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "rigging-and-animation"
+  ]
+ },
+ {
+  "id": "2ff5b4f3378c215f6f32c2606c38eaf09bc5b7b0efffbc70c7c1af477dd50f45",
+  "url": "https://conference.blender.org/2025/presentations/3973/",
+  "title": "Empowering Game Development: A Studio-Wide Integration at Behaviour Interactive",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ },
+ {
+  "id": "49d295530d588461225278642dadd088257d2448997a8f7643574ebb3b722a14",
+  "url": "https://talks.godotengine.org/godotcon-ams-2026/talk/L89B3X/",
+  "title": "From model to gameplay in seconds: setting up your Blender-Godot pipeline",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "tools-and-content-pipeline"
+  ]
+ },
+ {
+  "id": "b11394aae68579ccbb231510a7c9ea7c9dbc0e00a1dce211b2d33c096c955ab4",
+  "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/children-s-code-strategy-progress-update-august-2026/our-work-with-mobile-gaming-services/",
+  "title": "Our work with mobile gaming services",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "testing-release-and-operations"
+  ]
+ },
+ {
+  "id": "70e35a1eca387d960f4073281a9d2398b83e2d383853f430ea1eb343f251e354",
+  "url": "https://studylib.net/doc/28533548/tracy",
+  "title": "Tracy Profiler User Manual",
+  "author": "see page",
+  "version": "not read",
+  "type": "other",
+  "inspection": "index_only",
+  "training_rights": "unverified",
+  "redistribution_rights": "unverified",
+  "mechanics": [],
+  "related_categories": [
+   "application-toolchains"
+  ]
+ }
+]

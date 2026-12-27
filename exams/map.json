@@ -946,5 +946,16 @@
  "lookdev_master/slots_and_maps": {"proves": [], "partly_tests": ["materials-shaders/texture-maps"]},
  "lookdev_master/blend_modes": {"proves": [], "partly_tests": ["materials-shaders/transparency"]},
  "lookdev_master/uv_sets": {"proves": [], "partly_tests": ["direct-3d-modeling/uv-unwrapping"]},
- "lookdev_master/mask_channels": {"proves": [], "partly_tests": ["materials-shaders/procedural-materials"]}
+ "lookdev_master/mask_channels": {"proves": [], "partly_tests": ["materials-shaders/procedural-materials"]},
+ "story_graph/every_scene_is_reached": {"proves": ["single-player-narrative/single-player-narrative"], "partly_tests": ["single-player-narrative/branching-dialogue", "story-production/scripted-scenes"]},
+ "story_graph/story_can_always_end": {"proves": ["single-player-narrative/branching-dialogue", "single-player-narrative/single-player-narrative"], "partly_tests": ["story-production/scripted-scenes"]},
+ "story_graph/nothing_is_mentioned_too_early": {"proves": ["single-player-narrative/facts-before-mention"], "partly_tests": ["story-production/dialogue-authoring"]},
+ "story_graph/every_choice_leaves_a_trace": {"proves": [], "partly_tests": ["player-experience-design/replayability", "single-player-narrative/branching-dialogue"]},
+ "story_graph/needed_clues_come_twice": {"proves": ["level-design-puzzles/puzzles"], "partly_tests": []},
+ "event_log/nothing_before_yes": {"proves": ["release-engineering/telemetry-privacy"], "partly_tests": ["online-safety-and-fairness/privacy"]},
+ "event_log/quiet_after_opt_out": {"proves": ["release-engineering/telemetry-privacy"], "partly_tests": ["online-safety-and-fairness/privacy"]},
+ "event_log/no_personal_details": {"proves": ["online-safety-and-fairness/privacy"], "partly_tests": []},
+ "event_log/sessions_are_whole": {"proves": ["telemetry-privacy/whole-session-sampling"], "partly_tests": []},
+ "event_log/old_days_are_gone": {"proves": ["online-safety-and-fairness/privacy"], "partly_tests": []},
+ "event_log/minors_send_only_crashes": {"proves": ["release-engineering/telemetry-privacy"], "partly_tests": ["online-safety-and-fairness/privacy"]}
 }

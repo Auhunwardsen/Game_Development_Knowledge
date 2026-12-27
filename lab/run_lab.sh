@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install Blender (PyPI bpy) and Godot (official release, checksum verified), rebuild assets and run every engine check.
-# Usage: lab/run_lab.sh APPS_DIR   Needs Python 3.13, ffmpeg and network access to PyPI and GitHub releases.
+# Usage: lab/run_lab.sh APPS_DIR   Needs Python 3.13, ffmpeg and network access to PyPI and GitHub releases. Without GitHub, run lab/godot_from_ubuntu.sh APPS_DIR first.
 set -euo pipefail
 A=$(mkdir -p "$1" && cd "$1" && pwd); L=$(cd "$(dirname "$0")" && pwd); V=4.8; Z=Godot_v$V-stable_linux.x86_64.zip; U=https://github.com/godotengine/godot/releases/download/$V-stable
 if [ ! -x "$A/godot" ]; then

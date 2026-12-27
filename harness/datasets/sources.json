@@ -512,5 +512,101 @@
   "kind": "docstrings of the published package",
   "folder": "aioquic",
   "version": "1.10.0"
+ },
+ "py-trees": {
+  "repo": "pip:py_trees==2.6.0",
+  "license": "BSD-3-Clause",
+  "credit": "Daniel Stonier and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "py-trees",
+  "version": "2.6.0"
+ },
+ "networkx": {
+  "repo": "pip:networkx==3.7",
+  "license": "BSD-3-Clause",
+  "credit": "NetworkX developers",
+  "kind": "docstrings of the published package",
+  "folder": "networkx",
+  "version": "3.7"
+ },
+ "psutil": {
+  "repo": "pip:psutil==7.2.2",
+  "license": "BSD-3-Clause",
+  "credit": "Giampaolo Rodola and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "psutil",
+  "version": "7.2.2"
+ },
+ "pyinstrument": {
+  "repo": "pip:pyinstrument==5.1.4",
+  "license": "BSD-3-Clause",
+  "credit": "Joe Rickerby and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "pyinstrument",
+  "version": "5.1.4"
+ },
+ "opentelemetry-sdk": {
+  "repo": "pip:opentelemetry-sdk==1.46.2",
+  "license": "Apache-2.0",
+  "credit": "OpenTelemetry Authors",
+  "kind": "docstrings of the published package",
+  "folder": "opentelemetry-sdk",
+  "version": "1.46.2"
+ },
+ "esper": {
+  "repo": "pip:esper==3.9",
+  "license": "MIT",
+  "credit": "Benjamin Moran and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "esper",
+  "version": "3.9"
+ },
+ "pyglet": {
+  "repo": "pip:pyglet==2.1.19",
+  "license": "BSD-3-Clause",
+  "credit": "Alex Holkner and the pyglet contributors",
+  "kind": "docstrings of the published package",
+  "folder": "pyglet",
+  "version": "2.1.19"
+ },
+ "mido": {
+  "repo": "pip:mido==1.3.3",
+  "license": "MIT",
+  "credit": "Ole Martin Bj\u00f8rndalen and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "mido",
+  "version": "1.3.3"
+ },
+ "audiomentations": {
+  "repo": "pip:audiomentations==0.43.1",
+  "license": "MIT",
+  "credit": "Iver Jordal and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "audiomentations",
+  "version": "0.43.1"
+ },
+ "music21": {
+  "repo": "pip:music21==10.5.3",
+  "license": "BSD-3-Clause",
+  "credit": "Michael Scott Asato Cuthbert and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "music21",
+  "version": "10.5.3"
+ },
+ "hypothesis": {
+  "repo": "pip:hypothesis==6.179.0",
+  "license": "MPL-2.0",
+  "credit": "The Hypothesis Authors",
+  "kind": "docstrings of the published package",
+  "folder": "hypothesis",
+  "version": "6.179.0"
+ },
+ "simpy": {
+  "repo": "pip:simpy==4.1.2",
+  "license": "MIT",
+  "credit": "Ontje L\u00fcnsdorf, Stefan Scherfke and contributors",
+  "kind": "docstrings of the published package",
+  "folder": "simpy",
+  "version": "4.1.2"
  }
 }

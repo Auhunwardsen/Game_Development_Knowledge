@@ -332,14 +332,14 @@ func t_predictor() -> Dictionary:
 	var out := {"cases": d.cases.size(), "max_difference_from_training_code_m": snappedf(worst, .000001), "microseconds_per_player": snappedf((Time.get_ticks_usec() - t) / 500.0, .1)}
 	check(worst < .001, "trained model matches in engine"); return out
 func t_gated() -> Dictionary:
-	var P: GDScript = load("res://gated_predictor.gd"); var p: RefCounted = P.new(); var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/movement_gate.json")); var worst := 0.0; var last: Array
+	var P: GDScript = load("res://gated_predictor.gd"); var p: RefCounted = P.new(); var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/movement_gate.json")); var worst := 0.0; var last: Array; var third := 0
 	for c: Dictionary in d.cases:
 		var q := PackedVector2Array(); for a: Array in c.pos: q.append(Vector2(a[0], a[1]))
-		var age := PackedFloat64Array(c.age); worst = maxf(worst, p.predict(q, age, c.h).distance_to(Vector2(c.out[0], c.out[1]))); if c.gate > .1 and c.gate < .9: last = [q, age, c.h]
+		var age := PackedFloat64Array(c.age); worst = maxf(worst, p.predict(q, age, c.h).distance_to(Vector2(c.out[0], c.out[1]))); third += int(c.gate > 1.5); if c.gate > .1 and c.gate < .9: last = [q, age, c.h]
 	var t := Time.get_ticks_usec()
 	for i in 200: p.predict(last[0], last[1], last[2])
-	var out := {"cases": d.cases.size(), "max_difference_from_training_code_m": snappedf(worst, .000001), "microseconds_per_player": snappedf((Time.get_ticks_usec() - t) / 200.0, .1)}
-	check(worst < .001, "gated model matches in engine"); return out
+	var out := {"cases": d.cases.size(), "answered_by_third_network": third, "max_difference_from_training_code_m": snappedf(worst, .000001), "microseconds_per_player": snappedf((Time.get_ticks_usec() - t) / 200.0, .1)}
+	check(worst < .001 and third > 0 and third < d.cases.size(), "gated model matches in engine"); return out
 
 ## Debris is removed one second after it falls asleep; without the rule every piece stays in the world.
 func t_debris() -> Dictionary:

@@ -1,6 +1,6 @@
-# Version 16 skill tree
+# Version 17 skill tree
 
-836 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+844 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -61,6 +61,7 @@
     - Anatomical Proportions (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/anatomical-proportions`)
     - Facial Topology (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/facial-topology`)
     - Hair And Grooming (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/hair-and-grooming`)
+      - Shuffled Strands For Detail Levels (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/hair-and-grooming/shuffled-strands-for-detail-levels`)
     - Clothing (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/clothing`)
     - Creature Anatomy (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/creature-anatomy`)
     - Rig-Ready Meshes (`game-dev/geometry-and-asset-modeling/character-and-creature-geometry/rig-ready-meshes`)
@@ -279,6 +280,7 @@
     - Looping (`game-dev/audio-and-music/original-adaptive-music/looping`)
     - Stems (`game-dev/audio-and-music/original-adaptive-music/stems`)
     - Adaptive Score Testing (`game-dev/audio-and-music/original-adaptive-music/adaptive-score-testing`)
+    - Tempo Map (`game-dev/audio-and-music/original-adaptive-music/tempo-map`)
   - Voice dialogue (`game-dev/audio-and-music/voice-dialogue`)
     - Consented Speech (`game-dev/audio-and-music/voice-dialogue/consented-speech`)
     - Recording (`game-dev/audio-and-music/voice-dialogue/recording`)
@@ -338,6 +340,7 @@
     - Companions (`game-dev/single-player-narrative/single-player-narrative/companions`)
     - Campaign Persistence (`game-dev/single-player-narrative/single-player-narrative/campaign-persistence`)
       - Resume points (`game-dev/single-player-narrative/single-player-narrative/campaign-persistence/resume-points`)
+    - Facts Before Mention (`game-dev/single-player-narrative/single-player-narrative/facts-before-mention`)
   - Story production (`game-dev/single-player-narrative/story-production`)
     - Worldbuilding (`game-dev/single-player-narrative/story-production/worldbuilding`)
     - Character Arcs (`game-dev/single-player-narrative/story-production/character-arcs`)
@@ -415,6 +418,7 @@
       - Learned remote movement prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/learned-remote-movement-prediction`)
       - Jitter robust prediction (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/jitter-robust-prediction`)
       - Predicted spawn matching (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/predicted-spawn-matching`)
+      - Error Radius (`game-dev/multiplayer-and-online/multiplayer-networking/prediction/error-radius`)
     - Reconciliation (`game-dev/multiplayer-and-online/multiplayer-networking/reconciliation`)
     - Lag Testing (`game-dev/multiplayer-and-online/multiplayer-networking/lag-testing`)
     - Snapshots (`game-dev/multiplayer-and-online/multiplayer-networking/snapshots`)
@@ -500,6 +504,7 @@
 - Performance and platforms (`game-dev/performance-and-platforms`)
   - Performance streaming LOD (`game-dev/performance-and-platforms/performance-streaming-lod`)
     - Cpu Profiling (`game-dev/performance-and-platforms/performance-streaming-lod/cpu-profiling`)
+      - Probe Cost Correction (`game-dev/performance-and-platforms/performance-streaming-lod/cpu-profiling/probe-cost-correction`)
     - Gpu Profiling (`game-dev/performance-and-platforms/performance-streaming-lod/gpu-profiling`)
     - Memory Budgets (`game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets`)
       - Texture memory arithmetic (`game-dev/performance-and-platforms/performance-streaming-lod/memory-budgets/texture-memory-arithmetic`)
@@ -528,6 +533,7 @@
     - Video Recording (`game-dev/tools-and-content-pipeline/capture-workflow/video-recording`)
     - Scanning (`game-dev/tools-and-content-pipeline/capture-workflow/scanning`)
     - Consent And Metadata (`game-dev/tools-and-content-pipeline/capture-workflow/consent-and-metadata`)
+    - Crash Safe Recording (`game-dev/tools-and-content-pipeline/capture-workflow/crash-safe-recording`)
   - Asset pipeline (`game-dev/tools-and-content-pipeline/asset-pipeline`)
     - Import Automation (`game-dev/tools-and-content-pipeline/asset-pipeline/import-automation`)
     - Naming Conventions (`game-dev/tools-and-content-pipeline/asset-pipeline/naming-conventions`)
@@ -571,6 +577,7 @@
     - Rollback (`game-dev/testing-release-and-operations/release-engineering/rollback`)
       - Staged rollout buckets (`game-dev/testing-release-and-operations/release-engineering/rollback/staged-rollout-buckets`)
     - Telemetry Privacy (`game-dev/testing-release-and-operations/release-engineering/telemetry-privacy`)
+      - Whole Session Sampling (`game-dev/testing-release-and-operations/release-engineering/telemetry-privacy/whole-session-sampling`)
   - Live operations (`game-dev/testing-release-and-operations/live-operations`)
     - Service Health (`game-dev/testing-release-and-operations/live-operations/service-health`)
     - Incident Response (`game-dev/testing-release-and-operations/live-operations/incident-response`)
@@ -649,6 +656,7 @@
     - Drop Old Output Before Summarizing (`game-dev/research-and-model-training/agent-harness-learning/drop-old-output-before-summarizing`)
     - Honest Way Out (`game-dev/research-and-model-training/agent-harness-learning/honest-way-out`)
     - Same Call Same Result (`game-dev/research-and-model-training/agent-harness-learning/same-call-same-result`)
+    - Small Harness (`game-dev/research-and-model-training/agent-harness-learning/small-harness`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

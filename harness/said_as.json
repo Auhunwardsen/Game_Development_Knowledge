@@ -1,52 +1,48 @@
 {
  "adopted": true,
- "decision": "fixes 8 held-out briefs, breaks 0 (p=0.0039)",
+ "decision": "fixes 5 held-out briefs, breaks 0 (p=0.031)",
+ "near": 3,
  "skills_with_words": [
-  69,
-  524
+  532,
+  591
  ],
  "used_requests": {
-  "before": 246,
-  "after": 277,
-  "of": 302,
-  "fixed": 31,
+  "before": 294,
+  "after": 299,
+  "of": 342,
+  "fixed": 5,
   "broke": 0,
-  "p": 4.656612873077393e-10
+  "p": 0.03125
  },
  "sealed": {
-  "file": "sealed_requests_7.json",
-  "before": 13,
-  "after": 21,
-  "of": 40,
+  "file": "sealed_requests_8.json",
+  "before": 25,
+  "after": 30,
+  "of": 44,
   "first_three": [
-   10,
-   15
+   12,
+   12
   ],
-  "plain_search": 9,
-  "fixed": 8,
+  "plain_search": 24,
+  "fixed": 5,
   "broke": 0,
-  "p": 0.00390625
+  "p": 0.03125
  },
  "misses": [
-  "everything i make looks like it comes from a different game",
-  "her ponytail is stiff as a board",
-  "he should look like hes running for his life not jogging",
-  "guy gets knocked over and then just pops back upright",
-  "i drop a sword, walk away, come back and its gone",
-  "my street has bumps and cars bounce on it",
-  "bullet holes look smeared around corners",
-  "shadowy crevices vanish after i send the model to the engine",
-  "the words on screen show up after the person already spoke",
-  "my friend's mic makes every line sound far away and hissy",
-  "scammer switched the item right as i hit ok",
-  "it says 1 coins",
-  "zombies take a silly long way round instead of the short one",
-  "leftover rubble piles up until it lags",
-  "i see my own rocket twice when online",
-  "my cousin can only use one hand, can he play",
-  "cant read the menu from the couch",
-  "i typed a wrong number in the item sheet and nobody noticed till launch",
-  "paint a brick wall that repeats without a line"
+  "when five goons rush me they all swing at the same time and i die instantly",
+  "my smooth ball looks a bit different after another program cuts its faces",
+  "the robot helper keeps running the same command over and over and nothing changes",
+  "everyone gangs up on whoever is winning and it feels unfair but i want a free for all",
+  "i filmed my friend walking on my phone, what settings should i have used",
+  "from a clip on my phone, tell me the exact moment his shoe hits the floor",
+  "edges look jagged in unreal, which way of drawing should i pick",
+  "game hiccups every time i walk into a new part of the map",
+  "the boss talk keeps going even after i ran out of the room",
+  "i fixed one rule and broke three others without noticing",
+  "things shake and act weird because i made my house 5000 big",
+  "walking out of a dark tunnel the screen is all white",
+  "townspeople should remember that i stole from one of them",
+  "two players both think they opened the same chest first"
  ],
  "broken_used": [],
  "broken_sealed": []

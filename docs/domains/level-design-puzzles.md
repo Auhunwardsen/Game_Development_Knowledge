@@ -37,6 +37,7 @@ In Unreal, walls at least 10 cm thick avoid Lumen light leaks, and walls, floors
 
 - **[D]** Signs belong where paths split: in [one study](https://arxiv.org/pdf/1706.08891) three worked as well as eight, and without any only 25 to 55% arrived. Landmarks teach the place; a [mini-map](https://cs.brown.edu/~nkhan6/docs/khan_rahman_ijhci17.pdf) only gets people there.
 - Make the next goal at least 10% brighter than its surroundings or tilt it about 30 degrees; an odd shape alone is weak (36 people). Use several cues together, and keep bright decoration away from the route. [D] ([0015](../../training/suite/batches/0015/README.md))
+- Walk every state of a story or puzzle file by program: an end is always in reach, and each fact that opens a way is found in two scenes (`exams/run.py --file story_graph FILE BRIEF.json`). [T] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Skill guide](../../skills/game-development-systems/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Needs: player and agent sizes, jump numbers. Gives: objective graph, checkpoints, triggers. Related: [environments](environments-architecture-terrain.md), [navigation](npc-ai-navigation.md), [narrative](single-player-narrative.md), [procedural](procedural-generation.md), [traversal](locomotion-traversal.md).

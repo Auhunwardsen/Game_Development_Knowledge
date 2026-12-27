@@ -1287,8 +1287,127 @@ def _(r):
             if whole:db.execute('commit')
         return True
     return go(True),go(False)
+@drill('production-management/task-dependencies')
+def _(r):
+    n=int(r.integers(8,16));d=r.integers(1,8,n);need=[sorted({int(k) for k in r.integers(0,i,int(r.integers(1,3)))}) if i else [] for i in range(n)];chain=[]
+    for i in range(n):chain.append(int(d[i])+max([chain[k] for k in need[i]],default=0))
+    def days(P): # each free person takes the ready task with the longest work behind it
+        kids=[[j for j in range(n) if i in need[j]] for i in range(n)];tail=[0]*n
+        for i in reversed(range(n)):tail[i]=int(d[i])+max([tail[j] for j in kids[i]],default=0)
+        end={};free=[0]*P
+        while len(end)<n:
+            i=max((i for i in range(n) if i not in end and all(k in end for k in need[i])),key=lambda i:tail[i]);p=int(np.argmin(free));s=max([free[p]]+[end[k] for k in need[i]]);end[i]=free[p]=s+int(d[i])
+        return max(end.values())
+    P=int(r.integers(3,7));real=days(P);best=days(n);say=max(max(chain),d.sum()/P);return best==max(chain) and real>=say-1e-9 and real<=say*2,abs(real-d.sum()/P)<=.1*real # a promise from hours divided by people
+@drill('fictional-game-combat-animation/state-transitions')
+def _(r):
+    n=int(r.integers(4,9));jump={int(k):int(r.integers(0,n)) for k in r.choice(n,2,False)};jump={k:v for k,v in jump.items() if v!=k and v not in jump} or {0:n-1};go=[int(x) for x in r.integers(0,n,30)]
+    def play(queue):
+        log=[];st=[n];todo=[];busy=[False]
+        def enter(s): # leaving, entering and finishing are three steps; some states send the character on at once
+            log.append(('out',st[0]));st[0]=s;log.append(('in',s))
+            if s in jump:ask(jump[s])
+            log.append(('ready',s))
+        def ask(s):
+            if not queue:return enter(s)
+            todo.append(s)
+            if busy[0]:return
+            busy[0]=True
+            while todo:enter(todo.pop(0))
+            busy[0]=False
+        for s in go:ask(s)
+        return all(log[i][0]=='out' and log[i+1][0]=='in' and log[i+2]==('ready',log[i+1][1]) for i in range(0,len(log),3))
+    return play(True),play(False)
+@drill('npc-ai-navigation/goals')
+def _(r):
+    n=int(r.integers(30,80));door=int(r.integers(5,n-15));threat=int(r.integers(3,n-10)) # goals in order: flee from a threat, reach the item (its way closes), patrol
+    def go(fresh):
+        cur=None;late=0;stuck=0
+        for t in range(n):
+            can=dict(flee=t>=threat and t<threat+6,item=t<door,patrol=True)
+            if fresh or cur is None:cur=next(g for g in ('flee','item','patrol') if can[g])
+            late=max(late,int(can['flee'] and cur!='flee'));stuck+=not can[cur]
+        return late==0 and stuck==0
+    return go(True),go(False)
+@drill('quality-assurance/save-compatibility')
+def _(r):
+    V=int(r.integers(4,9));bad=int(r.integers(1,V)) # one of the upgrade steps forgets a field
+    def load(v,broken):
+        s=dict(v=v,gold=100,hp=int(r.integers(1,100)));want=s['hp']
+        while s['v']<V:
+            s=dict(s,v=s['v']+1)
+            if broken and s['v']==bad+1:s['hp']=100
+        return s['hp']==want
+    seen=lambda S,b:all(load(v,b) for v in S for _ in range(3));every=range(1,V+1);last=[V] if r.random()<.5 else [V,V-1]
+    return seen(every,False) and not seen(every,True),seen(last,False) and not seen(last,True)
+@drill('live-operations/version-compatibility')
+def _(r):
+    a=int(r.integers(1,20));A=(a,a+int(r.integers(0,5)));b=int(r.integers(max(1,a-5),a+8));B=(b,b+int(r.integers(0,5)));truth=[v for v in range(A[0],A[1]+1) if B[0]<=v<=B[1]] # oldest and newest message version each side speaks
+    lo,hi=max(A[0],B[0]),min(A[1],B[1]);pick=hi if lo<=hi else None;return pick==(max(truth) if truth else None),(A[1] if A[1]==B[1] else None)==(max(truth) if truth else None)
+@drill('release-engineering/telemetry-privacy/whole-session-sampling')
+def _(r):
+    n=40000;p=r.uniform(.2,.8);start=np.ones(n,bool);done=r.random(n)<p;s=.1;keep=r.random(n)<s;ok=lambda q:abs(q-p)<.05
+    a=done[keep].mean();e1,e2=r.random(n)<s,r.random(n)<s;b=(done&e1&e2).sum()/max(1,(start&e1).sum());return ok(a),ok(b) # the wrong way draws every event on its own and then follows players from step to step
+@drill('environments-architecture-terrain/roads')
+def _(r):
+    import heapq
+    n=28;k=np.fft.fftfreq(n);f=np.hypot(*np.meshgrid(k,k));f[0,0]=1;h=np.real(np.fft.ifft2(np.fft.fft2(r.normal(size=(n,n)))/f**2.2));h=(h-h.min())/np.ptp(h)*float(r.uniform(18,30));cell=10.;lim=.12;K=[(i,j) for i in range(-3,4) for j in range(-3,4) if math.gcd(i,j)==1] # meters, 12% grade
+    def grade(a,b): # steepest step along the piece, not only between its ends
+        d=max(abs(b[0]-a[0]),abs(b[1]-a[1]));P=[(a[0]+(b[0]-a[0])*t/d,a[1]+(b[1]-a[1])*t/d) for t in range(d+1)];z=[h[round(x),round(y)] for x,y in P];return max(abs(z[i+1]-z[i])/(cell*math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])) for i in range(d))
+    s=(0,0);g=(n-1,n-1);D={s:0};prev={};Q=[(0,s)]
+    while Q:
+        c,a=heapq.heappop(Q)
+        if a==g:break
+        if c>D[a]:continue
+        for i,j in K:
+            b=(a[0]+i,a[1]+j)
+            if 0<=b[0]<n and 0<=b[1]<n:
+                q=grade(a,b);w=c+math.hypot(i,j)*(1+4*q/lim) if q<=lim else np.inf
+                if w<D.get(b,np.inf):D[b]=w;prev[b]=a;heapq.heappush(Q,(w,b))
+    straight=max(grade((i,i),(i+1,i+1)) for i in range(n-1))
+    if g not in D:return True,straight<=lim # no legal road here: the search says so instead of building a cliff
+    b=g;worst=0
+    while b!=s:worst=max(worst,grade(prev[b],b));b=prev[b]
+    return worst<=lim,straight<=lim
+@drill('original-adaptive-music/tempo-map')
+def _(r):
+    ppq=480;k=int(r.integers(2,6));at=np.r_[0,np.sort(r.choice(np.arange(4,60),k-1,False))]*ppq;bpm=r.uniform(70,170,k);tick=int(r.integers(at[-1],at[-1]+20*ppq));sec=60/bpm/ppq # ticks to seconds with tempo changes
+    true=sum(sec[int(np.searchsorted(at,t,'right'))-1] for t in range(0,tick,8))*8;ends=np.r_[at[1:],tick];a=float(((ends-at)*sec).sum());b=tick*sec[-1];ok=lambda x:abs(x-true)<.02;return ok(a),ok(b)
+@drill('hair-and-grooming/shuffled-strands-for-detail-levels')
+def _(r):
+    n=16000;root=r.random((n,2));o=np.lexsort((root[:,1],np.floor(root[:,0]*20)));sort=root[o];keep=float(r.uniform(.15,.5));m=int(n*keep);mix=sort[r.permutation(n)] # the file lists strands patch by patch; with 4,000 strands and 64 patches chance alone left a patch thin in 1 of 1,000 cases
+    bald=lambda P:float((np.histogram2d(*P.T,8,[[0,1],[0,1]])[0]<.4*m/64).mean());return bald(mix[:m])<=.02,bald(sort[:m])<=.02
+@drill('simulation-intelligence/enemy-game-difficulty')
+def _(r):
+    skill=float(r.uniform(-2.2,2.2));L=np.linspace(-3,3,25);u=r.random(400) # the chance that the player wins a round depends on the gap between player and enemy aim
+    def go(adapt):
+        i=12;d=0;won=0
+        for t in range(400):
+            w=u[t]<1/(1+math.exp(-(skill-L[i])));d+=1 if w else -1;won+=w if t>=100 else 0
+            if adapt and abs(d)>=3:i=int(np.clip(i+np.sign(d),0,24));d=0
+        return .4<=won/300<=.6
+    return go(True),go(False)
+@drill('game-modes/custom-modes')
+def _(r):
+    lim=dict(gravity=(1.,30.),speed=(.5,3.),lives=(1.,99.));s={k:float(r.uniform(*v)) for k,v in lim.items()};k=str(r.choice(list(lim)));bad=r.choice([np.nan,np.inf,-np.inf,-1.,1e9]);evil=dict(s,**{k:float(bad)})
+    a=lambda q:set(q)==set(lim) and all(lo<=q[k]<=hi for k,(lo,hi) in lim.items());b=lambda q:not any(q[k]<lo or q[k]>hi for k,(lo,hi) in lim.items()) # "refuse if too small or too large" lets not-a-number through
+    f=lambda c:c(s) and not c(evil);return f(a),f(b)
+@drill('single-player-narrative/campaign-persistence')
+def _(r):
+    n=int(r.integers(8,30));names=[f'npc_{i}' for i in range(n)];facts={names[int(i)] for i in r.choice(n,int(r.integers(2,6)),False)};slots=[names.index(f) for f in facts] # facts by name, or by place in the level
+    new=names.copy();new.insert(int(r.integers(0,n)),'npc_new')
+    if r.random()<.5:new.remove(str(r.choice([x for x in names if x not in facts])))
+    return {x for x in new if x in facts}==facts,{new[i] for i in slots if i<len(new)}==facts
+@drill('performance-streaming-lod/cpu-profiling/probe-cost-correction')
+def _(r):
+    n=6;calls=r.integers(1,60,n)*np.where(np.arange(n)==0,4000,20);true=r.uniform(.5,3,n);true[0]=true[1:].max()*r.uniform(.3,.7);probe=2e-5 # milliseconds a probe adds to each call; the first function is tiny and called very often
+    probe=true.max()*r.uniform(.5,2.5)/calls[0];seen=true+calls*probe;fixed=seen-calls*probe*r.uniform(.97,1.03);top=lambda x:int(np.argmax(x))==int(np.argmax(true));near=lambda x:true[int(np.argmax(x))]>=.9*true.max();return near(fixed),near(seen)
+@drill('multiplayer-networking/prediction/error-radius')
+def _(r):
+    n=16000;H=r.uniform(.05,.25,n);a=r.uniform(2,12,n);e=.5*a*H*H*np.abs(r.normal(size=n));known=.5*a*H*H;k=np.quantile((e/known)[:8000],.9);one=np.quantile(e[:8000],.9);calm=known[8000:]<np.quantile(known,.3);wild=known[8000:]>np.quantile(known,.7);t=e[8000:]
+    f=lambda R:all(.84<=(t[m]<=R[m]).mean()<=.96 for m in (calm,wild));return f(k*known[8000:]),f(np.full(8000,one))
 def run(rnd,trials):
-    out={};slow={'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80,'competitive-objectives/cyclic-counter-window':40,'training-and-evaluation/pre-training':60}
+    out={};slow={'environments-architecture-terrain/roads':12,'original-adaptive-music/tempo-map':60,'soft-simulation/ropes':6,'vehicles/boats':25,'session-lifecycle/matchmaking':25,'rendering-pipeline/rasterization':25,'session-lifecycle/matchmaking/skill-rating':20,'physics-destruction/spatial-hash-broadphase':25,'rigid-bodies/rotation-integration':12,'data-engineering/split-isolation':60,'training-and-evaluation/calibration':60,'original-adaptive-music/adaptive-score-testing':40,'cinematic-stunts/balance':80,'competitive-objectives/cyclic-counter-window':40,'training-and-evaluation/pre-training':60}
     for i,(s,f) in enumerate(D.items()):
         n=min(trials,slow.get(s,trials));r=np.random.default_rng([rnd,i]);R=np.array([[bool(v) for v in f(r)] for _ in range(n)])
         out[s]={'cases':n,'with_concept':int(R[:,0].sum()),'without_concept':int(R[:,1].sum()),'pass':bool(R[:,0].all() and not R[:,1].all())}

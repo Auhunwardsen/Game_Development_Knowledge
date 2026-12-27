@@ -39,6 +39,8 @@ Terrain, modular architecture, collision, navigation, occlusion and streaming fo
 - Tier A: `kit/length_on_grid` `kit/pivot_on_grid_corner` `kit/edge_profiles_match`; for Unreal hand-off `ue_pack/centimeter_scale` `ue_pack/z_up_x_forward` `ue_pack/ucx_collision`.
 - Engine: `runtime/kit_has_no_gaps_in_engine`. Tier B: `python3 exams/run.py --tier b` (SKIPPED when the tool is missing).
 - Own asset: `python3 exams/run.py --file kit my_kit.glb brief.json`. Lab: [run_lab.sh](../../lab/run_lab.sh) `APPS_DIR`.
+- Roads: search the cheapest path with a price for slope, look several cells away, refuse steps over the limit, then lay a flat bed and blend back. [T, simulated; D] ([0016](../../training/suite/batches/0016/README.md))
+- Rooms are seen about a third too short in virtual reality, small ones most. Size doors for capsule plus camera; a window helps more than furniture. [D] ([0016](../../training/suite/batches/0016/README.md))
 
 ## Workflow and links
 [Toolchain skill](../../skills/game-creation-toolchain/SKILL.md), [integration contract](../INTEGRATION_CONTRACT.md). Related: [vehicles](vehicles.md), [lighting](lighting-camera-cinematics.md), [performance](performance-streaming-lod.md), [navigation](npc-ai-navigation.md).

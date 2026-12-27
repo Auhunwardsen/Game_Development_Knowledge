@@ -48,7 +48,8 @@
  "strength": {
   "phrases": 20.0,
   "words": 1.0,
-  "keep": 3
+  "keep": 3,
+  "near": 3
  },
  "words": {
   "feet": "foot slide contact",

@@ -570,6 +570,48 @@
    "caught": 5656,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-27",
+   "briefs": [
+    "1381",
+    "1382",
+    "1383",
+    "1384",
+    "1385",
+    "1386",
+    "1387",
+    "1388"
+   ],
+   "checks": 982,
+   "checks_with_broken_twins": 447,
+   "passed": 7856,
+   "graded": 7856,
+   "faults": 5752,
+   "caught": 5752,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-27",
+   "briefs": [
+    "1391",
+    "1392",
+    "1393",
+    "1394",
+    "1395",
+    "1396",
+    "1397",
+    "1398"
+   ],
+   "checks": 982,
+   "checks_with_broken_twins": 447,
+   "passed": 7856,
+   "graded": 7856,
+   "faults": 5752,
+   "caught": 5752,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -2438,6 +2480,72 @@
    "passed": 8,
    "faults": 0,
    "caught": 0
+  },
+  "story_graph/every_scene_is_reached": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "story_graph/story_can_always_end": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "story_graph/nothing_is_mentioned_too_early": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "story_graph/every_choice_leaves_a_trace": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "story_graph/needed_clues_come_twice": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "event_log/nothing_before_yes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "event_log/quiet_after_opt_out": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "event_log/no_personal_details": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "event_log/sessions_are_whole": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "event_log/old_days_are_gone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "event_log/minors_send_only_crashes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
   },
   "lod_set/triangle_budget": {
    "briefs": 8,

@@ -30,7 +30,7 @@ def pools(S,have):
  import extract
  P=collections.defaultdict(list)
  for x in extract.pool(S):
-  if x['id'] not in have and not re.search(r'this this|\b(the|a|an|its|return|base|task.s) this\b|deprecated|internal use|twisted|@ivar|override (this|in)',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
+  if x['id'] not in have and not re.search(r'this this|\b(the|a|an|its|return|base|task.s) this\b|deprecated|removed in v|internal use|internal version|twisted|@ivar|override (this|in)',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
  return {b:order(v) for b,v in P.items()}
 def note(before,D,left,missing=()):
  g=json.loads(G.read_text()) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,**({'not_downloaded':sorted(missing)} if missing else {}),sources={k:v['version'] for k,v in json.loads(SO.read_text()).items()}));G.write_text(json.dumps(g,indent=1)+'\n');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
