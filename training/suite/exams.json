@@ -507,6 +507,27 @@
    "caught": 2824,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1351",
+    "1352",
+    "1353",
+    "1354",
+    "1355",
+    "1356",
+    "1357",
+    "1358"
+   ],
+   "checks": 559,
+   "checks_with_broken_twins": 299,
+   "passed": 4472,
+   "graded": 4472,
+   "faults": 3528,
+   "caught": 3528,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -2305,6 +2326,1374 @@
    "caught": 0
   },
   "lod_nanite/same_slots": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/morph_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "face_cloth/morph_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_cloth/morph_sides": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "face_cloth/morph_distinct": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_cloth/viseme_map": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/eye_joints": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/hair_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/hair_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/hair_triangles": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/hair_anisotropy": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_cloth/cloth_mask": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_cloth/cloth_proxies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/morph_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/morph_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_simple/morph_sides": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_simple/morph_distinct": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/viseme_map": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "face_simple/eye_joints": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "face_simple/hair_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/hair_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/hair_triangles": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/hair_anisotropy": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/cloth_mask": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "face_simple/cloth_proxies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/morph_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/morph_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/morph_sides": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/morph_distinct": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/viseme_map": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/eye_joints": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/hair_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "hair_cards/hair_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "hair_cards/hair_triangles": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "hair_cards/hair_anisotropy": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "hair_cards/cloth_mask": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "hair_cards/cloth_proxies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/morph_names": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/morph_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/morph_sides": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/morph_distinct": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/viseme_map": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/eye_joints": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/hair_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/hair_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/hair_triangles": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/hair_anisotropy": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "cloak/cloth_mask": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "cloak/cloth_proxies": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "kit_2m/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "kit_2m/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "kit_2m/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "kit_2m/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "kit_2m/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "kit_2m/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_2m/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "kit_floor/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "kit_floor/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "kit_floor/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "kit_floor/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "foliage_card/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "foliage_card/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "foliage_card/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "foliage_card/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "foliage_card/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "foliage_card/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "foliage_card/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "terrain_map/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "terrain_map/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "terrain_map/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "terrain_map/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "terrain_map/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "terrain_map/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "terrain_map/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "fracture_prop/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "fracture_prop/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "fracture_prop/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "fracture_prop/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "fracture_prop/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "fracture_prop/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/length_on_grid": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/pivot_bottom_corner": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/ends_match": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/no_light_leak": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/trim_strips": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/foliage_alpha": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/card_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/wind_trunk": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/wind_leaf": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/wind_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/crown_normals": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/height_format": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/height_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/height_steps": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/height_spikes": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/splat_sum": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/cliff_follows_slope": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/chunk_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/chunks_closed": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/volumes_add_up": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/chunks_do_not_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/inner_faces": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "decal_spots/decal_layers": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "decal_spots/decal_lift": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "baked_asset/lightmap_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "baked_asset/lightmap_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "baked_asset/lightmap_density": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "baked_asset/scene_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/tone_mapping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/exposure_clamp": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/post_budget": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/probe_cover": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/shadow_cascades": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/hlod_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/hlod_bounds": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_asset/occluders": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/lightmap_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/lightmap_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/lightmap_density": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/scene_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "scene_look/tone_mapping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/exposure_clamp": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "scene_look/post_budget": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "scene_look/probe_cover": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "scene_look/shadow_cascades": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "scene_look/hlod_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 32,
+   "caught": 32
+  },
+  "scene_look/hlod_bounds": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "scene_look/occluders": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "baked_scene/lightmap_overlap": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "baked_scene/lightmap_padding": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/lightmap_density": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/scene_keys": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/tone_mapping": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "baked_scene/exposure_clamp": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/post_budget": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/probe_cover": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "baked_scene/shadow_cascades": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/hlod_tree": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/hlod_bounds": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "baked_scene/occluders": {
    "briefs": 8,
    "passed": 8,
    "faults": 0,

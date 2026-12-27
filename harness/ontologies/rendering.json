@@ -1,0 +1,46 @@
+{
+ "id": "rendering",
+ "schema_version": "1.0",
+ "section": "rendering",
+ "matches": "asset",
+ "fields": {
+  "rendering.lightmap.baked": {"type": "bool", "check": "headless"},
+  "rendering.lightmap.uv_set": {"type": "enum", "values": ["TEXCOORD_1"], "check": "headless"},
+  "rendering.lightmap.size_px": {"type": "int", "min": 64, "max": 4096, "check": "headless", "power_of_two": true},
+  "rendering.lightmap.texels_per_m_min": {"type": "number", "min": 0.5, "max": 200, "check": "headless"},
+  "rendering.lightmap.density_ratio_max": {"type": "number", "min": 1, "max": 20, "check": "headless"},
+  "rendering.tonemapper": {"type": "enum", "values": ["aces", "agx", "filmic", "neutral", "linear"], "check": "headless"},
+  "rendering.exposure.mode": {"type": "enum", "values": ["fixed", "clamped"], "check": "headless"},
+  "rendering.exposure.ev100": {"type": "range", "min": -10, "max": 20, "check": "headless"},
+  "rendering.exposure.span_max_ev": {"type": "number", "min": 0, "max": 30, "check": "headless"},
+  "rendering.probes.required": {"type": "bool", "check": "headless"},
+  "rendering.probes.size_px": {"type": "int", "min": 16, "max": 2048, "check": "headless", "power_of_two": true},
+  "rendering.probes.cover_min": {"type": "number", "min": 0, "max": 1, "check": "headless"},
+  "rendering.probes.blend_m": {"type": "range", "min": 0, "max": 50, "check": "headless"},
+  "rendering.probes.box_projection_indoors": {"type": "bool", "check": "headless"},
+  "rendering.shadows.cascades": {"type": "int", "min": 0, "max": 4, "check": "headless"},
+  "rendering.shadows.distance_m": {"type": "number", "min": 0, "max": 5000, "check": "headless"},
+  "rendering.shadows.splits": {"type": "sizes", "min": 0, "max": 1, "check": "headless", "null": true, "length": 3},
+  "rendering.lut.size": {"type": "enum", "values": [16, 32, 64], "check": "headless", "null": true},
+  "rendering.bloom.threshold_min": {"type": "number", "min": 0, "max": 100, "check": "headless"},
+  "rendering.bloom.intensity_max": {"type": "number", "min": 0, "max": 10, "check": "headless"},
+  "rendering.occlusion.radius_m": {"type": "range", "min": 0, "max": 10, "check": "headless"},
+  "rendering.occlusion.intensity_max": {"type": "number", "min": 0, "max": 16, "check": "headless"},
+  "rendering.hlod.levels": {"type": "int", "min": 0, "max": 4, "check": "headless"},
+  "rendering.hlod.kinds": {"type": "list", "check": "headless", "values": ["instancing", "merged_mesh", "simplified_mesh", "approximated_mesh"], "null": true},
+  "rendering.culling.occluders_flagged": {"type": "bool", "check": "headless"}
+ },
+ "defaults": {"set": {"lightmap.baked": false, "lightmap.uv_set": "TEXCOORD_1", "lightmap.size_px": 512, "lightmap.texels_per_m_min": 4, "lightmap.density_ratio_max": 2, "tonemapper": "aces", "exposure.mode": "clamped", "exposure.ev100": [6, 14], "exposure.span_max_ev": 8, "probes.required": false, "probes.size_px": 128, "probes.cover_min": 0.95, "probes.blend_m": [0.25, 5], "probes.box_projection_indoors": true, "shadows.cascades": 4, "shadows.distance_m": 100, "shadows.splits": [0.1, 0.2, 0.5], "lut.size": 32, "bloom.threshold_min": 1, "bloom.intensity_max": 0.5, "occlusion.radius_m": [0.2, 1.5], "occlusion.intensity_max": 2, "hlod.levels": 0, "hlod.kinds": null, "culling.occluders_flagged": false}, "status": "starting_point", "source": "own starting point, not checked in a finished scene. lightmap.density_ratio_max and probes.cover_min were measured on synthetic data only. Engine defaults used: 4 cascades, 100 m, splits .1 .2 .5 https://docs.godotengine.org/en/4.8/classes/class_directionallight3d.html ; bloom threshold 1, occlusion intensity 2 https://docs.godotengine.org/en/4.8/classes/class_environment.html ; LUT 32 https://docs.unity.com/en-us/engine/6000.7/manual/render-pipelines/universal-render-pipeline/urp-reference/universalrp-asset ; the gap between lightmap islands is geometry.uv_padding_ratio and uv_padding_px_min at lightmap.size_px (4 texels at 512)"},
+ "rules": [
+  {"id": "baked.environment", "kinds": ["environment"], "modes": ["master_material_blend"], "set": {"lightmap.baked": true}, "status": "starting_point", "source": "own starting point: only assets that already carry a unique second UV set; no overlap: https://dev.epicgames.com/documentation/en-us/unreal-engine/understanding-lightmapping-in-unreal-engine"},
+  {"id": "baked.terrain", "set": {"lightmap.baked": false}, "status": "starting_point", "source": "decision for this wave: a landscape makes its own lightmap in the engine and needs no second UV set for it; used when environment.piece is terrain"},
+  {"id": "scene.environment", "kinds": ["environment"], "set": {"probes.required": true, "hlod.levels": 1, "hlod.kinds": ["merged_mesh", "simplified_mesh"], "culling.occluders_flagged": true}, "status": "starting_point", "source": "own starting point; kinds as in https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-hierarchical-level-of-detail-in-unreal-engine"}
+ ],
+ "by_profile": {
+  "tactical_fps": {"set": {"exposure.mode": "fixed", "exposure.ev100": [8, 15]}, "status": "starting_point", "source": "own starting point: the look of this profile asks for fixed exposure; equal minimum and maximum turn the automatic off: https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-in-unreal-engine"},
+  "stylized_rpg": {"set": {"tonemapper": "neutral", "bloom.intensity_max": 0.8, "lightmap.texels_per_m_min": 2}, "status": "starting_point", "source": "own starting point: keeps painted colors"},
+  "retro_ps1": {"set": {"lightmap.baked": false, "tonemapper": "linear", "exposure.mode": "fixed", "probes.required": false, "shadows.cascades": 0, "shadows.distance_m": 0, "shadows.splits": null, "lut.size": null, "bloom.intensity_max": 0, "occlusion.intensity_max": 0, "hlod.levels": 0, "hlod.kinds": null, "culling.occluders_flagged": false}, "status": "starting_point", "source": "own starting point: vertex light only"},
+  "toy_plastic": {"set": {"lightmap.baked": false, "tonemapper": "neutral", "shadows.distance_m": 20, "hlod.levels": 0, "hlod.kinds": null}, "status": "starting_point", "source": "own starting point: small scene, soft light"},
+  "aaa_nanite": {"set": {"lightmap.baked": false, "probes.required": false, "probes.size_px": 256, "lut.size": null, "shadows.distance_m": 200}, "status": "starting_point", "source": "own starting point: moving light, so no bake; no lightmap UVs without a bake: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine ; no LUT: https://dev.epicgames.com/documentation/en-us/unreal-engine/using-lookup-tables-for-color-grading-in-unreal-engine"}
+ }
+}

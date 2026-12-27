@@ -42,6 +42,8 @@ python3 tools/material_library.py IN.glb spec.json OUT --slots slots.json   # ne
 python3 exams/grade_lookdev.py OUT/IN.glb spec.json
 python3 tools/contact_sheet.py OUT/IN.glb sheet.png                          # needs Blender
 ```
+Characters, level pieces and scenes resolve too: `characters.*` (face shapes, hair, cloth), `environment.*` (kit grid, foliage, terrain, broken pieces) and `rendering.*` (lightmap, tone mapping, exposure, probes, distant groups). `COLOR_0` carries one meaning per mesh: material masks, cloth pins or wind.
+
 `reality_alignment` in the spec says what each part, sound and clip should resemble. `null` there means that no rule fits: such a part is not graded, and that is not a pass.
 
 The same spec also grades the mesh: `exams/grade_uv_forensics.py`, `exams/grade_lod_chain.py` and `exams/grade_deformation_topology.py`, each with `FILE.glb spec.json`. A `.glb` holds triangles only, so put the source mesh beside it as `FILE.obj` (Y up) to have n-gons checked. Limits: `harness/ontologies/geometry.json`.

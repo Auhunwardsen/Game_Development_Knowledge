@@ -13,8 +13,14 @@ class Glb:
    elif t==0x004E4942:s.bin=d
   s.nodes=s.j.get('nodes',[]);s.name={n.get('name',str(i)):i for i,n in enumerate(s.nodes)};s.parent={c:i for i,n in enumerate(s.nodes) for c in n.get('children',[])}
  def acc(s,i):
-  a=s.j['accessors'][i];n=NC[a['type']];T=np.dtype(CT[a['componentType']]);v=s.j['bufferViews'][a['bufferView']];o=v.get('byteOffset',0)+a.get('byteOffset',0);st=v.get('byteStride') or n*T.itemsize
-  r=np.ndarray((a['count'],n),T,s.bin,o,(st,T.itemsize)).copy()
+  """Values of an accessor. Sparse ones too: exporters store face shapes that way, as a base (or zeros) plus a list of changed rows."""
+  a=s.j['accessors'][i];n=NC[a['type']];T=np.dtype(CT[a['componentType']])
+  if 'bufferView' in a:
+   v=s.j['bufferViews'][a['bufferView']];o=v.get('byteOffset',0)+a.get('byteOffset',0);st=v.get('byteStride') or n*T.itemsize
+   r=np.ndarray((a['count'],n),T,s.bin,o,(st,T.itemsize)).copy()
+  else:r=np.zeros((a['count'],n),T)
+  if 'sparse' in a:
+   p=a['sparse'];rd=lambda d,t,m:np.frombuffer(s.bin,t,p['count']*m,s.j['bufferViews'][d['bufferView']].get('byteOffset',0)+d.get('byteOffset',0)).reshape(-1,m);r[rd(p['indices'],np.dtype(CT[p['indices']['componentType']]),1)[:,0].astype(int)]=rd(p['values'],T,n)
   if a.get('normalized'):r=r/np.iinfo(T).max
   return r
  def trs(s,i):

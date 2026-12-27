@@ -11,6 +11,8 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  reality_alignment.json also has archetypes (one set of numbers per material, sound, motion and so on), picks (the first row that fits chooses one per slot, sound, clip and discipline) and under (values below the archetype)
  reality: request > toy word in the name > genre > real. A toy also gets the toy look; the toy look alone does not make a toy. Archetype null = no rule fits: not graded, never a pass. Another choice: overrides {"reality_alignment.audio.sounds.NAME.archetype": "toy_arcade_sfx"}
  reference_brief follows harness/schemas/reference_brief.schema.json; it is never opened or fetched. The command warns on stderr when a local reference is missing.
+ characters.*, environment.* and rendering.* : null = not graded, and rendering declares settings, never a look. environment.piece, characters.face.standard under overrides bring their own numbers; a toy environment has no kit grid
+ COLOR_0 has one meaning per asset: material masks, wind or cloth pins. Foliage is therefore single_asset_orm. A baked lightmap brings TEXCOORD_1, except on terrain
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;DATA=R/'harness'
@@ -268,7 +270,11 @@ def resolve(request,data=None):
  if not P and 'genre' not in q and 'profile' not in X:warn('no_genre','genre','no genre given, so budgets are general; use one of: '+', '.join(sorted(D['prof'])))
  mm=match(name,M,kind);modes=[(A['defaults']['set']['material_mode'],'ontology:assets#defaults')]+[(r['set']['material_mode'],'ontology:assets#'+r['id']) for r in A['rules'] if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])]
  if mm and 'material_mode' in mm['set'] and kind=='environment':modes.append((mm['set']['material_mode'],'ontology:materials#'+mm['id']))
- modes+=[(r['set']['material_mode'],f"profile:{prof}#{r['id']}") for r in (P or {}).get('rules',[]) if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])];mode=own('material_mode',*modes[-1])
+ modes+=[(r['set']['material_mode'],f"profile:{prof}#{r['id']}") for r in (P or {}).get('rules',[]) if 'material_mode' in r['set'] and kind in r.get('kinds',[kind])]
+ EN=D['onto'].get('environments') if {'characters','environments','rendering'}<=set(D['onto']) else None;piece=X.get('environment.piece');said=lambda k:X[k][0] if k in X else None;toyish=said('reality_alignment.target') or (match(name,D['onto']['reality_alignment'],kind) or {'set':{}})['set'].get('target')
+ leafy=piece[0]=='foliage' if piece else EN and toyish!='toy' and (match(name,EN,kind) or {}).get('id')=='piece.foliage'
+ if leafy and modes[-1][0]=='master_material_blend' and said('geometry.mask_source')!='texture':modes.append(('single_asset_orm','ontology:environments#piece.foliage')) # COLOR_0 holds the wind, so no masks
+ mode=own('material_mode',*modes[-1])
  def fits(r,o=None):return kind in r.get('kinds',[kind]) and mode in r.get('modes',[mode]) and ('profiles' not in r or prof in r['profiles']) and ('match' not in r or o is not None and match(name,o,kind) is r)
  def put(st,src,sec=''):
   for k,v in st.items():
@@ -289,6 +295,13 @@ def resolve(request,data=None):
  RT='reality_alignment.';FB=RT+'fabrication.';F0='ontology:reality_alignment#';none=F0+'defaults';toy,tsrc_=rule('reality_alignment','toy');target,tsrc=L[RT+'target']['value'],L[RT+'target']['from'];stated=RT+'target' in X
  gt=next((r['set']['target'] for r in D['onto']['reality_alignment']['rules'] if prof in r.get('profiles',[]) and 'target' in r['set']),'real');world=gt if tsrc==F0+'target.toy_word' else target;molded=target=='toy' and 'style' not in X and L['style']['value']!=toy['style']
  if molded:leaf('style',toy['style'],tsrc,stated)
+ # ---- a piece or face standard asked for by name brings its numbers; a toy environment has no kit grid
+ if EN:
+  if piece or target=='toy' and kind=='environment':
+   for i in('piece.none',*['pivot.prop']*(kind=='prop'),*['piece.'+str(said('environment.piece'))]*bool(said('environment.piece')),*['kit.toy']*(target=='toy')):put(*rule('environments',i),'environment')
+  if L['environment.piece']['value']=='terrain':put(*rule('rendering','baked.terrain'),'rendering')
+  if 'characters.face.standard' in X:
+   for i in dict(arkit_52=('face.simple','face.arkit','face.arkit_mouths'),simple_17=('face.simple',)).get(said('characters.face.standard'),('face.not_human',)):t=rule('characters',i);put({k:v for k,v in t[0].items() if k.startswith(('face.','eyes.')[:1+bool(said('characters.face.standard'))])},t[1],'characters')
  # ---- slots
  K=dict(known['slots']) if known else {};fresh={}
  if not known and not parts:
@@ -410,6 +423,27 @@ def resolve(request,data=None):
  h,m=L[RT+'level.doorway_height_m']['value'],L['gameplay.doorway_min_m']['value'][1]
  if h is not None and h<m and RT+'level.doorway_height_m' not in X:leaf(RT+'level.doorway_height_m',m,L['gameplay.doorway_min_m']['from']) # a game with taller doors gets taller doors
  elif h is not None and h<m:err('conflict',RT+'level.doorway_height_m',f'{h:g} m is lower than the smallest doorway the game allows, gameplay.doorway_min_m ({m:g} m)')
+ # ---- lightmap UVs, vertex colors, face names and shadow splits
+ if EN:
+  V=lambda k:L[k]['value'];at=lambda *K:next((X[k][1][8:] for k in K if k in X),K[0]);bake,uv,std,req='rendering.lightmap.baked','geometry.uv_sets_required','characters.face.standard','characters.face.shapes_required';cas,spl='rendering.shadows.cascades','rendering.shadows.splits'
+  if V(bake) and 'TEXCOORD_1' not in V(uv):
+   if uv not in X:leaf(uv,V(uv)+['TEXCOORD_1'],L[bake]['from'])
+   elif bake in X:err('conflict',at(uv),f'a baked lightmap needs TEXCOORD_1: add it, or set {bake} to false')
+   else:leaf(bake,False,L[uv]['from'])
+  use=[k for k,on in(('geometry.mask_source (material masks)',V('geometry.mask_channels_required') and V('geometry.mask_source')=='COLOR_0'),('environment.foliage.wind_channels (wind)',V('environment.piece')=='foliage'),('characters.cloth.pin_channel (cloth pins)',V('characters.cloth.required'))) if on]
+  if len(use)>1:err('conflict',at('material_mode','geometry.mask_source','geometry.mask_channels_required','environment.piece','characters.cloth.required'),f"COLOR_0 can hold one meaning, but is asked for by {' and '.join(use)}; use material_mode single_asset_orm, put the masks in a texture (geometry.mask_source \"texture\"), or make two assets")
+  names_=V(req) or []
+  if V(std) and not names_:err('conflict',at(req,std),f'{std} {V(std)} needs its list of names; leave {req} out, or set {std} to null')
+  elif V(std)=='arkit_52' and len(names_)<52:err('conflict',at(req,std),f'arkit_52 needs all 52 names, not {len(names_)}; leave {req} out, or set {std} to "simple_17" for a shorter list')
+  for k in[k for k in L if k.startswith('characters.face.visemes.') and not set(V(k) or [])<=set(names_)]: # a mouth can only use shapes the face must have
+   if k in X:err('conflict',at(k),f'uses shapes that are not in {req}')
+   else:leaf(k,None,L[req]['from'])
+  for k in('characters.hair.alpha_modes','environment.foliage.alpha_modes'):
+   ok=[x for x in V(k) if x in V('geometry.blend_modes_allowed')]
+   if k not in X and ok and ok!=V(k):leaf(k,ok,L['geometry.blend_modes_allowed']['from'])
+  if spl not in X and V(cas)!=4:leaf(spl,None,L[cas]['from'])
+  elif V(spl) and V(cas)!=4:err('conflict',at(spl),f'three splits belong to 4 cascades, not {V(cas)}')
+  elif V(spl) and V(spl)!=sorted(set(V(spl))):err('conflict',at(spl),'splits must rise')
  G=lambda k:L['geometry.'+k]['value'];need=len(G('uv_sets_required'))
  if need>G('uv_sets_max') and 'geometry.uv_sets_max' not in X:leaf('geometry.uv_sets_max',need,L['geometry.uv_sets_required']['from']) # a mode asked for by name brings its UV sets
  if need>G('uv_sets_max'):err('conflict','geometry.uv_sets_max',f"{need} UV sets are required but only {G('uv_sets_max')} allowed")

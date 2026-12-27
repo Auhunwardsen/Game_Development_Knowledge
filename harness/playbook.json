@@ -750,6 +750,56 @@
    "do": "Prove a directional mask with the same seed baked with the mask on and off, and make a turned mask fail.",
    "came_from": "Old tires without any grime already correlated .51 with height, so height alone proved nothing.",
    "status": "candidate"
+  },
+  {
+   "id": "read-sparse-shapes",
+   "area": "toolchain",
+   "check": "exams/glb.py",
+   "switch": false,
+   "when": "face shapes, morph targets, blendshapes empty or wrong, reading a glb by hand",
+   "do": "Read sparse accessors when you load a .glb: base or zeros, plus the list of changed rows.",
+   "came_from": "Our own reader ignored them, and Blender 5.3.1 stores shape keys that way by default.",
+   "status": "candidate"
+  },
+  {
+   "id": "choice-brings-numbers",
+   "area": "toolchain",
+   "check": "tools/resolve_spec.py",
+   "switch": false,
+   "when": "override of a kind or standard, setting ignored, nothing graded",
+   "do": "When a request names a standard or a piece kind, bring all numbers that belong to it, or refuse it.",
+   "came_from": "An overridden face standard first kept an empty shape list, so nothing would have been graded.",
+   "status": "candidate"
+  },
+  {
+   "id": "shape-key-not-from-mix",
+   "area": "models",
+   "check": "exams/grade_character_rig.py",
+   "switch": false,
+   "when": "Blender shape keys pile up, blendshapes move the same points, face shapes by script",
+   "do": "Add shape keys with from_mix=False, so each one starts from the rest shape.",
+   "came_from": "Test faces made with the default had later shapes that also moved the jaw.",
+   "status": "candidate"
+  },
+  {
+   "id": "unit-check-on-kit",
+   "area": "models",
+   "check": "exams/grade_environment_kit.py",
+   "switch": false,
+   "when": "modular wall in centimeters, grid passes at wrong scale",
+   "do": "Limit the size of a kit piece as well as its grid fit.",
+   "came_from": "A 2 m wall exported as 200 m still sat on the 2 m grid and passed.",
+   "status": "candidate"
+  },
+  {
+   "id": "compare-height-neighbors",
+   "area": "models",
+   "check": "exams/grade_environment_kit.py",
+   "switch": false,
+   "when": "heightmap noise, swapped bytes, RAW byte order",
+   "do": "Test that neighboring heights go together, not only for single spikes.",
+   "came_from": "A height file with swapped bytes passed the spike check, because its own slope was just as rough.",
+   "status": "candidate"
   }
  ]
 }
