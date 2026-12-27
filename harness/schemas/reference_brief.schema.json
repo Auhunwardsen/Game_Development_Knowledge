@@ -1,0 +1,150 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "reference_brief.schema.json",
+ "title": "Reference brief",
+ "description": "Real-world cues for one asset, sound or scene. References are for looking and listening only: nothing is opened, fetched or copied from them. The whole brief is at most 32 KB. A brief may set dimensions; it never sets limits, budgets, archetypes or safety fields.",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "dimensions_m": {
+   "type": "object",
+   "description": "real size in meters",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "length": {
+     "type": "number",
+     "minimum": 0.0001,
+     "maximum": 10000
+    },
+    "width": {
+     "type": "number",
+     "minimum": 0.0001,
+     "maximum": 10000
+    },
+    "height": {
+     "type": "number",
+     "minimum": 0.0001,
+     "maximum": 10000
+    }
+   }
+  },
+  "references": {
+   "type": "array",
+   "maxItems": 16,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "kind"
+    ],
+    "oneOf": [
+     {
+      "required": [
+       "path"
+      ]
+     },
+     {
+      "required": [
+       "url"
+      ]
+     }
+    ],
+    "anyOf": [
+     {
+      "required": [
+       "license"
+      ]
+     },
+     {
+      "required": [
+       "rights_note"
+      ]
+     }
+    ],
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "photo",
+       "audio",
+       "video",
+       "text"
+      ]
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9_][A-Za-z0-9_ ./-]*$",
+      "description": "a relative path inside the project, such as refs/truck_side.jpg, made of letters, digits, spaces and _ . / -, without .. and not absolute"
+     },
+     "url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^https://[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(/[^\\s@?#\\\\\\x00-\\x1f]*)?$",
+      "description": "a plain https address with a host name, without user name, port, query or fragment"
+     },
+     "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "rights_note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     },
+     "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+      "description": "one line of text, not blank"
+     }
+    }
+   }
+  },
+  "functional_anchors": {
+   "type": "array",
+   "maxItems": 24,
+   "description": "parts that show the real size, such as door handles",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 160,
+    "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+    "description": "one line of text, not blank"
+   }
+  },
+  "must_have": {
+   "type": "array",
+   "maxItems": 24,
+   "description": "traits the result needs",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 160,
+    "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+    "description": "one line of text, not blank"
+   }
+  },
+  "must_avoid": {
+   "type": "array",
+   "maxItems": 24,
+   "description": "traits the result may not have",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 160,
+    "pattern": "^[^\\x00-\\x1f]*[^\\s\\x00-\\x1f][^\\x00-\\x1f]*$",
+    "description": "one line of text, not blank"
+   }
+  }
+ }
+}

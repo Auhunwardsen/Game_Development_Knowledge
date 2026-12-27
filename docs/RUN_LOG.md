@@ -1,6 +1,16 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-26, reality alignment and reference briefs (user request)
+- `harness/ontologies/reality_alignment.json`: archetypes for 8 disciplines, chosen per part, sound and clip. `"reality": "toy"` changes all of them; a toy style alone changes the look only. `reference_brief` adds real dimensions and must-have traits; a size that does not fit is refused.
+- `tools/material_library.py`: texture breakup in meters instead of a share of the model, dirt from below, dust on top, cavities, separate tread, sidewall and hub. `tools/contact_sheet.py`: eye level for large things, tabletop view for small ones.
+- `exams/grade_audio_realism.py`: shape of shots, reloads, engine ramps and bird calls. `harness/critic_rubrics.json` with 43 questions and `tools/review_record.py`; no review has been run.
+- Proof in `lab/lookdev/`: truck at 2048 px, grenade and toy truck at 1024 px pass every material check. The truck no longer looks like a miniature; its panels are still plain, because chips and grain do not fit its texture and are listed for the engine.
+- Audio limits rest on synthetic sounds. Known wrong passes: a music box as a bird, decaying pink noise as a shot in 4 of 200. The golden rifle shot passes; the other four golden sounds are not graded.
+- One check passed on a single click in 4 of 953 briefs; fixed before the counted round.
+- Exams: 2,648 of 2,648 on seeds 1341-1348, 2,824 of 2,824 faults caught. 6 candidate lessons. No training, no new sources, tree unchanged.
+- Next: characters, environment kits and scene lighting.
+
 ## 2026-12-26, UV, LOD chain and bend topology graders (user request)
 - `exams/grade_uv_forensics.py` (padding, overlap, stretch, density), `exams/grade_lod_chain.py` (levels, triangles, bounds, outline, slots) and `exams/grade_deformation_topology.py` (loops, quads, poles, pinching, pose test, optional `.obj` cage). Limits come from `harness/ontologies/geometry.json` per genre and kind.
 - Golden and re-textured shooter files: all UV checks pass. Two misses stay open: the rifle keeps 16% at its last LOD step (35 to 60% asked), and the truck loses 10% of its bounds at LOD2 because the aerial is gone. Report: `lab/report_mesh_forensics.json`.

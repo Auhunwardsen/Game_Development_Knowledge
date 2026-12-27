@@ -17,6 +17,8 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 | `compare.py`, `experiments/` | Matched agent trials with a plan saved first. |
 | `playbook.json` | One small entry per lesson, each tied to the failure it came from. |
 | `profiles/`, `ontologies/` | Numbers per genre and per kind of part, each with a status and a source. Read by `tools/resolve_spec.py`; most are starting points, not measured. |
+| `schemas/` | The form of a reference brief: dimensions in meters, references, must-have and must-avoid traits. |
+| `critic_rubrics.json` | Questions for a reviewer in 8 disciplines. No review has been run. |
 | `ablate.py` | Builds the same briefs with and without each lesson. |
 | `gate.py` | The arithmetic that decides. |
 | `evidence.jsonl`, `verify.py` | Seed, code fingerprint and outcome of each exam brief, with replay. |

@@ -1937,7 +1937,14 @@
   "test": "At least four usable takes per action.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_reload/stage_count",
+   "audio_reload/stages_apart",
+   "audio_reload/stages_differ",
+   "audio_reload/stages_not_copied",
+   "audio_reload/stages_sharp"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/material-acoustics": {
   "concept": "Limiting contact force and varying pressure made scraping and rolling sounds most believable to listeners. Drive scrape sounds from contact force and speed, not a loop.",
@@ -1946,7 +1953,13 @@
   "sources": [
    "00b78d3769f9e338dce69f82fa7cebba96458a3b0e39cb42d520cedaf8560d2e"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_engine/brightness_rises",
+   "audio_engine/engine_tone",
+   "audio_engine/exhaust_body",
+   "audio_engine/pitch_rises"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/synthesis": {
   "concept": "6,000 synthetic clips in 30 categories; footsteps use physically informed plus additive synthesis. License not stated. Combine a thud and a texture layer for footsteps; do not train on it until the license is clear.",
@@ -1955,7 +1968,11 @@
   "sources": [
    "41effa5cf014fc76f8fad5d3729c2d17eaacd44f0fef123362a7d170a640c35f"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_toy/audible",
+   "audio_toy/quick_start"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/transient-design": {
   "concept": "The first 20 ms decides punch; shape it apart from the body.",
@@ -1964,6 +1981,12 @@
   "sources": [],
   "updated": "2026-12-25",
   "exams": [
+   "audio_shot/bright_crack",
+   "audio_shot/decay_in_range",
+   "audio_shot/highs_fade_first",
+   "audio_shot/low_punch",
+   "audio_shot/sharp_attack",
+   "audio_shot/wide_band",
    "impact/fast_attack",
    "impact/heard_on_phone_speaker"
   ],
@@ -1976,7 +1999,13 @@
   "sources": [
    "d712f0c3aacaf7b796df15e3c107c08b225aeef746b8faf92d01c7655fc08b93"
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-25",
+  "exams": [
+   "audio_bird/level_moves",
+   "audio_bird/pauses_and_air",
+   "audio_bird/pitch_moves",
+   "audio_bird/tonal_calls"
+  ]
  },
  "game-dev/audio-and-music/sound-modeling/sound-variation": {
   "concept": "30 listeners rated learned variations above simple procedural ones, but real recordings scored best. Record several real takes first, then vary them. Generated effects also come as several variations; keep the files, because the model that made them can be withdrawn.",

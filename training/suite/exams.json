@@ -486,6 +486,27 @@
    "caught": 2624,
    "newly_verified": 0,
    "sent_back_to_draft": 0
+  },
+  {
+   "date": "2026-12-26",
+   "briefs": [
+    "1341",
+    "1342",
+    "1343",
+    "1344",
+    "1345",
+    "1346",
+    "1347",
+    "1348"
+   ],
+   "checks": 331,
+   "checks_with_broken_twins": 244,
+   "passed": 2648,
+   "graded": 2648,
+   "faults": 2824,
+   "caught": 2824,
+   "newly_verified": 0,
+   "sent_back_to_draft": 0
   }
  ],
  "latest": {
@@ -1378,6 +1399,132 @@
    "caught": 16
   },
   "loop/stereo_in_phase": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_shot/sharp_attack": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_shot/decay_in_range": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_shot/bright_crack": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_shot/low_punch": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "audio_shot/highs_fade_first": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 0,
+   "caught": 0
+  },
+  "audio_shot/wide_band": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_reload/stage_count": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_reload/stages_apart": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_reload/stages_sharp": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_reload/stages_differ": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_reload/stages_not_copied": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_engine/brightness_rises": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_engine/pitch_rises": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 24,
+   "caught": 24
+  },
+  "audio_engine/engine_tone": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 16,
+   "caught": 16
+  },
+  "audio_engine/exhaust_body": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_bird/tonal_calls": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_bird/pitch_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_bird/level_moves": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_bird/pauses_and_air": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_toy/audible": {
+   "briefs": 8,
+   "passed": 8,
+   "faults": 8,
+   "caught": 8
+  },
+  "audio_toy/quick_start": {
    "briefs": 8,
    "passed": 8,
    "faults": 8,

@@ -1,0 +1,791 @@
+{
+ "schema_version": "1.0",
+ "about": "Questions for a reviewer who looks, listens or reads. They add to the measured checks and never replace them. No review has been made with them. A review is a list of records checked by tools/review_record.py.",
+ "reviews_run": 0,
+ "rules": [
+  "Answer from the evidence alone, one question at a time, and write one sentence about what you saw or heard before you decide.",
+  "cannot_tell is an honest answer and never counts as a pass.",
+  "A measured check that failed stays failed, whatever a reviewer says.",
+  "No overall score and no average: one fail is one thing to fix.",
+  "Compare with reference_brief first, then with reality_alignment; a declared toy or stylized target is judged as such.",
+  "A null field in the spec means that nothing was asked for: answer cannot_tell, not pass.",
+  "A contact sheet shows proportion, silhouette, scale cues and wear. It does not show motion, engine lighting or play.",
+  "A waveform or spectrogram shows stages, decay and pitch. It does not show that something sounds real; only listening can.",
+  "Motion, lighting, interface feel, animation weight and level flow need a picture or video from the engine.",
+  "References are for looking and listening only; never copy them."
+ ],
+ "evidence_kinds": {
+  "contact_sheet": "sheet from tools/contact_sheet.py",
+  "engine_capture": "still picture from the running engine",
+  "engine_video": "video from the running engine, with sound where the question needs it",
+  "waveform": "picture of level over time",
+  "spectrogram": "picture of pitch content over time",
+  "listening": "the sound file, played to someone or something that hears it",
+  "text": "the lines as text",
+  "numbers": "a report of measured values"
+ },
+ "reviewer_kinds": {
+  "human": [
+   "*"
+  ],
+  "vision_model": [
+   "contact_sheet",
+   "engine_capture",
+   "engine_video",
+   "waveform",
+   "spectrogram"
+  ],
+  "audio_model": [
+   "listening"
+  ],
+  "text_model": [
+   "text",
+   "numbers"
+  ]
+ },
+ "disciplines": {
+  "geometry": [
+   {
+    "id": "geometry.proportion",
+    "question": "Do length, width and height relate to each other as in the real object?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.dimensions_m",
+     "reference_brief.references",
+     "reality_alignment.fabrication.size_m"
+    ],
+    "fail_when": "One dimension is clearly too long, short, thick or thin against a reference or the given sizes."
+   },
+   {
+    "id": "geometry.silhouette",
+    "question": "Can the object be named from its outline alone?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.functional_anchors",
+     "reference_brief.must_have"
+    ],
+    "fail_when": "The outline could be another object, or a part that defines it is missing."
+   },
+   {
+    "id": "geometry.scale_cues",
+    "question": "Do parts that people touch or use show the true size?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.fabrication.traits",
+     "reference_brief.functional_anchors"
+    ],
+    "fail_when": "Handles, mirrors, bolts or similar parts are missing, or their size contradicts the stated size."
+   },
+   {
+    "id": "geometry.edges",
+    "question": "Are edges as thin or as thick as the way of making it allows?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "slots.*.bevel_mm",
+     "reality_alignment.fabrication.slots.*.archetype"
+    ],
+    "fail_when": "Sheet metal has thick soft corners like molded plastic, or a molded toy has knife edges."
+   },
+   {
+    "id": "geometry.breakup_scale",
+    "question": "Is the pattern in color and roughness small enough for the size of the object?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.fabrication.slots.*.breakup_smudge_m",
+     "reality_alignment.fabrication.slots.*.breakup_patch_m"
+    ],
+    "fail_when": "Blotches or chips look hand-sized or larger on a full-size object, so it reads as a model."
+   },
+   {
+    "id": "geometry.wear_places",
+    "question": "Does wear sit where hands, ground, rain and sun would put it?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.fabrication.slots.*.wear_bottom",
+     "reality_alignment.fabrication.slots.*.wear_top",
+     "reality_alignment.fabrication.slots.*.wear_cavity"
+    ],
+    "fail_when": "Dirt is even all over or upside down, or bare metal lines inward corners."
+   },
+   {
+    "id": "geometry.must_avoid",
+    "question": "Is everything on the must_avoid list absent, and everything on must_have present?",
+    "evidence": [
+     "contact_sheet",
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.must_have",
+     "reference_brief.must_avoid"
+    ],
+    "fail_when": "One entry of must_have is missing or one of must_avoid is visible."
+   }
+  ],
+  "audio": [
+   {
+    "id": "audio.stages",
+    "question": "Does the picture of the sound show each separate event that the action has?",
+    "evidence": [
+     "waveform",
+     "spectrogram"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.audio.sounds.*.stage_count"
+    ],
+    "fail_when": "Events are missing, merged, or one is copied."
+   },
+   {
+    "id": "audio.decay",
+    "question": "Does the level fall in a natural curve, without a cut or a flat floor?",
+    "evidence": [
+     "waveform",
+     "spectrogram"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.audio.sounds.*.decay_20db_ms"
+    ],
+    "fail_when": "The sound stops at once, never fades, or drops to digital silence in the middle."
+   },
+   {
+    "id": "audio.pitch_path",
+    "question": "Does the pitch move as the event demands?",
+    "evidence": [
+     "spectrogram"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.audio.sounds.*.pitch_rise_octaves_min",
+     "reality_alignment.audio.sounds.*.pitch_turns_min"
+    ],
+    "fail_when": "The lines stay flat, jump, or move the wrong way."
+   },
+   {
+    "id": "audio.believable_event",
+    "question": "Would a listener name the right event without being told?",
+    "evidence": [
+     "listening"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.audio.sounds.*.archetype",
+     "reference_brief.references"
+    ],
+    "fail_when": "The listener names another event, or hears a synthesizer where the target is real."
+   },
+   {
+    "id": "audio.fits_picture",
+    "question": "Does the sound match the size and material of what is seen?",
+    "evidence": [
+     "listening",
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.fabrication.size_m",
+     "reality_alignment.fabrication.archetype"
+    ],
+    "fail_when": "A large object sounds small, or metal sounds like plastic, against the declared target."
+   },
+   {
+    "id": "audio.repeats_well",
+    "question": "Can it be heard ten times in a row without a click or an annoying tone?",
+    "evidence": [
+     "listening"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "audio.sounds.*.gapless"
+    ],
+    "fail_when": "A click, a ring or an obvious copy stands out."
+   }
+  ],
+  "animation": [
+   {
+    "id": "animation.weight",
+    "question": "Does the motion show the mass of the object?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.motion.clips.*.archetype",
+     "reality_alignment.motion.clips.*.damping_ratio"
+    ],
+    "fail_when": "A heavy object starts or stops at once, or a light one drags."
+   },
+   {
+    "id": "animation.settle",
+    "question": "Does the motion come to rest without a pop or endless wobble?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.motion.clips.*.settle_by_s"
+    ],
+    "fail_when": "It snaps, never settles, or sways on."
+   },
+   {
+    "id": "animation.contact",
+    "question": "Do hands, feet and wheels stay on what they touch?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "animation"
+    ],
+    "fail_when": "Something slides, floats or cuts through."
+   },
+   {
+    "id": "animation.sound_sync",
+    "question": "Do sounds and effects start on the frame of the event?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.motion.clips.*.sync_tolerance_s"
+    ],
+    "fail_when": "A visible gap between event and sound."
+   },
+   {
+    "id": "animation.readable_pose",
+    "question": "Is the main pose clear at the distance of play?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reference_brief.functional_anchors"
+    ],
+    "fail_when": "The action cannot be named from the game camera."
+   }
+  ],
+  "vfx": [
+   {
+    "id": "vfx.order",
+    "question": "Does the bright, hot part come first and the slow part linger?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.vfx.flash_s",
+     "reality_alignment.vfx.smoke_s"
+    ],
+    "fail_when": "Smoke and flash come and go together, or in the wrong order."
+   },
+   {
+    "id": "vfx.smoke_motion",
+    "question": "Does smoke slow down, spread and drift?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.vfx.smoke_drag_per_s",
+     "reality_alignment.vfx.smoke_rise_mps"
+    ],
+    "fail_when": "It flies at one speed or stands still like a picture."
+   },
+   {
+    "id": "vfx.surface",
+    "question": "Does each surface answer in its own way?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.vfx.surface_response"
+    ],
+    "fail_when": "Metal, concrete and wood give the same burst."
+   },
+   {
+    "id": "vfx.size",
+    "question": "Is the effect as large as the event allows?",
+    "evidence": [
+     "engine_capture",
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.fabrication.size_m",
+     "reality_alignment.vfx.archetype"
+    ],
+    "fail_when": "The burst dwarfs its source, or is lost, although the spec does not ask for that."
+   },
+   {
+    "id": "vfx.hides_play",
+    "question": "Can the player still see what matters?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "vfx"
+    ],
+    "fail_when": "The effect covers the aim point or a threat for longer than its flash."
+   }
+  ],
+  "lighting": [
+   {
+    "id": "lighting.motivated",
+    "question": "Does every light come from something that could be there?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.lighting.archetype"
+    ],
+    "fail_when": "A strong light has no source in or outside the picture."
+   },
+   {
+    "id": "lighting.contact_shadow",
+    "question": "Do objects stand on the ground, with a shadow that touches them?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.lighting.traits"
+    ],
+    "fail_when": "An object seems to float."
+   },
+   {
+    "id": "lighting.sun_and_sky",
+    "question": "Do lit and shaded sides differ as the declared time of day asks?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.lighting.sun_sky_ratio"
+    ],
+    "fail_when": "Everything is evenly bright, or shadows are pure black in daylight."
+   },
+   {
+    "id": "lighting.depth",
+    "question": "Can near, middle and far be told apart?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.lighting.depth_of_field",
+     "scene_lookdev.atmosphere"
+    ],
+    "fail_when": "Far things are as dark and sharp as near ones, or the blur makes a full-size place look tiny."
+   },
+   {
+    "id": "lighting.subject",
+    "question": "Does the light lead the eye to what matters?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "scene_lookdev.lighting"
+    ],
+    "fail_when": "The brightest or sharpest place is unimportant."
+   }
+  ],
+  "ui": [
+   {
+    "id": "ui.style_fit",
+    "question": "Do letters, corners and colors belong to the declared world?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.ui.font_class",
+     "reality_alignment.ui.corner",
+     "reality_alignment.ui.saturation"
+    ],
+    "fail_when": "A part comes from another style."
+   },
+   {
+    "id": "ui.readable",
+    "question": "Can the text be read at the normal viewing distance?",
+    "evidence": [
+     "engine_capture",
+     "numbers"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "ui"
+    ],
+    "fail_when": "A label is too small, or drowns in the background."
+   },
+   {
+    "id": "ui.feedback",
+    "question": "Does every press answer at once, in picture and sound?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "ui"
+    ],
+    "fail_when": "A press gives no visible or audible answer."
+   },
+   {
+    "id": "ui.tactility",
+    "question": "Do buttons and dials look and move like the thing they imitate?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.ui.traits",
+     "reality_alignment.ui.archetype"
+    ],
+    "fail_when": "A control that imitates a real one moves in a way it could not."
+   },
+   {
+    "id": "ui.calm",
+    "question": "Does only what matters now ask for attention?",
+    "evidence": [
+     "engine_capture",
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "ui"
+    ],
+    "fail_when": "Several parts blink or shout at the same time."
+   }
+  ],
+  "level": [
+   {
+    "id": "level.human_measure",
+    "question": "Do doors, counters and cover fit a person?",
+    "evidence": [
+     "engine_capture",
+     "numbers"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.level.doorway_height_m",
+     "reality_alignment.level.counter_height_m",
+     "reality_alignment.level.waist_cover_m"
+    ],
+    "fail_when": "A person beside them looks like a child or a giant, or a measure is off."
+   },
+   {
+    "id": "level.landmark",
+    "question": "Is there one thing that tells the player where they are?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.level.landmark_scale"
+    ],
+    "fail_when": "Two places cannot be told apart."
+   },
+   {
+    "id": "level.used_place",
+    "question": "Do things lie where people would have put and used them?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.level.traits"
+    ],
+    "fail_when": "Props are spread evenly or could not have been used there."
+   },
+   {
+    "id": "level.flow",
+    "question": "Does the player find the way without being told?",
+    "evidence": [
+     "engine_video"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "gameplay"
+    ],
+    "fail_when": "The player stops, turns back or walks into dead ends that mean nothing."
+   },
+   {
+    "id": "level.wear_paths",
+    "question": "Do floors and walls show where people walk and touch?",
+    "evidence": [
+     "engine_capture"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.level.traits"
+    ],
+    "fail_when": "Wear is even, or lies where nobody goes."
+   }
+  ],
+  "dialogue": [
+   {
+    "id": "dialogue.cadence",
+    "question": "Do line lengths and pauses fit who speaks and where?",
+    "evidence": [
+     "text"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.dialogue.words_per_line_max",
+     "reality_alignment.dialogue.archetype"
+    ],
+    "fail_when": "Radio talk uses full essays, or plain talk sounds like a report."
+   },
+   {
+    "id": "dialogue.voices",
+    "question": "Can speakers be told apart with the names hidden?",
+    "evidence": [
+     "text"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.dialogue.traits"
+    ],
+    "fail_when": "Two speakers use the same words and rhythm."
+   },
+   {
+    "id": "dialogue.no_cliche",
+    "question": "Are the lines free of banned phrases and their near copies?",
+    "evidence": [
+     "text"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "dialogue.banned_phrases"
+    ],
+    "fail_when": "A banned phrase or a light change of one appears."
+   },
+   {
+    "id": "dialogue.subtext",
+    "question": "Does someone mean more than they say, where the scene asks for it?",
+    "evidence": [
+     "text"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.dialogue.subtext"
+    ],
+    "fail_when": "Every line explains a feeling or a plan outright."
+   },
+   {
+    "id": "dialogue.spoken",
+    "question": "Can the line be said aloud in one breath and sound natural?",
+    "evidence": [
+     "text",
+     "listening"
+    ],
+    "scale": [
+     "pass",
+     "fail",
+     "cannot_tell"
+    ],
+    "ties_to": [
+     "reality_alignment.dialogue.contraction_share_min",
+     "audio"
+    ],
+    "fail_when": "The speaker stumbles, or no one would say it."
+   }
+  ]
+ }
+}

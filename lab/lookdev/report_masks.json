@@ -1,0 +1,53 @@
+{
+ "model": "truck",
+ "slot": "hull",
+ "px": 512,
+ "limits": {
+  "bottom": 0.6,
+  "top": 0.6,
+  "cavity": 0.5
+ },
+ "results": {
+  "bottom": {
+   "follows": 0.941,
+   "added": 0.0053,
+   "passed": true
+  },
+  "top": {
+   "follows": 0.988,
+   "added": 0.0151,
+   "passed": true
+  },
+  "cavity": {
+   "follows": 0.993,
+   "added": 0.0164,
+   "passed": true
+  },
+  "bottom_upside_down": {
+   "follows": -0.04,
+   "added": 0.0002,
+   "passed": false
+  },
+  "top_upside_down": {
+   "follows": -0.377,
+   "added": 0.0149,
+   "passed": false
+  },
+  "bottom_sideways": {
+   "follows": -0.0,
+   "added": 0.0174,
+   "passed": false
+  },
+  "top_sideways": {
+   "follows": -0.238,
+   "added": 0.0078,
+   "passed": false
+  },
+  "cavity_inside_out": {
+   "follows": -0.721,
+   "added": 0.0102,
+   "passed": false
+  }
+ },
+ "proven": true
+}
