@@ -1,6 +1,6 @@
 # Version 18 skill tree
 
-851 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+856 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -171,6 +171,8 @@
     - World Partition (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition`)
       - Floating origin (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin`)
     - Every Part Reaches The Ground (`game-dev/worlds-and-level-development/environments-architecture-terrain/every-part-reaches-the-ground`)
+    - Story In The Place (`game-dev/worlds-and-level-development/environments-architecture-terrain/story-in-the-place`)
+    - Hero Props And Clutter (`game-dev/worlds-and-level-development/environments-architecture-terrain/hero-props-and-clutter`)
   - Level design puzzles (`game-dev/worlds-and-level-development/level-design-puzzles`)
     - Navigation Layout (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout`)
       - Signs Only Where Paths Split (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout/signs-only-where-paths-split`)
@@ -180,6 +182,9 @@
     - Sightlines (`game-dev/worlds-and-level-development/level-design-puzzles/sightlines`)
     - Landmarks (`game-dev/worlds-and-level-development/level-design-puzzles/landmarks`)
     - Accessibility Paths (`game-dev/worlds-and-level-development/level-design-puzzles/accessibility-paths`)
+    - Battle Area Layout (`game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout`)
+      - Fighters Stand Out In Gray (`game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout/fighters-stand-out-in-gray`)
+      - Place Has A Job In The Fight (`game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout/place-has-a-job-in-the-fight`)
   - Procedural generation (`game-dev/worlds-and-level-development/procedural-generation`)
     - Seeded Generation (`game-dev/worlds-and-level-development/procedural-generation/seeded-generation`)
     - Constraint Solving (`game-dev/worlds-and-level-development/procedural-generation/constraint-solving`)

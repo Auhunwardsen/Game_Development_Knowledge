@@ -9521,5 +9521,59 @@
   ],
   "updated": "2026-12-28",
   "check": "lab/scene_checks.py terrain_rings_snap_and_morph"
+ },
+ "game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout": {
+  "concept": "Size a battle area from the longest attack, the widest pose, the largest enemy and every camera. Keep the ground that attacks cross empty, put detail at the edges and behind, and check path, view, overlap and landmark before any art. docs/WORLD_LEVEL_BATTLE_DESIGN.md has the reasons.",
+  "test": "Put one crate on the path of the longest attack and one pillar before the camera: the check names both, although nearly the whole floor is still free.",
+  "status": "verified",
+  "sources": [
+   "0bed2aac36297fcec95642318cbe1b3e2c0aef25fc5713b9e4f457d88d452d6e",
+   "8b602a0dadb46c1b45407c085daf6602656c9aa39333204ddf2f71ff90378866",
+   "d409fe25e55eee90464318789aadbc3c884ee442eab46707ac1cee56727cb567",
+   "4db4a7270c29a593badbbcd4a9c0d53751e5951d06a4f8bbe654d894edd1e7e3"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py a_battle_area_has_room_and_a_view"
+ },
+ "game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout/fighters-stand-out-in-gray": {
+  "concept": "Judge fight pictures by lightness, not color. Fighters should differ from what is right behind them, and light and dark should vary less behind them than on them. Then look at the brightest spots: small lamps and windows often win over the fighters.",
+  "test": "Paint the fighter and the background in opposite colors of equal lightness: the gray check fails it, while a color check calls it fine.",
+  "status": "verified",
+  "sources": [
+   "67e18dfd4bb5e95d284a908e17bcb4320d472172fca42b41cdba7a708ed89580",
+   "eb1a5658b7f4f28064951adbe3e4a33d62b6b3cb4f28d8767f09fffcba227c89"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py fighters_stand_out_in_gray"
+ },
+ "game-dev/worlds-and-level-development/level-design-puzzles/battle-area-layout/place-has-a-job-in-the-fight": {
+  "concept": "Give the area one job in the fight: it protects, buys time, restricts, turns dangerous or shows who the enemy is. Let each phase change it visibly, through an attack the player saw. In turn-based fights change targets, turns or positions instead of walking space.",
+  "test": "Move the fight to another area of the game: something in the fight is lost. For each phase, a new viewer can say what changed in the place and which attack did it.",
+  "status": "draft",
+  "sources": [
+   "8c7fb8ea330000a23ebe1cc9ce480404b5c172283238ba576c2fad2e62abba3c",
+   "a7fdcfdc17b6e0a5c7c5595e751d777a369d8838c94aef6bac41212dc24250a1"
+  ],
+  "updated": "2026-12-28"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/story-in-the-place": {
+  "concept": "Choose one event for a room or area and leave its chain in order: what was there, what struck it, what people did afterwards. Use the materials of the wider world and do not explain it. Marks left by play should look like the marks placed by hand.",
+  "test": "Show the place for a minute to someone new, without text: they name the event and its cause.",
+  "status": "draft",
+  "sources": [
+   "656b260c2c4c88afc51da684060b65c3f1220d5fe762ccddb76dff039276a985"
+  ],
+  "updated": "2026-12-28"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/hero-props-and-clutter": {
+  "concept": "Use unique, showy pieces only where something matters. Place clutter in uneven clusters that have a reason. Give everything one people built the same two or three shapes and few materials, and reuse walls but not eye-catching details.",
+  "test": "List the hero props: each marks something the player needs. Search the scene for a repeated eye-catching detail: no view shows it twice.",
+  "status": "draft",
+  "sources": [
+   "ae1b3214a0fa9771d7b3a178f11c28529d15a03d2e3a587cec1f86177591d294",
+   "567daeaaad17afc9b48063cfb663a7feee20e7fbc9c8a9185d1022399058c155",
+   "de8704ea07598b590c8e6b6a9b2c40b98f378923dd9d51ce9d2758caba9063e8"
+  ],
+  "updated": "2026-12-28"
  }
 }

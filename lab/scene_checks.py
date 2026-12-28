@@ -106,7 +106,39 @@ def rings(r):
    joints=max(abs(y[i]-coarse(x[i])) for c in cams for x,y in[ring(c,snap)] for i in(0,-1));return still and joints<1e-9
   good+=steady(True);bad+=steady(False)
  return good==N,bad==N,dict(cases=N,still_and_joined_when_snapped=int(good),when_sliding=int(bad))
-CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain,terrain_rings_snap_and_morph=rings)
+def areas(r):
+ """A random fight that has room, then one thing goes wrong. tools/battle_area.py must name it. Judging by free floor alone does not notice."""
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import battle_area as t
+ clean=named=total=space=0
+ def fight():
+  g=r.uniform(5,8);w=r.uniform(8,10);k=g+r.uniform(3,4)
+  return dict(floor=[[-w,-3],[w,-3],[w,3],[-w,3]],fighters=[dict(name='hero',feet=[-g/2,0,0],width=1,height=1.8),dict(name='boss',feet=[g/2,0,0],width=2.4,height=r.uniform(3,4))],
+   props=[dict(name='wall',min=[-w,3,0],max=[w,3.5,1.]),dict(name='tower',min=[-1,8,0],max=[1,10,r.uniform(7,9)],landmark=True)],attacks=[dict(name='slam',**{'from':'boss','to':'hero'},width=1.2)],cameras=[dict(name='wide',at=[0,-k*1.3,2.2],look=[0,0,1.8],fov=60,aspect=16/9,shows=['hero','boss'])])
+ for _ in range(N):
+  D=fight();clean+=t.layout(D)==[];f=D['fighters'];x=float(r.uniform(-1,1));cam=D['cameras'][0]['at']
+  for kind in('floor','path','view','frame','overlap','landmark'):
+   B=json.loads(json.dumps(D))
+   if kind=='floor':B['floor']=[[-20,-3],[f[1]['feet'][0]+.6,-3],[f[1]['feet'][0]+.6,3],[-20,3]]
+   elif kind=='path':B['props'].append(dict(name='crate',min=[x-.3,-.3,0],max=[x+.3,.3,.8]))
+   elif kind=='view':m=(np.array(cam)*.4+np.array(f[0]['feet'])*.6);B['props'].append(dict(name='pillar',min=[m[0]-.5,m[1]-.2,0],max=[m[0]+.5,m[1]+.2,5]))
+   elif kind=='frame':B['cameras'][0]['fov']=28
+   elif kind=='overlap':B['cameras'][0].update(at=[-14,-.6,2.2],look=[0,0,1.5])
+   else:B['props'][1]['landmark']=False
+   total+=1;named+=kind in{k for k,_ in t.layout(B)};area=np.prod(np.ptp(np.array(B['floor']),axis=0));used=sum(np.prod(np.subtract(p['max'],p['min'])[:2]) for p in B['props'] if p['max'][1]<=3);space+=used/area<.1
+ return clean==N and named==total,space<.5*total,dict(correct_areas_passed=clean,broken_areas=total,fault_named=named,free_floor_said_fine=int(space))
+def figures(r):
+ """A fighter in a color that differs from the background, half of them equally light. Judge by lightness or by color."""
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import battle_area as t
+ right=color=0;n=100;mask=np.zeros((120,160),bool);mask[30:100,60:95]=True
+ def paint(L,hue):
+  c=.5+.35*np.cos(hue+np.r_[0,2.094,4.189]);lo,hi=0.,3.
+  for _ in range(40):k=(lo+hi)/2;v=float(t.lightness(np.clip(c*k,0,1)));lo,hi=(k,hi) if v<L else (lo,k)
+  return np.clip(c*(lo+hi)/2,0,1)
+ for i in range(n):
+  hue=r.uniform(0,6.28);L=r.uniform(35,60);same=i%2==0;a=paint(L,hue);b=paint(L if same else L-r.uniform(22,30),hue+np.pi);pic=np.where(mask[...,None],a,b);kinds={k for k,_ in t.picture(pic,mask)[0]}
+  right+=('outline' in kinds)==same;color+=(np.linalg.norm(a-b)<.15)==same
+ return right==n,color==n,dict(cases=n,right_by_lightness=right,right_by_color=int(color))
+CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain,terrain_rings_snap_and_morph=rings,a_battle_area_has_room_and_a_view=areas,fighters_stand_out_in_gray=figures)
 def main(out,seed=1):
  rep={}
  for i,(k,f) in enumerate(CHECKS.items()):a,b,x=f(np.random.default_rng([seed,i]));rep[k]=dict(recommended=bool(a),wrong_way=bool(b),measured=x);print('PASS' if a and not b else 'FAIL',k,x)

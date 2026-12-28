@@ -13,6 +13,8 @@ Objectives, layout, gating, pacing, sightlines and traversal. Primary category: 
 - Teach an idea safely, test it, then twist it: 1 new idea at a time. [S]
 - Provide a route with 0 precise jumps, fast timing or color-only clues. [S]
 - Let players review goals, see progress counts and get hints when stuck. [D] ([XAG 109](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/109))
+- Battle areas: size them from the longest attack and every camera, keep the ground that attacks cross empty, and give the place one job in the fight. `docs/WORLD_LEVEL_BATTLE_DESIGN.md` (in the repository) covers battle areas, levels and worlds; `docs/ENVIRONMENT_BRIEF.md` is the form to fill in first. [D]
+- Look at fight pictures in gray: fighters differ from what is behind them, and the background varies less than they do. `tools/battle_area.py` measures both, and finds blocked paths and cameras. [T, simulated]
 - Playtest greybox with about 5 people before art; record where each gets stuck over 2 minutes. [S]
 
 ## Across engines
