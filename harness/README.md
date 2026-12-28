@@ -10,7 +10,7 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 
 | File | Job |
 |---|---|
-| `sync.py` | `start` pulls the newest `learned/latest`; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
+| `sync.py` | `start` selects the newer descendant of `main` and `learned/latest` after fetching, stopping on divergence; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
 | `context.py` | Finds the few concepts and lessons a task needs. |
 | `loop.py`, `tasks.json` | Hands out random briefs, grades one submission per brief, logs it in `attempts.jsonl`. |
 | `learn_phrases.py`, `phrases.json` | Everyday wording: stored requests and a word list, tested on sealed requests. |

@@ -33,9 +33,10 @@ class Harness(unittest.TestCase):
    for p in ('tests','tools','harness'):(a/p).mkdir()
    (a/'harness/sync.py').write_text((root/'harness/sync.py').read_text());(a/'tools/audit_repository.py').write_text('');(a/'harness/verify.py').write_text('');(a/'harness/gate.py').write_text('');ok='import unittest\nclass T(unittest.TestCase):\n def test(self):self.assertTrue(%s)\n';(a/'tests/test_x.py').write_text(ok%'True')
    (a/'.gitignore').write_text('__pycache__/\n');g(a,'add','-A');g(a,'commit','-qm','x');g(a,'push','-q','origin','HEAD:refs/heads/learned/latest','HEAD:refs/heads/main');b=clone('b');s=lambda w,*q:subprocess.run([sys.executable,str(w/'harness/sync.py'),*q],capture_output=True,text=True)
+   (a/'reviewed.txt').write_text('merged');g(a,'add','reviewed.txt');g(a,'commit','-qm','review');g(a,'push','-q','origin','HEAD:refs/heads/main')
    for w,n in ((a,'run-a'),(b,'run-b')):
     if w==b:g(b,'checkout','-q','-B','learned/latest','origin/learned/latest')
-    r=s(w,'start',n);self.assertEqual(r.returncode,0,r.stderr);(w/(n+'.txt')).write_text(n)
+    r=s(w,'start',n);self.assertEqual(r.returncode,0,r.stderr);self.assertTrue((w/'reviewed.txt').is_file());(w/(n+'.txt')).write_text(n)
    self.assertEqual(s(a,'finish','a').returncode,0);r=s(b,'finish','b');self.assertEqual(r.returncode,0,r.stdout+r.stderr);files=g(d/'r','ls-tree','--name-only','learned/latest').split();self.assertIn('run-a.txt',files);self.assertIn('run-b.txt',files) # both runs kept
    top=g(d/'r','rev-parse','learned/latest');self.assertEqual(s(a,'start','run-c').returncode,0);(a/'tests/test_x.py').write_text(ok%'False');self.assertNotEqual(s(a,'finish','c').returncode,0);self.assertEqual(g(d/'r','rev-parse','learned/latest'),top);self.assertIn('run-c',g(d/'r','branch'))
 if __name__=='__main__':unittest.main()

@@ -9,6 +9,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 import evidence
+from approval_state import inactive
 
 H = Path(__file__).resolve().parent
 LEGACY = {'project/lighting_setup':'visual', 'project/editor_restarts':'pipeline',
@@ -28,9 +29,7 @@ def harvest(records, threshold, report=False):
     for row, local in records:
         if row.get('kind') not in ('real_failure','false_positive_grader'):
             continue
-        if row.get('stale') or row.get('rejected') or any(
-            str(row.get(key,'')).strip().lower() in ('stale','rejected')
-            for key in ('status','state','approval')):
+        if inactive(row):
             continue
         asset = row.get('asset_or_domain','')
         domain = row.get('domain', LEGACY.get(asset, asset.split('/')[0]))
@@ -63,7 +62,7 @@ def harvest(records, threshold, report=False):
     return queue, len(private)
 
 
-def upgrade(project, threshold, force):
+def upgrade(project, threshold, force, queue_only=False):
     paths = [H/'evidence.jsonl']
     profile = None
     if project:
@@ -87,6 +86,21 @@ def upgrade(project, threshold, force):
     changed = state.get(scope) != queue and (scope in state or any(queue.values()))
     tasks = sha((H/'retrieval_tasks.json').read_text(encoding='utf8'))
     learn = json.loads((H/'retrieval.json').read_text(encoding='utf8')).get('tasks_sha256') != tasks
+    request = H/'local-private/milestones'/(scope + '-request.json')
+    if queue_only and os.getenv('AGENT_ROLE') != 'retrain-curator':
+        # A worker may stage only hashed evidence. Curators recompute from source.
+        if changed or force or learn:
+            request.parent.mkdir(parents=True,exist_ok=True)
+            previous = json.loads(request.read_text()) if request.exists() else {}
+            data = dict(queue=queue, force=force or previous.get('force',False), learn=learn)
+            tmp = request.with_suffix('.tmp')
+            tmp.write_text(json.dumps(data,sort_keys=True))
+            tmp.replace(request)
+            print('REVIEW REQUIRED')
+        else:
+            print('UP_TO_DATE')
+        return 0
+    force = force or request.exists()
     if not (changed or force or learn):
         print('UP_TO_DATE')
         return 0
@@ -103,6 +117,7 @@ def upgrade(project, threshold, force):
         tmp = out.with_suffix('.tmp')
         tmp.write_text(json.dumps(state,sort_keys=True,indent=2)+'\n',encoding='utf8')
         tmp.replace(out)
+    request.unlink(missing_ok=True)
     print('REVIEW REQUIRED' if any(queue.values()) else 'UP_TO_DATE')
     return 0
 
@@ -123,7 +138,7 @@ if __name__ == '__main__':
         directory = args.project_dir or (Path(args.project) if args.project and Path(args.project).is_dir() else None)
         profile = args.project if args.project and not Path(args.project).exists() else None
         if args.queue_only:
-            sys.exit(upgrade(str(directory) if directory else args.project,args.min_strikes,args.force))
+            sys.exit(upgrade(str(directory) if directory else args.project,args.min_strikes,args.force,queue_only=True))
         result = doctor.audit(directory,profile)
         log = io.StringIO()
         with contextlib.redirect_stdout(log):

@@ -75,19 +75,21 @@ def process(root, mode, folder, scope):
             return subprocess.run(cmd, cwd=H.parent, capture_output=True, text=True,
                                   encoding='utf8', errors='replace', timeout=600)
         upgrade = run(brain)
-        check = run(doctor)
-        report = json.loads(check.stdout or '{}')
-        queued = 'REVIEW REQUIRED' in upgrade.stdout
-        blocked = bool(upgrade.returncode or check.returncode or not report.get('ok'))
-        data = dict(mode=mode, blocked=blocked, queued=queued, doctor=report,
-                    summary=upgrade.stdout.splitlines(), errors=(upgrade.stderr+check.stderr)[-1000:])
-        if queued or blocked or mode == 'final':
-            path = folder / (scope + '-' + mode + '.json')
-            path.write_text(json.dumps(data, indent=2), encoding='utf8')
-            print('Game knowledge', mode, 'BLOCKED' if blocked else 'review')
-            print('Retrain candidates', 'queued' if queued else 'no new queue',
-                  ','.join(sorted({i['code'] for i in report.get('issues',[]) if i['level'] != 'WARN'}))[:160])
-            print('Curator report', path)
+    check = run(doctor)
+    report = json.loads(check.stdout or '{}')
+    queued = 'REVIEW REQUIRED' in upgrade.stdout
+    blocked = bool(upgrade.returncode or check.returncode or not report.get('ok'))
+    data = dict(mode=mode, blocked=blocked, queued=queued, doctor=report,
+                summary=upgrade.stdout.splitlines(), errors=(upgrade.stderr+check.stderr)[-1000:])
+    if queued or blocked or mode == 'final':
+        path = folder / (scope + '-' + mode + '.json')
+        temp = path.with_suffix(f'.{os.getpid()}.tmp')
+        temp.write_text(json.dumps(data, indent=2), encoding='utf8')
+        temp.replace(path)
+        print('Game knowledge', mode, 'BLOCKED' if blocked else 'review')
+        print('Retrain candidates', 'queued' if queued else 'no new queue',
+              ','.join(sorted({i['code'] for i in report.get('issues',[]) if i['level'] != 'WARN'}))[:160])
+        print('Curator report', path)
 
 
 def main():

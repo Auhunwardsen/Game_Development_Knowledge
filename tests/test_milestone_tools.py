@@ -149,6 +149,13 @@ class Registry(unittest.TestCase):
         self.assertEqual({i['code'] for i in report.issues},{'BROKEN_TOOL_SKILL','MISSING'})
         self.assertFalse(report.result()['ok'])
 
+    def test_empty_path_and_wrong_type_are_missing(self):
+        row = dict(self.row,kind='asset_source',detect_path='$TEST_EMPTY_VAULT')
+        with patch.dict(registry.os.environ,TEST_EMPTY_VAULT=''):
+            self.assertFalse(registry.detected(row))
+        self.assertFalse(registry.detected(dict(row,detect_path=str(registry.FILE))))
+        self.assertTrue(registry.detected(dict(row,detect_path=str(registry.FILE.parent))))
+
     def test_failed_probe(self):
         with patch('shutil.which',return_value=sys.executable), patch('subprocess.run') as run:
             run.return_value.returncode = 1

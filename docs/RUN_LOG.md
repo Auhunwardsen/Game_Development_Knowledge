@@ -1,6 +1,11 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, independent review after merge
+- PR 17 passed 103 tests, nine gates and 11 live fixtures on run 52381487973. Exact ID choices resolved 90 concept and 86 reference lookups at interactive limits. Learned weights scored 26 of 28 versus 24 baseline. The comparison did not qualify for adoption.
+- An independent review found branch rollback, conflicting approval flags, worker queue and regression classification gaps. The follow-up tests cover these paths. All 198 drill suffixes map to a domain.
+- Remaining limits include optional software, engine testing and human review. Confirm the next scheduled run independently from manual dispatch.
+
 ## 2026-12-28, milestone hooks and registry
 - Disposable Windows Git tests passed for ordinary work, checked milestones, final and release, preserved hooks, missing targets and a detached worker with a simulated doctor. WIP took 0.172 seconds in one run.
 - The registry checks installation separately from catalog status. Check local paths and runtime compatibility before relying on any tool. A version query cannot prove engine compatibility.

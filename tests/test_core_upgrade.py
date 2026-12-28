@@ -69,7 +69,7 @@ class CoreUpgrade(unittest.TestCase):
         result = check()
         self.assertTrue(result['artifacts_generated'])
         row = dict(human=True,reviewer='fixture',status='approved',asset_hash=result['asset_hash'])
-        for change in [dict(status='rejected'),dict(stale=True),dict(human=False),dict(asset_hash='old')]:
+        for change in [dict(state=' rejected '),dict(stage='STALE'),dict(approval='rejected'),dict(status='rejected'),dict(stale=True),dict(human=False),dict(asset_hash='old')]:
             approval.write_text(json.dumps(dict(row,**change)))
             check()
         approval.write_text(json.dumps(row))
@@ -92,6 +92,25 @@ class CoreUpgrade(unittest.TestCase):
         queue,count = brain.harvest([(r,False) for r in faults],2)
         self.assertFalse(any(queue.values()))
         self.assertEqual(count,2)
+
+    def test_worker_stages_and_curator_rechecks(self):
+        (self.root/'retrieval_tasks.json').write_text('[]')
+        (self.root/'retrieval.json').write_text(json.dumps(dict(tasks_sha256=brain.sha('[]'))))
+        row = dict(kind='real_failure',domain='audio',asset_or_domain='mix',root_cause='clipping',seen=2)
+        (self.root/'evidence.jsonl').write_text(json.dumps(row))
+        with patch.object(brain,'H',self.root), patch.object(brain.subprocess,'run') as run:
+            with patch.dict(brain.os.environ,AGENT_ROLE='technical-artist'):
+                brain.upgrade(None,2,True,queue_only=True)
+            run.assert_not_called()
+            path = self.root/'pending_candidates.json'
+            self.assertFalse(path.exists())
+            request = next((self.root/'local-private/milestones').glob('*-request.json'))
+            self.assertNotIn('clipping',request.read_text())
+            with patch.dict(brain.os.environ,AGENT_ROLE='retrain-curator'):
+                brain.upgrade(None,2,False)
+            self.assertFalse(request.exists())
+            self.assertTrue(path.exists())
+            run.assert_called_once()
 
     def test_upgrade(self):
         import hashlib

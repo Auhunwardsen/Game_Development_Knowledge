@@ -55,7 +55,14 @@ def detected(item):
         if '$' in p and local.is_file():
             paths = json.loads(local.read_text(encoding='utf8'))
             p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1],m[0]), p)
-        return '$' not in p and (ROOT / Path(p).expanduser()).exists()
+        if not p.strip() or '$' in p:
+            return False
+        path = ROOT / Path(p).expanduser()
+        if item.get('kind') == 'asset_source':
+            return path.is_dir()
+        if item.get('kind') == 'ue_plugin':
+            return path.is_file() and path.suffix.lower() == '.uplugin'
+        return path.exists()
     command = item['detect_cmd'].split()
     exe = shutil.which(command[0])
     if not exe or Path(exe).resolve().is_relative_to(ROOT):

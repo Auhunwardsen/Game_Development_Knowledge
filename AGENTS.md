@@ -77,7 +77,7 @@
 3. Sub-agents start with no knowledge of this repository. Whoever starts one pastes in its role file, the `--brief` output for its task, the engine and its file limits. Give agents working at the same time separate files.
 4. Start sub-agents only when the user or the task's own instructions ask for them.
 5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Workers never edit the tree, ledger, concepts or harness; adding lines with `harness/evidence.py` is the one exception.
-6. Assistant memory holds a pointer to this record, not a copy. Read the newest `learned/latest`.
+6. Assistant memory holds a pointer to this record, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
 
