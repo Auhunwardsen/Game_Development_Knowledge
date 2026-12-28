@@ -33,7 +33,10 @@ jobs:
           echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
       - name: Unit tests and broken twins
         if: always()
-        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate
+        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate tests.test_milestone_tools
+      - name: Offline doctor
+        if: always()
+        run: python3 harness/doctor.py
       - name: Gate
         if: always()
         run: python3 harness/gate.py

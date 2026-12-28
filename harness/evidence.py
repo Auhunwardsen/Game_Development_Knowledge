@@ -7,7 +7,7 @@ Usage: evidence.py add --source ue59_run --kind real_failure --about props/ammo_
 A normal build only adds and reads notes. Lessons, profiles and rubrics change only in a separate retrain run (agents/roles/retrain-curator.md)."""
 import argparse,datetime,json,pathlib,re,sys
 H=pathlib.Path(__file__).resolve().parent;F=H/'evidence.jsonl'
-SOURCES=('ue59_run','cc0_extract','human_taste_check');KINDS=('real_failure','false_positive_grader','craft_pattern');MODES=('prototype','vertical_slice','shipping')
+SOURCES=('ue59_run','cc0_extract','human_taste_check','tool_trial');KINDS=('real_failure','false_positive_grader','craft_pattern','toolbox_candidate');MODES=('prototype','vertical_slice','shipping')
 KEYS=('date','source','kind','asset_or_domain','symptom','root_cause','verified_fix','mode','seen');TEXT=('asset_or_domain','symptom','root_cause');LONG=300
 PRIVATE=re.compile(r'[A-Za-z]:\\|/home/|/Users/|\bsk-|[\w.]+@[\w-]+\.\w|sealed_requests|benchmarks\.json',re.I)
 DOMAINS='gameplay physics_ai performance animation audio ui_accessibility pipeline architecture_saves visual'.split()

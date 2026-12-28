@@ -191,6 +191,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
   terms=profile_terms(profile)
   header=['## Active Profile',profile+' '+terms,'']
   q=' '.join([q]*3+[terms])
+ import tool_registry
+ header+=tool_registry.section(q,deep)
  if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
  x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))

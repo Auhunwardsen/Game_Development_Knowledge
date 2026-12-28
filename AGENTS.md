@@ -80,3 +80,12 @@
 6. Assistant memory holds a pointer to this record, not a copy. Read the newest `learned/latest`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
+
+## Automatic game milestones
+On game setup run `python3 tools/install_hooks.py --project-dir <path>` from this hub once per game.
+When checking off a milestone or completing a final or release task, always run `python3 harness/milestone_hook.py --project-dir <path> --mode <milestone|final>` before reporting completion. Releases use final.
+Surface any queued retrain summary or blocked checks in the final message. Never promote automatically.
+
+## Plugin & Tool-First
+Check the Available Tools & Plugins section in context before writing custom boilerplate. Confirm availability with doctor.
+Log tools that solve a real problem via `harness/evidence.py add --source tool_trial --kind toolbox_candidate` with the required evidence fields. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.

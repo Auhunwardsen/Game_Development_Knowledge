@@ -194,7 +194,7 @@ def profiles(report):
             report.flag('PROFILE_MISS',file.stem+' genre/style')
 
 
-def project_checks(report,root,profile):
+def project_checks(report,root,profile,incremental=False):
     if not root.is_dir():
         report.flag('MISSING_PROJECT',root)
         return
@@ -245,6 +245,8 @@ def project_checks(report,root,profile):
             if sep and key.strip().lower().endswith(('path','file','directory')) and value and not value.startswith(('/Game/','/Script/','/Engine/','$','(')):
                 if not (root/value).exists():
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
+    if incremental:
+        return
     for query in suite.get('queries',[]):
         out = retrieve(query.get('prompt') or query['query'],profile,root).partition('\n')[2].casefold()
         for field,present in [('must_include',True),('must_not_include',False)]:
@@ -282,13 +284,16 @@ def project_checks(report,root,profile):
             report.flag('AGENT_POINTER',pointer.name,'WARN')
 
 
-def audit(project=None,profile=None,verify=False):
+def audit(project=None,profile=None,verify=False,incremental=False):
     report = Report()
-    roles(report)
-    skills(report,*knowledge(report),verify)
-    profiles(report)
+    if not incremental or verify:
+        import tool_registry
+        tool_registry.audit(report)
+        roles(report)
+        skills(report,*knowledge(report),verify)
+        profiles(report)
     if project:
-        project_checks(report,Path(project),profile)
+        project_checks(report,Path(project),profile,incremental and not verify)
     return report.result()
 
 
@@ -296,11 +301,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-dir')
     parser.add_argument('--profile')
+    parser.add_argument('--incremental',action='store_true',help='only check project wiring')
     parser.add_argument('--verify-skills',action='store_true')
     parser.add_argument('--json',action='store_true')
     args = parser.parse_args()
     try:
-        result = audit(args.project_dir,args.profile,args.verify_skills)
+        result = audit(args.project_dir,args.profile,args.verify_skills,args.incremental)
     except (OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as exc:
         report = Report()
         report.flag('INVALID_INPUT',str(exc),'BLOCKED')

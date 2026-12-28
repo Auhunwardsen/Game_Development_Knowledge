@@ -1,0 +1,68 @@
+[
+  {
+    "id": "PaperZD",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "2D sprite animation state machines",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Marketplace/PaperZD/PaperZD.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "Niagara",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "particle effects rain VFX",
+    "detect_path": "$UE_ROOT/Engine/Plugins/FX/Niagara/Niagara.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "MetaSounds",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "procedural audio synthesis sound cues",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/Metasound/Metasound.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "Rigify",
+    "kind": "blender_addon",
+    "engines": [
+      "blender"
+    ],
+    "when_to_use": "character rigging skeleton controls",
+    "detect_path": "$RIGIFY_PATH",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "Audacity",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "audio editing waveform cleanup",
+    "detect_cmd": "audacity --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "Local Asset Vault",
+    "kind": "asset_source",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "reuse local assets textures models",
+    "detect_path": "$ASSET_VAULT",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  }
+]

@@ -113,6 +113,7 @@ if __name__ == '__main__':
     parser.add_argument('--project-dir',type=Path)
     parser.add_argument('--json',action='store_true')
     parser.add_argument('--min-strikes',type=int,default=2)
+    parser.add_argument('--queue-only',action='store_true',help='caller runs doctor separately')
     parser.add_argument('--force',action='store_true')
     args = parser.parse_args()
     if args.min_strikes < 2:
@@ -121,6 +122,8 @@ if __name__ == '__main__':
         import doctor, contextlib, io
         directory = args.project_dir or (Path(args.project) if args.project and Path(args.project).is_dir() else None)
         profile = args.project if args.project and not Path(args.project).exists() else None
+        if args.queue_only:
+            sys.exit(upgrade(str(directory) if directory else args.project,args.min_strikes,args.force))
         result = doctor.audit(directory,profile)
         log = io.StringIO()
         with contextlib.redirect_stdout(log):
