@@ -37,7 +37,9 @@ class Report:
 def roles(report, root=ROOT):
     routing = root/'agents/ROUTING.md'
     files = [*root.glob('agents/roles/*.md'),*root.glob('roles/*.md')]
-    actual = {p.stem for p in files if p.name!='ROLE_TEMPLATE.md'}
+    actual = {p.stem for p in files if p.name not in ('ROLE_TEMPLATE.md','unreal-cpp-multiplayer.md')}
+    if not (root/'agents/roles/unreal-cpp-multiplayer.md').is_file():
+        report.flag('MISSING_OVERLAY','UE5 C++')
     routes = set(re.findall(r'\]\((?:\.\./)?roles/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
     expected = set(gate.WORKERS)|{'retrain-curator','qa-grader'}
     for name in sorted((routes ^ actual)|(expected ^ routes)):
@@ -203,11 +205,23 @@ def project_checks(report,root,profile,incremental=False):
     suite = load(config) if config.exists() else {}
     if isinstance(suite,list):
         suite = dict(queries=suite)
+    import studio
+    link = studio.linked(root)
+    if link:
+        if link.get('profile') and any(p and p!=link['profile'] for p in (profile,suite.get('profile'))):
+            report.flag('PROFILE_MISMATCH','game link')
+        profile = profile or link.get('profile')
+        try:
+            report.counts['local_lessons'] = len(list(studio.candidates(root,link)))
+        except (OSError,ValueError) as exc:
+            report.flag('INVALID_INBOX',str(exc))
     profile = profile or suite.get('profile')
     spec = {}
     if profile:
         context.profile_terms(profile)
         spec = load(H/'profiles'/(profile+'.json')).get('project',{})
+    elif link:
+        spec = dict(engine=('UE '+link['version'] if link['engine']=='ue5' else link['engine']+' '+link['version']))
     else:
         report.flag('MISSING_PROFILE','use --profile or doctor_queries.json')
     style = root/'STYLE_GUIDE.md'
@@ -250,6 +264,16 @@ def project_checks(report,root,profile,incremental=False):
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
     if incremental:
         return
+    if link and (root/'delivery.json').exists():
+        sys.path.insert(0,str(ROOT))
+        from exams.studio.grade_delivery import grade
+        try:
+            if not grade(root)['visual_approved']:
+                report.flag('DELIVERY_APPROVAL_REQUIRED','delivery.json')
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,ImportError) as exc:
+            report.flag('INVALID_DELIVERY',str(exc),'BLOCKED')
+    elif link:
+        report.flag('NO_DELIVERY_EVIDENCE','motion approval pending','WARN')
     for query in suite.get('queries',[]):
         out = retrieve(query.get('prompt') or query['query'],profile,root).partition('\n')[2].casefold()
         for field,present in [('must_include',True),('must_not_include',False)]:

@@ -81,6 +81,8 @@ def process(root, mode, folder, scope):
     blocked = bool(upgrade.returncode or check.returncode or not report.get('ok'))
     data = dict(mode=mode, blocked=blocked, queued=queued, doctor=report,
                 summary=upgrade.stdout.splitlines(), errors=(upgrade.stderr+check.stderr)[-1000:])
+    if report.get('counts',{}).get('local_lessons'):
+        queued = data['queued'] = True
     if queued or blocked or mode == 'final':
         path = folder / (scope + '-' + mode + '.json')
         temp = path.with_suffix(f'.{os.getpid()}.tmp')
@@ -101,7 +103,9 @@ def main():
     mode = args.mode or detect(root)
     if not mode:
         return
-    folder = H/'local-private/milestones'
+    # Resolve the real metadata path for normal, separate and linked Git dirs.
+    git_dir = subprocess.check_output(['git','-C',str(root),'rev-parse','--absolute-git-dir'],text=True).strip()
+    folder = Path(git_dir)/'gdk/milestones'
     folder.mkdir(parents=True, exist_ok=True)
     scope = hashlib.sha256(str(root).encode()).hexdigest()
     # Inherited Git variables point at the game. Hub subprocesses must not use them.
@@ -109,6 +113,8 @@ def main():
         if key.startswith('GIT_'):
             del os.environ[key]
     os.environ['PYTHONUTF8'] = '1'
+    os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+    os.environ['AGENT_ROLE'] = 'game-specialist'
     if args.mode:
         process(root, mode, folder, scope)
         return

@@ -49,6 +49,8 @@ def neutral():
  if 'Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md' not in a:e.append('AGENTS.md lacks the precedence block')
  if 'agents/ROUTING.md' not in a[:600]:e.append('AGENTS.md does not link ROUTING near the top')
  have={p.stem for p in (R/'agents/roles').glob('*.md')}
+ if 'unreal-cpp-multiplayer' not in have:e.append('missing Unreal C++ overlay')
+ have.discard('unreal-cpp-multiplayer')
  if have!=set(ROLES):e.append('roles differ: '+', '.join(sorted(have^set(ROLES))))
  for r,perm in ROLES.items():
   p=R/f'agents/roles/{r}.md';t=p.read_text(encoding='utf-8') if p.exists() else ''

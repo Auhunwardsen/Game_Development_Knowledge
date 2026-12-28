@@ -12,3 +12,5 @@ logs/
 lab/local_ingest/
 /harness/pending_candidates.json
 /harness/pending_candidates.tmp
+/projects.json
+/HARVEST_QUEUE.md

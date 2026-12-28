@@ -87,7 +87,16 @@ def upgrade(project, threshold, force, queue_only=False):
     tasks = sha((H/'retrieval_tasks.json').read_text(encoding='utf8'))
     learn = json.loads((H/'retrieval.json').read_text(encoding='utf8')).get('tasks_sha256') != tasks
     request = H/'local-private/milestones'/(scope + '-request.json')
-    if queue_only and os.getenv('AGENT_ROLE') != 'retrain-curator':
+    if project and (Path(project)/'.git').exists():
+        metadata = subprocess.run(['git','-C',project,'rev-parse','--absolute-git-dir'],
+                                  capture_output=True,text=True)
+        if metadata.returncode == 0:
+            request = Path(metadata.stdout.strip())/'gdk/milestones'/request.name
+        elif queue_only:
+            raise ValueError('missing game Git directory')
+    if queue_only and project and not (Path(project)/'.git').exists():
+        raise ValueError('missing game repository')
+    if queue_only:
         # A worker may stage only hashed evidence. Curators recompute from source.
         if changed or force or learn:
             request.parent.mkdir(parents=True,exist_ok=True)

@@ -31,7 +31,7 @@ These are local hypotheses. Neither studio supplied the thresholds. The timeline
 
 Each workflow run fits retrieval weights on the reviewed development tasks, checks the validation and held-out results and exports learning.json alongside doctor.json. An unchanged task set can produce the same result. The working retrieval configuration stays unchanged until curator review. The twice-daily assistant research is separate and has no write access.
 
-A worker's hook stages hashed requests under harness/local-private/milestones. A curator running brain_upgrade.py with the same project recomputes the evidence and clears the request only after successful processing. The full project doctor runs outside the shared queue lock. Optional tool locations and engine bindings belong in ignored harness/local-private/tool_paths.json and engine_versions.json, respectively. Use verified paths and exact engine association keys.
+A worker's hook stages hashed requests in the game's Git metadata under gdk/milestones. A curator running brain_upgrade.py with the same project recomputes the evidence and clears the request only after successful processing. The full project doctor runs outside the shared queue lock. Optional tool locations and engine bindings belong in ignored harness/local-private/tool_paths.json and engine_versions.json, respectively. Use verified paths and exact engine association keys.
 
 Inspect practice.json in the doctor artifact. Reproduce with python3 harness/practice.py SEED /tmp/regressions.json in a disposable cloud checkout with workflow dependencies. The report covers concept drills, scene checks and generated artifacts across nine domains. It does not certify an entire game or teach model weights.
 

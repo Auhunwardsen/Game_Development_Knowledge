@@ -99,7 +99,7 @@ class Milestones(unittest.TestCase):
         with patch.object(install_hooks,'HOOK',script):
             install_hooks.install(self.root,'demo')
         self.commit('final: done')
-        folder = hub/'local-private/milestones'
+        folder = self.root/'history.git/gdk/milestones'
         for _ in range(100):
             paths = list(folder.glob('*-final.json'))
             if paths and paths[0].stat().st_size:

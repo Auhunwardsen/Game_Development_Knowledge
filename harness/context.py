@@ -199,11 +199,18 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
  return result
 
 def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
+ import studio
+ link=studio.linked(project_dir) if project_dir else None
+ if link:
+  if profile and link.get('profile') and profile!=link['profile']:raise ValueError('conflicting game profile')
+  profile=profile or link.get('profile')
  title=q;header=[]
  if profile:
   terms=profile_terms(profile)
   header=['## Active Profile',profile+' '+terms,'']
   q=' '.join([q]*3+[terms])
+ header+=studio.applicable(link,title)
+ if link:q+=' '+('unreal' if link['engine']=='ue5' else link['engine'])+' '+link['style']+' '+link['genre']
  import tool_registry
  header+=tool_registry.section(q,deep)
  if project_dir:header+=project_context(project_dir)+['']
@@ -211,6 +218,10 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
  nodes={node['id']:node for node in tree['nodes']}
  ids=select(everyday(x) or x,title,weights(),nodes,profile,n)
+ if link and not profile and n>1:
+  tag='unreal' if link['engine']=='ue5' else link['engine']
+  match=next((key for key in x.rank(q,weights()) if '/'+tag in key),None)
+  if match and match not in ids:ids=ids[:n-1]+[match]
  index=ReferenceIndex() if refs else None
  menu=choices(title,nodes,index)
  if menu:header+=['## Shared title — use an exact ID as the next query',*[f'- {key} ({label})' for key,label in menu.items()],'']

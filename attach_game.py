@@ -1,0 +1,53 @@
+"""Attach an existing independent game repository without replacing any game files."""
+import argparse
+import json
+import os
+from pathlib import Path
+from harness import studio as s
+from tools.install_hooks import install
+
+
+def attach(root,settings):
+    root = s.project(root)
+    existing = s.linked(root)
+    if existing and any(existing.get(k)!=v for k,v in settings.items()):
+        raise ValueError('link already exists with different settings')
+    link = existing or s.validate(dict(schema=1,hub='gameknowledge.hub',**settings))
+    registry = s.read(s.REGISTRY,[])
+    if not isinstance(registry,list) or not all(isinstance(x,str) for x in registry):
+        raise ValueError('invalid projects.json')
+    if (root/s.INBOX).exists():
+        list(s.candidates(root,link))
+    install(root,link.get('profile'))
+    s.git(root,'config','--local','gameknowledge.hub',str(s.ROOT))
+    files = {s.LINK:json.dumps(link,indent=2)+'\n', s.INBOX:'# Reusable lessons\n',
+             'AGENTS.md':"""# Attached game
+Locate the hub using git config --local --get gameknowledge.hub. Read its AGENTS.md.
+From that hub run python -B harness/context.py "<task>" --project-dir "<game root>".
+Read the link, planned scope and current style approval. Check MCP and Git read-only first.
+Wait for approval before editing. Never edit the hub during game work.
+Append reusable findings locally to GDK_INBOX.md as - [scope] observation -> rule.
+Run the milestone hook on completion. Report blocked evidence explicitly.
+"""}
+    for name,text in files.items():
+        if not (root/name).exists():
+            with (root/name).open('x',encoding='utf8',newline='\n') as out:
+                out.write(text)
+    if root not in [Path(x).resolve() for x in registry]:
+        s.dump(s.REGISTRY,[*registry,str(root)])
+    return link
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--project-dir',required=True)
+    for field in ('engine','version','genre','perspective','implementation','style','profile'):
+        parser.add_argument('--'+field)
+    parser.add_argument('--roles',nargs='+')
+    args = vars(parser.parse_args())
+    root = args.pop('project_dir')
+    try:
+        result = attach(root,{k:v for k,v in args.items() if v})
+        print('Attached',result['engine'],result['version'],result['style'])
+    except (ValueError,OSError) as exc:
+        parser.error(str(exc))

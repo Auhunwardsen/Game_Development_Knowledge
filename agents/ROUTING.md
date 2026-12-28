@@ -47,3 +47,6 @@ Retrain candidates
   check: <how to test it, and a broken version that must fail>
   source: <page, paper or engine run that supports it, or "observed only">
 ```
+
+## Attached games
+Use the one or two focus areas from .gdk_link.json within the owning role's permissions. Read the matching studio standards through context.py --project-dir. For UE5 C++ or multiplayer load agents/roles/unreal-cpp-multiplayer.md. Keep game evidence local in GDK_INBOX.md. Only the separate curator task harvests lessons.
