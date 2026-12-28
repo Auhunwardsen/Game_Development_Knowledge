@@ -1,5 +1,8 @@
 name: Harness doctor
 on:
+  schedule:
+    - cron: "37 2,14 * * *"
+  workflow_dispatch:
   push:
     branches: ['curator/**']
   pull_request:
@@ -30,10 +33,24 @@ jobs:
           echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
       - name: Unit tests and broken twins
         if: always()
-        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence
+        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate
       - name: Gate
         if: always()
         run: python3 harness/gate.py
+      - uses: actions/cache/restore@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/regressions.json
+          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: practice-v1-${{ github.ref }}-
+      - name: Fresh practice and regression replay
+        if: always()
+        run: python3 harness/practice.py "$((GITHUB_RUN_ID % 1000000))" "$RUNNER_TEMP/regressions.json"
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/regressions.json
+          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Optional animation runtime
         if: always()
         run: python3 -m pip install bpy || echo "BLOCKED bpy"
@@ -55,4 +72,6 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: doctor
-          path: doctor.json
+          path: |
+            doctor.json
+            practice.json
