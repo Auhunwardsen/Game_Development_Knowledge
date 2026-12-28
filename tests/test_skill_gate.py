@@ -39,13 +39,13 @@ class SkillGate(unittest.TestCase):
    with self.subTest(str(v)):self.assertFalse(g.grown(dict(new_aspects=v)))
 class Standard(unittest.TestCase):
  def test_every_point_is_read(self):
-  S=g.standard();rows=(root/'docs/TECHNICAL_STANDARD_ADDITIONS.md').read_text(encoding='utf-8');ids=re.findall(r'^\| (A\d+) \|',rows,re.M);self.assertEqual(len(ids),len(set(ids)))
+  S=g.standard();rows=''.join((root/'docs'/f).read_text(encoding='utf-8') for f in('TECHNICAL_STANDARD_ADDITIONS.md','PRODUCTION_STANDARD.md'));self.assertIn('| P01 |',rows);ids=re.findall(r'^\| ([AP]\d+) \|',rows,re.M);self.assertEqual(len(ids),len(set(ids)))
   self.assertEqual(set(S),{f'standard/{i}' for i in(1,2,3,4,5)}|{f'standard/deep-{i}' for i in range(1,7)}|{'standard/'+i for i in ids});known=g.skills()[1]
   for i in ids:
    with self.subTest(i):x=S['standard/'+i];self.assertIn(x['skill'],known);self.assertGreater(len(x['concept'].split()),5);self.assertGreater(len(x['verification_check'].split()),5)
- def test_role_points_to_both_files(self):
+ def test_role_points_to_every_file(self):
   r=(root/'roles/technical-artist.md').read_text(encoding='utf-8');self.assertLess(len(r.splitlines()),25)
-  for f in('TECHNICAL_STANDARD.md','TECHNICAL_STANDARD_ADDITIONS.md'):self.assertIn(f,r);self.assertTrue((root/'docs'/f).is_file())
+  for f in('TECHNICAL_STANDARD.md','TECHNICAL_STANDARD_ADDITIONS.md','PRODUCTION_STANDARD.md'):self.assertIn(f,r);self.assertTrue((root/'docs'/f).is_file())
 class AttackChain(unittest.TestCase):
  """A weapon thrown at frame 4 that lands at frame 8. scene_checks.py covers random moves."""
  def clip(self):

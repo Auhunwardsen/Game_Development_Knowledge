@@ -1,5 +1,5 @@
 # Additions to the technical standard
-[TECHNICAL_STANDARD.md](TECHNICAL_STANDARD.md) is the user's own text and is changed only by the user. This list holds what audits found missing from it. **Every row here was written by Claude, not by the user**, and counts as a proposal until the pull request that brings it has been reviewed.
+[TECHNICAL_STANDARD.md](TECHNICAL_STANDARD.md) is the user's text, with engine corrections the user asked for. Change it only at the user's request. This list holds what audits found missing from it. **Every row here was written by Claude, not by the user**, and counts as a proposal until the pull request that brings it has been reviewed.
 
 ## How it grows
 1. Every audit ends by looking for a technical aspect that neither file covers. Record it in the audit under `new_aspects`; if there is none, say there where you looked. `tools/skill_gate.py` refuses a full audit without it.

@@ -5,7 +5,7 @@ Usage: skill_gate.py new AUDIT.json --project NAME --made-by NAME      an empty 
        skill_gate.py check AUDIT.json [--only PATH ...] [--mode prototype|vertical_slice|shipping]     exit 0 only when the work may be called finished
 --only limits the check to the tree branches a small task touches. Without it all skills count; use that before a milestone.
 AUDIT.json: {"project", "made_by", "tree_version", "verdicts": {PATH: {"verdict", "why", "check", "checked_by"}}, "new_aspects"}. PATH is a skill ID without "game-dev/".
-The points of docs/TECHNICAL_STANDARD.md and its additions need verdicts too: standard/1 to standard/5, standard/deep-1 to deep-6, standard/A01 and on. "--only standard" shows them.
+The points of docs/TECHNICAL_STANDARD.md and its additions need verdicts too: standard/1 to standard/5, standard/deep-1 to deep-6, standard/A01 and on, and standard/P01 and on from docs/PRODUCTION_STANDARD.md. "--only standard" shows them.
 new_aspects closes a full audit: a list of {"aspect", "why", "check"} found missing from the standard, or one sentence on where you looked and found nothing.
  pass   why = the evidence that was seen or measured, check = how to repeat it, checked_by = a grader or a reviewer other than made_by
  fail   why = what is wrong, check = the test it must pass
@@ -21,12 +21,13 @@ def skills():
  t=json.loads((S/'tree.json').read_text(encoding='utf-8'));cut=len(t['root'])+1
  return t['version'],{n['id'][cut:]:n for n in t['nodes'] if n['id']!=t['root']}
 def standard():
- """Every point of the technical standard, read from the two documents, so a new row makes old audits incomplete."""
+ """Every point of the technical standard, read from its documents, so a new row makes old audits incomplete."""
  body,deep=(R/'docs/TECHNICAL_STANDARD.md').read_text(encoding='utf-8').split('# CRITICAL DIRECTIVE',1);out={}
  for i,t in re.findall(r'^## (\d+)\. (.+)$',body,re.M):out['standard/'+i]=dict(concept=t,verification_check='docs/TECHNICAL_STANDARD.md, section '+i)
  for i,t in re.findall(r'^(\d+)\. (\*\*.+)$',deep.split('# REQUIRED OUTPUT FORMAT')[0],re.M):out['standard/deep-'+i]=dict(concept=t,verification_check='docs/TECHNICAL_STANDARD.md, deep check '+i)
- for l in (R/'docs/TECHNICAL_STANDARD_ADDITIONS.md').read_text(encoding='utf-8').splitlines():
-  if re.match(r'\| A\d+ \|',l):i,aspect,why,check,skill=(x.strip() for x in l.strip('|').split('|'));out['standard/'+i]=dict(concept=f'{aspect}. {why}.',verification_check=check,skill=skill)
+ rows=''.join((R/'docs'/f).read_text(encoding='utf-8') for f in('TECHNICAL_STANDARD_ADDITIONS.md','PRODUCTION_STANDARD.md'))
+ for l in rows.splitlines():
+  if re.match(r'\| [AP]\d+ \|',l):i,aspect,why,check,skill=(x.strip() for x in l.strip('|').split('|'));out['standard/'+i]=dict(concept=f'{aspect}. {why}.',verification_check=check,skill=skill)
  return out
 def grown(a):
  """Did the audit look for technical aspects that nobody had listed?"""

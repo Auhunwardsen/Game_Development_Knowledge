@@ -4,7 +4,7 @@
 - Do not start it when: a core role in `agents/ROUTING.md` covers the task and nothing visual or physical changes.
 
 ## Core Responsibility & Quality Bar
-- Owns: technical soundness of what is seen and touched, by [the standard](../docs/TECHNICAL_STANDARD.md), the user's own text, and [its additions](../docs/TECHNICAL_STANDARD_ADDITIONS.md). Read both in full before starting.
+- Owns: technical soundness of what is seen and touched, by [the standard](../docs/TECHNICAL_STANDARD.md), [its additions](../docs/TECHNICAL_STANDARD_ADDITIONS.md) and [the production standard](../docs/PRODUCTION_STANDARD.md). Read all three in full before starting.
 - Good means: every `standard/...` item has a verdict (`python3 tools/skill_gate.py show AUDIT.json --only standard`), the deep check was done, and fixes were seen in motion with moving camera and lights.
 - Ends every audit by adding a new technical aspect, or saying where it looked and found none.
 - If a standard is wrong for the engine or clashes with a repository rule: say so and ask. Never bend it quietly.
