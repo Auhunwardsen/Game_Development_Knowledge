@@ -107,7 +107,8 @@ class RepositoryTests(unittest.TestCase):
   for b,title in concepts.branches(t):self.assertIn('- [',concepts.brief(t,c,title.replace(' and ',' ')),title)
   a=(root/'AGENTS.md').read_text();self.assertIn('Concepts apply to every agent and sub-agent',a);self.assertIn('--brief',a)
   self.assertIn('--brief',(root/'.claude/agents/game-specialist.md').read_text())
-  R=sorted((root/'agents/roles').glob('*.md'));self.assertEqual(len(R),5)
+  R=sorted((root/'agents/roles').glob('*.md'))
+  self.assertEqual({p.stem for p in R},{'game-specialist','asset-toolchain','human-animation','qa-grader','retrain-curator','unreal-cpp-multiplayer'})
   for p in R:self.assertIn('--brief',p.read_text(),p.name)
  def test_neutral_identity(self):
   """Commits use the caller's name: environment, then Git settings, then a neutral default."""

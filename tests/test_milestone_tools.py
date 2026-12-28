@@ -87,6 +87,27 @@ class Milestones(unittest.TestCase):
         self.commit('ordinary')
         self.assertEqual((self.root/'ran').read_text().strip(), 'previous')
 
+    def test_moved_backup_hook_runs(self):
+        game = self.root/'nested'
+        subprocess.run(['git','init','--quiet',game],check=True)
+        dest = game/'.git/hooks/post-commit'
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        old = b'#!/bin/sh\necho ran >> original.log\nexit 0\n'
+        dest.write_bytes(old)
+        install_hooks.install(game)
+        backup = dest.with_name('post-commit.before-game-knowledge')
+        self.assertEqual(backup.read_bytes(),old)
+        self.assertIn(b'dirname',dest.read_bytes())
+        lines = dest.read_bytes().splitlines(keepends=True)
+        lines[1] = ("'"+backup.as_posix()+"' \"$@\"\n").encode()
+        dest.write_bytes(b''.join(lines))
+        moved = self.root/'moved with spaces'
+        game.rename(moved)
+        install_hooks.install(moved)
+        subprocess.run(['git','-C',moved,'-c','user.name=test','-c','user.email=test@example.invalid',
+                        'commit','-q','--allow-empty','-m','ordinary'],check=True)
+        self.assertEqual((moved/'original.log').read_text().strip(),'ran')
+
     def test_background_wrapper_and_local_profile(self):
         hub = self.root/'sandbox/harness'
         hub.mkdir(parents=True)
@@ -99,7 +120,7 @@ class Milestones(unittest.TestCase):
         with patch.object(install_hooks,'HOOK',script):
             install_hooks.install(self.root,'demo')
         self.commit('final: done')
-        folder = hub/'local-private/milestones'
+        folder = self.root/'history.git/gdk/milestones'
         for _ in range(100):
             paths = list(folder.glob('*-final.json'))
             if paths and paths[0].stat().st_size:

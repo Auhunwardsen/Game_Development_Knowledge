@@ -1,6 +1,11 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, game links and scoped learning
+- A private game inbox supplied one reusable hook-location rule. A separate Git directory passed. A redirect to shared hooks was rejected and its contents preserved. Harvesting again returned zero pending entries and project context loaded the rule.
+- Independent review caught stale hook paths, unrelated suite selection, cache traversal and incomplete final evidence. Added regression cases and kept five permission roles plus the Unreal overlay. The first cloud run failed the old five-file assertion. The updated role test and all ten gate checks passed locally.
+- No live game motion or clean engine build certified. Check permissions, inventory, target hardware and approval on each game.
+
 ## 2026-12-28, independent review after merge
 - PR 17 passed 103 tests, nine gates and 11 live fixtures on run 52381487973. Exact ID choices resolved 90 concept and 86 reference lookups at interactive limits. Learned weights scored 26 of 28 versus 24 baseline. The comparison did not qualify for adoption.
 - An independent review found branch rollback, conflicting approval flags, worker queue and regression classification gaps. The follow-up tests cover these paths. All 198 drill suffixes map to a domain.

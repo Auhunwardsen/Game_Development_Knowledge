@@ -10,7 +10,8 @@ import sys
 
 import context
 import gate
-import proof
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from harness import proof
 from approval_state import inactive
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +38,9 @@ class Report:
 def roles(report, root=ROOT):
     routing = root/'agents/ROUTING.md'
     files = [*root.glob('agents/roles/*.md'),*root.glob('roles/*.md')]
-    actual = {p.stem for p in files if p.name!='ROLE_TEMPLATE.md'}
+    actual = {p.stem for p in files if p.name not in ('ROLE_TEMPLATE.md','unreal-cpp-multiplayer.md')}
+    if not (root/'agents/roles/unreal-cpp-multiplayer.md').is_file():
+        report.flag('MISSING_OVERLAY','UE5 C++')
     routes = set(re.findall(r'\]\((?:\.\./)?roles/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
     expected = set(gate.WORKERS)|{'retrain-curator','qa-grader'}
     for name in sorted((routes ^ actual)|(expected ^ routes)):
@@ -195,7 +198,30 @@ def profiles(report):
             report.flag('PROFILE_MISS',file.stem+' genre/style')
 
 
-def project_checks(report,root,profile,incremental=False):
+def project_files(root):
+    import os
+    skip = {'.git','.godot','library','temp','obj','archive','archived','history','deriveddatacache',
+            'saved','intermediate','binaries','node_modules','__pycache__'}
+    for parent,dirs,names in os.walk(root):
+        base = Path(parent)
+        dirs[:] = sorted(d for d in dirs if d.lower() not in skip and not (base/d).is_symlink()
+                         and (base/d).resolve().is_relative_to(root))
+        for name in sorted(names):
+            path = base/name
+            if not path.is_symlink() and path.suffix.lower() in ('.fbx','.glb','.json'):
+                yield path
+
+
+def artifact_digest(root,name):
+    path = (root/name).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        return None
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').digest()
+
+
+def project_checks(report,root,profile,incremental=False,final=False):
+    root = root.resolve()
     if not root.is_dir():
         report.flag('MISSING_PROJECT',root)
         return
@@ -203,11 +229,24 @@ def project_checks(report,root,profile,incremental=False):
     suite = load(config) if config.exists() else {}
     if isinstance(suite,list):
         suite = dict(queries=suite)
+    import studio
+    link = studio.linked(root)
+    if link:
+        if link.get('profile') and any(p and p!=link['profile'] for p in (profile,suite.get('profile'))):
+            report.flag('PROFILE_MISMATCH','game link')
+        profile = profile or link.get('profile')
+        try:
+            known = {row['id'] for row in studio.read(studio.RULES) if row.get('status')=='verified'}
+            report.counts['local_lessons'] = len(set(dict(studio.candidates(root,link)))-known)
+        except (OSError,ValueError) as exc:
+            report.flag('INVALID_INBOX',str(exc))
     profile = profile or suite.get('profile')
     spec = {}
     if profile:
         context.profile_terms(profile)
         spec = load(H/'profiles'/(profile+'.json')).get('project',{})
+    elif link:
+        spec = dict(engine=('UE '+link['version'] if link['engine']=='ue5' else link['engine']+' '+link['version']))
     else:
         report.flag('MISSING_PROFILE','use --profile or doctor_queries.json')
     style = root/'STYLE_GUIDE.md'
@@ -215,6 +254,8 @@ def project_checks(report,root,profile,incremental=False):
     if not text:
         report.flag('MISSING_STYLE',style.name)
     engine = spec.get('engine','')
+    if link and not engine:
+        engine = ('UE' if link['engine']=='ue5' else link['engine'])+' '+link['version']
     described = re.search(r'(?im)^\s*(?:engine|engine version)\s*:\s*([^\n]+)',text)
     if described and engine and described[1].strip().casefold()!=engine.casefold():
         report.flag('STYLE_MISMATCH','engine')
@@ -250,15 +291,23 @@ def project_checks(report,root,profile,incremental=False):
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
     if incremental:
         return
+    if link and (root/'delivery.json').exists():
+        sys.path.insert(0,str(ROOT))
+        from exams.studio.grade_delivery import grade
+        try:
+            if not grade(root)['visual_approved']:
+                report.flag('DELIVERY_APPROVAL_REQUIRED','delivery.json')
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,ImportError) as exc:
+            report.flag('INVALID_DELIVERY',str(exc),'BLOCKED')
+    elif link:
+        report.flag('NO_DELIVERY_EVIDENCE','motion approval pending','BLOCKED' if final else 'WARN')
     for query in suite.get('queries',[]):
         out = retrieve(query.get('prompt') or query['query'],profile,root).partition('\n')[2].casefold()
         for field,present in [('must_include',True),('must_not_include',False)]:
             for term in query.get(field,[]):
                 if (term.casefold() in out)!=present:
                     report.flag('QUERY_MISMATCH',field+' '+term)
-    for path in sorted(root.rglob('*')):
-        if any(part.lower() in {'.git','archive','archived','history','deriveddatacache'} for part in path.relative_to(root).parts):
-            continue
+    for path in project_files(root):
         if path.suffix.lower() in ('.fbx','.glb'):
             report.flag('RAW_BINARY',path.relative_to(root),'WARN')
         if path.name not in ('jobs.json','approvals.json','visual_approval.json','prompts.json'):
@@ -275,11 +324,12 @@ def project_checks(report,root,profile,incremental=False):
             if path.name=='visual_approval.json' and (row.get('human') is not True or not str(row.get('reviewer','')).strip()):
                 report.flag('MISSING_HUMAN_REVIEW',path.relative_to(root))
             if files:
-                digests = [hashlib.sha256((root/f).read_bytes()).digest() for f in files if (root/f).is_file()]
+                digests = [v for f in files if (v:=artifact_digest(root,f)) is not None]
                 actual = hashlib.sha256(b''.join(digests)).hexdigest() if len(digests)==len(files) else None
             else:
                 artifact = root/(row.get('artifact') or row.get('path') or '')
-                actual = hashlib.sha256(artifact.read_bytes()).hexdigest() if artifact.is_file() else None
+                digest = artifact_digest(root,artifact)
+                actual = digest.hex() if digest else None
             if not actual or row.get('asset_hash')!=actual:
                 report.flag('STALE_APPROVAL',path.relative_to(root))
     for pointer in (Path.home()/'.codex/AGENTS.md',Path.home()/'.claude/CLAUDE.md'):
@@ -296,7 +346,7 @@ def audit(project=None,profile=None,verify=False,incremental=False):
         skills(report,*knowledge(report),verify)
         profiles(report)
     if project:
-        project_checks(report,Path(project),profile,incremental and not verify)
+        project_checks(report,Path(project),profile,incremental and not verify,final=verify)
     return report.result()
 
 

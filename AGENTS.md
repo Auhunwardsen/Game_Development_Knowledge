@@ -1,5 +1,7 @@
 # Instructions for any agent working in this repository
 
+**Studio charter.** Read [the production cycle](docs/STUDIO_CHARTER.md) before any game work. A linked game uses its own inbox, Git metadata and evidence. Never change hub files during game work. The curator harvest is a separate task. Production art must come from verified free human-made assets or native visual tools. Synthetic exam fixtures are isolated QA data.
+
 **Start here:** pick your role in [agents/ROUTING.md](agents/ROUTING.md), read that one role file, then do the task. These rules work the same for every model, vendor and tool.
 
 **Versions.** Use the newest stable release of every tool, unless a known bug makes it unusable for the job; then use the newest one that works and write down the bug. No previews or betas. **Unreal target: 5.9.** Give answers for 5.9, name the version when a fact comes from an older one, and never call an Unreal result tested without a 5.9 run. Details: `docs/GAME_CREATION_TOOLCHAIN.md`.
@@ -63,7 +65,7 @@
 2. **Project choices live in one place per game:** `harness/profiles/<project_name>.json`. That covers genre, 2.5D or 3D, sprites or meshes, target plugins and style overrides. Values the resolver knows go under `rules`; the rest goes in a `project` block, which agents read directly. Its `default_mode` applies when no `--mode` is given to `resolve_spec.py`; pass the spec's `grading_mode` on to `exams/run.py --file`. Changing style means changing the profile, never the harness.
 3. Setting up a profile when the user starts a game is project setup, not a retrain run. Workers propose profile changes; they do not write to `harness/`. This repository is public: story and other unannounced details stay in a brief inside the game's own project.
 
-**Evidence.** After a real run add one line per finding with `python3 harness/evidence.py add` (short, no logs, no private paths). Normal build and MCP runs only read and add notes. Playbook, profiles, rubrics and graders change only in a separate retrain run.
+**Evidence.** Game workers record scoped findings in GDK_INBOX.md only. The curator harvests reviewed observations in a separate hub task. Keep logs and private paths out of shared evidence.
 
 ## Extensible Roles & Skills
 1. **On demand.** Never preload all roles or skills. The five core roles are in `agents/roles/`; extra specialists are `roles/*.md`. Load one only when the task needs it. An extra role follows the same precedence and permission rules as a core role.
@@ -76,16 +78,16 @@
 2. Apply verified concepts and run their tests on the work. Test drafts or call them unchecked.
 3. Sub-agents start with no knowledge of this repository. Whoever starts one pastes in its role file, the `--brief` output for its task, the engine and its file limits. Give agents working at the same time separate files.
 4. Start sub-agents only when the user or the task's own instructions ask for them.
-5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Workers never edit the tree, ledger, concepts or harness; adding lines with `harness/evidence.py` is the one exception.
+5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Game workers append scoped reusable observations only to the game's GDK_INBOX.md.
 6. Assistant memory holds a pointer to this record, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
 
 ## Automatic game milestones
-On game setup run `python3 tools/install_hooks.py --project-dir <path>` from this hub once per game.
+On setup use `attach_game.py` from the hub once per game. Follow docs/STUDIO_CHARTER.md.
 When checking off a milestone or completing a final or release task, always run `python3 harness/milestone_hook.py --project-dir <path> --mode <milestone|final>` before reporting completion. Releases use final.
 Surface any queued retrain summary or blocked checks in the final message. Never promote automatically.
 
 ## Plugin & Tool-First
 Check the Available Tools & Plugins section in context before writing custom boilerplate. Confirm availability with doctor.
-Log tools that solve a real problem via `harness/evidence.py add --source tool_trial --kind toolbox_candidate` with the required evidence fields. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.
+Record tools that solve a real problem as scoped toolbox_candidate entries in the local game inbox. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.
