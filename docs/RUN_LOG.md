@@ -4,7 +4,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 ## 2026-12-28, world, level and battle area design (user request)
 - Twelve sources from developers and critics became `docs/WORLD_LEVEL_BATTLE_DESIGN.md`, and the user's template became `docs/ENVIRONMENT_BRIEF.md`. The sources were read through page summaries; most are experience, not studies.
 - Tree version 18, 5 more skills (12 in this version). Two have a check: `tools/battle_area.py` finds blocked attack paths and cameras in a layout, and fighters that do not separate in gray in a picture. Three about meaning stay drafts: the place's job in the fight, story in the place, hero props against clutter.
-- First real picture: in one boss fight screenshot with a hand-made mask the fighters passed (76% of the outline separates), but about 60% of the brightest spots were off the fighters, on lamps, windows, candles and wet ground. The layout check has only run on simulated areas.
+- First real picture: in one boss fight screenshot with a hand-made mask the fighters passed (76% of the outline separates), but about two thirds of the brightest spots were off the fighters, on lamps, windows, candles and wet ground. The layout check has only run on simulated areas.
 - Not a full curator run: no drills, exam rounds or examples. `learned/latest` was not moved.
 - Next: run the layout check on a real blockout, and show the three drafts to players.
 
