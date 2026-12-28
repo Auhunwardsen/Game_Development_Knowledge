@@ -20,8 +20,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
       - run: python3 -m pip install numpy scipy pillow imageio-ffmpeg
+      - name: Expose FFmpeg for audio graders
+        run: |
+          mkdir -p "$RUNNER_TEMP/media"
+          ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
+          echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
       - name: Optional animation runtime
         run: python3 -m pip install bpy || echo "BLOCKED bpy"
       - name: Unit tests and broken twins

@@ -42,7 +42,7 @@ def roles(report, root=ROOT):
     expected = set(gate.WORKERS)|{'retrain-curator','qa-grader'}
     for name in sorted((routes ^ actual)|(expected ^ routes)):
         report.flag('ROLE_MISMATCH',name)
-    for p in [routing,*files]:
+    for p in [routing,*sorted(files)]:
         text = p.read_text(encoding='utf8')
         for link in re.findall(r'\]\(([^):#]+)(?:#[^)]*)?\)',text):
             if not (p.parent/link).exists():
@@ -64,9 +64,9 @@ def knowledge(report):
             report.flag('ORPHAN_CONCEPT',key)
             continue
         query = nodes[key]['title']
-        if key not in ranker.rank(query,weights)[:8]:
+        if key not in context.select(ranker,query,weights,nodes):
             report.flag('UNREACHABLE_CONCEPT',key)
-        for path in context.dossiers(key):
+        for path in sorted(set(context.dossiers(key)) | set(concept.get('dossiers',[]))):
             if not (ROOT/path).is_file():
                 report.flag('BROKEN_DOSSIER',key+' '+path)
     for rule in proof.adopted(x.P,[]):
@@ -175,16 +175,20 @@ def project_checks(report,root,profile):
     text = style.read_text(encoding='utf8') if style.exists() else ''
     if not text:
         report.flag('MISSING_STYLE',style.name)
+    engine = spec.get('engine','')
+    described = re.search(r'(?im)^\s*(?:engine|engine version)\s*:\s*([^\n]+)',text)
+    if described and engine and described[1].strip().casefold()!=engine.casefold():
+        report.flag('STYLE_MISMATCH','engine')
     for term in spec.get('style_terms',[])+suite.get('style_terms',[]):
         if term.casefold() not in text.casefold():
             report.flag('STYLE_MISMATCH',term)
-    engine = spec.get('engine','')
     projects = sorted(root.glob('*.uproject'))
     if engine.lower().startswith(('ue','unreal')) and not projects:
         report.flag('MISSING_PROJECT','*.uproject')
     for p in projects:
         actual = load(p)
         version = actual.get('EngineAssociation','')
+        version = suite.get('engine_versions',{}).get(version,version)
         if engine and version != engine and version != engine.split()[-1]:
             report.flag('ENGINE_MISMATCH' if not version.startswith('{') else 'ENGINE_UNKNOWN',version,
                         'BLOCKED' if version.startswith('{') else 'FAIL')

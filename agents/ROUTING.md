@@ -24,7 +24,7 @@ Names describe ability, not a product. Map them to whatever models you have.
 - `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and never push.
 - `retrain-write`: may change the learning record, through `harness/sync.py` only.
 
-Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>`. Omit unavailable optional arguments.
+Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>`. Omit unavailable optional arguments. Use --deep to locate the full guides for matched skills.
 
 Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you changed, and `harness/sync.py` refuses any role but the curator.
 

@@ -35,6 +35,7 @@ class Doctor(unittest.TestCase):
                 patch.object(d.context,'ReferenceIndex') as refs, patch.object(d.context,'dossiers',return_value=['missing/SKILL.md']), \
                 patch.object(d.proof,'records',return_value=({}, {}, {'nodes':[dict(id=key,title='unused')]})):
             index.return_value.c = {key:{}}
+            index.return_value.x.ids = []
             index.return_value.P = []
             index.return_value.rank.return_value = ['other']*8+[key]
             refs.return_value.rows = []

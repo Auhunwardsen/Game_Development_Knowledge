@@ -55,3 +55,19 @@ Review pending_candidates.json by scope and domain. Match the IDs to the local o
 ## Visual review
 
 Run python3 tools/gate.py --approval visual_approval.json --asset <asset> --asset STYLE_GUIDE.md <nine ordered PNG paths>. Use --expected for another view count. Keep the package in the project. After viewing those exact files, a human records {"status":"approved","human":true,"reviewer":"<name>","asset_hash":"<printed SHA-256>"} in the project. Review the saved files with the same command. Replacing any input invalidates the record. The record is a human attestation and does not authenticate the author.
+
+## Skill retrieval and diagnostics
+
+Run from the repository root with Python 3.12 and the exam dependencies.
+
+    python3 harness/context.py "combat sprite camera lighting" --profile hd2d_rpg --deep
+    python3 harness/doctor.py --verify-skills --json
+    python3 harness/brain_upgrade.py --project hd2d_rpg --project-dir /path/to/game --json
+
+The context pack prints short rules and module pointers. With --deep each selected ID includes its exact module, reference and available domain paths relative to this checkout. Open only the paths needed for the current task. The summary budget applies to when and do in the playbook.
+
+The doctor queries concept titles, lesson triggers and reference names or fact questions. The last uses the source branch recorded by the dataset filename. The report lists misses by ID. These are retrieval probes, not evidence that a skill works on new tasks. The live check regenerates fixtures and grades the positive and negative cases. The paired evidence check recomputes the exact probability and reconciles aggregate counts. It does not repeat the original ablation.
+
+A private game may include doctor_queries.json with profile, directories, plugins, style_terms and queries. Each query has prompt, must_include and must_not_include. Approval records need an artifact path or ordered images and assets arrays relative to the game, plus asset_hash. Keep the original files and human record in the game. Engine GUIDs need a local version mapping. Unknown versions are blocked. The doctor returns nonzero for failures or blocked checks. Review diagnostics before accepting any queued rule.
+
+For cloud review of an explicitly requested curator change, use sync.py review on a clean, committed curator branch. This pushes only the review branch. The usual finish workflow remains required for promotion.

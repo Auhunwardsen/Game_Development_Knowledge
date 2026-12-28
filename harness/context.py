@@ -73,11 +73,15 @@ class ReferenceIndex:
  """Same field weights as interactive retrieval, indexed once for bulk checks."""
  def __init__(self):
   self.rows=[]
+  self.names=collections.defaultdict(list)
   self.postings=collections.defaultdict(list)
   for file in sorted((H/'datasets/items').glob('*.jsonl')):
    with file.open(encoding='utf8') as stream:
     for line in stream:
      self.rows.append(dict(json.loads(line),branch=file.stem))
+  for row in self.rows:
+   name=row['q'] if row['kind']=='fact' else row['answer']
+   if name.strip():self.names[name.casefold().strip()].append(row)
   if not self.rows or not (H/'reference_finder.json').exists():return
   r=json.loads((H/'reference_finder.json').read_text(encoding='utf8'))
   s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75)
@@ -93,10 +97,13 @@ class ReferenceIndex:
 
  def rank(self,q,n=8):
   import heapq
+  exact=self.names.get(q.casefold().strip(),[])
+  if len(exact)>=n:return exact[:n]
   scores=collections.defaultdict(float)
   for term in sorted(set(ref_words(q))):
    for i,v in self.postings.get(term,()):scores[i]+=v
-  return [self.rows[i] for i in heapq.nsmallest(n,scores,key=lambda i:(-scores[i],self.rows[i]['id'])) if scores[i]>0]
+  best=heapq.nsmallest(n,scores,key=lambda i:(-scores[i],self.rows[i]['id']))
+  return (exact+[self.rows[i] for i in best if scores[i]>0 and self.rows[i] not in exact])[:n]
 
 def references(q,n=4):
  return ReferenceIndex().rank(q,n) if n else []
@@ -154,6 +161,23 @@ def project_context(directory):
    lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
  return lines
 
+def select(ranker,query,settings,nodes,profile=None,n=8):
+ """Preserve exact title lookups and reserve one slot for the requested engine."""
+ terms=profile_terms(profile) if profile else ''
+ ranked=ranker.rank(' '.join([query]*3+[terms]) if terms else query,settings)
+ indexed=set(getattr(ranker,'x',ranker).ids)
+ exact=[k for k,node in nodes.items() if k in indexed and node['title'].casefold()==query.strip().casefold() and node.get('parent')]
+ result=list(dict.fromkeys(exact+ranked))[:n]
+ if profile and n>1:
+  engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')
+  if engine:
+   tag=engine.split()[0].lower()
+   tag='unreal' if tag=='ue' else tag
+   if not any('/'+tag in k for k in result):
+    match=next((k for k in ranked if '/'+tag in k),None)
+    if match:result=result[:n-1]+[match]
+ return result
+
 def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  title=q;header=[]
  if profile:
@@ -162,16 +186,19 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
   q=' '.join([q]*3+[terms])
  if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
- x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];L=lessons(x.P,q)
- paths=list(dict.fromkeys(path for i in ids for path in dossiers(i)))
+ x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
+ ids=select(everyday(x) or x,title,weights(),{node['id']:node for node in tree['nodes']},profile,n)
+ L=lessons(x.P,q)
+ guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
+ paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
  header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  if deep:
-  for i in ids:header.append(i+' -> '+', '.join(dossiers(i)))
+  for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*concepts.outline(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8')),x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]

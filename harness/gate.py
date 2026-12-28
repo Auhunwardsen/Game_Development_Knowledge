@@ -58,7 +58,7 @@ def changed(base=None,staged=False):
  return {f for f in g('diff','--name-only','--no-renames','-z',base or 'HEAD')+g('ls-files','--others','--exclude-standard','-z') if f}
 def main(a):
  import json,os,pathlib,sys
- R=pathlib.Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'tools'));import audit_repository as A
+ R=pathlib.Path(__file__).resolve().parent.parent;sys.path.append(str(R/'tools'));import audit_repository as A
  at=lambda k:a[a.index(k)+1] if k in a else None;role=at('--role') or os.environ.get('AGENT_ROLE');C={'canonical tree page':A.tree_page_check(),'record schemas':A.schemas(),'vendor neutral':A.neutral()}
  try:C['write limits: '+(role or 'no role set')]=[f'{role} may not change {f}' for f in boundary(role,changed(at('--base'),'--staged' in a))]
  except Exception as e:C['write limits']=[f'cannot read Git: {e}'] if role else []
