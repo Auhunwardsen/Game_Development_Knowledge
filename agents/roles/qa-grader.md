@@ -9,6 +9,7 @@ The task, the files under check, and `python3 tools/concepts.py --brief "WORDS"`
 - `python3 -m unittest discover -s tests`
 - `lab/run_lab.sh APPS_DIR` if Blender and Godot are there; run it on a copy, because it rewrites its reports
 - `python3 tools/audit_repository.py`
+- For a game: `python3 tools/skill_gate.py check AUDIT.json`. Report the verdicts you can support as `pass`; the builder writes them into the audit with your role in `checked_by`
 
 ## Rules
 - Change no tracked file. Never fix, commit or push. Write scratch files outside the repository.

@@ -1,6 +1,6 @@
 # Concepts by branch
 
-844 of 844 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+852 of 852 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (26 of 26)
 
@@ -82,7 +82,7 @@
 - **Repair order** (verified, 2026-12-25): Merge duplicate points first, then remove stray pieces, then close holes, then fix face direction. Closing holes first leaves open edges, because split seams look like holes. Test: The result has no open edges and one piece; the other order fails.
 - **Shuffled Strands For Detail Levels** (verified, 2026-12-27): Store hair strands in random order. A farther detail level is then just the first part of the list, drawn with thicker hairs. Strands stored patch by patch leave bald areas. Test: On a head with 16,000 strands, 15 to 50% of them leave at least 98% of 64 patches with 40% or more of their share.
 
-## Rigging and animation (80 of 80)
+## Rigging and animation (82 of 82)
 
 - **Rigging and animation** (draft, 2026-12-25): Movement reads through weight, timing and contact more than through detail. Test: With textures off, testers can still name the action.
 - **Skeletal rigging** (verified, 2026-12-25): Use the fewest bones that give the needed motion and keep one naming rule. Source: A model trained on 14,611 rigged assets reports much higher rig accuracy than earlier methods. Worth testing for creatures and odd shapes. Test: The rig imports with the same bone count and names. Exam: mocap/hierarchy_complete.
@@ -125,7 +125,7 @@
 - **Reactions** (draft, 2026-12-26): Start the reaction on the contact beat and let it travel through the body. In virtual reality, about 0.1 s from the start of the punch to contact felt right to one team. Test: Head, chest and hips react in sequence.
 - **Recovery** (draft, 2026-12-25): Return to a ready stance that leads into the next beat. Test: Any exchange can loop into another.
 - **Fictional game combat animation** (verified, 2026-12-26): Clear warning, quick action and honest recovery make fights fair. Keep the time from cue to hit the same for each attack: players answer a delay they have learned about 3% faster without noticing it. One cue always means one answer. Test: The cue-to-hit time of an attack varies by less than one frame, and no cue has two meanings.
-- **Fictional Equip And Holster** (draft, 2026-12-25): Move the item between sockets when the hand covers it. Test: No visible pop from any camera.
+- **Fictional Equip And Holster** (draft, 2026-12-28): Move the item between sockets when the hand covers it, and keep its place in the world on that frame, so it does not jump. Test: No visible pop from any camera.
 - **Windup And Recovery** (verified, 2026-12-26): Give a new attack at least half a second between its first sign and the hit. Seeing, choosing, moving and the game's own delay add up to 0.17 to 0.57 s, so 0.34 s, common in one hard game, lets through only players who already know the move. Stronger attacks get longer warnings and longer openings after. Test: At least 95% of simulated first reactions come in time. Exam: blast/enough_warning.
 - **Virtual Effects Synchronization** (verified, 2026-12-25): Fire effects from animation events, never separate timers. Test: Effect and pose match at half and double speed. Exam: runtime/effect_matches_pose_at_any_speed.
 - **Interruption** (verified, 2026-12-26): Give every move one exit function that stops its effects and sounds, and call it for each way out: finished, cancelled, hit or removed. Test: After random cancels the count of running effects is 0.
@@ -164,8 +164,10 @@
 - **Loops Start At Frame Zero** (verified, 2026-12-26): Put the first key of an exported clip on frame 0 and the last on frame N, so a 30-frame loop at 30 fps lasts exactly 1.000 s. Blender starts scenes at frame 1. Test: The file has keys from 0.000 to 1.000 s; starting on frame 1 gave 0.033 to 1.033 s. Exam: rig_clip/clip_spans_whole_frames.
 - **Cut To Four Bones Before Export** (verified, 2026-12-26): Run Limit Total 4 and Normalize All in Blender before you judge a pose. The glTF exporter keeps only the 4 largest weights of each point and rescales them. Test: Posed the same way, the file matches Blender within 1 mm; points with 6 bones were off by 13 mm. Exam: rig_clip/weights_capped_and_whole.
 - **Named Warp Window** (verified, 2026-12-26): To land a vault or grab on a target in Unreal, turn on root motion, mark a Motion Warping window in the montage, and set a warp target with exactly the name used in that window before the move starts. Test: Move the target by 30 cm: the end of the move follows it. With one letter changed in the name it does not.
+- **Attack And Ability Cohesion** (verified, 2026-12-28): Treat every attack or ability as one chain: where it starts on the character, how it is held or gathered, the frame it leaves, its path, where it touches the target, and how it ends. Decide each link before animating. Effect, sound, camera and damage follow those events. Check the chain frame by frame; a missing or jumping link makes the move look unconnected. Test: Break one link at a time in thrown, cast, swung and returning moves: following every frame names the broken link, and correct moves pass.
+- **Attack Obeys The Body** (verified, 2026-12-28): Check every attack for collision, footing, balance, gravity, weight and the target's reaction, not only timing. Nothing passes through anything else, planted feet do not slide, a leap falls at the set gravity, a heavy weapon needs time to start and stop, and what is struck moves. A pass means no fault was found, never that the move is good: a person judges that. Test: Break one of the six in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.
 
-## Worlds and level development (38 of 38)
+## Worlds and level development (40 of 40)
 
 - **Worlds and level development** (draft, 2026-12-25): Shape space so players know where to go, what to fear and what to try. Test: New testers head toward the goal without a marker.
 - **Environments architecture terrain** (verified, 2026-12-27): Keep the ground as layers that add or cut and stay editable, not as one baked map: a road is a line that cuts its tunnel and lays its bed. Build from reusable pieces, break repetition with a few unique ones, and swap far groups for one merged mesh. Test: No obvious repeat is visible from the main path.
@@ -205,8 +207,10 @@
 - **Uniform ground texture sets** (verified, 2026-12-25): Ground color maps must all share one size and format, and so must the normal maps, because each kind is stored as one array. Put height in the color map alpha for natural blends. Test: Loading a map of another size is reported before the terrain is painted.
 - **Signs Only Where Paths Split** (verified, 2026-12-26): Put signs only where players must choose. In a study with 160 students, three well placed signs worked as well as eight, and all found the goal; without signs only 25 to 55% did. Test: Remove one sign at a time: if test players still arrive, it was not needed.
 - **State On Demand** (verified, 2026-12-26): For slow changes such as growing plants, store the start time and work out the stage when someone looks. It costs nothing while nobody is near. Use a timer only when the change must announce itself. Test: Look at random times: the stage always equals the one from a clock that never stopped.
+- **Every Part Reaches The Ground** (verified, 2026-12-28): Start at the ground and follow parts that touch, within 2 mm, from piece to piece. Whatever is never reached floats. Do it inside each model and across the whole scene, after every change. A check that only looks for overlaps cannot see a loose part. Test: Hang one lamp 1 cm below its arm: tracing names that lamp and nothing else, the overlap check stays silent.
+- **Camera Centered Detail Rings** (verified, 2026-12-28): Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it. Test: Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.
 
-## Materials and rendering (47 of 47)
+## Materials and rendering (48 of 48)
 
 - **Materials and rendering** (draft, 2026-12-25): Consistent light and material rules matter more than any single effect. Test: A gray ball and chrome ball look right in every level.
 - **Materials shaders** (verified, 2026-12-27): Share a few parent materials and vary them with parameters. In Unreal, import new files as instances of a parent instead of making a full material for each. Test: New files add instances, not parent materials.
@@ -255,8 +259,9 @@
 - **One Binding Per Resource** (verified, 2026-12-26): Give every uniform block, texture and sampler its own set and binding number, and put loose uniforms in a block. OpenGL allows both, Vulkan does not allow loose ones. Test: glslang, spirv-val and naga all accept the shader. With a texture and sampler on one number only naga objected. Exam: shader_bind/one_binding_each.
 - **Uniform Array Stride** (verified, 2026-12-26): In a uniform block every array element takes 16 bytes, so float[4] is 64 bytes. Use vec4 arrays and write one value per 16 bytes from the program. WGSL refuses array<f32>. Test: glslang reports ArrayStride 16, and the offsets the program writes to are the same. Exam: shader_bind/cpu_layout_matches.
 - **Settled Reference Render** (verified, 2026-12-26): Use a path-traced picture to judge the game's lighting only after it has settled: render it twice with different random seeds and require under 3% difference. Noise halves with four times the samples. Test: Two seeds agree within 3% at 1,024 samples in a small test scene; at 4 samples they differ by about 25%.
+- **No Two Surfaces Share A Plane** (verified, 2026-12-28): Keep stacked surfaces such as trim, leaves on a wall or signs at least 2 mm apart in front, or cut the hidden one away. On one plane the smallest rounding decides which surface wins, so they flicker. A better depth buffer does not help. Use more distance for views far beyond 30 m. Test: Put a sign 2 mm in front of a wall and one on its plane: the first wins at every point, the second does not.
 
-## Audio and music (47 of 47)
+## Audio and music (48 of 48)
 
 - **Audio and music** (draft, 2026-12-25): Sound tells players what happened, where, and how serious it is. Test: Testers place key events with eyes closed.
 - **Sound modeling** (draft, 2026-12-25): Build each sound from attack, body and tail layers. Test: Muting one layer changes the sound in the expected way. Exam: impact/tail_fades_out.
@@ -305,6 +310,7 @@
 - **Audible playback clock** (verified, 2026-12-25): The reported music position moves in steps and runs ahead of what is heard. Add the time since the last mix and subtract the output delay. Test: The estimate stays within 5 ms of what is heard.
 - **Loop Length Through Codecs** (verified, 2026-12-26): Ship loops as WAV, FLAC or Ogg Vorbis and compare the decoded sample count with the source. MP3 without its length tag added 1,920 samples (40 ms) and AAC added 256. Test: 96,000 samples in, 96,000 out.
 - **Tempo Map** (verified, 2026-12-27): When music changes tempo, add up the time of each stretch on its own: ticks times seconds per tick. Do not multiply the whole song by the current tempo. Test: For random songs with 2 to 5 tempi the computed time of any beat is within 20 ms.
+- **Each Character Has Its Own Sound** (draft, 2026-12-28): Give each fighter their own pitch range, rhythm and material, and let one sound lead each moment. Compare the takes by level in eight octave bands and by timing: every take must be closest to another take of the same character. Test: Nearest neighbor over all takes: 90% or more belong to the same character. Four characters made from one recipe fail. Then ask a listener with the screen off.
 
 ## Gameplay and controls (41 of 41)
 
@@ -483,7 +489,7 @@
 - **Lobby Outlives The Match** (verified, 2026-12-26): Keep the lobby and the match apart: the group stays in the lobby, and the leader writes the ID of each new match into it for the others to join. One lobby can feed several matches. Test: Play two matches in a row: the group is still together and nobody had to be invited again.
 - **Error Radius** (verified, 2026-12-27): Give each predicted position a radius for how far off it may be, and grow it with the player's recent changes of speed and with the square of the time ahead. One fixed radius is too wide for calm players and too small for wild ones. Use it for display and corrections, never to decide a hit alone. Test: A 90% radius holds 84 to 96% of positions for calm and for wild movement alike.
 
-## Interfaces and accessibility (23 of 23)
+## Interfaces and accessibility (24 of 24)
 
 - **Interfaces and accessibility** (draft, 2026-12-25): Show what matters now, and let players change how it looks and controls. Test: A new player finds the main action in 3 seconds.
 - **UI UX accessibility** (verified, 2026-12-26): Test logical navigation, control names and descriptions using actual platform screen readers. Test: Every screen works with keyboard or controller alone.
@@ -508,6 +514,7 @@
 - **Photosensitive flash limits** (verified, 2026-12-25): Count brightness swings of 10% or more. Stay under about 3 per second or 20% of the screen, and watch saturated red separately. Test: Effects stay at or under 3 flashes in any second, or under 20% of the screen. Exam: explosion/no_strobing.
 - **Dialog focus containment** (verified, 2026-12-25): Move focus to the first control when a dialog opens and switch focus off for everything behind it. In Godot, disable the recursive focus behavior of the background container. Test: From an open dialog, no direction press reaches a control behind it.
 - **Spoken interface** (verified, 2026-12-25): Let one key turn on spoken text, let arrow keys step through every item, and add a debug view that prints what would be spoken. Test: With the screen off, a tester starts a game and changes the volume.
+- **Contrast Against The Brightest Background** (verified, 2026-12-28): For text over a moving scene, measure contrast against the brightest and the darkest thing that can pass behind it, not against the usual background. Put a dark plate behind the text when it fails. Test: Dark scene with a few lit windows: judged by the usual background the text passes, judged by the brightest one it fails.
 
 ## Engine architecture (28 of 28)
 
@@ -634,7 +641,7 @@
 - **Error budget** (verified, 2026-12-25): Set how much failure a month may contain. Ship while one more bad release would still fit, then allow only fixes. Stopping at 70% spent still overran in some simulated months. Test: Simulated months never pass the limit.
 - **Whole Session Sampling** (verified, 2026-12-27): To collect less play data, draw a tenth of the sessions and keep each one whole. Drawing a tenth of all single events breaks every question about what players did next. Test: From a 10% sample the share of players who finish a step is within 5 points of the truth; drawing single events misses by far more. Exam: event_log/sessions_are_whole.
 
-## Research and model training (71 of 71)
+## Research and model training (72 of 72)
 
 - **Research and model training** (draft, 2026-12-25): A model earns its place only by beating a simple method on unseen data. Test: Each accepted model lists its baseline and margin.
 - **Data engineering** (draft, 2026-12-25): Know where every sample came from and what is allowed. Test: Any sample traces to a source and permission.
@@ -707,6 +714,7 @@
 - **Honest Way Out** (verified, 2026-12-26): Give an agent an allowed way to say that a task cannot be done, and count it apart from a pass. Without one, models meet the check without doing the job. It helps less on hard code tasks and never removes the problem. Test: Mix in tasks that cannot be solved: the agent reports them as blocked, and none is recorded as passed.
 - **Same Call Same Result** (verified, 2026-12-26): Stop an agent that makes the same call and gets the same result three times within 20 calls. Compare the result too: a healthy agent runs the same test again after every edit. Test: Loops of one to three calls raise the alarm; edit-and-test rounds never do.
 - **Small Harness** (verified, 2026-12-27): Keep an agent harness in few parts, and keep each job in one place. Among 19 models that each built one, harnesses split into more parts passed fewer tests, also at equal code size. Test: Name the one file that decides each job; a job with two such files fails.
+- **Every Skill Judged Before Done** (verified, 2026-12-28): Before game work is called finished, give every skill a verdict: passed with evidence, failed, open, later, or does not apply with a reason. A program walks the whole tree, so a forgotten skill stops the work. The maker cannot pass their own work. Test: Leave one skill out of a finished audit: the gate names it, a plain checklist reports nothing.
 
 ## Application Toolchains (189 of 189)
 

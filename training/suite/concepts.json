@@ -1313,11 +1313,11 @@
   "updated": "2026-12-26"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/fictional-equip-and-holster": {
-  "concept": "Move the item between sockets when the hand covers it.",
+  "concept": "Move the item between sockets when the hand covers it, and keep its place in the world on that frame, so it does not jump.",
   "test": "No visible pop from any camera.",
   "status": "draft",
   "sources": [],
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "said_as": "put sword on back, draw weapon, weapon teleports to hand"
  },
  "game-dev/rigging-and-animation/fictional-game-combat-animation/windup-and-recovery": {
@@ -9456,5 +9456,83 @@
   "updated": "2026-12-27",
   "check": "lab/capture_checks.py recording_survives_a_crash",
   "said_as": "recording lost after crash, video file will not open, corrupted recording"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/every-part-reaches-the-ground": {
+  "concept": "Start at the ground and follow parts that touch, within 2 mm, from piece to piece. Whatever is never reached floats. Do it inside each model and across the whole scene, after every change. A check that only looks for overlaps cannot see a loose part.",
+  "test": "Hang one lamp 1 cm below its arm: tracing names that lamp and nothing else, the overlap check stays silent.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py every_part_reaches_the_ground"
+ },
+ "game-dev/materials-and-rendering/rendering-pipeline/no-two-surfaces-share-a-plane": {
+  "concept": "Keep stacked surfaces such as trim, leaves on a wall or signs at least 2 mm apart in front, or cut the hidden one away. On one plane the smallest rounding decides which surface wins, so they flicker. A better depth buffer does not help. Use more distance for views far beyond 30 m.",
+  "test": "Put a sign 2 mm in front of a wall and one on its plane: the first wins at every point, the second does not.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py no_two_surfaces_share_a_plane"
+ },
+ "game-dev/audio-and-music/sound-modeling/each-character-has-its-own-sound": {
+  "concept": "Give each fighter their own pitch range, rhythm and material, and let one sound lead each moment. Compare the takes by level in eight octave bands and by timing: every take must be closest to another take of the same character.",
+  "test": "Nearest neighbor over all takes: 90% or more belong to the same character. Four characters made from one recipe fail. Then ask a listener with the screen off.",
+  "status": "draft",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py each_character_has_its_own_sound"
+ },
+ "game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast/contrast-against-the-brightest-background": {
+  "concept": "For text over a moving scene, measure contrast against the brightest and the darkest thing that can pass behind it, not against the usual background. Put a dark plate behind the text when it fails.",
+  "test": "Dark scene with a few lit windows: judged by the usual background the text passes, judged by the brightest one it fails.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py contrast_against_the_brightest"
+ },
+ "game-dev/research-and-model-training/agent-harness-learning/every-skill-judged-before-done": {
+  "concept": "Before game work is called finished, give every skill a verdict: passed with evidence, failed, open, later, or does not apply with a reason. A program walks the whole tree, so a forgotten skill stops the work. The maker cannot pass their own work.",
+  "test": "Leave one skill out of a finished audit: the gate names it, a plain checklist reports nothing.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py no_skill_is_left_unjudged"
+ },
+ "game-dev/rigging-and-animation/fictional-game-combat-animation/attack-and-ability-cohesion": {
+  "concept": "Treat every attack or ability as one chain: where it starts on the character, how it is held or gathered, the frame it leaves, its path, where it touches the target, and how it ends. Decide each link before animating. Effect, sound, camera and damage follow those events. Check the chain frame by frame; a missing or jumping link makes the move look unconnected.",
+  "test": "Break one link at a time in thrown, cast, swung and returning moves: following every frame names the broken link, and correct moves pass.",
+  "status": "verified",
+  "sources": [],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py an_attack_is_one_unbroken_chain"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/camera-centered-detail-rings": {
+  "concept": "Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it.",
+  "test": "Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.",
+  "status": "verified",
+  "sources": [
+   "898dbab7cf3592075a89b8495107a47a3f53128a5c19e751b7b56df33ad0a72f",
+   "15be0859533887d5f5c11ca528ee5e5e54cc0a2459232bb1b0cc79f5c665c263",
+   "7afd2b60b6e2307431cb51ff2cceef47231883cc0833220121512ce0224b262b",
+   "a4c854cc7c2148706d4f8bfab47ea7aeef940937799dd3e738eec6ad6ccf099d",
+   "cebeda49152e454e157ee3a2ccf85a6a65058bc7649fea683a504dcbc7099a00",
+   "df9ad870b4c8425d13118f1f62d5a8914ce175ef2a304196803ad6e6efa2ba9c",
+   "d19c508e7559a54ccabd4db0ffd697e6d68a8d2d6189a491260b7130f0ea807f",
+   "3d6b6b9fe236be12e352261fd5658d0bb332dc58b11cba2c86a7b289d0f8fd93"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py terrain_rings_snap_and_morph"
+ },
+ "game-dev/rigging-and-animation/fictional-game-combat-animation/attack-obeys-the-body": {
+  "concept": "Check every attack for collision, footing, balance, gravity, weight and the target's reaction, not only timing. Nothing passes through anything else, planted feet do not slide, a leap falls at the set gravity, a heavy weapon needs time to start and stop, and what is struck moves. A pass means no fault was found, never that the move is good: a person judges that.",
+  "test": "Break one of the six in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
+  "status": "verified",
+  "sources": [
+   "2b938d279781c16340665413a362583668ddd5370ef4621b5c052f17ded56bd3",
+   "b86ab43babc530833c0528db53d87399ee202d855f6baf85f1f09ae2b135c72a",
+   "6962337567db39fa97436fb84e4b4917c7c476d5fe1aad95a88463dd9bde960b",
+   "d85160ea657a5e9b7904b5a3b044bfd5faa998807b1b253165ba5d6325941d3e"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py an_attack_obeys_the_body"
  }
 }

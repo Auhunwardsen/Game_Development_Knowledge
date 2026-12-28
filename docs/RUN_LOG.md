@@ -1,6 +1,18 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, mandatory skill check (user request)
+- All 844 skills were judged against one real boss fight. 318 matter to it, 75 of those are gaps and 163 were never checked. The rules existed; nothing forced anyone to look at them.
+- New: `tools/skill_gate.py` and rule 9 in AGENTS.md. A skill without a verdict, a pass without evidence, or a maker passing their own work stops the work.
+- Tree version 18, 8 new skills. Five come from failures in that fight: parts that float, surfaces on one plane, attacks that sound alike, text lost in front of lights, skills nobody looked at. The sixth, at the user's request, follows an attack from its starting point to its end (`docs/ATTACK_COHESION.md`, `tools/attack_chain.py`). `lab/scene_checks.py` runs each the right and the wrong way; all cases are simulated.
+- The sound skill stays a draft: the check measures difference, and no listener has tried it yet.
+- First real use: a 96-frame two-handed swing passed all seven links and was rejected by the user, because it ignored collision and physics. Measured faults: the body rose 11 cm in a frame with nothing pushing it, the blade tip reached 56 m/s and stopped dead, and the target hardly moved. The tool now also checks overlap, footing, balance, gravity, weight and the target's reaction, asks for both hands and all loose cloth, and refuses to finish without that data. Eighth new skill: `attack-obeys-the-body`.
+- The user's technical artist standard is in `docs/TECHNICAL_STANDARD.md` with a role in `roles/`; 14 places were adjusted at the user's request after checking engine documentation (Source 2 normal maps are +Y, not -Y). The user's standing rules for all game work are in `docs/PRODUCTION_STANDARD.md`. 21 additions found by audits are in a file of their own and wait for the user's review. The gate asks for a verdict on every point and for new aspects at the end.
+- Large terrain, from an article the user shared: 8 sources, `docs/LARGE_TERRAIN.md` on when each method is worth using, and a seventh skill on snapping and morphing detail rings. Methods were compared from their sources, not measured here.
+- Known risk, not fixed: `harness/sync.py` with any unknown argument, even `--help`, starts a real finish run.
+- Not a full curator run: no drills, exam rounds or examples. `learned/latest` was not moved.
+- Next: everyday search words for the 8 new skills, which need the sealed measurement first; the sound rule with a listener; the support check on a real exported scene.
+
 ## 2026-12-27, Windows portability and evidence refresh
 - Base 172d73c. Fixed Windows audio metering, filename fixtures, path classification and test environment isolation. Symlink checks require Windows link privileges or a Linux filesystem.
 - Eight new briefs (202612280 through 202612287) on Blender 5.3.1 and Godot 4.8. Fingerprint 5b2f50f2f9e06d2d passed 7,880 of 7,880 checks and caught 5,824 of 5,824 faults.
@@ -176,7 +188,7 @@ Newest first. One entry per rerun, including runs that found nothing.
 - Lookup: `concepts.py --brief` finds a right skill for 51 of 92 and 16 of 40 open everyday requests, up from 0. `context.py` is unchanged at 56 and 19.
 - Exams: 153 checks in the recorded round, 1,224 of 1,224 passed, 1,344 of 1,344 broken twins caught. Real tools: 21 passed, 2 skipped because Unreal and dxc are not installed.
 - Also added on request: a global installer for five agents, and higher working targets for machines with 8 or more cores.
-- Not done: nothing has run in the Unreal editor; no new sources, drills or data (batch 0010 shortfall). No license is chosen for the original work.
+- Not done: nothing has run in the Unreal editor; no drills or data (batch 0010 shortfall). No license is chosen for the original work.
 - Next: first learning run on the new setup, shallowest branches first: production and design, application toolchains, tools and content pipeline, testing and release.
 
 ## 2026-12-25, evening scheduled run

@@ -1,6 +1,6 @@
-# Version 17 skill tree
+# Version 18 skill tree
 
-844 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+852 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -131,6 +131,8 @@
     - Virtual Effects Synchronization (`game-dev/rigging-and-animation/fictional-game-combat-animation/virtual-effects-synchronization`)
     - Interruption (`game-dev/rigging-and-animation/fictional-game-combat-animation/interruption`)
     - State Transitions (`game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions`)
+    - Attack And Ability Cohesion (`game-dev/rigging-and-animation/fictional-game-combat-animation/attack-and-ability-cohesion`)
+    - Attack Obeys The Body (`game-dev/rigging-and-animation/fictional-game-combat-animation/attack-obeys-the-body`)
   - Expressive emotes (`game-dev/rigging-and-animation/expressive-emotes`)
     - Facial Expression (`game-dev/rigging-and-animation/expressive-emotes/facial-expression`)
     - Gaze (`game-dev/rigging-and-animation/expressive-emotes/gaze`)
@@ -160,6 +162,7 @@
   - Environments architecture terrain (`game-dev/worlds-and-level-development/environments-architecture-terrain`)
     - Terrain (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain`)
       - Uniform ground texture sets (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/uniform-ground-texture-sets`)
+      - Camera Centered Detail Rings (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/camera-centered-detail-rings`)
     - Architecture Kits (`game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits`)
     - Roads (`game-dev/worlds-and-level-development/environments-architecture-terrain/roads`)
     - Interiors (`game-dev/worlds-and-level-development/environments-architecture-terrain/interiors`)
@@ -168,6 +171,7 @@
     - Biomes (`game-dev/worlds-and-level-development/environments-architecture-terrain/biomes`)
     - World Partition (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition`)
       - Floating origin (`game-dev/worlds-and-level-development/environments-architecture-terrain/world-partition/floating-origin`)
+    - Every Part Reaches The Ground (`game-dev/worlds-and-level-development/environments-architecture-terrain/every-part-reaches-the-ground`)
   - Level design puzzles (`game-dev/worlds-and-level-development/level-design-puzzles`)
     - Navigation Layout (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout`)
       - Signs Only Where Paths Split (`game-dev/worlds-and-level-development/level-design-puzzles/navigation-layout/signs-only-where-paths-split`)
@@ -222,6 +226,7 @@
     - Gpu Compute (`game-dev/materials-and-rendering/rendering-pipeline/gpu-compute`)
     - Reversed depth (`game-dev/materials-and-rendering/rendering-pipeline/reversed-depth`)
     - Dithering (`game-dev/materials-and-rendering/rendering-pipeline/dithering`)
+    - No Two Surfaces Share A Plane (`game-dev/materials-and-rendering/rendering-pipeline/no-two-surfaces-share-a-plane`)
   - Lighting camera cinematics (`game-dev/materials-and-rendering/lighting-camera-cinematics`)
     - Exposure (`game-dev/materials-and-rendering/lighting-camera-cinematics/exposure`)
     - Light Placement (`game-dev/materials-and-rendering/lighting-camera-cinematics/light-placement`)
@@ -252,6 +257,7 @@
     - Sound Variation (`game-dev/audio-and-music/sound-modeling/sound-variation`)
       - Non repeating footsteps (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps`)
         - Matched hit loudness (`game-dev/audio-and-music/sound-modeling/sound-variation/non-repeating-footsteps/matched-hit-loudness`)
+    - Each Character Has Its Own Sound (`game-dev/audio-and-music/sound-modeling/each-character-has-its-own-sound`)
   - Audio modeling (`game-dev/audio-and-music/audio-modeling`)
     - Sampling (`game-dev/audio-and-music/audio-modeling/sampling`)
     - Signal Processing (`game-dev/audio-and-music/audio-modeling/signal-processing`)
@@ -460,6 +466,7 @@
       - Dialog focus containment (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/controller-focus/dialog-focus-containment`)
     - Readable Typography (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/readable-typography`)
     - Color Contrast (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast`)
+      - Contrast Against The Brightest Background (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/color-contrast/contrast-against-the-brightest-background`)
     - Subtitles (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/subtitles`)
     - Alternative Input (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/alternative-input`)
     - Reduced Motion (`game-dev/interfaces-and-accessibility/ui-ux-accessibility/reduced-motion`)
@@ -657,6 +664,7 @@
     - Honest Way Out (`game-dev/research-and-model-training/agent-harness-learning/honest-way-out`)
     - Same Call Same Result (`game-dev/research-and-model-training/agent-harness-learning/same-call-same-result`)
     - Small Harness (`game-dev/research-and-model-training/agent-harness-learning/small-harness`)
+    - Every Skill Judged Before Done (`game-dev/research-and-model-training/agent-harness-learning/every-skill-judged-before-done`)
 - Application Toolchains (`game-dev/application-toolchains`)
   - Blender (`game-dev/application-toolchains/blender`)
     - Blender (`game-dev/application-toolchains/blender/blender`)

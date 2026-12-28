@@ -9,6 +9,8 @@ Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
 | Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
 | Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
 
+On demand, next to the role above: [technical-artist](../roles/technical-artist.md) (`scoped-write`) for environments, assets, shaders and scenes.
+
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
 
 ## Tiers
