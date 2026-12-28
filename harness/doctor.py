@@ -64,9 +64,8 @@ def knowledge(report):
             continue
         query = nodes[key]['title']
         if key not in context.select(ranker,query,weights,nodes):
-            qualified = nodes.get(nodes[key].get('parent'),{}).get('title','')+' '+query
-            if key in context.select(ranker,qualified,weights,nodes):
-                report.flag('AMBIGUOUS_CONCEPT',key,'WARN')
+            if key in context.choices(query,nodes,None) and context.select(ranker,key,weights,nodes)[:1]==[key]:
+                report.counts['resolved_concept_choices'] += 1
             else:
                 report.flag('UNREACHABLE_CONCEPT',key)
         for path in sorted(set(context.dossiers(key)) | set(concept.get('dossiers',[]))):
@@ -88,9 +87,10 @@ def knowledge(report):
         if 'game-dev/'+row['branch'] not in nodes:
             report.flag('ORPHAN_REFERENCE',row['id'])
         query = row['q'] if row['kind']=='fact' else row['answer']
-        if row['id'] not in {r['id'] for r in refs.rank(query)}:
-            if row['id'] in {r['id'] for r in refs.rank(row['path']+' '+query)}:
-                report.flag('AMBIGUOUS_REFERENCE',row['id'],'WARN')
+        if row['id'] not in {r['id'] for r in refs.rank(query,4)}:
+            alias = 'ref:'+str(row['id'])
+            if alias in context.choices(query,{},refs) and refs.rank(alias,1)==[row]:
+                report.counts['resolved_reference_choices'] += 1
             else:
                 report.flag('UNREACHABLE_REFERENCE',row['id'])
     return proof.adopted(x.P,tree['nodes']),mapping,results
@@ -226,7 +226,9 @@ def project_checks(report,root,profile,incremental=False):
     for p in projects:
         actual = load(p)
         version = actual.get('EngineAssociation','')
-        version = suite.get('engine_versions',{}).get(version,version)
+        local = H/'local-private/engine_versions.json'
+        bindings = load(local) if local.exists() else {}
+        version = suite.get('engine_versions',{}).get(version,bindings.get(version,version))
         if engine and version != engine and version != engine.split()[-1]:
             report.flag('ENGINE_MISMATCH' if not version.startswith('{') else 'ENGINE_UNKNOWN',version,
                         'BLOCKED' if version.startswith('{') else 'FAIL')

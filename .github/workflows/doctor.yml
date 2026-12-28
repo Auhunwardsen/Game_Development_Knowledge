@@ -34,6 +34,19 @@ jobs:
       - name: Unit tests and broken twins
         if: always()
         run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate tests.test_milestone_tools
+      - name: Learn retrieval weights in isolation
+        if: always()
+        run: |
+          python3 harness/context.py --learn --output learning.json
+          git diff --exit-code -- harness/retrieval.json
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          data = json.load(open("learning.json"))
+          print("### Retrieval learning")
+          print("Development, validation and test counts", data["tasks"])
+          print("Held-out comparison", data["sealed_test"])
+          print("Eligible for curator review", data["learned_weights_adopted"])
+          PY
       - name: Offline doctor
         if: always()
         run: python3 harness/doctor.py
@@ -78,3 +91,4 @@ jobs:
           path: |
             doctor.json
             practice.json
+            learning.json

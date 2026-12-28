@@ -84,3 +84,28 @@ class Doctor(unittest.TestCase):
         self.assertFalse(d.proof.paired(dict(rule,evidence=evidence)))
         evidence = dict(rule['evidence'],held_out=dict(rule['evidence']['held_out'],p=0))
         self.assertFalse(d.proof.paired(dict(rule,evidence=evidence)))
+
+class LookupChoices(unittest.TestCase):
+    def test_shared_titles_offer_every_id_and_roundtrip(self):
+        nodes = {'game-dev/area/'+str(i): {'title':'Shared','parent':'game-dev/area'} for i in range(12)}
+        ranker = type('Ranker', (), dict(ids=list(nodes), rank=lambda self,q,w:list(nodes)))()
+        choices = d.context.choices('Shared',nodes,None)
+        self.assertEqual(set(choices),set(nodes))
+        last = list(nodes)[-1]
+        self.assertNotIn(last,d.context.select(ranker,'Shared',{},nodes))
+        self.assertEqual(d.context.select(ranker,last,{},nodes)[0],last)
+        self.assertEqual(d.context.choices('Unknown',nodes,None),{})
+
+    def test_reference_choice_uses_source_and_exact_id(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            items = root/'datasets/items'
+            items.mkdir(parents=True)
+            rows = [dict(id=str(i),kind='fact',q='Shared',path='file'+str(i)) for i in range(12)]
+            (items/'sample.jsonl').write_text('\n'.join(map(json.dumps,rows)))
+            with patch.object(d.context,'H',root):
+                refs = d.context.ReferenceIndex()
+            self.assertEqual(len(refs.rank('Shared',4)),4)
+            menu = d.context.choices('Shared',{},refs)
+            self.assertEqual(menu['ref:11'],'file11')
+            self.assertEqual(refs.rank('ref:11',1)[0]['id'],'11')

@@ -51,6 +51,10 @@ def skill(item):
 def detected(item):
     if 'detect_path' in item:
         p = os.path.expandvars(item['detect_path'])
+        local = ROOT/'harness/local-private/tool_paths.json'
+        if '$' in p and local.is_file():
+            paths = json.loads(local.read_text(encoding='utf8'))
+            p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1],m[0]), p)
         return '$' not in p and (ROOT / Path(p).expanduser()).exists()
     command = item['detect_cmd'].split()
     exe = shutil.which(command[0])

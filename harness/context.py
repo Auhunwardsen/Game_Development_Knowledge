@@ -82,6 +82,7 @@ class ReferenceIndex:
   for row in self.rows:
    name=row['q'] if row['kind']=='fact' else row['answer']
    if name.strip():
+    self.names[('ref:'+str(row['id'])).casefold()].append(row)
     self.names[name.casefold().strip()].append(row)
     self.names[(row['path']+' '+name).casefold().strip()].append(row)
   if not self.rows or not (H/'reference_finder.json').exists():return
@@ -106,6 +107,15 @@ class ReferenceIndex:
    for i,v in self.postings.get(term,()):scores[i]+=v
   best=heapq.nsmallest(n,scores,key=lambda i:(-scores[i],self.rows[i]['id']))
   return (exact+[self.rows[i] for i in best if scores[i]>0 and self.rows[i] not in exact])[:n]
+
+def choices(query,nodes,refs):
+ """All exact homonyms remain addressable even when the ranked list is short."""
+ needle=query.strip().casefold()
+ matches=[k for k,node in nodes.items() if node['title'].casefold()==needle]
+ items=refs.names.get(needle,[]) if refs else []
+ out={k:nodes.get(nodes[k].get('parent'),{}).get('title','') for k in matches} if len(matches)>1 else {}
+ if len(items)>1:out.update({'ref:'+str(r['id']):r['path'] for r in items})
+ return out
 
 def references(q,n=4):
  return ReferenceIndex().rank(q,n) if n else []
@@ -171,7 +181,9 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
  needle=query.strip().casefold()
  exact=[]
  for key,node in nodes.items():
-  if key not in indexed or not node.get('parent'):continue
+  if key not in indexed:continue
+  if needle==key.casefold():return [key]+[k for k in ranked if k!=key][:max(0,n-1)]
+  if not node.get('parent'):continue
   parent=nodes.get(node['parent'],{}).get('title','')
   if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
  result=list(dict.fromkeys(exact+ranked))[:n]
@@ -196,7 +208,12 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
  x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
- ids=select(everyday(x) or x,title,weights(),{node['id']:node for node in tree['nodes']},profile,n)
+ nodes={node['id']:node for node in tree['nodes']}
+ ids=select(everyday(x) or x,title,weights(),nodes,profile,n)
+ index=ReferenceIndex() if refs else None
+ menu=choices(title,nodes,index)
+ if menu:header+=['## Shared title — use an exact ID as the next query',*[f'- {key} ({label})' for key,label in menu.items()],'']
+ sources=index.rank(title if title.strip().casefold() in index.names else q,refs) if index else []
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
@@ -208,11 +225,11 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
-def learn():
+def learn(output=None):
  import gate,itertools
  x=Index();A=json.loads((H/'retrieval_tasks.json').read_text(encoding='utf-8'));bad=[g for _,G in A for g in G if sum(i.endswith('/'+g) for i in x.ids)!=1]
  if bad:raise SystemExit(f'unknown or unclear skills: {bad}')
@@ -226,7 +243,7 @@ def learn():
  T=S['test'];new=score(x,T,best);base=score(x,T,flat);prev=[int(any(i.endswith('/'+g) for i in old(q) for g in G)) for q,G in T];r=dict(tasks_sha256=hashlib.sha256((H/'retrieval_tasks.json').read_text(encoding='utf8').encode()).hexdigest(),tasks={k:len(v) for k,v in S.items()},weights=best,validation=dict(learned=sum(score(x,S['val'],best)),equal_weights=sum(score(x,S['val'],flat)),of=len(S['val'])),sealed_test=dict(learned=sum(new),equal_weights=sum(base),previous_word_match=sum(prev),of=len(T)),learned_vs_previous=gate.better(prev,new),learned_vs_equal=gate.better(base,new))
  ok=r['learned_vs_equal']['fixed']>=r['learned_vs_equal']['broke'] and r['learned_vs_equal']['p']<.05;r['learned_weights_adopted']=ok
  if not ok:r['weights']=flat
- r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
+ r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(output or H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
 if __name__=='__main__':
  import argparse
  parser=argparse.ArgumentParser()
@@ -234,11 +251,12 @@ if __name__=='__main__':
  mode.add_argument('task',nargs='?')
  mode.add_argument('--learn',action='store_true')
  parser.add_argument('-n',type=int,default=8)
+ parser.add_argument('--output',type=pathlib.Path,help='write an isolated learning report')
  parser.add_argument('--deep',action='store_true')
  parser.add_argument('--profile')
  parser.add_argument('--project-dir')
  args=parser.parse_args()
- if args.learn:learn()
+ if args.learn:learn(args.output)
  else:
   try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir,deep=args.deep))
   except (OSError,ValueError) as exc:parser.error(str(exc))
