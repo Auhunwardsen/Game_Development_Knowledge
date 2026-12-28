@@ -10,7 +10,8 @@ import sys
 
 import context
 import gate
-import proof
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from harness import proof
 from approval_state import inactive
 
 ROOT = Path(__file__).resolve().parents[1]

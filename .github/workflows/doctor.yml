@@ -10,6 +10,43 @@ on:
 permissions:
   contents: read
 jobs:
+  tests:
+    if: github.event_name == 'push' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ['0', '1', '2', tracks, media]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      AGENT_ROLE: retrain-curator
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: |
+          python3 -m pip install numpy scipy pillow imageio-ffmpeg
+          mkdir -p "$RUNNER_TEMP/media"
+          ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
+          echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v6
+        if: matrix.group == 'media'
+        with:
+          node-version: '24'
+      - name: Provide isolated Blender and glTF test dependencies
+        if: matrix.group == 'media'
+        run: |
+          python3 -m pip install bpy
+          echo "BLENDER_PYTHON=$(command -v python3)" >> "$GITHUB_ENV"
+          npm install --prefix "$RUNNER_TEMP/tools" @gltf-transform/cli
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: python3 tools/run_test_group.py "${{ matrix.group }}"
   verify:
     if: github.event_name == 'push' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
@@ -31,9 +68,6 @@ jobs:
           mkdir -p "$RUNNER_TEMP/media"
           ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
           echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
-      - name: Unit tests and broken twins
-        if: always()
-        run: python3 -m unittest discover -s tests -v
       - name: Verify recorded exam evidence
         if: always()
         run: python3 harness/verify.py

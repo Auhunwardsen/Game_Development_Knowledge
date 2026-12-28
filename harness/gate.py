@@ -62,7 +62,9 @@ def main(a):
  at=lambda k:a[a.index(k)+1] if k in a else None;role=at('--role') or os.environ.get('AGENT_ROLE');C={'canonical tree page':A.tree_page_check(),'record schemas':A.schemas(),'vendor neutral':A.neutral()}
  try:C['write limits: '+(role or 'no role set')]=[f'{role} may not change {f}' for f in boundary(role,changed(at('--base'),'--staged' in a))]
  except Exception as e:C['write limits']=[f'cannot read Git: {e}'] if role else []
- import evidence,subprocess,proof,studio
+ import evidence,subprocess,studio
+ sys.path.insert(0,str(R))
+ from harness import proof
  C['studio boundaries and verified rules']=studio.checks()
  P=json.loads((R/'harness/playbook.json').read_text(encoding='utf-8'))['lessons'];C['adopted lessons']=proof.violations(P)
  C['no stale or double lessons']=[f'{i} {w}' for i,w in evidence.prune(P,json.loads((R/'exams/map.json').read_text(encoding='utf-8')))]
