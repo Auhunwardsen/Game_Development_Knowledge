@@ -63,6 +63,16 @@
     "still_and_joined_when_snapped": 200,
     "when_sliding": 0
    }
+  },
+  "an_attack_obeys_the_body": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "correct_moves_passed": 50,
+    "broken_moves": 250,
+    "fault_named": 250,
+    "called_fine_by_the_links_alone": 250
+   }
   }
  },
  "failures": []

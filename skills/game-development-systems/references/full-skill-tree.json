@@ -1,7 +1,7 @@
 {
  "version": 18,
  "root": "game-dev",
- "target_sessions_minimum": 5282000,
+ "target_sessions_minimum": 5283000,
  "new_node_minimum_sessions": 1000,
  "reference_increment_per_category": 10000,
  "nodes": [
@@ -9224,6 +9224,22 @@
    "concept": "Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it.",
    "failure_mode": "Hills shimmer while walking, or sky shows through cracks between detail levels.",
    "verification_check": "Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.",
+   "source_ref": "lab:scene_checks.py"
+  },
+  {
+   "id": "game-dev/rigging-and-animation/fictional-game-combat-animation/attack-obeys-the-body",
+   "parent": "game-dev/rigging-and-animation/fictional-game-combat-animation",
+   "title": "Attack Obeys The Body",
+   "kind": "competency",
+   "status": "active",
+   "reference_increment": 10000,
+   "reference_wave": 1,
+   "session_target": 1000,
+   "scope": "Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
+   "added_in_version": 18,
+   "concept": "Check every attack for collision, footing, balance, gravity and weight, not only timing. The weapon stays out of the body and floor, planted feet do not slide, a leap falls at the set gravity, and a heavy weapon needs time to start and stop. A pass means no fault was found, never that the move is good: a person judges that.",
+   "failure_mode": "A blade passes through the hip, a foot slides, a leap floats or a heavy sword stops like paper, while every timing check passes.",
+   "verification_check": "Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
    "source_ref": "lab:scene_checks.py"
   }
  ],

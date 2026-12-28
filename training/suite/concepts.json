@@ -9521,5 +9521,18 @@
   ],
   "updated": "2026-12-28",
   "check": "lab/scene_checks.py terrain_rings_snap_and_morph"
+ },
+ "game-dev/rigging-and-animation/fictional-game-combat-animation/attack-obeys-the-body": {
+  "concept": "Check every attack for collision, footing, balance, gravity and weight, not only timing. The weapon stays out of the body and floor, planted feet do not slide, a leap falls at the set gravity, and a heavy weapon needs time to start and stop. A pass means no fault was found, never that the move is good: a person judges that.",
+  "test": "Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
+  "status": "verified",
+  "sources": [
+   "2b938d279781c16340665413a362583668ddd5370ef4621b5c052f17ded56bd3",
+   "b86ab43babc530833c0528db53d87399ee202d855f6baf85f1f09ae2b135c72a",
+   "6962337567db39fa97436fb84e4b4917c7c476d5fe1aad95a88463dd9bde960b",
+   "d85160ea657a5e9b7904b5a3b044bfd5faa998807b1b253165ba5d6325941d3e"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py an_attack_obeys_the_body"
  }
 }

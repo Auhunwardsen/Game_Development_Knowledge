@@ -1,6 +1,6 @@
 # Version 18 skill tree
 
-851 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+852 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -132,6 +132,7 @@
     - Interruption (`game-dev/rigging-and-animation/fictional-game-combat-animation/interruption`)
     - State Transitions (`game-dev/rigging-and-animation/fictional-game-combat-animation/state-transitions`)
     - Attack And Ability Cohesion (`game-dev/rigging-and-animation/fictional-game-combat-animation/attack-and-ability-cohesion`)
+    - Attack Obeys The Body (`game-dev/rigging-and-animation/fictional-game-combat-animation/attack-obeys-the-body`)
   - Expressive emotes (`game-dev/rigging-and-animation/expressive-emotes`)
     - Facial Expression (`game-dev/rigging-and-animation/expressive-emotes/facial-expression`)
     - Gaze (`game-dev/rigging-and-animation/expressive-emotes/gaze`)

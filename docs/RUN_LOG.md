@@ -4,13 +4,14 @@ Newest first. One entry per rerun, including runs that found nothing.
 ## 2026-12-28, mandatory skill check (user request)
 - All 844 skills were judged against one real boss fight. 318 matter to it, 75 of those are gaps and 163 were never checked. The rules existed; nothing forced anyone to look at them.
 - New: `tools/skill_gate.py` and rule 9 in AGENTS.md. A skill without a verdict, a pass without evidence, or a maker passing their own work stops the work.
-- Tree version 18, 7 new skills. Five come from failures in that fight: parts that float, surfaces on one plane, attacks that sound alike, text lost in front of lights, skills nobody looked at. The sixth, at the user's request, follows an attack from its starting point to its end (`docs/ATTACK_COHESION.md`, `tools/attack_chain.py`). `lab/scene_checks.py` runs each the right and the wrong way; all cases are simulated.
+- Tree version 18, 8 new skills. Five come from failures in that fight: parts that float, surfaces on one plane, attacks that sound alike, text lost in front of lights, skills nobody looked at. The sixth, at the user's request, follows an attack from its starting point to its end (`docs/ATTACK_COHESION.md`, `tools/attack_chain.py`). `lab/scene_checks.py` runs each the right and the wrong way; all cases are simulated.
 - The sound skill stays a draft: the check measures difference, and no listener has tried it yet.
+- First real use: a 96-frame two-handed swing passed all seven links and was rejected by the user, because it ignored collision and physics. The tool now also checks overlap, footing, balance, gravity and weight, asks for both hands, and refuses to finish without that data. Eighth new skill: `attack-obeys-the-body`.
 - The user's technical artist standard is in `docs/TECHNICAL_STANDARD.md` with a role in `roles/`; 14 places were adjusted at the user's request after checking engine documentation (Source 2 normal maps are +Y, not -Y). The user's standing rules for all game work are in `docs/PRODUCTION_STANDARD.md`. 21 additions found by audits are in a file of their own and wait for the user's review. The gate asks for a verdict on every point and for new aspects at the end.
 - Large terrain, from an article the user shared: 8 sources, `docs/LARGE_TERRAIN.md` on when each method is worth using, and a seventh skill on snapping and morphing detail rings. Methods were compared from their sources, not measured here.
 - Known risk, not fixed: `harness/sync.py` with any unknown argument, even `--help`, starts a real finish run.
 - Not a full curator run: no drills, exam rounds or examples. `learned/latest` was not moved.
-- Next: everyday search words for the 7 new skills, which need the sealed measurement first; the sound rule with a listener; the support check on a real exported scene.
+- Next: everyday search words for the 8 new skills, which need the sealed measurement first; the sound rule with a listener; the support check on a real exported scene.
 
 ## 2026-12-27, Windows portability and evidence refresh
 - Base 172d73c. Fixed Windows audio metering, filename fixtures, path classification and test environment isolation. Symlink checks require Windows link privileges or a Linux filesystem.

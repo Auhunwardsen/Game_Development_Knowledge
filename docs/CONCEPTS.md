@@ -1,6 +1,6 @@
 # Concepts by branch
 
-851 of 851 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+852 of 852 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (26 of 26)
 
@@ -82,7 +82,7 @@
 - **Repair order** (verified, 2026-12-25): Merge duplicate points first, then remove stray pieces, then close holes, then fix face direction. Closing holes first leaves open edges, because split seams look like holes. Test: The result has no open edges and one piece; the other order fails.
 - **Shuffled Strands For Detail Levels** (verified, 2026-12-27): Store hair strands in random order. A farther detail level is then just the first part of the list, drawn with thicker hairs. Strands stored patch by patch leave bald areas. Test: On a head with 16,000 strands, 15 to 50% of them leave at least 98% of 64 patches with 40% or more of their share.
 
-## Rigging and animation (81 of 81)
+## Rigging and animation (82 of 82)
 
 - **Rigging and animation** (draft, 2026-12-25): Movement reads through weight, timing and contact more than through detail. Test: With textures off, testers can still name the action.
 - **Skeletal rigging** (verified, 2026-12-25): Use the fewest bones that give the needed motion and keep one naming rule. Source: A model trained on 14,611 rigged assets reports much higher rig accuracy than earlier methods. Worth testing for creatures and odd shapes. Test: The rig imports with the same bone count and names. Exam: mocap/hierarchy_complete.
@@ -165,6 +165,7 @@
 - **Cut To Four Bones Before Export** (verified, 2026-12-26): Run Limit Total 4 and Normalize All in Blender before you judge a pose. The glTF exporter keeps only the 4 largest weights of each point and rescales them. Test: Posed the same way, the file matches Blender within 1 mm; points with 6 bones were off by 13 mm. Exam: rig_clip/weights_capped_and_whole.
 - **Named Warp Window** (verified, 2026-12-26): To land a vault or grab on a target in Unreal, turn on root motion, mark a Motion Warping window in the montage, and set a warp target with exactly the name used in that window before the move starts. Test: Move the target by 30 cm: the end of the move follows it. With one letter changed in the name it does not.
 - **Attack And Ability Cohesion** (verified, 2026-12-28): Treat every attack or ability as one chain: where it starts on the character, how it is held or gathered, the frame it leaves, its path, where it touches the target, and how it ends. Decide each link before animating. Effect, sound, camera and damage follow those events. Check the chain frame by frame; a missing or jumping link makes the move look unconnected. Test: Break one link at a time in thrown, cast, swung and returning moves: following every frame names the broken link, and correct moves pass.
+- **Attack Obeys The Body** (verified, 2026-12-28): Check every attack for collision, footing, balance, gravity and weight, not only timing. The weapon stays out of the body and floor, planted feet do not slide, a leap falls at the set gravity, and a heavy weapon needs time to start and stop. A pass means no fault was found, never that the move is good: a person judges that. Test: Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.
 
 ## Worlds and level development (40 of 40)
 
