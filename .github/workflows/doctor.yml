@@ -37,7 +37,7 @@ jobs:
       - name: Gate
         if: always()
         run: python3 harness/gate.py
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6.1.0
         if: always() && github.event_name != 'pull_request'
         with:
           path: ${{ runner.temp }}/regressions.json
@@ -46,7 +46,7 @@ jobs:
       - name: Fresh practice and regression replay
         if: always()
         run: python3 harness/practice.py "$((GITHUB_RUN_ID % 1000000))" "$RUNNER_TEMP/regressions.json"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6.1.0
         if: always() && github.event_name != 'pull_request'
         with:
           path: ${{ runner.temp }}/regressions.json
