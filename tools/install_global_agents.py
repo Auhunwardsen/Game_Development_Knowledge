@@ -212,7 +212,10 @@ class Installer:
             return
         if new == data:
             return
-        self.say(f"{'remove the block from' if self.uninstall else 'update the block in' if START.encode() in data.replace(b'\0', b'') else 'add the block to' if data else 'create'} {path}")
+        has_block = START.encode() in data.replace(b'\0', b'')
+        action = ('remove the block from' if self.uninstall else 'update the block in'
+                  if has_block else 'add the block to' if data else 'create')
+        self.say(f'{action} {path}')
         if not self.dry:
             write(path, new)
 

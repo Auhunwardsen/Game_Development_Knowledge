@@ -3,6 +3,8 @@ An open, vendor-neutral knowledge base for making 3D games: a tested skill tree,
 
 **New PC or new coding agent? Start with [SETUP_AGENT.md](SETUP_AGENT.md).**
 
+Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to attach a game, protect its local inbox and verify delivery.
+
 ## For people
 | You want | Go to |
 |---|---|

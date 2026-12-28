@@ -137,7 +137,14 @@ def applicable(link, task):
 UNSAFE = re.compile(r'(?i)\b(stale|rejected|password|secret|token=|api.key|lore|storyline|plot)\b|[a-z]:[\\/]|/home/|/Users/|https?://|@|[<>\x60]')
 
 
+def inbox_private(root):
+    return (not git(root,'ls-files','--',INBOX) and
+            subprocess.run(['git','-C',str(root),'check-ignore','-q','--',INBOX]).returncode == 0)
+
+
 def candidates(root,link):
+    if not inbox_private(root):
+        raise ValueError('inbox is tracked or exposed. Follow the inbox migration in COMMANDS.md')
     path = root/INBOX
     if path.is_symlink() or path.stat().st_size>1_000_000:
         raise ValueError('unsafe inbox')

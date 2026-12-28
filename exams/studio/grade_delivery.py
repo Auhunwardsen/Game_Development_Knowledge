@@ -68,6 +68,21 @@ def grade(root):
         require(all(len(p)==3 and all(map(number,p)) for p in samples) and
                 len(set(map(tuple,samples)))>1,'static '+field)
     paths = [file(f['capture']) for f in frames]
+    telemetry = file(data['telemetry'])
+    require(telemetry not in assets + paths,'separate engine telemetry required')
+    samples = studio.read(telemetry)
+    require(isinstance(samples,list) and len(samples)==len(frames),'telemetry frame count')
+    for frame,path,sample in zip(frames,paths,samples):
+        with path.open('rb') as stream:
+            digest = hashlib.file_digest(stream,'sha256').hexdigest()
+        require(sample['capture_sha256']==digest,'capture differs from telemetry')
+        for key in ('seconds','camera_xyz','light_xyz'):
+            value = sample[key]
+            require(value==frame[key] and (number(value) if key=='seconds' else
+                    all(map(number,value))),'telemetry mismatch '+key)
+        require(number(sample['vram_gb']) and sample['vram_gb']>0,'invalid VRAM sample')
+    require(max(s['vram_gb'] for s in samples)==data['peak_vram_gb'],'VRAM mismatch')
+    assets.append(telemetry)
     from PIL import Image
     fingerprints = set()
     for path in paths:
