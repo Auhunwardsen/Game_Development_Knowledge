@@ -1,6 +1,11 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, milestone hooks and registry
+- Disposable Windows Git tests passed for ordinary work, checked milestones, final and release, preserved hooks, missing targets and a detached worker with a simulated doctor. WIP took 0.172 seconds in one run.
+- The registry checks installation separately from catalog status. Check local paths and runtime compatibility before relying on any tool. A version query cannot prove engine compatibility.
+- Review cloud CI for the complete gate and live fixture results. Real game approval remains separate.
+
 ## 2026-12-28, twice-daily verification
 - Review branch 4c9a56e passed unit tests, gate and fresh practice on GitHub Actions run 52376837342. Nine generated exams and scene checks supplement the concept drills.
 - Two award studies informed original interaction tests. See docs/PRACTICE.md for sources and limits. No new rule promoted.

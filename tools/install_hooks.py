@@ -9,7 +9,7 @@ HOOK = Path(__file__).resolve().parents[1] / 'harness/milestone_hook.py'
 MARK = b'# game-knowledge milestone v1'
 
 
-def install(project):
+def install(project, profile=None):
     project = Path(project).resolve()
     def git(*args):
         return subprocess.check_output(['git', '-C', str(project), *args], text=True).strip()
@@ -19,6 +19,11 @@ def install(project):
     common = Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).resolve()
     if dest.is_symlink() or not dest.resolve().is_relative_to(common):
         raise ValueError('shared or redirected hooks path, refusing to affect other repositories')
+    if profile:
+        import re
+        if not re.fullmatch(r'[a-zA-Z0-9_-]+', profile) or not (HOOK.parent/'profiles'/(profile+'.json')).is_file():
+            raise ValueError('unknown profile')
+        git('config','--local','gameknowledge.profile',profile)
     dest.parent.mkdir(parents=True, exist_ok=True)
     old = dest.read_bytes() if dest.exists() else b''
     if MARK in old:
@@ -47,4 +52,6 @@ def install(project):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-dir', required=True)
-    print(install(parser.parse_args().project_dir))
+    parser.add_argument('--profile')
+    args = parser.parse_args()
+    print(install(args.project_dir, args.profile))

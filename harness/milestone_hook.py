@@ -40,6 +40,10 @@ def detect(root):
 def commands(root, mode):
     brain = [sys.executable, str(H/'brain_upgrade.py'), '--project', str(root), '--queue-only']
     doctor = [sys.executable, str(H/'doctor.py'), '--project-dir', str(root), '--json']
+    profile = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.profile'],
+                             text=True, capture_output=True).stdout.strip()
+    if profile and not (root/'doctor_queries.json').exists():
+        doctor.extend(['--profile',profile])
     if mode == 'final':
         brain.append('--force')
         doctor.append('--verify-skills')
@@ -81,7 +85,8 @@ def process(root, mode, folder, scope):
             path = folder / (scope + '-' + mode + '.json')
             path.write_text(json.dumps(data, indent=2), encoding='utf8')
             print('Game knowledge', mode, 'BLOCKED' if blocked else 'review')
-            print('Retrain candidates', 'queued' if queued else 'no new queue')
+            print('Retrain candidates', 'queued' if queued else 'no new queue',
+                  ','.join(sorted({i['code'] for i in report.get('issues',[]) if i['level'] != 'WARN'}))[:160])
             print('Curator report', path)
 
 

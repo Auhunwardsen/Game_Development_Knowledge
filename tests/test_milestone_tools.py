@@ -87,6 +87,31 @@ class Milestones(unittest.TestCase):
         self.commit('ordinary')
         self.assertEqual((self.root/'ran').read_text().strip(), 'previous')
 
+    def test_background_wrapper_and_local_profile(self):
+        hub = self.root/'sandbox/harness'
+        hub.mkdir(parents=True)
+        (hub/'profiles').mkdir()
+        (hub/'profiles/demo.json').write_text('{}')
+        script = hub/'milestone_hook.py'
+        script.write_bytes(Path(hook.__file__).read_bytes())
+        (hub/'brain_upgrade.py').write_text("print('REVIEW REQUIRED')\n")
+        (hub/'doctor.py').write_text("import json, sys\nprint(json.dumps(dict(ok=True, argv=sys.argv)))\n")
+        with patch.object(install_hooks,'HOOK',script):
+            install_hooks.install(self.root,'demo')
+        self.commit('final: done')
+        folder = hub/'local-private/milestones'
+        for _ in range(100):
+            paths = list(folder.glob('*-final.json'))
+            if paths and paths[0].stat().st_size:
+                break
+            time.sleep(.05)
+        self.assertTrue(paths)
+        report = json.loads(paths[0].read_text())
+        self.assertTrue(report['queued'])
+        self.assertFalse(report['blocked'])
+        self.assertIn('--verify-skills',report['doctor']['argv'])
+        self.assertIn('demo',report['doctor']['argv'])
+
     def test_disconnect_does_not_abort(self):
         result = subprocess.run([sys.executable,hook.__file__,'--project-dir',self.root/'absent'],
                                 capture_output=True, check=True)
