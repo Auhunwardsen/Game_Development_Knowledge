@@ -5,6 +5,14 @@ K={p:{} for p in ('art','art/light','art/light/rim','sound','sound/hits')}
 def ok(**x):return dict(dict(verdict='pass',why='seen in the clip',check='play the clip again',checked_by='qa-grader'),**x)
 def full():return {p:ok() for p in K}
 class SkillGate(unittest.TestCase):
+ def test_loose_part_clears_the_floor_on_short_towers(self):
+  import numpy
+  from lab import scene_checks
+  traced,overlap,counts=scene_checks.support(numpy.random.default_rng([601383,0]))
+  self.assertTrue(traced)
+  self.assertFalse(overlap)
+  self.assertEqual(counts['found_by_overlap_check'],0)
+  self.assertEqual(counts['found_by_tracing'],counts['cases'])
  def state(self,V,p,**k):return g.judge(dict(made_by='builder',verdicts=V),K,**k)[p][0]
  def test_finished_audit_passes(self):self.assertEqual({s for s,_ in g.judge(dict(made_by='builder',verdicts=full()),K).values()},{'pass'})
  def test_each_broken_audit_is_refused(self):

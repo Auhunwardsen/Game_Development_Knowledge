@@ -11,7 +11,10 @@ def support(r):
   # a tower with a lamp on an arm, all touching, and one more part that hangs in the air by 1 to 30 cm
   boxes=[(np.r_[-5,-5,-1.],np.r_[5,5,0.])];top=0.
   for _ in range(int(r.integers(2,6))):h=r.uniform(.3,1);boxes.append((np.r_[-.4,-.4,top],np.r_[.4,.4,top+h]));top+=h
-  boxes.append((np.r_[.4,-.1,top-.2],np.r_[1.2,.1,top-.1]));gap=r.uniform(.01,.3);loose=len(boxes);boxes.append((np.r_[1.0,-.1,top-.4-gap],np.r_[1.2,.1,top-.2-gap]))
+  boxes.append((np.r_[.4,-.1,top-.2],np.r_[1.2,.1,top-.1]))
+  # Leave at least 1 cm below the loose box even on the shortest tower.
+  gap=r.uniform(.01,min(.3,top-.4-.01))
+  loose=len(boxes);boxes.append((np.r_[1.0,-.1,top-.4-gap],np.r_[1.2,.1,top-.2-gap]))
   between=lambda a,b:float(np.max(np.maximum(a[0]-b[1],b[0]-a[1]))) # over 0 is a gap, under 0 is how deep they overlap
   seen,todo={0},[0]
   while todo:
