@@ -69,9 +69,9 @@
    "wrong_way": false,
    "measured": {
     "correct_moves_passed": 50,
-    "broken_moves": 250,
-    "fault_named": 250,
-    "called_fine_by_the_links_alone": 250
+    "broken_moves": 300,
+    "fault_named": 300,
+    "called_fine_by_the_links_alone": 300
    }
   }
  },

@@ -12,12 +12,13 @@ CLIP.json: {"fps": 60, "height": 1.8, "frames": [FRAME ...], "events": {...}, "c
  cues    effect, sound, camera and damage, each {"event": one of the events, "frame": number} or "none: reason"
  after   returns = back in the hand, gone = visibly used up, stays = lies or sticks where it landed
  body    "none: reason" only if no body is seen, such as a trap. Otherwise {"up": index of the up axis, "up_sign": -1 for pictures with y down, "ground": height of the floor, "height_m": real height of the character,
-          "weapon": {"mass_kg", "length_m", "radius"} or "none: reason", "gravity": 1, "overlaps": {"part name": "reason"}, "pairs": [["cloak", "left_leg"]] for parts that must not pass through each other, "strength": 1}. Leave out what is 1 or empty.
+          "weapon": {"mass_kg", "length_m", "radius"} or "none: reason", "gravity": 1, "overlaps": {"part name": "reason"}, "strength": 1,
+          "loose": ["cloak", "scarf", "hair"], every loose thing the character wears, each also in "parts", or "none: reason", "target_mass_kg": 80, or "none: reason" if the target cannot move}. Leave out what is 1 or empty. All parts are checked against each other, except those that already touch on the first frame; name a wanted overlap as "a+b" in overlaps.
           In every FRAME: "parts": {name: [end, end, radius]} for torso, head, legs, cloak and so on, without the arm that holds the weapon; "feet": {name: {"at": point under the foot, "planted": true}}; "com": center of mass, weapon included
-Links: origin, grip, release, path, contact, return, cues. Body: solid (weapon and parts do not pass through each other or the floor), footing, balance, gravity, weight. Without the fields a body check reports NOT CHECKED and the exit code is 1.
+Links: origin, grip, release, path, contact, return, cues. Body: solid (weapon, parts, target and floor do not pass through each other), footing, balance, gravity (also no sudden lift), weight (speed, build-up, stopping), reaction (the target moves with the hit, so let "target" follow the struck point). Without the fields a body check reports NOT CHECKED and the exit code is 1.
 Contact of a held weapon must fall on a drawn frame, so give the lead-in a whole number of frames."""
 import json,math,pathlib,sys
-BODY=('solid','footing','balance','gravity','weight');LINKS=('origin','grip','release','path','contact','return','cues');CUES=('effect','sound','camera','damage');NEAR=.03;LATE=.035;TURN=60
+BODY=('solid','footing','balance','gravity','weight','reaction');LINKS=('origin','grip','release','path','contact','return','cues');CUES=('effect','sound','camera','damage');NEAR=.03;LATE=.035;TURN=60
 sub=lambda a,b:[x-y for x,y in zip(a,b)];size=lambda a:math.sqrt(sum(x*x for x in a));gap=lambda a,b:size(sub(a,b))
 def reach(p,a,b):
  """Distance from point p to the line from a to b."""
@@ -101,9 +102,11 @@ def body(c):
   bad={};no={};say=lambda k,t:bad.setdefault(k,[]).append(t);tip=lambda f:f.get('tip') or f['object'];thin=.01*H
   if sg not in(1,-1) or not m>0 or not isinstance(skip,dict) or any(not str(v).strip() for v in skip.values()):raise ValueError('body has a wrong value')
   # solid
+  loose=b.get('loose')
   if not all(f.get('parts') for f in F):no['solid']='every frame needs parts'
+  elif not(isinstance(loose,str) and loose.startswith('none:') and len(loose)>8) and not(isinstance(loose,list) and loose and all(isinstance(k,str) and any(q==k or q.startswith(k+'_') for q in F[0]['parts']) for k in loose)):no['solid']='name cloth, hair and straps in loose and give each in parts, or "none: reason"'
   else:
-   deep={}
+   deep={};inside=lambda f,x,y:(lambda P,Q:P[2]+Q[2]-apart(P[0],P[1],Q[0],Q[1]))(f['parts'][x],f['parts'][y]);names=sorted(F[0]['parts']);pairs=[(x,y) for i,x in enumerate(names) for y in names[i+1:] if inside(F[0],x,y)<=0 and x+'+'+y not in skip and y+'+'+x not in skip]
    for i,f in enumerate(F):
     for k,(p,q,r) in f['parts'].items():
      low=r-min(high(p),high(q))
@@ -114,9 +117,13 @@ def body(c):
     if armed and f.get('object') is not None and 'floor' not in skip:
      d=-min(high(f['object']),high(tip(f)))
      if d>thin:deep.setdefault(('the weapon','the floor'),[]).append((d,i))
-    for x,y in b.get('pairs',[]):
-     P,Q=f['parts'][x],f['parts'][y];d=P[2]+Q[2]-apart(P[0],P[1],Q[0],Q[1])
+    for x,y in pairs:
+     d=inside(f,x,y)
      if d>thin:deep.setdefault((x,y),[]).append((d,i))
+    if f.get('target') and c.get('target_radius'):
+     for k,(p,q,r) in f['parts'].items():
+      d=r+c['target_radius']-reach(f['target'],p,q)
+      if d>thin and k+'+target' not in skip:deep.setdefault((k,'the target'),[]).append((d,i))
    for (x,y),v in deep.items():d,i=max(v);say('solid',f'{x} goes {d/H:.0%} of body height into {y}, worst at frame {i}, {len(v)} frames in all')
   # footing: a planted foot stays where it is and on the floor
   feet=all(f.get('feet') for f in F);down=lambda i:[v['at'] for v in F[i]['feet'].values() if v.get('planted')]
@@ -138,10 +145,11 @@ def body(c):
    # falling is fine for a moment if a foot catches it: no foot may land later than half a second
    for a,z in runs(out):
     if (z-a+1)*dt>.5 or z==n-1:say('balance',f'the body would fall over: its center runs outside the feet from frame {a} to {z}')
-   up=[high(p)*m for p in C]
+   up=[high(p)*m for p in C];e=max(1,round(.03/dt));lift=[(up[i+e]-2*up[i]+up[i-e])/(e*dt)**2 for i in range(e,n-e)]
+   if lift and max(map(abs,lift))>4*9.81:i=max(range(len(lift)),key=lambda j:abs(lift[j]));say('gravity',f'the body is thrown {"up" if lift[i]>0 else "down"} with {abs(lift[i])/9.81:.0f} g at frame {i+e}, more than legs can do')
    for a,z in runs([not down(i) for i in range(n)]):
     k=z-a
-    if k*dt<.1 or k<4:continue
+    if k*dt<.08 or k<4:continue
     t=[(i-k/2)*dt for i in range(k+1)];y=up[a:z+1];M=lambda e:sum(x**e for x in t)/len(t);Y=lambda e:sum(x**e*w for x,w in zip(t,y))/len(t);acc=-2*(Y(2)-M(2)*Y(0))/(M(4)-M(2)**2)
     if not .75*g<=acc<=1.25*g:say('gravity',f'in the air from frame {a} to {z} the body falls with {acc/9.81:.1f} g instead of {g/9.81:.1f} g')
   # weight
@@ -159,9 +167,22 @@ def body(c):
     if top>3:
      lead=max(1,round(.025/dt))
      for i in range(lead,n):
-      if abs(w[i]-w[i-lead])>.6*top and not(hit is not None and hit-lead<=i<=hit+lead):say('weight',f'{"starts" if w[i]>w[i-lead] else "stops"} within {lead*dt*1000:.0f} ms at frame {i}, as if it had no mass');break
+      if abs(w[i]-w[i-lead])>.6*top and not(hit is not None and w[i]<w[i-lead] and hit-lead<=i<=hit+lead):say('weight',f'{"starts" if w[i]>w[i-lead] else "stops"} within {lead*dt*1000:.0f} ms at frame {i}, as if it had no mass');break
+     if hit is not None and held(hit):
+      still=next((i for i in range(hit+1,n) if not held(i) or gap(tip(F[i]),tip(F[min(hit+1,n-1)]))>.005*H),n)-hit-1
+      if still*dt>.15:say('weight',f'freezes for {still*dt:.1f} s after the hit instead of bouncing, bending or settling')
      tail=max(2,round(.05/dt))
      if held(n-1) and max(w[-tail:])>.1*top:say('weight','is still swinging on the last frame')
+  # reaction
+  hit=E.get('contact');M=b.get('target_mass_kg')
+  if hit is None or(isinstance(M,str) and M.startswith('none:') and len(M)>8):pass
+  elif not isinstance(M,(int,float)) or M<=0 or not all(f.get('target') for f in F[hit:]):no['reaction']='give target_mass_kg, or "none: reason", and the struck point in every frame from contact on'
+  elif armed and F[hit].get('object') is not None and hit:
+   lead=max(1,round(.05/dt));speed=max(gap(tip(F[i]),tip(F[i-1]))*m/dt for i in range(max(1,hit-lead),hit+1) if F[i].get('object') is not None and F[i-1].get('object') is not None);load=W['mass_kg']/3
+   need=.5*speed*load/(load+M);after=F[hit:min(n,hit+1+round(.25/dt))];moved=max(gap(f['target'],F[hit]['target']) for f in after)*m;fast=max([gap(y['target'],x['target'])*m/dt for x,y in zip(after,after[1:])] or [0])
+   if fast<need:say('reaction',f'the target moves at {fast:.1f} m/s after a hit that should give it at least {need:.1f}')
+   elif moved<.01*b['height_m']:say('reaction',f'the target moves only {moved*100:.1f} cm; if it is that heavy, show the hit another way and write target_mass_kg as "none: reason"')
+  elif not armed:no['reaction']='without a weapon mass, judge the reaction by eye and write target_mass_kg as "none: reason"'
   return bad,no
  except (KeyError,TypeError,AttributeError,IndexError) as e:raise ValueError(f'body is missing or misuses {e}') from None
 def main(argv):
@@ -172,5 +193,6 @@ def main(argv):
   m=bad.get(k,[])
   if k in no:print('NOT CHECKED',k+':',no[k]);continue
   print('FAIL' if m else 'PASS',k,'; '.join(m[:3])+(f' and {len(m)-3} more' if len(m)>3 else ''))
- print('FAULTS FOUND' if bad else 'NOT FINISHED: some checks had no data' if no else 'NO FAULT FOUND. A person still has to judge whether it looks good, has a theme and fits the character.');return int(bool(bad or no))
+ print('This tool cannot judge theme, appeal or whether the move fits the character. A person has to.')
+ print('FAULTS FOUND' if bad else 'NOT FINISHED: some checks had no data' if no else 'NO FAULT FOUND, which is not approval');return int(bool(bad or no))
 if __name__=='__main__':sys.exit(main(sys.argv[1:]))
