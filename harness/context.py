@@ -258,6 +258,9 @@ def learn(output=None):
  r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(output or H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
 if __name__=='__main__':
  import argparse
+ for _stream in (sys.stdout,sys.stderr):
+  try:_stream.reconfigure(encoding='utf-8',errors='replace')
+  except (AttributeError,ValueError):pass # a StringIO in tests, or a stream without reconfiguration
  parser=argparse.ArgumentParser()
  mode=parser.add_mutually_exclusive_group(required=True)
  mode.add_argument('task',nargs='?')

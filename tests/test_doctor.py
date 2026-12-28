@@ -29,6 +29,15 @@ class Doctor(unittest.TestCase):
         self.assertIn('/SKILL.md',out)
         self.assertIn('/references/',out)
 
+    def test_context_output_is_utf8_on_a_non_utf8_locale(self):
+        # Windows defaults stdout to the ANSI code page (cp1252); a UTF-8 reader must still decode it.
+        import subprocess
+        r = subprocess.run([sys.executable,str(ROOT/'harness/context.py'),'combat sprite camera lighting','--deep'],
+                           capture_output=True,env={**__import__('os').environ,'PYTHONUTF8':'0'})
+        self.assertEqual(r.returncode,0)
+        r.stdout.decode('utf-8')
+        self.assertIn('1K–2K'.encode('utf-8'),r.stdout)
+
     def test_missing_dossier(self):
         key = 'game-dev/new/unused'
         with patch.object(d.context,'Index') as index, patch.object(d.context,'everyday',return_value=None), \

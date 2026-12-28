@@ -168,7 +168,7 @@ def retrieve(query,profile,project=None):
         cmd.extend(['--profile',profile])
     if project:
         cmd.extend(['--project-dir',str(project)])
-    return subprocess.run(cmd,check=True,capture_output=True,text=True,encoding='utf8').stdout
+    return subprocess.run(cmd,check=True,capture_output=True,text=True,encoding='utf8',errors='replace').stdout
 
 
 def profiles(report):
