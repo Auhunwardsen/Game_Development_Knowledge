@@ -33,6 +33,8 @@ def checks():
   if r.returncode:bad.append(' '.join(c));L=(r.stdout+r.stderr).splitlines();print('failed:',' '.join(c),*([l[:300] for l in L if re.match(r'(FAIL|ERROR)\b|\w*(Error|Exception):',l)] or L[-5:])[:10],sep='\n  ',flush=True) # say which test failed, so a chance failure can be traced
  return bad
 def main(a):
+ if not a or len(a)!={'start':2,'review':1,'finish':2}.get(a[0]):
+  raise SystemExit('usage: sync.py start NEW_BRANCH | review | finish "commit message"')
  role=os.environ.get('AGENT_ROLE','retrain-curator')
  if role!='retrain-curator':raise SystemExit(f'{role} may not start or push a run; only retrain-curator does (agents/ROUTING.md)')
  o=remote();latest=f'{o}/learned/latest'

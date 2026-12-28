@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -58,6 +59,21 @@ class Studio(unittest.TestCase):
             attach(self.game,dict(SETTINGS,version='5.8'))
         with self.assertRaises(ValueError):
             s.project(s.ROOT)
+
+    def test_inbox_privacy(self):
+        ignore = self.game/'.gitignore'
+        ignore.write_bytes(b'existing')
+        attach(self.game,SETTINGS)
+        attach(self.game,{})
+        self.assertEqual(ignore.read_bytes(),b'existing\n/GDK_INBOX.md\n')
+        s.git(self.game,'add','.')
+        self.assertTrue(s.inbox_private(self.game))
+        s.git(self.game,'add','-f',s.INBOX)
+        with self.assertRaisesRegex(ValueError,'tracked inbox'):
+            attach(self.game,{})
+        with self.assertRaisesRegex(ValueError,'blocked'):
+            s.harvest()
+        self.assertTrue(self.inbox.exists())
 
     def test_move(self):
         attach(self.game,SETTINGS)
@@ -150,6 +166,12 @@ class Studio(unittest.TestCase):
         data = dict(assets=['part'],scale=[1,1,1],rotation=[0,0,0],collision='convex',peak_vram_gb=8,
                     ppu=32,reference_ppu=32,atlas_padding_px=2,material_slots=1,orm_srgb=False,
                     alpha='masked',frames=frames)
+        data['telemetry'] = 'engine.json'
+        samples = [dict(seconds=f['seconds'],camera_xyz=f['camera_xyz'],light_xyz=f['light_xyz'],
+                        capture_sha256=hashlib.sha256((self.game/f['capture']).read_bytes()).hexdigest(),
+                        vram_gb=6+i) for i,f in enumerate(frames)]
+        telemetry = self.game/data['telemetry']
+        s.dump(telemetry,samples)
         path = self.game/'delivery.json'
         s.dump(path,data)
         result = grade(self.game)
@@ -164,6 +186,15 @@ class Studio(unittest.TestCase):
             with self.assertRaises(ValueError):
                 grade(self.game)
         s.dump(path,dict(data,peak_vram_gb=7))
+        with self.assertRaisesRegex(ValueError,'VRAM mismatch'):
+            grade(self.game)
+        s.dump(path,data)
+        for change in (dict(seconds=0.5),dict(camera_xyz=[2,3,4]),dict(light_xyz=[1,1,1]),
+                       dict(capture_sha256='0'*64),dict(vram_gb=True)):
+            s.dump(telemetry,[dict(samples[0],**change),*samples[1:]])
+            with self.assertRaises(ValueError):
+                grade(self.game)
+        s.dump(telemetry,[dict(samples[0],vram_gb=5),*samples[1:]])
         self.assertFalse(grade(self.game)['visual_approved'])
 
 class HookLocation(unittest.TestCase):
