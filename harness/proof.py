@@ -59,6 +59,9 @@ def inspect(rule, mapping, results):
 def live(area, rules):
     import run
     import app_guard
+    import shutil
+    if area=='audio' and not shutil.which('ffmpeg'):
+        raise FileNotFoundError('ffmpeg')
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         cmd = [str(EXAMS/f'make_{area}.py'),tmp,'401']

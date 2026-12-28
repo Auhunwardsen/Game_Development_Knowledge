@@ -81,7 +81,9 @@ class ReferenceIndex:
      self.rows.append(dict(json.loads(line),branch=file.stem))
   for row in self.rows:
    name=row['q'] if row['kind']=='fact' else row['answer']
-   if name.strip():self.names[name.casefold().strip()].append(row)
+   if name.strip():
+    self.names[name.casefold().strip()].append(row)
+    self.names[(row['path']+' '+name).casefold().strip()].append(row)
   if not self.rows or not (H/'reference_finder.json').exists():return
   r=json.loads((H/'reference_finder.json').read_text(encoding='utf8'))
   s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75)
@@ -166,7 +168,12 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
  terms=profile_terms(profile) if profile else ''
  ranked=ranker.rank(' '.join([query]*3+[terms]) if terms else query,settings)
  indexed=set(getattr(ranker,'x',ranker).ids)
- exact=[k for k,node in nodes.items() if k in indexed and node['title'].casefold()==query.strip().casefold() and node.get('parent')]
+ needle=query.strip().casefold()
+ exact=[]
+ for key,node in nodes.items():
+  if key not in indexed or not node.get('parent'):continue
+  parent=nodes.get(node['parent'],{}).get('title','')
+  if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
  result=list(dict.fromkeys(exact+ranked))[:n]
  if profile and n>1:
   engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')

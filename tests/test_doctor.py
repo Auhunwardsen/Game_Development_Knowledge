@@ -37,7 +37,7 @@ class Doctor(unittest.TestCase):
             index.return_value.c = {key:{}}
             index.return_value.x.ids = []
             index.return_value.P = []
-            index.return_value.rank.return_value = ['other']*8+[key]
+            index.return_value.rank.return_value = [str(i) for i in range(8)]+[key]
             refs.return_value.rows = []
             d.knowledge(self.report)
         self.assertTrue({'BROKEN_DOSSIER','UNREACHABLE_CONCEPT'} <= self.codes())
@@ -75,3 +75,12 @@ class Doctor(unittest.TestCase):
             asset_hash=hashlib.sha256(b'old').hexdigest())))
         d.project_checks(self.report,self.root,'hd2d_rpg')
         self.assertTrue({'STALE_APPROVAL','ENGINE_MISMATCH','PLUGIN_MISMATCH','BROKEN_CONFIG_PATH','INACTIVE_ENTRY'} <= self.codes())
+
+    def test_proof_and_budget(self):
+        rule = next(r for r in d.load(d.H/'playbook.json')['lessons'] if r['status']=='adopted')
+        self.assertTrue(d.proof.paired(dict(rule,dossier='a'*50000)))
+        self.assertFalse(d.proof.paired(dict(rule,do='a'*50000)))
+        evidence = dict(rule['evidence'],regressions=['broken'])
+        self.assertFalse(d.proof.paired(dict(rule,evidence=evidence)))
+        evidence = dict(rule['evidence'],held_out=dict(rule['evidence']['held_out'],p=0))
+        self.assertFalse(d.proof.paired(dict(rule,evidence=evidence)))

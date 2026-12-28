@@ -3,7 +3,6 @@ import argparse
 import collections
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -65,7 +64,11 @@ def knowledge(report):
             continue
         query = nodes[key]['title']
         if key not in context.select(ranker,query,weights,nodes):
-            report.flag('UNREACHABLE_CONCEPT',key)
+            qualified = nodes.get(nodes[key].get('parent'),{}).get('title','')+' '+query
+            if key in context.select(ranker,qualified,weights,nodes):
+                report.flag('AMBIGUOUS_CONCEPT',key,'WARN')
+            else:
+                report.flag('UNREACHABLE_CONCEPT',key)
         for path in sorted(set(context.dossiers(key)) | set(concept.get('dossiers',[]))):
             if not (ROOT/path).is_file():
                 report.flag('BROKEN_DOSSIER',key+' '+path)
@@ -86,12 +89,46 @@ def knowledge(report):
             report.flag('ORPHAN_REFERENCE',row['id'])
         query = row['q'] if row['kind']=='fact' else row['answer']
         if row['id'] not in {r['id'] for r in refs.rank(query)}:
-            report.flag('UNREACHABLE_REFERENCE',row['id'])
+            if row['id'] in {r['id'] for r in refs.rank(row['path']+' '+query)}:
+                report.flag('AMBIGUOUS_REFERENCE',row['id'],'WARN')
+            else:
+                report.flag('UNREACHABLE_REFERENCE',row['id'])
     return proof.adopted(x.P,tree['nodes']),mapping,results
+
+
+def edit_dates():
+    """Track the last change to each JSON record, independently of its neighbors."""
+    import datetime
+    dates = {}
+    for source, field in [('harness/playbook.json','lessons'),('training/suite/tree.json','nodes')]:
+        body = (ROOT/source).read_text(encoding='utf8')
+        blame = subprocess.run(['git','-C',str(ROOT),'blame','--line-porcelain','--',source],
+                               capture_output=True,text=True,encoding='utf8',errors='replace')
+        if blame.returncode:
+            continue
+        stamps = [int(t) for t in re.findall(r'^committer-time (\d+)$',blame.stdout,re.M)]
+        pos = body.index('[',body.index('"'+field+'"'))+1
+        decoder = json.JSONDecoder()
+        line = body.count('\n',0,pos)
+        while pos < len(body):
+            start = pos
+            while body[pos] in ' \r\n\t,':
+                pos += 1
+            if body[pos]==']':
+                break
+            line += body.count('\n',start,pos)
+            row,end = decoder.raw_decode(body,pos)
+            last = line+body.count('\n',pos,end)
+            ts = max(stamps[line:last+1],default=0)
+            if ts:
+                dates[row['id']] = datetime.datetime.fromtimestamp(ts,datetime.timezone.utc).date().isoformat()
+            line,pos = last,end
+    return dates
 
 
 def skills(report, rules, mapping, results, verify):
     groups = collections.defaultdict(list)
+    dates = edit_dates()
     for rule in rules:
         try:
             errors = proof.inspect(rule,mapping,results['latest'])
@@ -101,7 +138,7 @@ def skills(report, rules, mapping, results, verify):
         for error in errors:
             report.flag('UNVERIFIED_SKILL',rule['id']+' '+error)
         verified = rule.get('verified_at') or results['rounds'][-1]['date']
-        edited = rule.get('updated') or rule.get('last_edit')
+        edited = rule.get('updated') or rule.get('last_edit') or dates.get(rule['id'])
         if edited and verified < edited:
             report.flag('STALE_VERIFICATION',rule['id'])
         if verify and rule.get('area') and rule.get('check') in mapping:
@@ -117,7 +154,8 @@ def skills(report, rules, mapping, results, verify):
             for rule in group:
                 report.flag('DEPENDENCY',rule['id']+' '+str(exc),'BLOCKED')
         except Exception as exc:
-            report.flag('GRADER_ERROR',area+' '+str(exc)[:250])
+            detail = exc.stderr.decode(errors='replace').splitlines()[-1] if isinstance(exc,subprocess.CalledProcessError) and exc.stderr else type(exc).__name__
+            report.flag('GRADER_ERROR',area+' '+detail[:250])
 
 
 def retrieve(query,profile,project=None):
@@ -229,6 +267,8 @@ def project_checks(report,root,profile):
             if row.get('approved') is not True and row.get('status')!='approved':
                 continue
             files = row.get('images',[])+row.get('assets',[])
+            if path.name=='visual_approval.json' and (row.get('human') is not True or not str(row.get('reviewer','')).strip()):
+                report.flag('MISSING_HUMAN_REVIEW',path.relative_to(root))
             if files:
                 digests = [hashlib.sha256((root/f).read_bytes()).digest() for f in files if (root/f).is_file()]
                 actual = hashlib.sha256(b''.join(digests)).hexdigest() if len(digests)==len(files) else None
@@ -259,7 +299,12 @@ def main():
     parser.add_argument('--verify-skills',action='store_true')
     parser.add_argument('--json',action='store_true')
     args = parser.parse_args()
-    result = audit(args.project_dir,args.profile,args.verify_skills)
+    try:
+        result = audit(args.project_dir,args.profile,args.verify_skills)
+    except (OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as exc:
+        report = Report()
+        report.flag('INVALID_INPUT',str(exc),'BLOCKED')
+        result = report.result()
     if args.json:
         print(json.dumps(result,sort_keys=True))
     else:
