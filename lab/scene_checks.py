@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks behind skills that came from a real boss fight. Each does the job the advised way and the common wrong way on random cases, and the wrong way must fail.
+"""Checks behind skills from a real boss fight and from user requests. Each does the job the advised way and the common wrong way on random cases, and the wrong way must fail.
 Usage: python3 lab/scene_checks.py OUT.json [SEED]   Needs NumPy only. Everything is simulated: no engine runs, and nothing here proves that a scene or a sound is good."""
 import json,pathlib,sys
 import numpy as np
@@ -92,7 +92,21 @@ def chain(r):
    c=broken(r,clip(r,kind),link);total+=1;named+=link in t.check(c);F=c['frames'];h=c['events']['contact'];o=F[h]['object'];tip=F[h].get('tip') or o
    few+=o is None or np.linalg.norm(np.array(tip)-F[h]['target'])>.4 or (F[-1]['object'] is None)!=(c['after']=='gone')
  return clean==N and named==total,few>=.9*total,dict(correct_moves_passed=clean,broken_moves=total,link_named=named,seen_in_three_pictures=int(few))
-CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain)
+def rings(r):
+ """A camera moves over random hills with one detail ring under it. Snapped to its spacing, with points morphing onto the coarser grid, the drawn ground keeps still and meets the next ring; a ring that slides with the camera does neither."""
+ good=bad=0
+ for _ in range(N):
+  a,f,p=r.uniform(.3,1,6),r.uniform(.2,2,6),r.uniform(0,6.28,6);h=lambda x:(a*np.sin(np.outer(np.atleast_1d(x),f)+p)).sum(1);d=2.**int(r.integers(-1,2));n=32;half=n*d/2;probe=np.linspace(-d,d,41);coarse=lambda x:np.interp(x,g:=np.arange(-40,41)*2*d,h(g))
+  def ring(cam,snap):
+   c=np.round(cam/(2*d))*2*d if snap else cam;x=c+np.arange(-n//2,n//2+1)*d;y=h(x)
+   if snap:t=np.clip((abs(x-cam)/half-.7)/.15,0,1);y=(1-t)*y+t*coarse(x) # full morph at 85% leaves room for the snapping step
+   return x,y
+  def steady(snap):
+   cams=np.linspace(0,1.7*d,12);seen=[np.interp(probe,*ring(c,snap)) for c in cams];still=max(np.ptp(np.array(seen),axis=0))<1e-9
+   joints=max(abs(y[i]-coarse(x[i])) for c in cams for x,y in[ring(c,snap)] for i in(0,-1));return still and joints<1e-9
+  good+=steady(True);bad+=steady(False)
+ return good==N,bad==N,dict(cases=N,still_and_joined_when_snapped=int(good),when_sliding=int(bad))
+CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain,terrain_rings_snap_and_morph=rings)
 def main(out,seed=1):
  rep={}
  for i,(k,f) in enumerate(CHECKS.items()):a,b,x=f(np.random.default_rng([seed,i]));rep[k]=dict(recommended=bool(a),wrong_way=bool(b),measured=x);print('PASS' if a and not b else 'FAIL',k,x)

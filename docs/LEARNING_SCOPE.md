@@ -7,7 +7,7 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Production and design | 26 | 1 | 15 | 0 | 10 | 0 | 0 |
 | Geometry and asset modeling | 48 | 10 | 5 | 13 | 18 | 1 | 1 |
 | Rigging and animation | 81 | 11 | 18 | 23 | 25 | 2 | 2 |
-| Worlds and level development | 39 | 1 | 18 | 13 | 6 | 1 | 0 |
+| Worlds and level development | 40 | 1 | 18 | 14 | 6 | 1 | 0 |
 | Materials and rendering | 48 | 4 | 12 | 15 | 15 | 1 | 1 |
 | Audio and music | 48 | 3 | 11 | 8 | 24 | 0 | 2 |
 | Gameplay and controls | 41 | 5 | 15 | 16 | 5 | 0 | 0 |
@@ -22,7 +22,7 @@ Each skill is counted once, at the deepest level it has reached. The aim is to m
 | Testing release and operations | 27 | 1 | 13 | 8 | 5 | 0 | 0 |
 | Research and model training | 72 | 13 | 26 | 29 | 3 | 0 | 1 |
 | Application Toolchains | 189 | 43 | 68 | 62 | 16 | 0 | 0 |
-| **Total** | 850 | 104 | 281 | 268 | 184 | 6 | 7 |
+| **Total** | 851 | 104 | 281 | 269 | 184 | 6 | 7 |
 
 Hard floors for each retraining run, and the higher targets for local machines with 8 or more cores, are in agents/roles/retrain-curator.md.
 

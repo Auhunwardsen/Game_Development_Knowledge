@@ -9504,5 +9504,22 @@
   "sources": [],
   "updated": "2026-12-28",
   "check": "lab/scene_checks.py an_attack_is_one_unbroken_chain"
+ },
+ "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/camera-centered-detail-rings": {
+  "concept": "Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it.",
+  "test": "Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.",
+  "status": "verified",
+  "sources": [
+   "898dbab7cf3592075a89b8495107a47a3f53128a5c19e751b7b56df33ad0a72f",
+   "15be0859533887d5f5c11ca528ee5e5e54cc0a2459232bb1b0cc79f5c665c263",
+   "7afd2b60b6e2307431cb51ff2cceef47231883cc0833220121512ce0224b262b",
+   "a4c854cc7c2148706d4f8bfab47ea7aeef940937799dd3e738eec6ad6ccf099d",
+   "cebeda49152e454e157ee3a2ccf85a6a65058bc7649fea683a504dcbc7099a00",
+   "df9ad870b4c8425d13118f1f62d5a8914ce175ef2a304196803ad6e6efa2ba9c",
+   "d19c508e7559a54ccabd4db0ffd697e6d68a8d2d6189a491260b7130f0ea807f",
+   "3d6b6b9fe236be12e352261fd5658d0bb332dc58b11cba2c86a7b289d0f8fd93"
+  ],
+  "updated": "2026-12-28",
+  "check": "lab/scene_checks.py terrain_rings_snap_and_morph"
  }
 }

@@ -54,6 +54,15 @@
     "link_named": 1200,
     "seen_in_three_pictures": 400
    }
+  },
+  "terrain_rings_snap_and_morph": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 200,
+    "still_and_joined_when_snapped": 200,
+    "when_sliding": 0
+   }
   }
  },
  "failures": []

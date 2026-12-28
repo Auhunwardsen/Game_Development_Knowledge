@@ -1,6 +1,6 @@
 # Concepts by branch
 
-850 of 850 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
+851 of 851 skills have a recorded concept. Verified means a source was read or a check ran. Draft means not checked yet.
 
 ## Production and design (26 of 26)
 
@@ -166,7 +166,7 @@
 - **Named Warp Window** (verified, 2026-12-26): To land a vault or grab on a target in Unreal, turn on root motion, mark a Motion Warping window in the montage, and set a warp target with exactly the name used in that window before the move starts. Test: Move the target by 30 cm: the end of the move follows it. With one letter changed in the name it does not.
 - **Attack And Ability Cohesion** (verified, 2026-12-28): Treat every attack or ability as one chain: where it starts on the character, how it is held or gathered, the frame it leaves, its path, where it touches the target, and how it ends. Decide each link before animating. Effect, sound, camera and damage follow those events. Check the chain frame by frame; a missing or jumping link makes the move look unconnected. Test: Break one link at a time in thrown, cast, swung and returning moves: following every frame names the broken link, and correct moves pass.
 
-## Worlds and level development (39 of 39)
+## Worlds and level development (40 of 40)
 
 - **Worlds and level development** (draft, 2026-12-25): Shape space so players know where to go, what to fear and what to try. Test: New testers head toward the goal without a marker.
 - **Environments architecture terrain** (verified, 2026-12-27): Keep the ground as layers that add or cut and stay editable, not as one baked map: a road is a line that cuts its tunnel and lays its bed. Build from reusable pieces, break repetition with a few unique ones, and swap far groups for one merged mesh. Test: No obvious repeat is visible from the main path.
@@ -207,6 +207,7 @@
 - **Signs Only Where Paths Split** (verified, 2026-12-26): Put signs only where players must choose. In a study with 160 students, three well placed signs worked as well as eight, and all found the goal; without signs only 25 to 55% did. Test: Remove one sign at a time: if test players still arrive, it was not needed.
 - **State On Demand** (verified, 2026-12-26): For slow changes such as growing plants, store the start time and work out the stage when someone looks. It costs nothing while nobody is near. Use a timer only when the change must announce itself. Test: Look at random times: the stage always equals the one from a clock that never stopped.
 - **Every Part Reaches The Ground** (verified, 2026-12-28): Start at the ground and follow parts that touch, within 2 mm, from piece to piece. Whatever is never reached floats. Do it inside each model and across the whole scene, after every change. A check that only looks for overlaps cannot see a loose part. Test: Hang one lamp 1 cm below its arm: tracing names that lamp and nothing else, the overlap check stays silent.
+- **Camera Centered Detail Rings** (verified, 2026-12-28): Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it. Test: Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.
 
 ## Materials and rendering (48 of 48)
 

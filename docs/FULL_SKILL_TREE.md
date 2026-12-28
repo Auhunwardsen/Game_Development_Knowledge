@@ -1,6 +1,6 @@
 # Version 18 skill tree
 
-850 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
+851 skills in 18 tree branches. Made from training/suite/tree.json by `tools/package_skills.py --sync`; do not edit by hand. A skill here is a goal with a test, not a claim of mastery. See training/suite/README.md for gates and docs/LEARNING_SCOPE.md for how deeply each branch is tested.
 
 - Production and design (`game-dev/production-and-design`)
   - Concept and research (`game-dev/production-and-design/concept-and-research`)
@@ -161,6 +161,7 @@
   - Environments architecture terrain (`game-dev/worlds-and-level-development/environments-architecture-terrain`)
     - Terrain (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain`)
       - Uniform ground texture sets (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/uniform-ground-texture-sets`)
+      - Camera Centered Detail Rings (`game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/camera-centered-detail-rings`)
     - Architecture Kits (`game-dev/worlds-and-level-development/environments-architecture-terrain/architecture-kits`)
     - Roads (`game-dev/worlds-and-level-development/environments-architecture-terrain/roads`)
     - Interiors (`game-dev/worlds-and-level-development/environments-architecture-terrain/interiors`)

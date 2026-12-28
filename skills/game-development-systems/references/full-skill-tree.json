@@ -1,7 +1,7 @@
 {
  "version": 18,
  "root": "game-dev",
- "target_sessions_minimum": 5281000,
+ "target_sessions_minimum": 5282000,
  "new_node_minimum_sessions": 1000,
  "reference_increment_per_category": 10000,
  "nodes": [
@@ -9208,6 +9208,22 @@
    "concept": "Treat every attack or ability as one chain: where it starts on the character, how it is held or gathered, the frame it leaves, its path, where it touches the target, and how it ends. Decide each link before animating. Effect, sound, camera and damage follow those events. Check the chain frame by frame; a missing or jumping link makes the move look unconnected.",
    "failure_mode": "A projectile appears beside the hand, a weapon slips or vanishes, or the hit counts where nothing touched.",
    "verification_check": "Break one link at a time in thrown, cast, swung and returning moves: following every frame names the broken link, and correct moves pass.",
+   "source_ref": "lab:scene_checks.py"
+  },
+  {
+   "id": "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain/camera-centered-detail-rings",
+   "parent": "game-dev/worlds-and-level-development/environments-architecture-terrain/terrain",
+   "title": "Camera Centered Detail Rings",
+   "kind": "competency",
+   "status": "active",
+   "reference_increment": 10000,
+   "reference_wave": 1,
+   "session_target": 1000,
+   "scope": "Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.",
+   "added_in_version": 18,
+   "concept": "Use the engine's own terrain first; write camera-centered rings or a morphing quadtree only for your own renderer and far views. Snap each ring to its own point spacing and blend its outer points onto the coarser grid, or hills shimmer and cracks open. docs/LARGE_TERRAIN.md says when each method is worth it.",
+   "failure_mode": "Hills shimmer while walking, or sky shows through cracks between detail levels.",
+   "verification_check": "Move the camera slowly over hills: the drawn ground under it does not change, and both rings have the same height where they meet.",
    "source_ref": "lab:scene_checks.py"
   }
  ],
