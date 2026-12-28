@@ -3,6 +3,10 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'harness'))
+from approval_state import inactive
 
 
 def review(images, assets, record, expected=9):
@@ -26,8 +30,7 @@ def review(images, assets, record, expected=9):
         result['visual_approved'] = (
             isinstance(row,dict) and row.get('status') == 'approved'
             and row.get('human') is True and isinstance(row.get('reviewer'),str)
-            and bool(row['reviewer'].strip()) and not row.get('rejected')
-            and not row.get('stale') and row.get('asset_hash') == result['asset_hash'])
+            and bool(row['reviewer'].strip()) and not inactive(row) and row.get('asset_hash') == result['asset_hash'])
     except (OSError,ValueError):
         return result
     return result

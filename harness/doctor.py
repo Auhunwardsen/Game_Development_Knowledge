@@ -11,6 +11,7 @@ import sys
 import context
 import gate
 import proof
+from approval_state import inactive
 
 ROOT = Path(__file__).resolve().parents[1]
 H = ROOT/'harness'
@@ -265,7 +266,7 @@ def project_checks(report,root,profile,incremental=False):
         data = load(path)
         rows = data if isinstance(data,list) else data.get('jobs',data.get('approvals',[data]))
         for row in rows:
-            if row.get('stale') or row.get('rejected') or any(str(row.get(k)).lower() in ('stale','rejected') for k in ('status','state','stage','approval')):
+            if inactive(row):
                 report.flag('INACTIVE_ENTRY',path.relative_to(root))
                 continue
             if row.get('approved') is not True and row.get('status')!='approved':

@@ -20,6 +20,19 @@ class Practice(unittest.TestCase):
         self.assertIn('1', history)
         self.assertFalse(p.candidates(history)['audio'])
 
+    def test_fixed_interactions_are_one_incident(self):
+        fault = {'interaction/late_pulse':'gameplay'}
+        history = p.remember({}, [], fault)
+        self.assertEqual(history['fixed'], fault)
+        self.assertFalse(p.candidates(p.remember(history, [], fault))['gameplay'])
+        self.assertFalse(p.remember(history, [], {})['fixed'])
+
+    def test_domain_mapping(self):
+        key = 'game-mechanics/state-machines'
+        self.assertEqual(p.drill_domains([key])[key], 'gameplay')
+        with self.assertRaises(ValueError):
+            p.drill_domains(['no-such-drill'])
+
     def test_no_engine_no_credit(self):
         self.assertEqual('BLOCKED', p.unreal({}))
 

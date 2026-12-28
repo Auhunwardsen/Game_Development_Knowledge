@@ -1,6 +1,6 @@
 # Twice-daily practice
 
-Research runs at 08:15 and 20:15 America/Chicago in the cloud assistant. The separate Harness doctor workflow runs at 02:37 and 14:37 UTC once merged to the default branch. It also runs on curator pushes. Research suggestions arrive in the assistant. The workflow exercises only code reviewed into the repository. It cannot read chat.
+Research runs at 08:15 and 20:15 America/Chicago in the cloud assistant. The separate Harness doctor workflow runs at 02:37 and 14:37 UTC on the default branch. It also runs on curator pushes. Research suggestions arrive in the assistant. The workflow exercises only code reviewed into the repository. It cannot read chat.
 
 ## Before a build
 
@@ -28,6 +28,10 @@ Choose a weak area. Record a dated award from its organizer or a critic aggregat
 These are local hypotheses. Neither studio supplied the thresholds. The timeline test uses 30, 60 and 120 fps at half, normal and double speed. It checks five deliberate faults per combination with sound enabled and muted.
 
 ## Read the evidence
+
+Each workflow run fits retrieval weights on the reviewed development tasks, checks the validation and held-out results and exports learning.json alongside doctor.json. An unchanged task set can produce the same result. The working retrieval configuration stays unchanged until curator review. The twice-daily assistant research is separate and has no write access.
+
+A worker's hook stages hashed requests under harness/local-private/milestones. A curator running brain_upgrade.py with the same project recomputes the evidence and clears the request only after successful processing. The full project doctor runs outside the shared queue lock. Optional tool locations and engine bindings belong in ignored harness/local-private/tool_paths.json and engine_versions.json, respectively. Use verified paths and exact engine association keys.
 
 Inspect practice.json in the doctor artifact. Reproduce with python3 harness/practice.py SEED /tmp/regressions.json in a disposable cloud checkout with workflow dependencies. The report covers concept drills, scene checks and generated artifacts across nine domains. It does not certify an entire game or teach model weights.
 

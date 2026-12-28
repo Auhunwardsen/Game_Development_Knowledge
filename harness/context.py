@@ -4,6 +4,8 @@ Usage: context.py "make the character pick up a box" [-n 8]     print the contex
        context.py --learn                                       learn field weights on development tasks, choose on validation, score the sealed test once"""
 import collections,hashlib,json,math,pathlib,re,sys
 H=pathlib.Path(__file__).resolve().parent;R=H.parent;sys.path.insert(0,str(H));STOP=set('a an the of to in on for and or is it its my i with when that this be are so from as at by not do does how make want need should too game into but'.split())
+from approval_state import inactive as inactive_record
+
 def words(s):
  o=[]
  for w in re.findall(r'[a-z0-9]+',s.lower()):
@@ -166,8 +168,7 @@ def project_context(directory):
   data=json.loads(path.read_text(encoding='utf-8-sig'))
   if isinstance(data,dict):data=data.get('approvals',data.get('jobs',[data]))
   for entry in data:
-   if not isinstance(entry,dict) or entry.get('stale') or entry.get('rejected'):continue
-   if any(str(entry.get(k,'')).lower().strip() in ('stale','rejected') for k in ('stage','state','status','approval')):continue
+   if not isinstance(entry,dict) or inactive_record(entry):continue
    if file.endswith('jobs.json') and entry.get('status')!='approved':continue
    if 'prompt' in entry and entry.get('status')!='approved':continue
    lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
@@ -182,7 +183,7 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
  exact=[]
  for key,node in nodes.items():
   if key not in indexed:continue
-  if needle==key.casefold():return [key]+[k for k in ranked if k!=key][:max(0,n-1)]
+  if needle==key.casefold():exact.insert(0,key);continue
   if not node.get('parent'):continue
   parent=nodes.get(node['parent'],{}).get('title','')
   if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)

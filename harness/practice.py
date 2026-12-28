@@ -64,6 +64,32 @@ def interactions():
     return bad
 
 
+DOMAINS = {
+    'gameplay': 'production-and-design gameplay-and-controls single-player-narrative',
+    'visual': 'geometry-and-asset-modeling worlds-and-level-development materials-and-rendering',
+    'animation': 'rigging-and-animation',
+    'audio': 'audio-and-music',
+    'physics_ai': 'npc-ai-and-behavior physics-and-vehicles',
+    'architecture_saves': 'engine-architecture multiplayer-and-online',
+    'ui_accessibility': 'interfaces-and-accessibility',
+    'performance': 'performance-and-platforms',
+    'pipeline': 'tools-and-content-pipeline testing-release-and-operations research-and-model-training application-toolchains',
+}
+
+
+def drill_domains(checks):
+    tree = json.loads((ROOT/'training/suite/tree.json').read_text(encoding='utf8'))
+    branches = {branch:domain for domain,names in DOMAINS.items() for branch in names.split()}
+    result = {}
+    for suffix in checks:
+        matches = {branches[node['id'].split('/')[1]] for node in tree['nodes']
+                   if node['id'] == suffix or node['id'].endswith('/'+suffix)}
+        if len(matches) != 1:
+            raise ValueError('missing or ambiguous drill mapping ' + suffix)
+        result[suffix] = matches.pop()
+    return result
+
+
 def exercise(seed):
     import drill
     import scene_checks
@@ -71,7 +97,8 @@ def exercise(seed):
     checks = drill.run(seed, 25)
     if not checks:
         raise ValueError('empty drill set')
-    bad = {'drill/' + k: 'pipeline' for k, v in checks.items() if not v['pass']}
+    mapping = drill_domains(checks)
+    bad = {'drill/' + k: mapping[k] for k, v in checks.items() if not v['pass']}
     exams = {}
     with TemporaryDirectory() as folder:
         d = Path(folder)
@@ -96,12 +123,18 @@ def exercise(seed):
     return dict(seed=seed, drills=checks, scenes=scene, exams=exams, failures=bad)
 
 
-def remember(history, runs):
+def remember(history, runs, fixed=None):
+    history = dict(history)
+    prior = history.pop('fixed', {})
     for run in runs:
         key = str(run['seed'])
         if run['failures'] or key in history:
             history[key] = run['failures']
-    return dict(list(history.items())[-24:])
+    history = dict(list(history.items())[-24:])
+    # Fixed interaction tests rerun every time and have one stable incident ID.
+    if fixed or prior:
+        history['fixed'] = prior if fixed is None else fixed
+    return history
 
 
 def candidates(history):
@@ -139,14 +172,14 @@ def main():
     seed, path = int(sys.argv[1]), Path(sys.argv[2])
     history = json.loads(path.read_text()) if path.exists() else {}
     runs = [exercise(seed)]
-    previous = [int(k) for k in history if int(k) != seed]
+    previous = [int(k) for k in history if k != 'fixed' and int(k) != seed]
     if previous:
         runs.append(exercise(previous[seed % len(previous)]))
-    history = remember(history, runs)
+    faults = interactions()
+    history = remember(history, runs, faults)
     path.write_text(json.dumps(history))
     queue = candidates(history)
     ue = unreal(os.environ)
-    faults = interactions()
     report = dict(runs=runs, regression_history=history, review_only=queue, unreal_59=ue, creative_review='PENDING',
                   interaction_failures=faults)
     Path('practice.json').write_text(json.dumps(report, indent=2))
