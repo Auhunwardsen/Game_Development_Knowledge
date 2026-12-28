@@ -88,6 +88,7 @@ class Body(unittest.TestCase):
     p.write_text(json.dumps(x))
     with contextlib.redirect_stdout(io.StringIO()) as o:self.assertEqual(t.main([str(p)]),code)
     self.assertIn(word,o.getvalue())
+    if not code:self.assertIn('Parts compared: head, left_leg, right_leg, torso',o.getvalue())
  def test_pixels_with_y_down(self):
   c=self.clip();c['height']*=100;c['target_radius']*=100;c['body'].update(up_sign=-1,ground=500);c['body']['weapon']['radius']*=100;f=lambda p:[p[0]*100,p[1]*100,500-p[2]*100]
   for x in c['frames']:

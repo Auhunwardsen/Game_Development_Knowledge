@@ -193,6 +193,9 @@ def main(argv):
   m=bad.get(k,[])
   if k in no:print('NOT CHECKED',k+':',no[k]);continue
   print('FAIL' if m else 'PASS',k,'; '.join(m[:3])+(f' and {len(m)-3} more' if len(m)>3 else ''))
+ b=c.get('body','not given')
+ if isinstance(b,dict):print('Parts compared:',', '.join(sorted(c['frames'][0].get('parts') or {})) or 'none','| loose:',b.get('loose','not given'),'| wanted overlaps:',b.get('overlaps') or 'none')
+ else:print('Body:',b)
  print('This tool cannot judge theme, appeal or whether the move fits the character. A person has to.')
  print('FAULTS FOUND' if bad else 'NOT FINISHED: some checks had no data' if no else 'NO FAULT FOUND, which is not approval');return int(bool(bad or no))
 if __name__=='__main__':sys.exit(main(sys.argv[1:]))
