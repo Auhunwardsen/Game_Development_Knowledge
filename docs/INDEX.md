@@ -2,6 +2,8 @@
 
 Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including direct geometry, picture and video reconstruction, sound and audio. For stronger shapes and detail: [Blender craft and free sources](BLENDER_MODELING_SOURCES.md).
 
+**Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
+
 **Making an asset from a short request?** Run `python3 tools/resolve_spec.py REQUEST.json` first: it fills in every number (budgets, materials, clips, sound) and names the rule behind each. The numbers live in `harness/profiles/` and `harness/ontologies/`. Add `"reality": "real"`, `"toy"` or `"stylized"` to set materials, wear, motion, sound, effects, light, interface, level and dialogue together, and `"reference_brief"` for real dimensions and must-have traits (`harness/schemas/reference_brief.schema.json`; the file is public, so relative paths only).
 
 Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/training](RESEARCH_AND_TRAINING.md) · [maintenance](MAINTENANCE.md). All domain specifications below are engineering design guidance unless a linked evidence record demonstrates implementation.

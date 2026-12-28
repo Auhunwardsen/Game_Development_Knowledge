@@ -73,6 +73,25 @@
     "fault_named": 300,
     "called_fine_by_the_links_alone": 300
    }
+  },
+  "a_battle_area_has_room_and_a_view": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "correct_areas_passed": 200,
+    "broken_areas": 1400,
+    "fault_named": 1400,
+    "free_floor_said_fine": 1400
+   }
+  },
+  "fighters_stand_out_in_gray": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 100,
+    "right_by_lightness": 100,
+    "right_by_color": 50
+   }
   }
  },
  "failures": []

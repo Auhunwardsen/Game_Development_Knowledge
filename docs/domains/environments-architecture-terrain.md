@@ -14,6 +14,7 @@ Terrain, modular architecture, collision, navigation, occlusion and streaming fo
 - Grid cell 1 m or 2 m, door module 2 cells, one texel density across the kit. [S]
 - Ground color maps must share one size and format, and so must normal maps, when a terrain stores them as arrays (Terrain3D). [D] ([0009](../../training/suite/batches/0009/README.md))
 - Move the extra border points of a fine terrain tile onto the coarse neighbour's edge, or the seam opens. [S] ([0012](../../training/suite/batches/0012/README.md))
+- Before modeling a place, fill in `docs/ENVIRONMENT_BRIEF.md` (in the repository): what happened here, what it does in play, hero props against clutter, shapes and materials. [D]
 - Ground that reaches for kilometers: pick the method in `docs/LARGE_TERRAIN.md` (in the repository). [D]
 - Draw plants as one instanced mesh per tile (20 m for an 80 m view), not one for the field or one node each. [T] ([0012](../../training/suite/batches/0012/README.md))
 
