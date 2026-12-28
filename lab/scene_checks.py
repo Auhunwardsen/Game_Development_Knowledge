@@ -113,14 +113,14 @@ def leap(r,fault=None):
  for i in range(n):
   t=(i-a)*dt;z=max(0,g/2*t*(air*dt-t)) if a<=i<=b else 0.;ang=side*(-1.7+3.4*ease((i-s)/turn))
   if fault=='weight' and i>s+.7*turn:ang=side*(-1.7+3.4*ease(.7))
-  hand=np.r_[.45*np.cos(.5*ang),.45*np.sin(.5*ang),1.2+z];tip=hand+L*np.r_[np.cos(ang),np.sin(ang),0];feet={k:np.r_[0,y,z] for k,y in dict(left=.25,right=-.25).items()};com=np.r_[.03,0,1.+z];bodyx=0.
+  hand=np.r_[.45*np.cos(.5*ang),.45*np.sin(.5*ang),1.2+z];tip=hand+L*np.r_[np.cos(ang),np.sin(ang),0];feet={k:np.r_[0,y,z] for k,y in dict(left=.25,right=-.25).items()};v0=g/2*air*dt;dip=lambda x:20*dt*v0*(x**3-x**2) if 0<x<1 else 0.;com=np.r_[.03,0,1.+z+dip(i/a)+dip((s-i)/20)];bodyx=0.
   if fault=='footing' and i>=s:feet['left']=feet['left']+np.r_[.2*ease((i-s)/turn),0,0]
   if fault=='balance' and i>=s:com=com+np.r_[.6*ease((i-s)/turn),0,0]
   if fault=='solid' and i>=s:bodyx=.75
   F.append(dict(source=hand.tolist(),object=hand.tolist(),tip=tip.tolist(),com=com.tolist(),root=[0,0,float(z)],parts=dict(torso=[[bodyx,0,.95+z],[bodyx,0,1.45+z],.15],head=[[bodyx,0,1.6+z],[bodyx,0,1.7+z],.1],left_leg=[[0,.12,.9+z],[0,.25,.08+z],.07],right_leg=[[0,-.12,.9+z],[0,-.25,.08+z],.07]),feet={k:dict(at=v.tolist(),planted=not a<i<b) for k,v in feet.items()}))
  hit=(s+e)//2
- for f in F:f['target']=F[hit]['tip']
- c=dict(fps=60,height=1.8,frames=F,events=dict(start=0,contact=hit,end=n-1),cues={k:dict(event='contact',frame=hit) for k in('effect','sound','camera','damage')},after='returns',target_radius=.2,body=dict(up=2,ground=0,height_m=1.8,weapon=dict(mass_kg=float(r.uniform(2,4)),length_m=float(L),radius=.03)))
+ for i,f in enumerate(F):f['target']=(np.array(F[hit]['tip'])+np.r_[0,side*(.004 if fault=='reaction' else .25)*ease((i-hit)/12),0]).tolist()
+ c=dict(fps=60,height=1.8,frames=F,events=dict(start=0,contact=hit,end=n-1),cues={k:dict(event='contact',frame=hit) for k in('effect','sound','camera','damage')},after='returns',target_radius=.2,body=dict(up=2,ground=0,height_m=1.8,weapon=dict(mass_kg=float(r.uniform(2,4)),length_m=float(L),radius=.03),loose='none: bare test figure',target_mass_kg=float(r.uniform(20,60))))
  for f in F[e:]:f['source']=f['object']=F[-1]['object']
  # the hand comes home so that the chain itself holds
  back=np.array(F[0]['source'])-F[-1]['source']

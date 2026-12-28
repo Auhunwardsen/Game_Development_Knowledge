@@ -1,4 +1,4 @@
-import contextlib,copy,io,json,pathlib,re,sys,tempfile,unittest
+import contextlib,copy,io,json,math,pathlib,re,sys,tempfile,unittest
 root=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 import attack_chain as t,skill_gate as g
 K={p:{} for p in ('art','art/light','art/light/rim','sound','sound/hits')}
@@ -84,10 +84,11 @@ class Body(unittest.TestCase):
   self.assertEqual(set(t.body(c)[1]),{'balance','gravity'})
   with tempfile.TemporaryDirectory() as d:
    p=pathlib.Path(d)/'c.json'
-   for x,code,word in((c,1,'NOT FINISHED'),(self.clip(),0,'A person still has to judge')):
+   for x,code,word in((c,1,'NOT FINISHED'),(self.clip(),0,'which is not approval')):
     p.write_text(json.dumps(x))
     with contextlib.redirect_stdout(io.StringIO()) as o:self.assertEqual(t.main([str(p)]),code)
     self.assertIn(word,o.getvalue())
+    if not code:self.assertIn('Parts compared: head, left_leg, right_leg, torso',o.getvalue())
  def test_pixels_with_y_down(self):
   c=self.clip();c['height']*=100;c['target_radius']*=100;c['body'].update(up_sign=-1,ground=500);c['body']['weapon']['radius']*=100;f=lambda p:[p[0]*100,p[1]*100,500-p[2]*100]
   for x in c['frames']:
@@ -98,8 +99,24 @@ class Body(unittest.TestCase):
  def test_overlap_needs_a_reason(self):
   c=self.clip()
   for f in c['frames']:f['parts']['cloak']=[f['object'],f['tip'],.05]
-  self.assertIn('solid',t.body(c)[0]);c['body']['overlaps']={'cloak':'the sleeve is part of the weapon arm'};self.assertEqual(t.body(c),({},{}));c['body']['pairs']=[['torso','head']]
-  for f in c['frames']:f['parts']['head'][0][2]-=.3
-  self.assertIn('solid',t.body(c)[0])
+  self.assertIn('solid',t.body(c)[0]);c['body']['overlaps']={k:'the sleeve is part of the weapon arm' for k in('cloak','cloak+target')};self.assertEqual(t.body(c),({},{}))
+ def test_cloth_must_be_named_and_kept_apart(self):
+  c=self.clip();del c['body']['loose'];self.assertIn('solid',t.body(c)[1]);c['body']['loose']=['scarf'];self.assertIn('solid',t.body(c)[1])
+  for i,f in enumerate(c['frames']):y=.6 if i<60 else 0;f['parts']['scarf_1']=[[-.05,y,1.4],[-.05,y,1.1],.02]
+  self.assertIn('scarf_1',t.body(c)[0]['solid'][0])
+ def test_the_rejected_swing(self):
+  """Numbers measured on a real swing that passed every link and was turned down."""
+  c=self.clip();hit=c['events']['contact'];F=c['frames']
+  for i,z in enumerate((1.,1.01,1.12)):F[hit+i]['com'][2]=z
+  self.assertIn('thrown',t.body(c)[0]['gravity'][0])
+  c=self.clip();F=c['frames'];still=F[hit]
+  for f in F[hit:]:f.update({k:list(still[k]) for k in('source','object','tip')})
+  self.assertIn('freezes',' '.join(t.body(c)[0]['weight']))
+  c=self.clip();F=c['frames'];a=2.*36/60 # the tip goes from rest to 56 m/s within a frame
+  for i in range(hit-3,hit+1):F[i]['tip']=[F[i]['object'][0]+1.2*math.cos((i-hit)*a/2),F[i]['object'][1]+1.2*math.sin((i-hit)*a/2),1.2]
+  self.assertIn('weight',t.body(c)[0])
+  c=self.clip();F=c['frames'];p=F[hit]['target']
+  for f in F[hit+1:]:f['target']=[p[0]+.002,p[1],p[2]]
+  self.assertIn('reaction',t.body(c)[0])
  def test_too_fast_for_the_weight(self):c=self.clip();c['body']['weapon']['mass_kg']=60;self.assertIn('weight',t.body(c)[0])
 if __name__=='__main__':unittest.main()

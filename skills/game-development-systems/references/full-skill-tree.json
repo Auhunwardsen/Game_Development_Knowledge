@@ -9235,11 +9235,11 @@
    "reference_increment": 10000,
    "reference_wave": 1,
    "session_target": 1000,
-   "scope": "Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
+   "scope": "Break one of the six in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
    "added_in_version": 18,
-   "concept": "Check every attack for collision, footing, balance, gravity and weight, not only timing. The weapon stays out of the body and floor, planted feet do not slide, a leap falls at the set gravity, and a heavy weapon needs time to start and stop. A pass means no fault was found, never that the move is good: a person judges that.",
+   "concept": "Check every attack for collision, footing, balance, gravity, weight and the target's reaction, not only timing. Nothing passes through anything else, planted feet do not slide, a leap falls at the set gravity, a heavy weapon needs time to start and stop, and what is struck moves. A pass means no fault was found, never that the move is good: a person judges that.",
    "failure_mode": "A blade passes through the hip, a foot slides, a leap floats or a heavy sword stops like paper, while every timing check passes.",
-   "verification_check": "Break one of the five in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
+   "verification_check": "Break one of the six in a correct leap and swing: the body check names it, while the checks on start, path and contact alone call the move fine.",
    "source_ref": "lab:scene_checks.py"
   },
   {
