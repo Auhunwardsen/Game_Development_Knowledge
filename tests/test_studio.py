@@ -16,6 +16,8 @@ SETTINGS = dict(engine='ue5',version='5.9',genre='RPG',perspective='side view',
 
 
 class BoundaryProof(unittest.TestCase):
+    verified_rule = ('style:hd2d','Keep game assets local')
+
     def test_golden(self):
         self.assertFalse(s.prohibited('docs/standard.md'))
 
@@ -57,6 +59,21 @@ class Studio(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.project(s.ROOT)
 
+    def test_move(self):
+        attach(self.game,SETTINGS)
+        before = self.game
+        after = self.base/'game B'
+        hook = Path(s.git(before,'rev-parse','--path-format=absolute','--git-path','hooks/post-commit'))
+        hook.write_bytes(hook.read_bytes()+b'# custom suffix\n')
+        before.rename(after)
+        attach(after,{},before)
+        self.assertEqual(s.read(s.REGISTRY),[str(after.resolve())])
+        contents = (after/'.git/hooks/post-commit').read_text()
+        self.assertTrue(contents.endswith('# custom suffix\n'))
+        self.assertIn('game B',contents)
+        self.assertNotIn('game A',contents)
+        self.assertEqual(s.harvest(),{})
+
     def test_harvest_dedup_and_private_failures(self):
         attach(self.game,SETTINGS)
         line = '- [engine:ue5] Wrong import -> Check the units\n'
@@ -81,6 +98,8 @@ class Studio(unittest.TestCase):
         with patch.object(s,'verify_pair',side_effect=ValueError('failed')),self.assertRaises(ValueError):
             s.promote(pending,key,'Example',suite)
         self.assertEqual(s.read(s.RULES),[])
+        with self.assertRaises(ValueError):
+            s.promote(pending,key,'Unrelated test',suite)
         s.promote(pending,key,'Keep game assets local',suite)
         self.assertEqual(s.harvest(),{})
         self.assertIn('[style:hd2d] Keep game assets local',s.applicable(link,'asset'))
@@ -96,6 +115,27 @@ class Studio(unittest.TestCase):
                 self.assertEqual('UPROPERTY' in ' '.join(s.applicable(link,'multiplayer')),engine=='ue5')
         with self.assertRaises(ValueError):
             s.validate(dict(SETTINGS,schema=1,roles=['physics','ai','netcode']))
+
+    def test_final_review_and_cache_isolation(self):
+        import sys
+        sys.path.insert(0,str(s.H))
+        import doctor
+        attach(self.game,SETTINGS)
+        self.inbox.write_text('- [universal] symptom -> Rule one\n'*2)
+        for name in ('Saved','Intermediate','.godot','Library'):
+            (self.game/name).mkdir()
+            (self.game/name/'jobs.json').write_text('invalid')
+        external = self.base/'private.txt'
+        external.write_text('private')
+        self.assertIsNone(doctor.artifact_digest(self.game,'../private.txt'))
+        report = doctor.Report()
+        doctor.project_checks(report,self.game,None,final=True)
+        self.assertEqual(report.counts['local_lessons'],1)
+        self.assertIn(('NO_DELIVERY_EVIDENCE','BLOCKED'),[(i['code'],i['level']) for i in report.issues])
+        self.assertTrue(s.needs_cpp(dict(SETTINGS,roles=['netcode'])))
+        for change in (dict(style='2d'),dict(version='5.8')):
+            with self.assertRaises(ValueError):
+                s.validate(dict(SETTINGS,schema=1,**change))
 
     def test_delivery(self):
         attach(self.game,SETTINGS)
@@ -125,3 +165,32 @@ class Studio(unittest.TestCase):
                 grade(self.game)
         s.dump(path,dict(data,peak_vram_gb=7))
         self.assertFalse(grade(self.game)['visual_approved'])
+
+class HookLocation(unittest.TestCase):
+    verified_rule = ('universal','Resolve the post-commit hook through Git and reject shared hook paths outside the repository metadata.')
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.game = self.root/'game'
+        self.history = self.root/'history.git'
+        subprocess.run(['git','init','-q','--separate-git-dir',self.history,self.game],check=True)
+
+    def test_golden(self):
+        from tools.install_hooks import install
+        self.assertTrue((self.game/'.git').is_file())
+        path = install(self.game)
+        self.assertEqual(path.resolve(),(self.history/'hooks/post-commit').resolve())
+        self.assertTrue(path.is_file())
+
+    def test_broken_twin(self):
+        from tools.install_hooks import install
+        shared = self.root/'shared'
+        shared.mkdir()
+        existing = shared/'post-commit'
+        existing.write_text('keep')
+        s.git(self.game,'config','--local','core.hooksPath',shared.as_posix())
+        with self.assertRaises(ValueError):
+            install(self.game)
+        self.assertEqual(existing.read_text(),'keep')

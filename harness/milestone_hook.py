@@ -82,14 +82,14 @@ def process(root, mode, folder, scope):
     data = dict(mode=mode, blocked=blocked, queued=queued, doctor=report,
                 summary=upgrade.stdout.splitlines(), errors=(upgrade.stderr+check.stderr)[-1000:])
     if report.get('counts',{}).get('local_lessons'):
-        queued = data['queued'] = True
-    if queued or blocked or mode == 'final':
+        data['pending_harvest'] = report['counts']['local_lessons']
+    if queued or blocked or mode == 'final' or data.get('pending_harvest'):
         path = folder / (scope + '-' + mode + '.json')
         temp = path.with_suffix(f'.{os.getpid()}.tmp')
         temp.write_text(json.dumps(data, indent=2), encoding='utf8')
         temp.replace(path)
         print('Game knowledge', mode, 'BLOCKED' if blocked else 'review')
-        print('Retrain candidates', 'queued' if queued else 'no new queue',
+        print('Retrain candidates', 'queued' if queued else 'no new queue', 'pending harvest',data.get('pending_harvest',0),
               ','.join(sorted({i['code'] for i in report.get('issues',[]) if i['level'] != 'WARN'}))[:160])
         print('Curator report', path)
 

@@ -78,8 +78,16 @@ def validate(link):
         if profile.get('id')!=name:
             raise ValueError('profile mismatch')
         engine = profile.get('project',{}).get('engine','').lower()
-        if engine.startswith(('ue','unreal')) and link['engine']!='ue5':
-            raise ValueError('profile engine mismatch')
+        styles = set(profile.get('styles',[])) & set(spec['styles'])
+        if styles and link['style'] not in styles:
+            raise ValueError('profile style mismatch')
+        if engine:
+            target = 'ue5' if engine.startswith(('ue','unreal')) else engine.split()[0]
+            if target != link['engine']:
+                raise ValueError('profile engine mismatch')
+            version = re.search(r'\d+\.\d+',engine)
+            if version and link['version'].split('.')[:2]!=version[0].split('.'):
+                raise ValueError('profile version mismatch')
     return link
 
 
@@ -103,6 +111,12 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def needs_cpp(link,task=''):
+    return 'c++' in link['implementation'].lower() or (
+        link['engine']=='ue5' and ('netcode' in link['roles'] or bool(re.search(
+            r'c\+\+|multiplayer|netcode|replication',link['implementation']+' '+task,re.I))))
+
+
 def applicable(link, task):
     spec = read(H/'studio.json')
     out = ['## Studio charter', *spec['universal']]
@@ -110,8 +124,7 @@ def applicable(link, task):
         out += [f"{link['engine']} {link['version']} / {link['style']} / {link['genre']} / {link['perspective']} / {link['implementation']}",
                 spec['engines'][link['engine']],spec['styles'][link['style']]]
         out.extend(role+' — '+spec['roles'][role] for role in link['roles'])
-        if link['engine']=='ue5' and ('netcode' in link['roles'] or re.search(
-                r'c\+\+|multiplayer|netcode|replication',link['implementation']+' '+task,re.I)):
+        if link['engine']=='ue5' and needs_cpp(link,task):
             out.append(OVERLAY.read_text(encoding='utf8'))
     for row in read(RULES):
         if row['scope'] in scopes(link) and row.get('status')=='verified':
@@ -199,6 +212,14 @@ def verify_pair(row):
     import unittest
     if not valid_proof(row):
         raise ValueError('stale proof')
+    import importlib
+    import sys
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0,str(ROOT))
+    module,name = row['suite'].rsplit('.',1)
+    case = getattr(importlib.import_module(module),name,None)
+    if getattr(case,'verified_rule',None)!=(row['scope'],row['rule']):
+        raise ValueError('suite must explicitly declare this exact scope and reviewed rule')
     loader = unittest.TestLoader()
     tests = loader.loadTestsFromNames([row['suite']+'.test_golden',row['suite']+'.test_broken_twin'])
     result = unittest.TextTestRunner().run(tests)

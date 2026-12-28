@@ -52,7 +52,7 @@ def grade(root):
         require(data['alpha'] in ('opaque','masked') or
                 (data['alpha']=='translucent' and data['surface'] in ('glass','water','soft_vfx')),
                 'unjustified translucency')
-    if 'c++' in link['implementation'].lower():
+    if studio.needs_cpp(link):
         build = file(data['build_log'])
         assets.append(build)
         result = studio.read(build)

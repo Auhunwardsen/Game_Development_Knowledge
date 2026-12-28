@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "ef868b9315dc1b84ba6410e64abb1a18a2317de0a82867d4f54b92a89f3f4459",
+    "scope": "universal",
+    "rule": "Resolve the post-commit hook through Git and reject shared hook paths outside the repository metadata.",
+    "suite": "tests.test_studio.HookLocation",
+    "status": "verified",
+    "proof": "216f018b0341d6f737b52b90cbca13e7caf525e627a09a71731b4b8fdbaaf11a"
+  }
+]

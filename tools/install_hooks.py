@@ -26,11 +26,15 @@ def install(project, profile=None):
         git('config','--local','gameknowledge.profile',profile)
     dest.parent.mkdir(parents=True, exist_ok=True)
     old = dest.read_bytes() if dest.exists() else b''
-    if MARK in old:
-        return dest
+    suffix = b''
     original = dest.with_name('post-commit.before-game-knowledge')
     prefix = b'#!/bin/sh\n'
-    if old:
+    if MARK in old:
+        prefix, _, section = old.partition(MARK+b'\n')
+        invocation, _, suffix = section.partition(b'\n')
+        if not prefix or b'milestone_hook.py' not in invocation or MARK in suffix:
+            raise ValueError('unexpected managed hook format, preserving existing hook')
+    elif old:
         # An early exit or non-shell interpreter must not swallow the new hook.
         if old.startswith((b'#!/bin/sh\n', b'#!/bin/bash\n')) and b'exit' not in old and b'exec ' not in old:
             prefix = old + b'\n'
@@ -39,8 +43,11 @@ def install(project, profile=None):
                 out.write(old)
             original.chmod(0o755)
             prefix += (shlex.quote(original.as_posix()) + ' "$@"\n').encode()
-    args = [Path(sys.executable).as_posix(), HOOK.as_posix(), '--project-dir', project.as_posix()]
+    args = [Path(sys.executable).as_posix(), '-B', HOOK.as_posix(), '--project-dir', project.as_posix()]
     body = prefix + MARK + b'\n' + (shlex.join(args) + ' || :\n').encode()
+    body += suffix
+    if body == old:
+        return dest
     temp = dest.with_suffix('.installing')
     with temp.open('xb') as out:
         out.write(body)
