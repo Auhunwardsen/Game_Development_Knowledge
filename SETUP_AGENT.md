@@ -39,3 +39,19 @@ Start a fresh session in a game folder and ask:
 > Using the Game Development Harness, name its three rule layers, the default grading mode, and where one game's choices are stored.
 
 Expected: A hard, B craft, C look; `shipping`, unless the game's profile sets `default_mode`; `harness/profiles/<project>.json`. If the agent cannot answer, check the path in step 2.
+
+## Post-Game Brain Upgrade
+
+After a milestone or game, run this from a curator branch with AGENT_ROLE set to retrain-curator.
+
+    python3 harness/brain_upgrade.py --project <profile-or-project-directory>
+
+Omit --project for all hub notes. Tag evidence.py add with --domain and --project-profile. A directory adds structured evidence.jsonl, harness/evidence.jsonl and retrain_candidates.jsonl logs. Use the evidence note fields with kind real_failure or false_positive_grader. Mark only transferable local failures with "reusable": true. Leave private details in the game. Use status rejected or stale to exclude a record.
+
+Two distinct assets or incident_id values with the same domain, kind and normalized root_cause qualify. Use seen for an aggregate count. --min-strikes raises the threshold. --force repeats the gate without lowering it. Unchanged inputs return UP_TO_DATE. Changed retrieval tasks trigger context.py --learn.
+
+Review pending_candidates.json by scope and domain. Match the IDs to the local output before proposing a lesson. Keep raw notes private. No candidate grants approval or promotes itself.
+
+## Visual review
+
+Run python3 tools/gate.py --approval visual_approval.json --asset <asset> --asset STYLE_GUIDE.md <nine ordered PNG paths>. Use --expected for another view count. Keep the package in the project. After viewing those exact files, a human records {"status":"approved","human":true,"reviewer":"<name>","asset_hash":"<printed SHA-256>"} in the project. Review the saved files with the same command. Replacing any input invalidates the record. The record is a human attestation and does not authenticate the author.

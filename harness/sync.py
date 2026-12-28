@@ -20,6 +20,9 @@ def checks():
  bad=[]
  for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py'],['harness/gate.py']):
   r=subprocess.run([sys.executable,*c],cwd=R,capture_output=True,text=True,errors='replace')
+  if c[0]=='-m':
+   for line in r.stderr.splitlines():
+    if line.startswith(('Ran ', 'OK', 'FAILED', 'FAIL:', 'ERROR:')):print(line[:220],flush=True)
   if r.returncode:bad.append(' '.join(c));L=(r.stdout+r.stderr).splitlines();print('failed:',' '.join(c),*([l[:300] for l in L if re.match(r'(FAIL|ERROR)\b|\w*(Error|Exception):',l)] or L[-5:])[:10],sep='\n  ',flush=True) # say which test failed, so a chance failure can be traced
  return bad
 def main(a):

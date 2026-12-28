@@ -36,7 +36,6 @@ class Index:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [(s.ids[j],o[j]) for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
-def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
 class Everyday:
  """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
  def __init__(s,x,d,skip=()):
@@ -77,9 +76,49 @@ def references(q,n=4):
   for i,t in enumerate(T):
    for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
  return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
-def pack(q,n=8,refs=4):
+def profile_terms(name):
+ if not re.fullmatch(r'[A-Za-z0-9_-]+',name):raise ValueError('invalid profile')
+ path=H/'profiles'/(name+'.json')
+ if not path.is_file():raise ValueError('unknown profile '+name)
+ data=json.loads(path.read_text(encoding='utf8'))
+ if data.get('id')!=name:raise ValueError('profile ID mismatch')
+ fields={**data,**data.get('project',{})}
+ return ' '.join(str(item) for key in ('engine','genre','pipeline','style','styles','combat','description')
+                 for val in [fields.get(key,[])] for item in (val if isinstance(val,list) else [val]))
+
+def project_context(directory):
+ root=pathlib.Path(directory)
+ if not root.is_dir():raise ValueError('invalid project directory')
+ lines=['## Project context (local data only)']
+ style=root/'STYLE_GUIDE.md'
+ if style.is_file():
+  skip=False
+  for line in style.read_text(encoding='utf-8-sig').splitlines():
+   inactive=bool(re.search(r'\b(rejected|stale)\b',line,re.I))
+   if line.startswith('#'):skip=inactive
+   if line.strip() and not skip and not inactive:lines.append(line)
+ for file in ('approvals.json','visual_approval.json','ArtSource/Staging/jobs.json'):
+  path=root/file
+  if not path.is_file():continue
+  data=json.loads(path.read_text(encoding='utf-8-sig'))
+  if isinstance(data,dict):data=data.get('approvals',data.get('jobs',[data]))
+  for entry in data:
+   if not isinstance(entry,dict) or entry.get('stale') or entry.get('rejected'):continue
+   if any(str(entry.get(k,'')).lower().strip() in ('stale','rejected') for k in ('stage','state','status','approval')):continue
+   if file.endswith('jobs.json') and entry.get('status')!='approved':continue
+   if 'prompt' in entry and entry.get('status')!='approved':continue
+   lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
+ return lines
+
+def pack(q,n=8,refs=4,profile=None,project_dir=None):
+ title=q;header=[]
+ if profile:
+  terms=profile_terms(profile)
+  header=['## Active Profile',profile+' '+terms,'']
+  q=' '.join([q]*3+[terms])
+ if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
- x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
+ x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {title}','',*header]
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
@@ -98,11 +137,21 @@ def learn():
  best=max(C,key=lambda w:(sum(score(x,S['val'],w)),mr(S['val'],w)))
  def old(q): # the previous way: concepts containing every word of the request
   z=q.lower().split();return [i for i in x.ids if all(k in i.replace('-',' ') for k in z)][:8]
- T=S['test'];new=score(x,T,best);base=score(x,T,flat);prev=[int(any(i.endswith('/'+g) for i in old(q) for g in G)) for q,G in T];r=dict(tasks={k:len(v) for k,v in S.items()},weights=best,validation=dict(learned=sum(score(x,S['val'],best)),equal_weights=sum(score(x,S['val'],flat)),of=len(S['val'])),sealed_test=dict(learned=sum(new),equal_weights=sum(base),previous_word_match=sum(prev),of=len(T)),learned_vs_previous=gate.better(prev,new),learned_vs_equal=gate.better(base,new))
+ T=S['test'];new=score(x,T,best);base=score(x,T,flat);prev=[int(any(i.endswith('/'+g) for i in old(q) for g in G)) for q,G in T];r=dict(tasks_sha256=hashlib.sha256((H/'retrieval_tasks.json').read_text(encoding='utf8').encode()).hexdigest(),tasks={k:len(v) for k,v in S.items()},weights=best,validation=dict(learned=sum(score(x,S['val'],best)),equal_weights=sum(score(x,S['val'],flat)),of=len(S['val'])),sealed_test=dict(learned=sum(new),equal_weights=sum(base),previous_word_match=sum(prev),of=len(T)),learned_vs_previous=gate.better(prev,new),learned_vs_equal=gate.better(base,new))
  ok=r['learned_vs_equal']['fixed']>=r['learned_vs_equal']['broke'] and r['learned_vs_equal']['p']<.05;r['learned_weights_adopted']=ok
  if not ok:r['weights']=flat
  r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
 if __name__=='__main__':
- a=sys.argv[1:]
- if a==['--learn']:learn()
- else:n=int(a[a.index('-n')+1]) if '-n' in a else 8;print(pack(a[0],n))
+ import argparse
+ parser=argparse.ArgumentParser()
+ mode=parser.add_mutually_exclusive_group(required=True)
+ mode.add_argument('task',nargs='?')
+ mode.add_argument('--learn',action='store_true')
+ parser.add_argument('-n',type=int,default=8)
+ parser.add_argument('--profile')
+ parser.add_argument('--project-dir')
+ args=parser.parse_args()
+ if args.learn:learn()
+ else:
+  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir))
+  except (OSError,ValueError) as exc:parser.error(str(exc))

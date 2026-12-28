@@ -22,7 +22,7 @@ def two_groups(a,na,b,nb):
  """Fisher exact, one-sided: is a/na higher than b/nb? For agents working with and without the context pack."""
  t=a+b;return sum(math.comb(na,k)*math.comb(nb,t-k) for k in range(a,min(na,t)+1) if t-k<=nb)/math.comb(na+nb,t)
 CURATOR=('training/','harness/','docs/RUN_LOG.md','docs/SCIENTIFIC_EVIDENCE.md','docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/LEARNING_SCOPE.md','skills/game-development-systems/references/full-skill-tree.json','skills/game-development-systems/references/full-training-suite.md','skills/game-development-systems/scripts/suite_gate.py')
-WORKERS=('game-specialist','asset-toolchain','human-animation')
+WORKERS=('game-specialist','asset-toolchain','human-animation','technical-artist')
 def boundary(role,files):
  """Files this role may not change. Same limits as agents/roles/*.md."""
  if role in (None,'','retrain-curator'):return []
@@ -45,7 +45,7 @@ def layers(lessons,graders):
  """Craft learned from reference models (layer B) advises. It never becomes a limit in a grader."""
  b=[l['id'] for l in lessons if l.get('layer')=='B'];o=[f'{i} is craft advice but {f} uses it' for i in b for f,t in graders.items() if i in t]
  return o+[f"{l['id']} is craft advice without a source" for l in lessons if l.get('layer')=='B' and not l.get('came_from')]
-MINERS=('harness/evidence.py','harness/ablate.py','harness/datasets/extract_blender.py','harness/datasets/fetch_cc0.py')
+MINERS=('harness/brain_upgrade.py','harness/evidence.py','harness/ablate.py','harness/datasets/extract_blender.py','harness/datasets/fetch_cc0.py')
 def sealed(texts):return [f'{f} names a sealed file' for f,t in texts.items() if 'sealed_requests_' in t or 'benchmarks.json' in t and not f.endswith('evidence.py')]
 def changed(base=None,staged=False):
  import pathlib,subprocess
