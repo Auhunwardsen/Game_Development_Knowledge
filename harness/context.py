@@ -66,16 +66,60 @@ class Everyday:
 def everyday(x):
  p=H/'phrases.json';d=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
 def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
+def ref_words(text):
+ return words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',text))
+
+class ReferenceIndex:
+ """Same field weights as interactive retrieval, indexed once for bulk checks."""
+ def __init__(self):
+  self.rows=[]
+  self.postings=collections.defaultdict(list)
+  for file in sorted((H/'datasets/items').glob('*.jsonl')):
+   with file.open(encoding='utf8') as stream:
+    for line in stream:
+     self.rows.append(dict(json.loads(line),branch=file.stem))
+  if not self.rows or not (H/'reference_finder.json').exists():return
+  r=json.loads((H/'reference_finder.json').read_text(encoding='utf8'))
+  s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75)
+  for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),
+              ('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
+   docs=[ref_words(g(x)) for x in self.rows]
+   df=collections.Counter(w for t in docs for w in set(t))
+   avg=sum(map(len,docs))/len(docs) or 1
+   for i,t in enumerate(docs):
+    for w,k in collections.Counter(t).items():
+     score=s['w'][f]*math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/avg))
+     self.postings[w].append((i,score))
+
+ def rank(self,q,n=8):
+  import heapq
+  scores=collections.defaultdict(float)
+  for term in sorted(set(ref_words(q))):
+   for i,v in self.postings.get(term,()):scores[i]+=v
+  return [self.rows[i] for i in heapq.nsmallest(n,scores,key=lambda i:(-scores[i],self.rows[i]['id'])) if scores[i]>0]
+
 def references(q,n=4):
- """Entries from the checked example set, ranked with the settings that passed the held-out test."""
- p=H/'reference_finder.json';D=H/'datasets/items'
- if not p.exists() or not D.exists():return []
- r=json.loads(p.read_text(encoding='utf-8'));s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75);X=[json.loads(l) for f in sorted(D.glob('*.jsonl')) for l in f.read_text(encoding='utf-8').splitlines()];tk=lambda z:words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',z));Q=set(tk(q));o=[0.]*len(X)
- for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
-  T=[tk(g(x)) for x in X];df=collections.Counter(w for t in T for w in set(t)&Q);a=sum(map(len,T))/len(T)
-  for i,t in enumerate(T):
-   for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
- return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
+ return ReferenceIndex().rank(q,n) if n else []
+
+def dossiers(skill):
+ branch=skill.split('/')[1]
+ module,guide='game-development-systems','integration'
+ if branch=='rigging-and-animation':module,guide='human-animation','movement'
+ elif branch in ('application-toolchains','tools-and-content-pipeline','testing-release-and-operations'):
+  module,guide='game-creation-toolchain','workflows'
+ elif branch in ('geometry-and-asset-modeling','audio-and-music'):
+  module,guide='multimodal-modeling','mechanics'
+ paths=[f'skills/{module}/SKILL.md',f'skills/{module}/references/{guide}.md']
+ for slug in skill.split('/')[2:]:
+  if (R/'docs/domains'/f'{slug}.md').is_file():paths.append(f'docs/domains/{slug}.md')
+ return paths
+
+def lessons(book,q):
+ terms=set(words(q))
+ scored=sorted(((len(terms & set(words(l['when']+' '+l['do']))),l) for l in book
+                if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0])
+ return [(m,l) for m,l in scored if m>=2 and m>=.6*scored[0][0]]
+
 def profile_terms(name):
  if not re.fullmatch(r'[A-Za-z0-9_-]+',name):raise ValueError('invalid profile')
  path=H/'profiles'/(name+'.json')
@@ -110,7 +154,7 @@ def project_context(directory):
    lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
  return lines
 
-def pack(q,n=8,refs=4,profile=None,project_dir=None):
+def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  title=q;header=[]
  if profile:
   terms=profile_terms(profile)
@@ -118,7 +162,12 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None):
   q=' '.join([q]*3+[terms])
  if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
- x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {title}','',*header]
+ x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];L=lessons(x.P,q)
+ paths=list(dict.fromkeys(path for i in ids for path in dossiers(i)))
+ header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
+ if deep:
+  for i in ids:header.append(i+' -> '+', '.join(dossiers(i)))
+ o=[f'# Context for: {title}','',*header]
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
@@ -148,10 +197,11 @@ if __name__=='__main__':
  mode.add_argument('task',nargs='?')
  mode.add_argument('--learn',action='store_true')
  parser.add_argument('-n',type=int,default=8)
+ parser.add_argument('--deep',action='store_true')
  parser.add_argument('--profile')
  parser.add_argument('--project-dir')
  args=parser.parse_args()
  if args.learn:learn()
  else:
-  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir))
+  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir,deep=args.deep))
   except (OSError,ValueError) as exc:parser.error(str(exc))

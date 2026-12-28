@@ -94,7 +94,7 @@ def upgrade(project, threshold, force):
         raise ValueError('only retrain-curator may update the queue')
     if learn:
         subprocess.run([sys.executable,str(H/'context.py'),'--learn'],check=True,stdout=subprocess.DEVNULL)
-    subprocess.run([sys.executable,str(H/'gate.py')],check=True)
+    subprocess.run([sys.executable,str(H/'gate.py')],check=True,capture_output=True)
     if changed:
         if any(queue.values()):
             state[scope] = queue
@@ -110,12 +110,26 @@ def upgrade(project, threshold, force):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project')
+    parser.add_argument('--project-dir',type=Path)
+    parser.add_argument('--json',action='store_true')
     parser.add_argument('--min-strikes',type=int,default=2)
     parser.add_argument('--force',action='store_true')
     args = parser.parse_args()
     if args.min_strikes < 2:
         parser.error('min-strikes must be at least two')
     try:
-        sys.exit(upgrade(args.project,args.min_strikes,args.force))
+        import doctor, contextlib, io
+        directory = args.project_dir or (Path(args.project) if args.project and Path(args.project).is_dir() else None)
+        profile = args.project if args.project and not Path(args.project).exists() else None
+        result = doctor.audit(directory,profile)
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log):
+            status = upgrade(str(directory) if directory else args.project,args.min_strikes,args.force)
+        if args.json:
+            print(json.dumps(dict(doctor=result,upgrade=log.getvalue().splitlines()),sort_keys=True))
+        else:
+            print(log.getvalue().strip())
+            print('doctor',result['counts'],'issues',len(result['issues']))
+        sys.exit(status or int(not result['ok']))
     except (OSError,ValueError,subprocess.CalledProcessError) as exc:
         sys.exit(f'BLOCKED {exc}')

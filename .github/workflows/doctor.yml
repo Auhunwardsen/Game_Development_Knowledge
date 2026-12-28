@@ -1,0 +1,51 @@
+name: Harness doctor
+on:
+  push:
+    branches: [curator/two-tier-doctor]
+  pull_request:
+    types: [reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      AGENT_ROLE: retrain-curator
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install numpy scipy pillow imageio-ffmpeg
+      - name: Optional animation runtime
+        run: python3 -m pip install bpy || echo "BLOCKED bpy"
+      - name: Unit tests and broken twins
+        if: always()
+        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence
+      - name: Gate
+        if: always()
+        run: python3 harness/gate.py
+      - name: Live verification
+        if: always()
+        run: python3 harness/doctor.py --verify-skills --json > doctor.json
+      - name: Findings
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import collections,json
+          report=json.load(open('doctor.json'))
+          print(report['counts'])
+          print(collections.Counter(i['code'] for i in report['issues']))
+          for i in report['issues']:
+              if not i['code'].startswith('UNREACHABLE'): print(i)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doctor
+          path: doctor.json

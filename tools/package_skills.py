@@ -1,5 +1,5 @@
 """Package each skill folder as NAME.skill (zip). Omits host-specific agents/ metadata.
-Usage: package_skills.py OUTPUT_DIR | package_skills.py --sync     --sync copies the three mirrored files and rewrites docs/FULL_SKILL_TREE.md, all or nothing"""
+Usage: package_skills.py OUTPUT_DIR | package_skills.py --sync     --sync rewrites docs/FULL_SKILL_TREE.md, all or nothing"""
 import argparse,json,os,pathlib,re,sys,zipfile
 R=pathlib.Path(__file__).resolve().parent.parent
 def tree_page(t):
@@ -12,9 +12,8 @@ def tree_page(t):
  walk(t['root'],0);return '\n'.join(L)+'\n'
 def sync():
  """Check the tree first, write every target to a temporary file, then swap them in, so a failure leaves nothing half done."""
- from audit_repository import MIRRORS
  sys.path.insert(0,str(R/'training/suite'));import suite_gate
- t=json.loads((R/'training/suite/tree.json').read_text());suite_gate.validate_tree(t);W={R/b:(R/a).read_bytes() for a,b in MIRRORS};W[R/'docs/FULL_SKILL_TREE.md']=tree_page(t).encode();T=[]
+ t=json.loads((R/'training/suite/tree.json').read_text());suite_gate.validate_tree(t);W={};W[R/'docs/FULL_SKILL_TREE.md']=tree_page(t).encode();T=[]
  try:
   for p,b in W.items():
    if p.exists() and p.read_bytes()==b:continue
@@ -28,6 +27,11 @@ def sync():
  finally:
   for q,_ in T:q.unlink(missing_ok=True)
  return [str(p.relative_to(R)) for _,p in T]
+EXPORTS=(('training/suite/tree.json','skills/game-development-systems/references/full-skill-tree.json'),('training/suite/README.md','skills/game-development-systems/references/full-training-suite.md'),('training/suite/suite_gate.py','skills/game-development-systems/scripts/suite_gate.py'))
+def write_exports(z,prefix):
+ for src,dst in EXPORTS:
+  z.write(R/src,prefix+dst.removeprefix('skills/'))
+
 def package(out):
  out=pathlib.Path(out).resolve();out.mkdir(parents=True,exist_ok=True);made=[]
  for d in sorted((R/'skills').iterdir()):
@@ -38,6 +42,7 @@ def package(out):
    if not (d/link).is_file():raise ValueError('broken link in '+d.name+': '+link)
   dest=out/(d.name+'.skill')
   with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
+   if d.name=="game-development-systems":write_exports(z,"")
    for f in sorted(d.rglob('*')):
     r=f.relative_to(d)
     if f.is_file() and r.parts[0]!='agents' and '__pycache__' not in r.parts:z.write(f,pathlib.Path(d.name)/r)
@@ -47,6 +52,7 @@ def package_combined(out):
  """One installable skill holding every module. Module SKILL.md files become GUIDE.md so only one SKILL.md exists."""
  out=pathlib.Path(out).resolve();out.mkdir(parents=True,exist_ok=True);n='game-development-suite';dest=out/(n+'.skill')
  with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
+  write_exports(z,n+'/modules/')
   z.write(R/'skills-combined/SKILL.md',n+'/SKILL.md')
   for d in sorted((R/'skills').iterdir()):
    for f in sorted(d.rglob('*')):
