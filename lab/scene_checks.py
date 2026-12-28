@@ -106,6 +106,34 @@ def rings(r):
    joints=max(abs(y[i]-coarse(x[i])) for c in cams for x,y in[ring(c,snap)] for i in(0,-1));return still and joints<1e-9
   good+=steady(True);bad+=steady(False)
  return good==N,bad==N,dict(cases=N,still_and_joined_when_snapped=int(good),when_sliding=int(bad))
+def leap(r,fault=None):
+ """A short leap, then a heavy swing at chest height, 60 fps, 1.8 m tall. Everything obeys physics unless one fault is asked for."""
+ dt=1/60;air=int(r.integers(16,26));turn=int(r.integers(20,28));rest=30;a=20;b=a+air;s=b+20;e=s+turn;n=e+rest;L=r.uniform(1.1,1.4);side=int(r.choice([-1,1]));ease=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
+ g=9.81*(.35 if fault=='gravity' else 1);F=[]
+ for i in range(n):
+  t=(i-a)*dt;z=max(0,g/2*t*(air*dt-t)) if a<=i<=b else 0.;ang=side*(-1.7+3.4*ease((i-s)/turn))
+  if fault=='weight' and i>s+.7*turn:ang=side*(-1.7+3.4*ease(.7))
+  hand=np.r_[.45*np.cos(.5*ang),.45*np.sin(.5*ang),1.2+z];tip=hand+L*np.r_[np.cos(ang),np.sin(ang),0];feet={k:np.r_[0,y,z] for k,y in dict(left=.25,right=-.25).items()};com=np.r_[.03,0,1.+z];bodyx=0.
+  if fault=='footing' and i>=s:feet['left']=feet['left']+np.r_[.2*ease((i-s)/turn),0,0]
+  if fault=='balance' and i>=s:com=com+np.r_[.6*ease((i-s)/turn),0,0]
+  if fault=='solid' and i>=s:bodyx=.75
+  F.append(dict(source=hand.tolist(),object=hand.tolist(),tip=tip.tolist(),com=com.tolist(),root=[0,0,float(z)],parts=dict(torso=[[bodyx,0,.95+z],[bodyx,0,1.45+z],.15],head=[[bodyx,0,1.6+z],[bodyx,0,1.7+z],.1],left_leg=[[0,.12,.9+z],[0,.25,.08+z],.07],right_leg=[[0,-.12,.9+z],[0,-.25,.08+z],.07]),feet={k:dict(at=v.tolist(),planted=not a<i<b) for k,v in feet.items()}))
+ hit=(s+e)//2
+ for f in F:f['target']=F[hit]['tip']
+ c=dict(fps=60,height=1.8,frames=F,events=dict(start=0,contact=hit,end=n-1),cues={k:dict(event='contact',frame=hit) for k in('effect','sound','camera','damage')},after='returns',target_radius=.2,body=dict(up=2,ground=0,height_m=1.8,weapon=dict(mass_kg=float(r.uniform(2,4)),length_m=float(L),radius=.03)))
+ for f in F[e:]:f['source']=f['object']=F[-1]['object']
+ # the hand comes home so that the chain itself holds
+ back=np.array(F[0]['source'])-F[-1]['source']
+ for i in range(e,n):k=ease((i-e)/(rest-6));[F[i].update({q:(np.array(F[i][q])+back*k).tolist()}) for q in('source','object','tip')]
+ return c
+def physical(r):
+ """The same leap and swing, correct or with one body fault. The body checks must name the fault; the seven links alone call every one of them fine."""
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import attack_chain as t
+ clean=named=blind=total=0
+ for _ in range(N//4):
+  c=leap(r);clean+=not t.check(c) and t.body(c)==({},{})
+  for k in t.BODY:c=leap(r,k);total+=1;named+=k in t.body(c)[0];blind+=not t.check(c)
+ return clean==N//4 and named==total,blind==0,dict(correct_moves_passed=clean,broken_moves=total,fault_named=named,called_fine_by_the_links_alone=blind)
 def areas(r):
  """A random fight that has room, then one thing goes wrong. tools/battle_area.py must name it. Judging by free floor alone does not notice."""
  sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import battle_area as t
@@ -138,7 +166,7 @@ def figures(r):
   hue=r.uniform(0,6.28);L=r.uniform(35,60);same=i%2==0;a=paint(L,hue);b=paint(L if same else L-r.uniform(22,30),hue+np.pi);pic=np.where(mask[...,None],a,b);kinds={k for k,_ in t.picture(pic,mask)[0]}
   right+=('outline' in kinds)==same;color+=(np.linalg.norm(a-b)<.15)==same
  return right==n,color==n,dict(cases=n,right_by_lightness=right,right_by_color=int(color))
-CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain,terrain_rings_snap_and_morph=rings,a_battle_area_has_room_and_a_view=areas,fighters_stand_out_in_gray=figures)
+CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain,terrain_rings_snap_and_morph=rings,an_attack_obeys_the_body=physical,a_battle_area_has_room_and_a_view=areas,fighters_stand_out_in_gray=figures)
 def main(out,seed=1):
  rep={}
  for i,(k,f) in enumerate(CHECKS.items()):a,b,x=f(np.random.default_rng([seed,i]));rep[k]=dict(recommended=bool(a),wrong_way=bool(b),measured=x);print('PASS' if a and not b else 'FAIL',k,x)

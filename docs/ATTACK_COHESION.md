@@ -22,12 +22,34 @@ Write one line per link. A link without an answer is not ready to animate.
 - A flat sprite has no bones. Store the source point and the grip by hand for each frame.
 
 ## Check frame by frame
-1. Export the positions for each frame and run `python3 tools/attack_chain.py CLIP.json`. It names the broken link and frame.
+1. Export the positions for each frame, with body parts, feet, center of mass and both hands, and run `python3 tools/attack_chain.py CLIP.json`. It names the broken link or body fault and the frame.
 2. Make a strip with frames before and after release and contact, at the size the player sees. Mark source, object and target.
 3. Look at the strip: can someone who does not know the move point to where it starts, where it leaves, and where it lands?
 4. Play it at full speed with sound, then with the camera moving. Repeat at 30 and 120 fps and from the other side.
 5. Interrupt it before release, in flight and at contact.
 
-The limits in the tool (3% of body height, 35 ms, 60 degrees) are starting values chosen here, not research results. Passing means the chain is unbroken. It does not mean the move is good.
+## The body must obey collision, gravity and weight
+The seven links can all hold while the move still looks wrong: a blade cuts through the hip, a foot slides, a leap floats, a heavy sword stops like paper. So the tool checks the body too. Without the data it says `NOT CHECKED` and the move is not finished.
+
+| Check | Fails when | Where the limit comes from |
+|---|---|---|
+| Solid | The held weapon goes more than 1% of body height into a body part, cloak or the floor, or a part goes into the floor or a part it is paired with | Starting value. Viewers miss some shallow, short overlaps, more so between moving people ([164 people](https://stuvel.eu/files/publication/CAV1728-Perception_of_collisions_between_virtual_characters.pdf)), but a weapon crossing its own body is on screen in every use |
+| Footing | A planted foot slides, or leaves the floor, by more than 2 cm | People saw sliding of 2.1 cm, less in some views ([footskate study](https://mprazak.info/assets/sca2011.pdf)) |
+| Balance | The center of mass, moved ahead by its speed, stays outside the feet for over half a second or at the end | Balance rule from `cinematic-stunts/balance`; the half second is a starting value |
+| Gravity | In the air the body falls more than 25% faster or slower than the set gravity | People notice wrong gravity more on a person than on a ball, and too little more than too much ([41 people](https://www.cs.cmu.edu/~psar/papers/eg08.pdf)); 25% is a starting value |
+| Weight | The weapon turns faster than a strong person could swing it, starts or stops at once, or still swings on the last frame | Swing speed falls with inertia to the power of about 0.25 to 0.28, measured on bats, rods and clubs ([Cross and Nathan](https://baseball.physics.illinois.edu/jwuk_jst_88_web.pdf)). The ceiling comes from strong baseball batters |
+
+A style may bend these on purpose: set `gravity` or `strength` in the clip and say why in the design. Never widen them to make a bad move pass.
+
+What the numbers cannot see, so look for it frame by frame:
+- The legs and hips start the swing, the arms follow, and the tip comes last. A heavy blade trails the hands while speeding up.
+- A heavy weapon takes longer to recover than to strike, passes its end point a little and then settles.
+- The hit changes the motion: the weapon slows, bounces or drags, and the body feels it.
+- Cloth, hair and straps arrive late and settle after the body.
+- Compare with filmed reference of a person swinging something of that weight and length. Film it yourself if nothing fits.
+
+**A pass is not approval.** It means these faults were not found. Whether the move has a theme, fits the character and looks good is judged by a person, against the approved style guide.
+
+Limits without a source (3% of body height, 35 ms, 60 degrees) are starting values chosen here. The weapon must touch on a drawn frame, so make the lead-in a whole number of frames.
 
 Related skills: `attachment-points`, `fictional-equip-and-holster`, `windup-and-recovery`, `virtual-effects-synchronization`, `interruption`.

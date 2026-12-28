@@ -67,4 +67,39 @@ class AttackChain(unittest.TestCase):
    with self.subTest(name):
     c=copy.deepcopy(self.clip());change(c)
     with self.assertRaises(ValueError):t.check(c)
+ def test_two_handed_weapon(self):
+  c=self.clip()
+  for f in c['frames'][:4]:f['second']=f['second_grip']=[f['source'][0],.2,1.]
+  self.assertEqual(t.check(c),{});c['frames'][2]['second']=[.2,.5,1.];self.assertEqual(set(t.check(c)),{'grip'})
+ def test_held_weapon_hits_on_a_drawn_frame(self):
+  c=self.clip();del c['events']['release'];c['after']='returns';c['target_radius']=0
+  for i,f in enumerate(c['frames']):f['source']=f['object']=[0,0,1.];f['tip']=[1,.4*(i-7.5),1.];f['target']=[1,0,1.]
+  c['height']=1;self.assertEqual(set(t.check(c)),{'contact'})
+class Body(unittest.TestCase):
+ """scene_checks.py breaks each body check on random swings. These are the edges."""
+ def clip(self):sys.path.insert(0,str(root/'lab'));import numpy,scene_checks;return scene_checks.leap(numpy.random.default_rng(3))
+ def test_missing_data_is_not_a_pass(self):
+  c=self.clip();del c['body'];self.assertEqual(set(t.body(c)[1]),set(t.BODY));c=self.clip()
+  for f in c['frames']:del f['com']
+  self.assertEqual(set(t.body(c)[1]),{'balance','gravity'})
+  with tempfile.TemporaryDirectory() as d:
+   p=pathlib.Path(d)/'c.json'
+   for x,code,word in((c,1,'NOT FINISHED'),(self.clip(),0,'A person still has to judge')):
+    p.write_text(json.dumps(x))
+    with contextlib.redirect_stdout(io.StringIO()) as o:self.assertEqual(t.main([str(p)]),code)
+    self.assertIn(word,o.getvalue())
+ def test_pixels_with_y_down(self):
+  c=self.clip();c['height']*=100;c['target_radius']*=100;c['body'].update(up_sign=-1,ground=500);c['body']['weapon']['radius']*=100;f=lambda p:[p[0]*100,p[1]*100,500-p[2]*100]
+  for x in c['frames']:
+   for k in('source','object','tip','target','com','root'):x[k]=f(x[k])
+   x['parts']={k:[f(a),f(b),r*100] for k,(a,b,r) in x['parts'].items()}
+   for v in x['feet'].values():v['at']=f(v['at'])
+  self.assertEqual((t.check(c),t.body(c)),({},({},{})))
+ def test_overlap_needs_a_reason(self):
+  c=self.clip()
+  for f in c['frames']:f['parts']['cloak']=[f['object'],f['tip'],.05]
+  self.assertIn('solid',t.body(c)[0]);c['body']['overlaps']={'cloak':'the sleeve is part of the weapon arm'};self.assertEqual(t.body(c),({},{}));c['body']['pairs']=[['torso','head']]
+  for f in c['frames']:f['parts']['head'][0][2]-=.3
+  self.assertIn('solid',t.body(c)[0])
+ def test_too_fast_for_the_weight(self):c=self.clip();c['body']['weapon']['mass_kg']=60;self.assertIn('weight',t.body(c)[0])
 if __name__=='__main__':unittest.main()
