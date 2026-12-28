@@ -8,7 +8,7 @@ Evidence: **[D]** a developer, talk or article says so (linked), **[J]** judgmen
 1. List the longest attack, the widest pose, the largest enemy and every camera. The floor follows from these. No source gives a size that fits every game: *God of War* (2018) also began with the question how large the area must be for everything else the fight needs. [D] ([Santa Monica Studio](https://blog.playstation.com/2018/08/16/fighting-a-god-behind-the-scenes-of-god-of-wars-first-boss-battle/))
 2. Keep the ground that attacks cross flat, empty and clearly bordered. Developers complain most about waist-high objects that cut an attack short. Faster movement needs more room. [D] ([melee level design](https://gamedeveloper.com/design/level-design-for-melee-combat-systems))
 3. Detail belongs at the edges and behind the fighters. [J] The same studio tested how dense breakable trees and rocks could get before they got in the way. [D]
-4. Check for a blocked path or camera with `tools/battle_area.py layout`. [T]
+4. Check for a blocked path or camera, and for scenery that goes into other scenery, with `tools/battle_area.py layout`. It compares boxes; test the final models with their real meshes. [T]
 
 **Give the place one job in the fight.** An area that could be swapped for any other adds nothing. Pick one main idea: [J]
 

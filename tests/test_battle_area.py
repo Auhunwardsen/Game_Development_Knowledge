@@ -19,6 +19,11 @@ class Layout(unittest.TestCase):
  def test_a_thin_post_before_the_camera_is_allowed(self):self.assertEqual(self.kinds(self.box([-2.45,-3,0],[-2.4,-2.9,5])),set())
  def test_a_hidden_landmark_does_not_count(self):self.assertEqual(self.kinds(self.box([-6,4,0],[6,4.5,20])),{'landmark'})
  def test_a_fighter_behind_the_camera_is_out_of_frame(self):self.assertIn('frame',self.kinds(lambda A:A['cameras'][0].update(at=[0,0,2.2],look=[5,0,1.8])))
+ def test_props_that_clip_are_found(self):
+  post=self.box([4,2.5,0],[4.4,3.1,2]);self.assertEqual(self.kinds(post),{'clip'})
+  self.assertEqual(self.kinds(lambda A:(post(A),A.update(joined=[['extra','wall']]))),set())
+  self.assertEqual(self.kinds(self.box([4,2.5,0],[4.4,3,2])),set()) # touching is not clipping
+  self.assertEqual(self.kinds(lambda A:(post(A),A['props'][-1].update(name='wall'))),set())
  def test_corner_order_does_not_matter(self):self.assertEqual(self.kinds(lambda A:A['floor'].reverse()),set())
  def test_units_do_not_matter(self):
   def grow(x):return [grow(v) for v in x] if isinstance(x,list) else x*100
@@ -27,7 +32,7 @@ class Layout(unittest.TestCase):
    for x in A[g]:x.update({k:grow(x[k]) for k in('feet','width','height','min','max','at','look') if k in x})
   self.assertEqual(t.layout(A),[])
  def test_unusable_layouts_are_refused(self):
-  for name,change in dict(nobody=lambda A:A['cameras'][0].update(shows=['ghost']),flat=lambda A:A['props'][0].update(max=[8,3,1]),same=lambda A:A['fighters'][1].update(name='hero'),no_attack=lambda A:A.update(attacks=[]),nan=lambda A:A['fighters'][0].update(feet=[float('nan'),0,0]),missing=lambda A:A['cameras'][0].pop('fov'),straight_down=lambda A:A['cameras'][0].update(at=[0,0,9],look=[0,0,0]),wide=lambda A:A['cameras'][0].update(fov=180)).items():
+  for name,change in dict(nobody=lambda A:A['cameras'][0].update(shows=['ghost']),flat=lambda A:A['props'][0].update(max=[8,3,1]),same=lambda A:A['fighters'][1].update(name='hero'),no_attack=lambda A:A.update(attacks=[]),nan=lambda A:A['fighters'][0].update(feet=[float('nan'),0,0]),missing=lambda A:A['cameras'][0].pop('fov'),straight_down=lambda A:A['cameras'][0].update(at=[0,0,9],look=[0,0,0]),wide=lambda A:A['cameras'][0].update(fov=180),joined_to_nothing=lambda A:A.update(joined=[['wall','ghost']])).items():
    with self.subTest(name),self.assertRaises(ValueError):self.kinds(change)
  def test_command_line(self):
   def run(*a):

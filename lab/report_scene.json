@@ -79,9 +79,9 @@
    "wrong_way": false,
    "measured": {
     "correct_areas_passed": 200,
-    "broken_areas": 1200,
-    "fault_named": 1200,
-    "free_floor_said_fine": 1200
+    "broken_areas": 1400,
+    "fault_named": 1400,
+    "free_floor_said_fine": 1400
    }
   },
   "fighters_stand_out_in_gray": {

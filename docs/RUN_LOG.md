@@ -4,9 +4,9 @@ Newest first. One entry per rerun, including runs that found nothing.
 ## 2026-12-28, world, level and battle area design (user request)
 - Twelve sources from developers and critics became `docs/WORLD_LEVEL_BATTLE_DESIGN.md`, and the user's template became `docs/ENVIRONMENT_BRIEF.md`. The sources were read through page summaries; most are experience, not studies.
 - Tree version 18, 5 more skills (13 in this version). Two have a check: `tools/battle_area.py` finds blocked attack paths and cameras in a layout, and fighters that do not separate in gray in a picture. Three about meaning stay drafts: the place's job in the fight, story in the place, hero props against clutter.
-- First real picture: in one boss fight screenshot with a hand-made mask the fighters passed (76% of the outline separates), but about two thirds of the brightest spots were off the fighters, on lamps, windows, candles and wet ground. The layout check has only run on simulated areas.
+- First real picture: in one boss fight screenshot with a hand-made mask the fighters passed (76% of the outline separates), but about two thirds of the brightest spots were off the fighters, on lamps, windows, candles and wet ground. The layout check then ran on three real block-outs. It passed one where a hanging stone cut into its post, so it now also reports props that go into each other.
 - Not a full curator run: no drills, exam rounds or examples. `learned/latest` was not moved.
-- Next: run the layout check on a real blockout, and show the three drafts to players.
+- Next: show the three drafts to players.
 
 ## 2026-12-28, mandatory skill check (user request)
 - All 844 skills were judged against one real boss fight. 318 matter to it, 75 of those are gaps and 163 were never checked. The rules existed; nothing forced anyone to look at them.

@@ -7,10 +7,13 @@ Exit 0 when nothing is wrong, 1 when something is, 2 when the input cannot be us
 LAYOUT.json, in one unit of your choice, Z up, floor at the height of each fighter's feet:
 {"floor": [[x,y], ...],                                                 outline of the ground that may be fought on, at least 3 corners
  "fighters": [{"name","feet":[x,y,z],"width","height"}],                width covers the widest idle pose, not the shoulders
- "props": [{"name","min":[x,y,z],"max":[x,y,z],"landmark":true}],       one box each; use several boxes for an arch. landmark is optional
+ "props": [{"name","min":[x,y,z],"max":[x,y,z],"landmark":true}],       one box each; an arch is several boxes with one name. landmark is optional
+ "joined": [[name,name], ...],                                          optional: props that are meant to go into each other, such as a post set in a wall
  "attacks": [{"name","from","to","width"}],                             the longest and widest ones; a straight path between two fighters
  "cameras": [{"name","at":[x,y,z],"look":[x,y,z],"fov","aspect","shows":[names]}]}   fov is the horizontal angle in degrees
 
+Props are compared as upright boxes, so a slanted or hollow one can be reported without touching: split it into smaller boxes with one name,
+or test the real meshes. Two props with one name are never compared with each other.
 A pass means that nothing is in the way. It does not say that the place is interesting, or that the fight is good.
 The limits below are starting values chosen here, not research results."""
 import json,math,pathlib,sys
@@ -18,6 +21,7 @@ import numpy as np
 STEP=.02      # attacks: ground bumps up to 2% of the smaller fighter's height are ignored
 SEEN=.8       # cameras: share of a fighter that must be visible
 MARGIN=.03    # cameras: free edge around every fighter, as a share of the picture
+CLIP=.005     # props: how deep one may sit in another, as a share of the smallest fighter's height
 OVERLAP=.25   # cameras: how much of the smaller fighter another one may cover
 OUTLINE=12    # picture: difference in lightness (0 to 100) that separates two areas
 SEPARATE=.6   # picture: share of the outline that must reach it
@@ -66,6 +70,7 @@ def load(D):
   P=[dict(name=x['name'],min=vec(x['min'],3,'min'),max=vec(x['max'],3,'max'),landmark=x.get('landmark') is True) for x in D.get('props',[])]
   A=[dict(name=x['name'],a=x['from'],b=x['to'],width=size(x['width'],'width')) for x in D['attacks']]
   C=[dict(name=x['name'],at=vec(x['at'],3,'at'),look=vec(x['look'],3,'look'),fov=size(x['fov'],'fov'),aspect=size(x['aspect'],'aspect'),shows=list(x['shows'])) for x in D['cameras']]
+  J={frozenset(x) for x in D.get('joined',[])}
  except (KeyError,TypeError) as e:raise ValueError(f'missing or unreadable: {e}') from e
  names=[f['name'] for f in F]
  if len(floor)<3 or len(F)<2 or not A or not C:raise ValueError('needs a floor of 3 corners, 2 fighters, 1 attack and 1 camera')
@@ -74,16 +79,23 @@ def load(D):
   if (p['max']<=p['min']).any():raise ValueError(f"{p['name']}: max must be larger than min")
  for n in [n for a in A for n in(a['a'],a['b'])]+[n for c in C for n in c['shows']]:
   if n not in names:raise ValueError(f'no fighter called {n}')
+ for x in J:
+  if len(x)!=2 or not x<={p['name'] for p in P}:raise ValueError(f'joined needs two different props that exist: {sorted(map(str,x))}')
  for a in A:
   if a['a']==a['b']:raise ValueError(f"{a['name']}: from and to are the same fighter")
  for c in C:
   if not c['fov']<180:raise ValueError(f"{c['name']}: fov must be under 180")
   if not c['shows']:raise ValueError(f"{c['name']}: shows nobody")
   if np.linalg.norm((c['look']-c['at'])[:2])<1e-9:raise ValueError(f"{c['name']}: looks straight up or down")
- return floor,{f['name']:f for f in F},P,A,C
+ return floor,{f['name']:f for f in F},P,A,C,J
 def layout(D):
  """Everything that is wrong, as (kind, sentence)."""
- floor,F,P,A,C=load(D);bad=[]
+ floor,F,P,A,C,J=load(D);bad=[];most=CLIP*min(f['height'] for f in F.values());deep={}
+ for i,p in enumerate(P):
+  for q in P[i+1:]:
+   k=tuple(sorted((p['name'],q['name'])));d=float((np.minimum(p['max'],q['max'])-np.maximum(p['min'],q['min'])).min())
+   if k[0]!=k[1] and frozenset(k) not in J and d>most:deep[k]=max(d,deep.get(k,0))
+ bad+=[('clip',f'{a} and {b} go into each other by {d:.3g}') for (a,b),d in deep.items()]
  for f in F.values():
   if not all(inside(f['feet'][:2]+f['width']/2*np.r_[math.cos(t),math.sin(t)],floor) for t in np.linspace(0,2*math.pi,16,False)):bad.append(('floor',f"{f['name']} does not fit on the floor"))
   r=np.r_[f['width'],f['width'],0]/2

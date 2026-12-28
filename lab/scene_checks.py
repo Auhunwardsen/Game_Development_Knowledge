@@ -144,13 +144,14 @@ def areas(r):
    props=[dict(name='wall',min=[-w,3,0],max=[w,3.5,1.]),dict(name='tower',min=[-1,8,0],max=[1,10,r.uniform(7,9)],landmark=True)],attacks=[dict(name='slam',**{'from':'boss','to':'hero'},width=1.2)],cameras=[dict(name='wide',at=[0,-k*1.3,2.2],look=[0,0,1.8],fov=60,aspect=16/9,shows=['hero','boss'])])
  for _ in range(N):
   D=fight();clean+=t.layout(D)==[];f=D['fighters'];x=float(r.uniform(-1,1));cam=D['cameras'][0]['at']
-  for kind in('floor','path','view','frame','overlap','landmark'):
+  for kind in('floor','path','view','frame','overlap','landmark','clip'):
    B=json.loads(json.dumps(D))
    if kind=='floor':B['floor']=[[-20,-3],[f[1]['feet'][0]+.6,-3],[f[1]['feet'][0]+.6,3],[-20,3]]
    elif kind=='path':B['props'].append(dict(name='crate',min=[x-.3,-.3,0],max=[x+.3,.3,.8]))
    elif kind=='view':m=(np.array(cam)*.4+np.array(f[0]['feet'])*.6);B['props'].append(dict(name='pillar',min=[m[0]-.5,m[1]-.2,0],max=[m[0]+.5,m[1]+.2,5]))
    elif kind=='frame':B['cameras'][0]['fov']=28
    elif kind=='overlap':B['cameras'][0].update(at=[-14,-.6,2.2],look=[0,0,1.5])
+   elif kind=='clip':B['props'].append(dict(name='stone',min=[x-.3,2.6,.2],max=[x+.3,3.05,.7]))
    else:B['props'][1]['landmark']=False
    total+=1;named+=kind in{k for k,_ in t.layout(B)};area=np.prod(np.ptp(np.array(B['floor']),axis=0));used=sum(np.prod(np.subtract(p['max'],p['min'])[:2]) for p in B['props'] if p['max'][1]<=3);space+=used/area<.1
  return clean==N and named==total,space<.5*total,dict(correct_areas_passed=clean,broken_areas=total,fault_named=named,free_floor_said_fine=int(space))
