@@ -1,0 +1,60 @@
+{
+ "seed": 1,
+ "checks": {
+  "every_part_reaches_the_ground": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 200,
+    "found_by_tracing": 200,
+    "found_by_overlap_check": 0
+   }
+  },
+  "no_two_surfaces_share_a_plane": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 200,
+    "steady_2_mm_apart": 200,
+    "steady_on_one_plane": 0
+   }
+  },
+  "each_character_has_its_own_sound": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "own_character_nearest": 1.0,
+    "one_recipe_for_all": 0.284
+   }
+  },
+  "contrast_against_the_brightest": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 200,
+    "right_by_brightest": 200,
+    "right_by_usual": 0
+   }
+  },
+  "no_skill_is_left_unjudged": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "cases": 20,
+    "found_by_gate": 20,
+    "found_by_checklist": 0
+   }
+  },
+  "an_attack_is_one_unbroken_chain": {
+   "recommended": true,
+   "wrong_way": false,
+   "measured": {
+    "correct_moves_passed": 200,
+    "broken_moves": 1200,
+    "link_named": 1200,
+    "seen_in_three_pictures": 400
+   }
+  }
+ },
+ "failures": []
+}

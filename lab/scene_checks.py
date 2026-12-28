@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Checks behind skills that came from a real boss fight. Each does the job the advised way and the common wrong way on random cases, and the wrong way must fail.
+Usage: python3 lab/scene_checks.py OUT.json [SEED]   Needs NumPy only. Everything is simulated: no engine runs, and nothing here proves that a scene or a sound is good."""
+import json,pathlib,sys
+import numpy as np
+N=200
+def support(r):
+ """Parts are boxes. Follow touching parts from the ground, and compare with a check that only looks for overlaps."""
+ ok=wrong=0
+ for _ in range(N):
+  # a tower with a lamp on an arm, all touching, and one more part that hangs in the air by 1 to 30 cm
+  boxes=[(np.r_[-5,-5,-1.],np.r_[5,5,0.])];top=0.
+  for _ in range(int(r.integers(2,6))):h=r.uniform(.3,1);boxes.append((np.r_[-.4,-.4,top],np.r_[.4,.4,top+h]));top+=h
+  boxes.append((np.r_[.4,-.1,top-.2],np.r_[1.2,.1,top-.1]));gap=r.uniform(.01,.3);loose=len(boxes);boxes.append((np.r_[1.0,-.1,top-.4-gap],np.r_[1.2,.1,top-.2-gap]))
+  between=lambda a,b:float(np.max(np.maximum(a[0]-b[1],b[0]-a[1]))) # over 0 is a gap, under 0 is how deep they overlap
+  seen,todo={0},[0]
+  while todo:
+   i=todo.pop();new=[j for j in range(len(boxes)) if j not in seen and between(boxes[i],boxes[j])<=.002];seen|=set(new);todo+=new
+  ok+=set(range(len(boxes)))-seen=={loose}
+  wrong+=any(between(boxes[loose],b)<-.002 for b in boxes[:loose]) # the overlap check reports the loose part
+ return ok==N,wrong==N,dict(cases=N,found_by_tracing=ok,found_by_overlap_check=wrong)
+def coplanar(r):
+ """Two surfaces cut into different triangles, 32-bit depth. One shares the wall's plane, the other sits 2 mm in front."""
+ def depth(shift,cut):
+  z=np.array([Z0,Z1,Z2],np.float32)-np.float32(shift);w=(W@cut).astype(np.float32);v=(np.linalg.inv(cut)@z.astype(np.float64)).astype(np.float32);return np.float32(.1)/(w*v).sum(1,dtype=np.float32)
+ good=bad=0
+ for _ in range(N):
+  Z0,Z1,Z2=r.uniform(3,30,3);W=r.dirichlet(np.ones(3),4000);cut=np.eye(3)+r.uniform(0,.3,(3,3));wall=depth(0,np.eye(3))
+  steady=lambda d:bool((d>wall).all() or (d<wall).all() or (d==wall).all()) # the same surface must win at every point
+  good+=steady(depth(.002,cut));bad+=steady(depth(0,cut))
+ return good==N,bad==N,dict(cases=N,steady_2_mm_apart=good,steady_on_one_plane=bad)
+def identity(r):
+ """Five takes for each of four characters, described by the level in eight bands and three timings. A take must be closest to a take of its own character."""
+ def own(spread):
+  hits=0
+  for _ in range(N):
+   base=r.normal(0,1,11);C=base+spread*r.normal(0,1,(4,11));X=(C[:,None]+.35*r.normal(0,1,(4,5,11))).reshape(20,11);who=np.repeat(np.arange(4),5);D=np.linalg.norm(X[:,None]-X[None],axis=2);np.fill_diagonal(D,np.inf);hits+=(who[D.argmin(1)]==who).mean()
+  return hits/N
+ a,b=own(1.5),own(.1);return a>=.9,b>=.9,dict(own_character_nearest=round(float(a),3),one_recipe_for_all=round(float(b),3))
+def contrast(r):
+ """Light text over a dark scene with a few lit windows: judge by the usual background or by the brightest one."""
+ ratio=lambda a,b:(max(a,b)+.05)/(min(a,b)+.05);missed=caught=0
+ for _ in range(N):
+  bg=r.uniform(.01,.06,400);bg[r.choice(400,20,False)]=r.uniform(.5,1,20);text=r.uniform(.5,.9);truth=min(ratio(text,b) for b in bg)>=4.5
+  missed+=int((ratio(text,np.median(bg))>=4.5)==truth);caught+=int((ratio(text,bg.max())>=4.5)==truth)
+ return caught==N,missed==N,dict(cases=N,right_by_brightest=caught,right_by_usual=missed)
+def verdicts(r):
+ """One skill is left out of an otherwise finished audit. The gate walks the whole tree; a plain checklist only looks at the lines it has."""
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import skill_gate as g
+ known=g.skills()[1];names=sorted(known);caught=missed=0
+ for _ in range(20):
+  V={p:dict(verdict='pass',why='seen in the test run',check='run the test again',checked_by='grader') for p in names};lost=names[int(r.integers(len(names)))];del V[lost];J=g.judge(dict(made_by='builder',verdicts=V),known)
+  caught+=[p for p in J if J[p][0]!='pass']==[lost];missed+=any(v['verdict']!='pass' for v in V.values())
+ return caught==20,missed==20,dict(cases=20,found_by_gate=caught,found_by_checklist=missed)
+def clip(r,kind):
+ """A thrown, cast, swung or returning move on random timing, already correct. 60 fps, body 1.8 m tall."""
+ rel,fly,rest=int(r.integers(24,40)),int(r.integers(14,30)),int(r.integers(30,45));hit=rel+fly;n=hit+rest+1;goal=np.r_[r.uniform(4,8),r.uniform(-1,1),1.2];home=np.r_[.2,0,1.];out=np.r_[.8,0,1.4];wind=np.r_[-.3,0,1.3]
+ ease=lambda t:t*t*(3-2*t);key=[(0,home),(rel-10,wind),(rel,out),(hit,out),(n-1,home)]
+ if kind=='swung':goal=np.r_[1.5,0,1.4];hit=rel;key=[(0,home),(rel-10,wind),(rel,out),(rel+4,out),(n-1,home)]
+ def hand(i):
+  for (a,p),(b,q) in zip(key,key[1:]):
+   if i<=b:return p+(q-p)*ease((i-a)/(b-a))
+ S=[hand(i) for i in range(n)];O=[]
+ for i in range(n):
+  if kind=='swung' or (i<=rel and kind!='cast') or i==rel:O.append(S[i])
+  elif i<rel:O.append(None)
+  elif i<=hit:O.append(out+(goal-out)*(i-rel)/(hit-rel))
+  elif kind=='returning':O.append(goal+(S[i]-goal)*min(1,(i-hit)/(rest*.8)))
+  else:O.append(None)
+ E=dict(start=0,contact=hit,end=n-1,**({} if kind=='swung' else dict(release=rel)));T=[dict(source=S[i].tolist(),object=None if O[i] is None else O[i].tolist(),target=goal.tolist(),**(dict(tip=(S[i]+np.r_[.7,0,0]).tolist()) if kind=='swung' else {})) for i in range(n)]
+ return dict(fps=60,height=1.8,frames=T,events=E,cues=dict(effect=dict(event='contact',frame=hit+1),sound=dict(event='contact',frame=hit),camera=dict(event='contact',frame=hit+1),damage=dict(event='contact',frame=hit)),after='returns' if kind in('swung','returning') else 'gone',target_radius=.3)
+def broken(r,c,link):
+ """Break exactly one link of a correct move."""
+ F=c['frames'];E=c['events'];rel=E.get('release');hit=E['contact'];move=lambda i,v:F[i].update(object=(np.array(F[i]['object'])+v).tolist())
+ if link=='origin':
+  first=next(i for i,f in enumerate(F) if f['object']);[move(i,np.r_[0,0,.9]) for i in range(first,rel+1)]
+ elif link=='grip':[move(i,np.r_[0,.25,0]) for i in range(4,(rel or hit)-4)]
+ elif link=='release':
+  for i in range(rel,rel+6):F[i]['object']=None
+ elif link=='path':[move(i,np.r_[0,0,1.2]) for i in range((rel+hit)//2,(rel+hit)//2+3)]
+ elif link=='contact':[f.update(target=(np.array(f['target'])+np.r_[0,1.5,0]).tolist()) for f in F]
+ elif link=='return':F[-1]['object']=F[hit]['object'] if c['after']=='gone' else None
+ else:c['cues'][str(r.choice(['effect','sound','camera','damage']))]['frame']=hit+int(r.integers(6,20))*int(r.choice([-1,1]))
+ return c
+def chain(r):
+ """Four kinds of move, each correct and with one link broken. Following every frame must name the link; looking only at the first, contact and last picture misses most."""
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent.parent/'tools'));import attack_chain as t
+ clean=named=few=total=0;kinds=('thrown','cast','swung','returning')
+ for k in range(N):
+  kind=kinds[k%4];clean+=not t.check(clip(r,kind));links=[l for l in t.LINKS if not(kind=='swung' and l in('origin','release','path')) and not(kind=='cast' and l=='grip')]
+  for link in links:
+   c=broken(r,clip(r,kind),link);total+=1;named+=link in t.check(c);F=c['frames'];h=c['events']['contact'];o=F[h]['object'];tip=F[h].get('tip') or o
+   few+=o is None or np.linalg.norm(np.array(tip)-F[h]['target'])>.4 or (F[-1]['object'] is None)!=(c['after']=='gone')
+ return clean==N and named==total,few>=.9*total,dict(correct_moves_passed=clean,broken_moves=total,link_named=named,seen_in_three_pictures=int(few))
+CHECKS=dict(every_part_reaches_the_ground=support,no_two_surfaces_share_a_plane=coplanar,each_character_has_its_own_sound=identity,contrast_against_the_brightest=contrast,no_skill_is_left_unjudged=verdicts,an_attack_is_one_unbroken_chain=chain)
+def main(out,seed=1):
+ rep={}
+ for i,(k,f) in enumerate(CHECKS.items()):a,b,x=f(np.random.default_rng([seed,i]));rep[k]=dict(recommended=bool(a),wrong_way=bool(b),measured=x);print('PASS' if a and not b else 'FAIL',k,x)
+ bad=[k for k,v in rep.items() if not v['recommended'] or v['wrong_way']];pathlib.Path(out).write_text(json.dumps(dict(seed=seed,checks=rep,failures=bad),indent=1)+'\n');return bool(bad)
+if __name__=='__main__':raise SystemExit(main(sys.argv[1],int(sys.argv[2]) if len(sys.argv)>2 else 1))

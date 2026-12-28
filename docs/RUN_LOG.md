@@ -1,6 +1,16 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, mandatory skill check (user request)
+- All 844 skills were judged against one real boss fight. 318 matter to it, 75 of those are gaps and 163 were never checked. The rules existed; nothing forced anyone to look at them.
+- New: `tools/skill_gate.py` and rule 9 in AGENTS.md. A skill without a verdict, a pass without evidence, or a maker passing their own work stops the work.
+- Tree version 18, 6 new skills. Five come from failures in that fight: parts that float, surfaces on one plane, attacks that sound alike, text lost in front of lights, skills nobody looked at. The sixth, at the user's request, follows an attack from its starting point to its end (`docs/ATTACK_COHESION.md`, `tools/attack_chain.py`). `lab/scene_checks.py` runs each the right and the wrong way; all cases are simulated.
+- The sound skill stays a draft: the check measures difference, and no listener has tried it yet.
+- The user's technical artist standard is in `docs/TECHNICAL_STANDARD.md` word for word, with a role in `roles/`. 21 additions found by audits are in a file of their own and wait for the user's review. The gate asks for a verdict on every point and for new aspects at the end.
+- Known risk, not fixed: `harness/sync.py` with any unknown argument, even `--help`, starts a real finish run.
+- Not a full curator run: no new sources, drills, exam rounds or examples. `learned/latest` was not moved.
+- Next: everyday search words for the 6 new skills, which need the sealed measurement first; the sound rule with a listener; the support check on a real exported scene.
+
 ## 2026-12-27, Windows portability and evidence refresh
 - Base 172d73c. Fixed Windows audio metering, filename fixtures, path classification and test environment isolation. Symlink checks require Windows link privileges or a Linux filesystem.
 - Eight new briefs (202612280 through 202612287) on Blender 5.3.1 and Godot 4.8. Fingerprint 5b2f50f2f9e06d2d passed 7,880 of 7,880 checks and caught 5,824 of 5,824 faults.
