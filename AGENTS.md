@@ -65,7 +65,7 @@
 2. **Project choices live in one place per game:** `harness/profiles/<project_name>.json`. That covers genre, 2.5D or 3D, sprites or meshes, target plugins and style overrides. Values the resolver knows go under `rules`; the rest goes in a `project` block, which agents read directly. Its `default_mode` applies when no `--mode` is given to `resolve_spec.py`; pass the spec's `grading_mode` on to `exams/run.py --file`. Changing style means changing the profile, never the harness.
 3. Setting up a profile when the user starts a game is project setup, not a retrain run. Workers propose profile changes; they do not write to `harness/`. This repository is public: story and other unannounced details stay in a brief inside the game's own project.
 
-**Evidence.** After a real run add one line per finding with `python3 harness/evidence.py add` (short, no logs, no private paths). Normal build and MCP runs only read and add notes. Playbook, profiles, rubrics and graders change only in a separate retrain run.
+**Evidence.** Game workers record scoped findings in GDK_INBOX.md only. The curator harvests reviewed observations in a separate hub task. Keep logs and private paths out of shared evidence.
 
 ## Extensible Roles & Skills
 1. **On demand.** Never preload all roles or skills. The five core roles are in `agents/roles/`; extra specialists are `roles/*.md`. Load one only when the task needs it. An extra role follows the same precedence and permission rules as a core role.

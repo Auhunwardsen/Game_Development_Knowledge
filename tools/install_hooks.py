@@ -29,11 +29,19 @@ def install(project, profile=None):
     suffix = b''
     original = dest.with_name('post-commit.before-game-knowledge')
     prefix = b'#!/bin/sh\n'
+    backup_call = b'"$(dirname "$0")/post-commit.before-game-knowledge" "$@"\n'
     if MARK in old:
         prefix, _, section = old.partition(MARK+b'\n')
         invocation, _, suffix = section.partition(b'\n')
         if not prefix or b'milestone_hook.py' not in invocation or MARK in suffix:
             raise ValueError('unexpected managed hook format, preserving existing hook')
+        # Migrate the old generated absolute backup call, leaving user lines intact.
+        if original.exists():
+            lines = prefix.splitlines(keepends=True)
+            for index,line in enumerate(lines):
+                if b'/post-commit.before-game-knowledge' in line and line.strip().endswith(b' "$@"'):
+                    lines[index] = backup_call
+            prefix = b''.join(lines)
     elif old:
         # An early exit or non-shell interpreter must not swallow the new hook.
         if old.startswith((b'#!/bin/sh\n', b'#!/bin/bash\n')) and b'exit' not in old and b'exec ' not in old:
@@ -42,7 +50,7 @@ def install(project, profile=None):
             with original.open('xb') as out:
                 out.write(old)
             original.chmod(0o755)
-            prefix += (shlex.quote(original.as_posix()) + ' "$@"\n').encode()
+            prefix += backup_call
     args = [Path(sys.executable).as_posix(), '-B', HOOK.as_posix(), '--project-dir', project.as_posix()]
     body = prefix + MARK + b'\n' + (shlex.join(args) + ' || :\n').encode()
     body += suffix

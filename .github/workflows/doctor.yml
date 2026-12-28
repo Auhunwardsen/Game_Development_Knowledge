@@ -33,7 +33,10 @@ jobs:
           echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
       - name: Unit tests and broken twins
         if: always()
-        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate tests.test_milestone_tools tests.test_studio
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify recorded exam evidence
+        if: always()
+        run: python3 harness/verify.py
       - name: Learn retrieval weights in isolation
         if: always()
         run: |
