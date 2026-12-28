@@ -1,0 +1,94 @@
+name: Harness doctor
+on:
+  schedule:
+    - cron: "37 2,14 * * *"
+  workflow_dispatch:
+  push:
+    branches: ['curator/**']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'push' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      AGENT_ROLE: retrain-curator
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python3 -m pip install numpy scipy pillow imageio-ffmpeg
+      - name: Expose FFmpeg for audio graders
+        run: |
+          mkdir -p "$RUNNER_TEMP/media"
+          ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
+          echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
+      - name: Unit tests and broken twins
+        if: always()
+        run: python3 -m unittest -v tests.test_doctor tests.test_core_upgrade tests.test_repository tests.test_harness tests.test_run_evidence tests.test_practice tests.test_skill_gate tests.test_milestone_tools
+      - name: Learn retrieval weights in isolation
+        if: always()
+        run: |
+          python3 harness/context.py --learn --output learning.json
+          git diff --exit-code -- harness/retrieval.json
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          data = json.load(open("learning.json"))
+          print("### Retrieval learning")
+          print("Development, validation and test counts", data["tasks"])
+          print("Held-out comparison", data["sealed_test"])
+          print("Eligible for curator review", data["learned_weights_adopted"])
+          PY
+      - name: Offline doctor
+        if: always()
+        run: python3 harness/doctor.py
+      - name: Gate
+        if: always()
+        run: python3 harness/gate.py
+      - uses: actions/cache/restore@v6.1.0
+        if: always() && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/regressions.json
+          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: practice-v1-${{ github.ref }}-
+      - name: Fresh practice and regression replay
+        if: always()
+        run: python3 harness/practice.py "$((GITHUB_RUN_ID % 1000000))" "$RUNNER_TEMP/regressions.json"
+      - uses: actions/cache/save@v6.1.0
+        if: always() && github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/regressions.json
+          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Optional animation runtime
+        if: always()
+        run: python3 -m pip install bpy || echo "BLOCKED bpy"
+      - name: Live verification
+        if: always()
+        run: python3 harness/doctor.py --verify-skills --json > doctor.json
+      - name: Findings
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import collections,json
+          report=json.load(open('doctor.json'))
+          print(report['counts'])
+          print(collections.Counter(i['code'] for i in report['issues']))
+          for i in report['issues']:
+              if i['level']!='WARN': print(i)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: doctor
+          path: |
+            doctor.json
+            practice.json
+            learning.json

@@ -1,5 +1,5 @@
 """Strict pass or fail. No judgment calls: every decision here is arithmetic on recorded results.
-Usage: gate.py [--role ROLE] [--base GIT_REF | --staged]     repository gate: mirrors, schemas, neutrality, adopted lessons, and the write limits of the role (or AGENT_ROLE)"""
+Usage: gate.py [--role ROLE] [--base GIT_REF | --staged]     repository gate: tree page, schemas, neutrality, adopted lessons, and the write limits of the role (or AGENT_ROLE)"""
 import math,pathlib,sys
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
 def reliability(passes,conf=.95):
@@ -21,8 +21,8 @@ def accept(dev,held,regressions,alpha=.05,cost=0):
 def two_groups(a,na,b,nb):
  """Fisher exact, one-sided: is a/na higher than b/nb? For agents working with and without the context pack."""
  t=a+b;return sum(math.comb(na,k)*math.comb(nb,t-k) for k in range(a,min(na,t)+1) if t-k<=nb)/math.comb(na+nb,t)
-CURATOR=('training/','harness/','docs/RUN_LOG.md','docs/SCIENTIFIC_EVIDENCE.md','docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/LEARNING_SCOPE.md','skills/game-development-systems/references/full-skill-tree.json','skills/game-development-systems/references/full-training-suite.md','skills/game-development-systems/scripts/suite_gate.py')
-WORKERS=('game-specialist','asset-toolchain','human-animation')
+CURATOR=('training/','harness/','docs/RUN_LOG.md','docs/SCIENTIFIC_EVIDENCE.md','docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/LEARNING_SCOPE.md')
+WORKERS=('game-specialist','asset-toolchain','human-animation','technical-artist')
 def boundary(role,files):
  """Files this role may not change. Same limits as agents/roles/*.md."""
  if role in (None,'','retrain-curator'):return []
@@ -45,7 +45,7 @@ def layers(lessons,graders):
  """Craft learned from reference models (layer B) advises. It never becomes a limit in a grader."""
  b=[l['id'] for l in lessons if l.get('layer')=='B'];o=[f'{i} is craft advice but {f} uses it' for i in b for f,t in graders.items() if i in t]
  return o+[f"{l['id']} is craft advice without a source" for l in lessons if l.get('layer')=='B' and not l.get('came_from')]
-MINERS=('harness/evidence.py','harness/ablate.py','harness/datasets/extract_blender.py','harness/datasets/fetch_cc0.py')
+MINERS=('harness/brain_upgrade.py','harness/evidence.py','harness/ablate.py','harness/datasets/extract_blender.py','harness/datasets/fetch_cc0.py')
 def sealed(texts):return [f'{f} names a sealed file' for f,t in texts.items() if 'sealed_requests_' in t or 'benchmarks.json' in t and not f.endswith('evidence.py')]
 def changed(base=None,staged=False):
  import pathlib,subprocess
@@ -58,12 +58,12 @@ def changed(base=None,staged=False):
  return {f for f in g('diff','--name-only','--no-renames','-z',base or 'HEAD')+g('ls-files','--others','--exclude-standard','-z') if f}
 def main(a):
  import json,os,pathlib,sys
- R=pathlib.Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'tools'));import audit_repository as A
- at=lambda k:a[a.index(k)+1] if k in a else None;role=at('--role') or os.environ.get('AGENT_ROLE');C={'mirrors and tree page':A.mirrors(),'record schemas':A.schemas(),'vendor neutral':A.neutral()}
+ R=pathlib.Path(__file__).resolve().parent.parent;sys.path.append(str(R/'tools'));import audit_repository as A
+ at=lambda k:a[a.index(k)+1] if k in a else None;role=at('--role') or os.environ.get('AGENT_ROLE');C={'canonical tree page':A.tree_page_check(),'record schemas':A.schemas(),'vendor neutral':A.neutral()}
  try:C['write limits: '+(role or 'no role set')]=[f'{role} may not change {f}' for f in boundary(role,changed(at('--base'),'--staged' in a))]
  except Exception as e:C['write limits']=[f'cannot read Git: {e}'] if role else []
- import evidence,subprocess
- P=json.loads((R/'harness/playbook.json').read_text(encoding='utf-8'))['lessons'];C['adopted lessons']=[l['id'] for l in P if l.get('status')=='adopted' and not (l.get('evidence') and accept(l['evidence']['dev'],l['evidence']['held_out'],len(l['evidence']['regressions']),cost=tokens(l))[0])]
+ import evidence,subprocess,proof
+ P=json.loads((R/'harness/playbook.json').read_text(encoding='utf-8'))['lessons'];C['adopted lessons']=proof.violations(P)
  C['no stale or double lessons']=[f'{i} {w}' for i,w in evidence.prune(P,json.loads((R/'exams/map.json').read_text(encoding='utf-8')))]
  C['craft stays advice']=layers(P,{'exams/'+p.name:p.read_text(encoding='utf-8') for p in (R/'exams').glob('grade_*.py')});C['mining leaves sealed files alone']=sealed({f:(R/f).read_text(encoding='utf-8') for f in MINERS})
  try:

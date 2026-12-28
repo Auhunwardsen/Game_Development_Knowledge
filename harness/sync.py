@@ -20,6 +20,9 @@ def checks():
  bad=[]
  for c in (['-m','unittest','discover','-s','tests'],['tools/audit_repository.py'],['harness/verify.py'],['harness/gate.py']):
   r=subprocess.run([sys.executable,*c],cwd=R,capture_output=True,text=True,errors='replace')
+  if c[0]=='-m':
+   for line in r.stderr.splitlines():
+    if line.startswith(('Ran ', 'OK', 'FAILED', 'FAIL:', 'ERROR:')):print(line[:220],flush=True)
   if r.returncode:bad.append(' '.join(c));L=(r.stdout+r.stderr).splitlines();print('failed:',' '.join(c),*([l[:300] for l in L if re.match(r'(FAIL|ERROR)\b|\w*(Error|Exception):',l)] or L[-5:])[:10],sep='\n  ',flush=True) # say which test failed, so a chance failure can be traced
  return bad
 def main(a):
@@ -31,6 +34,12 @@ def main(a):
   g('fetch',o);g('switch','-c',a[1],'--no-track',latest);print('started from',g('log','--oneline','-1').stdout.strip());return
  b=g('branch','--show-current').stdout.strip()
  if b in ('main','learned/latest',''):raise SystemExit('work on a run branch, not '+(b or 'a detached commit'))
+ if a[0]=='review':
+  # The cloud runner checks this branch. Never promote pending work.
+  if not b.startswith('curator/'):raise SystemExit('review requires a curator branch')
+  if g('status','--porcelain').stdout.strip():raise SystemExit('commit reviewed files first')
+  g('push',o,f'HEAD:refs/heads/{b}');print('review branch only:',b);return
+ if a[0]!='finish':raise SystemExit('expected start, review or finish')
  bad=checks();g('add','-A')
  if g('diff','--cached','--quiet',ok=False).returncode:g(*identity(),'commit','-qm',a[1])
  g('fetch',o)

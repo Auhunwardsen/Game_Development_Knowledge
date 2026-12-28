@@ -1,6 +1,16 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, milestone hooks and registry
+- Disposable Windows Git tests passed for ordinary work, checked milestones, final and release, preserved hooks, missing targets and a detached worker with a simulated doctor. WIP took 0.172 seconds in one run.
+- The registry checks installation separately from catalog status. Check local paths and runtime compatibility before relying on any tool. A version query cannot prove engine compatibility.
+- Review cloud CI for the complete gate and live fixture results. Real game approval remains separate.
+
+## 2026-12-28, twice-daily verification
+- Review branch 4c9a56e passed unit tests, gate and fresh practice on GitHub Actions run 52376837342. Nine generated exams and scene checks supplement the concept drills.
+- Two award studies informed original interaction tests. See docs/PRACTICE.md for sources and limits. No new rule promoted.
+- Next evidence needed includes UE 5.9 runtime results, device feedback and independent play review. The hosted runner lacks the editor and a project.
+
 ## 2026-12-28, mandatory skill check (user request)
 - All 844 skills were judged against one real boss fight. 318 matter to it, 75 of those are gaps and 163 were never checked. The rules existed; nothing forced anyone to look at them.
 - New: `tools/skill_gate.py` and rule 9 in AGENTS.md. A skill without a verdict, a pass without evidence, or a maker passing their own work stops the work.

@@ -2,12 +2,12 @@
 import csv,json,hashlib,pathlib,re
 R=pathlib.Path(__file__).resolve().parent.parent
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-MIRRORS=(('training/suite/tree.json','skills/game-development-systems/references/full-skill-tree.json'),('training/suite/README.md','skills/game-development-systems/references/full-training-suite.md'),('training/suite/suite_gate.py','skills/game-development-systems/scripts/suite_gate.py'))
+
 ROLES={'game-specialist':'scoped-write','asset-toolchain':'scoped-write','human-animation':'scoped-write','qa-grader':'read-only','retrain-curator':'retrain-write'}
 FIRST_BATCH_WITH_RECORDS='0010' # older batches keep their original form
-def mirrors():
+def tree_page_check():
  import package_skills as P
- e=[f'{b} differs from {a}' for a,b in MIRRORS if (R/a).read_bytes()!=(R/b).read_bytes()]
+ e=[]
  if (R/'docs/FULL_SKILL_TREE.md').read_text(encoding='utf-8')!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8'))):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
  return e
 def conform(v,s,at='record'):
@@ -72,7 +72,7 @@ def checksums():
    if not f.is_file() or digest(f)!=d:e.append(f'{s.parent.name}/{n} differs from its checksum')
  return e
 def audit():
- errors=[*mirrors(),*checksums(),*schemas(),*neutral()]
+ errors=[*tree_page_check(),*checksums(),*schemas(),*neutral()]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
  reg=json.loads((R/'research/category-registry.json').read_text(encoding='utf-8'));cats={x['id'] for x in reg['categories']}

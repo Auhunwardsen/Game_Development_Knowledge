@@ -7,14 +7,18 @@ Usage: evidence.py add --source ue59_run --kind real_failure --about props/ammo_
 A normal build only adds and reads notes. Lessons, profiles and rubrics change only in a separate retrain run (agents/roles/retrain-curator.md)."""
 import argparse,datetime,json,pathlib,re,sys
 H=pathlib.Path(__file__).resolve().parent;F=H/'evidence.jsonl'
-SOURCES=('ue59_run','cc0_extract','human_taste_check');KINDS=('real_failure','false_positive_grader','craft_pattern');MODES=('prototype','vertical_slice','shipping')
+SOURCES=('ue59_run','cc0_extract','human_taste_check','tool_trial');KINDS=('real_failure','false_positive_grader','craft_pattern','toolbox_candidate');MODES=('prototype','vertical_slice','shipping')
 KEYS=('date','source','kind','asset_or_domain','symptom','root_cause','verified_fix','mode','seen');TEXT=('asset_or_domain','symptom','root_cause');LONG=300
 PRIVATE=re.compile(r'[A-Za-z]:\\|/home/|/Users/|\bsk-|[\w.]+@[\w-]+\.\w|sealed_requests|benchmarks\.json',re.I)
+DOMAINS='gameplay physics_ai performance animation audio ui_accessibility pipeline architecture_saves visual'.split()
+TAGS=('domain','project_profile')
 def wrong(x):
  """What is wrong with one note; an empty list when it is fine."""
- e=[f'unknown field {k}' for k in x if k not in KEYS]+[f'{k} missing' for k in KEYS if k not in x]
+ e=[f'unknown field {k}' for k in x if k not in KEYS+TAGS]+[f'{k} missing' for k in KEYS if k not in x]
  if e:return e
  e=[f'{k} must be one of {", ".join(v)}' for k,v in (('source',SOURCES),('kind',KINDS),('mode',MODES)) if x[k] not in v]
+ if 'domain' in x and x['domain'] not in DOMAINS:e.append('unknown domain')
+ if 'project_profile' in x and (not isinstance(x['project_profile'],str) or not re.fullmatch('[A-Za-z0-9_-]{1,64}',x['project_profile'])):e.append('invalid project_profile')
  for k in TEXT+('verified_fix',):
   v=x[k]
   if k=='verified_fix' and v is None:continue # not fixed, or not checked yet
@@ -27,7 +31,7 @@ def rows(path=F):return [json.loads(l) for l in pathlib.Path(path).read_text(enc
 def rounds(path=F):return [x for x in rows(path) if 'code' in x]
 def notes(path=F):return [x for x in rows(path) if 'code' not in x]
 def add(x,path=F):
- x={k:x.get(k) for k in KEYS};x['date']=x['date'] or str(datetime.date.today());x['seen']=x['seen'] or 1;e=wrong(x)
+ x={k:x.get(k) for k in KEYS+TAGS if k in KEYS or x.get(k) is not None};x['date']=x['date'] or str(datetime.date.today());x['seen']=x['seen'] or 1;e=wrong(x)
  if e:raise ValueError('; '.join(e))
  if any({k:v for k,v in y.items() if k!='date'}=={k:v for k,v in x.items() if k!='date'} for y in notes(path)):return False
  with open(path,'a',encoding='utf-8',newline='\n') as f:f.write(json.dumps(x,ensure_ascii=False)+'\n')
@@ -60,6 +64,7 @@ def prune(L,M,near=.8):
 def main(a=None):
  p=argparse.ArgumentParser(description=__doc__.split('\n')[0]);s=p.add_subparsers(dest='do',required=True);q=s.add_parser('add')
  for n,k,c in (('source','source',SOURCES),('kind','kind',KINDS),('about','asset_or_domain',None),('symptom','symptom',None),('cause','root_cause',None)):q.add_argument('--'+n,dest=k,choices=c,required=True)
+ q.add_argument('--domain',choices=DOMAINS);q.add_argument('--project-profile',dest='project_profile')
  q.add_argument('--fix',dest='verified_fix');q.add_argument('--mode',choices=MODES,default='shipping');q.add_argument('--seen',type=int,default=1);q.add_argument('--date')
  q=s.add_parser('list');q.add_argument('words',nargs='*');q.add_argument('-n',type=int,default=10);q=s.add_parser('clusters');q.add_argument('--min',type=int,default=3);s.add_parser('prune');o=p.parse_args(a)
  if o.do=='add':

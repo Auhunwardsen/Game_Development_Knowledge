@@ -13,21 +13,21 @@ class RepositoryTests(unittest.TestCase):
    for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
   self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','assets/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
  def test_mirror_sync_is_atomic(self):
-  """--sync repairs a mirror and the tree page, and changes nothing if the tree is broken."""
+  """--sync repairs the tree page, and changes nothing if the tree is broken."""
   import json,shutil,tempfile,package_skills as P,audit_repository as A
   with tempfile.TemporaryDirectory() as d:
    d=pathlib.Path(d)
-   for f in {x for m in A.MIRRORS for x in m}|{'docs/FULL_SKILL_TREE.md'}:(d/f).parent.mkdir(parents=True,exist_ok=True);shutil.copy(root/f,d/f)
+   for f in {m[0] for m in P.EXPORTS}|{'docs/FULL_SKILL_TREE.md'}:(d/f).parent.mkdir(parents=True,exist_ok=True);shutil.copy(root/f,d/f)
    old,P.R=P.R,d
    try:
-    self.assertEqual(P.sync(),[]);m=d/A.MIRRORS[1][1];m.write_text('stale');(d/'docs/FULL_SKILL_TREE.md').write_text('stale');self.assertEqual(len(P.sync()),2);self.assertEqual(m.read_bytes(),(d/A.MIRRORS[1][0]).read_bytes())
-    t=json.loads((d/A.MIRRORS[0][0]).read_text());t['nodes'].append(dict(t['nodes'][-1]));(d/A.MIRRORS[0][0]).write_text(json.dumps(t));m.write_text('stale')
+    self.assertEqual(P.sync(),[]);m=d/'docs/FULL_SKILL_TREE.md';(d/'docs/FULL_SKILL_TREE.md').write_text('stale');self.assertEqual(len(P.sync()),1);self.assertEqual(m.read_bytes(),(root/'docs/FULL_SKILL_TREE.md').read_bytes())
+    t=json.loads((d/P.EXPORTS[0][0]).read_text());t['nodes'].append(dict(t['nodes'][-1]));(d/P.EXPORTS[0][0]).write_text(json.dumps(t));m.write_text('stale')
     with self.assertRaises(ValueError):P.sync()
     self.assertEqual(m.read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
-    shutil.copy(root/A.MIRRORS[0][0],d/A.MIRRORS[0][0]);(d/'docs/FULL_SKILL_TREE.md').write_text('stale');import unittest.mock as k;real=P.os.replace;n=[0]
+    shutil.copy(root/P.EXPORTS[0][0],d/P.EXPORTS[0][0]);(d/'docs/FULL_SKILL_TREE.md').write_text('stale');import unittest.mock as k;real=P.os.replace;n=[0]
     def fail(a,b):
      n[0]+=1
-     if n[0]==2:raise OSError('disk')
+     if n[0]==1:raise OSError('disk')
      real(a,b)
     with k.patch.object(P.os,'replace',fail),self.assertRaises(OSError):P.sync()
     self.assertEqual(m.read_text(),'stale');self.assertEqual((d/'docs/FULL_SKILL_TREE.md').read_text(),'stale');self.assertFalse(list(d.rglob('*.new')))
@@ -75,10 +75,14 @@ class RepositoryTests(unittest.TestCase):
     with zipfile.ZipFile(p) as z:
      self.assertIn(p.stem+'/SKILL.md',z.namelist())
      self.assertFalse([n for n in z.namelist() if '/agents/' in n])
- def test_mirrored_files_match(self):
-  s=root/'skills/game-development-systems';t=root/'training/suite'
-  for a,b in ((s/'references/full-skill-tree.json',t/'tree.json'),(s/'references/full-training-suite.md',t/'README.md'),(s/'scripts/suite_gate.py',t/'suite_gate.py')):
-   self.assertEqual(a.read_bytes(),b.read_bytes(),a.name)
+ def test_canonical_exports(self):
+  import tempfile,zipfile,package_skills as P
+  with tempfile.TemporaryDirectory() as d:
+   P.package(d)
+   with zipfile.ZipFile(pathlib.Path(d)/'game-development-systems.skill') as archive:
+    for src,dst in P.EXPORTS:
+     self.assertFalse((root/dst).exists())
+     self.assertEqual(archive.read(dst.removeprefix('skills/')),(root/src).read_bytes())
  def test_combined_package(self):
   import re,tempfile,zipfile,posixpath
   from package_skills import package_combined

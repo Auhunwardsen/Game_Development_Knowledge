@@ -11,7 +11,7 @@
 - Not its job: art direction, final taste, passing its own work (`qa-grader`).
 
 ## Allowed Tools / Skills
-- Skills: `skills/game-asset-toolchain/SKILL.md`; others only when the task needs them.
+- Skills: `skills/game-creation-toolchain/SKILL.md`; others only when the task needs them.
 - Tools: `tools/skill_gate.py`, the graders in `exams/`, `lab/scene_checks.py`, and at most one MCP server.
 - Permission: `scoped-write` (the files named in the task; new rows in the additions file go in a pull request)
 

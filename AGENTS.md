@@ -22,7 +22,7 @@
    Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` and to `exams/run.py --file` (`exams/modes.py`). `shipping` is the default and keeps every check. `prototype` fails only on unreadable files, crashes and sizes about 100 times wrong. `vertical_slice` also fails on what breaks an engine: normals, color space, open meshes, rigs, sample rate, clipping, memory. Other failures become `WARN`: report them, and never call such a grade shipping. In `shipping` only an explicit `creative_override` (check and reason) in the brief excuses a check of taste; add one only when the user asks.
 5. One failed check is a fail. Graders decide, never the agent that did the work. Fix the asset, not the limit. Stop after 3 attempts and report the blocker as `UNCHECKED`.
 6. Keep output short: `PASS / FAIL / SKIPPED` counts and the first 10 lines of a failure. Never paste whole logs.
-7. New records go in files named `asset-records.json` or `reference-records.json` and must match `schemas/`. IDs stay stable: category ID from `research/category-registry.json`; asset ID = category + batch + unique name; reference ID = source + exact edition; experiment ID = area + hash of its settings. Mirrored files stay identical; `python3 tools/package_skills.py --sync` does it.
+7. New records go in files named `asset-records.json` or `reference-records.json` and must match `schemas/`. IDs stay stable: category ID from `research/category-registry.json`; asset ID = category + batch + unique name; reference ID = source + exact edition; experiment ID = area + hash of its settings. Regenerate the tree page; `python3 tools/package_skills.py --sync` does it.
 8. Make small, reviewable commits. Before each one run `python3 tools/audit_repository.py` and `python3 -m unittest discover -s tests`. Optional: `git config core.hooksPath .githooks`.
 9. **Mandatory skill check.** Game work is not finished, and is not shown as finished, before `python3 tools/skill_gate.py check AUDIT.json` says `FINISHED`: for a small task with `--only` and the tree branches it touches, for a milestone over all skills. Each skill needs evidence and a check that can be repeated, or a reason why it does not apply; the maker cannot pass their own work. Environments, assets, shaders and scenes also load [the technical artist role](roles/technical-artist.md) and add `--only standard`; all game work also follows [the production standard](docs/PRODUCTION_STANDARD.md); an attack or ability follows [its whole chain](docs/ATTACK_COHESION.md). Every full audit ends by adding a missing technical aspect to the standard's additions, or saying where it looked. `new` starts an audit, which stays with the game. A sample or a draft sent for feedback may go out earlier if it is called that.
 
@@ -80,3 +80,12 @@
 6. Assistant memory holds a pointer to this record, not a copy. Read the newest `learned/latest`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
+
+## Automatic game milestones
+On game setup run `python3 tools/install_hooks.py --project-dir <path>` from this hub once per game.
+When checking off a milestone or completing a final or release task, always run `python3 harness/milestone_hook.py --project-dir <path> --mode <milestone|final>` before reporting completion. Releases use final.
+Surface any queued retrain summary or blocked checks in the final message. Never promote automatically.
+
+## Plugin & Tool-First
+Check the Available Tools & Plugins section in context before writing custom boilerplate. Confirm availability with doctor.
+Log tools that solve a real problem via `harness/evidence.py add --source tool_trial --kind toolbox_candidate` with the required evidence fields. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.
