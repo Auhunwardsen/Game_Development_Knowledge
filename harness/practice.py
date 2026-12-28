@@ -127,8 +127,11 @@ def unreal(env):
     if (v['MajorVersion'], v['MinorVersion']) != (5, 9):
         return 'BLOCKED'
     import grade_unreal
-    with TemporaryDirectory() as work:
-        results = grade_unreal.run_suites(str(editor), str(project), suites, work)
+    try:
+        with TemporaryDirectory() as work:
+            results = grade_unreal.run_suites(str(editor), str(project), suites, work)
+    except grade_unreal.toolbox.app_guard.AppBlocked:
+        return 'BLOCKED'
     return 'PASS' if all(results[s][0] for s in suites) else 'FAIL'
 
 
@@ -144,13 +147,15 @@ def main():
     queue = candidates(history)
     ue = unreal(os.environ)
     faults = interactions()
-    report = dict(runs=runs, review_only=queue, unreal_59=ue, creative_review='PENDING',
+    report = dict(runs=runs, regression_history=history, review_only=queue, unreal_59=ue, creative_review='PENDING',
                   interaction_failures=faults)
     Path('practice.json').write_text(json.dumps(report, indent=2))
     summary = [f"Seed {r['seed']} | {len(r['drills'])} drills | {len(r['exams'])} exams | "
                f"Failures {list(r['failures'])}" for r in runs]
     summary.append(f"UE 5.9 {ue} | Creative review PENDING | Interaction failures {list(faults)} | "
                    f"{sum(map(len,queue.values()))} recurring findings for review")
+    summary.append(f"Exam checks {sum(x['checks'] for x in runs[0]['exams'].values())} | "
+                   f"Twins caught {sum(x['caught'] for x in runs[0]['exams'].values())}")
     print(*summary, sep='\n')
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:

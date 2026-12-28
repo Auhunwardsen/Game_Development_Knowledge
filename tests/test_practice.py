@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from harness import practice as p
 
 
@@ -24,3 +27,21 @@ class Practice(unittest.TestCase):
         history = p.remember({'1': {'fault':'audio'}}, [
             dict(seed=i, failures={}) for i in range(2, 40)])
         self.assertEqual(['1'], list(history))
+
+    def test_version_and_failed_suite(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            editor = root / 'Binaries/Linux/UnrealEditor-Cmd'
+            version = root / 'Build/Build.version'
+            project = root / 'Practice.uproject'
+            for file in (editor, version, project):
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.touch()
+            env = dict(UE_EDITOR=str(editor), UE_PROJECT=str(project), UE_SUITES='Demo')
+            with patch('grade_unreal.run_suites', return_value={'Demo': (False, 'failed')}) as run:
+                version.write_text('{"MajorVersion":5,"MinorVersion":8}')
+                self.assertEqual('BLOCKED', p.unreal(env))
+                run.assert_not_called()
+                version.write_text('{"MajorVersion":5,"MinorVersion":9}')
+                self.assertEqual('FAIL', p.unreal(env))
+                run.assert_called_once()

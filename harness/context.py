@@ -198,6 +198,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
+ header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md. Get mockup approval before production.','']
  header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
