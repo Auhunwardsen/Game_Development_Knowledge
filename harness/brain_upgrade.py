@@ -89,7 +89,7 @@ def upgrade(project, threshold, force, queue_only=False):
     request = H/'local-private/milestones'/(scope + '-request.json')
     if project and (Path(project)/'.git').exists():
         metadata = subprocess.run(['git','-C',project,'rev-parse','--absolute-git-dir'],
-                                  capture_output=True,text=True)
+                                  capture_output=True,text=True,encoding='utf-8',errors='replace')
         if metadata.returncode == 0:
             request = Path(metadata.stdout.strip())/'gdk/milestones'/request.name
         elif queue_only:

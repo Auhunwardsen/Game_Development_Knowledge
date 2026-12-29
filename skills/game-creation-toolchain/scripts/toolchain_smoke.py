@@ -42,7 +42,7 @@ def main():
  if missing:raise SystemExit('Unavailable tools: '+', '.join(missing))
  def run(cmd,log):
   if GUARD and app_guard.app_of(cmd[0]):c,o=app_guard.run([shutil.which(cmd[0]),*cmd[1:]],timeout=120);(d/log).write_text(o);return subprocess.CompletedProcess(cmd,c,o)
-  r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120);(d/log).write_text(r.stdout);return r
+  r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',timeout=120);(d/log).write_text(r.stdout,encoding='utf-8');return r
  (d/'make_prop.py').write_text(BLENDER_SCRIPT)
  b=run(['blender','-b','--factory-startup','--python',str(d/'make_prop.py'),'--',str(d)],'blender.log')
  assert b.returncode==0 and all((d/f).stat().st_size>0 for f in ['utility_case.blend','utility_case.glb','utility_case.fbx'])

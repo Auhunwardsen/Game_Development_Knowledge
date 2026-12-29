@@ -12,7 +12,7 @@ MARK = b'# game-knowledge milestone v1'
 def install(project, profile=None):
     project = Path(project).resolve()
     def git(*args):
-        return subprocess.check_output(['git', '-C', str(project), *args], text=True).strip()
+        return subprocess.check_output(['git', '-C', str(project), *args], text=True, encoding='utf-8', errors='replace').strip()
     if Path(git('rev-parse', '--show-toplevel')).resolve() != project:
         raise ValueError('target must be the repository root')
     dest = Path(git('rev-parse', '--path-format=absolute', '--git-path', 'hooks/post-commit'))

@@ -6,7 +6,7 @@ It never forces, never touches main and never deletes. If any check fails, only 
 import os,pathlib,re,subprocess,sys
 R=pathlib.Path(__file__).resolve().parent.parent
 def g(*a,ok=True):
- r=subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True)
+ r=subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True,encoding='utf-8',errors='replace')
  if ok and r.returncode:raise SystemExit(f"git {' '.join(a)} failed: {(r.stderr or r.stdout).strip()}")
  return r
 def identity():

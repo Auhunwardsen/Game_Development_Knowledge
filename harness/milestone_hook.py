@@ -41,7 +41,7 @@ def commands(root, mode):
     brain = [sys.executable, str(H/'brain_upgrade.py'), '--project', str(root), '--queue-only']
     doctor = [sys.executable, str(H/'doctor.py'), '--project-dir', str(root), '--json']
     profile = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.profile'],
-                             text=True, capture_output=True).stdout.strip()
+                             text=True, capture_output=True, encoding='utf-8', errors='replace').stdout.strip()
     if profile and not (root/'doctor_queries.json').exists():
         doctor.extend(['--profile',profile])
     if mode == 'final':
@@ -104,7 +104,7 @@ def main():
     if not mode:
         return
     # Resolve the real metadata path for normal, separate and linked Git dirs.
-    git_dir = subprocess.check_output(['git','-C',str(root),'rev-parse','--absolute-git-dir'],text=True).strip()
+    git_dir = subprocess.check_output(['git','-C',str(root),'rev-parse','--absolute-git-dir'],text=True,encoding='utf-8',errors='replace').strip()
     folder = Path(git_dir)/'gdk/milestones'
     folder.mkdir(parents=True, exist_ok=True)
     scope = hashlib.sha256(str(root).encode()).hexdigest()

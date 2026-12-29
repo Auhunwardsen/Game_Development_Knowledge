@@ -49,11 +49,11 @@ MINERS=('harness/brain_upgrade.py','harness/evidence.py','harness/ablate.py','ha
 def sealed(texts):return [f'{f} names a sealed file' for f,t in texts.items() if 'sealed_requests_' in t or 'benchmarks.json' in t and not f.endswith('evidence.py')]
 def changed(base=None,staged=False):
  import pathlib,subprocess
- R=pathlib.Path(__file__).resolve().parent.parent;g=lambda *a:subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True,check=True).stdout.split('\0')
+ R=pathlib.Path(__file__).resolve().parent.parent;g=lambda *a:subprocess.run(['git','-C',str(R),*a],capture_output=True,text=True,encoding='utf-8',errors='replace',check=True).stdout.split('\0')
  if staged:return {f for f in g('diff','--cached','--name-only','--no-renames','-z') if f}
  if not base: # everything since the newest checked version, so work already committed is checked too
   for r in ('github/learned/latest','origin/learned/latest'):
-   m=subprocess.run(['git','-C',str(R),'merge-base','HEAD',r],capture_output=True,text=True)
+   m=subprocess.run(['git','-C',str(R),'merge-base','HEAD',r],capture_output=True,text=True,encoding='utf-8',errors='replace')
    if m.returncode==0:base=m.stdout.strip();break
  return {f for f in g('diff','--name-only','--no-renames','-z',base or 'HEAD')+g('ls-files','--others','--exclude-standard','-z') if f}
 def main(a):

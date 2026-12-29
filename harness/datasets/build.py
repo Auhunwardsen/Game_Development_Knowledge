@@ -64,7 +64,7 @@ def fetch(S,newest,packages=False):
   if v['repo'].startswith('pip:'): # a published package: unpacked and parsed, never installed or run
    n=v['repo'][4:].split('==')[0];w=S/'wheels'/n;w.mkdir(parents=True,exist_ok=True);subprocess.run([sys.executable,'-m','pip','download','-q','--no-deps','--only-binary',':all:','-d',str(w),n if newest else f"{n}=={v['version']}"],check=True)
    f=max(w.glob('*.whl'),key=lambda f:f.stat().st_mtime);v['version']=f.name.split('-')[1];v['repo']=f"pip:{n}=={v['version']}";shutil.rmtree(S/v['folder'],ignore_errors=True);zipfile.ZipFile(f).extractall(S/v['folder']);print(k,v['version']);continue
-  d=S/v['folder'];r=lambda *a:subprocess.run(['git','-C',str(d),*a],check=True,capture_output=True,text=True).stdout.strip()
+  d=S/v['folder'];r=lambda *a:subprocess.run(['git','-C',str(d),*a],check=True,capture_output=True,text=True,encoding='utf-8',errors='replace').stdout.strip()
   if not d.exists():
    d.mkdir();r('init','-q');r('config','gc.auto','0');r('remote','add','origin',v['repo']);r('config','remote.origin.promisor','true');r('config','remote.origin.partialclonefilter','blob:none');r('sparse-checkout','set','--no-cone',*v['sparse'])
   r('fetch','-q','--depth','1','--filter=blob:none','origin','HEAD' if newest else v['version']);r('checkout','-q','FETCH_HEAD');v['version']=r('rev-parse','HEAD');print(k,v['version'][:9])
