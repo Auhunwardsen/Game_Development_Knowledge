@@ -37,7 +37,9 @@ def attach(root,settings,moved_from=None):
     s.git(root,'config','--local','gameknowledge.hub',str(s.ROOT))
     files = {s.LINK:json.dumps(link,indent=2)+'\n', s.INBOX:'# Reusable lessons\n',
              'AGENTS.md':"""# Attached game
-Locate the hub using git config --local --get gameknowledge.hub. Read its AGENTS.md.
+Locate the hub using git config --local --get gameknowledge.hub. Verify the hub location and read its AGENTS.md and agents/ROUTING.md.
+List all agent, role and skill paths with python -B harness/context.py --catalog.
+Use Python 3.11+ (python3 on Unix). Choose one or two task specialties with --roles after the task.
 From that hub run python -B harness/context.py "<task>" --project-dir "<game root>".
 Read the link, planned scope and current style approval. Check MCP and Git read-only first.
 Wait for approval before editing. Never edit the hub during game work.
@@ -67,6 +69,7 @@ if __name__=='__main__':
     previous = args.pop('moved_from')
     try:
         result = attach(root,{k:v for k,v in args.items() if v},previous)
+        print('From the hub, run python -B harness/context.py --catalog for agents, roles and skills.')
         print('Attached',result['engine'],result['version'],result['style'])
     except (ValueError,OSError) as exc:
         parser.error(str(exc))

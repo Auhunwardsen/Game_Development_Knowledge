@@ -1,6 +1,39 @@
 # Game Development Knowledge commands
 
-Use PowerShell and Python 3.11 or later. Start in the hub checkout. Run each section separately. See the [master blueprint](docs/MASTER_BLUEPRINT.md) for responsibilities and review policy.
+Use Python 3.11 or later. The maintenance sections below use PowerShell. Start in the hub checkout. Run each section separately. See the [master blueprint](docs/MASTER_BLUEPRINT.md) for responsibilities and review policy.
+
+## Use the harness in a game
+
+Clone the reviewed `main` branch outside the game. Use a separate Git repository for each game. From the hub, run the following with your own project path and settings. Use `python` or `py -3` in place of `python3` where appropriate.
+
+```sh
+python3 -B harness/context.py --catalog
+python3 -B attach_game.py --project-dir "../My Game" --engine godot --version 4.4 --style 2d --genre platformer --perspective side --implementation GDScript --roles gameplay
+```
+
+Choose an engine (`godot`, `unity`, `ue5`, `custom`) and style (`2d`, `hd2d`, `3d`, `voxel`) from [the studio settings](harness/studio.json). Use the game's actual version. Profiles are optional. Attachment registers a local Git hook and hub location, protects the private inbox and creates missing instructions. If the game already has AGENTS.md, keep it and add the lookup below to your own agent instructions. No global install is needed.
+
+From the **game root**, check that the hub points to your trusted checkout before running its scripts.
+
+```sh
+# macOS or Linux
+hub="$(git config --local --get gameknowledge.hub)"
+printf '%s\n' "$hub"
+python3 -B "$hub/harness/context.py" --catalog
+python3 -B "$hub/harness/context.py" "test jump controls" --project-dir . --roles ui qa
+```
+
+```powershell
+# Windows
+$Hub = git config --local --get gameknowledge.hub
+$Hub
+python -B "$Hub/harness/context.py" --catalog
+python -B "$Hub/harness/context.py" "test jump controls" --project-dir . --roles ui qa
+```
+
+Paths in the catalog are relative to the hub. Follow `agents/ROUTING.md` and load only relevant skill files. The catalog lists instructions available to your agent. It does not launch agents or grant permissions. Omit `--roles` to use the game's defaults. One or two overrides apply only to this lookup.
+
+Share the reviewed `.gdk_link.json`, instructions and ignore rule with teammates. Each teammate runs `python3 -B attach_game.py --project-dir "../My Game"` from their own hub after cloning. Repeat after moving the hub. Keep local Git configuration, inbox and registry private.
 
 ## Locate the hub
 

@@ -306,7 +306,25 @@ def check(spec):
 def inside(src,spec,out,px,rects,quick,turn=None):
  spec=plain(spec);check(spec);out=pathlib.Path(out);out.mkdir(parents=True,exist_ok=True);src=pathlib.Path(src);g=Glb(src);n=src.stem.split('_',1)[-1] if src.stem.startswith(('SK_','SM_')) else src.stem;px=int(px or spec['geometry']['texture_px']);t0=time.time();color,orm,nor,sec,told=bake(g,spec,rects,px,quick,turn);F=[out/f'T_{n}_{k}.png' for k in('BC','ORM','N')]
  for f,a in zip(F,(color,orm,nor)):png(f,np.ascontiguousarray(a))
- png(out/f'T_{n}_MaskMap.png',mask_map(orm));tmp=out/'carrier.glb';c=carrier(spec,F,tmp);graft(g,c,spec,rects,out/src.name);tmp.unlink();return dict(file=str(out/src.name),px=px,seconds=dict(sec,all=round(time.time()-t0,1)),scale=told,pictures=[str(f) for f in (*F,out/f'T_{n}_MaskMap.png')])
+ png(out/f'T_{n}_MaskMap.png',mask_map(orm));tmp=out/'carrier.glb'
+ # For uniformly smooth slots, store exact roughness per material in glTF.
+ # Filtering a shared low-resolution atlas otherwise mixes adjacent slots.
+ # Keep the standalone ORM and Unity maps fully baked for external tools.
+ if all(smooth(t) for t in spec['slots'].values()):
+  import tempfile
+  with tempfile.TemporaryDirectory(dir=out) as folder:
+   neutral=pathlib.Path(folder)/F[1].name
+   packed=orm.copy();packed[...,1]=255
+   png(neutral,packed)
+   c=carrier(spec,[F[0],neutral,F[2]],tmp)
+  slots={t['material_name']:t for t in spec['slots'].values()}
+  for material in c.j['materials']:
+   t=slots[material['name']]
+   lo,hi=t['roughness_range']
+   material['pbrMetallicRoughness']['roughnessFactor']=lo+(hi-lo)*PRESETS[t['preset']]['level']
+ else:
+  c=carrier(spec,F,tmp)
+ graft(g,c,spec,rects,out/src.name);tmp.unlink();return dict(file=str(out/src.name),px=px,seconds=dict(sec,all=round(time.time()-t0,1)),scale=told,pictures=[str(f) for f in (*F,out/f'T_{n}_MaskMap.png')])
 def blender():
  import toolbox
  e=toolbox.find('blender')

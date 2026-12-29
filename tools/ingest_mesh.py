@@ -148,7 +148,10 @@ def inside(src,spec,out,name,low,slots,size_m,made):
    bpy.ops.wm.obj_import(filepath=str(p))
   else:
    shutil.copy(src,p)
-   if k=='.fbx':bpy.ops.wm.fbx_import(filepath=str(p),use_anim=False)
+   if k=='.fbx':
+    # Blender versions before the native importer use the bundled FBX add-on.
+    importer=bpy.ops.wm.fbx_import if 'fbx_import' in dir(bpy.ops.wm) else bpy.ops.import_scene.fbx
+    importer(filepath=str(p),use_anim=False)
    else:bpy.ops.import_scene.gltf(filepath=str(p))
   for i in bpy.data.images:i.source=='FILE' and not i.packed_file and pathlib.Path(bpy.path.abspath(i.filepath)).is_file() and i.pack()
  if any(o.type=='ARMATURE' for o in bpy.data.objects):raise IngestError('rigged meshes are refused: joining and scaling would break the rig')

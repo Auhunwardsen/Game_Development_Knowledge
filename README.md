@@ -1,7 +1,9 @@
 # Game Development Knowledge
-An open, vendor-neutral knowledge base for making 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
+A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
-**New PC or new coding agent? Start with [SETUP_AGENT.md](SETUP_AGENT.md).**
+**Start in a game project** with the [project setup guide](COMMANDS.md#use-the-harness-in-a-game). Attach once per checkout, then run `harness/context.py --catalog` from the hub to discover agent instructions, studio roles and skill packages. Each task can select its own roles. Game files and private lessons stay in the game.
+
+For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 
 Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to attach a game, protect its local inbox and verify delivery.
 
@@ -16,7 +18,7 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 | Tools and how they connect | [docs/GAME_CREATION_TOOLCHAIN.md](docs/GAME_CREATION_TOOLCHAIN.md) |
 | What changed, run by run | [docs/RUN_LOG.md](docs/RUN_LOG.md) |
 
-`main` is the reviewed version. `learned/latest` is the newest one that passed every check.
+`main` is the reviewed version. `learned/latest` tracks curator promotions and can lag behind reviewed changes.
 
 **What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
 
@@ -32,8 +34,8 @@ Installs the four skills and a short pointer to this repository for every AI cod
 
 **macOS or Linux**
 ```bash
-# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest && git pull)
-git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git ~/Game_Development_Knowledge
+# 1. Get the reviewed harness (or, in an existing clone: git switch main && git pull)
+git clone --branch main https://github.com/Auhunwardsen/Game_Development_Knowledge.git ~/Game_Development_Knowledge
 cd ~/Game_Development_Knowledge
 # 2. Preview. This changes nothing.
 python3 tools/install_global_agents.py --dry-run
@@ -47,8 +49,8 @@ ls -l ~/.agents/skills ~/.claude/skills; grep -A3 "Game_Development_Knowledge:ST
 
 **Windows (PowerShell).** If `python3` is not found, type `py` instead.
 ```powershell
-# 1. Get the newest checked version (or, in an existing clone: git switch learned/latest; git pull)
-git clone --branch learned/latest https://github.com/Auhunwardsen/Game_Development_Knowledge.git "$HOME\Game_Development_Knowledge"
+# 1. Get the reviewed harness (or, in an existing clone: git switch main; git pull)
+git clone --branch main https://github.com/Auhunwardsen/Game_Development_Knowledge.git "$HOME\Game_Development_Knowledge"
 cd "$HOME\Game_Development_Knowledge"
 # 2. Preview. This changes nothing.
 python3 tools/install_global_agents.py --dry-run

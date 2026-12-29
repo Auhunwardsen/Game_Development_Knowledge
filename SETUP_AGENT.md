@@ -2,13 +2,16 @@
 From a fresh `git clone` or `git pull` to a working setup. Replace `<PATH_TO_REPO>` with the full path of this folder, written with `/`. Run commands from this folder unless a step says otherwise.
 
 ## 1. What loads by itself
-An agent started in this folder reads `AGENTS.md`. Agents that look for `CLAUDE.md` get the same rules, because that file only contains `@AGENTS.md`.
+Agents that support `AGENTS.md` can load the hub rules directly. For a tool that only reads `CLAUDE.md`, import `@AGENTS.md` in its local instructions or explicitly ask it to read `AGENTS.md`.
 
 ## 2. Make it available from your game folders
+
+Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared game. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
+
 Open your agent's global instruction file: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or `~/.gemini/GEMINI.md`. If it has no `## Game Development Harness` section, add these five lines **at the bottom**. Never replace what is already there.
 ```markdown
 ## Game Development Harness
-Only for game development, 3D or asset pipelines (UE, Blender, Godot, Unity), or when explicitly invoked. Never overrides other skills or rules.
+Only for game development, 2D, 3D or asset pipelines (UE, Blender, Godot, Unity), or when explicitly invoked. Never overrides other skills or rules.
 Read `<PATH_TO_REPO>/AGENTS.md` first; pick skills from its sibling `skills/` folder only when a task needs them.
 From that root, load craft knowledge on demand with `harness/context.py` and `harness/playbook.json`.
 Project choices live in `harness/profiles/<project>.json`; without a profile use the generic rules.

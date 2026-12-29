@@ -198,9 +198,25 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
     if match:result=result[:n-1]+[match]
  return result
 
-def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False):
+def catalog():
+ """List entry points relative to the hub without loading skill contents."""
+ lines=['## Agent routing','agents/ROUTING.md']
+ for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','roles/*.md'),
+                         ('Agent definitions','.claude/agents/*.md'),('Skill packages','skills/*/SKILL.md'),
+                         ('Combined package entry point','skills-combined/SKILL.md')):
+  lines.append('## '+heading)
+  lines.extend(p.relative_to(R).as_posix() for p in sorted(R.glob(pattern)) if p.name!='ROLE_TEMPLATE.md')
+ spec=json.loads((H/'studio.json').read_text(encoding='utf8'))
+ lines.append('## Studio roles (choose one or two per task)')
+ lines.extend(name+' — '+rule for name,rule in spec['roles'].items())
+ return '\n'.join(lines)
+
+def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None):
  import studio
  link=studio.linked(project_dir) if project_dir else None
+ if roles is not None:
+  if not link:raise ValueError('--roles requires an attached game via --project-dir')
+  link=studio.validate(dict(link,roles=roles))
  if link:
   if profile and link.get('profile') and profile!=link['profile']:raise ValueError('conflicting game profile')
   profile=profile or link.get('profile')
@@ -264,6 +280,8 @@ if __name__=='__main__':
  parser=argparse.ArgumentParser()
  mode=parser.add_mutually_exclusive_group(required=True)
  mode.add_argument('task',nargs='?')
+ mode.add_argument('--catalog',action='store_true',help='list agent, role and skill paths relative to the hub')
+ parser.add_argument('--roles',nargs='+',help='override attached roles for this task only')
  mode.add_argument('--learn',action='store_true')
  parser.add_argument('-n',type=int,default=8)
  parser.add_argument('--output',type=pathlib.Path,help='write an isolated learning report')
@@ -271,7 +289,9 @@ if __name__=='__main__':
  parser.add_argument('--profile')
  parser.add_argument('--project-dir')
  args=parser.parse_args()
- if args.learn:learn(args.output)
+ if args.roles and not args.task:parser.error('--roles requires a task')
+ if args.catalog:print(catalog())
+ elif args.learn:learn(args.output)
  else:
-  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir,deep=args.deep))
+  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir,deep=args.deep,roles=args.roles))
   except (OSError,ValueError) as exc:parser.error(str(exc))
