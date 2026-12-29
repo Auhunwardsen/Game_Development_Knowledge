@@ -60,7 +60,7 @@ def package_combined(out):
     if not f.is_file() or r.parts[0]=='agents' or '__pycache__' in r.parts:continue
     z.write(f,pathlib.Path(n)/'modules'/d.name/('GUIDE.md' if str(r)=='SKILL.md' else r))
   for f in (R/'agents/ROUTING.md',*sorted((R/'agents/roles').glob('*.md'))):z.writestr(n+'/'+f.relative_to(R).as_posix(),re.sub(r'\[([^\]]+)\]\((?:\.\./)+AGENTS\.md\)',r'\1 (in the repository)',f.read_text()))
-  for file in ('agents/DEPARTMENTS.md','roles/technical-artist.md','docs/ATTACK_COHESION.md'):
+  for file in ('agents/DEPARTMENTS.md','roles/technical-artist.md','docs/ATTACK_COHESION.md','docs/METAHUMAN_AND_DIGITAL_HUMANS.md'):
    z.write(R/file,n+'/'+file)
   z.write(R/'docs/INTEGRATION_CONTRACT.md',n+'/docs/INTEGRATION_CONTRACT.md')
   z.write(R/'docs/SCIENTIFIC_EVIDENCE.md',n+'/docs/SCIENTIFIC_EVIDENCE.md')

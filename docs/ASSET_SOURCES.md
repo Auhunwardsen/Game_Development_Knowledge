@@ -29,6 +29,17 @@ Read the license on the page of the **individual file** before using it, and rec
 | [The Base Mesh](https://thebasemesh.com/) | plain human base meshes at real scale | **Check** | Good for proportions. |
 | [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) | small reference glTF files for pipeline tests | **Mixed** | Per-model license file in the repo. |
 
+## Digital humans and parametric characters
+
+See [MetaHuman and digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md) for full plugin paths, `LODSync` budgets, `Mutable` wardrobe anti-clipping, and mandatory no-AI-training guardrails.
+
+| Source | Covers | License | Note |
+|---|---|---|---|
+| [MetaHuman Creator (UE 5.6–5.9)](https://www.metahuman.com/license) | photoreal parametric humans, RigLogic `.dna`, Animator facial/audio solve | **UE-EULA** (free <\$1M rev; any engine allowed in 5.6+) | **Strict no-AI-training prohibition.** Legacy <=5.5 & `City Sample` packs remain **UE-Only**. |
+| [Game Animation Sample (GASP)](https://www.unrealengine.com/blog/game-animation-sample) | 900+ mocap clips, Pose Search Motion Matching, Chooser, MetaHuman retargets | **UE-EULA** | Commercial UE projects allowed; no AI dataset training. |
+| [MPFB2 (MakeHuman for Blender)](https://github.com/makehumancommunity/mpfb2) | cross-engine parametric human meshes, rigs, `MHCLO` clothes, skins | **CC0** (output & bundled assets; code GPL-3.0) | Cleanest zero-royalty digital human source for Godot, Unity and UE5. |
+| [CharMorph](https://github.com/Upliner/CharMorph) | Blender human morphing & Rigify face rig | **CC0** (`Vitruvian`) / **CC-BY** (`Antonia`, `Reom`) | **Avoid `MB-Lab` base meshes (AGPL-3.0)** in proprietary commercial games. |
+
 ## Textures, materials and HDRIs
 
 | Source | Covers | License | Note |

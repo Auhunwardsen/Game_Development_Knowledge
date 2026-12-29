@@ -35,7 +35,7 @@ Evidence tags: **[T]** = verified concept (tested, status in `training/suite/con
 - Look at a rendered picture of the posed character; numbers alone do not show a broken deform. Watch it from the front, the side and three-quarter view.
 
 ## Workflow and links
-[Human animation skill](../../skills/human-animation/SKILL.md) - [creatures and rigs](creatures-character-rigs.md) - [locomotion](locomotion-traversal.md) - [everyday motion](everyday-human-motion.md) - [cinematic stunts](cinematic-stunts.md) - [integration contract](../INTEGRATION_CONTRACT.md).
+[Human animation skill](../../skills/human-animation/SKILL.md) - [MetaHuman and digital humans](../METAHUMAN_AND_DIGITAL_HUMANS.md) - [creatures and rigs](creatures-character-rigs.md) - [locomotion](locomotion-traversal.md) - [everyday motion](everyday-human-motion.md) - [cinematic stunts](cinematic-stunts.md) - [integration contract](../INTEGRATION_CONTRACT.md).
 
 ## Limits
 Cloth here means skinned or baked cloth following the skeleton; real-time cloth simulation budgets are not covered by a recorded check yet. No live Unreal or Unity retarget run is cited on this page; engine rows are [S].

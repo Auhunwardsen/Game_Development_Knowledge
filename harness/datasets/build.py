@@ -8,7 +8,7 @@
 import collections,datetime,hashlib,json,math,pathlib,random,re,shutil,subprocess,sys,zipfile
 H=pathlib.Path(__file__).resolve().parent;sys.path.insert(0,str(H));I=H/'items';G=H/'growth.json';SO=H/'sources.json'
 MIN_TOTAL,MIN_BRANCH,MIN_GROWTH,FACTS=10000,500,2.,.25
-def load():return {p.stem:[json.loads(l) for l in p.read_text().splitlines()] for p in sorted(I.glob('*.jsonl'))}
+def load():return {p.stem:[json.loads(l) for l in p.read_text(encoding='utf-8').splitlines()] for p in sorted(I.glob('*.jsonl'))}
 def split(x):
  """Whole classes, pages or modules go to one side, so near-twins never sit in both training and test."""
  o=x['answer'].rsplit('.',1)[0] if x['kind']=='lookup' and '.' in x['answer'] else x['q'].split(' of ')[-1].rsplit('.',1)[0] if x['kind']=='fact' else x['path'];k=int(hashlib.sha256((x['source']+'|'+o).encode()).hexdigest(),16)%10;return 'train' if k<5 else 'val' if k<7 else 'test'
@@ -25,7 +25,7 @@ def order(P):
  return o
 def save(D):
  I.mkdir(exist_ok=True)
- for b,v in D.items():(I/(b+'.jsonl')).write_text(''.join(json.dumps({k:x[k] for k in ('id','kind','q','answer','text','source','path')},ensure_ascii=False)+'\n' for x in v))
+ for b,v in D.items():(I/(b+'.jsonl')).write_text(''.join(json.dumps({k:x[k] for k in ('id','kind','q','answer','text','source','path')},ensure_ascii=False)+'\n' for x in v),encoding='utf-8')
 def pools(S,have):
  import extract
  P=collections.defaultdict(list)
@@ -33,9 +33,9 @@ def pools(S,have):
   if x['id'] not in have and not re.search(r'this this|\b(the|a|an|its|return|base|task.s) this\b|deprecated|removed in v|internal use|internal version|twisted|@ivar|override (this|in)',x['q'],re.I):P[x['branch']].append(x) # junk seen in samples of new examples
  return {b:order(v) for b,v in P.items()}
 def note(before,D,left,missing=()):
- g=json.loads(G.read_text()) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,**({'not_downloaded':sorted(missing)} if missing else {}),sources={k:v['version'] for k,v in json.loads(SO.read_text()).items()}));G.write_text(json.dumps(g,indent=1)+'\n');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
+ g=json.loads(G.read_text(encoding='utf-8')) if G.exists() else [];n=sum(map(len,D.values()));g.append(dict(date=str(datetime.date.today()),total=n,added=n-before,percent=round(100*(n-before)/before,3) if before else None,per_branch={b:len(v) for b,v in D.items()},still_available=left,**({'not_downloaded':sorted(missing)} if missing else {}),sources={k:v['version'] for k,v in json.loads(SO.read_text(encoding='utf-8')).items()}));G.write_text(json.dumps(g,indent=1)+'\n',encoding='utf-8');print(json.dumps({k:g[-1][k] for k in ('total','added','percent')}))
 def absent(S):
- return [k for k,v in json.loads(SO.read_text()).items() if not (pathlib.Path(S)/('blender.jsonl' if k=='blender' else v['folder'])).exists()]
+ return [k for k,v in json.loads(SO.read_text(encoding='utf-8')).items() if not (pathlib.Path(S)/('blender.jsonl' if k=='blender' else v['folder'])).exists()]
 def grow(S,pc):
  D=load();n=sum(map(len,D.values()));P=pools(S,{x['id'] for v in D.values() for x in v});seen={x['q'] for v in D.values() for x in v};add=0
  for b,v in D.items():
@@ -46,8 +46,11 @@ def grow(S,pc):
  if add<math.ceil(n*pc/100):raise SystemExit(f'only {add} new examples left; add sources before this run can count')
  save(D);note(n,D,{b:len(P.get(b,[])) for b in D},absent(S))
 def check():
- e=[];D=load();S=json.loads(SO.read_text());g=json.loads(G.read_text());n=sum(map(len,D.values()));A=[x for v in D.values() for x in v]
+ e=[];D=load();S=json.loads(SO.read_text(encoding='utf-8'));g=json.loads(G.read_text(encoding='utf-8'));n=sum(map(len,D.values()));A=[x for v in D.values() for x in v]
  import extract
+ if str(H.parent) not in sys.path:sys.path.insert(0,str(H.parent))
+ import training_guard
+ e+=training_guard.check_dataset_sources(S)+training_guard.check_dataset_items(D)
  if set(D)!=set(extract.B.values()):e.append('a tree branch has no examples')
  if n<MIN_TOTAL:e.append(f'only {n} examples')
  e+=[f'{b} has only {len(v)}' for b,v in D.items() if len(v)<MIN_BRANCH];e+=[f'{b} is over {FACTS:.0%} default-value questions' for b,v in D.items() if sum(x['kind']=='fact' for x in v)>FACTS*len(v)+1]

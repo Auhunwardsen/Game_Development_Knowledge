@@ -13,6 +13,7 @@ Preventing mesh intersection and animation interference without touching what al
 - **Shared skeleton weight transfer (recommended)** — keep the existing rig, add the clothing mesh skinned to the *same* skeleton, copy body weights, offset outward. No re-rig, no animation changes. [T] (`clothing`)
 - **Alpha opacity masking** — for hair and straps that would cost too much geometry; add a masked material slot, do not alter the base mesh's existing slots.
 - **Modular body swapping** — only for full outfit systems; hides base body parts, needs part-aligned seams.
+- **Mutable hidden-skin culling (Unreal 5.5–5.9)** — for layered digital human wardrobes, compile modular garments through built-in `Mutable` (`CustomizableObject`) with `Remove Unseen Mesh Parts` enabled and parametric `ChaosOutfitAsset` resizing to strip occluded skin polygons and merge draw calls non-destructively (see [MetaHuman and digital humans](../METAHUMAN_AND_DIGITAL_HUMANS.md)). [D]
 
 **Additive setup:** duplicate the clothing mesh → skin to the existing skeleton → copy weights from the body → offset 4–8 mm → paint the bend zones wider → add as a new material slot, leave existing slots alone.
 

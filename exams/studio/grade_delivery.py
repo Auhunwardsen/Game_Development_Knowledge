@@ -35,10 +35,8 @@ def grade(root):
     require(isinstance(data['assets'],list) and data['assets'],'empty inventory')
     for key in data['assets']:
         item = rows[key]
-        require(item['human_made'] is True and item['license'] in ('CC0','CC-BY','free','original'),
-                'unsupported provenance')
-        if item['license']=='CC-BY':
-            require(item.get('attribution','').strip(),'missing credit')
+        from harness import training_guard
+        training_guard.validate_delivery_asset(key, item, link['engine'])
         assets.extend([file(item['source']),file(item['rights'])])
     require(link['style']!='unspecified','Confirm project style before delivery')
     limits=studio.performance_budget(root)

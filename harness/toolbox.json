@@ -33,6 +33,96 @@
     "status": "verified"
   },
   {
+    "id": "MetaHumanCharacter",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "in-engine MetaHuman Creator digital human character parametric body wardrobe",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCharacter/MetaHumanCharacter.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "MetaHumanCoreTech",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman core runtime editor pipeline dependency identity capture",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/MetaHumanCoreTech.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "MetaHumanAnimator",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman facial animation performance capture audio lip sync Mesh to MetaHuman",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanAnimator/MetaHuman.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "MetaHumanLiveLink",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "real-time microphone audio lip sync webcam Live Link Face facial streaming",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanLiveLink/MetaHumanLiveLink.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "RigLogic",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman DNA facial rig FACS blendshapes corrective joints evaluation",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Animation/RigLogic/RigLogic.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "Mutable",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "CustomizableObject modular character wardrobe skeletal mesh merge anti-clipping",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Mutable/Mutable.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "ChaosOutfitAsset",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "parametric resizable MetaHuman cloth wardrobe outfit Chaos Dataflow",
+    "detect_path": "$UE_ROOT/Engine/Plugins/ChaosOutfitAsset/ChaosOutfitAsset.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "DNACalib",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "blender",
+      "any"
+    ],
+    "when_to_use": "headless MetaHuman DNA calibration joint LOD blendshape pruning OpenRigLogic",
+    "detect_path": "$DNACALIB_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
     "id": "Rigify",
     "kind": "blender_addon",
     "engines": [
@@ -41,6 +131,60 @@
     "when_to_use": "character rigging skeleton controls",
     "detect_path": "$RIGIFY_PATH",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "CharacterDNAAddon",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "unreal"
+    ],
+    "when_to_use": "Blender MetaHuman DNA RigLogic facial rig import export Poly Hammer",
+    "detect_path": "$CHARACTER_DNA_ADDON_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "MPFB2",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "CC0 open-source parametric human character generator MakeHuman cross-engine",
+    "detect_path": "$MPFB2_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "CharMorph",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "CC0 Vitruvian parametric human character morphing Rigify face rig",
+    "detect_path": "$CHARMORPH_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "status": "verified"
+  },
+  {
+    "id": "ARKitBlendshapeHelper",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "52 ARKit facial blendshapes shapekey drivers iOS Live Link Face mocap",
+    "detect_path": "$ARKIT_HELPER_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
     "status": "verified"
   },
   {

@@ -1,7 +1,7 @@
 # Game Development Knowledge
 A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
-For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification, and [MetaHuman and digital humans](docs/METAHUMAN_AND_DIGITAL_HUMANS.md) for UE 5.6–5.9 digital humans, Mutable anti-clipping, licensing guardrails and CC0 cross-engine alternatives.
 
 See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review.
 

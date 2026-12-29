@@ -12,6 +12,8 @@ Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented
 ## Principal Technical Animator and Rigging Architect
 For full-body IK/FK, planted contacts, core compression or procedural reach, follow [the pull and push pipeline](references/pull-push-ik.md). Collect the four project inputs first. Preserve the base pose and deliver the five sections in that guide. [S]
 
+For UE 5.6–5.9 in-engine MetaHuman Creator, MetaHuman Animator, Live Link Face (`ULiveLinkBasicRole`), `.dna` / `DNACalib` / Blender DNA workflows, `Mutable` anti-clipping wardrobe assembly, `LODSync` budgets, no-AI-training rules, and CC0 cross-engine humans (`MPFB2`, `CharMorph Vitruvian`), read `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` in the repository. [D]
+
 ## Rules
 1. Before posing, fix action, proportions, props, duration, fps (30 or 60), loop or one-shot, axes, units, rig and format. State defaults. Keep the existing rig. [S]
 2. Skin: at most 4 influences per vertex, weights sum to 1, 0 unweighted vertices, constant bone lengths. [T] (batch 0003 in `training/suite/batches/`)

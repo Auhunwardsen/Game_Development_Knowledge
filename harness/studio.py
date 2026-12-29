@@ -243,7 +243,7 @@ def prohibited(name):
     if name in fixtures:
         return False
     path = Path(name.lower())
-    return (path.suffix in {'.uasset','.umap','.glb','.uproject'} or
+    return (path.suffix in {'.uasset','.umap','.glb','.uproject','.dna'} or
             bool(set(path.parts) & {'saved','intermediate','deriveddatacache','local-private'}) or
             path.name in {'projects.json','harvest_queue.md','.gdk_link.json','gdk_inbox.md','trial_log.md','style_guide.md'})
 
