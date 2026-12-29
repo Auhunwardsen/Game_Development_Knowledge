@@ -70,7 +70,7 @@ def run_tier(tier_name):
         print(f'Tier 0 smoke finished in {elapsed:.2f}s ({result.testsRun} tests)', flush=True)
         return 0 if result.wasSuccessful() else 1
 
-    if tier_name in ('tier1', 'engine'):
+    if tier_name in ('tier1', 'engine', 'all'):
         if not run_gate_checks():
             return 1
         suite = loader.discover(str(ROOT / 'tests'))

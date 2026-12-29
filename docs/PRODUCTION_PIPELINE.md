@@ -4,18 +4,20 @@ The Production Coordinator plans a task from the linked game's settings. It sele
 
 ## Install or update
 
-1. Extract the complete archive into a fresh directory outside the game. Keep the hidden Git metadata. Preserve previous checkouts and any local changes until you have verified the upgrade.
-2. In your game's Git root, use Git and Python 3.11+ to run the setup command below. Adjust the path to the extracted checkout. On Unix use python3 if needed. For a new folder without Git, add `--init-git`.
-3. Inspect generated files before committing. Setup preserves existing user instructions and replaces only the managed local Git wiring for a moved hub. If the game already has its own agent instructions, include the planning and review commands below in them. Reload your coding client.
+1. Keep the hub checkout in its own folder outside your game repositories. Keep the hidden Git metadata, and preserve previous checkouts and any local changes until you have verified an upgrade.
+2. In your game's Git root, use Git and Python 3.11+ to run the setup command below (adjust the path to your hub checkout; on Unix use `python3` if needed). For a brand-new folder without Git, add `--init-git --scaffold` to initialize Git, engine `.gitignore` rules (plus Unreal `Content/` and `Config/` when `--engine ue5`), and a starter `STYLE_GUIDE.md`. Custom Unreal source/launcher GUIDs resolve automatically from `harness/local-private/engine_versions.json`.
+3. Inspect generated files before committing. Setup preserves existing custom `AGENTS.md` / `STYLE_GUIDE.md` files (use `--refresh-agents` only if you want managed instruction headers refreshed) and updates all `gdk-*` agent/skill pointers. Whenever you pull new hub updates later, run `git gdk sync` inside the game or `python gdk.py sync-all --prune-missing` from the hub. Reload your coding client.
 
 ```sh
 python "../Game_Development_Knowledge/gdk.py" setup
 git gdk catalog
+git gdk recommend "Create a two-handed sword attack"
+git gdk doctor
 git gdk hardware
 git gdk plan "Create a two-handed sword attack"
 ```
 
-The plan preview is read-only. No local or global install is needed to preview from the hub itself with `python gdk.py plan "Create a two-handed sword attack"`.
+Both `plan` and `recommend` are strictly read-only (`recommend` never downloads or installs tools). No local or global install is needed to preview from the hub itself with `python gdk.py plan "Create a two-handed sword attack"`.
 
 ## How work moves between departments
 
@@ -43,7 +45,7 @@ For the two-handed attack, agree on a stable action ID, start time and authorita
 | Recovery or cancellation | Close hit windows, release locks as authored and clear transient effects. Replaying a cancelled action must never award a late hit. |
 | Independent replay | Compare event order, disagreement between peers, worst frame cost, grip drift and clipping. Keep evidence for normal, missed and interrupted runs. |
 
-Follow the [IK/FK pipeline](RIG_PIPELINE.md) for skeleton mapping and motion evidence. Attack tasks include gameplay combat, attack coherence and body mechanics checks. A two-handed attack also includes FK/IK, contact and twist checks. Configure the target budget and character context before production.
+Follow the [IK/FK pipeline](RIG_PIPELINE.md) for skeleton mapping and motion evidence, [MetaHuman and digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md) for UE 5.6–5.9 characters, Mutable wardrobe anti-clipping and CC0 `MPFB2`/`CharMorph` rigs, and the [10-discipline AAA baseline pipelines](AAA_DISCIPLINE_PIPELINES.md) for Tier 1 `engine_gate` vs Tier 2 `craft_advisory` checks. Attack tasks include gameplay combat, attack coherence and body mechanics checks. A two-handed attack also includes FK/IK, contact and twist checks. Configure the target budget and character context before production.
 
 ## Task and review
 

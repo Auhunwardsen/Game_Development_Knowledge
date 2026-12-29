@@ -6,7 +6,7 @@ Agents that support `AGENTS.md` can load the hub rules directly. For a tool that
 
 ## 2. Make it available from your game folders
 
-Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared game. Run `python "../Game_Development_Knowledge/gdk.py" setup` from the game for sibling checkouts. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
+Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared or new game. Run `python "../Game_Development_Knowledge/gdk.py" setup` (add `--init-git --scaffold` for a brand-new folder outside Git) from the game. Later, `git gdk sync` inside any game (or `python gdk.py sync-all --prune-missing` from the hub) refreshes managed `gdk-*` pointers after hub updates. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
 
 Open your agent's global instruction file: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or `~/.gemini/GEMINI.md`. If it has no `## Game Development Harness` section, add these five lines **at the bottom**. Never replace what is already there.
 ```markdown
@@ -28,20 +28,21 @@ $d="$HOME/.claude/skills"; New-Item -ItemType Directory -Force $d | Out-Null; Ge
 ```
 `skills/`, `roles/` and `agents/roles/` are plain Markdown. Any agent can use them, and they are loaded on demand, never all at once. New roles start from `roles/ROLE_TEMPLATE.md`.
 
-## 4. Check the programs on this PC
+## 4. Check the programs on this PC (and get zero-install task recommendations)
 ```
 python3 local_pc/check_local_env.py --profile 3d-rpg
+python3 harness/doctor.py --recommend "character locomotion terrain audio"
 ```
-It looks for Unreal Engine, Blender, Python and the other tools, installs nothing and opens nothing. For a program in an unusual folder set `UNREAL_PATH` or `BLENDER_PATH` to its program file first. On Windows, use `python` if `python3` is not found.
+Both commands only inspect your machine — nothing is ever downloaded or auto-installed. Local custom directories (`UE_ROOT`, `UE_SAMPLES_DIR`, `FAB_LIBRARY_DIR`, `GODOT_BIN`, `GODOT_ADDONS_DIR`, `BLENDER_ADDONS_DIR`, `STEAM_AUDIO_SDK_DIR`, `ASSET_VAULT`, etc.) go in untracked `harness/local-private/tool_paths.json`, and local Unreal `{GUID}` mappings go in `harness/local-private/engine_versions.json` (e.g. `{"<GUID>": "5.9"}`). On Windows, use `python` if `python3` is not found.
 
 ## 5. Connect one editor over MCP
 Copy **one** entry from `mcp.example.json` into the MCP settings of your **game project**, not of this repository, and fill in the `<...>` parts. Keep only one heavy MCP server active per session: Unreal or Blender, not both. Editor add-ons, Codex and Gemini formats, and other engines are in `local_pc/README.md`. Never commit tokens or personal paths.
 
 ## 6. Ten-second check
 Start a fresh session in a game folder and ask:
-> Using the Game Development Harness, name its three rule layers, the default grading mode, and where one game's choices are stored.
+> Using the Game Development Harness, name its three rule layers, the grading modes (including the non-restrictive engine gate and style profiles), and where one game's choices are stored.
 
-Expected: A hard, B craft, C look; `shipping`, unless the game's profile sets `default_mode`; `harness/profiles/<project>.json`. If the agent cannot answer, check the path in step 2.
+Expected: A hard, B craft, C look; `shipping` default (plus `engine_gate`, `craft_advisory`, `vertical_slice`, `prototype`, and `style_profile` presets `photoreal`, `stylized`, `npr_cel`, `retro_lowpoly`, `pixel_hd2d`, `arcade_custom`); `harness/profiles/<project>.json` (and `.gdk_link.json` in attached games). If the agent cannot answer, check the path in step 2.
 
 ## Post-Game Brain Upgrade
 

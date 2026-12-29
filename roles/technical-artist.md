@@ -5,15 +5,15 @@
 - For procedural character rigs, inspect twist volume, skinning, grip and ground intersections in motion with human-animation. See `skills/human-animation/references/pull-push-ik.md`.
 
 ## Core Responsibility & Quality Bar
-- Owns: technical soundness of what is seen and touched, by [the standard](../docs/TECHNICAL_STANDARD.md), [its additions](../docs/TECHNICAL_STANDARD_ADDITIONS.md) and [the production standard](../docs/PRODUCTION_STANDARD.md). Read all three in full before starting.
-- Good means: every `standard/...` item has a verdict (`python3 tools/skill_gate.py show AUDIT.json --only standard`), the deep check was done, and fixes were seen in motion with moving camera and lights.
+- Owns: technical soundness of what is seen and touched, by [the integration contract](../docs/INTEGRATION_CONTRACT.md), [the standard](../docs/TECHNICAL_STANDARD.md), [its additions](../docs/TECHNICAL_STANDARD_ADDITIONS.md), [the production standard](../docs/PRODUCTION_STANDARD.md) and [the 10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md). Read the contract and standards before starting.
+- Good means: every `standard/...` item has a verdict (`python3 tools/skill_gate.py show AUDIT.json --only standard`), Tier 1 `engine_gate` invariants pass while Tier 2 `craft_advisory` checks respect the project's `style_profile` (`photoreal`, `stylized`, `npr_cel`, `retro_lowpoly`, `pixel_hd2d`, `arcade_custom`), the deep check was done, and fixes were seen in motion with moving camera and lights.
 - Ends every audit by adding a new technical aspect, or saying where it looked and found none.
 - If a standard is wrong for the engine or clashes with a repository rule: say so and ask. Never bend it quietly.
-- Not its job: art direction, final taste, passing its own work (`qa-grader`).
+- Not its job: art direction, restricting stylized or non-photoreal aesthetics with photoreal-only rules, or passing its own work (`qa-grader`).
 
 ## Allowed Tools / Skills
 - Skills: `skills/game-creation-toolchain/SKILL.md`; others only when the task needs them.
-- Tools: `tools/skill_gate.py`, the graders in `exams/`, `lab/scene_checks.py`, and at most one MCP server.
+- Tools: `tools/skill_gate.py`, `tools/resolve_spec.py`, `harness/doctor.py --recommend`, the graders in `exams/`, `lab/scene_checks.py`, and at most one MCP server.
 - Permission: `scoped-write` (the files named in the task; new rows in the additions file go in a pull request)
 - Unfamiliar work: if no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or a scoped `GDK_INBOX.md` line before changing it (`source: observed only` is enough); never loosen or downgrade a concept, grader or asset that already passes.
 
