@@ -17,6 +17,8 @@ Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVID
 ## Write
 Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push.
 
+If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
+
 ## Stop and report
 More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.
 

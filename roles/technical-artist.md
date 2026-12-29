@@ -14,6 +14,7 @@
 - Skills: `skills/game-creation-toolchain/SKILL.md`; others only when the task needs them.
 - Tools: `tools/skill_gate.py`, the graders in `exams/`, `lab/scene_checks.py`, and at most one MCP server.
 - Permission: `scoped-write` (the files named in the task; new rows in the additions file go in a pull request)
+- Unfamiliar work: if no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or a scoped `GDK_INBOX.md` line before changing it (`source: observed only` is enough); never loosen or downgrade a concept, grader or asset that already passes.
 
 ## Handoff Format (10 lines at most, no logs)
 - Result: the four-part report the standard asks for, as a file next to the audit; here its path and the worst finding.

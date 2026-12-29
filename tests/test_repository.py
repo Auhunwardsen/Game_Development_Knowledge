@@ -171,4 +171,14 @@ class RepositoryTests(unittest.TestCase):
  def test_every_skill_has_a_concept(self):
   import concepts
   t,c,l=concepts.load();self.assertEqual([n['id'] for n in t['nodes'] if n['parent'] and (n['id'] not in c or not c[n['id']].get('test'))],[])
+ def test_unfamiliar_work_is_recorded_before_it_changes(self):
+  """An agent facing work no skill covers records a candidate first, without research, and never regresses verified work."""
+  a=(root/'AGENTS.md').read_text(encoding='utf-8');r=(root/'agents/ROUTING.md').read_text(encoding='utf-8');b=(root/'docs/MASTER_BLUEPRINT.md').read_text(encoding='utf-8')
+  for t in (a,r):self.assertIn('observed only',t);self.assertIn('NEW under <parent path>',t)
+  self.assertIn('No recorded skill means record one first',a);self.assertIn('Never regress verified work',a);self.assertIn('never loosens or downgrades',b)
+  for p in sorted((root/'agents/roles').glob('*.md')):
+   t=p.read_text(encoding='utf-8');self.assertIn('NEW under <parent path>',t,p.name);self.assertIn('observed only',t,p.name)
+  c=(root/'COMMANDS.md').read_text(encoding='utf-8');self.assertIn('no research is required',c);self.assertIn('GDK_INBOX.md',c)
+  u=' '.join(__import__('json').loads((root/'harness/studio.json').read_text(encoding='utf-8'))['universal'])
+  self.assertIn('record a new-skill candidate first',u);self.assertIn('observed only',u)
 if __name__=='__main__':unittest.main()

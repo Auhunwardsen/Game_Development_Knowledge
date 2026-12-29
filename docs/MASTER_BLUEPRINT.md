@@ -9,7 +9,7 @@ This is the operating guide for the portable game development knowledge hub. Sta
 3. **Free, local tools.** Prefer local MCP connections, native visual tools and verified free human-made assets. Preserve licenses and attribution. Keep paid dependencies and code-generated production art out of the workflow. Isolate synthetic QA fixtures.
 4. **Independent repositories.** Keep assets, levels, gameplay code, style guides, trial logs and caches out of the hub. Each game has its own Git history. Use Git LFS for game binaries.
 5. **Reviewed learning.** A lesson starts in a private game inbox. A curator collects it, checks scope and rights, tests a sanitized rule and submits it for review. Games receive matching verified rules on their next context lookup after the hub update reaches their machine.
-6. **Close gaps.** Reproduce failures, diagnose the cause, test the repair and keep a regression. Record unresolved gaps explicitly. A game worker leaves observations in the game. A separate curator task changes the hub.
+6. **Close gaps.** Reproduce failures, diagnose the cause, test the repair and keep a regression. Record unresolved gaps explicitly. A worker who hits a task no recorded skill covers writes a new-skill candidate first (`NEW under <parent path>`, `source: observed only` is enough); no research is required. A game worker leaves observations in the game. A separate curator task changes the hub. An unfamiliar change never loosens or downgrades a concept, grader or asset that already passes.
 
 ## 2. Agent instructions
 
@@ -24,7 +24,7 @@ Identify the game, branch, exact engine version, style, genre, perspective, impl
 3. Inventory the Content Browser or asset catalog. Decompose the reference into silhouette, scale, component IDs, materials, lighting and gaps. Assemble reusable prefabs or actors without overwriting sources. Compare the same camera angle and field of view.
 4. Apply the [production cycle](STUDIO_CHARTER.md) for transforms, pivots, physics, mesh and UV quality, pixel density, sorting, masking and texture packing. Prefer 1K–2K textures, cap VRAM at 10 GB and limit compile threads. For C++ deliveries verify a clean build against the observed engine version.
 5. Check movement, contacts, shadows and clipping under camera and light changes. Record the engine telemetry separately from the delivery manifest. Run the applicable graders and have an independent human compare the full sequence with the reference. A matching hash binds the evidence to a review. It cannot establish who created the evidence.
-6. Log approved game results locally. Add one sanitized observation per line to ignored `GDK_INBOX.md`. For example, `- [engine:ue5] Import changed scale -> Check units before accepting the mesh`. Use universal, engine, style or profile scope matching the link. Run the milestone hook and report pending harvest and blocked checks. Use final mode for release.
+6. Log approved game results locally. Add one sanitized observation per line to ignored `GDK_INBOX.md`. For example, `- [engine:ue5] Import changed scale -> Check units before accepting the mesh`. Use universal, engine, style or profile scope matching the link. If no recorded concept covers a step, write that line or the report's `NEW under <parent path>` candidate before changing the step. Run the milestone hook and report pending harvest and blocked checks. Use final mode for release.
 
 ## 3. Workspace discovery
 

@@ -57,7 +57,7 @@ If a floor cannot be met, write the shortfall and its reason in the batch folder
 6. Reference models: `python3 harness/datasets/extract_blender.py --cc0 14 --out REPORT.json`, once; it deletes the props itself. Record how things are built, never the look of one asset.
 
 ## Growing the tree
-Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. Every new leaf defines:
+Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. A worker who hit an uncovered failure records a `NEW under <parent path>` candidate first with `source: observed only`; you review and promote it without new research. Every new leaf defines:
 
 | Field | Meaning |
 |---|---|

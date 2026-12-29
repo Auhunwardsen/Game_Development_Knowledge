@@ -70,6 +70,16 @@ python harness/milestone_hook.py --project-dir "$Game" --mode final
 
 Use the milestone and final commands at their respective stages. Record approval only after human review. See [delivery evidence](docs/STUDIO_CHARTER.md).
 
+## When no skill covers the task
+
+Check the context pack and `COMMANDS.md` first. If nothing recorded says how to do it, write the gap down **before** changing anything: one `NEW under <parent path>` entry in the report's `Retrain candidates` block, or one scoped line in the game's ignored `GDK_INBOX.md`.
+
+```text
+- [engine:ue5] Import changed scale -> Check units before accepting the mesh
+```
+
+`source: observed only` is enough; no research is required. Never improvise an unfamiliar fix without leaving that candidate, and never loosen or downgrade a concept, grader or asset that already passes. The curator later turns inbox lines into verified rules with `harvest_lessons.py` -> `--promote`.
+
 ## Curator intake and review
 
 Use a dedicated curator shell in a clean hub. Choose a fresh branch name. Collection refreshes the private queue and preserves game inboxes. Review every candidate for scope and rights.
