@@ -19,6 +19,7 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [Environment systems](domains/environments-architecture-terrain.md) | Terrain topology, modular architecture, occlusion, traversal, collision, navigation, environmental storytelling and streaming. |
 | [Interactive world objects](domains/interactive-props.md) | Affordance, interaction precondition, animation alignment, state persistence, ownership and feedback. |
 | [Creatures and character rigs](domains/creatures-character-rigs.md) | Original morphology, skeletal hierarchy, skin weights, scale, DOFs, gait and contact. |
+| [Anti-clipping pipeline](domains/anti-clipping-pipeline.md) | Additive fixes for mesh intersection: layered clothing, weapon sockets and two-handed IK, bone-mask blending, cloth collision, foot IK and camera pullback. |
 | [Character pipeline](domains/character-pipeline.md) | The whole character process in order: mesh, uniform skeleton, weights, clothing bound to the skeleton, motion and engine import, for bipeds and animals alike. |
 | [VFX and particles](domains/vfx-particles.md) | Readable effects, lifetime, emissions, spatial triggers, transparency and resource budgets. |
 | [Materials and shaders](domains/materials-shaders.md) | PBR channels, color space, texture maps, surface response, UVs, normal basis and variants. |
@@ -29,6 +30,7 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [Procedural generation](domains/procedural-generation.md) | Seeded geometry/level generation, constraints, adjacency, connectivity, reproducibility and novelty. |
 | [Multiplayer and networking](domains/multiplayer-networking.md) | Authoritative game state, prediction/reconciliation, interpolation, replication relevancy, latency and session lifecycle. |
 | [Narrative and quests](domains/single-player-narrative.md) | Quest state graphs, conditions, branching outcomes, pacing, quest failure/recovery, persistence. |
+| [Suspense and pacing](domains/suspense-pacing-engine.md) | Therefore/But causality, ticking clocks, value dilemmas, the suspense triangle, breather/spike pacing and the adversarial tension audit. |
 | [Gameplay progression/inventory](domains/gameplay-progression-inventory.md) | Game-only resources, inventory ownership, ability cooldowns, progression, economy balance and transactions. |
 | [UI, UX, accessibility](domains/ui-ux-accessibility.md) | Navigation, input alternatives, information hierarchy, captions, readable feedback, reduced motion and scalable layouts. |
 | [Level design and puzzles](domains/level-design-puzzles.md) | Objective clarity, topology, gating, pacing, sightlines, alternate routes, accessible traversal. |
