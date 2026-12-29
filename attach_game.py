@@ -38,6 +38,8 @@ def attach(root,settings,moved_from=None):
     files = {s.LINK:json.dumps(link,indent=2)+'\n', s.INBOX:'# Reusable lessons\n',
              'AGENTS.md':"""# Attached game
 Locate the hub using git config --local --get gameknowledge.hub. Verify the hub location and read its AGENTS.md and agents/ROUTING.md.
+If git gdk is installed, run git gdk task "<request>" --maker NAME from the game.
+Require independent review and git gdk finish ID before reporting completion.
 List all agent, role and skill paths with python -B harness/context.py --catalog.
 Use Python 3.11+ (python3 on Unix). Choose one or two task specialties with --roles after the task.
 From that hub run python -B harness/context.py "<task>" --project-dir "<game root>".

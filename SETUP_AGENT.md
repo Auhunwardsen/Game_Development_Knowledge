@@ -6,7 +6,7 @@ Agents that support `AGENTS.md` can load the hub rules directly. For a tool that
 
 ## 2. Make it available from your game folders
 
-Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared game. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
+Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared game. Run `python "../Game_Development_Knowledge/gdk.py" setup` from the game for sibling checkouts. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
 
 Open your agent's global instruction file: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or `~/.gemini/GEMINI.md`. If it has no `## Game Development Harness` section, add these five lines **at the bottom**. Never replace what is already there.
 ```markdown

@@ -27,6 +27,9 @@ Twice-daily cloud practice uses isolated synthetic QA fixtures and reviewed task
 
 ## Motion evidence
 
+For games using `git gdk`, set the target before starting a milestone or visual task. Run `git gdk hardware --vram-mib N` with the agreed target. The delivery grader reads `gdk-budget.json`, includes it in approval evidence, and checks any configured FPS floor, RAM ceiling and C++ build worker limit. Legacy standalone deliveries without a configured VRAM target retain their original 10 GiB ceiling. The new completion workflow requires an explicit target. Changing the budget requires fresh review.
+
+
 Run python exams/studio/grade_delivery.py --project-dir PATH on an actual capture set. A full project doctor also checks delivery.json when present. Missing evidence never means approval. The test fixture in tests/test_studio.py documents the file schema. Do not reuse fixture imagery as evidence.
 
 - asset_catalog.json maps each referenced component ID to human_made, license, source and rights file paths inside the game, plus attribution for CC-BY. Verify the actual provenance independently.

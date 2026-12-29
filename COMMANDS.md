@@ -1,10 +1,64 @@
 # Game Development Knowledge commands
 
-Use Python 3.11 or later. The maintenance sections below use PowerShell. Start in the hub checkout. Run each section separately. See the [master blueprint](docs/MASTER_BLUEPRINT.md) for responsibilities and review policy.
+Use Python 3.11 or later. The maintenance sections below use PowerShell. Start in the game for setup and in the hub for maintenance. Run each section separately. See the [master blueprint](docs/MASTER_BLUEPRINT.md) for responsibilities and review policy.
 
 ## Use the harness in a game
 
-Clone the reviewed `main` branch outside the game. Use a separate Git repository for each game. From the hub, run the following with your own project path and settings. Use `python` or `py -3` in place of `python3` where appropriate.
+Keep a trusted Git checkout of the harness outside your game. Git and Python 3.11+ are required. The example assumes the checkout is named `Game_Development_Knowledge` next to your game. Use `python3` or `py -3` where appropriate. Start in the **game repository root**.
+
+```sh
+python "../Game_Development_Knowledge/gdk.py" setup
+```
+
+Add `--init-git` for a new game outside any existing repository. You can also run setup from the hub with `--project-dir "../My Game"`. Each teammate runs setup once after cloning. Repeat with the new path if the hub moves. The game and hub must remain independent Git repositories.
+
+### What setup changes
+
+- The game gets a portable `.gdk_link.json`, local Git alias and post-commit hook, and an ignored `GDK_INBOX.md`. Machine paths stay in local Git metadata and the ignored hub registry. Task records live under the worktree's Git metadata. They are private to this checkout and do not travel with commits.
+- The installer creates missing instructions, skill pointers and worker definitions for Codex, Claude Code, Gemini CLI and GitHub Copilot. Review new files before committing them. Existing instructions and agent definitions are preserved. If you maintain your own instructions, include the task and review workflow below. Use `--no-agents` to omit the extra platform files. The basic attachment still creates a missing AGENTS.md.
+- Restart your coding client to discover local definitions. Native discovery and delegation depend on client support and settings. The catalog and commands also work directly. Curator permissions remain separate from game development.
+- Setup detects Unreal 5 from a single `.uproject`, Unity from `ProjectSettings/ProjectVersion.txt`, Godot from the version in `project.godot` features, and custom engines from a root `gdk-engine.json` with a string `version`. A Godot feature version is a compatibility marker. Confirm the actual editor before testing. Supply `--version` for missing metadata or a local Unreal GUID. Select `--engine ue5|unity|godot|custom` for mixed projects. For an unmarked custom project use `--engine custom --version 1.0` with its real version.
+- Creative settings start unspecified. Fill in missing details with, for example, `git gdk setup --style 2d --genre platformer --perspective side --implementation GDScript`. Styles are `2d`, `hd2d`, `3d` and `voxel`. Existing choices are protected. Review any deliberate changes in the game link before reattaching.
+
+### Choose a target and start work
+
+```sh
+git gdk catalog
+git gdk hardware
+git gdk hardware --fps 60 --vram-mib 4096 --ram-mib 8192 --workers 4
+git gdk task "Implement a buffered jump" --maker gameplay-builder
+```
+
+The numbers are example targets. The first hardware command only reports host measurements. VRAM detection uses NVIDIA's optional `nvidia-smi`. Unavailable readings are unknown. Only explicit limits are saved to `gdk-budget.json`. These limits check delivery evidence. They do not reconfigure the engine or operating system.
+
+Use a distinct maker identifier for each responsible person or agent. Task routing uses keywords to choose up to two specialties, falling back to the game defaults. Review the printed guides, recommended skill scope and task ID. Override with `--roles gameplay physics` or `--only PATH OTHER_PATH` for all affected skill branches. The default scope is the strongest matching skill. Use `--milestone` for a full audit. Run a new task if the scope, link or budget changes. Check the plan with the owner before editing.
+
+### Handle a missing skill
+
+No matching concept creates a private gap record and blocks completion. Matching is a heuristic. Use `--gap` on a task when a plausible result misses the actual requirement. Inspect it with `git gdk gap ID`. Never submit raw project details.
+
+- For a false alarm use `git gdk gap ID --dismiss EXISTING_SKILL_PATH` with an existing skill ID without the `game-dev/` prefix.
+- For a genuine gap use `git gdk gap ID --rule "Check the reusable observed behavior here"`. Only the sanitized candidate enters the game's inbox. Review the text for private information first. The [curator workflow](docs/STUDIO_CHARTER.md#attachment-and-review) requires evidence and regression tests before promotion. Start a new task once the updated harness covers it.
+
+### Independent QA and completion
+
+Review the game changes, commit the intended files with authorization and use a clean game checkout. Keep the reviewer on the same checkout as the task. Replace ID, SKILL_PATH and the sample evidence with actual values. Use the command below for each verdict or fill in the displayed private audit using the [skill gate format](tools/skill_gate.py).
+
+```sh
+git gdk show ID
+git gdk grade ID SKILL_PATH --verdict pass --reviewer qa-tester --evidence "Measured jump height matched the approved spec" --check "Run the jump fixture at both frame rates"
+git gdk review ID --reviewer qa-tester --evidence "All scoped tests passed on the reviewed revision" --check "Replay the recorded regression suite"
+git gdk finish ID
+```
+
+Use `fail` for a failed check or `no` with a specific reason for an inapplicable skill. A full audit also requires `new_aspects`. Visual work and milestones require a confirmed style, explicit VRAM budget and [approved motion evidence](docs/STUDIO_CHARTER.md#motion-evidence). Target measurements go in each telemetry sample as `fps` and `ram_mib` when configured. The existing `vram_gb` field uses 1024 MiB per unit. The worker limit checks the C++ build log.
+
+Only a successful `git gdk finish ID` means finished. The command checks the shipping skill gate, independent reviewer record and current Git revision. A changed audit or commit invalidates review. Local attestations cannot authenticate the reviewer or prove the check ran. Keep the actual test output and obtain a real second review. Ordinary Git commits remain available throughout development.
+
+## Manual attachment without the Git alias
+
+
+Use a trusted harness checkout outside the game. Use a separate Git repository for each game. From the hub, run the following with your own project path and settings. Use `python` or `py -3` in place of `python3` where appropriate.
 
 ```sh
 python3 -B harness/context.py --catalog

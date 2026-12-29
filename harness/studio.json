@@ -13,6 +13,7 @@
     "custom": "Custom — document numeric units, coordinate basis, fixed step, asset ABI, input ownership, save schema, render backend and the actual build and replay commands."
   },
   "styles": {
+    "unspecified": "Confirm the art direction with the project owner before style-specific work.",
     "2d": "2D — lock PPU, extrude atlas borders 1–2 px, use nearest and camera snapping for pixels or tight meshes and premultiplied alpha for smooth edges. Y-sort, merge tile collision.",
     "hd2d": "HD-2D — lock sprite PPU against world units. Correct flipped normal X, use masked depth, vertical billboards, ground bias and moving occlusion tests. Check TAA and foot contact.",
     "3d": "3D — metric scale, positive baked transforms, simplified collision, tangent and UV seam checks. Test spring-arm obstruction or a dedicated FPS viewmodel depth pass.",

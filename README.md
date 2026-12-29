@@ -1,7 +1,17 @@
 # Game Development Knowledge
 A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
-**Start in a game project** with the [project setup guide](COMMANDS.md#use-the-harness-in-a-game). Attach once per checkout, then run `harness/context.py --catalog` from the hub to discover agent instructions, studio roles and skill packages. Each task can select its own roles. Game files and private lessons stay in the game.
+## Start in your game
+
+Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed, run these commands from your game repository if the harness is in a sibling folder.
+
+```sh
+python "../Game_Development_Knowledge/gdk.py" setup
+git gdk catalog
+git gdk task "Implement a buffered jump" --maker gameplay-builder
+```
+
+Setup detects the engine and installs project-local instructions. A task selects roles, retrieves skills and creates a private audit. Review the selected scope before work. Use [the project guide](COMMANDS.md#use-the-harness-in-a-game) for engine overrides, target budgets, missing skills and independent QA. Only report a task complete when `git gdk finish ID` succeeds.
 
 For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 

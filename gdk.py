@@ -1,0 +1,301 @@
+"""Install from a game checkout with python /path/to/hub/gdk.py setup. Then use git gdk."""
+import argparse
+import json
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import sys
+from harness import studio as s
+from harness.project_setup import setup, hardware
+from tools import skill_gate
+
+HINTS = {
+    'combat':'combat attack melee dodge weapon damage hit parry',
+    'animation':'animation rig retarget skeletal motion mocap footsteps',
+    'netcode':'multiplayer network replication rollback server matchmaking netcode',
+    'physics':'physics collision gravity rigidbody traction ragdoll',
+    'ai':'ai npc pathfinding navigation behaviour behavior enemy',
+    'ui':'ui hud menu interface accessibility caption inventory',
+    'audio':'sound audio music mixer reverb dialogue voice',
+    'environment':'environment level terrain foliage lighting world scene',
+    'technical-art':'shader material texture mesh model asset blender vfx rendering',
+    'performance':'performance optimize fps profiling vram memory latency',
+    'narrative':'narrative story quest dialogue branching lore',
+    'systems':'systems save economy persistence migration progression',
+    'qa':'qa regression audit verify test validation review',
+    'gameplay':'gameplay controls camera jump movement player input'
+}
+ART = {'technical-art','environment','animation'}
+GUIDES = {'technical-art':'technical-artist','environment':'technical-artist',
+          'animation':'human-animation','audio':'asset-toolchain','qa':'qa-grader'}
+
+
+def route(task,defaults):
+    tokens=set(re.findall('[a-z0-9]+',task.casefold()))
+    scores={role:sum(any(t==key or t==key+'s' for t in tokens) for key in words.split())
+            for role,words in HINTS.items()}
+    return sorted((k for k in scores if scores[k]),key=lambda k:-scores[k])[:2] or defaults
+
+
+def budget(root,args):
+    path=root/'gdk-budget.json'
+    limits=s.performance_budget(root)
+    fields=('fps','vram_mib','ram_mib','workers')
+    updates={k:getattr(args,k) for k in fields if getattr(args,k,None) is not None}
+    if updates:
+        if min(updates.values())<=0:
+            raise ValueError('Budgets must be positive')
+        limits.update(updates)
+        s.dump(path,limits)
+    return limits
+
+
+def storage(root):
+    base=Path(s.git(root,'rev-parse','--path-format=absolute','--git-dir'))/'gdk-tasks'
+    if base.is_symlink():
+        raise ValueError('Redirected task storage')
+    return base
+
+
+def start(root,link,args):
+    from harness import context
+    task=args.request.strip()
+    if not task or not args.maker.strip():
+        raise ValueError('Task and maker are required')
+    roles=args.roles or route(task,link['roles'])
+    data={}
+    pack=context.pack(task,project_dir=root,roles=roles,retrieval=data)
+    version,known=skill_gate.skills()
+    limits=budget(root,args)
+    matches=data['matches']
+    picks=[key.removeprefix('game-dev/') for key in matches]
+    scope=[x.removeprefix('game-dev/') for x in (args.only or picks[:1])]
+    if any(k not in known and k!='standard' for k in scope):
+        raise ValueError('Unknown skill scope')
+    visual=bool(ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
+    if visual and 'standard' not in scope:
+        scope.append('standard')
+    if args.milestone:
+        scope=[]
+    gap=not matches or args.gap
+    if not scope and not args.milestone and not gap:
+        raise ValueError('No scope selected')
+    key=secrets.token_hex(6)
+    folder=storage(root)/key
+    folder.mkdir(parents=True)
+    s.dump(folder/'task.json',dict(request=task,roles=roles,scope=scope,maker=args.maker,
+                                   gap=gap,visual=visual,milestone=args.milestone,link=link,budget=limits))
+    audit=folder/'audit.json'
+    s.dump(audit,dict(project=root.name,made_by=args.maker,tree_version=version,
+                      verdicts={},new_aspects='',task_id=key))
+    print(pack)
+    print('Task',key,'| roles',', '.join(roles))
+    print('Guides:',', '.join(dict.fromkeys(GUIDES.get(r,'game-specialist') for r in roles)))
+    print('Target budgets:',limits or 'unspecified')
+    if visual or args.milestone:
+        print('Delivery requires a confirmed style, explicit VRAM target, motion telemetry and human approval.')
+        if link['style']=='unspecified' or 'vram_mib' not in limits:
+            print('Configure style and VRAM, then start a new task before production.')
+    print('Audit:',audit,'| scope:',scope or ('all skills' if args.milestone else 'unresolved'))
+    if gap:
+        print('Possible skill gap recorded privately. Review with git gdk gap',key)
+    print('NOT FINISHED. Independent QA required.')
+
+
+def load_task(root,key):
+    if not re.fullmatch('[a-f0-9]{12}',key):
+        raise ValueError('Invalid task ID')
+    folder=storage(root)/key
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError('Unknown task')
+    for name in ('task.json','audit.json','review.json'):
+        if (folder/name).is_symlink():
+            raise ValueError('Redirected task file')
+    return folder,s.read(folder/'task.json')
+
+
+def queue_gap(root,link,args,folder,state):
+    if not state['gap']:
+        raise ValueError('No pending gap')
+    if not args.rule and not args.dismiss:
+        print('Private task:',state['request'])
+        print('Supply --rule with a sanitized reusable candidate, or --dismiss with a known skill ID.')
+        return
+    if args.dismiss:
+        if args.dismiss not in skill_gate.skills()[1]:
+            raise ValueError('Unknown replacement skill')
+        state['gap']=False
+        if not state['milestone'] and args.dismiss not in state['scope']:
+            state['scope'].append(args.dismiss)
+        s.dump(folder/'task.json',state)
+        print('Mapped to existing skill. Review required.')
+        return
+    rule=args.rule.strip()
+    if not 1<=len(rule)<=300 or not rule.isprintable() or s.UNSAFE.search(rule) or ' -> ' in rule:
+        raise ValueError('Use a short sanitized rule with no private data')
+    existing=dict(s.candidates(root,link))
+    scope='engine:'+link['engine']
+    if not any(x['scope']==scope and x['rule'].casefold()==rule.casefold() for x in existing.values()):
+        line=f'- [{scope}] Possible skill gap (source: observed only) -> {rule}\n'
+        inbox=root/s.INBOX
+        if inbox.stat().st_size+len(line.encode())+1>1_000_000:
+            raise ValueError('Inbox full')
+        with inbox.open('a',encoding='utf8') as out:
+            out.write('\n'+line)
+    print('Queued locally for curator review. Start a new task after coverage is available.')
+
+
+def verify(root,link,args,folder,state):
+    if state['gap']:
+        raise ValueError('Unresolved skill gap')
+    if state['link']!=link or state['budget']!=budget(root,args):
+        raise ValueError('Project settings changed. Start a new task.')
+    if s.git(root,'status','--porcelain','--untracked-files=normal'):
+        raise ValueError('Review requires a clean game checkout')
+    head=s.git(root,'rev-parse','--verify','HEAD')
+    audit=folder/'audit.json'
+    record=s.read(audit)
+    version,known=skill_gate.skills()
+    known.update(skill_gate.standard())
+    if (record.get('task_id')!=args.id or record.get('made_by')!=state['maker']
+            or record.get('tree_version')!=version):
+        raise ValueError('Audit mismatch')
+    verdicts=skill_gate.judge(record,known,state['scope'])
+    if not any(status=='pass' and not k.startswith('standard/') for k,(status,_) in verdicts.items()):
+        raise ValueError('At least one applicable skill must pass')
+    if any(status!='pass' and status!='no' for status,_ in verdicts.values()):
+        raise ValueError('Incomplete audit. Use git gdk show '+args.id)
+    if state['milestone'] and not skill_gate.grown(record):
+        raise ValueError('Full audit requires new_aspects')
+    signature=dict(head=head,audit=s.digest(audit.read_text(encoding='utf8')),
+                   task=s.digest((folder/'task.json').read_text(encoding='utf8')))
+    path=folder/'review.json'
+    if state['milestone'] or state['visual']:
+        if 'vram_mib' not in state['budget']:
+            raise ValueError('Set a project VRAM budget before starting a visual task or milestone')
+        from exams.studio.grade_delivery import grade
+        result=grade(root)
+        if not result['visual_approved']:
+            raise ValueError('Human delivery approval required')
+        signature['delivery']=result['asset_hash']
+    if args.action=='review':
+        if not args.reviewer.strip() or args.reviewer.strip().casefold()==state['maker'].strip().casefold():
+            raise ValueError('Independent reviewer required')
+        if len(args.evidence.split())<3 or len(args.check.split())<3:
+            raise ValueError('Record evidence and a repeatable check')
+        s.dump(path,dict(signature=signature,reviewer=args.reviewer,evidence=args.evidence,check=args.check))
+        print('Review recorded for',head)
+        return
+    review=s.read(path,{})
+    if review.get('signature')!=signature:
+        raise ValueError('Missing or stale review. Run git gdk review.')
+    if not review.get('reviewer','').strip() or review['reviewer'].strip().casefold()==state['maker'].strip().casefold():
+        raise ValueError('Invalid reviewer')
+    if any(len(review.get(k,'').split())<3 for k in ('check','evidence')):
+        raise ValueError('Missing review evidence')
+    if skill_gate.main(['check',str(audit)]+(['--only',*state['scope']] if state['scope'] else [])):
+        raise ValueError('Skill gate failed')
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    commands=p.add_subparsers(dest='action',required=True)
+    init=commands.add_parser('setup')
+    init.add_argument('--project-dir',default='.')
+    init.add_argument('--no-agents',action='store_true')
+    init.add_argument('--init-git',action='store_true',help='Initialize Git only in a directory outside an existing repository')
+    for field in ('engine','version','style','genre','perspective','implementation'):
+        init.add_argument('--'+field)
+    commands.add_parser('catalog')
+    hw=commands.add_parser('hardware')
+    for field in ('fps','vram-mib','ram-mib','workers'):
+        hw.add_argument('--'+field,type=int)
+    task=commands.add_parser('task')
+    task.add_argument('request')
+    task.add_argument('--maker',required=True)
+    task.add_argument('--gap',action='store_true')
+    group=task.add_mutually_exclusive_group()
+    group.add_argument('--only',nargs='+')
+    group.add_argument('--milestone',action='store_true')
+    for cmd in (init,task):
+        cmd.add_argument('--roles',nargs='+')
+    for action in ('show','review','finish','gap','grade'):
+        cmd=commands.add_parser(action)
+        cmd.add_argument('id')
+        if action=='grade':
+            cmd.add_argument('skill')
+            cmd.add_argument('--verdict',choices=('pass','fail','no'),required=True)
+        if action in ('review','grade'):
+            for field in ('reviewer','evidence','check'):
+                cmd.add_argument('--'+field,required=True)
+        if action=='gap':
+            group=cmd.add_mutually_exclusive_group()
+            group.add_argument('--rule')
+            group.add_argument('--dismiss')
+    args=p.parse_args()
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,'reconfigure'):
+            stream.reconfigure(encoding='utf8',errors='replace')
+    if args.action=='catalog':
+        from harness.context import catalog
+        print(catalog())
+        return
+    if args.action=='setup' and args.init_git:
+        target=Path(args.project_dir).resolve(strict=True)
+        if target.is_relative_to(s.ROOT) or s.ROOT.is_relative_to(target):
+            raise ValueError('The game and hub must be separate')
+        current=subprocess.run(['git','-C',str(target),'rev-parse','--git-dir'],capture_output=True)
+        if current.returncode:
+            subprocess.run(['git','-C',str(target),'init','-q'],check=True)
+    root=s.project(getattr(args,'project_dir','.'))
+    if args.action=='setup':
+        return setup(root,args)
+    link=s.linked(root)
+    if not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT:
+        raise ValueError('Run setup from the intended hub')
+    if args.action=='hardware':
+        print('Host:',hardware(),'Project limits:',budget(root,args))
+        return
+    if args.action=='task':
+        return start(root,link,args)
+    folder,state=load_task(root,args.id)
+    if args.action=='gap':
+        return queue_gap(root,link,args,folder,state)
+    if args.action=='grade':
+        if state['gap']:
+            raise ValueError('Unresolved skill gap')
+        path=folder/'audit.json'
+        audit=s.read(path)
+        _,known=skill_gate.skills()
+        known.update(skill_gate.standard())
+        if args.skill not in known or args.skill not in skill_gate.judge(audit,known,state['scope']):
+            raise ValueError('Skill outside task scope')
+        verdict=dict(verdict=args.verdict,why=args.evidence,check=args.check,checked_by=args.reviewer)
+        problem=skill_gate.wrong(verdict,state['maker'])
+        if problem or not args.reviewer.strip() or args.reviewer.strip().casefold()==state['maker'].strip().casefold():
+            raise ValueError(problem or 'Independent reviewer required')
+        audit['verdicts'][args.skill]=verdict
+        s.dump(path,audit)
+        print('Verdict recorded. Independent review still required.')
+        return
+    if args.action=='show':
+        print('Task:',state['request'],'Audit:',folder/'audit.json')
+        if state['gap']:
+            raise ValueError('Unresolved skill gap')
+        version,known=skill_gate.skills()
+        known.update(skill_gate.standard())
+        verdicts=skill_gate.judge(s.read(folder/'audit.json'),known,state['scope'])
+        pending=[k for k,(status,_) in verdicts.items() if status not in ('pass','no')]
+        for key in pending[:10]:
+            print(key,known.get(key,{}).get('verification_check','Check the skill guide'))
+        print(len(pending),'pending. Run git gdk finish',args.id,'to verify independent review.')
+        return
+    return verify(root,link,args,folder,state)
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.CalledProcessError) as exc:
+        sys.exit('NOT FINISHED: '+str(exc))

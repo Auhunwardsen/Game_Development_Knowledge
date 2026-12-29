@@ -211,7 +211,7 @@ def catalog():
  lines.extend(name+' — '+rule for name,rule in spec['roles'].items())
  return '\n'.join(lines)
 
-def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None):
+def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrieval=None):
  import studio
  link=studio.linked(project_dir) if project_dir else None
  if roles is not None:
@@ -234,6 +234,10 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None):
  x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
  nodes={node['id']:node for node in tree['nodes']}
  ids=select(everyday(x) or x,title,weights(),nodes,profile,n)
+ if retrieval is not None:
+  # Generic request verbs alone must not turn a missing skill into a match.
+  subject=re.sub(r'(?i)\b(please|build|make|create|add|implement|help|test|fix|my|our|game|feature|system|using|with|this|can|you|me)\b',' ',title)
+  retrieval['matches']=x.rank(subject,weights())[:8] or ([title] if title in x.c else [])
  if link and not profile and n>1:
   tag='unreal' if link['engine']=='ue5' else link['engine']
   match=next((key for key in x.rank(q,weights()) if '/'+tag in key),None)
