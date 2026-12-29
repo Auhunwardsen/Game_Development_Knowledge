@@ -417,6 +417,59 @@ def _section_ssot_deduplication():
                 with contextlib.redirect_stdout(io.StringIO()) as buf:
                     code = skill_gate.main(['check', str(audit_file), '--only', 'standard/P06'])
                 self.assertEqual(code, 0, buf.getvalue())
+
+        def test_phase4_aaa_pipelines_and_task_scoped_tool_recommendations(self):
+            import subprocess
+            import sys
+            rows = tool_registry.read()
+            self.assertGreaterEqual(len(rows), 85)
+            ids = {item['id'] for item in rows}
+            for expected in (
+                'GameplayAbilities', 'StateTree', 'SmartObjects', 'Mover', 'CommonUI', 'EnhancedInput',
+                'PCG', 'GeometryScripting', 'AudioModulation', 'MassGameplay', 'Gauntlet', 'UnrealInsights',
+                'GASP', 'LyraStarterGame', 'ElectricDreamsEnv', 'CropoutSample', 'QuixelMegascans',
+                'Terrain3D', 'LimboAI', 'PhantomCamera', 'GdUnit4', 'GUT', 'FuncGodot', 'Dialogic2',
+                'GodotDialogueManager', 'ProtonScatter', 'CyclopsLevelBuilder', 'GodotSteam',
+                'Ucupaint', 'TexTools', 'TrenchBroom', 'LDtk', 'Tiled', 'YarnSpinner', 'Inklecate',
+                'ArticyDraftXFree', 'xNormal', 'Blockbench', 'SteamAudio', 'SurgeXT',
+                'CompressonatorCLI', 'gltfpack', 'PIX', 'PerforceP4', 'Diversion',
+                'FMODStudio', 'WwiseCLI', 'CascadeurFree', 'GaeaCommunity',
+            ):
+                self.assertIn(expected, ids)
+
+            by_id = {item['id']: item for item in rows}
+            for item in rows:
+                self.assertTrue(item.get('install_hint', '').strip(), item['id'])
+                self.assertTrue(item.get('license', '').strip(), item['id'])
+
+            self.assertEqual(by_id['QuixelMegascans']['license'], 'Fab-Standard')
+            self.assertIn('AI training', by_id['QuixelMegascans']['when_to_use'])
+            self.assertIn('NonCommercial', by_id['CascadeurFree']['license'])
+            self.assertIn('NonCommercial', by_id['GaeaCommunity']['license'])
+
+            pipeline_doc = (ROOT / 'docs/AAA_DISCIPLINE_PIPELINES.md').read_text(encoding='utf-8')
+            for expected in ('QuixelMegascans', 'Terrain3D', 'LimboAI', 'GameplayAbilities', 'StateTree', 'TrenchBroom', 'Ucupaint', 'SteamAudio', 'UnrealInsights', 'gltfpack'):
+                self.assertIn(expected, pipeline_doc)
+
+            rec_godot = tool_registry.recommend('open world terrain foliage npc behavior tree', engine='godot', limit=6)
+            rec_ids = {r['id'] for r in rec_godot}
+            self.assertTrue({'Terrain3D', 'LimboAI'} <= rec_ids, rec_ids)
+            self.assertTrue(all('install_hint' in r and isinstance(r['installed'], bool) for r in rec_godot))
+
+            proc = subprocess.run(
+                [sys.executable, '-B', str(ROOT / 'harness/doctor.py'), '--recommend', 'godot terrain behavior tree', '--json'],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+                check=True,
+            )
+            payload = json.loads(proc.stdout)
+            self.assertTrue(payload['ok'])
+            self.assertFalse(payload['auto_install'])
+            self.assertEqual(payload['engine'], 'godot')
+            combined_ids = {r['id'] for r in payload['ready'] + payload['recommended_optional']}
+            self.assertIn('Terrain3D', combined_ids)
     return {'SingleSourceOfTruthTests': SingleSourceOfTruthTests}
 
 for _cls_name, _cls_obj in _section_ssot_deduplication().items():

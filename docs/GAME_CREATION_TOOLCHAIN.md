@@ -16,7 +16,7 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 | Build, profiling, operations | `tools/audit_repository.py`; `unittest`; `suite_gate.py` | Tracy, Perfetto, Superluminal; Git LFS; CMake, SCons; crash telemetry and soak tests | [build](domains/tooling-build-qa.md), [performance](domains/performance-streaming-lod.md) |
 
 ## Coordinates, units and asset invariants
-Canonical handedness, up/forward axes, metric-to-centimeter conversions (`glTF`, `Godot`, `Unity`, `Unreal`, `Blender`, `OpenUSD`, `BVH`), normal-map `+Y`/`-Y` green channels, and ORM/pivot/transform baselines live in [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). Executable tool discovery lives in `harness/toolbox.json` (`harness/doctor.py` probes local installs).
+Canonical handedness, up/forward axes, metric-to-centimeter conversions (`glTF`, `Godot`, `Unity`, `Unreal`, `Blender`, `OpenUSD`, `BVH`), normal-map `+Y`/`-Y` green channels, and ORM/pivot/transform baselines live in [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). End-to-end 10-discipline AAA authoring baselines and free-tier licensing boundaries live in [AAA_DISCIPLINE_PIPELINES.md](AAA_DISCIPLINE_PIPELINES.md). Executable tool discovery and task-scoped optional tool recommendations live in `harness/toolbox.json` (`python3 harness/doctor.py --recommend "<task>"` checks local availability and recommends optional free tools without auto-installing anything).
 
 ## Names that change on import (Godot 4.8, measured)
 - A clip whose name ends in `Loop` or `Cycle` loops, and loses that word: `Rifle_Fire_Cycle` arrives as `Rifle_Fire`.

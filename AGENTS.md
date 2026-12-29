@@ -91,6 +91,6 @@ When checking off a milestone or completing a final or release task, always run 
 Surface any queued retrain summary or blocked checks in the final message. Never promote automatically.
 
 ## Plugin & Tool-First
-Check the Available Tools & Plugins section in context before writing custom boilerplate. Confirm availability with doctor.
+Check the Available Tools & Plugins section in context (and [10-discipline AAA pipelines](docs/AAA_DISCIPLINE_PIPELINES.md)) before writing custom boilerplate. Run `python3 harness/doctor.py --recommend "<task>"` (add `--project-dir` when attached) to split tools already installed on this PC from optional free plugins/CLIs/kits worth recommending. When an uninstalled tool would materially help, recommend it briefly with its `license` and `install_hint` and offer a zero-install fallback — never download or install external tools without explicit user approval.
 Record tools that solve a real problem as scoped toolbox_candidate entries in the local game inbox. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.
 **Premade assets first.** Before building an asset from scratch, check [asset sources](docs/ASSET_SOURCES.md) for free-license models, textures, animations, sprites, icons, fonts, audio and shaders. Use one asset at a time, read the license on the file page, and record it in the game's asset record. Never commit a downloaded pack to this repository.

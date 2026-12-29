@@ -9,7 +9,7 @@ Build original editable assets or runnable pipelines, not replicas of proprietar
 For bidirectional IK/FK, contact locks and body-driven reach, coordinate with the human-animation specialty and its `references/pull-push-ik.md` guide before changing any graph.
 
 ## Start
-`python3 tools/concepts.py --brief "engine asset interchange"` (use your own task words).
+`python3 tools/concepts.py --brief "engine asset interchange"` (use your own task words), and check `python3 harness/doctor.py --recommend "WORDS"` plus `docs/AAA_DISCIPLINE_PIPELINES.md` to see installed tools vs optional free recommendations (never auto-install).
 Fix engine and tool versions, OS, input and output formats, target platform, license and access. Pick tools from the [tool registry](references/tool-registry.json) (`ecosystem` separates headless tools from hand-off specs) and follow the [workflows](references/workflows.md). Check current official docs for version-dependent behavior.
 
 ## Axis, unit and asset baseline

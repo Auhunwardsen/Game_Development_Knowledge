@@ -18,6 +18,7 @@ Read the license on the page of the **individual file** before using it, and rec
 
 | Source | Covers | License | Note |
 |---|---|---|---|
+| [Quixel Megascans & Megaplants (Fab)](https://www.fab.com/) | photoreal scanned 3D props, modular kits, decals, Megaplants foliage | **Fab Standard** (free Nov 2026+) | Cross-engine commercial shipping & AI model training permitted on newly claimed Fab assets (unlike MetaHuman's no-AI-training rule). Re-claim legacy Quixel Bridge downloads on Fab before non-UE use. |
 | [Poly Haven](https://polyhaven.com/models) | props, furniture, tools, nature | **CC0** | Also textures and HDRIs. `harness/datasets/fetch_cc0.py --asset NAME --out DIR` fetches one at 1K. |
 | [Kenney](https://kenney.nl/assets) | modular kits, characters, props, interface, audio | **CC0** | Whole-kit style; good starting shapes. |
 | [Quaternius](https://quaternius.com/) | low-poly characters, creatures, environments | **Mixed** | Each kit names CC0 or its own QAL, which forbids reselling the kit. |

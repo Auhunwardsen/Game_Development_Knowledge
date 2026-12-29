@@ -9,7 +9,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / 'harness/toolbox.json'
 FIELDS = {'id', 'kind', 'engines', 'when_to_use', 'status'}
-OPTIONAL = {'detect_cmd', 'detect_path', 'skill_path', 'track', 'license', 'check'}
+OPTIONAL = {'detect_cmd', 'detect_path', 'skill_path', 'track', 'license', 'check', 'install_hint'}
 KINDS = {
     'ue_plugin',
     'godot_addon',
@@ -19,6 +19,9 @@ KINDS = {
     'mcp_server',
     'asset_source',
 }
+TOOL_STOPWORDS = frozenset(
+    'a an the of to in on for and or is it its my i with when that this be are so from as at by not do does how make want need should too game into but use same'.split()
+)
 
 
 def validate(rows):
@@ -65,21 +68,39 @@ def skill(item):
     return path
 
 
-def detected(item):
+def _resolve_detect_path(item):
+    p = os.path.expandvars(item['detect_path'])
+    local = ROOT / 'harness/local-private/tool_paths.json'
+    if '$' in p and local.is_file():
+        paths = json.loads(local.read_text(encoding='utf8'))
+        p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1], m[0]), p)
+    if not p.strip() or '$' in p:
+        return None
+    path = Path(p).expanduser()
+    if not path.is_absolute():
+        path = ROOT / path
+    return path
+
+
+def present(item):
+    """Fast zero-subprocess presence probe for inline task recommendations."""
     if 'detect_path' in item:
-        p = os.path.expandvars(item['detect_path'])
-        local = ROOT / 'harness/local-private/tool_paths.json'
-        if '$' in p and local.is_file():
-            paths = json.loads(local.read_text(encoding='utf8'))
-            p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1], m[0]), p)
-        if not p.strip() or '$' in p:
+        path = _resolve_detect_path(item)
+        if path is None:
             return False
-        path = ROOT / Path(p).expanduser()
         if item.get('kind') == 'asset_source':
             return path.is_dir()
         if item.get('kind') == 'ue_plugin':
             return path.is_file() and path.suffix.lower() == '.uplugin'
         return path.exists()
+    command = item['detect_cmd'].split()
+    exe = shutil.which(command[0])
+    return bool(exe and not Path(exe).resolve().is_relative_to(ROOT))
+
+
+def detected(item):
+    if 'detect_path' in item:
+        return present(item)
     command = item['detect_cmd'].split()
     exe = shutil.which(command[0])
     if not exe or Path(exe).resolve().is_relative_to(ROOT):
@@ -112,47 +133,73 @@ def audit(report):
             report.flag('MISSING', item['id'], 'WARN')
 
 
-TOOL_STOPWORDS = frozenset(
-    'a an the of to in on for and or is it its my i with when that this be are so from as at by not do does how make want need should too game into but use same'.split()
-)
-
-
-def section(query, deep, limit=None):
-    limit = (8 if deep else 4) if limit is None else limit
-    raw_words = set(re.findall(r'\w+', query.lower()))
+def _score_items(query, engine=None):
+    q_full = f'{query} {engine}' if engine else query
+    raw_words = set(re.findall(r'\w+', q_full.lower()))
     words = raw_words - TOOL_STOPWORDS
     engines = raw_words & {'blender', 'unity', 'unreal', 'godot'}
     if 'ue' in raw_words or 'ue5' in raw_words:
         engines.add('unreal')
-    lines = ['## Available Tools & Plugins']
-    guides = set()
     scored = []
     for index, item in enumerate(read()):
         if item['status'] != 'verified':
             continue
         targets = set(item['engines'])
-        direct = item['id'].casefold() in query.casefold()
+        direct = item['id'].casefold() in q_full.casefold()
         if not direct and engines and not targets & (engines | {'any'}):
             continue
-        overlap = len(words.intersection(set(re.findall(r'\w+', item['when_to_use'].lower())) - TOOL_STOPWORDS))
+        id_words = re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', item['id']).lower()
+        haystack = set(re.findall(r'\w+', id_words + ' ' + item['when_to_use'].lower())) - TOOL_STOPWORDS
+        overlap = len(words.intersection(haystack))
         engine_hit = bool(targets & engines)
         if not direct and not (engine_hit or overlap):
             continue
         scored.append((int(direct), overlap, int(engine_hit), -index, item))
     scored.sort(key=lambda row: row[:4], reverse=True)
-    for _, _, _, _, item in scored[:limit]:
+    return [row[4] for row in scored]
+
+
+def recommend(query, engine=None, limit=8):
+    """Return task-scoped ready and optional-to-recommend tools without installing anything."""
+    matches = _score_items(query, engine=engine)[:limit]
+    out = []
+    for item in matches:
+        is_ready = present(item)
+        out.append({
+            'id': item['id'],
+            'kind': item['kind'],
+            'engines': item['engines'],
+            'when_to_use': item['when_to_use'],
+            'license': item.get('license', 'unspecified'),
+            'installed': is_ready,
+            'install_hint': item.get('install_hint', 'Configure path in harness/local-private/tool_paths.json or PATH'),
+            'detector': item.get('detect_cmd') or item.get('detect_path'),
+        })
+    return out
+
+
+def section(query, deep, limit=None):
+    limit = (8 if deep else 4) if limit is None else limit
+    scored = _score_items(query)[:limit]
+    lines = ['## Available Tools & Plugins']
+    guides = set()
+    for item in scored:
         desc = item['when_to_use']
-        if not deep and len(desc) > 84:
-            desc = desc[:81].rsplit(' ', 1)[0] + '...'
-        lines.append('- ' + item['id'] + ' — ' + desc)
-        if deep and 'skill_path' in item:
-            guides.add(skill(item))
-    if deep and len(scored) > limit:
-        lines.append(f'- (+{len(scored) - limit} more matching tools in harness/toolbox.json)')
+        if not deep and len(desc) > 48:
+            desc = desc[:45].rsplit(' ', 1)[0] + '...'
+        if deep:
+            state = 'installed' if present(item) else ('optional: ' + item.get('install_hint', 'not installed'))
+            lic = item.get('license', '')
+            suffix = f' [{state}' + (f'; license: {lic}]' if lic else ']')
+            lines.append('- ' + item['id'] + ' — ' + desc + suffix)
+            if 'skill_path' in item:
+                guides.add(skill(item))
+        else:
+            lines.append('- ' + item['id'] + ' — ' + desc)
     if len(lines) == 1:
         lines.append('No matching verified tools.')
     else:
-        lines.append('Check local availability with doctor.py before use.')
+        lines.append('Check availability: doctor.py --recommend "<task>".')
     for path in sorted(guides):
         lines.extend([path.relative_to(ROOT).as_posix(), path.read_text(encoding='utf8')])
     return lines + ['']

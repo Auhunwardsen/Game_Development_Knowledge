@@ -354,14 +354,59 @@ def audit(project=None,profile=None,verify=False,incremental=False):
     return report.result()
 
 
+def recommend_tools(query, project=None, profile=None, limit=8):
+    import tool_registry
+    engine = None
+    if project:
+        import studio
+        link = studio.linked(Path(project).resolve())
+        if link:
+            engine = 'unreal' if link['engine'] == 'ue5' else link['engine']
+            profile = profile or link.get('profile')
+    if not engine and profile:
+        context.profile_terms(profile)
+        raw = load(H/'profiles'/(profile+'.json')).get('project',{}).get('engine','')
+        if raw:
+            tag = raw.split()[0].lower()
+            engine = 'unreal' if tag == 'ue' else tag
+    if not engine:
+        q_words = set(re.findall(r'\w+', query.lower()))
+        named = (q_words & {'godot', 'unity', 'blender', 'unreal'}) | ({'unreal'} if q_words & {'ue', 'ue5'} else set())
+        if len(named) == 1:
+            engine = next(iter(named))
+    items = tool_registry.recommend(query, engine=engine, limit=limit)
+    return {
+        'ok': True,
+        'auto_install': False,
+        'query': query,
+        'engine': engine or 'any',
+        'ready': [r for r in items if r['installed']],
+        'recommended_optional': [r for r in items if not r['installed']],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-dir')
     parser.add_argument('--profile')
+    parser.add_argument('--recommend',help='recommend verified free tools/plugins for a task (never installs)')
     parser.add_argument('--incremental',action='store_true',help='only check project wiring')
     parser.add_argument('--verify-skills',action='store_true')
     parser.add_argument('--json',action='store_true')
     args = parser.parse_args()
+    if args.recommend:
+        rec = recommend_tools(args.recommend, args.project_dir, args.profile)
+        if args.json:
+            print(json.dumps(rec, sort_keys=True))
+        else:
+            print(f"Tool recommendations for: {rec['query']} (engine: {rec['engine']}; auto-install: disabled)")
+            for item in rec['ready']:
+                print(f"  READY     {item['id']} [{item['license']}] — {item['when_to_use']}")
+            for item in rec['recommended_optional']:
+                print(f"  RECOMMEND {item['id']} [{item['license']}] — {item['when_to_use']} | Get/Enable: {item['install_hint']}")
+            if not rec['ready'] and not rec['recommended_optional']:
+                print('  No matching verified tools in harness/toolbox.json.')
+        return 0
     try:
         result = audit(args.project_dir,args.profile,args.verify_skills,args.incremental)
     except (OSError,ValueError,KeyError,TypeError,subprocess.CalledProcessError) as exc:
