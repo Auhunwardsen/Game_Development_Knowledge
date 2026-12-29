@@ -13,6 +13,8 @@ On demand, next to the role above: [technical-artist](../roles/technical-artist.
 
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
 
+For cross-department work use [Production Coordinator](DEPARTMENTS.md) and the shared action timeline. The active role still limits edits.
+
 ## Tiers
 Names describe ability, not a product. Map them to whatever models you have.
 - `primary-builder`: a strong model. Design, building, hard fixes.

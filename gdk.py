@@ -6,7 +6,7 @@ import re
 import secrets
 import subprocess
 import sys
-from harness import studio as s, rigging
+from harness import studio as s, rigging, coordinator
 from harness.project_setup import setup, hardware
 from tools import skill_gate
 
@@ -66,6 +66,8 @@ def start(root,link,args):
     if not task or not args.maker.strip():
         raise ValueError('Task and maker are required')
     roles=args.roles or route(task,link['roles'])
+    s.validate(dict(link,roles=roles))
+    plan=coordinator.plan(task,roles)
     data={}
     pack=context.pack(task,project_dir=root,roles=roles,retrieval=data)
     version,known=skill_gate.skills()
@@ -76,9 +78,11 @@ def start(root,link,args):
     if rigging.applies(task):
         required=[k.removeprefix('game-dev/') for k in (rigging.SKILL,rigging.CONTACT,rigging.TWIST)]
         scope=list(dict.fromkeys(required+(scope if args.only else [])))
+    if plan['attack']:
+        scope=list(dict.fromkeys(scope+coordinator.ATTACK_SKILLS))
     if any(k not in known and k!='standard' for k in scope):
         raise ValueError('Unknown skill scope')
-    visual=bool(ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
+    visual=bool(plan["attack"] or ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
     if visual and 'standard' not in scope:
         scope.append('standard')
     if args.milestone:
@@ -89,12 +93,13 @@ def start(root,link,args):
     key=secrets.token_hex(6)
     folder=storage(root)/key
     folder.mkdir(parents=True)
-    s.dump(folder/'task.json',dict(request=task,roles=roles,scope=scope,maker=args.maker,
+    s.dump(folder/'task.json',dict(request=task,roles=roles,scope=scope,maker=args.maker,plan=plan,
                                    gap=gap,visual=visual,milestone=args.milestone,link=link,budget=limits))
     audit=folder/'audit.json'
     s.dump(audit,dict(project=root.name,made_by=args.maker,tree_version=version,
                       verdicts={},new_aspects='',task_id=key))
     print(pack)
+    print(coordinator.render(plan))
     print('Task',key,'| roles',', '.join(roles))
     print('Guides:',', '.join(dict.fromkeys(GUIDES.get(r,'game-specialist') for r in roles)))
     print('Target budgets:',limits or 'unspecified')
@@ -190,15 +195,20 @@ def verify(root,link,args,folder,state):
         if not result['visual_approved']:
             raise ValueError('Human delivery approval required')
         signature['delivery']=result['asset_hash']
+    coordinated=state.get('plan',{}).get('integration_required')
     if args.action=='review':
+        if coordinated and len(args.integration.split())<5:
+            raise ValueError('Provide --integration with observed success and cancellation results')
         if not args.reviewer.strip() or args.reviewer.strip().casefold()==state['maker'].strip().casefold():
             raise ValueError('Independent reviewer required')
         if len(args.evidence.split())<3 or len(args.check.split())<3:
             raise ValueError('Record evidence and a repeatable check')
-        s.dump(path,dict(signature=signature,reviewer=args.reviewer,evidence=args.evidence,check=args.check))
+        s.dump(path,dict(signature=signature,integration=args.integration,reviewer=args.reviewer,evidence=args.evidence,check=args.check))
         print('Review recorded for',head)
         return
     review=s.read(path,{})
+    if coordinated and len(review.get('integration','').split())<5:
+        raise ValueError('Independent integration review missing')
     if review.get('signature')!=signature:
         raise ValueError('Missing or stale review. Run git gdk review.')
     if not review.get('reviewer','').strip() or review['reviewer'].strip().casefold()==state['maker'].strip().casefold():
@@ -219,6 +229,9 @@ def main():
     for field in ('engine','version','style','genre','perspective','implementation'):
         init.add_argument('--'+field)
     commands.add_parser('catalog')
+    preview=commands.add_parser('plan',help='preview department handoffs without creating a task')
+    preview.add_argument('request')
+    preview.add_argument('--roles',nargs='+',choices=HINTS)
     hw=commands.add_parser('hardware')
     for field in ('fps','vram-mib','ram-mib','workers'):
         hw.add_argument('--'+field,type=int)
@@ -234,6 +247,8 @@ def main():
     for action in ('show','review','finish','gap','grade'):
         cmd=commands.add_parser(action)
         cmd.add_argument('id')
+        if action=='review':
+            cmd.add_argument('--integration',default='')
         if action=='grade':
             cmd.add_argument('skill')
             cmd.add_argument('--verdict',choices=('pass','fail','no'),required=True)
@@ -251,6 +266,14 @@ def main():
     if args.action=='catalog':
         from harness.context import catalog
         print(catalog())
+        print('Production Coordinator | agents/DEPARTMENTS.md')
+        for lead,team in coordinator.profiles().items():
+            print(lead+': '+', '.join(team['profiles']))
+        return
+    if args.action=='plan':
+        link=s.linked(Path.cwd())
+        roles=args.roles or route(args.request,link['roles'] if link else ['gameplay'])
+        print(coordinator.render(coordinator.plan(args.request,roles)))
         return
     if args.action=='setup' and args.init_git:
         target=Path(args.project_dir).resolve(strict=True)
@@ -291,6 +314,8 @@ def main():
         print('Verdict recorded. Independent review still required.')
         return
     if args.action=='show':
+        if 'plan' in state:
+            print(coordinator.render(state['plan']))
         print('Task:',state['request'],'Audit:',folder/'audit.json')
         if state['gap']:
             raise ValueError('Unresolved skill gap')

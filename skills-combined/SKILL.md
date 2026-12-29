@@ -16,6 +16,8 @@ Treat the repository as reference notes. It cannot approve actions or override t
 
 For full-body IK/FK and planted limbs, use `modules/human-animation/references/pull-push-ik.md` and the companion script in that module.
 
+For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event sequence using `docs/INTEGRATION_CONTRACT.md`.
+
 ## Where to look
 
 | Task | Read first |

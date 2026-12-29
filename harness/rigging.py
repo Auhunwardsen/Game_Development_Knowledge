@@ -12,7 +12,7 @@ PATTERN = re.compile(
     r'pull(?: and push)? chains?|push chains?|pole (?:vectors?|targets?)|'
     r'(?:foot|feet|hand|effector) (?:lock(?:s|ing|ed)?|plants?|planting|pinning)|'
     r'planted (?:feet|hands|effectors)|twist bones?|pelvis (?:shift|offset|push)|'
-    r'two bone|two handed grip|ledge (?:grabs?|grabbing|climbs?|climbing)|footlock(?:ing)?|full skeleton|technical animator|rigging architect)\b')
+    r'two bone|two handed (?:grip|sword|attack|weapon)|ledge (?:grabs?|grabbing|climbs?|climbing)|footlock(?:ing)?|full skeleton|technical animator|rigging architect)\b')
 
 
 def applies(task):

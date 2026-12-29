@@ -20,6 +20,10 @@ Add `--init-git` for a new game outside any existing repository. You can also ru
 - Setup detects Unreal 5 from a single `.uproject`, Unity from `ProjectSettings/ProjectVersion.txt`, Godot from the version in `project.godot` features, and custom engines from a root `gdk-engine.json` with a string `version`. A Godot feature version is a compatibility marker. Confirm the actual editor before testing. Supply `--version` for missing metadata or a local Unreal GUID. Select `--engine ue5|unity|godot|custom` for mixed projects. For an unmarked custom project use `--engine custom --version 1.0` with its real version.
 - Creative settings start unspecified. Fill in missing details with, for example, `git gdk setup --style 2d --genre platformer --perspective side --implementation GDScript`. Styles are `2d`, `hd2d`, `3d` and `voxel`. Existing choices are protected. Review any deliberate changes in the game link before reattaching.
 
+### Preview the team
+
+Use `git gdk plan "Create a two-handed sword attack"` for a read-only preview. The [production pipeline](docs/PRODUCTION_PIPELINE.md) explains the handoffs. A task saves its plan. When it spans departments, include `--integration "observed success and cancellation results"` with the review command below.
+
 ### Choose a target and start work
 
 ```sh

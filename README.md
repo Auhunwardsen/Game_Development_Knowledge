@@ -3,6 +3,8 @@ A portable game development harness for people and AI agents working on 2D and 3
 
 For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification.
 
+See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review.
+
 ## Start in your game
 
 Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed, run these commands from your game repository if the harness is in a sibling folder.

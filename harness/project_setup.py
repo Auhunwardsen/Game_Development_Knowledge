@@ -7,7 +7,7 @@ import shlex
 import subprocess
 import sys
 
-from harness import studio as s
+from harness import studio as s, coordinator
 
 
 def detect(root, engine=None, version=None):
@@ -94,16 +94,39 @@ def pointers():
         name = 'gdk-'+path.stem
         desc = 'Game development '+path.stem.replace('-',' ')
         body = 'Follow `'+path.relative_to(s.ROOT).as_posix()+'` in the hub. '+guide
-        if path.stem=='qa-grader':
-            body = 'Read only. Report evidence to the reviewer. Never approve your own work. '+body
-        md = f'---\nname: {name}\ndescription: {desc}\n---\n\n'+body
-        yield f'.claude/agents/{name}.md',md
-        yield f'.gemini/agents/{name}.md',md
-        yield f'.github/agents/{name}.agent.md',md
-        toml = f'name = "{name}"\ndescription = "{desc}"\ndeveloper_instructions = {json.dumps(body)}\n'
-        if path.stem=='qa-grader':
-            toml += 'sandbox_mode = "read-only"\n'
-        yield f'.codex/agents/{name}.toml',toml
+        yield from agent_files(name,desc,body,path.stem=='qa-grader')
+    yield from agent_files('gdk-production-coordinator','Plan cross-department dependencies',
+                           'Locate the trusted hub with git config --local --get gameknowledge.hub. '
+                           'Read agents/DEPARTMENTS.md and docs/INTEGRATION_CONTRACT.md. '
+                           'Preview with git gdk plan "request". Assign only relevant profiles. '
+                           'Never self-approve or change game files.',True)
+    for lead,team in coordinator.profiles().items():
+        if team['role']=='retrain-curator':
+            continue
+        name='gdk-'+lead.lower().replace(' ','-')
+        role=team['role']
+        location='roles' if role=='technical-artist' else 'agents/roles'
+        body=(f'Read the {lead} section of agents/DEPARTMENTS.md and {location}/{role}.md. '
+              f'Use skills/{team["skill"]}/SKILL.md and docs/INTEGRATION_CONTRACT.md. '
+              'Coordinate only assigned checks. '+guide)
+        readonly=role=='qa-grader'
+        if readonly:
+            body=body.split('Run `git gdk catalog')[0]+'Return evidence to the reviewer.'
+        yield from agent_files(name,lead,body,readonly)
+
+
+def agent_files(name,desc,body,readonly):
+    if readonly:
+        body=body.split('Run `git gdk catalog')[0]
+        body='Read only. Never edit files or approve your own work. '+body
+    md = f'---\nname: {name}\ndescription: {desc}\n---\n\n'+body
+    yield f'.claude/agents/{name}.md',md
+    yield f'.gemini/agents/{name}.md',md
+    yield f'.github/agents/{name}.agent.md',md
+    toml = f'name = "{name}"\ndescription = "{desc}"\ndeveloper_instructions = {json.dumps(body)}\n'
+    if readonly:
+        toml += 'sandbox_mode = "read-only"\n'
+    yield f'.codex/agents/{name}.toml',toml
 
 
 def setup(root,args):

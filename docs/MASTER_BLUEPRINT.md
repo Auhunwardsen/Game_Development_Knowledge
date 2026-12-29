@@ -4,6 +4,8 @@ This is the operating guide for the portable game development knowledge hub. Sta
 
 For procedural character work, see the [updated IK/FK pipeline](RIG_PIPELINE.md) for role handoffs, rig intake and verification.
 
+Use the [production pipeline](PRODUCTION_PIPELINE.md) to coordinate departments and keep QA independent.
+
 ## 1. North Star
 
 1. **Structured craft.** Select the relevant roles, engine overlay and style for each task. Keep universal rules independent of any single game. Put reusable project settings in `harness/profiles/<project>.json` and private creative decisions in the game.
