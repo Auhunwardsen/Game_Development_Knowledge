@@ -9,7 +9,16 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / 'harness/toolbox.json'
 FIELDS = {'id', 'kind', 'engines', 'when_to_use', 'status'}
-KINDS = {'ue_plugin', 'blender_addon', 'cli_tool', 'mcp_server', 'asset_source'}
+OPTIONAL = {'detect_cmd', 'detect_path', 'skill_path', 'track', 'license', 'check'}
+KINDS = {
+    'ue_plugin',
+    'godot_addon',
+    'blender_addon',
+    'cli_tool',
+    'engine_runtime',
+    'mcp_server',
+    'asset_source',
+}
 
 
 def validate(rows):
@@ -17,13 +26,13 @@ def validate(rows):
         raise ValueError('expected a list')
     seen = set()
     for item in rows:
-        if not isinstance(item, dict) or not FIELDS <= item.keys() or set(item)-FIELDS-{'detect_cmd','detect_path','skill_path'}:
+        if not isinstance(item, dict) or not FIELDS <= item.keys() or set(item) - FIELDS - OPTIONAL:
             raise ValueError('invalid fields')
         if any(not isinstance(v, str) or not v.strip() or not v.isprintable()
                for k, v in item.items() if k != 'engines'):
             raise ValueError('expected single-line strings')
         name = item['id'].strip().casefold()
-        if name in seen or item['kind'] not in KINDS or item['status'] not in ('candidate','verified','deprecated'):
+        if name in seen or item['kind'] not in KINDS or item['status'] not in ('candidate', 'verified', 'deprecated'):
             raise ValueError('duplicate ID or invalid kind/status for ' + name)
         seen.add(name)
         engines = item['engines']
@@ -41,6 +50,14 @@ def read():
     return validate(json.loads(FILE.read_text(encoding='utf8')))
 
 
+def export_toolchain_registry(base_path=None):
+    base_file = Path(base_path) if base_path is not None else (ROOT / 'research/toolchain-registry.json')
+    payload = json.loads(base_file.read_text(encoding='utf8'))
+    payload['canonical_toolbox'] = 'harness/toolbox.json'
+    payload['verified_toolbox'] = read()
+    return (json.dumps(payload, ensure_ascii=False, indent=1) + '\n').encode('utf8')
+
+
 def skill(item):
     path = (ROOT / item['skill_path']).resolve()
     if path.name != 'SKILL.md' or not path.is_relative_to(ROOT) or not path.is_file():
@@ -51,10 +68,10 @@ def skill(item):
 def detected(item):
     if 'detect_path' in item:
         p = os.path.expandvars(item['detect_path'])
-        local = ROOT/'harness/local-private/tool_paths.json'
+        local = ROOT / 'harness/local-private/tool_paths.json'
         if '$' in p and local.is_file():
             paths = json.loads(local.read_text(encoding='utf8'))
-            p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1],m[0]), p)
+            p = re.sub(r'\$([A-Z_]+)', lambda m: paths.get(m[1], m[0]), p)
         if not p.strip() or '$' in p:
             return False
         path = ROOT / Path(p).expanduser()
@@ -97,7 +114,7 @@ def audit(report):
 
 def section(query, deep):
     words = set(re.findall(r'\w+', query.lower()))
-    engines = words & {'blender','unity','unreal','godot'}
+    engines = words & {'blender', 'unity', 'unreal', 'godot'}
     if 'ue' in words or 'ue5' in words:
         engines.add('unreal')
     lines = ['## Available Tools & Plugins']

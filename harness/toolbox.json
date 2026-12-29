@@ -1,13 +1,58 @@
 [
   {
+    "id": "Godot",
+    "kind": "engine_runtime",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Godot 4.8 headless simulation scene import fixed-fps gameplay audio shader checks",
+    "detect_cmd": "godot --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "check": "lab/run_lab.sh",
+    "status": "verified"
+  },
+  {
+    "id": "UnrealEditorCmd",
+    "kind": "engine_runtime",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Unreal Engine 5.9 NullRHI headless automation suite shader physics packaging checks",
+    "detect_path": "$UE_ROOT/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "check": "ue_pack/automation",
+    "status": "verified"
+  },
+  {
+    "id": "Blender",
+    "kind": "cli_tool",
+    "engines": [
+      "blender",
+      "any"
+    ],
+    "when_to_use": "Blender 5.x headless modeling UV baking rigging animation Geometry Nodes GLB FBX export",
+    "detect_cmd": "blender --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-or-later",
+    "check": "lab/run_lab.sh",
+    "status": "verified"
+  },
+  {
     "id": "PaperZD",
     "kind": "ue_plugin",
     "engines": [
       "unreal"
     ],
-    "when_to_use": "2D sprite animation state machines",
+    "when_to_use": "2D HD-2D sprite animation state machines directional flipbooks notifies",
     "detect_path": "$UE_ROOT/Engine/Plugins/Marketplace/PaperZD/PaperZD.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "Fab-Standard",
     "status": "verified"
   },
   {
@@ -16,9 +61,11 @@
     "engines": [
       "unreal"
     ],
-    "when_to_use": "particle effects rain VFX",
+    "when_to_use": "particle effects rain weather GPU simulation VFX",
     "detect_path": "$UE_ROOT/Engine/Plugins/FX/Niagara/Niagara.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -27,9 +74,24 @@
     "engines": [
       "unreal"
     ],
-    "when_to_use": "procedural audio synthesis sound cues",
+    "when_to_use": "procedural audio synthesis DSP graph sound cues",
     "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/Metasound/Metasound.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "UE-EULA",
+    "status": "verified"
+  },
+  {
+    "id": "Inkpot",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Ink narrative branching dialogue story script integration in Unreal Engine",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Marketplace/Inkpot/Inkpot.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
     "status": "verified"
   },
   {
@@ -41,6 +103,8 @@
     "when_to_use": "in-engine MetaHuman Creator digital human character parametric body wardrobe",
     "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCharacter/MetaHumanCharacter.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -52,6 +116,8 @@
     "when_to_use": "MetaHuman core runtime editor pipeline dependency identity capture",
     "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/MetaHumanCoreTech.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -63,6 +129,8 @@
     "when_to_use": "MetaHuman facial animation performance capture audio lip sync Mesh to MetaHuman",
     "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanAnimator/MetaHuman.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -74,6 +142,8 @@
     "when_to_use": "real-time microphone audio lip sync webcam Live Link Face facial streaming",
     "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanLiveLink/MetaHumanLiveLink.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -85,6 +155,8 @@
     "when_to_use": "MetaHuman DNA facial rig FACS blendshapes corrective joints evaluation",
     "detect_path": "$UE_ROOT/Engine/Plugins/Animation/RigLogic/RigLogic.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -96,6 +168,8 @@
     "when_to_use": "CustomizableObject modular character wardrobe skeletal mesh merge anti-clipping",
     "detect_path": "$UE_ROOT/Engine/Plugins/Mutable/Mutable.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -107,6 +181,8 @@
     "when_to_use": "parametric resizable MetaHuman cloth wardrobe outfit Chaos Dataflow",
     "detect_path": "$UE_ROOT/Engine/Plugins/ChaosOutfitAsset/ChaosOutfitAsset.uplugin",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
     "status": "verified"
   },
   {
@@ -120,6 +196,8 @@
     "when_to_use": "headless MetaHuman DNA calibration joint LOD blendshape pruning OpenRigLogic",
     "detect_path": "$DNACALIB_PATH",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
     "status": "verified"
   },
   {
@@ -131,6 +209,8 @@
     "when_to_use": "character rigging skeleton controls",
     "detect_path": "$RIGIFY_PATH",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "blender",
+    "license": "GPL-2.0-or-later",
     "status": "verified"
   },
   {
@@ -143,6 +223,8 @@
     "when_to_use": "Blender MetaHuman DNA RigLogic facial rig import export Poly Hammer",
     "detect_path": "$CHARACTER_DNA_ADDON_PATH",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-only",
     "status": "verified"
   },
   {
@@ -157,6 +239,8 @@
     "when_to_use": "CC0 open-source parametric human character generator MakeHuman cross-engine",
     "detect_path": "$MPFB2_PATH",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-code-CC0-mesh",
     "status": "verified"
   },
   {
@@ -171,6 +255,8 @@
     "when_to_use": "CC0 Vitruvian parametric human character morphing Rigify face rig",
     "detect_path": "$CHARMORPH_PATH",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-code-CC0-mesh",
     "status": "verified"
   },
   {
@@ -185,6 +271,205 @@
     "when_to_use": "52 ARKit facial blendshapes shapekey drivers iOS Live Link Face mocap",
     "detect_path": "$ARKIT_HELPER_PATH",
     "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "MIT",
+    "status": "verified"
+  },
+  {
+    "id": "gltf-validator",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Khronos glTF 2.0 GLB binary schema accessor material validation",
+    "detect_cmd": "gltf-validator --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "Apache-2.0",
+    "check": "prop/gltf_validator",
+    "status": "verified"
+  },
+  {
+    "id": "gltf-transform",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "glTF meshopt Draco geometry compression KTX2 Basis texture packing",
+    "detect_cmd": "gltf-transform --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "MIT",
+    "check": "prop/gltf_transform",
+    "status": "verified"
+  },
+  {
+    "id": "usdchecker",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "OpenUSD stage layering upAxis metersPerUnit compliance validation",
+    "detect_cmd": "usdchecker --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "TOST-1.0",
+    "check": "prop/usd_stage",
+    "status": "verified"
+  },
+  {
+    "id": "assimp",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "3D mesh scene hierarchy bone Bounds format inspection FBX OBJ GLB",
+    "detect_cmd": "assimp",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "mesh-cad",
+    "license": "BSD-3-Clause",
+    "check": "prop/assimp_info",
+    "status": "verified"
+  },
+  {
+    "id": "glslangValidator",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "GLSL to SPIR-V shader syntax binding compilation check",
+    "detect_cmd": "glslangValidator --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "BSD-3-Clause",
+    "check": "shader_set/glslang_spirv_val",
+    "status": "verified"
+  },
+  {
+    "id": "spirv-val",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "SPIR-V binary shader module validation Vulkan",
+    "detect_cmd": "spirv-val --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Apache-2.0",
+    "check": "shader_set/glslang_spirv_val",
+    "status": "verified"
+  },
+  {
+    "id": "dxc",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "any"
+    ],
+    "when_to_use": "DirectX Shader Compiler HLSL Shader Model 6 DXIL SPIR-V compilation",
+    "detect_cmd": "dxc --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Apache-2.0-WITH-LLVM-exception",
+    "check": "shader_set/dxc",
+    "status": "verified"
+  },
+  {
+    "id": "naga",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "WGSL WebGPU GLSL SPIR-V Metal HLSL shader translation validation",
+    "detect_cmd": "naga --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT-OR-Apache-2.0",
+    "check": "shader_set/naga",
+    "status": "verified"
+  },
+  {
+    "id": "RenderDoc",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "GPU frame capture draw-call overdraw depth buffer shader debugging",
+    "detect_cmd": "renderdoccmd",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "status": "verified"
+  },
+  {
+    "id": "FFmpeg",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "audio video transcoding EBU R128 loudness true-peak measurement",
+    "detect_cmd": "ffmpeg",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "video-capture-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "sfx/ffmpeg_agrees",
+    "status": "verified"
+  },
+  {
+    "id": "ffprobe",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "media container stream sample-rate duration codec metadata inspection",
+    "detect_cmd": "ffprobe",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "video-capture-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "sfx/ffmpeg_agrees",
+    "status": "verified"
+  },
+  {
+    "id": "SoX",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "batch audio DSP DC-offset trim statistics resampling",
+    "detect_cmd": "sox --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "GPL-2.0-or-later",
+    "check": "sfx/sox_stat",
+    "status": "verified"
+  },
+  {
+    "id": "FluidSynth",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "headless SoundFont MIDI rendering loopable music stem synthesis",
+    "detect_cmd": "fluidsynth --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "loop/fluidsynth_stem",
+    "status": "verified"
+  },
+  {
+    "id": "PureData",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "headless procedural sound effect synthesis DSP patch rendering",
+    "detect_cmd": "pd",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "BSD-3-Clause",
+    "check": "sfx/pd_render",
     "status": "verified"
   },
   {
@@ -196,6 +481,50 @@
     "when_to_use": "audio editing waveform cleanup",
     "detect_cmd": "audacity --version",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "GPL-3.0-only",
+    "status": "verified"
+  },
+  {
+    "id": "COLMAP",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Structure-from-Motion Multi-View Stereo photogrammetry camera calibration",
+    "detect_cmd": "colmap",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "BSD-3-Clause",
+    "status": "verified"
+  },
+  {
+    "id": "Krita",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "2D painting hand-drawn sprites tileable textures normal map authoring",
+    "detect_cmd": "krita --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "textures-materials",
+    "license": "GPL-3.0-only",
+    "status": "verified"
+  },
+  {
+    "id": "MaterialMaker",
+    "kind": "cli_tool",
+    "engines": [
+      "godot",
+      "unreal",
+      "unity",
+      "any"
+    ],
+    "when_to_use": "procedural node-based PBR material ORM texture generation export",
+    "detect_path": "$MATERIAL_MAKER_PATH",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "textures-materials",
+    "license": "MIT",
     "status": "verified"
   },
   {
@@ -204,9 +533,11 @@
     "engines": [
       "any"
     ],
-    "when_to_use": "reuse local assets textures models",
+    "when_to_use": "reuse local rights-cleared assets textures models",
     "detect_path": "$ASSET_VAULT",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "Per-Asset-Manifest",
     "status": "verified"
   }
 ]

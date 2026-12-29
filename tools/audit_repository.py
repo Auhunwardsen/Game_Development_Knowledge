@@ -85,6 +85,12 @@ def audit():
  assert_(len(cats)==len(reg['categories']),'duplicate category IDs')
  assert_(cats=={x['id'] for x in index},'registry/index mismatch')
  for x in index:assert_((R/x['path']).is_file(),'missing domain: '+x['id'])
+ for dup in ('skills/game-development-systems/references/category-registry.json','skills/game-creation-toolchain/references/tool-registry.json','skills/game-creation-toolchain/references/training-plan.json','skills/multimodal-modeling/references/training-plan.json'):
+  assert_(not (R/dup).exists(),'duplicate registry copy in skills/: '+dup)
+ import tool_registry
+ tracks={x['id'] for x in json.loads((R/'research/toolchain-registry.json').read_text(encoding='utf-8'))['tracks']}
+ for item in tool_registry.read():
+  if 'track' in item:assert_(item['track'] in tracks,'unknown toolbox track '+item['track']+' on '+item['id'])
  for p in R.rglob('*.json'):
   if '.git' in p.parts:continue
   try:json.loads(p.read_text(encoding='utf-8'))

@@ -28,11 +28,8 @@ Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting po
 7. At most 4 bone influences per vertex for game export. [S]
 8. Monocular video gives no metric depth: take 1 measured length and mark inferred parts. [S]
 
-## Mesh gate before export
-Reject a prop unless it is a closed solid with no zero-area faces, applied scale, UVs in range and no faces above 4 sides. Terrain may be open at its border. After import, confirm size in meters, tangents, normal map and glTF channels (roughness green, metallic blue).
-
-## Axis and unit traps
-glTF: right-handed, Y up, +Z forward, meters, normal maps +Y. Godot: Y up, -Z forward, m. Unreal: left-handed, Z up, +X forward, cm, expects -Y normal maps. Unity: left-handed, Y up, +Z forward, m. Convert once and check a known size.
+## Mesh gate and coordinate baseline
+Reject a prop unless it is a closed solid with no zero-area faces, applied scale, UVs in range and no faces above 4 sides (terrain may stay open at its border). Follow the canonical coordinate, normal-map (`+Y` vs `-Y`) and linear ORM packing contract in `docs/INTEGRATION_CONTRACT.md`, converting once and verifying one known metric dimension after import.
 
 ## Exam checks
 `python3 exams/run.py --file KIND FILE BRIEF.json`, `--tier b` for engine and tool runs (SKIPPED is not a pass).

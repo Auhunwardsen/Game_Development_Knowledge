@@ -29,15 +29,8 @@ Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting po
 7. Text contrast 4.5:1 (large 3:1); 18 px PC and 26 px console at 1080p. [D]
 8. Budget the 95% frame-rate floor (16.7 ms frames at 60 fps), not the average. [D]
 
-## Axis and unit traps
-| Space | Hand, up, forward, unit |
-|---|---|
-| Godot | right, Y, -Z, m |
-| Unreal | left, Z, +X, cm |
-| Unity | left, Y, +Z, m |
-| glTF | right, Y, +Z, m; normal maps +Y, roughness green, metallic blue |
-
-Unreal expects -Y (DirectX) normal maps by default. Gravity is 9.8 m/s2 or about 980 cm/s2. Convert at import once, never twice, and check one known size.
+## Axis, unit and asset baseline
+Use the canonical coordinate, normal-map, gravity (`9.8 m/s^2` / `980 cm/s^2`), transform, pivot and ORM packing contract in `docs/INTEGRATION_CONTRACT.md`. Convert at import once, never twice, and verify one known metric dimension after import.
 
 ## Exam checks
 Run `python3 exams/run.py --file KIND FILE BRIEF.json` or the area's runner; `--tier b` runs engine and tool checks, which report SKIPPED (not passed) when a tool is missing.

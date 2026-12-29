@@ -17,11 +17,12 @@ Evidence tags: **[T]** = verified concept (tested, status in `training/suite/con
 7. **Engine import.** Blender scene unit scale 0.01, model in centimeters, leaf bones off for FBX export [T] (`blender-to-unreal-root-scale`). Verify sockets, scale and bone count in the engine after import. [S]
 
 ## Across engines
-| | Godot | Unreal | Unity |
+Units, handedness, axes and the Blender `0.01` FBX scale rule live in the [integration contract](../INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). Character-specific runtime carriers differ as follows:
+
+| Carrier | Godot | Unreal | Unity |
 |---|---|---|---|
-| Lengths | m | cm (apply the 0.01 unit-scale rule) | m |
-| Root motion | skeleton root node | root bone | root transform |
-| Cloth | baked to mesh or bone weights | vertex-colored or skinned cloth | skinned cloth or baked |
+| Root motion | skeleton root node | root bone (enable per clip) | root transform |
+| Cloth | baked to mesh or bone weights | Chaos cloth / Mutable or skinned cloth | skinned cloth or baked |
 
 ## Common failures
 - Shoulder collapses when the arm raises -> not enough loops at the joint -> add loops before rigging.

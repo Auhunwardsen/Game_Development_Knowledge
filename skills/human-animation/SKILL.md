@@ -25,13 +25,13 @@ For UE 5.6–5.9 in-engine MetaHuman Creator, MetaHuman Animator, Live Link Face
 8. Blend between clips over 0.15 to 0.3 s, matching phase and locking planted feet. [S]
 9. Treat speed or height threshold contact labels as drafts. [D] ([UnderPressure](https://arxiv.org/abs/2208.04598))
 
-## Engine axis and unit traps
-- Godot: right-handed, Y up, meters, forward -Z. glTF characters face +Z, so turn the model child 180 degrees once.
-- Unreal: left-handed, Z up, centimeters, forward +X. Root motion needs a root bone and per-asset enabling. Blender FBX can add a root at scale 100: check bone count and size.
-- Unity: left-handed, Y up, meters, forward +Z.
-- BVH stores no units or up axis: record both. glTF is meters, Y up.
-- Root motion or in place, never both at once. Re-solve hand and foot IK after retargeting.
-- Stop clips travel speed x speed / (2 x braking) - speed x step time / 2, or the feet slide at the end.
+## Skeletal import and retargeting traps
+- Canonical engine coordinates, units and Blender `0.01` FBX scale rules live in `docs/INTEGRATION_CONTRACT.md`.
+- Godot: glTF characters face `+Z`, so yaw the model child `180` degrees once to align with `-Z` forward.
+- Unreal: root motion requires a root bone at origin (`scale 1`) and per-clip enabling.
+- BVH stores neither units nor up axis: record both in sidecar metadata before retargeting.
+- Author either root motion or in-place per clip, never both. Re-solve hand and foot IK after retargeting.
+- Stop clips travel `speed * speed / (2 * braking) - speed * step_time / 2`, or the feet slide at the stop.
 
 ## Workflow
 1. Run `python3 tools/concepts.py --brief "WORDS"` for the rules and tests that match the action.

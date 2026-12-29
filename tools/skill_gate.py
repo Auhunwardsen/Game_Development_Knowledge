@@ -17,6 +17,7 @@ It checks that the judging was done and written down. It cannot check that a rea
 import argparse,collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
 VERDICTS=('pass','fail','open','later','no');MODES=('prototype','vertical_slice','shipping');KEYS={'verdict','why','check','checked_by'}
+MERGED={'standard/P06':'standard/A01','standard/A21':'standard/P07','standard/A10':'standard/P05','standard/P10':'standard/P03'}
 def skills():
  t=json.loads((S/'tree.json').read_text(encoding='utf-8'));cut=len(t['root'])+1
  return t['version'],{n['id'][cut:]:n for n in t['nodes'] if n['id']!=t['root']}
@@ -44,10 +45,21 @@ def wrong(v,maker,mode='shipping'):
  if k=='pass' and not said(v,'checked_by'):return 'pass needs checked_by'
  if k=='pass' and v['checked_by'].strip().lower()==maker.strip().lower():return 'the maker cannot pass their own work'
  if k=='later' and mode=='shipping':return 'nothing may wait for later in shipping mode'
+def normalize_verdicts(raw_verdicts,known):
+ resolved={}
+ for p,v in raw_verdicts.items():
+  target=MERGED.get(p)
+  if target and target in known:
+   if target not in raw_verdicts and target not in resolved:resolved[target]=v
+   continue
+  resolved[p]=v
+ return resolved
 def judge(audit,known,only=(),mode='shipping'):
  """{path: (state, reason)} for every skill asked for. States: the verdicts, plus missing and invalid. Unknown paths come back as invalid."""
- V=audit.get('verdicts');maker=audit.get('made_by')
- if not isinstance(V,dict) or not isinstance(maker,str) or not maker.strip():raise ValueError('an audit needs made_by and verdicts')
+ raw=audit.get('verdicts');maker=audit.get('made_by')
+ if not isinstance(raw,dict) or not isinstance(maker,str) or not maker.strip():raise ValueError('an audit needs made_by and verdicts')
+ V=normalize_verdicts(raw,known)
+ only=[MERGED.get(o,o) if MERGED.get(o) in known else o for o in only]
  inside=lambda p:not only or any(p==o or p.startswith(o+'/') for o in only);out={}
  for p in V:
   if p not in known and inside(p):out[p]=('invalid','no such skill')
@@ -68,7 +80,7 @@ def main(argv=None):
   if not x.project or not x.made_by:a.error('new needs --project and --made-by')
   if x.audit.exists():a.error(f'{x.audit} exists; edit it instead')
   x.audit.write_text(json.dumps(dict(project=x.project,made_by=x.made_by,tree_version=version,verdicts={},new_aspects=''),indent=1)+'\n',encoding='utf-8');print('new audit,',skilled,'skills and',len(known)-skilled,'technical standards to judge');return 0
- only=[o.strip('/').removeprefix('game-dev/') for o in x.only];bad=[o for o in only if o not in known and o!='standard']
+ only=[MERGED.get(c,c) if MERGED.get(c) in known else c for c in (o.strip('/').removeprefix('game-dev/') for o in x.only)];bad=[o for o in only if o not in known and o!='standard']
  if bad:print('no such skill:',', '.join(bad));return 2
  try:A=json.loads(x.audit.read_text(encoding='utf-8'));J=judge(A,known,only,x.mode)
  except (OSError,ValueError,AttributeError) as e:print('not an audit:',e);return 2

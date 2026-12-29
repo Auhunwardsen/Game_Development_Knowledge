@@ -3,6 +3,11 @@ Input {wave:1, references:[{id,source_family,specialty,url,inspection,provenance
 Repeat across specialties may be relevant but count global IDs separately.
 """
 import argparse,collections,json,pathlib
+def load_plan():
+ here=pathlib.Path(__file__).resolve().parent.parent
+ local=here/'references/training-plan.json'
+ target=local if local.is_file() else here.parent.parent/'research/multimodal-training-plan.json'
+ return json.loads(target.read_text(encoding='utf-8'))
 def gate(plan,ledger):
  wave=ledger['wave']
  if isinstance(wave,bool) or not isinstance(wave,int) or wave<1:raise ValueError('wave must be positive integer')
@@ -17,4 +22,4 @@ def gate(plan,ledger):
  remaining={k:max(0,q-counts[k]) for k in sorted(cats)}
  return {'wave':wave,'required_per_specialty':q,'inspected_assignments':sum(counts.values()),'unique_global_reference_ids':len(global_ids),'counts':dict(counts),'remaining':remaining,'declared_reference_gate_met':not any(remaining.values()),'training_authorized':False,'warning':'Separate independent training-data rights, holdouts, quality and compute gates required; a ledger count does not authorize training.'}
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('ledger',type=pathlib.Path);a=p.parse_args();plan=json.loads((pathlib.Path(__file__).resolve().parent.parent/'references/training-plan.json').read_text());print(json.dumps(gate(plan,json.loads(a.ledger.read_text())),indent=2))
+ p=argparse.ArgumentParser();p.add_argument('ledger',type=pathlib.Path);a=p.parse_args();print(json.dumps(gate(load_plan(),json.loads(a.ledger.read_text(encoding='utf-8'))),indent=2))
