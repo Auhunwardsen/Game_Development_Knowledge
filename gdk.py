@@ -6,13 +6,13 @@ import re
 import secrets
 import subprocess
 import sys
-from harness import studio as s
+from harness import studio as s, rigging
 from harness.project_setup import setup, hardware
 from tools import skill_gate
 
 HINTS = {
     'combat':'combat attack melee dodge weapon damage hit parry',
-    'animation':'animation rig retarget skeletal motion mocap footsteps',
+    'animation':'animation rig rigging retarget skeletal motion mocap footsteps',
     'netcode':'multiplayer network replication rollback server matchmaking netcode',
     'physics':'physics collision gravity rigidbody traction ragdoll',
     'ai':'ai npc pathfinding navigation behaviour behavior enemy',
@@ -35,6 +35,8 @@ def route(task,defaults):
     tokens=set(re.findall('[a-z0-9]+',task.casefold()))
     scores={role:sum(any(t==key or t==key+'s' for t in tokens) for key in words.split())
             for role,words in HINTS.items()}
+    if rigging.applies(task):
+        scores["animation"]=max(scores.values())+1
     return sorted((k for k in scores if scores[k]),key=lambda k:-scores[k])[:2] or defaults
 
 
@@ -71,6 +73,9 @@ def start(root,link,args):
     matches=data['matches']
     picks=[key.removeprefix('game-dev/') for key in matches]
     scope=[x.removeprefix('game-dev/') for x in (args.only or picks[:1])]
+    if rigging.applies(task):
+        required=[k.removeprefix('game-dev/') for k in (rigging.SKILL,rigging.CONTACT,rigging.TWIST)]
+        scope=list(dict.fromkeys(required+(scope if args.only else [])))
     if any(k not in known and k!='standard' for k in scope):
         raise ValueError('Unknown skill scope')
     visual=bool(ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
@@ -171,6 +176,12 @@ def verify(root,link,args,folder,state):
     signature=dict(head=head,audit=s.digest(audit.read_text(encoding='utf8')),
                    task=s.digest((folder/'task.json').read_text(encoding='utf8')))
     path=folder/'review.json'
+    if rigging.applies(state['request']):
+        rig=rigging.intake(root,link)
+        missing=[k for k in rigging.FIELDS if k not in rig]
+        if missing:
+            raise ValueError('Incomplete gdk-rig.json: '+', '.join(missing))
+        signature['rig']=s.digest(json.dumps(rig,sort_keys=True))
     if state['milestone'] or state['visual']:
         if 'vram_mib' not in state['budget']:
             raise ValueError('Set a project VRAM budget before starting a visual task or milestone')

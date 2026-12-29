@@ -55,6 +55,8 @@ Use `fail` for a failed check or `no` with a specific reason for an inapplicable
 
 Only a successful `git gdk finish ID` means finished. The command checks the shipping skill gate, independent reviewer record and current Git revision. A changed audit or commit invalidates review. Local attestations cannot authenticate the reviewer or prove the check ran. Keep the actual test output and obtain a real second review. Ordinary Git commits remain available throughout development.
 
+For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+
 ## Manual attachment without the Git alias
 
 

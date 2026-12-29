@@ -1,6 +1,8 @@
 # Game Development Knowledge
 A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
+For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+
 ## Start in your game
 
 Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed, run these commands from your game repository if the harness is in a sibling folder.

@@ -2,6 +2,8 @@
 
 This is the operating guide for the portable game development knowledge hub. Start with the [command reference](../COMMANDS.md) for setup, verification and curator intake. Read [AGENTS.md](../AGENTS.md) for repository rules and the [studio charter](STUDIO_CHARTER.md) for production standards.
 
+For procedural character work, see the [updated IK/FK pipeline](RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+
 ## 1. North Star
 
 1. **Structured craft.** Select the relevant roles, engine overlay and style for each task. Keep universal rules independent of any single game. Put reusable project settings in `harness/profiles/<project>.json` and private creative decisions in the game.

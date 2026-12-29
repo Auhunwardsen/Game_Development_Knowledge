@@ -5,7 +5,7 @@ Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
 |---|---|---|---|
 | Gameplay, physics, AI, multiplayer, levels, UI, story, saves, performance | [game-specialist](roles/game-specialist.md) | `primary-builder` | `scoped-write` |
 | Models, textures, shaders, sound, music, export, import, engine and tool pipelines | [asset-toolchain](roles/asset-toolchain.md) | `primary-builder` | `scoped-write` |
-| Human or creature motion, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
+| Human or creature motion, IK/FK pull and push chains, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
 | Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
 | Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
 

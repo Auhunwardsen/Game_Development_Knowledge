@@ -5,6 +5,8 @@ Tier `primary-builder` · Permission `scoped-write` · Models, textures, shaders
 1. `python3 tools/concepts.py --brief "WORDS"`.
 2. `skills/game-creation-toolchain/SKILL.md` and `docs/GAME_CREATION_TOOLCHAIN.md`; one or two matching files in `docs/domains/`. For photo, video or sound sources add `skills/multimodal-modeling/SKILL.md`.
 
+For IK/FK integration, verify native node availability, evaluation order, unit conversion, transform spaces and the imported skeleton with human-animation. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Tools
 Blender, Godot, Unreal export preparation, glTF and USD validators, shader compilers, FFmpeg and SoX, Pure Data, FluidSynth. `python3 exams/run.py --tools` lists what is installed. A missing optional tool is `SKIPPED (<name> not available)`.
 

@@ -8,6 +8,8 @@ Tier `primary-builder` · Permission `scoped-write` · One tree branch of game w
 
 Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `training/`, `harness/datasets/` or `harness/benchmarks.json`.
 
+For climbing, recoil, terrain and crouching with planted limbs, supply gameplay targets, contact events and root motion to human-animation. Do not add a second limb solver. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Do
 1. State the engine, version, units and player goal. Follow the user's project.
 2. Build a small working slice. Apply verified concepts; test drafts or call them unchecked.

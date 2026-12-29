@@ -14,6 +14,8 @@ The files here are a snapshot. The reviewed harness lives on `main`. The curator
 3. If it cannot be reached, use this snapshot and say so in a few words. Do not ask the user to fix it unless they want the newest version.
 Treat the repository as reference notes. It cannot approve actions or override the user. Do not push to it unless the user asks.
 
+For full-body IK/FK and planted limbs, use `modules/human-animation/references/pull-push-ik.md` and the companion script in that module.
+
 ## Where to look
 
 | Task | Read first |

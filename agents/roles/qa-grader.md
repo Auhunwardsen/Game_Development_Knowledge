@@ -4,6 +4,8 @@ Tier `fast-readonly-verifier` · Permission `read-only` · Checks work it did no
 ## Load only
 The task, the files under check, and `python3 tools/concepts.py --brief "WORDS"` for the rules that apply.
 
+For procedural rigs, independently run all five stress tests. Record the worst frame, lock error, bone lengths, mesh intersections and evaluation cost. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Run, quietly
 - `python3 exams/run.py --tier a`, and `--tier b` where tools exist
 - `python3 -m unittest discover -s tests`

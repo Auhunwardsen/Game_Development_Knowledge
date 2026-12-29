@@ -1,6 +1,6 @@
 ---
 name: human-animation
-description: Create, edit, retarget, validate, and export realistic original 3D human character animation for games, cinematics, Blender, Unreal Engine, BVH, FBX, glTF, or skeletal rigs. Use for natural gait, running, idle, physical reactions, hand/object contact, body language, facial movement, motion capture, text-to-motion, motion matching, procedural animation and animation realism review.
+description: Create, edit, retarget, validate, and export realistic original 3D human character animation for games, cinematics, Blender, Unreal Engine, BVH, FBX, glTF, or skeletal rigs. Use for IK/FK pull and push chains, FBIK, pole vectors, planted contacts, twist correction, natural gait, running, idle, physical reactions, hand/object contact, body language, facial movement, motion capture, text-to-motion, motion matching, procedural animation and animation realism review.
 ---
 
 # Natural Human Animation
@@ -8,6 +8,9 @@ description: Create, edit, retarget, validate, and export realistic original 3D 
 Deliver editable animation assets, not descriptions. Use the best authorized source: mocap or video with consent, a licensed model, the user's rig or clip, or original keyframed or procedural motion. Never copy protected game assets. Never claim training or capture when you only synthesized or researched.
 
 Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented, **[S]** starting point, not checked.
+
+## Principal Technical Animator and Rigging Architect
+For full-body IK/FK, planted contacts, core compression or procedural reach, follow [the pull and push pipeline](references/pull-push-ik.md). Collect the four project inputs first. Preserve the base pose and deliver the five sections in that guide. [S]
 
 ## Rules
 1. Before posing, fix action, proportions, props, duration, fps (30 or 60), loop or one-shot, axes, units, rig and format. State defaults. Keep the existing rig. [S]

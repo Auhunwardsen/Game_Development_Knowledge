@@ -130,6 +130,7 @@ def dossiers(skill):
   module,guide='game-creation-toolchain','workflows'
  elif branch in ('geometry-and-asset-modeling','audio-and-music'):
   module,guide='multimodal-modeling','mechanics'
+ if skill=='game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik':guide='pull-push-ik'
  paths=[f'skills/{module}/SKILL.md',f'skills/{module}/references/{guide}.md']
  for slug in skill.split('/')[2:]:
   if (R/'docs/domains'/f'{slug}.md').is_file():paths.append(f'docs/domains/{slug}.md')
@@ -212,7 +213,7 @@ def catalog():
  return '\n'.join(lines)
 
 def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrieval=None):
- import studio
+ import studio,rigging
  link=studio.linked(project_dir) if project_dir else None
  if roles is not None:
   if not link:raise ValueError('--roles requires an attached game via --project-dir')
@@ -226,6 +227,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
   header=['## Active Profile',profile+' '+terms,'']
   q=' '.join([q]*3+[terms])
  header+=studio.applicable(link,title)
+ procedural=rigging.applies(title)
+ if procedural:header+=rigging.instructions(link,project_dir)
  if link:q+=' '+('unreal' if link['engine']=='ue5' else link['engine'])+' '+link['style']+' '+link['genre']
  import tool_registry
  header+=tool_registry.section(q,deep)
@@ -234,10 +237,13 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
  nodes={node['id']:node for node in tree['nodes']}
  ids=select(everyday(x) or x,title,weights(),nodes,profile,n)
+ if procedural:
+  ids=list(dict.fromkeys([rigging.SKILL,rigging.CONTACT,rigging.TWIST]+ids))[:n]
  if retrieval is not None:
   # Generic request verbs alone must not turn a missing skill into a match.
   subject=re.sub(r'(?i)\b(please|build|make|create|add|implement|help|test|fix|my|our|game|feature|system|using|with|this|can|you|me)\b',' ',title)
   retrieval['matches']=x.rank(subject,weights())[:8] or ([title] if title in x.c else [])
+  if procedural:retrieval['matches']=ids.copy()
  if link and not profile and n>1:
   tag='unreal' if link['engine']=='ue5' else link['engine']
   match=next((key for key in x.rank(q,weights()) if '/'+tag in key),None)
