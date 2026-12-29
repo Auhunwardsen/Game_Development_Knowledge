@@ -191,5 +191,17 @@ class RepositoryTests(unittest.TestCase):
   for url in links:self.assertRegex(url,r'^https?://[A-Za-z0-9._~:/?#@!$&\'()*+,;=%-]+$')
   for doc in ('docs/INDEX.md','AGENTS.md','local_pc/README.md'):
    self.assertIn('ASSET_SOURCES.md',(root/doc).read_text(encoding='utf-8'),doc)
+ def test_new_domain_docs_are_wired_and_formatted(self):
+  """Domain pages follow the house format, cite their category, and are reachable from the index."""
+  import re
+  idx=(root/'docs/INDEX.md').read_text(encoding='utf-8')
+  for name,need in (('anti-clipping-pipeline.md',['Compatibility check','Additive setup','Pitfalls','Clothing','socket','IK','Collision','cloth','camera']),
+                    ('suspense-pacing-engine.md',['Therefore','ticking clock','Subtext','Mystery','Suspense','Dread','TENSION_STATUS','FLAT_BEAT_FLAG','micro-conflict'])):
+   t=(root/'docs/domains'/name).read_text(encoding='utf-8');low=t.casefold()
+   for w in need:self.assertIn(w.casefold(),low,(name,w))
+   for w in ('Look up first','Common failures','Checks','Workflow and links','Limits'):self.assertIn(w,t,name)
+   self.assertIn(name,idx,'INDEX row missing for '+name)
+   for link in re.findall(r'\]\(([^):#]+?\.md)\)',t):
+    self.assertTrue((root/'docs/domains'/link).exists() or (root/'docs'/link).exists(),name+' -> '+link)
   self.assertTrue((root/'docs/ASSET_SOURCES.md').is_file())
 if __name__=='__main__':unittest.main()
