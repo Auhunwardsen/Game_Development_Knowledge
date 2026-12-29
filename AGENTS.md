@@ -79,7 +79,9 @@
 3. Sub-agents start with no knowledge of this repository. Whoever starts one pastes in its role file, the `--brief` output for its task, the engine and its file limits. Give agents working at the same time separate files.
 4. Start sub-agents only when the user or the task's own instructions ask for them.
 5. End every worker report with a `Retrain candidates` block (format in ROUTING.md). That is how failures become new skills. Game workers append scoped reusable observations only to the game's GDK_INBOX.md.
-6. Assistant memory holds a pointer to this record, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.
+6. **No recorded skill means record one first.** Before changing a feature or fixing a defect, check the concepts and `COMMANDS.md`. If no recorded concept covers how to do it, record a new-skill candidate **before** the change: a `NEW under <parent path>` entry in the report's `Retrain candidates` block, or one `- [scope] symptom -> rule` line in the game's GDK_INBOX.md. Use `source: observed only`; no research is required. Do not improvise an unfamiliar change without leaving that candidate.
+7. **Never regress verified work to make a task fit.** If an existing concept, grader or asset already passes, an unfamiliar change must add a new, narrower rule or a clearly marked draft; it may not rewrite, loosen or downgrade the verified rule or the passing check. When in doubt, stop and report the gap instead of guessing.
+8. Assistant memory holds a pointer to this record, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.
 
 Everything about growing the tree, sources, datasets, drills, exams and Git promotion, including the hard floors and the higher targets for local machines with 8 or more cores, is in [agents/roles/retrain-curator.md](agents/roles/retrain-curator.md). Workers do not need it.
 

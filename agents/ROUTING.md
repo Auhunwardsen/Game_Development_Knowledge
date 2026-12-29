@@ -36,6 +36,7 @@ Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you c
 
 ## Retrain candidates
 Every worker report ends with this block. Write `none` if there is nothing.
+**Before** making a change no recorded skill covers, write the `NEW under <parent path>` entry first. `source: observed only` is enough; no research is required. Do not improvise an unfamiliar fix without recording the gap.
 ```
 Retrain candidates
 - skill: <closest tree path, or NEW under <parent path>>
@@ -47,6 +48,8 @@ Retrain candidates
   check: <how to test it, and a broken version that must fail>
   source: <page, paper or engine run that supports it, or "observed only">
 ```
+
+**Never regress verified work.** If a concept, grader or asset already passes, an unfamiliar change adds a narrower rule or a marked draft; it never rewrites, loosens or downgrades the verified rule or passing check. When in doubt, stop and report the gap.
 
 ## Attached games
 Use the one or two focus areas from .gdk_link.json within the owning role's permissions. Read the matching studio standards through context.py --project-dir. For UE5 C++ or multiplayer load agents/roles/unreal-cpp-multiplayer.md. Keep game evidence local in GDK_INBOX.md. Only the separate curator task harvests lessons.
