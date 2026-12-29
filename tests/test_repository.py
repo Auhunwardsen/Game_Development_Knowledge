@@ -181,4 +181,15 @@ class RepositoryTests(unittest.TestCase):
   c=(root/'COMMANDS.md').read_text(encoding='utf-8');self.assertIn('no research is required',c);self.assertIn('GDK_INBOX.md',c)
   u=' '.join(__import__('json').loads((root/'harness/studio.json').read_text(encoding='utf-8'))['universal'])
   self.assertIn('record a new-skill candidate first',u);self.assertIn('observed only',u)
+ def test_asset_source_catalog_covers_every_aspect(self):
+  """docs/ASSET_SOURCES.md must give free-license sources for each game-dev asset type and be wired to agents."""
+  import re
+  t=(root/'docs/ASSET_SOURCES.md').read_text(encoding='utf-8')
+  for lane in ('3D models','Textures','HDRIs','Animations','2D','UI','fonts','Audio','shaders'):self.assertIn(lane,t)
+  for w in ('CC0','OFL','Mixed','Record it','One asset at a time','No generated art'):self.assertIn(w,t)
+  links=re.findall(r'\]\((https?://[^)\s]+)\)',t);self.assertGreaterEqual(len(links),40)
+  for url in links:self.assertRegex(url,r'^https?://[A-Za-z0-9._~:/?#@!$&\'()*+,;=%-]+$')
+  for doc in ('docs/INDEX.md','AGENTS.md','local_pc/README.md'):
+   self.assertIn('ASSET_SOURCES.md',(root/doc).read_text(encoding='utf-8'),doc)
+  self.assertTrue((root/'docs/ASSET_SOURCES.md').is_file())
 if __name__=='__main__':unittest.main()

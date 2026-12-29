@@ -1,7 +1,7 @@
 {
   "universal": [
     "Read-only Git and project/level MCP check first. Plan, rank risks, get explicit approval. Preserve existing files and use a cheap approved mockup before production.",
-    "Inspect the asset catalog and licenses. Use free human-made assets and native visual tools only. No generated art, paid APIs or plugins. Follow docs/STUDIO_CHARTER.md.",
+    "Inspect asset licenses. Free human-made assets and native tools only; no generated art, paid APIs or plugins. Follow docs/STUDIO_CHARTER.md. Sources: docs/ASSET_SOURCES.md (one at a time, record license, no packs).",
     "Keep VRAM at or below 10 GB. Target 1K–2K textures and cap threads. Verify visual and physical changes in motion with camera and lighting variation.",
     "Keep lessons in GDK_INBOX.md. Scope findings, record evidence and unresolved risks, and never write to the hub during game work.",
     "If no recorded concept covers how to do a task, record a new-skill candidate first: a `NEW under <parent path>` entry in the report or a scoped GDK_INBOX.md line, with `source: observed only` and no research required. Never loosen or downgrade a concept, grader or asset that already passes."

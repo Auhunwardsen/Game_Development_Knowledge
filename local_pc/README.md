@@ -41,6 +41,7 @@ git worktree add ../gdk-loop -b my-loop
 Write the failure into `harness/playbook.json` as **one** lesson with status `candidate`: `id`, `area`, `when` (words that describe the situation), `do` (the rule), `came_from` (what went wrong, editor and version). Never set `adopted` yourself; only the gate does. Then run `python3 tools/audit_repository.py`.
 
 ## 4. Free starter assets
+Full list with license notes for every asset type: [asset sources](../docs/ASSET_SOURCES.md).
 - [Poly Haven](https://polyhaven.com/license): models, textures, skies. All CC0.
 - [Kenney](https://kenney.nl/assets): 2D, 3D, interface, sound. CC0.
 - [Quaternius](https://quaternius.com/): low-poly models. **Not all CC0**: each kit names its license, CC0 or its own QAL, which forbids reselling the kit.
