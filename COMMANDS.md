@@ -10,7 +10,7 @@ Keep a trusted Git checkout of the harness outside your game. Git and Python 3.1
 python "../Game_Development_Knowledge/gdk.py" setup
 ```
 
-Add `--init-git` for a new game outside any existing repository. You can also run setup from the hub with `--project-dir "../My Game"`. Each teammate runs setup once after cloning. Repeat with the new path if the hub moves. The game and hub must remain independent Git repositories.
+Add `--init-git` for a new game outside any existing repository, `--scaffold` to generate a starter engine `.gitignore` and `STYLE_GUIDE.md` if missing, and `--profile <name>` to bind an optional hub profile. You can also run setup from the hub with `--project-dir "../My Game"`. Once attached, run `git gdk recommend "<task>"` for zero-install free tool recommendations, `git gdk doctor` to audit project wiring, and `git gdk sync` (or `python gdk.py sync-all` from the hub) to refresh managed `gdk-*` agent/skill pointers after pulling hub updates. Each teammate runs setup once after cloning. Repeat with the new path if the hub moves. The game and hub must remain independent Git repositories.
 
 ### What setup changes
 

@@ -9,6 +9,32 @@ import sys
 
 from harness import studio as s, coordinator
 
+ENGINE_GITIGNORES = {
+    'ue5': '/Binaries/\n/DerivedDataCache/\n/Intermediate/\n/Saved/\n*.VC.db\n*.opensdf\n*.sdf\n*.sln\n/GDK_INBOX.md\n',
+    'godot': '/.godot/\n/android/\n*.import.tmp\n/GDK_INBOX.md\n',
+    'unity': '/[Ll]ibrary/\n/[Tt]emp/\n/[Oo]bj/\n/[Bb]uild/\n/[Bb]uilds/\n/[Ll]ogs/\n/UserSettings/\n/GDK_INBOX.md\n',
+    'custom': '/build/\n/dist/\n/GDK_INBOX.md\n',
+}
+
+
+def _resolve_ue_guid(guid):
+    local = s.H / 'local-private/engine_versions.json'
+    if not local.is_file():
+        return None
+    try:
+        bindings = json.loads(local.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return None
+    mapped = bindings.get(str(guid))
+    return str(mapped) if mapped and re.fullmatch(r'5\.\d+(?:\.\d+)?', str(mapped)) else None
+
+
+def _portable_python():
+    exe = Path(sys.executable).as_posix()
+    if '/.gemini/tasks/' in exe.replace('\\', '/'):
+        return 'python' if os.name == 'nt' else 'python3'
+    return exe
+
 
 def detect(root, engine=None, version=None):
     candidates = [('ue5', p) for p in root.glob('*.uproject')]
@@ -36,14 +62,14 @@ def detect(root, engine=None, version=None):
             raise ValueError('Invalid engine metadata')
         found = meta.get('EngineAssociation' if kind=='ue5' else 'version')
         if kind=='ue5' and not re.fullmatch(r'5\.\d+(?:\.\d+)?',str(found)):
-            found = None
+            found = _resolve_ue_guid(found)
     else:
         pattern = (r'^\s*m_EditorVersion:\s*(\S+)' if kind=='unity' else
                    r'^\s*config/features\s*=\s*PackedStringArray\(\s*"(\d+\.\d+(?:\.\d+)?)"')
         match = re.search(pattern,text,re.M)
         found = match[1] if match else None
     if not version and not found:
-        raise ValueError('Engine version unavailable. Supply the observed --version.')
+        raise ValueError('Engine version unavailable. Supply --version (or map Unreal GUID in harness/local-private/engine_versions.json).')
     if found and version and found!=version and not (kind in ('ue5','godot') and version.startswith(str(found)+'.')):
         raise ValueError('Specified version conflicts with project metadata')
     return kind,version or found
@@ -74,7 +100,7 @@ def hardware():
 def pointers():
     guide = ('Use the trusted hub from `git config --local --get gameknowledge.hub`. '
              'Read its AGENTS.md and agents/ROUTING.md. Paths below are hub-relative. '
-             'Run `git gdk catalog` and `git gdk task "request" --maker NAME` from the game. '
+             'Run `git gdk catalog`, `git gdk recommend "request"`, and `git gdk task "request" --maker NAME` from the game. '
              'Honor the project and approval rules. Never edit the hub. '
              'Only report completion after independent review and a successful `git gdk finish ID`.\n')
     for path in ('CLAUDE.md','GEMINI.md','.github/copilot-instructions.md'):
@@ -129,20 +155,50 @@ def agent_files(name,desc,body,readonly):
     yield f'.codex/agents/{name}.toml',toml
 
 
+def _is_managed_pointer(rel_path):
+    parts = Path(rel_path).parts
+    return len(parts) >= 3 and parts[-1].startswith('gdk-') or (len(parts) >= 3 and parts[-2].startswith('gdk-'))
+
+
+def _scaffold_starter_files(root, link):
+    ignore = root / '.gitignore'
+    if not ignore.exists():
+        ignore.write_text(ENGINE_GITIGNORES.get(link['engine'], ENGINE_GITIGNORES['custom']), encoding='utf8', newline='\n')
+    if link['engine'] == 'ue5':
+        for folder in ('Content', 'Config'):
+            (root / folder).mkdir(exist_ok=True)
+    style_doc = root / 'STYLE_GUIDE.md'
+    if not style_doc.exists():
+        engine_label = f"UE {link['version']}" if link['engine'] == 'ue5' else f"{link['engine']} {link['version']}"
+        profile_hint = {'hd2d': 'pixel_hd2d', '2d': 'pixel_hd2d', 'voxel': 'retro_lowpoly'}.get(link['style'], 'stylized')
+        style_doc.write_text(
+            f"# Style Guide ({root.name})\n\n"
+            f"Engine: {engine_label}\n"
+            f"Style: {link['style']}\n"
+            f"Style Profile: {profile_hint}\n\n"
+            "## Visual & Audio Pillars\n"
+            "- Core palette & materials: define 3-5 primary swatches and surface rules.\n"
+            "- Proportions & silhouette: readable at gameplay camera distance without relying on color alone.\n"
+            "- Feel & pacing: tier-2 craft heuristics remain non-blocking advisories under your chosen style_profile.\n",
+            encoding='utf8',
+            newline='\n',
+        )
+
+
 def setup(root,args):
     from attach_game import attach
     existing = s.linked(root)
-    fields = ('engine','version','style','genre','perspective','implementation','roles')
-    settings = {k:getattr(args,k) for k in fields if getattr(args,k)}
+    fields = ('engine','version','style','genre','perspective','implementation','roles','profile')
+    settings = {k:getattr(args,k) for k in fields if getattr(args,k,None)}
     if not existing:
-        kind,version = detect(root,args.engine,args.version)
+        kind,version = detect(root,getattr(args,'engine',None),getattr(args,'version',None))
         settings.update(engine=kind,version=version)
         for key in ('style','genre','perspective','implementation'):
             settings.setdefault(key,'unspecified')
         settings.setdefault('roles',['gameplay'])
     elif any((root/name).exists() for name in ('project.godot','ProjectSettings/ProjectVersion.txt','gdk-engine.json')) or list(root.glob('*.uproject')):
         detect(root,existing['engine'],existing['version'])
-    alias = '!'+shlex.join([Path(sys.executable).as_posix(),'-B',(s.ROOT/'gdk.py').as_posix()])
+    alias = '!'+shlex.join([_portable_python(),'-B',(s.ROOT/'gdk.py').as_posix()])
     previous = subprocess.run(['git','-C',str(root),'config','--get','alias.gdk'],capture_output=True,text=True)
     if previous.returncode==0 and previous.stdout.strip()!=alias:
         managed = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.managedAlias'],
@@ -151,7 +207,10 @@ def setup(root,args):
             raise ValueError('Existing git gdk alias belongs to the user')
     if (root/'AGENTS.md').is_symlink():
         raise ValueError('Redirected AGENTS.md')
-    files = [] if args.no_agents else list(pointers())
+    no_agents = getattr(args, 'no_agents', False)
+    refresh_agents = getattr(args, 'refresh_agents', False)
+    scaffold = getattr(args, 'scaffold', False)
+    files = [] if no_agents else list(pointers())
     for name,_ in files:
         path=root/name
         if any(p.is_symlink() for p in [path,*path.parents] if p.is_relative_to(root)):
@@ -164,20 +223,36 @@ def setup(root,args):
         for field in ('style','genre','perspective','implementation'):
             if existing.get(field)=='unspecified' and field in settings:
                 pending[field]=settings.pop(field)
+        if not existing.get('profile') and 'profile' in settings:
+            pending['profile']=settings.pop('profile')
         s.validate(dict(existing,**pending))
+    if scaffold and not existing:
+        # Pre-create engine .gitignore before attach() appends /GDK_INBOX.md if needed
+        ignore = root / '.gitignore'
+        if not ignore.exists():
+            ignore.write_text(ENGINE_GITIGNORES.get(settings['engine'], ENGINE_GITIGNORES['custom']), encoding='utf8', newline='\n')
     link = attach(root,settings)
     if pending:
         link.update(pending)
         s.dump(root/s.LINK,link)
+    if scaffold:
+        _scaffold_starter_files(root, link)
     for key in ('alias.gdk','gameknowledge.managedAlias'):
         s.git(root,'config','--local',key,alias)
+    refreshed = 0
     for name,text in files:
         path=root/name
         if path.exists():
+            if refresh_agents and path.is_file() and _is_managed_pointer(name):
+                if path.read_bytes() != text.encode('utf8'):
+                    s.atomic(path, text)
+                    refreshed += 1
+                continue
             if not path.is_file() or path.read_bytes()!=text.encode():
                 print('Preserved existing',name)
             continue
         path.parent.mkdir(parents=True,exist_ok=True)
         with path.open('x',encoding='utf8',newline='\n') as out:
             out.write(text)
-    print('Attached',link['engine'],link['version'],'| git gdk catalog | git gdk hardware')
+    extra = f' | refreshed {refreshed} pointers' if refresh_agents else ''
+    print('Attached',link['engine'],link['version'],'| git gdk catalog | git gdk recommend | git gdk doctor'+extra)

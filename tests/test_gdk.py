@@ -169,6 +169,69 @@ def _section_gdk():
                 s.dump(root/'gdk-budget.json',{**limits,k:v})
                 with self.assertRaisesRegex(ValueError,'limit|budget'):
                     grade(root)
+
+        def test_turnkey_future_project_onboarding_and_sync(self):
+            import contextlib
+            import io
+            import sys
+
+            def run_gdk(*argv):
+                buf = io.StringIO()
+                with patch.object(sys, 'argv', ['gdk.py', *argv]), contextlib.redirect_stdout(buf):
+                    gdk.main()
+                return buf.getvalue()
+
+            with tempfile.TemporaryDirectory() as tmp:
+                ue_game = Path(tmp) / 'FutureUEGame'
+                ue_game.mkdir()
+                uproj = ue_game / 'FutureUEGame.uproject'
+                uproj.write_text(json.dumps({'FileVersion': 3, 'EngineAssociation': '{TEST-GUID-59}'}))
+                with patch('harness.project_setup._resolve_ue_guid', side_effect=lambda g: '5.9' if g == '{TEST-GUID-59}' else None):
+                    self.assertEqual(detect(ue_game), ('ue5', '5.9'))
+                    out = run_gdk(
+                        'setup', '--project-dir', str(ue_game),
+                        '--init-git', '--scaffold', '--style', '3d', '--genre', 'action_rpg',
+                    )
+                self.assertIn('Attached ue5 5.9', out)
+                self.assertTrue((ue_game / 'STYLE_GUIDE.md').is_file())
+                self.assertIn('UE 5.9', (ue_game / 'STYLE_GUIDE.md').read_text(encoding='utf8'))
+                self.assertIn('/Intermediate/', (ue_game / '.gitignore').read_text(encoding='utf8'))
+                self.assertTrue((ue_game / 'Content').is_dir())
+                self.assertTrue((ue_game / 'Config').is_dir())
+
+                # Custom root instructions stay untouched while managed gdk-* pointers refresh via git gdk sync
+                (ue_game / 'CLAUDE.md').write_text('Custom team notes', encoding='utf8')
+                managed = ue_game / '.gemini/skills/gdk-game-creation-toolchain/SKILL.md'
+                managed.write_text('outdated pointer', encoding='utf8')
+                with patch('harness.project_setup._resolve_ue_guid', side_effect=lambda g: '5.9' if g == '{TEST-GUID-59}' else None):
+                    sync_out = run_gdk('sync', '--project-dir', str(ue_game))
+                self.assertIn('refreshed 1 pointers', sync_out)
+                self.assertEqual((ue_game / 'CLAUDE.md').read_text(encoding='utf8'), 'Custom team notes')
+                self.assertIn('skills/game-creation-toolchain/SKILL.md', managed.read_text(encoding='utf8'))
+
+                # git gdk doctor and git gdk recommend work directly against the new game
+                uproj.write_text(json.dumps({'FileVersion': 3, 'EngineAssociation': '5.9'}))
+                doc_proc = subprocess.run(
+                    [sys.executable, '-B', str(s.ROOT / 'gdk.py'), 'doctor', '--project-dir', str(ue_game), '--json'],
+                    capture_output=True, text=True, encoding='utf8', check=True,
+                )
+                self.assertTrue(json.loads(doc_proc.stdout)['ok'], doc_proc.stdout)
+
+                rec_proc = subprocess.run(
+                    [sys.executable, '-B', str(s.ROOT / 'gdk.py'), 'recommend', 'gameplay abilities terrain',
+                     '--project-dir', str(ue_game), '--json'],
+                    capture_output=True, text=True, encoding='utf8', check=True,
+                )
+                rec_data = json.loads(rec_proc.stdout)
+                self.assertEqual(rec_data['engine'], 'unreal')
+                self.assertFalse(rec_data['auto_install'])
+
+                # sync-all --prune-missing removes stale temp dirs and syncs valid registered projects in isolated REGISTRY
+                stale = str(Path(tmp) / 'DeletedTempGame')
+                s.dump(s.REGISTRY, [stale, str(ue_game)])
+                all_out = run_gdk('sync-all', '--prune-missing')
+                self.assertIn('Synced 1 project(s)', all_out)
+                self.assertEqual(s.read(s.REGISTRY), [str(ue_game.resolve())])
     return {'Game': Game}
 
 for _cls_name, _cls_obj in _section_gdk().items():
