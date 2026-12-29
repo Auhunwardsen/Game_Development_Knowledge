@@ -289,6 +289,13 @@ def project_checks(report,root,profile,incremental=False,final=False):
             if sep and key.strip().lower().endswith(('path','file','directory')) and value and not value.startswith(('/Game/','/Script/','/Engine/','$','(')):
                 if not (root/value).exists():
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
+    if link:
+        # A teammate's clone has the link file but no local hub until reattachment.
+        config_hub = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.hub'],
+                                    capture_output=True,text=True,encoding='utf8')
+        hub = Path(config_hub.stdout.strip())
+        if config_hub.returncode or not hub.is_absolute() or hub.resolve()!=ROOT:
+            report.flag('AGENT_POINTER','Reattach this game from the intended hub','WARN')
     if incremental:
         return
     if link and (root/'delivery.json').exists():
@@ -332,9 +339,6 @@ def project_checks(report,root,profile,incremental=False,final=False):
                 actual = digest.hex() if digest else None
             if not actual or row.get('asset_hash')!=actual:
                 report.flag('STALE_APPROVAL',path.relative_to(root))
-    for pointer in (Path.home()/'.codex/AGENTS.md',Path.home()/'.claude/CLAUDE.md'):
-        if not pointer.exists() or ROOT.as_posix().casefold() not in pointer.read_text(encoding='utf8').replace('\\','/').casefold():
-            report.flag('AGENT_POINTER',pointer.name,'WARN')
 
 
 def audit(project=None,profile=None,verify=False,incremental=False):

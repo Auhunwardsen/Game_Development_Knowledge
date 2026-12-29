@@ -32,8 +32,9 @@ def block(newline='\n'):
     return newline.join([
         START,
         '## Game Development Knowledge Base',
-        f'For any 3D game-development task, read `{root}/AGENTS.md` and `{root}/agents/ROUTING.md`.',
-        f'Run `{python} {script} --brief "<keywords>"` before editing and grade outputs with `exams/map.json`.',
+        f'For any game-development task, read `{root}/AGENTS.md` and `{root}/agents/ROUTING.md`.',
+        'For attached games, use the project hub from `git config --local --get gameknowledge.hub` instead. From that trusted hub run `harness/context.py --catalog` and load task context with `--project-dir`.',
+        f'Otherwise run `{python} {script} --brief "<keywords>"` before editing and grade outputs with `exams/map.json`.',
         END])
 
 

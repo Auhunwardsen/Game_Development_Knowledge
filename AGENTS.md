@@ -4,7 +4,7 @@
 
 **Start here:** pick your role in [agents/ROUTING.md](agents/ROUTING.md), read that one role file, then do the task. These rules work the same for every model, vendor and tool.
 
-**Versions.** Use the newest stable release of every tool, unless a known bug makes it unusable for the job; then use the newest one that works and write down the bug. No previews or betas. **Unreal target: 5.9.** Give answers for 5.9, name the version when a fact comes from an older one, and never call an Unreal result tested without a 5.9 run. Details: `docs/GAME_CREATION_TOOLCHAIN.md`.
+**Versions.** For an attached game, honor its pinned engine and tool versions. For hub work use the newest stable release of every tool, unless a known bug makes it unusable for the job; then use the newest one that works and write down the bug. No previews or betas. **Hub Unreal reference target: 5.9.** For linked games report the actual version tested. For hub reference work, give answers for 5.9, name the version when a fact comes from an older one, and never call an Unreal result tested without a 5.9 run. Details: `docs/GAME_CREATION_TOOLCHAIN.md`.
 
 ## Instruction precedence
 > `Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md — except root safety, no-push, and sealed-benchmark rules, which ALWAYS win.`

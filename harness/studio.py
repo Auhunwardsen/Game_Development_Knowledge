@@ -252,7 +252,7 @@ def checks():
     errors = [name for name in git(ROOT,'ls-files','-z').split('\0') if prohibited(name)]
     spec = read(H/'studio.json')
     if (set(spec['engines'])!={'ue5','godot','unity','custom'} or
-            set(spec['styles'])!={'2d','hd2d','3d','voxel'} or len(spec['roles'])<14):
+            set(spec['styles'])!={'2d','hd2d','3d','voxel','unspecified'} or len(spec['roles'])<14):
         errors.append('missing studio coverage')
     seen = set()
     for row in read(RULES):
@@ -261,3 +261,14 @@ def checks():
         seen.add(row['id'])
         verify_pair(row)
     return errors
+
+
+def performance_budget(root):
+    path=root/'gdk-budget.json'
+    if path.is_symlink():
+        raise ValueError('Redirected budget file')
+    limits=read(path,{})
+    fields=('fps','vram_mib','ram_mib','workers')
+    if not isinstance(limits,dict) or any(k not in fields or type(v)!=int or v<=0 for k,v in limits.items()):
+        raise ValueError('Invalid gdk-budget.json. Use positive integer limits.')
+    return limits

@@ -7,6 +7,8 @@ description: Design, build, integrate and validate original game assets and mech
 
 Build original editable assets or working prototypes when asked. Study genre mechanics, never copy existing characters, levels, interfaces, music or distinctive assets. Keep user projects separate unless connected. Weapons are fictional, nonfunctional game props, not real weapon design or operation.
 
+For bidirectional IK/FK, contact locks and body-driven reach, coordinate with the human-animation specialty and its `references/pull-push-ik.md` guide before changing any graph.
+
 ## Workflow
 1. Fix player goal, loop, mode (local, co-op, online), platform, engine and version, art direction, input and accessibility, budgets and rights. Prefer the user's pipeline.
 2. Read [system integration](references/integration.md) for architecture and domain mechanics and [research policy](references/research.md) for licenses and ranking. Use the human-animation skill for skeletal motion, and official documentation for version-specific behavior.

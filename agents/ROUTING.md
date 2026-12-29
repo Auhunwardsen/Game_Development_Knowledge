@@ -5,13 +5,15 @@ Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
 |---|---|---|---|
 | Gameplay, physics, AI, multiplayer, levels, UI, story, saves, performance | [game-specialist](roles/game-specialist.md) | `primary-builder` | `scoped-write` |
 | Models, textures, shaders, sound, music, export, import, engine and tool pipelines | [asset-toolchain](roles/asset-toolchain.md) | `primary-builder` | `scoped-write` |
-| Human or creature motion, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
+| Human or creature motion, IK/FK pull and push chains, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
 | Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
 | Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
 
 On demand, next to the role above: [technical-artist](../roles/technical-artist.md) (`scoped-write`) for environments, assets, shaders and scenes.
 
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
+
+For cross-department work use [Production Coordinator](DEPARTMENTS.md) and the shared action timeline. The active role still limits edits.
 
 ## Tiers
 Names describe ability, not a product. Map them to whatever models you have.

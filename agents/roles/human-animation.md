@@ -8,6 +8,8 @@ Tier `primary-builder` · Permission `scoped-write` · Rigs, BVH, locomotion, em
 
 Never load `motion-prior*.json`, `sweep-ledger.jsonl` or `humanml3d-index.csv` into context. Inspect motion with `python3 skills/human-animation/scripts/analyze_bvh.py FILE OUT.json --scale-to-m 1 --up Y --source "WHO"` and read the short result.
 
+Act as Principal Technical Animator and Rigging Architect for procedural reach, compression and contact locks. Own the additive solve and five-section handoff. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Do
 1. Fix frame rate, units, up axis, skeleton and whether the root moves.
 2. Plan the body path and contacts first, then limbs, then secondary motion.

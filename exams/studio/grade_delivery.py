@@ -40,7 +40,12 @@ def grade(root):
         if item['license']=='CC-BY':
             require(item.get('attribution','').strip(),'missing credit')
         assets.extend([file(item['source']),file(item['rights'])])
-    require(number(data['peak_vram_gb']) and 0<data['peak_vram_gb']<=10,'VRAM limit')
+    require(link['style']!='unspecified','Confirm project style before delivery')
+    limits=studio.performance_budget(root)
+    if limits:
+        assets.append(file('gdk-budget.json'))
+    # Preserve the historical ceiling for legacy deliveries without a target.
+    require(number(data['peak_vram_gb']) and 0<data['peak_vram_gb']*1024<=limits.get('vram_mib',10240),'VRAM limit')
     require(all(number(v) and v==1 for v in data['scale']) and len(data['scale'])==3,'unbaked scale')
     require(data['rotation']==[0,0,0],'unbaked rotation')
     require(data['collision'] in ('convex','primitive','composite','merged'),'collision')
@@ -59,6 +64,8 @@ def grade(root):
         require(result['exit_code']==result['warnings']==result['errors']==0 and
                 result['version']==link['version'] and result['target'].strip() and
                 type(result['thread_cap']) is int and result['thread_cap']>0,'build evidence')
+        if 'workers' in limits:
+            require(result['thread_cap']<=limits['workers'],'build worker budget')
     frames = data['frames']
     require(len(frames)>=3,'motion sequence required')
     times = [f['seconds'] for f in frames]
@@ -81,6 +88,10 @@ def grade(root):
             require(value==frame[key] and (number(value) if key=='seconds' else
                     all(map(number,value))),'telemetry mismatch '+key)
         require(number(sample['vram_gb']) and sample['vram_gb']>0,'invalid VRAM sample')
+        if 'fps' in limits:
+            require(number(sample.get('fps')) and sample['fps']>=limits['fps'],'frame rate budget')
+        if 'ram_mib' in limits:
+            require(number(sample.get('ram_mib')) and 0<sample['ram_mib']<=limits['ram_mib'],'RAM budget')
     require(max(s['vram_gb'] for s in samples)==data['peak_vram_gb'],'VRAM mismatch')
     assets.append(telemetry)
     from PIL import Image

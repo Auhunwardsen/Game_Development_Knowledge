@@ -10,7 +10,7 @@ The hub is portable institutional memory and QA infrastructure. A change should 
 4. Assemble reusable prefabs, Blueprints, Packed Level Actors or Geometry Nodes without modifying library sources. Vary material instances, trim, decals and positive transforms. Match reference camera FOV and angle. Inspect silhouette, scale, lighting and intersections in the matched view and again through a moving camera and changing lights.
 5. Freeze rotation to zero and scale to one before export. No negative scale. Use metric units or locked pixels per unit. Modular pivots sit bottom-left on a power-of-two grid, props bottom-center at zero, characters between feet, held items at grip. Use primitives or simple convex hulls, merged 2D polygons and no individual tile boxes. Test moving contact across boundaries.
 6. Use quads or triangles, manifold topology, outward normals, backface checks, no slivers. Match MikkTSpace, target normal convention (+Y OpenGL, -Y DirectX), hard-edge UV splits, mip padding and at most four weights per vertex. Avoid coplanar faces. Start with a 0.1–0.3 m near plane where applicable. Offset decals, fade foreground obstructions and retest near and far clipping.
-7. Default to opaque, mask perforated edges, foliage and HD-2D silhouettes. Reserve translucency for glass, water and soft effects. Pack linear ORM/ARM with sRGB off, BC5 normals, power-of-two sizes, albedo away from 0 and 255 and one or two slots. Prefer 1K–2K. Stay within 10 GB VRAM. Keep particle counts, update rates and compile workers low. Avoid Lumen, ray tracing and virtual shadow maps unless requested.
+7. Default to opaque, mask perforated edges, foliage and HD-2D silhouettes. Reserve translucency for glass, water and soft effects. Pack linear ORM/ARM with sRGB off, BC5 normals, power-of-two sizes, albedo away from 0 and 255 and one or two slots. Prefer 1K–2K. Measure peak VRAM against the target platform budget. Keep particle counts, update rates and compile workers low. Avoid Lumen, ray tracing and virtual shadow maps unless requested.
 8. Use applicable exams, independent broken twins, target build and live evidence. Run the skill audit and the delivery grader for the phase. Record gaps as BLOCKED, including missing human approval. Diagnose, adapt, restore and add a reusable regression for every confirmed gap. No placeholder logic or guessed nodes. Log project results only in the game's trial log with permission.
 
 ## Attachment and review
@@ -26,6 +26,9 @@ At milestones run python harvest_lessons.py as retrain-curator. This refreshes i
 Twice-daily cloud practice uses isolated synthetic QA fixtures and reviewed tasks. It has no permission to read private games or generate production assets. Research suggestions stay provisional. An unresolved gap needs an owner, severity, reproducible failure, and next verification step.
 
 ## Motion evidence
+
+For games using `git gdk`, set the target before starting a milestone or visual task. Run `git gdk hardware --vram-mib N` with the agreed target. The delivery grader reads `gdk-budget.json`, includes it in approval evidence, and checks any configured FPS floor, RAM ceiling and C++ build worker limit. Legacy standalone deliveries without a configured VRAM target retain their original 10 GiB ceiling. The new completion workflow requires an explicit target. Changing the budget requires fresh review.
+
 
 Run python exams/studio/grade_delivery.py --project-dir PATH on an actual capture set. A full project doctor also checks delivery.json when present. Missing evidence never means approval. The test fixture in tests/test_studio.py documents the file schema. Do not reuse fixture imagery as evidence.
 

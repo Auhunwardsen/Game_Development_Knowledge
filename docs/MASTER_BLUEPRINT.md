@@ -2,6 +2,10 @@
 
 This is the operating guide for the portable game development knowledge hub. Start with the [command reference](../COMMANDS.md) for setup, verification and curator intake. Read [AGENTS.md](../AGENTS.md) for repository rules and the [studio charter](STUDIO_CHARTER.md) for production standards.
 
+For procedural character work, see the [updated IK/FK pipeline](RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+
+Use the [production pipeline](PRODUCTION_PIPELINE.md) to coordinate departments and keep QA independent.
+
 ## 1. North Star
 
 1. **Structured craft.** Select the relevant roles, engine overlay and style for each task. Keep universal rules independent of any single game. Put reusable project settings in `harness/profiles/<project>.json` and private creative decisions in the game.
@@ -22,7 +26,7 @@ Identify the game, branch, exact engine version, style, genre, perspective, impl
 1. Check Git and inspect the live project and level through one read-only MCP request before changing the engine. If disconnected, report the missing evidence. Preserve the actual EngineAssociation, project files and existing editor session.
 2. Plan a low-load step. Rank risks as critical, high or medium. Check input, save integrity, navigation, collision, lighting, rendering cost and network authority where applicable. Obtain approval for the plan and cheap mockup before production.
 3. Inventory the Content Browser or asset catalog. Decompose the reference into silhouette, scale, component IDs, materials, lighting and gaps. Assemble reusable prefabs or actors without overwriting sources. Compare the same camera angle and field of view.
-4. Apply the [production cycle](STUDIO_CHARTER.md) for transforms, pivots, physics, mesh and UV quality, pixel density, sorting, masking and texture packing. Prefer 1K–2K textures, cap VRAM at 10 GB and limit compile threads. For C++ deliveries verify a clean build against the observed engine version.
+4. Apply the [production cycle](STUDIO_CHARTER.md) for transforms, pivots, physics, mesh and UV quality, pixel density, sorting, masking and texture packing. Prefer 1K–2K textures, respect the target platform VRAM budget and limit compile threads. For C++ deliveries verify a clean build against the observed engine version.
 5. Check movement, contacts, shadows and clipping under camera and light changes. Record the engine telemetry separately from the delivery manifest. Run the applicable graders and have an independent human compare the full sequence with the reference. A matching hash binds the evidence to a review. It cannot establish who created the evidence.
 6. Log approved game results locally. Add one sanitized observation per line to ignored `GDK_INBOX.md`. For example, `- [engine:ue5] Import changed scale -> Check units before accepting the mesh`. Use universal, engine, style or profile scope matching the link. If no recorded concept covers a step, write that line or the report's `NEW under <parent path>` candidate before changing the step. Run the milestone hook and report pending harvest and blocked checks. Use final mode for release.
 
