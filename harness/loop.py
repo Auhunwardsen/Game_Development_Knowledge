@@ -19,7 +19,7 @@ def next_(kind,bpy,ctx=True):
   if area in ('models','animations'):
    import app_guard;code,o=app_guard.run(c,'blender',timeout=1800)
    if code:raise SystemExit(o[-600:])
-  else:subprocess.run(c,check=True,capture_output=True)
+  else:subprocess.run(c,check=True,capture_output=True,env={**os.environ,'ONLY_KIND':kind})
   b=json.loads((pathlib.Path(d)/f'{area}.json').read_text())[kind]
  n=secrets.token_hex(4);p=context.pack(t['words'],8) if ctx else '';add(dict(event='brief',id=n,kind=kind,seed=seed,brief=b,context=ctx,context_print=hashlib.sha256(p.encode()).hexdigest()[:16],time=datetime.datetime.now().isoformat(timespec='seconds')))
  return n,'\n'.join([f'# Attempt {n}: {t["make"]}','','Brief: '+json.dumps(b),'File: '+t['file'],'You may not open exams/, harness/attempts.jsonl or earlier answers. You get one submission for this brief.','',p])

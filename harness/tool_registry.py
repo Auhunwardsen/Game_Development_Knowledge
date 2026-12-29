@@ -112,25 +112,43 @@ def audit(report):
             report.flag('MISSING', item['id'], 'WARN')
 
 
-def section(query, deep):
-    words = set(re.findall(r'\w+', query.lower()))
-    engines = words & {'blender', 'unity', 'unreal', 'godot'}
-    if 'ue' in words or 'ue5' in words:
+TOOL_STOPWORDS = frozenset(
+    'a an the of to in on for and or is it its my i with when that this be are so from as at by not do does how make want need should too game into but use same'.split()
+)
+
+
+def section(query, deep, limit=None):
+    limit = (8 if deep else 4) if limit is None else limit
+    raw_words = set(re.findall(r'\w+', query.lower()))
+    words = raw_words - TOOL_STOPWORDS
+    engines = raw_words & {'blender', 'unity', 'unreal', 'godot'}
+    if 'ue' in raw_words or 'ue5' in raw_words:
         engines.add('unreal')
     lines = ['## Available Tools & Plugins']
     guides = set()
-    for item in read():
+    scored = []
+    for index, item in enumerate(read()):
         if item['status'] != 'verified':
             continue
         targets = set(item['engines'])
         direct = item['id'].casefold() in query.casefold()
         if not direct and engines and not targets & (engines | {'any'}):
             continue
-        if not direct and not (targets & engines or words.intersection(re.findall(r'\w+', item['when_to_use'].lower()))):
+        overlap = len(words.intersection(set(re.findall(r'\w+', item['when_to_use'].lower())) - TOOL_STOPWORDS))
+        engine_hit = bool(targets & engines)
+        if not direct and not (engine_hit or overlap):
             continue
-        lines.append('- ' + item['id'] + ' — ' + item['when_to_use'])
+        scored.append((int(direct), overlap, int(engine_hit), -index, item))
+    scored.sort(key=lambda row: row[:4], reverse=True)
+    for _, _, _, _, item in scored[:limit]:
+        desc = item['when_to_use']
+        if not deep and len(desc) > 84:
+            desc = desc[:81].rsplit(' ', 1)[0] + '...'
+        lines.append('- ' + item['id'] + ' — ' + desc)
         if deep and 'skill_path' in item:
             guides.add(skill(item))
+    if deep and len(scored) > limit:
+        lines.append(f'- (+{len(scored) - limit} more matching tools in harness/toolbox.json)')
     if len(lines) == 1:
         lines.append('No matching verified tools.')
     else:

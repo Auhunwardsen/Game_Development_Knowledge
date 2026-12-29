@@ -16,8 +16,9 @@ A skill or standard added later has no verdict, so an old audit stops passing un
 It checks that the judging was done and written down. It cannot check that a reason is true or that a reviewer really looked."""
 import argparse,collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
-VERDICTS=('pass','fail','open','later','no');MODES=('prototype','vertical_slice','shipping');KEYS={'verdict','why','check','checked_by'}
+VERDICTS=('pass','fail','open','later','no');MODES=('prototype','vertical_slice','engine_gate','shipping');KEYS={'verdict','why','check','checked_by'}
 MERGED={'standard/P06':'standard/A01','standard/A21':'standard/P07','standard/A10':'standard/P05','standard/P10':'standard/P03'}
+TIER_2_CRAFT_STANDARDS={'standard/P01','standard/P02','standard/P03','standard/P04','standard/P05','standard/P07','standard/P08','standard/P09','standard/A02','standard/A09','standard/A14'}
 def skills():
  t=json.loads((S/'tree.json').read_text(encoding='utf-8'));cut=len(t['root'])+1
  return t['version'],{n['id'][cut:]:n for n in t['nodes'] if n['id']!=t['root']}
@@ -35,7 +36,7 @@ def grown(a):
  v=a.get('new_aspects')
  return len(v.split())>=6 if isinstance(v,str) else isinstance(v,list) and bool(v) and all(isinstance(x,dict) and set(x)=={'aspect','why','check'} and said(x,'aspect') and said(x,'why',3) and said(x,'check',3) for x in v)
 def said(v,k,least=1):return isinstance(v.get(k),str) and len(v[k].split())>=least
-def wrong(v,maker,mode='shipping'):
+def wrong(v,maker,mode='shipping',path=''):
  """Why one verdict does not count, or None."""
  if not isinstance(v,dict) or v.get('verdict') not in VERDICTS:return 'verdict is one of '+', '.join(VERDICTS)
  if set(v)-KEYS:return f'unknown keys {sorted(set(v)-KEYS)}'
@@ -44,7 +45,7 @@ def wrong(v,maker,mode='shipping'):
  if k in('pass','fail') and not said(v,'check',3):return f'{k} needs a check that can be repeated'
  if k=='pass' and not said(v,'checked_by'):return 'pass needs checked_by'
  if k=='pass' and v['checked_by'].strip().lower()==maker.strip().lower():return 'the maker cannot pass their own work'
- if k=='later' and mode=='shipping':return 'nothing may wait for later in shipping mode'
+ if k=='later' and (mode=='shipping' or mode=='engine_gate' and path not in TIER_2_CRAFT_STANDARDS):return f'nothing in tier 1 may wait for later in {mode} mode'
 def normalize_verdicts(raw_verdicts,known):
  resolved={}
  for p,v in raw_verdicts.items():
@@ -69,8 +70,12 @@ def judge(audit,known,only=(),mode='shipping'):
    q=q.rsplit('/',1)[0];a=V.get(q)
    if isinstance(a,dict) and a.get('verdict')=='no':v=a
    elif a is not None:break # a nearer verdict of another kind stops the search
-  if v is None:out[p]=('missing','nobody has judged it');continue
-  e=wrong(v,maker,mode);out[p]=('invalid',e) if e else (v['verdict'],v.get('why',''))
+  if v is None:
+   out[p]=('advisory','tier 2 craft advisory (non-blocking in engine_gate)') if mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS else ('missing','nobody has judged it')
+   continue
+  e=wrong(v,maker,mode,p)
+  if not e and mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS and v['verdict']=='open':out[p]=('advisory','tier 2 craft advisory (open)')
+  else:out[p]=('invalid',e) if e else (v['verdict'],v.get('why',''))
  return out
 def main(argv=None):
  a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);a.add_argument('do',choices=('new','show','check'));a.add_argument('audit',type=pathlib.Path)
@@ -90,5 +95,5 @@ def main(argv=None):
   print(f'{s.upper()} {p}: {why}')
   if x.do=='show' and p in known:c=known[p];print(f"  Rule: {c.get('concept','')}\n  Test: {c.get('verification_check') or c.get('scope','')}")
  if len(stop)>x.n:print(f'... and {len(stop)-x.n} more')
- print('NOT FINISHED' if stop else 'FINISHED',' '.join(f'{k} {n[k]}' for k in(*VERDICTS,'missing','invalid') if n[k]));return int(bool(stop))
+ print('NOT FINISHED' if stop else 'FINISHED',' '.join(f'{k} {n[k]}' for k in(*VERDICTS,'advisory','missing','invalid') if n[k]));return int(bool(stop))
 if __name__=='__main__':sys.exit(main())

@@ -2,7 +2,7 @@
 
 Authoritative baseline for realistic and stylized digital humans: Unreal Engine 5.6–5.9 in-engine **MetaHuman Creator**, **MetaHuman Animator**, **Live Link Face**, **RigLogic / DNACalib**, **Mutable (`CustomizableObject`)** anti-clipping wardrobe assembly, runtime LOD/CPU optimization, strict **no-AI-training** licensing guardrails, and **100% CC0** cross-engine alternatives (**MPFB2**, **CharMorph Vitruvian**) for open-source or zero-royalty projects.
 
-Evidence tags: **[T]** tested in this repository (`tests/test_metahuman_pipeline.py`), **[D]** documented in official engine/tool manuals, **[S]** production starting point to verify on target hardware.
+Evidence tags: **[T]** tested in this repository (`tests/test_pull_push.py`, `MetaHumanPipelineTests`), **[D]** documented in official engine/tool manuals, **[S]** production starting point to verify on target hardware.
 
 ## 1. Licensing & mandatory no-AI-training guardrails
 

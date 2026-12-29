@@ -22,7 +22,7 @@ The numbers live in harness/profiles/*.json and harness/ontologies/*.json. Every
  materials, animation and audio match part, action and sound names instead of the asset; their class rules are used by name."""
 import copy,difflib,functools,json,math,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;DATA=R/'harness'
-KEYS=('asset','genre','style','reality','reference_brief','kind','engine','parts','slots','actions','sounds','hardware','shipping','overrides','creative_override','notes');MODES=('prototype','vertical_slice','shipping');TOP={'genre':'profile','reality':'reality_alignment.target','hardware':'optimization.tier','shipping':'optimization.shipping'} # request keys and the field each one sets
+KEYS=('asset','genre','style','style_profile','reality','reference_brief','kind','engine','parts','slots','actions','sounds','hardware','shipping','overrides','creative_override','notes');MODES=('prototype','vertical_slice','engine_gate','craft_advisory','shipping');STYLE_PROFILES=('photoreal','stylized','npr_cel','retro_lowpoly','pixel_hd2d','arcade_custom');TOP={'genre':'profile','reality':'reality_alignment.target','hardware':'optimization.tier','shipping':'optimization.shipping'} # request keys and the field each one sets
 SAID={'profile':'genre','reality_alignment.target':'reality','optimization.tier':'hardware tier'} # how a message calls them
 LOOK=('preset','roughness_rule','roughness_range','roughness_std_min','metallic','metal_share_max','f0_srgb_min','wear_exposes_metal','albedo_srgb','normal_required','bevel_mm','wear','grime','tint_srgb')
 STATUS=('tested','documented','starting_point');DROP={'sk','sm','m','t','ucx','lod'};NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
@@ -411,6 +411,7 @@ def resolve(request,data=None,grading=None):
  for k in sorted(set(q)-set(KEYS)):err('unknown_key',k,'unknown request key; '+near(k,KEYS,99)+(' (or put a dotted path under overrides)' if '.' in k else ''))
  for i,x in enumerate(q['creative_override'] if isinstance(q.get('creative_override'),list) else [None] if 'creative_override' in q else []):
   if not isinstance(x,dict) or set(x)!={'check','reason'} or not all(isinstance(v,str) and v.strip() for v in x.values()) or len(x['reason'].split())<2:err('type',f'creative_override[{i}]','needs exactly a check name and a reason in words: {"check":"roughness_level","reason":"wet look asked for"}')
+ if 'style_profile' in q and q['style_profile'] not in STYLE_PROFILES:err('value','style_profile','use one of: '+', '.join(STYLE_PROFILES))
  name=q.get('asset')
  if 'asset' not in q:err('missing','asset','name the asset to make, such as "tactical_truck"');name=''
  elif not isinstance(name,str) or len(name)>200 or not re.search('[A-Za-z0-9]',name):err('type','asset','needs a name with letters or digits, at most 200 characters');name=''
@@ -654,6 +655,7 @@ def resolve(request,data=None,grading=None):
  grading=grading or ((P or {}).get('project') or {}).get('default_mode') or 'shipping' # named by the caller, else by the project, else shipping
  if grading!='shipping':out['grading_mode']=grading # how strictly to grade, never which numbers to aim for; absent means shipping
  if q.get('creative_override'):out['creative_override']=copy.deepcopy(q['creative_override'])
+ if q.get('style_profile'):out['style_profile']=q['style_profile']
  for path,v in L.items():
   *a,z=path.split('.');d=out
   for k in a:d=d.setdefault(k,{})
@@ -663,7 +665,7 @@ def is_leaf(x):return isinstance(x,dict) and set(x)=={'value','source','from'} a
 def plain(spec):
  """The spec with bare values in place of tagged leaves."""
  f=lambda x:copy.deepcopy(x['value']) if is_leaf(x) else {k:f(v) for k,v in x.items()} if isinstance(x,dict) else x
- return {k:copy.deepcopy(v) if k in('schema_version','request','warnings','grading_mode','creative_override') else f(v) for k,v in spec.items()}
+ return {k:copy.deepcopy(v) if k in('schema_version','request','warnings','grading_mode','creative_override','style_profile') else f(v) for k,v in spec.items()}
 def parse(text):
  """JSON that refuses a key given twice and numbers that are not finite."""
  def pairs(p):
