@@ -19,6 +19,7 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [Environment systems](domains/environments-architecture-terrain.md) | Terrain topology, modular architecture, occlusion, traversal, collision, navigation, environmental storytelling and streaming. |
 | [Interactive world objects](domains/interactive-props.md) | Affordance, interaction precondition, animation alignment, state persistence, ownership and feedback. |
 | [Creatures and character rigs](domains/creatures-character-rigs.md) | Original morphology, skeletal hierarchy, skin weights, scale, DOFs, gait and contact. |
+| [Character pipeline](domains/character-pipeline.md) | The whole character process in order: mesh, uniform skeleton, weights, clothing bound to the skeleton, motion and engine import, for bipeds and animals alike. |
 | [VFX and particles](domains/vfx-particles.md) | Readable effects, lifetime, emissions, spatial triggers, transparency and resource budgets. |
 | [Materials and shaders](domains/materials-shaders.md) | PBR channels, color space, texture maps, surface response, UVs, normal basis and variants. |
 | [Sound and spatial audio](domains/sound-design-spatial-audio.md) | Event effects, footsteps, environmental layers, distance attenuation, occlusion, voice and original adaptive music. |
