@@ -61,16 +61,27 @@ cargo install naga-cli --root "$APPS_DIR/naga"
 
 [`lab/run_lab.sh`](../lab/run_lab.sh) `"$APPS_DIR"` downloads Godot 4.8 with a checksum check and installs the pinned `bpy` (needs Python 3.13). `gltf-transform` KTX2 commands also need KTX-Software installed. FluidSynth also needs a SoundFont with a clear license. `dxc` and Unreal are separate installs.
 
-## Environment variables
-| Variable | Meaning |
+## Environment variables and local workstation paths
+Tool discovery resolves from `harness/toolbox.json` (88 free and free-tier tools, engine plugins, addons, and reference kits) via `harness/tool_registry.py`. You can set paths through environment variables or in untracked `harness/local-private/tool_paths.json` (plus Unreal custom build GUIDs in `harness/local-private/engine_versions.json`). Run `python3 harness/doctor.py --recommend "<task>"` (or `git gdk recommend "<task>"` inside an attached game) to inspect installed vs recommended tools for a task; discovery is strictly read-only (`auto_install: false`).
+
+| Variable / `tool_paths.json` key | Meaning |
 |---|---|
-| `APPS_DIR` | folder holding the tools above |
-| `UE_ROOT` | Unreal install root; without it Unreal checks are `SKIPPED` |
-| `GODOT_BIN` | path to the Godot binary |
-| `BLENDER_PYTHON` | a Python that can import `bpy` |
+| `APPS_DIR` | folder holding locally installed lab binaries and tool venvs |
+| `UE_ROOT` | Unreal Engine 5.9 install root; without it Unreal checks are `SKIPPED` |
+| `UE_SAMPLES_DIR` | local folder containing Unreal reference projects (`LyraStarterGame`, `GASP`, `ElectricDreamsEnv`, `CropoutSample`) |
+| `FAB_LIBRARY_DIR` | local Fab / Quixel Megascans vault directory |
+| `GODOT_BIN` | path to the Godot 4.8 binary |
+| `GODOT_ADDONS_DIR` | folder holding shared Godot 4.x addons (`Terrain3D`, `LimboAI`, `PhantomCamera`, `FuncGodot`, `Dialogic2`, `GodotDialogueManager`, `ProtonScatter`, `GUT`) |
+| `BLENDER_PYTHON` | a Python interpreter that can import `bpy` (or Blender's bundled Python) |
+| `BLENDER_ADDONS_DIR` | folder holding Blender 5.x addons (`MPFB2`, `CharMorph`, `Ucupaint`, `TexTools`, `CharacterDNAAddon`) |
+| `STEAM_AUDIO_SDK_DIR` | Steam Audio SDK / plugin root |
+| `DNACALIB_PATH` | Epic `DNACalib` / `dna_viewer` checkout or build directory |
+| `MPFB2_PATH` / `CHARMORPH_PATH` | standalone checkout paths for CC0 `MPFB2` or `CharMorph` (`Vitruvian`) digital-human rigs |
+| `MATERIAL_MAKER_PATH` | `Material Maker` binary or install folder |
+| `ASSET_VAULT` | local human-made CC0/approved asset library root |
 
 ## Run the exams
-`python3 exams/run.py --tier b` runs the engine and tool checks. A missing program prints `SKIPPED`, never a pass. Offline asset checks are Tier A; see the [exam guide](../exams/README.md). For Unreal, pass a fresh empty report folder and judge only from `index.json` (`failed`, `notRun`, `inProcess` all 0, `total` at least 1).
+`python3 exams/run.py --tier b` runs the engine and tool checks. A missing program prints `SKIPPED`, never a pass. Offline asset and gameplay checks are Tier A (`--mode engine_gate` blocks only Tier 1 hard engine, data, license, and determinism bugs; `--mode craft_advisory` reports non-blocking Tier 2 craft guidance scoped to `style_profile`); see the [exam guide](../exams/README.md) and [10-discipline AAA pipelines](AAA_DISCIPLINE_PIPELINES.md). To run the 16 condensed repository test suites by validation tier, use `python3 tools/run_test_group.py tier0` (`tier0`, `tier1`, `tier2`, `tier3`, or `all`). For Unreal, pass a fresh empty report folder and judge only from `index.json` (`failed`, `notRun`, `inProcess` all 0, `total` at least 1).
 
 ## Rights
 Unity, FL Studio, ElevenLabs, FMOD, Wwise, Houdini and Superluminal are proprietary; Unreal is source-available under its own terms. Check license, version, dependencies, output rights and source consent, especially for speech and commercial assets. Publicly visible material is not automatic training permission. No protected music fetching or reconstruction.

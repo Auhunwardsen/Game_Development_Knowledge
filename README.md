@@ -1,9 +1,9 @@
 # Game Development Knowledge
-A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 26 topic guides, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
+A portable game development harness for people and AI agents working on 2D and 3D games: a tested skill tree, 28 topic guides, 10-discipline AAA pipelines, hands-on exams, working examples, and a loop that keeps improving them. Any person or AI agent can use it.
 
 For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification, and [MetaHuman and digital humans](docs/METAHUMAN_AND_DIGITAL_HUMANS.md) for UE 5.6–5.9 digital humans, Mutable anti-clipping, licensing guardrails and CC0 cross-engine alternatives.
 
-See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review.
+See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review, the [10-discipline AAA baseline pipelines](docs/AAA_DISCIPLINE_PIPELINES.md) for free-toolchain production workflows and non-restrictive Tier 1/Tier 2 gates, and the [integration contract](docs/INTEGRATION_CONTRACT.md) for single-source-of-truth coordinates, units, normal maps and ORM packing.
 
 ## Start in your game
 
@@ -12,10 +12,12 @@ Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed
 ```sh
 python "../Game_Development_Knowledge/gdk.py" setup
 git gdk catalog
+git gdk recommend "Implement a buffered jump"
+git gdk doctor
 git gdk task "Implement a buffered jump" --maker gameplay-builder
 ```
 
-Setup detects the engine and installs project-local instructions. A task selects roles, retrieves skills and creates a private audit. Review the selected scope before work. Use [the project guide](COMMANDS.md#use-the-harness-in-a-game) for engine overrides, target budgets, missing skills and independent QA. Only report a task complete when `git gdk finish ID` succeeds.
+For a brand-new folder outside Git, add `--init-git --scaffold` (`python "../Game_Development_Knowledge/gdk.py" setup --init-git --scaffold`) to auto-initialize Git, engine `.gitignore` rules, and a starter `STYLE_GUIDE.md`. Later, run `git gdk sync` inside any game (or `python gdk.py sync-all` from the hub) to refresh managed `gdk-*` agent and skill pointers whenever the hub updates. Setup detects the engine (including local Unreal GUIDs mapped in `harness/local-private/engine_versions.json`) and installs project-local instructions. Use [the project guide](COMMANDS.md#use-the-harness-in-a-game) for engine overrides, target budgets, missing skills and independent QA. Only report a task complete when `git gdk finish ID` succeeds.
 
 For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 
@@ -25,6 +27,9 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 | You want | Go to |
 |---|---|
 | The topics | [docs/INDEX.md](docs/INDEX.md) |
+| 10-discipline AAA pipelines & free tools | [docs/AAA_DISCIPLINE_PIPELINES.md](docs/AAA_DISCIPLINE_PIPELINES.md) |
+| MetaHuman 5.6–5.9 & CC0 digital humans | [docs/METAHUMAN_AND_DIGITAL_HUMANS.md](docs/METAHUMAN_AND_DIGITAL_HUMANS.md) |
+| Coordinates, units, normal maps & ORM | [docs/INTEGRATION_CONTRACT.md](docs/INTEGRATION_CONTRACT.md) |
 | The skill tree | [docs/FULL_SKILL_TREE.md](docs/FULL_SKILL_TREE.md), with a rule and a test for each skill in [docs/CONCEPTS.md](docs/CONCEPTS.md) |
 | What is tested and what is not | [docs/LEARNING_SCOPE.md](docs/LEARNING_SCOPE.md) |
 | Research behind the rules | [docs/SCIENTIFIC_EVIDENCE.md](docs/SCIENTIFIC_EVIDENCE.md) |
@@ -34,12 +39,12 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 
 `main` is the reviewed version. `learned/latest` tracks curator promotions and can lag behind reviewed changes.
 
-**What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
+**What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model, and tool discovery never auto-downloads or auto-installs programs. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
 
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
-2. Ask for only what you need: `python3 tools/concepts.py --brief "vehicles"` or `python3 tools/search_knowledge.py "physics timestep"`.
-3. Check your result: `python3 exams/run.py --tier a`, then `--tier b` for the tools you have. Missing tools are reported as `SKIPPED`.
+2. Ask for only what you need: `python3 tools/concepts.py --brief "vehicles"`, `python3 tools/search_knowledge.py "physics timestep"`, or `python3 harness/doctor.py --recommend "<task>"` (reports installed and optional free tools from the 88-entry `harness/toolbox.json` registry with `auto_install: false`).
+3. Check your result without restricting creative direction: run `python3 exams/run.py --tier a` (`--mode engine_gate` for Tier 1 hard engine/safety invariants or `--mode craft_advisory` for `style_profile`-scoped craft telemetry), `--tier b` for installed external tools, or `python3 tools/run_test_group.py tier0` (`tier0`..`tier3`) across the 16 domain suites. Missing tools are reported as `SKIPPED`.
 
 Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional: `lab/run_lab.sh APPS_DIR` and `lab/install_tools.sh APPS_DIR` install most of them.
 

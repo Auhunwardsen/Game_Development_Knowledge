@@ -1,12 +1,19 @@
 # Local PC: live editors and tools
-Optional. Nothing in this repository needs it, and nothing here installs or starts anything by itself. The paths were tested only with an imitated Windows folder layout, **not on a real Windows PC**. No server below was started here.
+Optional. Nothing in this repository needs live editor connections to run Tier 0/Tier 1 offline validation, and **nothing here downloads, installs, or starts anything by itself**. The Python test suite, `gdk.py` onboarding, and `harness/tool_registry.py` discovery run natively on Windows, macOS, and Linux; the live MCP server templates below were checked with an imitated Windows folder layout, **not on a real Windows PC** (no live editor server is started by automated tests).
 
-## What is missing?
-```
-python local_pc/check_local_env.py                    # the small set: one engine, Blender, painting, sound, command line tools
+## What is installed or recommended for my task?
+```sh
+python harness/doctor.py --recommend "sculpt stylized character armor and bake ORM maps"
+python local_pc/check_local_env.py                    # quick workstation scan: one engine, Blender, painting, sound, CLI tools
 python local_pc/check_local_env.py --profile 3d-fps   # adds optional tools; also 3d-rpg, 2d-pixel, narrative, all
 ```
-It only looks, and prints Installed or Missing with the install commands. Only the uv ID for winget is confirmed by its maker. For the others read what `winget show` says about the publisher first. Download pages for Aseprite, FMOD, Wwise and most tools could not be opened from here; they are the makers' usual addresses.
+Both commands are strictly read-only (`auto_install: false`). `harness/doctor.py --recommend "<task>"` (or `git gdk recommend "<task>"` inside an attached game) matches your task against the 88 free and free-tier tools, engine plugins, addons, and reference kits in `harness/toolbox.json`, reporting installed tools plus manual `install_hint` and license notes (`commercial`, `indie-threshold`, `non-commercial-free-tier`, `UE-EULA`).
+
+To register local install paths or custom Unreal Engine build GUIDs on your PC without committing machine-specific paths to Git, create untracked JSON files in `harness/local-private/`:
+- `harness/local-private/tool_paths.json` — e.g. `{"UE_ROOT": "G:/Epic/UE_5.9", "GODOT_BIN": "G:/Tools/Godot_v4.8.exe", "FAB_LIBRARY_DIR": "G:/FabLibrary"}` (see [GAME_CREATION_TOOLCHAIN.md](../docs/GAME_CREATION_TOOLCHAIN.md#environment-variables-and-local-workstation-paths) for all keys).
+- `harness/local-private/engine_versions.json` — maps local Unreal `EngineAssociation` GUIDs to engine versions (e.g. `{"{GUID}": "5.9"}`) so `gdk.py setup` detects source/custom Unreal projects automatically.
+
+For `winget` commands printed by `check_local_env.py`, always verify the publisher with `winget show` before installing.
 
 ## 1. MCP has two halves
 The agent starts or calls a **server**, and the server talks to an **add-on inside the editor**. Both must run. Copy the part you need from `mcp_templates/`:
@@ -40,8 +47,10 @@ git worktree add ../gdk-loop -b my-loop
 ## 3. Bugs you find in a live editor
 Write the failure into `harness/playbook.json` as **one** lesson with status `candidate`: `id`, `area`, `when` (words that describe the situation), `do` (the rule), `came_from` (what went wrong, editor and version). Never set `adopted` yourself; only the gate does. Then run `python3 tools/audit_repository.py`.
 
-## 4. Free starter assets
-Full list with license notes for every asset type: [asset sources](../docs/ASSET_SOURCES.md).
+## 4. Free starter assets and licensing guardrails
+Full list with license and AI-training notes for every asset type: [asset sources](../docs/ASSET_SOURCES.md), [10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md), and [MetaHuman and digital humans](../docs/METAHUMAN_AND_DIGITAL_HUMANS.md).
+- **Quixel Megascans & Megaplants (Fab, Nov 2026+)**: Full library free on Fab under the Fab Standard License for any engine (AI training permitted on newly claimed Fab assets; re-claim legacy Quixel Bridge downloads on Fab before cross-engine use).
+- **MetaHuman (UE 5.6–5.9)**: Cross-engine runtime/render allowed under `UE-EULA` (legacy 5.0–5.5 and `City Sample` packs stay `UE-Only`), **strictly prohibited for AI/ML dataset ingestion or model training** (enforced by `harness/training_guard.py`).
 - [Poly Haven](https://polyhaven.com/license): models, textures, skies. All CC0.
 - [Kenney](https://kenney.nl/assets): 2D, 3D, interface, sound. CC0.
 - [Quaternius](https://quaternius.com/): low-poly models. **Not all CC0**: each kit names its license, CC0 or its own QAL, which forbids reselling the kit.

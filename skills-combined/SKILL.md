@@ -24,17 +24,19 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 |---|---|
 | Game systems, architecture, physics, multiplayer, research and training rules | `modules/game-development-systems/GUIDE.md` |
 | Human movement, mocap, retargeting, BVH | `modules/human-animation/GUIDE.md` |
-| MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |
+| MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`, `CharMorph`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |
+| 10-discipline AAA baselines, free toolchain matrix & Tier 1/Tier 2 gates | `docs/AAA_DISCIPLINE_PIPELINES.md` |
 | 3D models, photo or video reconstruction, sound and audio | `modules/multimodal-modeling/GUIDE.md` |
 | Blender, engines, audio tools, export and build pipelines | `modules/game-creation-toolchain/GUIDE.md` |
+| Detecting installed tools & task recommendations (zero auto-install) | in the clone: `harness/doctor.py --recommend "request"` (or `git gdk recommend "request"` in an attached game) |
 | One specific area, such as vehicles or level design | the matching file in `docs/domains/` |
 | Key concept and test for one skill in the tree | search `docs/CONCEPTS.md`; treat drafts as unchecked |
 | Research behind a rule, by area | `docs/SCIENTIFIC_EVIDENCE.md` |
 | Working, tested code to adapt | `examples/` (see below) |
-| Checking a finished model, animation, sound, effect or video | `exams/README.md`; grade the file and look at a picture of it before delivering |
+| Checking a finished model, animation, sound, effect or video | `exams/README.md` (`--mode engine_gate` vs `craft_advisory`); grade the file and look at a picture of it before delivering |
 | Finding what applies to a task, and strict pass or fail | in the clone: `harness/context.py "request"`, `harness/README.md` |
 | Which role to act as, and its limits | `agents/ROUTING.md`, then one file in `agents/roles/` |
-| Making parts work together | `docs/INTEGRATION_CONTRACT.md` |
+| Single-source-of-truth coordinates, units, normal maps, ORM & collision | `docs/INTEGRATION_CONTRACT.md` |
 
 Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the four skills, open that module here.
 

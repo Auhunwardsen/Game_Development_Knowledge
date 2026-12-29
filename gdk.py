@@ -219,15 +219,61 @@ def verify(root,link,args,folder,state):
         raise ValueError('Skill gate failed')
 
 
+def sync_all(prune_missing=False):
+    registry = s.read(s.REGISTRY, [])
+    kept = []
+    synced = []
+    skipped = []
+    for raw in registry:
+        target = Path(raw)
+        if not target.is_dir():
+            skipped.append((raw, 'missing directory'))
+            if not prune_missing:
+                kept.append(raw)
+            continue
+        kept.append(str(target.resolve()))
+        try:
+            root = s.project(target)
+            ns = argparse.Namespace(
+                engine=None, version=None, style=None, genre=None, perspective=None,
+                implementation=None, roles=None, profile=None, no_agents=False,
+                scaffold=False, refresh_agents=True,
+            )
+            setup(root, ns)
+            synced.append(str(root))
+        except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            skipped.append((raw, str(exc)))
+    if prune_missing and kept != registry:
+        s.dump(s.REGISTRY, list(dict.fromkeys(kept)))
+    print(f'Synced {len(synced)} project(s); skipped {len(skipped)}.')
+    for path, reason in skipped:
+        print(f'  SKIPPED {path}: {reason}')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     commands=p.add_subparsers(dest='action',required=True)
     init=commands.add_parser('setup')
     init.add_argument('--project-dir',default='.')
     init.add_argument('--no-agents',action='store_true')
+    init.add_argument('--scaffold',action='store_true',help='Create starter engine .gitignore and STYLE_GUIDE.md if missing')
+    init.add_argument('--refresh-agents',action='store_true',help='Refresh managed gdk-* skill and agent pointers from the hub')
     init.add_argument('--init-git',action='store_true',help='Initialize Git only in a directory outside an existing repository')
-    for field in ('engine','version','style','genre','perspective','implementation'):
+    for field in ('engine','version','style','genre','perspective','implementation','profile'):
         init.add_argument('--'+field)
+    sync_cmd=commands.add_parser('sync',help='Refresh hub link, hook, and managed gdk-* agent/skill pointers in this game')
+    sync_cmd.add_argument('--project-dir',default='.')
+    sync_cmd.add_argument('--scaffold',action='store_true')
+    sync_all_cmd=commands.add_parser('sync-all',help='Refresh all registered game projects in projects.json from the hub')
+    sync_all_cmd.add_argument('--prune-missing',action='store_true',help='Remove deleted temporary or moved paths from projects.json')
+    doc_cmd=commands.add_parser('doctor',help='Run project wiring and style checks on this attached game')
+    doc_cmd.add_argument('--project-dir',default='.')
+    doc_cmd.add_argument('--full',action='store_true',help='Also audit full hub knowledge and toolbox')
+    doc_cmd.add_argument('--json',action='store_true')
+    rec_cmd=commands.add_parser('recommend',help='Recommend verified free tools, plugins, and kits for a task (never auto-installs)')
+    rec_cmd.add_argument('request')
+    rec_cmd.add_argument('--project-dir',default='.')
+    rec_cmd.add_argument('--json',action='store_true')
     commands.add_parser('catalog')
     preview=commands.add_parser('plan',help='preview department handoffs without creating a task')
     preview.add_argument('request')
@@ -270,6 +316,8 @@ def main():
         for lead,team in coordinator.profiles().items():
             print(lead+': '+', '.join(team['profiles']))
         return
+    if args.action=='sync-all':
+        return sync_all(args.prune_missing)
     if args.action=='plan':
         link=s.linked(Path.cwd())
         roles=args.roles or route(args.request,link['roles'] if link else ['gameplay'])
@@ -285,9 +333,32 @@ def main():
     root=s.project(getattr(args,'project_dir','.'))
     if args.action=='setup':
         return setup(root,args)
+    if args.action=='sync':
+        ns=argparse.Namespace(
+            engine=None,version=None,style=None,genre=None,perspective=None,
+            implementation=None,roles=None,profile=None,no_agents=False,
+            scaffold=args.scaffold,refresh_agents=True,
+        )
+        return setup(root,ns)
     link=s.linked(root)
     if not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT:
         raise ValueError('Run setup from the intended hub')
+    if args.action=='doctor':
+        cmd=[sys.executable,'-B',str(s.ROOT/'harness/doctor.py'),'--project-dir',str(root)]
+        if not args.full:
+            cmd.append('--incremental')
+        if args.json:
+            cmd.append('--json')
+        proc=subprocess.run(cmd,text=True)
+        if proc.returncode:
+            raise SystemExit(proc.returncode)
+        return
+    if args.action=='recommend':
+        cmd=[sys.executable,'-B',str(s.ROOT/'harness/doctor.py'),'--recommend',args.request,'--project-dir',str(root)]
+        if args.json:
+            cmd.append('--json')
+        subprocess.run(cmd,check=True,text=True)
+        return
     if args.action=='hardware':
         print('Host:',hardware(),'Project limits:',budget(root,args))
         return

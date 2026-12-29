@@ -26,7 +26,7 @@ Names describe ability, not a product. Map them to whatever models you have.
 - `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and never push.
 - `retrain-write`: may change the learning record, through `harness/sync.py` only.
 
-Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>`. Omit unavailable optional arguments. Use --deep to locate the full guides for matched skills.
+Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>` and `python3 harness/doctor.py --recommend "<task>"` (read-only tool availability and free-toolchain suggestions from `harness/toolbox.json`; zero auto-installs). Omit unavailable optional arguments. Use `--deep` to locate the full guides for matched skills, [integration contract](../docs/INTEGRATION_CONTRACT.md) for coordinate/unit/normal/ORM rules, and [10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md) for Tier 1 `engine_gate` vs Tier 2 `craft_advisory` baselines.
 
 Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you changed, and `harness/sync.py` refuses any role but the curator.
 
@@ -54,4 +54,4 @@ Retrain candidates
 **Never regress verified work.** If a concept, grader or asset already passes, an unfamiliar change adds a narrower rule or a marked draft; it never rewrites, loosens or downgrades the verified rule or passing check. When in doubt, stop and report the gap.
 
 ## Attached games
-Use the one or two focus areas from .gdk_link.json within the owning role's permissions. Read the matching studio standards through context.py --project-dir. For UE5 C++ or multiplayer load agents/roles/unreal-cpp-multiplayer.md. Keep game evidence local in GDK_INBOX.md. Only the separate curator task harvests lessons.
+Use the one or two focus areas from `.gdk_link.json` within the owning role's permissions (`git gdk sync` refreshes managed `gdk-*` pointers, and `git gdk recommend "<task>"` inspects available tools). Read the matching studio standards through `context.py --project-dir`. For UE5 C++ or multiplayer load `agents/roles/unreal-cpp-multiplayer.md`. Keep game evidence local in `GDK_INBOX.md`. Only the separate curator task harvests lessons.

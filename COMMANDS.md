@@ -10,15 +10,15 @@ Keep a trusted Git checkout of the harness outside your game. Git and Python 3.1
 python "../Game_Development_Knowledge/gdk.py" setup
 ```
 
-Add `--init-git` for a new game outside any existing repository. You can also run setup from the hub with `--project-dir "../My Game"`. Each teammate runs setup once after cloning. Repeat with the new path if the hub moves. The game and hub must remain independent Git repositories.
+Add `--init-git` for a new game outside any existing repository, `--scaffold` to generate a starter engine `.gitignore` and `STYLE_GUIDE.md` if missing, and `--profile <name>` to bind an optional hub profile. You can also run setup from the hub with `--project-dir "../My Game"`. Once attached, run `git gdk recommend "<task>"` for zero-install free tool recommendations, `git gdk doctor` to audit project wiring, and `git gdk sync` (or `python gdk.py sync-all` from the hub) to refresh managed `gdk-*` agent/skill pointers after pulling hub updates. Each teammate runs setup once after cloning. Repeat with the new path if the hub moves. The game and hub must remain independent Git repositories.
 
 ### What setup changes
 
-- The game gets a portable `.gdk_link.json`, local Git alias and post-commit hook, and an ignored `GDK_INBOX.md`. Machine paths stay in local Git metadata and the ignored hub registry. Task records live under the worktree's Git metadata. They are private to this checkout and do not travel with commits.
-- The installer creates missing instructions, skill pointers and worker definitions for Codex, Claude Code, Gemini CLI and GitHub Copilot. Review new files before committing them. Existing instructions and agent definitions are preserved. If you maintain your own instructions, include the task and review workflow below. Use `--no-agents` to omit the extra platform files. The basic attachment still creates a missing AGENTS.md.
+- The game gets a portable `.gdk_link.json`, local Git alias and post-commit hook, and an ignored `GDK_INBOX.md`. Adding `--scaffold` also generates engine-specific `.gitignore` exclusions (`Intermediate/`, `Saved/`, `.godot/`, `[Ll]ibrary/`, etc.), `Content/` + `Config/` folders on UE5, and a starter `STYLE_GUIDE.md` pre-filled with a non-restrictive `style_profile` if missing. Machine paths stay in local Git metadata and the ignored hub registry. Task records live under the worktree's Git metadata. They are private to this checkout and do not travel with commits.
+- The installer creates missing instructions, skill pointers and worker definitions (`gdk-*`) for shared `.agents/`, Claude, Codex, Gemini and GitHub (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`). Review new files before committing them. Existing root instructions are always preserved; running `git gdk sync` (or `gdk.py setup --refresh-agents`, or `python gdk.py sync-all --prune-missing` from the hub) updates only the managed `gdk-*` pointer files when the hub upgrades. Use `--no-agents` to omit the extra platform files.
 - Restart your coding client to discover local definitions. Native discovery and delegation depend on client support and settings. The catalog and commands also work directly. Curator permissions remain separate from game development.
-- Setup detects Unreal 5 from a single `.uproject`, Unity from `ProjectSettings/ProjectVersion.txt`, Godot from the version in `project.godot` features, and custom engines from a root `gdk-engine.json` with a string `version`. A Godot feature version is a compatibility marker. Confirm the actual editor before testing. Supply `--version` for missing metadata or a local Unreal GUID. Select `--engine ue5|unity|godot|custom` for mixed projects. For an unmarked custom project use `--engine custom --version 1.0` with its real version.
-- Creative settings start unspecified. Fill in missing details with, for example, `git gdk setup --style 2d --genre platformer --perspective side --implementation GDScript`. Styles are `2d`, `hd2d`, `3d` and `voxel`. Existing choices are protected. Review any deliberate changes in the game link before reattaching.
+- Setup detects Unreal 5 from a single `.uproject` (including local Unreal `{GUID}` values mapped in `harness/local-private/engine_versions.json`), Unity from `ProjectSettings/ProjectVersion.txt`, Godot from the version in `project.godot` features, and custom engines from a root `gdk-engine.json` with a string `version`. Supply `--version` only when metadata is missing or an Unreal GUID is unmapped. Select `--engine ue5|unity|godot|custom` for mixed projects.
+- Creative settings start unspecified. Fill in missing details with, for example, `git gdk setup --style 2d --genre platformer --perspective side --implementation GDScript --profile <optional_profile>`. Styles are `2d`, `hd2d`, `3d` and `voxel`. Existing choices are protected. Review any deliberate changes in the game link before reattaching.
 
 ### Preview the team
 
@@ -28,6 +28,9 @@ Use `git gdk plan "Create a two-handed sword attack"` for a read-only preview. T
 
 ```sh
 git gdk catalog
+git gdk recommend "Implement a buffered jump"
+git gdk doctor
+git gdk sync
 git gdk hardware
 git gdk hardware --fps 60 --vram-mib 4096 --ram-mib 8192 --workers 4
 git gdk task "Implement a buffered jump" --maker gameplay-builder
@@ -151,17 +154,23 @@ git -C "$Game" diff --cached --stat
 
 Review and stage the ignore rule with the index deletion. Commit both together in the game. This keeps local content and leaves earlier history intact. Other checkouts should back up their inbox before pulling the deletion and reattach afterward.
 
-## Game work and verification
+## Game work, creative profiles and 4-tier verification
 
 ```powershell
 python -B harness/context.py "describe the task" --project-dir "$Game"
-python harness/doctor.py --project-dir "$Game"
+python -B harness/doctor.py --recommend "describe the task" --project-dir "$Game"
+python -B harness/doctor.py --project-dir "$Game"
+python -B gdk.py sync-all --prune-missing
+python -B tools/run_test_group.py tier0   # fast pre-commit smoke
+python -B tools/run_test_group.py tier1   # all 16 condensed suites + hard engine gate
+python -B tools/run_test_group.py tier2   # non-blocking Craft Lens advisories
+python -B tools/run_test_group.py tier3   # GDK_DEEP_FUZZ=1 deep soak + offline tracks
 python harness/milestone_hook.py --project-dir "$Game" --mode milestone
 python exams/studio/grade_delivery.py --project-dir "$Game"
 python harness/milestone_hook.py --project-dir "$Game" --mode final
 ```
 
-Use the milestone and final commands at their respective stages. Record approval only after human review. See [delivery evidence](docs/STUDIO_CHARTER.md).
+When generating or grading asset specs via `tools/resolve_spec.py` or `exams/run.py --file`, pass `--mode engine_gate` (blocks only Tier 1 engine/safety/determinism invariants) or set `"style_profile"` (`"photoreal"`, `"stylized"`, `"npr_cel"`, `"retro_lowpoly"`, `"pixel_hd2d"`, `"arcade_custom"`) so stylized art, flat/cel shading, and custom physics/gravity are never restricted by photoreal defaults. Use the milestone and final commands at their respective stages. Record approval only after human review. See [delivery evidence](docs/STUDIO_CHARTER.md) and [10-discipline AAA pipelines](docs/AAA_DISCIPLINE_PIPELINES.md).
 
 ## When no skill covers the task
 

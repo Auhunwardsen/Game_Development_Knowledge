@@ -2,15 +2,15 @@
 
 This is the operating guide for the portable game development knowledge hub. Start with the [command reference](../COMMANDS.md) for setup, verification and curator intake. Read [AGENTS.md](../AGENTS.md) for repository rules and the [studio charter](STUDIO_CHARTER.md) for production standards.
 
-For procedural character work, see the [updated IK/FK pipeline](RIG_PIPELINE.md) for role handoffs, rig intake and verification.
+For character and pipeline baselines, see the [updated IK/FK pipeline](RIG_PIPELINE.md), [MetaHuman and digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md), the [10-discipline AAA baseline pipelines](AAA_DISCIPLINE_PIPELINES.md), and the single-source-of-truth [integration contract](INTEGRATION_CONTRACT.md).
 
 Use the [production pipeline](PRODUCTION_PIPELINE.md) to coordinate departments and keep QA independent.
 
 ## 1. North Star
 
-1. **Structured craft.** Select the relevant roles, engine overlay and style for each task. Keep universal rules independent of any single game. Put reusable project settings in `harness/profiles/<project>.json` and private creative decisions in the game.
-2. **Deterministic verification.** Pair golden examples with broken twins. Require build evidence, applicable exams and a moving viewport review. Report unavailable checks as skipped or blocked.
-3. **Free, local tools.** Prefer local MCP connections, native visual tools and verified free human-made assets. Preserve licenses and attribution. Keep paid dependencies and code-generated production art out of the workflow. Isolate synthetic QA fixtures.
+1. **Structured craft.** Select the relevant roles, engine overlay and `style_profile` (`photoreal`, `stylized`, `npr_cel`, `retro_lowpoly`, `pixel_hd2d`, or `arcade_custom`) for each task. Keep universal rules independent of any single game. Put reusable project settings in `harness/profiles/<project>.json` and private creative decisions in the game.
+2. **Deterministic, non-restrictive verification.** Pair golden examples with broken twins across 16 domain suites and four validation tiers (`tier0`..`tier3`). Separate Tier 1 `engine_gate` hard invariants (engine correctness, unit parity, linear data maps, license safety, save integrity, determinism) from non-blocking Tier 2 `craft_advisory` telemetry so stylized art, custom gravity and arcade feel are never blocked. Require build evidence, applicable exams and a moving viewport review. Report unavailable checks as skipped or blocked.
+3. **Free, local tools (zero auto-install).** Prefer local MCP connections, native visual tools and verified free human-made assets from the 88-entry `harness/toolbox.json` registry (`git gdk recommend "<task>"` / `harness/doctor.py --recommend "<task>"`, strictly read-only with `auto_install: false`). Preserve licenses, commercial/non-commercial boundaries and AI-training guardrails (`harness/training_guard.py`). Keep paid dependencies and code-generated production art out of the workflow. Isolate synthetic QA fixtures.
 4. **Independent repositories.** Keep assets, levels, gameplay code, style guides, trial logs and caches out of the hub. Each game has its own Git history. Use Git LFS for game binaries.
 5. **Reviewed learning.** A lesson starts in a private game inbox. A curator collects it, checks scope and rights, tests a sanitized rule and submits it for review. Games receive matching verified rules on their next context lookup after the hub update reaches their machine.
 6. **Close gaps.** Reproduce failures, diagnose the cause, test the repair and keep a regression. Record unresolved gaps explicitly. A worker who hits a task no recorded skill covers writes a new-skill candidate first (`NEW under <parent path>`, `source: observed only` is enough); no research is required. A game worker leaves observations in the game. A separate curator task changes the hub. An unfamiliar change never loosens or downgrades a concept, grader or asset that already passes.
@@ -32,13 +32,13 @@ Identify the game, branch, exact engine version, style, genre, perspective, impl
 
 ## 3. Workspace discovery
 
-The hub is the checkout containing [attach_game.py](../attach_game.py). The game is a separate Git root. Its tracked link carries settings and its local Git key `gameknowledge.hub` points to this machine's checkout. The ignored hub registry lists locally attached games. Reattach each clone. Preserve both the pointer and external Git directory of legacy games. Check actual paths before moving a game or initiating an engine conversion.
+The hub is the checkout containing [gdk.py](../gdk.py) and [attach_game.py](../attach_game.py). The game is a separate Git root (typically outside the hub folder, such as `G:\Projects\<Game>`). Run `python "<hub>/gdk.py" setup` inside an existing game repo (or add `--init-git --scaffold` for a brand-new folder) to configure `.gdk_link.json`, local Git key `gameknowledge.hub`, permanent `git gdk` aliases (`sync`, `doctor`, `recommend`, `plan`, `task`, `review`, `finish`), and managed `gdk-*` agent/skill pointers. Re-run `git gdk sync` in a game or `python gdk.py sync-all --prune-missing` from the hub whenever the hub updates. Preserve both the pointer and external Git directory of legacy games. Check actual paths before moving a game or initiating an engine conversion.
 
-Keep drive letters, monitor placement, editor locations, private project names and version-specific launch preferences in local workstation notes. Never assume a particular machine or automatically convert a project. Direct graders at the active game root. Lab fixtures are for harness tests only.
+Keep drive letters, monitor placement, editor locations (`harness/local-private/tool_paths.json`), custom Unreal GUIDs (`harness/local-private/engine_versions.json`), private project names and version-specific launch preferences in local untracked workstation files. Never assume a particular machine or automatically convert a project. Direct graders at the active game root. Lab fixtures are for harness tests only.
 
 ## 4. Commands and learning
 
-Use [COMMANDS.md](../COMMANDS.md) as the single command reference. It covers new games, reattachment, inbox migration, Git checks, context, delivery, harvesting and authorized review. The curator queue deduplicates proposed rules. Collection preserves source inboxes. A blocked project leaves the previous queue intact. Publishing and promotion require separate authorization.
+Use [COMMANDS.md](../COMMANDS.md) as the single command reference. It covers turnkey project onboarding (`setup --init-git --scaffold`), `git gdk sync` / `doctor` / `recommend`, reattachment, inbox migration, Git checks, context, delivery, harvesting and authorized review. The curator queue deduplicates proposed rules. Collection preserves source inboxes. A blocked project leaves the previous queue intact. Publishing and promotion require separate authorization.
 
 ## 5. Independent cold audit
 
