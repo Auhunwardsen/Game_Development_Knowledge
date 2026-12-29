@@ -17,11 +17,12 @@ Evidence tags: **[T]** = verified concept (tested, status in `training/suite/con
 7. **Engine import.** Blender scene unit scale 0.01, model in centimeters, leaf bones off for FBX export [T] (`blender-to-unreal-root-scale`). Verify sockets, scale and bone count in the engine after import. [S]
 
 ## Across engines
-| | Godot | Unreal | Unity |
+Units, handedness, axes and the Blender `0.01` FBX scale rule live in the [integration contract](../INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). Character-specific runtime carriers differ as follows:
+
+| Carrier | Godot | Unreal | Unity |
 |---|---|---|---|
-| Lengths | m | cm (apply the 0.01 unit-scale rule) | m |
-| Root motion | skeleton root node | root bone | root transform |
-| Cloth | baked to mesh or bone weights | vertex-colored or skinned cloth | skinned cloth or baked |
+| Root motion | skeleton root node | root bone (enable per clip) | root transform |
+| Cloth | baked to mesh or bone weights | Chaos cloth / Mutable or skinned cloth | skinned cloth or baked |
 
 ## Common failures
 - Shoulder collapses when the arm raises -> not enough loops at the joint -> add loops before rigging.
@@ -35,7 +36,7 @@ Evidence tags: **[T]** = verified concept (tested, status in `training/suite/con
 - Look at a rendered picture of the posed character; numbers alone do not show a broken deform. Watch it from the front, the side and three-quarter view.
 
 ## Workflow and links
-[Human animation skill](../../skills/human-animation/SKILL.md) - [creatures and rigs](creatures-character-rigs.md) - [locomotion](locomotion-traversal.md) - [everyday motion](everyday-human-motion.md) - [cinematic stunts](cinematic-stunts.md) - [integration contract](../INTEGRATION_CONTRACT.md).
+[Human animation skill](../../skills/human-animation/SKILL.md) - [MetaHuman and digital humans](../METAHUMAN_AND_DIGITAL_HUMANS.md) - [creatures and rigs](creatures-character-rigs.md) - [locomotion](locomotion-traversal.md) - [everyday motion](everyday-human-motion.md) - [cinematic stunts](cinematic-stunts.md) - [integration contract](../INTEGRATION_CONTRACT.md).
 
 ## Limits
 Cloth here means skinned or baked cloth following the skeleton; real-time cloth simulation budgets are not covered by a recorded check yet. No live Unreal or Unity retarget run is cited on this page; engine rows are [S].

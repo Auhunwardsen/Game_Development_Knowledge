@@ -6,7 +6,8 @@ def qmat(q):
  x,y,z,w=np.moveaxis(np.asarray(q,float),-1,0);return np.stack([1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)],-1).reshape(np.shape(q)[:-1]+(3,3))
 class Glb:
  def __init__(s,path):
-  b=open(path,'rb').read();assert b[:4]==b'glTF','not a .glb file';o=12;s.bin=b''
+  with open(path,'rb') as fp:b=fp.read()
+  assert b[:4]==b'glTF','not a .glb file';o=12;s.bin=b''
   while o<len(b):
    n,t=struct.unpack('<II',b[o:o+8]);d=b[o+8:o+8+n];o+=8+n
    if t==0x4E4F534A:s.j=json.loads(d)

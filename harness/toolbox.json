@@ -1,14 +1,63 @@
 [
   {
+    "id": "Godot",
+    "kind": "engine_runtime",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Godot 4.8 headless simulation scene import fixed-fps gameplay audio shader checks",
+    "detect_cmd": "godot --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "check": "lab/run_lab.sh",
+    "status": "verified",
+    "install_hint": "Free MIT engine download from official Godot releases, Steam, or winget; set GODOT_BIN or add godot to PATH"
+  },
+  {
+    "id": "UnrealEditorCmd",
+    "kind": "engine_runtime",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Unreal Engine 5.9 NullRHI headless automation suite shader physics packaging checks",
+    "detect_path": "$UE_ROOT/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "check": "ue_pack/automation",
+    "status": "verified",
+    "install_hint": "Install Unreal Engine 5.9 via Epic Games Launcher and set UE_ROOT in harness/local-private/tool_paths.json"
+  },
+  {
+    "id": "Blender",
+    "kind": "cli_tool",
+    "engines": [
+      "blender",
+      "any"
+    ],
+    "when_to_use": "Blender 5.x headless modeling UV baking rigging animation Geometry Nodes GLB FBX export",
+    "detect_cmd": "blender --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-or-later",
+    "check": "lab/run_lab.sh",
+    "status": "verified",
+    "install_hint": "Free GPL-3.0 download from official Blender releases or pip install bpy; add blender to PATH or set BLENDER_PYTHON"
+  },
+  {
     "id": "PaperZD",
     "kind": "ue_plugin",
     "engines": [
       "unreal"
     ],
-    "when_to_use": "2D sprite animation state machines",
+    "when_to_use": "2D HD-2D sprite animation state machines directional flipbooks notifies",
     "detect_path": "$UE_ROOT/Engine/Plugins/Marketplace/PaperZD/PaperZD.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
-    "status": "verified"
+    "track": "game-engines",
+    "license": "Fab-Standard",
+    "status": "verified",
+    "install_hint": "Free on Fab Marketplace; install to Engine/Plugins/Marketplace/PaperZD and enable in Edit -> Plugins"
   },
   {
     "id": "Niagara",
@@ -16,10 +65,13 @@
     "engines": [
       "unreal"
     ],
-    "when_to_use": "particle effects rain VFX",
+    "when_to_use": "particle effects rain weather GPU simulation VFX",
     "detect_path": "$UE_ROOT/Engine/Plugins/FX/Niagara/Niagara.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
-    "status": "verified"
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into Unreal Engine 5.x (enabled by default under FX -> Niagara)"
   },
   {
     "id": "MetaSounds",
@@ -27,10 +79,141 @@
     "engines": [
       "unreal"
     ],
-    "when_to_use": "procedural audio synthesis sound cues",
+    "when_to_use": "procedural audio synthesis DSP graph sound cues",
     "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/Metasound/Metasound.uplugin",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
-    "status": "verified"
+    "track": "audio-editing",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into Unreal Engine 5.x (enable Audio -> MetaSound in Edit -> Plugins)"
+  },
+  {
+    "id": "Inkpot",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Ink narrative branching dialogue story script integration in Unreal Engine",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Marketplace/Inkpot/Inkpot.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "status": "verified",
+    "install_hint": "Free MIT Unreal plugin from TheInkpot official repository; place in Engine or Project Plugins/Inkpot"
+  },
+  {
+    "id": "MetaHumanCharacter",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "in-engine MetaHuman Creator digital human character parametric body wardrobe",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCharacter/MetaHumanCharacter.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into UE 5.6-5.9 (check MetaHuman Creator Core Data in Epic Launcher Engine Options, then enable MetaHuman Character)"
+  },
+  {
+    "id": "MetaHumanCoreTech",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman core runtime editor pipeline dependency identity capture",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanCoreTechLib/MetaHumanCoreTech.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into UE 5.6-5.9 (installed automatically with MetaHuman Character / Animator options)"
+  },
+  {
+    "id": "MetaHumanAnimator",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman facial animation performance capture audio lip sync Mesh to MetaHuman",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanAnimator/MetaHuman.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into UE 5.6-5.9 (enable MetaHuman Animator in Edit -> Plugins)"
+  },
+  {
+    "id": "MetaHumanLiveLink",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "real-time microphone audio lip sync webcam Live Link Face facial streaming",
+    "detect_path": "$UE_ROOT/Engine/Plugins/MetaHuman/MetaHumanLiveLink/MetaHumanLiveLink.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into UE 5.6-5.9 (enable MetaHuman Live Link in Edit -> Plugins; free Live Link Face app on iOS/Android)"
+  },
+  {
+    "id": "RigLogic",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "MetaHuman DNA facial rig FACS blendshapes corrective joints evaluation",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Animation/RigLogic/RigLogic.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into Unreal Engine 5.x (enable Animation -> RigLogic in Edit -> Plugins)"
+  },
+  {
+    "id": "Mutable",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "CustomizableObject modular character wardrobe skeletal mesh merge anti-clipping",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Mutable/Mutable.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into Unreal Engine 5.5-5.9 (enable Mutable in Edit -> Plugins)"
+  },
+  {
+    "id": "ChaosOutfitAsset",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "parametric resizable MetaHuman cloth wardrobe outfit Chaos Dataflow",
+    "detect_path": "$UE_ROOT/Engine/Plugins/ChaosOutfitAsset/ChaosOutfitAsset.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "status": "verified",
+    "install_hint": "Built into UE 5.6-5.9 (enable Chaos Outfit Asset in Edit -> Plugins)"
+  },
+  {
+    "id": "DNACalib",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "blender",
+      "any"
+    ],
+    "when_to_use": "headless MetaHuman DNA calibration joint LOD blendshape pruning OpenRigLogic",
+    "detect_path": "$DNACALIB_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "status": "verified",
+    "install_hint": "Free MIT source/binaries from Epic Games MetaHuman-DNA-Calibration releases; set DNACALIB_PATH in tool_paths.json"
   },
   {
     "id": "Rigify",
@@ -41,7 +224,287 @@
     "when_to_use": "character rigging skeleton controls",
     "detect_path": "$RIGIFY_PATH",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
-    "status": "verified"
+    "track": "blender",
+    "license": "GPL-2.0-or-later",
+    "status": "verified",
+    "install_hint": "Bundled with Blender (enable Rigify in Blender Edit -> Preferences -> Add-ons)"
+  },
+  {
+    "id": "CharacterDNAAddon",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "unreal"
+    ],
+    "when_to_use": "Blender MetaHuman DNA RigLogic facial rig import export Poly Hammer",
+    "detect_path": "$CHARACTER_DNA_ADDON_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-only",
+    "status": "verified",
+    "install_hint": "Free GPL-3.0 Blender addon from Poly Hammer Character DNA releases; set CHARACTER_DNA_ADDON_PATH"
+  },
+  {
+    "id": "MPFB2",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "CC0 open-source parametric human character generator MakeHuman cross-engine",
+    "detect_path": "$MPFB2_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-code-CC0-mesh",
+    "status": "verified",
+    "install_hint": "Free CC0-output human generator on Blender Extensions Platform (MakeHuman MPFB2); set MPFB2_PATH"
+  },
+  {
+    "id": "CharMorph",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "CC0 Vitruvian parametric human character morphing Rigify face rig",
+    "detect_path": "$CHARMORPH_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "GPL-3.0-code-CC0-mesh",
+    "status": "verified",
+    "install_hint": "Free CC0-Vitruvian human addon on Blender Extensions / official CharMorph releases; set CHARMORPH_PATH"
+  },
+  {
+    "id": "ARKitBlendshapeHelper",
+    "kind": "blender_addon",
+    "engines": [
+      "blender",
+      "godot",
+      "unity",
+      "unreal"
+    ],
+    "when_to_use": "52 ARKit facial blendshapes shapekey drivers iOS Live Link Face mocap",
+    "detect_path": "$ARKIT_HELPER_PATH",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "MIT",
+    "status": "verified",
+    "install_hint": "Free MIT Blender addon for 52 ARKit facial shapes; set ARKIT_HELPER_PATH"
+  },
+  {
+    "id": "gltf-validator",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Khronos glTF 2.0 GLB binary schema accessor material validation",
+    "detect_cmd": "gltf-validator --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "Apache-2.0",
+    "check": "prop/gltf_validator",
+    "status": "verified",
+    "install_hint": "Free Apache-2.0 CLI via npm install -g gltf-validator or Khronos glTF-Validator releases"
+  },
+  {
+    "id": "gltf-transform",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "glTF meshopt Draco geometry compression KTX2 Basis texture packing",
+    "detect_cmd": "gltf-transform --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "MIT",
+    "check": "prop/gltf_transform",
+    "status": "verified",
+    "install_hint": "Free MIT CLI via npm install -g @gltf-transform/cli"
+  },
+  {
+    "id": "usdchecker",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "OpenUSD stage layering upAxis metersPerUnit compliance validation",
+    "detect_cmd": "usdchecker --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "TOST-1.0",
+    "check": "prop/usd_stage",
+    "status": "verified",
+    "install_hint": "Free OpenUSD validator via pip install usd-core"
+  },
+  {
+    "id": "assimp",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "3D mesh scene hierarchy bone Bounds format inspection FBX OBJ GLB",
+    "detect_cmd": "assimp",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "mesh-cad",
+    "license": "BSD-3-Clause",
+    "check": "prop/assimp_info",
+    "status": "verified",
+    "install_hint": "Free BSD-3-Clause CLI via system package manager or official Assimp releases"
+  },
+  {
+    "id": "glslangValidator",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "GLSL to SPIR-V shader syntax binding compilation check",
+    "detect_cmd": "glslangValidator --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "BSD-3-Clause",
+    "check": "shader_set/glslang_spirv_val",
+    "status": "verified",
+    "install_hint": "Free BSD-3-Clause CLI from Vulkan SDK or Khronos glslang releases"
+  },
+  {
+    "id": "spirv-val",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "SPIR-V binary shader module validation Vulkan",
+    "detect_cmd": "spirv-val --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Apache-2.0",
+    "check": "shader_set/glslang_spirv_val",
+    "status": "verified",
+    "install_hint": "Free Apache-2.0 CLI from Vulkan SDK or Khronos SPIRV-Tools releases"
+  },
+  {
+    "id": "dxc",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "any"
+    ],
+    "when_to_use": "DirectX Shader Compiler HLSL Shader Model 6 DXIL SPIR-V compilation",
+    "detect_cmd": "dxc --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Apache-2.0-WITH-LLVM-exception",
+    "check": "shader_set/dxc",
+    "status": "verified",
+    "install_hint": "Free DirectX Shader Compiler from Vulkan SDK, Windows SDK, or Microsoft DirectXShaderCompiler releases"
+  },
+  {
+    "id": "naga",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "WGSL WebGPU GLSL SPIR-V Metal HLSL shader translation validation",
+    "detect_cmd": "naga --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT-OR-Apache-2.0",
+    "check": "shader_set/naga",
+    "status": "verified",
+    "install_hint": "Free MIT/Apache-2.0 WGSL/SPIR-V validator via cargo install naga-cli"
+  },
+  {
+    "id": "RenderDoc",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "GPU frame capture draw-call overdraw depth buffer shader debugging",
+    "detect_cmd": "renderdoccmd",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "status": "verified",
+    "install_hint": "Free MIT GPU frame debugger from official RenderDoc releases; add renderdoccmd to PATH"
+  },
+  {
+    "id": "FFmpeg",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "audio video transcoding EBU R128 loudness true-peak measurement",
+    "detect_cmd": "ffmpeg",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "video-capture-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "sfx/ffmpeg_agrees",
+    "status": "verified",
+    "install_hint": "Free LGPL/GPL media CLI via winget/apt or official FFmpeg builds on PATH"
+  },
+  {
+    "id": "ffprobe",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "media container stream sample-rate duration codec metadata inspection",
+    "detect_cmd": "ffprobe",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "video-capture-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "sfx/ffmpeg_agrees",
+    "status": "verified",
+    "install_hint": "Bundled with FFmpeg CLI builds on PATH"
+  },
+  {
+    "id": "SoX",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "batch audio DSP DC-offset trim statistics resampling",
+    "detect_cmd": "sox --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "GPL-2.0-or-later",
+    "check": "sfx/sox_stat",
+    "status": "verified",
+    "install_hint": "Free audio DSP CLI via system package manager on PATH"
+  },
+  {
+    "id": "FluidSynth",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "headless SoundFont MIDI rendering loopable music stem synthesis",
+    "detect_cmd": "fluidsynth --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "LGPL-2.1-or-later",
+    "check": "loop/fluidsynth_stem",
+    "status": "verified",
+    "install_hint": "Free LGPL-2.1 SoundFont synth CLI from official FluidSynth releases"
+  },
+  {
+    "id": "PureData",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "headless procedural sound effect synthesis DSP patch rendering",
+    "detect_cmd": "pd",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "audio-editing",
+    "license": "BSD-3-Clause",
+    "check": "sfx/pd_render",
+    "status": "verified",
+    "install_hint": "Free BSD-3-Clause procedural audio engine from official Pure Data releases; add pd to PATH"
   },
   {
     "id": "Audacity",
@@ -52,7 +515,55 @@
     "when_to_use": "audio editing waveform cleanup",
     "detect_cmd": "audacity --version",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
-    "status": "verified"
+    "track": "audio-editing",
+    "license": "GPL-3.0-only",
+    "status": "verified",
+    "install_hint": "Free GPL-3.0 audio editor from official Audacity releases"
+  },
+  {
+    "id": "COLMAP",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Structure-from-Motion Multi-View Stereo photogrammetry camera calibration",
+    "detect_cmd": "colmap",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "capture-reconstruction",
+    "license": "BSD-3-Clause",
+    "status": "verified",
+    "install_hint": "Free BSD-3-Clause SfM/MVS photogrammetry CLI from official COLMAP releases"
+  },
+  {
+    "id": "Krita",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "2D painting hand-drawn sprites tileable textures normal map authoring",
+    "detect_cmd": "krita --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "textures-materials",
+    "license": "GPL-3.0-only",
+    "status": "verified",
+    "install_hint": "Free GPL-3.0 painting and texture application from official Krita releases"
+  },
+  {
+    "id": "MaterialMaker",
+    "kind": "cli_tool",
+    "engines": [
+      "godot",
+      "unreal",
+      "unity",
+      "any"
+    ],
+    "when_to_use": "procedural node-based PBR material ORM texture generation export",
+    "detect_path": "$MATERIAL_MAKER_PATH",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "textures-materials",
+    "license": "MIT",
+    "status": "verified",
+    "install_hint": "Free MIT procedural PBR generator from official Material Maker releases; set MATERIAL_MAKER_PATH"
   },
   {
     "id": "Local Asset Vault",
@@ -60,9 +571,714 @@
     "engines": [
       "any"
     ],
-    "when_to_use": "reuse local assets textures models",
+    "when_to_use": "reuse local rights-cleared assets textures models",
     "detect_path": "$ASSET_VAULT",
     "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "Per-Asset-Manifest",
+    "status": "verified",
+    "install_hint": "Point ASSET_VAULT in harness/local-private/tool_paths.json to your local rights-cleared asset folder"
+  },
+  {
+    "id": "GameplayAbilities",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "GAS server-authoritative attributes abilities gameplay tags cooldowns replication cues",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/GameplayAbilities/GameplayAbilities.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Gameplay Abilities in Edit -> Plugins and add GameplayAbilities/GameplayTags/GameplayTasks modules)",
+    "status": "verified"
+  },
+  {
+    "id": "StateTree",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Hierarchical state machine AI behavior selectors evaluators transitions tasks",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/StateTree/StateTree.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable StateTree and GameplayStateTree in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "SmartObjects",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "World interaction slots reservation tags ambient NPC stations MassAI handoff",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/SmartObjects/SmartObjects.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Smart Objects in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "Mover",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Mover 2.0 rollback-friendly modular character movement modes networked locomotion",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Experimental/Mover/Mover.uplugin",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.5-5.9 (enable Mover in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "CommonUI",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Cross-platform gamepad keyboard UI input routing activatable widget stacks",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/CommonUI/CommonUI.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Common UI in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "EnhancedInput",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Input mapping contexts chords triggers modifiers runtime keybinding remapping",
+    "detect_path": "$UE_ROOT/Engine/Plugins/EnhancedInput/EnhancedInput.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enabled by default in Project Settings -> Input)",
+    "status": "verified"
+  },
+  {
+    "id": "PCG",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Procedural Content Generation biome scattering spline dressing runtime GPU instancing",
+    "detect_path": "$UE_ROOT/Engine/Plugins/PCG/PCG.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Procedural Content Generation Framework in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "GeometryScripting",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "In-editor Python Blueprint boolean mesh generation blockout collision baking",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/GeometryScripting/GeometryScripting.uplugin",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "mesh-cad",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Geometry Script in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "AudioModulation",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Control buses modulation matrices dynamic mixing ducking parameter automation",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/AudioModulation/AudioModulation.uplugin",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "audio-editing",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Audio Modulation in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "MassGameplay",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Mass Entity data-oriented ECS crowd simulation LOD representation processors",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Runtime/MassGameplay/MassGameplay.uplugin",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Mass Gameplay and Mass AI in Edit -> Plugins)",
+    "status": "verified"
+  },
+  {
+    "id": "Gauntlet",
+    "kind": "ue_plugin",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Automated target-build smoke soak performance telemetry regression test orchestration",
+    "detect_path": "$UE_ROOT/Engine/Plugins/Experimental/Gauntlet/Gauntlet.uplugin",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "UE-EULA",
+    "install_hint": "Built into UE 5.x (enable Gauntlet in Edit -> Plugins and run via RunUAT)",
+    "status": "verified"
+  },
+  {
+    "id": "UnrealInsights",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Frame CPU GPU memory asset-loading network trace profiler utrace analysis",
+    "detect_cmd": "UnrealInsights",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "UE-EULA",
+    "install_hint": "Bundled with UE 5.x at $UE_ROOT/Engine/Binaries/Win64/UnrealInsights.exe (add to PATH)",
+    "status": "verified"
+  },
+  {
+    "id": "GASP",
+    "kind": "asset_source",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Game Animation Sample Project motion matching Pose Search traversal parkour reference",
+    "detect_path": "$UE_SAMPLES_DIR/GameAnimationSample",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "game-engines",
+    "license": "Fab-Standard",
+    "install_hint": "Free sample on Fab Marketplace / Epic Games Launcher Samples tab; set UE_SAMPLES_DIR in tool_paths.json",
+    "status": "verified"
+  },
+  {
+    "id": "LyraStarterGame",
+    "kind": "asset_source",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Modular gameplay plugins GAS weapons Experience definition CommonUI multiplayer sample",
+    "detect_path": "$UE_SAMPLES_DIR/LyraStarterGame",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Free sample on Fab Marketplace / Epic Games Launcher Samples tab; set UE_SAMPLES_DIR in tool_paths.json",
+    "status": "verified"
+  },
+  {
+    "id": "ElectricDreamsEnv",
+    "kind": "asset_source",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "PCG biome graph Assemblies Substrate foliage Lumen Nanite open-world environment sample",
+    "detect_path": "$UE_SAMPLES_DIR/ElectricDreamsEnv",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Free sample on Fab Marketplace / Epic Games Launcher Samples tab; set UE_SAMPLES_DIR in tool_paths.json",
+    "status": "verified"
+  },
+  {
+    "id": "CropoutSample",
+    "kind": "asset_source",
+    "engines": [
+      "unreal"
+    ],
+    "when_to_use": "Cross-platform RTS top-down CommonUI save system touch gamepad mouse reference",
+    "detect_path": "$UE_SAMPLES_DIR/CropoutSampleProject",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "UE-EULA",
+    "install_hint": "Free sample on Fab Marketplace / Epic Games Launcher Samples tab; set UE_SAMPLES_DIR in tool_paths.json",
+    "status": "verified"
+  },
+  {
+    "id": "QuixelMegascans",
+    "kind": "asset_source",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Free Fab scanned 3D surfaces decals Megaplants foliage PBR kits (Nov 2026 Fab Standard allows AI training unlike MetaHuman)",
+    "detect_path": "$FAB_LIBRARY_DIR/Megascans",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "Fab-Standard",
+    "install_hint": "Claim individual scans free on Fab Marketplace (re-claim legacy Bridge files on Fab for non-UE use); set FAB_LIBRARY_DIR",
+    "status": "verified"
+  },
+  {
+    "id": "Terrain3D",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "GDExtension clipmap C++ heightmap terrain sculpting foliage instancing navigation baking",
+    "detect_path": "$GODOT_ADDONS_DIR/terrain_3d/terrain_3d.gdextension",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT GDExtension on Godot AssetLib or TokisanGames Terrain3D releases; unpack to addons/terrain_3d",
+    "status": "verified"
+  },
+  {
+    "id": "LimboAI",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "C++ GDExtension behavior trees hierarchical state machines blackboard visual debugger",
+    "detect_path": "$GODOT_ADDONS_DIR/limboai/limboai.gdextension",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT GDExtension on Godot AssetLib or LimboAI releases; unpack to addons/limboai",
+    "status": "verified"
+  },
+  {
+    "id": "PhantomCamera",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Cinemachine-style virtual camera priority tweening framing deadzones shakes",
+    "detect_path": "$GODOT_ADDONS_DIR/phantom_camera/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT addon on Godot AssetLib (Phantom Camera); enable in Project Settings -> Plugins",
+    "status": "verified"
+  },
+  {
+    "id": "GdUnit4",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Headless GDScript C# scene runner input simulation fuzzing CI unit test framework",
+    "detect_path": "$GODOT_ADDONS_DIR/gdUnit4/plugin.cfg",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "install_hint": "Free MIT test runner on Godot AssetLib (gdUnit4); unpack to addons/gdUnit4",
+    "status": "verified"
+  },
+  {
+    "id": "GUT",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Godot Unit Test CLI headless assertion mocking doubling regression runner",
+    "detect_path": "$GODOT_ADDONS_DIR/gut/plugin.cfg",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "install_hint": "Free MIT test addon on Godot AssetLib (GUT); unpack to addons/gut",
+    "status": "verified"
+  },
+  {
+    "id": "FuncGodot",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Quake .map TrenchBroom brush entity importer convex concave collision generation",
+    "detect_path": "$GODOT_ADDONS_DIR/func_godot/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT addon on Godot AssetLib (FuncGodot); unpack to addons/func_godot",
+    "status": "verified"
+  },
+  {
+    "id": "Dialogic2",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Visual branching narrative timelines character portraits voice cues variable state",
+    "detect_path": "$GODOT_ADDONS_DIR/dialogic/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT narrative addon on Godot AssetLib or official Dialogic 2 releases; unpack to addons/dialogic",
+    "status": "verified"
+  },
+  {
+    "id": "GodotDialogueManager",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Lightweight text-first branching dialogue scripts localization CSV hooks conditions",
+    "detect_path": "$GODOT_ADDONS_DIR/dialogue_manager/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT addon on Godot AssetLib (Dialogue Manager 4); unpack to addons/dialogue_manager",
+    "status": "verified"
+  },
+  {
+    "id": "ProtonScatter",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Rule-based MultiMesh prop foliage biome scattering along curves volumes colliders",
+    "detect_path": "$GODOT_ADDONS_DIR/proton_scatter/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT scattering addon on Godot AssetLib (ProtonScatter); unpack to addons/proton_scatter",
+    "status": "verified"
+  },
+  {
+    "id": "CyclopsLevelBuilder",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "In-editor CSG convex blockout brush extrusion UV triplanar greyboxing",
+    "detect_path": "$GODOT_ADDONS_DIR/cyclops_level_builder/plugin.cfg",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT blockout addon on Godot AssetLib (Cyclops Level Builder); unpack to addons/cyclops_level_builder",
+    "status": "verified"
+  },
+  {
+    "id": "GodotSteam",
+    "kind": "godot_addon",
+    "engines": [
+      "godot"
+    ],
+    "when_to_use": "Steamworks lobbies P2P relays achievements cloud saves leaderboards rich presence",
+    "detect_path": "$GODOT_ADDONS_DIR/godotsteam/godotsteam.gdextension",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT GDExtension on Godot AssetLib (GodotSteam; requires Valve Steamworks SDK terms for commercial shipping)",
+    "status": "verified"
+  },
+  {
+    "id": "Ucupaint",
+    "kind": "blender_addon",
+    "engines": [
+      "blender"
+    ],
+    "when_to_use": "Layered PBR stylized NPR texture painting smart masks ORM channel baking in Blender",
+    "detect_path": "$BLENDER_ADDONS_DIR/ucupaint/__init__.py",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "textures-materials",
+    "license": "GPL-3.0",
+    "install_hint": "Free GPL-3.0 addon on Blender Extensions Platform (Ucupaint); set BLENDER_ADDONS_DIR",
+    "status": "verified"
+  },
+  {
+    "id": "TexTools",
+    "kind": "blender_addon",
+    "engines": [
+      "blender"
+    ],
+    "when_to_use": "Texel density checker UV island rectification padding normal AO curvature baking",
+    "detect_path": "$BLENDER_ADDONS_DIR/textools/__init__.py",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "textures-materials",
+    "license": "GPL-3.0",
+    "install_hint": "Free GPL-3.0 UV and baking addon from TexTools-Blender releases; set BLENDER_ADDONS_DIR",
+    "status": "verified"
+  },
+  {
+    "id": "TrenchBroom",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Fast brush-based 3D architectural level blockout .map authoring for Godot Unreal Unity",
+    "detect_cmd": "TrenchBroom",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "mesh-cad",
+    "license": "GPL-3.0",
+    "install_hint": "Free GPL-3.0 3D brush level editor from official TrenchBroom releases",
+    "status": "verified"
+  },
+  {
+    "id": "LDtk",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "2D tilemap world grid auto-layer rule editor JSON level export",
+    "detect_cmd": "ldtk",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "MIT",
+    "install_hint": "Free MIT 2D level editor from official LDtk releases",
+    "status": "verified"
+  },
+  {
+    "id": "Tiled",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Orthogonal isometric hexagonal 2D tilemap TMX TSJ level collision authoring",
+    "detect_cmd": "tiled --version",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "GPL-2.0-or-BSD",
+    "install_hint": "Free 2D map editor via winget install Tiled.Tiled or official Tiled releases",
+    "status": "verified"
+  },
+  {
+    "id": "YarnSpinner",
+    "kind": "cli_tool",
+    "engines": [
+      "unity",
+      "unreal",
+      "godot"
+    ],
+    "when_to_use": "ysc CLI narrative dialogue compiler line-tag localization string table validation",
+    "detect_cmd": "ysc --version",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "install_hint": "Free MIT compiler via dotnet tool install -g YarnSpinner.Console",
+    "status": "verified"
+  },
+  {
+    "id": "Inklecate",
+    "kind": "cli_tool",
+    "engines": [
+      "unity",
+      "unreal",
+      "godot"
+    ],
+    "when_to_use": "Ink narrative scripting compiler JSON runtime story knot stitch dead-end verification",
+    "detect_cmd": "inklecate",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT",
+    "install_hint": "Free MIT Ink CLI compiler from official inkle/ink releases",
+    "status": "verified"
+  },
+  {
+    "id": "ArticyDraftXFree",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "godot"
+    ],
+    "when_to_use": "Structured branching narrative database flowcharts (free commercial tier up to 700 objects)",
+    "detect_cmd": "ArticyDraft",
+    "skill_path": "skills/game-development-systems/SKILL.md",
+    "track": "game-engines",
+    "license": "Proprietary-Free-700Obj-Commercial",
+    "install_hint": "Free commercial edition (<=700 project objects) from official articy:draft X Free installer",
+    "status": "verified"
+  },
+  {
+    "id": "xNormal",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Batch CLI cage raycast high-to-low MikkTSpace normal AO bent-normal height baker",
+    "detect_cmd": "xNormal",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "textures-materials",
+    "license": "Freeware-Commercial-OK",
+    "install_hint": "Free Windows texture baker from official xNormal installer (supports headless XML batch CLI)",
+    "status": "verified"
+  },
+  {
+    "id": "Blockbench",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Low-poly pixel-art stylized retro glTF mesh UV pixel-grid modeling animation",
+    "detect_cmd": "blockbench",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "mesh-cad",
+    "license": "GPL-3.0",
+    "install_hint": "Free GPL-3.0 low-poly modeler via winget or official Blockbench releases",
+    "status": "verified"
+  },
+  {
+    "id": "SteamAudio",
+    "kind": "asset_source",
+    "engines": [
+      "unreal",
+      "unity",
+      "any"
+    ],
+    "when_to_use": "Apache-2.0 HRTF binaural spatialization physics-based occlusion reflection pathing SDK",
+    "detect_path": "$STEAM_AUDIO_SDK_DIR",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "audio-editing",
+    "license": "Apache-2.0",
+    "install_hint": "Free Apache-2.0 SDK and engine plugins from ValveSoftware Steam Audio releases; set STEAM_AUDIO_SDK_DIR",
+    "status": "verified"
+  },
+  {
+    "id": "SurgeXT",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "GPL-3.0 hybrid wavetable FM subtractive synthesizer CLI/plugin for royalty-free SFX music",
+    "detect_cmd": "surge-xt-cli",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "audio-editing",
+    "license": "GPL-3.0",
+    "install_hint": "Free GPL-3.0 synth from official Surge XT releases",
+    "status": "verified"
+  },
+  {
+    "id": "CompressonatorCLI",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "AMD batch BC1-BC7 ASTC ETC2 KTX2 DDS mipmap GPU texture compression quality PSNR analyzer",
+    "detect_cmd": "compressonatorcli",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "textures-materials",
+    "license": "MIT",
+    "install_hint": "Free MIT CLI from AMD GPUOpen Compressonator releases",
+    "status": "verified"
+  },
+  {
+    "id": "gltfpack",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "meshoptimizer glTF/GLB mesh quantization vertex cache simplification BasisU KTX2 packer",
+    "detect_cmd": "gltfpack",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "asset-libraries-formats",
+    "license": "MIT",
+    "install_hint": "Free MIT CLI via npm install -g gltfpack or zeux meshoptimizer releases",
+    "status": "verified"
+  },
+  {
+    "id": "PIX",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "godot"
+    ],
+    "when_to_use": "DirectX 12 Windows GPU capture PSO hitching occupancy VRAM barrier profiler pixtool CLI",
+    "detect_cmd": "pixtool",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "MIT-Samples-Proprietary-Free",
+    "install_hint": "Free Microsoft PIX on Windows DX12 profiler installer (adds pixtool.exe)",
+    "status": "verified"
+  },
+  {
+    "id": "PerforceP4",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Helix Core binary file locking One-File-Per-Actor Unreal versioning (free <=5 users 20 workspaces)",
+    "detect_cmd": "p4",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Proprietary-Free-5Users-20Workspaces",
+    "install_hint": "Free Helix Core tier (<=5 users, 20 workspaces) via official Perforce P4 CLI/Server installer",
+    "status": "verified"
+  },
+  {
+    "id": "Diversion",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "godot"
+    ],
+    "when_to_use": "Cloud-native large-binary game version control UE5 plugin branching (free <=5 users 100GB)",
+    "detect_cmd": "dv --version",
+    "skill_path": "skills/game-creation-toolchain/SKILL.md",
+    "track": "development-build-qa",
+    "license": "Proprietary-Free-5Users-100GB",
+    "install_hint": "Free tier (<=5 users, 100 GB) via official Diversion CLI and UE5 plugin",
+    "status": "verified"
+  },
+  {
+    "id": "FMODStudio",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "godot"
+    ],
+    "when_to_use": "Adaptive interactive audio middleware banks events snapshots (free indie <$200k rev and <$500k budget)",
+    "detect_cmd": "fmodstudio",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "audio-editing",
+    "license": "Proprietary-Free-Indie-Under200kRev-500kBudget",
+    "install_hint": "Free Indie commercial tier (<$200k rev & <$500k budget, 1 title/yr) via official FMOD Studio installer",
+    "status": "verified"
+  },
+  {
+    "id": "WwiseCLI",
+    "kind": "cli_tool",
+    "engines": [
+      "unreal",
+      "unity",
+      "godot"
+    ],
+    "when_to_use": "AAA spatial audio middleware SoundBank RTPC switch container builder (free indie <$250k budget)",
+    "detect_cmd": "WwiseConsole",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "audio-editing",
+    "license": "Proprietary-Free-Indie-Under250kBudget",
+    "install_hint": "Free Indie commercial tier (<$250k project budget) via Audiokinetic Launcher",
+    "status": "verified"
+  },
+  {
+    "id": "CascadeurFree",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Physics-assisted keyframe angular momentum ballistic secondary motion (Free tier non-commercial <=300f/120j; Indie $96/yr <$100k)",
+    "detect_cmd": "cascadeur",
+    "skill_path": "skills/human-animation/SKILL.md",
+    "track": "blender",
+    "license": "Proprietary-NonCommercial-Free-300f-120j",
+    "install_hint": "Free non-commercial R&D tier (<=300f/120j); upgrade to Cascadeur Indie ($96/yr <$100k) before commercial shipping",
+    "status": "verified"
+  },
+  {
+    "id": "GaeaCommunity",
+    "kind": "cli_tool",
+    "engines": [
+      "any"
+    ],
+    "when_to_use": "Hydraulic thermal erosion node heightfield splatmap R&D prototyping (Community free non-commercial <=1K export)",
+    "detect_cmd": "Gaea.Swarm",
+    "skill_path": "skills/multimodal-modeling/SKILL.md",
+    "track": "mesh-cad",
+    "license": "Proprietary-NonCommercial-Free-1K",
+    "install_hint": "Free non-commercial Gaea 3 Community tier (<=1K export); use commercial Gaea or Terrain3D/PCG for commercial shipping",
     "status": "verified"
   }
 ]

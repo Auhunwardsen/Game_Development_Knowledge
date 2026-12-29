@@ -6,7 +6,7 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 ## Ecosystem matrix
 | Domain | Headless tools (Tier A/B) | Reference and hand-off specs | Guides |
 |---|---|---|---|
-| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5.9 `UnrealEditor-Cmd -NullRHI` | Unity (left-handed Y-up m, C# Jobs, Burst, ECS parity); coordinate matrix below | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
+| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5.9 `UnrealEditor-Cmd -NullRHI` | Unity (C# Jobs, Burst, ECS parity); [canonical coordinate matrix](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps) | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
 | 3D assets and interchange | Blender `--background`; glTF Validator; `gltf-transform` (meshopt, Draco, KTX2); `usdchecker`; `assimp info` | glTF 2.0 PBR extensions; OpenUSD layering; KTX2/Basis; Houdini and Geometry Nodes | [materials](domains/materials-shaders.md), [props](domains/interactive-props.md) |
 | Shaders and graphics APIs | `glslangValidator`; `spirv-val`; `dxc`; `naga`; Godot and Unreal headless shader compile (no check yet) | Vulkan, DX12, Metal, WebGPU binding and barriers; RenderDoc | [materials](domains/materials-shaders.md) |
 | Audio and spatial sound | `pd -nogui`; FluidSynth; FFmpeg/ffprobe; SoX; Godot headless `AudioServer` | FMOD and Wwise naming and buses; Steam Audio and OpenAL Soft HRTF and occlusion; FL Studio, Ardour, Audacity export specs | [sound](domains/sound-design-spatial-audio.md) |
@@ -15,20 +15,8 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 | UI, accessibility, localization | Contrast, layout and schema checks | WCAG; Xbox Accessibility Guidelines; ICU, gettext, Fluent; right-to-left | [UI](domains/ui-ux-accessibility.md) |
 | Build, profiling, operations | `tools/audit_repository.py`; `unittest`; `suite_gate.py` | Tracy, Perfetto, Superluminal; Git LFS; CMake, SCons; crash telemetry and soak tests | [build](domains/tooling-build-qa.md), [performance](domains/performance-streaming-lod.md) |
 
-## Coordinates and units
-| Format or tool | Handedness | Up | Forward (model front) | Unit | From glTF (x, y, z) |
-|---|---|---|---|---|---|
-| glTF 2.0 | right | +Y | +Z | m | (x, y, z) |
-| Godot | right | +Y | -Z (camera and `look_at` forward) | m | (x, y, z); front faces +Z, so yaw 180 degrees to face -Z |
-| Unity | left | +Y | +Z | m | (-x, y, z) |
-| Unreal | left | +Z | +X | cm | (100z, -100x, 100y) |
-| Blender | right | +Z | -Y (front view) | m by default | (x, -z, y) |
-| USD | right | Y or Z, read `upAxis` | set by the asset | read `metersPerUnit` | Y-up: (x, y, z); Z-up: (x, -z, y), then divide by `metersPerUnit` |
-
-- A new stage made with `usd-core` here reported `upAxis` Y and `metersPerUnit` 0.01, so set both explicitly.
-- The last column is the mathematical mapping. Importers can add their own yaw or mirror, so import an asymmetric marker and measure it.
-- Going to Unity or Unreal flips handedness: triangle winding and yaw direction reverse.
-- Unreal expects DirectX normal maps (-Y); glTF, Godot and Unity use +Y.
+## Coordinates, units and asset invariants
+Canonical handedness, up/forward axes, metric-to-centimeter conversions (`glTF`, `Godot`, `Unity`, `Unreal`, `Blender`, `OpenUSD`, `BVH`), normal-map `+Y`/`-Y` green channels, and ORM/pivot/transform baselines live in [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). End-to-end 10-discipline AAA authoring baselines and free-tier licensing boundaries live in [AAA_DISCIPLINE_PIPELINES.md](AAA_DISCIPLINE_PIPELINES.md). Executable tool discovery and task-scoped optional tool recommendations live in `harness/toolbox.json` (`python3 harness/doctor.py --recommend "<task>"` checks local availability and recommends optional free tools without auto-installing anything).
 
 ## Names that change on import (Godot 4.8, measured)
 - A clip whose name ends in `Loop` or `Cycle` loops, and loses that word: `Rifle_Fire_Cycle` arrives as `Rifle_Fire`.

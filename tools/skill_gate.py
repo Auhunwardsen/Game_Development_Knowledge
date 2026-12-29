@@ -16,7 +16,9 @@ A skill or standard added later has no verdict, so an old audit stops passing un
 It checks that the judging was done and written down. It cannot check that a reason is true or that a reviewer really looked."""
 import argparse,collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
-VERDICTS=('pass','fail','open','later','no');MODES=('prototype','vertical_slice','shipping');KEYS={'verdict','why','check','checked_by'}
+VERDICTS=('pass','fail','open','later','no');MODES=('prototype','vertical_slice','engine_gate','shipping');KEYS={'verdict','why','check','checked_by'}
+MERGED={'standard/P06':'standard/A01','standard/A21':'standard/P07','standard/A10':'standard/P05','standard/P10':'standard/P03'}
+TIER_2_CRAFT_STANDARDS={'standard/P01','standard/P02','standard/P03','standard/P04','standard/P05','standard/P07','standard/P08','standard/P09','standard/A02','standard/A09','standard/A14'}
 def skills():
  t=json.loads((S/'tree.json').read_text(encoding='utf-8'));cut=len(t['root'])+1
  return t['version'],{n['id'][cut:]:n for n in t['nodes'] if n['id']!=t['root']}
@@ -34,7 +36,7 @@ def grown(a):
  v=a.get('new_aspects')
  return len(v.split())>=6 if isinstance(v,str) else isinstance(v,list) and bool(v) and all(isinstance(x,dict) and set(x)=={'aspect','why','check'} and said(x,'aspect') and said(x,'why',3) and said(x,'check',3) for x in v)
 def said(v,k,least=1):return isinstance(v.get(k),str) and len(v[k].split())>=least
-def wrong(v,maker,mode='shipping'):
+def wrong(v,maker,mode='shipping',path=''):
  """Why one verdict does not count, or None."""
  if not isinstance(v,dict) or v.get('verdict') not in VERDICTS:return 'verdict is one of '+', '.join(VERDICTS)
  if set(v)-KEYS:return f'unknown keys {sorted(set(v)-KEYS)}'
@@ -43,11 +45,22 @@ def wrong(v,maker,mode='shipping'):
  if k in('pass','fail') and not said(v,'check',3):return f'{k} needs a check that can be repeated'
  if k=='pass' and not said(v,'checked_by'):return 'pass needs checked_by'
  if k=='pass' and v['checked_by'].strip().lower()==maker.strip().lower():return 'the maker cannot pass their own work'
- if k=='later' and mode=='shipping':return 'nothing may wait for later in shipping mode'
+ if k=='later' and (mode=='shipping' or mode=='engine_gate' and path not in TIER_2_CRAFT_STANDARDS):return f'nothing in tier 1 may wait for later in {mode} mode'
+def normalize_verdicts(raw_verdicts,known):
+ resolved={}
+ for p,v in raw_verdicts.items():
+  target=MERGED.get(p)
+  if target and target in known:
+   if target not in raw_verdicts and target not in resolved:resolved[target]=v
+   continue
+  resolved[p]=v
+ return resolved
 def judge(audit,known,only=(),mode='shipping'):
  """{path: (state, reason)} for every skill asked for. States: the verdicts, plus missing and invalid. Unknown paths come back as invalid."""
- V=audit.get('verdicts');maker=audit.get('made_by')
- if not isinstance(V,dict) or not isinstance(maker,str) or not maker.strip():raise ValueError('an audit needs made_by and verdicts')
+ raw=audit.get('verdicts');maker=audit.get('made_by')
+ if not isinstance(raw,dict) or not isinstance(maker,str) or not maker.strip():raise ValueError('an audit needs made_by and verdicts')
+ V=normalize_verdicts(raw,known)
+ only=[MERGED.get(o,o) if MERGED.get(o) in known else o for o in only]
  inside=lambda p:not only or any(p==o or p.startswith(o+'/') for o in only);out={}
  for p in V:
   if p not in known and inside(p):out[p]=('invalid','no such skill')
@@ -57,8 +70,12 @@ def judge(audit,known,only=(),mode='shipping'):
    q=q.rsplit('/',1)[0];a=V.get(q)
    if isinstance(a,dict) and a.get('verdict')=='no':v=a
    elif a is not None:break # a nearer verdict of another kind stops the search
-  if v is None:out[p]=('missing','nobody has judged it');continue
-  e=wrong(v,maker,mode);out[p]=('invalid',e) if e else (v['verdict'],v.get('why',''))
+  if v is None:
+   out[p]=('advisory','tier 2 craft advisory (non-blocking in engine_gate)') if mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS else ('missing','nobody has judged it')
+   continue
+  e=wrong(v,maker,mode,p)
+  if not e and mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS and v['verdict']=='open':out[p]=('advisory','tier 2 craft advisory (open)')
+  else:out[p]=('invalid',e) if e else (v['verdict'],v.get('why',''))
  return out
 def main(argv=None):
  a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);a.add_argument('do',choices=('new','show','check'));a.add_argument('audit',type=pathlib.Path)
@@ -68,7 +85,7 @@ def main(argv=None):
   if not x.project or not x.made_by:a.error('new needs --project and --made-by')
   if x.audit.exists():a.error(f'{x.audit} exists; edit it instead')
   x.audit.write_text(json.dumps(dict(project=x.project,made_by=x.made_by,tree_version=version,verdicts={},new_aspects=''),indent=1)+'\n',encoding='utf-8');print('new audit,',skilled,'skills and',len(known)-skilled,'technical standards to judge');return 0
- only=[o.strip('/').removeprefix('game-dev/') for o in x.only];bad=[o for o in only if o not in known and o!='standard']
+ only=[MERGED.get(c,c) if MERGED.get(c) in known else c for c in (o.strip('/').removeprefix('game-dev/') for o in x.only)];bad=[o for o in only if o not in known and o!='standard']
  if bad:print('no such skill:',', '.join(bad));return 2
  try:A=json.loads(x.audit.read_text(encoding='utf-8'));J=judge(A,known,only,x.mode)
  except (OSError,ValueError,AttributeError) as e:print('not an audit:',e);return 2
@@ -78,5 +95,5 @@ def main(argv=None):
   print(f'{s.upper()} {p}: {why}')
   if x.do=='show' and p in known:c=known[p];print(f"  Rule: {c.get('concept','')}\n  Test: {c.get('verification_check') or c.get('scope','')}")
  if len(stop)>x.n:print(f'... and {len(stop)-x.n} more')
- print('NOT FINISHED' if stop else 'FINISHED',' '.join(f'{k} {n[k]}' for k in(*VERDICTS,'missing','invalid') if n[k]));return int(bool(stop))
+ print('NOT FINISHED' if stop else 'FINISHED',' '.join(f'{k} {n[k]}' for k in(*VERDICTS,'advisory','missing','invalid') if n[k]));return int(bool(stop))
 if __name__=='__main__':sys.exit(main())

@@ -24,6 +24,7 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 |---|---|
 | Game systems, architecture, physics, multiplayer, research and training rules | `modules/game-development-systems/GUIDE.md` |
 | Human movement, mocap, retargeting, BVH | `modules/human-animation/GUIDE.md` |
+| MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |
 | 3D models, photo or video reconstruction, sound and audio | `modules/multimodal-modeling/GUIDE.md` |
 | Blender, engines, audio tools, export and build pipelines | `modules/game-creation-toolchain/GUIDE.md` |
 | One specific area, such as vehicles or level design | the matching file in `docs/domains/` |

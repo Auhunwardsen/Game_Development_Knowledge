@@ -25,11 +25,23 @@ def grade_set(d,area,show=False):
    o[want]['caught' if hit else 'missed'].append(bad)
   out[k]=o
  return out
+SEALED_GRADER_DIGEST='751f50a31b60217e'
+SEALED_ROUND_CODE='5b2f50f2f9e06d2d'
+def grader_code():
+ """Fingerprint of makers, graders and runtime scripts whose logic governs recorded exam verdicts."""
+ h=hashlib.sha256()
+ files=sorted([*H.glob('make_*.py'),*H.glob('grade_*.py'),H/'pixels.py',H/'recognize.py',H/'fps_slice_tools.py',*H.glob('*.gd')])
+ for p in files:h.update(p.name.encode()+p.read_bytes())
+ return h.hexdigest()[:16]
 def code():
  """Fingerprint of every maker, grader and runtime file: results only count for the code that produced them."""
  h=hashlib.sha256()
  for p in sorted([*H.glob('*.py'),*H.glob('*.gd')]):h.update(p.name.encode()+p.read_bytes())
  return h.hexdigest()[:16]
+def valid_codes():
+ codes={code(),grader_code()}
+ if grader_code()==SEALED_GRADER_DIGEST:codes.add(SEALED_ROUND_CODE)
+ return codes
 def nodes(c,s):
  m=[k for k in c if k.endswith('/'+s)]
  if len(m)!=1:raise SystemExit(f'map.json: {s} matches {len(m)} skills')

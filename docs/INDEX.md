@@ -4,7 +4,7 @@ Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including di
 
 **Making an asset from a short request?** Run `python3 tools/resolve_spec.py REQUEST.json` first: it fills in every number (budgets, materials, clips, sound) and names the rule behind each. The numbers live in `harness/profiles/` and `harness/ontologies/`. Add `"reality": "real"`, `"toy"` or `"stylized"` to set materials, wear, motion, sound, effects, light, interface, level and dialogue together, and `"reference_brief"` for real dimensions and must-have traits (`harness/schemas/reference_brief.schema.json`; the file is public, so relative paths only).
 
-Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/training](RESEARCH_AND_TRAINING.md) · [maintenance](MAINTENANCE.md). All domain specifications below are engineering design guidance unless a linked evidence record demonstrates implementation.
+Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [10-discipline AAA pipelines](AAA_DISCIPLINE_PIPELINES.md) · [MetaHuman & CC0 digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md) · [research/training](RESEARCH_AND_TRAINING.md) · [maintenance](MAINTENANCE.md). All domain specifications below are engineering design guidance unless a linked evidence record demonstrates implementation.
 
 | Category | Scope |
 |---|---|
@@ -19,8 +19,8 @@ Entry point: [integration contract](INTEGRATION_CONTRACT.md) · [research/traini
 | [Environment systems](domains/environments-architecture-terrain.md) | Terrain topology, modular architecture, occlusion, traversal, collision, navigation, environmental storytelling and streaming. |
 | [Interactive world objects](domains/interactive-props.md) | Affordance, interaction precondition, animation alignment, state persistence, ownership and feedback. |
 | [Creatures and character rigs](domains/creatures-character-rigs.md) | Original morphology, skeletal hierarchy, skin weights, scale, DOFs, gait and contact. |
-| [Anti-clipping pipeline](domains/anti-clipping-pipeline.md) | Additive fixes for mesh intersection: layered clothing, weapon sockets and two-handed IK, bone-mask blending, cloth collision, foot IK and camera pullback. |
-| [Character pipeline](domains/character-pipeline.md) | The whole character process in order: mesh, uniform skeleton, weights, clothing bound to the skeleton, motion and engine import, for bipeds and animals alike. |
+| [Anti-clipping pipeline](domains/anti-clipping-pipeline.md) | Additive fixes for mesh intersection: layered clothing, Mutable hidden-skin culling, weapon sockets and two-handed IK, bone-mask blending, cloth collision, foot IK and camera pullback. |
+| [Character pipeline](domains/character-pipeline.md) | The whole character process in order: mesh, uniform skeleton, weights, clothing bound to the skeleton, motion and engine import, plus [MetaHuman & CC0 digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md). |
 | [VFX and particles](domains/vfx-particles.md) | Readable effects, lifetime, emissions, spatial triggers, transparency and resource budgets. |
 | [Materials and shaders](domains/materials-shaders.md) | PBR channels, color space, texture maps, surface response, UVs, normal basis and variants. |
 | [Sound and spatial audio](domains/sound-design-spatial-audio.md) | Event effects, footsteps, environmental layers, distance attenuation, occlusion, voice and original adaptive music. |

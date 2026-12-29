@@ -4,6 +4,11 @@ training_approved,rights_cleared,evidence}], references:[{id,new_this_wave,url}]
 Callers must verify artifacts, dedupe against prior waves, and review evidence.
 """
 import argparse,collections,json,pathlib,re
+def load_registry():
+    here=pathlib.Path(__file__).resolve().parent.parent
+    local=here/'references/category-registry.json'
+    target=local if local.is_file() else here.parent.parent/'research/category-registry.json'
+    return json.loads(target.read_text(encoding='utf-8'))
 def gate(reg,manifest):
     wave=manifest['wave']
     if isinstance(wave,bool) or not isinstance(wave,int) or wave<1:raise ValueError('positive integer wave required')
@@ -21,6 +26,5 @@ def gate(reg,manifest):
     return dict(wave=wave,category_count=len(cats),items_per_category=q,requested_independent_experiments=len(cats)*reg['requested_independent_experiments_per_category'],approved_by_category=dict(counts),remaining=missing,unique_new_reference_records=len(refs),remaining_references=need_refs,duplicate_approved_assets=duplicates,ledger_gate_pass=not any(missing.values()) and need_refs==0,warning='Declared ledger gate only; independent source, quality and domain-specific evaluation review required before training.')
 def main():
     p=argparse.ArgumentParser();p.add_argument('manifest',type=pathlib.Path);args=p.parse_args()
-    reg=json.loads((pathlib.Path(__file__).resolve().parent.parent/'references/category-registry.json').read_text())
-    print(json.dumps(gate(reg,json.loads(args.manifest.read_text())),indent=2))
+    print(json.dumps(gate(load_registry(),json.loads(args.manifest.read_text(encoding='utf-8'))),indent=2))
 if __name__=='__main__':main()

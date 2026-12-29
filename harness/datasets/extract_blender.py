@@ -93,7 +93,12 @@ def study(objs):
 def iter_up(o):
  while o:yield o;o=o.parent
 def batch(src,out,anonymous=False):
- src=pathlib.Path(src).resolve();F=sorted(p for p in src.rglob('*') if p.suffix.lower() in('.blend','.glb','.gltf') and not p.name.startswith('_'));O=[];bad=[]
+ src=pathlib.Path(src).resolve()
+ h=pathlib.Path(__file__).resolve().parents[1]
+ if str(h) not in sys.path:sys.path.insert(0,str(h))
+ import training_guard
+ training_guard.check_study_files([src,*sorted(p for p in src.rglob('*') if p.is_file())])
+ F=sorted(p for p in src.rglob('*') if p.suffix.lower() in('.blend','.glb','.gltf') and not p.name.startswith('_'));O=[];bad=[]
  for f in F:
   try:
    if f.suffix.lower()=='.blend':bpy.ops.wm.open_mainfile(filepath=str(f),load_ui=False,use_scripts=False)
