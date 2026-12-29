@@ -93,3 +93,4 @@ Surface any queued retrain summary or blocked checks in the final message. Never
 ## Plugin & Tool-First
 Check the Available Tools & Plugins section in context before writing custom boilerplate. Confirm availability with doctor.
 Record tools that solve a real problem as scoped toolbox_candidate entries in the local game inbox. Curators register reviewed entries using `tools/register_tool.py` with a JSON object.
+**Premade assets first.** Before building an asset from scratch, check [asset sources](docs/ASSET_SOURCES.md) for free-license models, textures, animations, sprites, icons, fonts, audio and shaders. Use one asset at a time, read the license on the file page, and record it in the game's asset record. Never commit a downloaded pack to this repository.
