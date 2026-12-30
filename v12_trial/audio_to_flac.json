@@ -1,0 +1,24 @@
+{
+  "schema": "gdk-conversion-evidence/1",
+  "status": "REVIEW",
+  "source": "Crate_Drag_Concrete.wav",
+  "source_sha256": "cb6eb39daa33b489a30234f3e55e61992939e4847a2e71863cd0c7ac8135ac8d",
+  "output": "crate.flac",
+  "output_sha256": "db003bb37ae958a6c7d704d897736031dea56bbfa291e52d2f2f2699c483fe8c",
+  "metrics": {
+    "duration_s": 2.083333,
+    "sample_rate": 48000,
+    "channels": 1
+  },
+  "checks": [
+    "output reread",
+    "source unchanged"
+  ],
+  "unchecked": [
+    "rights",
+    "visual/audio fidelity",
+    "native engine import",
+    "human approval"
+  ],
+  "training_approved": false
+}

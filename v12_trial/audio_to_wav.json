@@ -1,0 +1,24 @@
+{
+  "schema": "gdk-conversion-evidence/1",
+  "status": "REVIEW",
+  "source": "crate.flac",
+  "source_sha256": "db003bb37ae958a6c7d704d897736031dea56bbfa291e52d2f2f2699c483fe8c",
+  "output": "crate.wav",
+  "output_sha256": "48b3037ba0e46ff350b99a94a1fbcf3a538c3bc44bec75df099fdb11591d1f38",
+  "metrics": {
+    "duration_s": 2.083333,
+    "sample_rate": 48000,
+    "channels": 1
+  },
+  "checks": [
+    "output reread",
+    "source unchanged"
+  ],
+  "unchecked": [
+    "rights",
+    "visual/audio fidelity",
+    "native engine import",
+    "human approval"
+  ],
+  "training_approved": false
+}

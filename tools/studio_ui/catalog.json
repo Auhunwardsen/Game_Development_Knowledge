@@ -1,0 +1,172 @@
+[
+  {
+    "name": "Wooden Chair 01",
+    "provider": "Poly Haven",
+    "category": "3D models",
+    "license": "CC0",
+    "formats": "Model + PBR maps",
+    "url": "https://polyhaven.com/a/WoodenChair_01",
+    "rights": "https://polyhaven.com/license",
+    "description": "Detailed furniture for interior scenes; start with a lower-resolution material."
+  },
+  {
+    "name": "Painted Wooden Chair 02",
+    "provider": "Poly Haven",
+    "category": "3D models",
+    "license": "CC0",
+    "formats": "Model + PBR maps",
+    "url": "https://polyhaven.com/a/painted_wooden_chair_02",
+    "rights": "https://polyhaven.com/license",
+    "description": "Lightweight 1K-triangle prop for populated interiors."
+  },
+  {
+    "name": "Platformer Kit",
+    "provider": "Kenney",
+    "category": "3D models",
+    "license": "CC0",
+    "formats": "OBJ \u00b7 FBX \u00b7 glTF",
+    "url": "https://kenney-assets.itch.io/platformer-kit",
+    "rights": "https://kenney-assets.itch.io/platformer-kit",
+    "description": "Modular stylized platforms and level props; collection reference."
+  },
+  {
+    "name": "Universal Base Characters",
+    "provider": "Quaternius",
+    "category": "Characters",
+    "license": "CC0",
+    "formats": "FBX \u00b7 glTF \u00b7 OBJ \u00b7 BLEND",
+    "url": "https://quaternius.com/packs/universalbasecharacters",
+    "rights": "https://quaternius.com/packs/universalbasecharacters",
+    "description": "Humanoid retargeting-friendly characters; free subset only."
+  },
+  {
+    "name": "Animated Monster Pack",
+    "provider": "Quaternius",
+    "category": "Characters",
+    "license": "CC0",
+    "formats": "FBX \u00b7 OBJ \u00b7 BLEND",
+    "url": "https://quaternius.com/packs/animatedmonster.html",
+    "rights": "https://quaternius.com/packs/animatedmonster.html",
+    "description": "Stylized animated creatures; collection reference."
+  },
+  {
+    "name": "Universal Animation Library",
+    "provider": "Quaternius",
+    "category": "Animation",
+    "license": "CC0",
+    "formats": "FBX \u00b7 GLB \u00b7 BLEND",
+    "url": "https://quaternius.com/packs/universalanimationlibrary.html",
+    "rights": "https://quaternius.com/packs/universalanimationlibrary.html",
+    "description": "Humanoid locomotion and emotes with root-motion variants; free subset only."
+  },
+  {
+    "name": "Universal Animation Library 2",
+    "provider": "Quaternius",
+    "category": "Animation",
+    "license": "CC0",
+    "formats": "FBX \u00b7 GLB \u00b7 BLEND",
+    "url": "https://quaternius.com/packs/universalanimationlibrary2.html",
+    "rights": "https://quaternius.com/packs/universalanimationlibrary2.html",
+    "description": "Additional movement and interaction clips; free subset only."
+  },
+  {
+    "name": "Paving Stones 036",
+    "provider": "ambientCG",
+    "category": "Materials",
+    "license": "CC0",
+    "formats": "PBR maps",
+    "url": "https://ambientcg.com/a/PavingStones036",
+    "rights": "https://docs.ambientcg.com/license/",
+    "description": "Ground material lead; inspect the available maps and resolution before use."
+  },
+  {
+    "name": "Poly Haven Studio",
+    "provider": "Poly Haven",
+    "category": "Lighting",
+    "license": "CC0",
+    "formats": "HDRI",
+    "url": "https://polyhaven.com/a/poly_haven_studio",
+    "rights": "https://polyhaven.com/license",
+    "description": "Indoor lighting and reflections for material previews."
+  },
+  {
+    "name": "Urban Street 02",
+    "provider": "Poly Haven",
+    "category": "Lighting",
+    "license": "CC0",
+    "formats": "HDRI",
+    "url": "https://polyhaven.com/a/urban_street_02",
+    "rights": "https://polyhaven.com/license",
+    "description": "Soft city daylight for exterior lighting references."
+  },
+  {
+    "name": "UI Pack",
+    "provider": "Kenney",
+    "category": "2D & UI",
+    "license": "CC0",
+    "formats": "Sprites \u00b7 vector source",
+    "url": "https://kenney-assets.itch.io/ui-pack",
+    "rights": "https://kenney-assets.itch.io/ui-pack",
+    "description": "Buttons, panels and interface graphics; collection reference."
+  },
+  {
+    "name": "Inter",
+    "provider": "Inter Project",
+    "category": "Fonts & icons",
+    "license": "OFL-1.1",
+    "formats": "TTF",
+    "url": "https://github.com/rsms/inter",
+    "rights": "https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt",
+    "description": "Open font for readable menus and HUD text; retain license."
+  },
+  {
+    "name": "Lucide",
+    "provider": "Lucide contributors",
+    "category": "Fonts & icons",
+    "license": "ISC / MIT",
+    "formats": "SVG",
+    "url": "https://lucide.dev/icons",
+    "rights": "https://lucide.dev/license",
+    "description": "Individual interface icons; retain the relevant copyright and license notices."
+  },
+  {
+    "name": "Freesound",
+    "provider": "Freesound community",
+    "category": "Audio",
+    "license": "Per item \u2014 verify",
+    "formats": "Audio",
+    "url": "https://freesound.org/",
+    "rights": "https://freesound.org/help/faq/",
+    "description": "Search for individual human-recorded CC0 foley, ambience and UI effects. Unverified lead; do not assume site-wide rights."
+  },
+  {
+    "name": "Interface Sounds",
+    "provider": "Kenney / Calinou",
+    "category": "Audio",
+    "license": "CC0",
+    "formats": "WAV \u00b7 OGG",
+    "url": "https://github.com/Calinou/kenney-interface-sounds",
+    "rights": "https://github.com/Calinou/kenney-interface-sounds/blob/master/LICENSE.txt",
+    "description": "Individual interface clicks and confirmation effects; WAV mirror with original license."
+  },
+  {
+    "name": "Pixel Platformer",
+    "provider": "Kenney",
+    "category": "2D & UI",
+    "license": "CC0",
+    "formats": "Sprites \u00b7 tilesheets",
+    "url": "https://kenney-assets.itch.io/pixel-platformer",
+    "rights": "https://kenney-assets.itch.io/pixel-platformer",
+    "description": "Pixel-art environments, characters, enemies and HUD; collection reference."
+  },
+  {
+    "name": "Particle Pack",
+    "provider": "Kenney / Calinou",
+    "category": "VFX",
+    "license": "CC0",
+    "formats": "Particle textures",
+    "url": "https://github.com/Calinou/kenney-particle-pack",
+    "rights": "https://github.com/Calinou/kenney-particle-pack/blob/master/LICENSE.txt",
+    "description": "Individual particle sprites, light cookies and shader textures; verify the individual file."
+  }
+]

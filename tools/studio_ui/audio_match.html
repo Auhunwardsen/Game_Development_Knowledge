@@ -1,0 +1,14 @@
+<section class="card audio-match" id="amWorkspace">
+ <div class="workspace-title"><div><h2>Sound-to-Event Match</h2><p>Check the physical action, material, surface and duration before approving a cue.</p></div><label class="file-button secondary">Import match JSON<input id="amImport" type="file" accept=".json"></label></div>
+ <div class="am-grid">
+  <div>
+   <label>Target event<select id="amEvent"></select></label>
+   <div id="amEventDetails" class="am-details"></div>
+   <label>Candidate recording<select id="amCandidate"></select></label>
+   <div id="amCandidateDetails" class="am-details"></div>
+   <div class="row"><button class="btn-primary" id="amPlay">Audition candidate</button><button id="amBaseline">Audition comparison</button><button id="amStop">Stop</button><a id="amSource" target="_blank" rel="noopener noreferrer" hidden>Listen at source</a></div>
+   <label class="am-check"><input type="checkbox" id="amHeard" disabled> I listened and the effect fits this event.</label>
+  </div>
+  <aside><h2>Match findings</h2><div id="amStatus" class="pill" role="status">Load a match document</div><div id="amFindings" class="am-findings"></div><div class="row"><button id="amExport">Export check report</button><button id="amExportSpec">Export match JSON</button></div></aside>
+ </div>
+</section>
