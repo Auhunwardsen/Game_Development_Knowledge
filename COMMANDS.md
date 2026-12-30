@@ -46,6 +46,14 @@ git gdk locate "bell" --compact
 git gdk inspect ArtSource/Audio/S_Hit.wav --sync-clip trace.json --sync-event contact --autofix S_Hit_tuned.wav --plot S_Hit_card.png --compact
 git gdk inspect ArtSource/Models/hero.glb --compact
 git gdk inspect ArtSource/Textures/T_Hero_N.png --kind normal --compact
+git gdk creator --out GDK_Creator_Studio.html
+git gdk creator --classify humanoid_biped --leg-anatomy unguligrade --topology-style modular --software ue5 --compact
+git gdk creator --scaffold centaur --topology-style modular --out centaur.gdk_creator.json --compact
+git gdk creator --compile centaur.gdk_creator.json --out-dir proofs --validate --compact
+git gdk creator --ingest-image concept.png --image-mode relief_3d --bind-bone weapon_R --out-dir proofs --validate --compact
+git gdk creator --ingest-video ref_frames --target-rig fighter --out-dir proofs --validate --compact
+git gdk creator --ingest-audio raw_hit.wav --bind-bone weapon_R --trigger-frame 47 --out-dir proofs --validate --compact
+git gdk creator --fetch-url "https://example.com/ref.png" --ingest-image fetched_asset --image-mode inflated_3d --out-dir proofs --validate --compact
 git gdk studio --studio all --out gdk_studio.html
 git gdk studio --apply-patch studio_patch.json --compact
 git gdk forensics --scaffold projectile_spawn --motion-style stepped_hd2d_anime --out trace.json --compact

@@ -605,6 +605,169 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             )
             self.assertTrue(pf['ok'], pf['next_fixes'])
 
+    def test_gdk_creator_studio_and_headless_dcc_compiler(self):
+        import gdk_creator
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            (d / 'STYLE_GUIDE.md').write_text('Palette: #1B2540 #F07A24 #C2263A #5FE3B5 #9B8648\n', encoding='utf-8')
+
+            # Verify 3-Axis Rig Taxonomy & Cross-DCC Advisor across all 7 body plans, 3 leg anatomies, 3 topology styles, and 4 engines
+            for arch in gdk_creator.RIG_ARCHETYPES:
+                for sw in ('ue5', 'blender', 'unity', 'godot'):
+                    rec = gdk_creator.recommend_rig_setup(arch, software=sw)
+                    self.assertEqual(rec['archetype'], arch)
+                    self.assertTrue(rec['software_guidance'])
+            for leg in ('plantigrade', 'digitigrade', 'unguligrade'):
+                rec_leg = gdk_creator.recommend_rig_setup('humanoid_biped', leg_anatomy=leg, topology_style='subdiv_highpoly', software='unity')
+                self.assertEqual(rec_leg['leg_anatomy'], leg)
+                self.assertEqual(rec_leg['topology_style'], 'subdiv_highpoly')
+
+            expected_min_bones = {
+                'fighter': 28,
+                'digitigrade_biped': 28,
+                'unguligrade_biped': 31,
+                'mage': 29,
+                'wolf': 27,
+                'drake': 30,
+                'hexapod': 25,
+                'serpentine': 17,
+                'centaur': 36,
+                'mech_walker': 22,
+                'boss': 28,
+                'squad': 81,
+                'weapon': 2,
+            }
+            for preset, min_bones in expected_min_bones.items():
+                scene = gdk_creator.scaffold_creator_project(preset)
+                if preset != 'weapon':
+                    self.assertEqual(scene['totalFrames'], 84, preset)
+                    self.assertEqual(len(scene.get('phases', [])), 5, preset)
+                out_sub = d / f'out_{preset}'
+                comp = gdk_creator.compile_creator_project(scene, out_sub, stem=f'SM_{preset}', validate=True)
+                self.assertTrue(comp['ok'], (preset, comp.get('validation')))
+                self.assertGreaterEqual(comp['validation']['bone_count'], min_bones, preset)
+                self.assertEqual(comp['validation']['self_penetrations'], [], preset)
+                self.assertEqual(comp['validation']['multi_asset_collisions'], [], preset)
+
+                # Verify exams/glb.py independently parses mesh, hierarchy, unit node scales, and multi-step animation track!
+                parsed = glb.Glb(pathlib.Path(comp['outputs']['glb']))
+                self.assertTrue(parsed.nodes)
+                times, poses = parsed.clip('GDK_Action_Clip', fps=24)
+                self.assertGreaterEqual(len(times), 80 if preset != 'weapon' else 20)
+                self.assertEqual(len(poses), len(times))
+
+            # Verify all 3 Mesh & Topology Build Styles (modular, mannequin, subdiv_highpoly) compile cleanly
+            for tstyle in ('modular', 'mannequin', 'subdiv_highpoly'):
+                sc_topo = gdk_creator.scaffold_creator_project('unguligrade_biped', topology_style=tstyle)
+                comp_topo = gdk_creator.compile_creator_project(sc_topo, d / f'topo_{tstyle}', stem=f'SM_Minotaur_{tstyle}', validate=True)
+                self.assertTrue(comp_topo['ok'], (tstyle, comp_topo.get('validation')))
+
+            # Broken twin: force multiple actors onto (0, 0, 0) without spacing and verify conflict detector flags multi_asset_collisions
+            bad_combo = gdk_creator.scaffold_creator_project('squad')
+            for b in bad_combo['bones']:
+                if b['parent'] is None:
+                    b['rest'][0] = 0.0
+            bad_rep = gdk_creator.audit_rig_and_mesh_conflicts(bad_combo)
+            self.assertFalse(bad_rep['ok'])
+            self.assertTrue(len(bad_rep['multi_asset_collisions']) >= 1)
+
+            # Build standalone offline Creator Studio HTML embedding the compiled project GLBs
+            html_out = gdk_creator.build_creator_html(d, d / 'GDK_Creator_Studio.html', include_project_glbs=True)
+            txt = html_out.read_text(encoding='utf-8')
+            for marker in (
+                'GDK Studio',
+                'Scene &amp; Templates',
+                'Scan &amp; Capture',
+                'VFX &amp; Particles',
+                'Texture &amp; Sprites',
+                'Audio SFX',
+                'Validate &amp; Export',
+                '3-Axis Rig Taxonomy &amp; Engine Setup',
+                'Part &amp; Bone Multi-Cue Audio Sync',
+                'Export Full Game Bundle',
+                '5-Step Tactical Combo (84f',
+                'Humanoid Biped · Digitigrade (28-Bone Werewolf)',
+                'Humanoid Biped · Unguligrade (31-Bone Minotaur)',
+                'Hybrid / Centauroid · Unguligrade Lancer (36-Bone)',
+                'Serpentine / Tentacle · Bell-Cobra (17-Bone Spline)',
+                'Mechanical / Hard-Surface · Turret Walker (22-Bone)',
+                'SM_fighter',
+            ):
+                self.assertIn(marker, txt)
+
+            # Verify Image -> 2D/3D/Texture/Palette Scanner across all 5 conversion modes + file:// Web Provenance Fetch!
+            from PIL import Image, ImageDraw
+            scan_img = Image.new('RGBA', (128, 128), (11, 16, 28, 255))
+            sdr = ImageDraw.Draw(scan_img)
+            sdr.polygon([(64, 10), (88, 38), (78, 92), (50, 92), (40, 38)], fill=(185, 188, 198, 255))
+            sdr.rectangle([58, 92, 70, 118], fill=(90, 59, 42, 255))
+            sdr.ellipse([54, 42, 74, 62], fill=(95, 227, 181, 255))
+            scan_png = d / 'rune_blade_ref.png'
+            scan_img.save(scan_png)
+
+            fetched = gdk_creator.fetch_web_asset(scan_png.as_uri(), d / 'web_inbox')
+            self.assertTrue(fetched['ok'])
+            self.assertTrue(pathlib.Path(fetched['provenance_json']).is_file())
+            self.assertEqual(len(fetched['sha256']), 64)
+
+            for imode in ('cutout_2d', 'relief_3d', 'inflated_3d', 'voxel_3d', 'pbr_texture'):
+                ires = gdk_creator.ingest_image_to_asset(
+                    pathlib.Path(fetched['path']),
+                    d / f'img_{imode}',
+                    mode=imode,
+                    target_bone='weapon_R',
+                    validate=True,
+                )
+                self.assertTrue(ires['ok'], (imode, ires.get('validation')))
+                self.assertGreater(ires['image_scan']['triangle_count'], 2, imode)
+                self.assertTrue(len(ires['image_scan']['dominant_palette']) >= 2, imode)
+
+            # Verify Video Motion Scanner -> 3D Rig Retargeter (25-frame silhouette jump-slash clip -> fighter & centaur rigs!)
+            frames_dir = d / 'vid_frames'
+            frames_dir.mkdir()
+            for fi in range(25):
+                u = fi / 24.0
+                fim = Image.new('RGB', (160, 96), (9, 14, 26))
+                fdr = ImageDraw.Draw(fim)
+                cx = int(60 + 30 * np.sin(u * np.pi))
+                cy = int(54 - 18 * np.sin(u * np.pi))
+                fdr.ellipse([cx - 6, cy - 24, cx + 6, cy - 12], fill=(232, 238, 249))
+                fdr.line([(cx, cy - 12), (cx, cy + 8)], fill=(232, 238, 249), width=7)
+                wpn_y = int(cy - 22 + 38 * u)
+                fdr.line([(cx, cy - 8), (cx + 26, wpn_y)], fill=(255, 199, 107), width=5)
+                fdr.line([(cx - 4, cy + 8), (cx - 10, 80)], fill=(200, 214, 240), width=5)
+                fdr.line([(cx + 4, cy + 8), (cx + 12, 80)], fill=(200, 214, 240), width=5)
+                fim.save(frames_dir / f'frame_{fi:03d}.png')
+
+            for trig in ('fighter', 'centaur'):
+                vres = gdk_creator.ingest_video_to_animation(frames_dir, d / f'vid_{trig}', target_rig=trig, validate=True)
+                self.assertTrue(vres['ok'], (trig, vres.get('validation')))
+                self.assertEqual(vres['validation']['self_penetrations'], [])
+
+            # Verify Audio Extractor & Bone/Frame Cue Hygiene (sluggish 22.05kHz WAV with DC offset & leading silence -> clean 48kHz <8ms onset cue!)
+            import wave
+            raw_wav = d / 'raw_web_sfx.wav'
+            sr_raw = 22050
+            t_a = np.arange(int(0.20 * sr_raw)) / float(sr_raw)
+            sluggish = np.concatenate([
+                np.zeros(int(0.09 * sr_raw)),
+                0.85 * np.exp(-15.0 * t_a) * np.sin(2.0 * np.pi * 310.0 * t_a),
+                np.zeros(int(0.18 * sr_raw)),
+            ]) + 0.04
+            pcm_raw = np.clip(np.round(sluggish * 32767.0), -32768, 32767).astype('<i2')
+            with wave.open(str(raw_wav), 'wb') as wf_r:
+                wf_r.setnchannels(1)
+                wf_r.setsampwidth(2)
+                wf_r.setframerate(sr_raw)
+                wf_r.writeframes(pcm_raw.tobytes())
+
+            ares = gdk_creator.ingest_audio_to_cue(raw_wav, d / 'aud_cue', bind_bone='weapon_R', trigger_frame=12, validate=True)
+            self.assertTrue(ares['ok'], ares.get('validation'))
+            self.assertEqual(ares['cue']['sample_rate'], 48000)
+            self.assertEqual(ares['cue']['bind_bone'], 'weapon_R')
+            self.assertLessEqual(ares['validation']['metrics']['onset_ms'], 8.0)
+
 
 if __name__ == '__main__':
     unittest.main()
