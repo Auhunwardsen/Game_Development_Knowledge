@@ -65,6 +65,7 @@
   function inspect(r) {
     if(previewURL) URL.revokeObjectURL(previewURL);
     previewURL=null; selected=r; $('exPreview').replaceChildren(); $('exInspector').hidden=!r;
+    document.dispatchEvent(new CustomEvent('gdk-asset-selected',{detail:{file:r&&r.file?r.file.name:''}}));
     renderFiles();if(!r)return;
     const f=r.file, c=category(f.name), e=ext(f.name);
     $('exName').textContent=f.name;

@@ -1,0 +1,97 @@
+<!-- V25 rig editing and engine export: edits the loaded skeleton clip, never the source capture. -->
+<aside class="card ws-inspector" id="rigPanel" aria-labelledby="rigTitle">
+  <div class="ws-panel-head">
+    <h2 id="rigTitle">Rig editing &amp; engine export</h2>
+    <span class="pill" id="rigBadge">V25</span>
+  </div>
+  <div class="ws-panel-body" id="rigPanelBody" hidden>
+    <div class="ws-subheading">Joint</div>
+    <label class="ws-field"
+      >Bone
+      <select id="rigJoint"></select
+    ></label>
+    <label class="ws-field"
+      >Frame <input id="rigFrame" type="number" min="0" value="0"
+    /></label>
+    <div class="sk-coords">
+      <label>X<input id="rigX" type="number" step=".01" /></label
+      ><label>Y<input id="rigY" type="number" step=".01" /></label
+      ><label>Z<input id="rigZ" type="number" step=".01" /></label>
+    </div>
+    <div class="row">
+      <button id="rigApply" type="button">Move joint</button>
+    </div>
+    <div class="ws-subheading">Rotate bone about joint</div>
+    <div class="ws-camera-controls">
+      <select id="rigRotAxis" aria-label="Rotation axis">
+        <option value="x">X (pitch)</option>
+        <option value="y">Y (yaw)</option>
+        <option value="z">Z (roll)</option></select
+      ><label class="ws-field" style="margin: 0"
+        >Degrees
+        <input id="rigRotDeg" type="number" step="1" value="15" /></label
+      ><button id="rigRotate" type="button">Rotate</button>
+    </div>
+    <div class="ws-subheading">Bone</div>
+    <div class="row">
+      <label class="ws-field" style="margin: 0; flex: 1"
+        >Parent length
+        <input id="rigLength" type="number" min=".00001" step=".001" /></label
+      ><button id="rigSetLength" type="button">Set length</button>
+    </div>
+    <div class="ws-subheading">Add a custom joint</div>
+    <label class="ws-field"
+      >Name
+      <input
+        id="rigNewName"
+        type="text"
+        maxlength="40"
+        placeholder="e.g. cape_01"
+    /></label>
+    <div class="sk-coords">
+      <label>X<input id="rigNewX" type="number" step=".01" value="0" /></label
+      ><label>Y<input id="rigNewY" type="number" step=".01" value="1" /></label
+      ><label>Z<input id="rigNewZ" type="number" step=".01" value="0" /></label>
+    </div>
+    <div class="row">
+      <button id="rigAddJoint" type="button">Add custom joint</button
+      ><button id="rigRemoveJoint" type="button">Hide joint</button>
+    </div>
+    <div class="ws-divider"></div>
+    <div class="ws-subheading">Engine export</div>
+    <div class="row">
+      <label class="ws-check"
+        ><input id="rigExportRotation" type="checkbox" checked /> Rotation
+        channels</label
+      >
+      <label class="ws-check"
+        ><input id="rigExportSkin" type="checkbox" /> Skin (weights)</label
+      >
+    </div>
+    <label class="ws-field">Skin mesh
+      <select id="rigSkinMesh"
+        ><option value="">Rigid joint cubes (fallback)</option></select
+      ></label>
+    <label class="ws-field"
+      >Target
+      <select id="rigEngine">
+        <option value="unreal-5.9">Unreal Engine 5.9 (stable glTF 2.0)</option>
+        <option value="generic">
+          Generic glTF 2.0 (Godot, Unity, Blender, future UE)
+        </option>
+      </select></label
+    >
+    <div class="row">
+      <button id="rigRepair" type="button">Repair &amp; recheck</button
+      ><button id="rigExportGltf" type="button" class="btn-primary">
+        Export edited glTF</button
+      ><button id="rigExportReport" type="button">Export report</button
+      ><button id="rigResetAll" type="button">Restore loaded</button>
+    </div>
+    <p id="rigExportHint" class="muted">Load a skeletal clip first.</p>
+    <p class="muted" id="rigLog">No manual edits yet.</p>
+    <p id="rigStatus" role="status" class="muted">
+      Load a skeletal clip in Motion Capture first.
+    </p>
+  </div>
+</aside>

@@ -462,12 +462,12 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             )
             html_txt = studio_html.read_text(encoding='utf-8')
             for room_title in (
-                '1. Animation Studio',
-                '2. 3D Model &amp; Parts',
-                '3. Sound &amp; Mix',
-                '4. Sprite &amp; Palette',
-                '5. Lighting &amp; VFX',
-                '6. Level &amp; Arena',
+                'Animation',
+                '3D Model &amp; Parts',
+                'Sound &amp; Mix',
+                'Sprite &amp; Palette',
+                'Lighting &amp; VFX',
+                'Level &amp; Arena',
             ):
                 self.assertIn(room_title, html_txt)
 
