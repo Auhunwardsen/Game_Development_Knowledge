@@ -1,0 +1,27 @@
+<section class="card sk-workspace" id="skWorkspace">
+ <div class="workspace-title"><div><h2>Skeletal Alignment &amp; Compliance</h2><p>Compare capture, repair and audit a named joint hierarchy. Raw capture remains unchanged.</p></div><div class="row"><button id="skDemo">Load corrupted test clip</button><label class="file-button secondary">Import skeleton or pose<input id="skFile" type="file" accept=".json"></label></div></div>
+ <div class="sk-summary"><div><small>Original failures</small><strong id="skRawFail">—</strong></div><div><small>Current failures</small><strong id="skFail">—</strong></div><div><small>Warnings</small><strong id="skWarn">—</strong></div><div><small>Corrections</small><strong id="skEdits">—</strong></div></div>
+ <div class="sk-grid">
+  <div class="sk-preview"><div class="section-head"><div><h2>Skeleton viewport</h2><p id="skInfo">Load a pose or synthetic QA clip.</p></div><select id="skView" aria-label="Skeleton viewing angle"><option value="front">Front</option><option value="side">Side</option><option value="three">Three-quarter</option></select></div><canvas id="skCanvas" width="960" height="540" aria-label="Original and repaired skeleton pose"></canvas>
+   <div class="row"><button id="skPlay">Play</button><input id="skFrame" type="range" min="0" max="0" value="0" aria-label="Skeleton frame"><span id="skFrameText">0 / 0</span><label><input id="skRawOverlay" type="checkbox" checked> Original overlay</label></div>
+   <p class="muted">Original: blue · current: green · missing joints are not fabricated.</p>
+   <h3>Compliance findings</h3><div id="skIssues" class="sk-issues" aria-live="polite"></div>
+  </div>
+  <aside class="sk-inspector">
+   <h2>Correction controls</h2>
+   <label>Maximum interpolation gap (frames)<input id="skGap" type="number" min="0" max="10" value="3"></label>
+   <label><input id="skOutlier" type="checkbox" checked> Remove isolated joint spikes</label>
+   <label><input id="skSmooth" type="checkbox"> Light temporal smoothing</label>
+   <label><input id="skAlign" type="checkbox" checked> Enforce target bone lengths</label>
+   <label><input id="skLock" type="checkbox" checked> Lock explicitly planted ankles (world-space only)</label>
+   <div class="row"><button class="btn-primary" id="skRepair">Repair &amp; recheck</button><button id="skAudit">Recheck</button><button id="skReset">Restore original</button></div>
+   <h2>Manual joint inspector</h2><label>Joint<select id="skJoint"></select></label>
+   <div class="sk-coords"><label>X<input id="skX" type="number" step=".01"></label><label>Y<input id="skY" type="number" step=".01"></label><label>Z<input id="skZ" type="number" step=".01"></label></div>
+   <div class="row"><button id="skApply">Set joint on frame</button><button id="skUndo">Undo edit</button></div>
+   <label>Target length to parent (current units)<input id="skLength" type="number" min=".00001" step=".001"></label><div class="row"><button id="skSetLength">Set target length</button><label class="file-button secondary">Import target lengths<input id="skRigFile" type="file" accept=".json"></label><button id="skRigExport">Export target</button></div>
+   <h2>Contact and seam checks</h2><label><input id="skLeftContact" type="checkbox"> Left ankle planted on frame</label><label><input id="skRightContact" type="checkbox"> Right ankle planted on frame</label><label><input id="skLoop" type="checkbox"> Expected loop</label><div class="row"><button id="skContactApply">Apply labels</button></div>
+   <label>Calibrated minimum ankle height (meters; optional)<input id="skGround" type="number" step=".01" placeholder="Not calibrated"></label><button id="skGroundApply">Apply ground reference</button><button id="skDetectContacts">Suggest planted ankles</button><p class="muted">Uses calibrated ankle height and sustained low velocity. Review labels before Repair &amp; recheck.</p>
+   <h2>Export</h2><div class="row"><button id="skRawExport">Original JSON</button><button id="skJson">Current skeleton JSON</button><button id="skReport">Compliance report</button><button id="skGltf">Checked glTF hierarchy</button></div><p id="skStatus" role="status" class="muted">No clip loaded.</p>
+  </aside>
+ </div>
+</section>

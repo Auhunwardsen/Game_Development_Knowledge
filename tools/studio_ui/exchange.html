@@ -1,0 +1,17 @@
+<section id="room-exchange" class="room exchange-room">
+  <div class="exchange-heading"><div><div class="eyebrow">GAME KNOWLEDGE / ASSET WORKSPACE</div><h1>Asset Exchange</h1><p>Discover, inspect and move game assets between your tools.</p></div><button class="btn-primary" id="exExport">Export inventory</button></div>
+  <div class="exchange-stats"><div><small>Curated resources</small><strong id="exSources">0</strong></div><div><small>Local assets</small><strong id="exCount">0</strong></div><div><small>Session storage</small><strong id="exSize">0 KB</strong></div></div>
+  <div class="exchange-grid">
+    <div class="card catalog-panel"><div class="section-head"><div><h2>Resource library</h2><p>Source pages · check individual rights</p></div></div>
+      <div class="exchange-filters"><input id="exSearch" type="text" placeholder="Search assets, providers, formats…" aria-label="Search resources"><select id="exCategory" aria-label="Filter category"><option value="">All categories</option></select></div><div id="exCatalog" class="source-grid"></div>
+    </div>
+    <div class="card exchange-local"><div class="section-head"><div><h2>Local workspace</h2><p>Private, in-memory file exchange</p></div></div>
+      <div id="exDrop" class="drop-zone"><strong>Drop individual asset files</strong><span>Models · textures · motion · audio · fonts · data</span><label class="file-button">Choose files<input id="exFile" type="file" multiple></label></div>
+      <div class="row"><button id="exPackSave">Back up source media</button><label class="file-button">Restore media pack<input id="exPackOpen" type="file" accept=".gdkpack"></label><button id="exPackWorkspace" hidden>Export recovered workspace</button></div>
+      <p id="exStatus" role="status" aria-live="polite">No files imported.</p>
+      <div id="exFiles" class="asset-list"></div>
+      <div id="exInspector" hidden><h3 id="exName"></h3><div id="exPreview" class="asset-preview"></div><p id="exMeta"></p><label>Source page <input id="exSource" type="text" placeholder="https://…"></label><label>License / rights note <input id="exLicense" type="text" placeholder="Unreviewed"></label><label>Studio handoff <input id="exHandoff" type="text" readonly></label>
+      <div class="row"><button id="exOriginal" class="btn-primary">Export original</button><button id="exRemove">Remove</button></div><div id="exConvert" class="row" hidden><select id="exFormat" aria-label="Image export format"><option>PNG</option><option>JPEG</option><option>WEBP</option></select><button id="exConvertButton">Convert image</button></div><div id="exAudioConvert" class="row" hidden><button id="exWav">Convert to PCM WAV</button></div></div>
+    </div>
+  </div>
+</section>

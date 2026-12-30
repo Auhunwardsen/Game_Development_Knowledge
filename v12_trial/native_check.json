@@ -1,0 +1,18 @@
+{
+  "camera_fov": 52.0,
+  "cue_count": 1,
+  "cue_time_s": 0.0,
+  "duration_s": 2.08333325386047,
+  "max_collider_center_error_m": 0.00105604529380798,
+  "max_imported_key_data_error_m": 5.96046447753906e-08,
+  "max_keyframe_error_m": 0.00105604529380798,
+  "mesh_nodes": 15,
+  "native_key_count": 64,
+  "pass": true,
+  "positional_audio": true,
+  "source_duration_s": 2.08333333333333,
+  "textured_surfaces": 1,
+  "tracks": 1,
+  "wav_loaded": true,
+  "worst_frame": 15
+}

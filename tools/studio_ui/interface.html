@@ -1,0 +1,22 @@
+<div class="studio-topbar" aria-label="Workspace toolbar">
+  <div class="studio-context">
+    <button id="studioNavToggle" class="nav-toggle" type="button" aria-controls="studioNavigation" aria-expanded="true" title="Show or hide navigation">☰ <span>Navigation</span></button>
+    <div class="studio-breadcrumb"><span>Studio Hub</span><span aria-hidden="true">/</span><strong id="studioCurrentRoom">Asset Exchange</strong></div>
+  </div>
+  <div class="studio-top-actions">
+    <button id="studioQuickOpen" class="studio-search-trigger" type="button" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> Find workspace <kbd>Ctrl K</kbd></button>
+    <button id="studioOverview" type="button" title="All workspaces">Overview</button>
+    <button id="studioLayout" type="button" aria-pressed="false" title="Switch between top workspace strip and sidebar">Sidebar</button>
+    <button id="studioWorkspace" type="button" title="Open project workspace">Project</button>
+    <button id="studioProduction" type="button" title="Open Production Center">Production</button>
+    <button id="studioDensity" type="button" aria-pressed="false" title="Toggle compact spacing">Compact</button>
+  </div>
+</div>
+<dialog id="studioQuickDialog" class="studio-command" aria-labelledby="studioQuickTitle">
+  <div class="command-header"><h2 id="studioQuickTitle">Go to workspace</h2><button id="studioQuickClose" type="button" aria-label="Close workspace search">Esc</button></div>
+  <label for="studioQuickSearch" class="sr-only">Search workspaces</label>
+  <input type="text" id="studioQuickSearch" placeholder="Search by name or feature…" autocomplete="off">
+  <div id="studioQuickResults" class="studio-command-list"></div>
+  <p id="studioQuickEmpty" hidden role="status">No matching workspaces.</p>
+  <div class="command-footer">↑ ↓ to navigate · Enter to open</div>
+</dialog>

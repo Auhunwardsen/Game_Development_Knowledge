@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import html
 import json
 import math
@@ -47,6 +48,47 @@ import action_forensics as af  # type: ignore
 import asset_inspector as ai  # type: ignore
 
 
+def _preview_base_color(g, limit: int = 1024 * 1024) -> dict[str, str]:
+    """Bounded embedded PNG/JPEG thumbnails; never resolve external URIs."""
+    from io import BytesIO
+    from PIL import Image
+    result = {}
+    remaining = limit
+    used = set()
+    for m in g.j.get('materials', []):
+        pbr = m.get('pbrMetallicRoughness', {})
+        for tex in (pbr.get('baseColorTexture', {}), pbr.get('metallicRoughnessTexture', {}), m.get('normalTexture', {}), m.get('occlusionTexture', {})):
+            if 'index' in tex:
+                used.add(tex['index'])
+    for i, tex in enumerate(g.j.get('textures', [])):
+        if used and i not in used:
+            continue
+        if len(result) >= 8 or remaining <= 0:
+            break
+        try:
+            image = g.j['images'][tex['source']]
+            view = g.j['bufferViews'][image['bufferView']]
+            if view.get('buffer', 0) != 0 or image.get('mimeType') not in ('image/png', 'image/jpeg'):
+                continue
+            start, count = view.get('byteOffset', 0), view['byteLength']
+            if start < 0 or not 0 < count <= 16 * 1024 * 1024 or start + count > len(g.bin):
+                continue
+            with Image.open(BytesIO(g.bin[start:start+count])) as im:
+                if im.width * im.height > 16_777_216:
+                    continue
+                im.thumbnail((512, 512))
+                out = BytesIO()
+                im.convert('RGBA').save(out, format='PNG')
+            encoded = out.getvalue()
+            if len(encoded) > remaining:
+                continue
+            remaining -= len(encoded)
+            result[str(i)] = 'data:image/png;base64,' + base64.b64encode(encoded).decode('ascii')
+        except (KeyError, IndexError, TypeError, ValueError, OSError, Image.DecompressionBombError):
+            continue
+    return result
+
+
 def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[str, Any]:
     import glb as glb_mod  # type: ignore
 
@@ -65,6 +107,8 @@ def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[
     world_mats = g.world()
     node_names = ai.unique_glb_node_names(g)
     parts_out: list[dict[str, Any]] = []
+    textures = _preview_base_color(g)
+    uv_budget = 100000
 
     # Map material baseColor factors (linear -> sRGB hex)
     mat_colors: list[str] = []
@@ -94,18 +138,49 @@ def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[
                 continue
             full_tris = int(len(faces))
             if len(faces) > max_tris_per_part:
-                step = max(1, len(faces) // max_tris_per_part)
+                step = max(1, math.ceil(len(faces) / max_tris_per_part))
                 faces = faces[::step]
             m_idx = ps['material_index']
             col = mat_colors[m_idx] if (m_idx is not None and m_idx < len(mat_colors)) else '#8B9BB4'
             mat_name = ps['material_name']
             part_key = f'{uname}:{mat_name}' if multi else uname
+            texture, uv = None, None
+            material = {}
+            if m_idx is not None and 0 <= m_idx < len(g.j.get('materials', [])):
+                mat = g.j['materials'][m_idx]
+                pbr = mat.get('pbrMetallicRoughness', {})
+                def scalar(x, default):
+                    return min(1., max(0., float(x))) if isinstance(x, (int, float)) and math.isfinite(x) else default
+                material = dict(base=[scalar(x, 1.) for x in pbr.get('baseColorFactor', [1,1,1,1])],
+                                rough=scalar(pbr.get('roughnessFactor'), 1.),
+                                metal=scalar(pbr.get('metallicFactor'), 1.),
+                                alpha=mat.get('alphaMode', 'OPAQUE'),
+                                cutoff=scalar(mat.get('alphaCutoff'), .5),
+                                aoStrength=scalar(mat.get('occlusionTexture', {}).get('strength'), 1.),
+                                normalScale=scalar(mat.get('normalTexture', {}).get('scale'), 1.))
+                refs = {'baseMap':pbr.get('baseColorTexture',{}), 'mrMap':pbr.get('metallicRoughnessTexture',{}),
+                        'aoMap':mat.get('occlusionTexture',{}), 'normalMap':mat.get('normalTexture',{})}
+                for name, tex in refs.items():
+                    key=str(tex.get('index'))
+                    if key in textures and tex.get('texCoord',0)==0 and not tex.get('extensions'):
+                        material[name]=key
+                attrs = g.j['meshes'][node['mesh']]['primitives'][ps['prim_index']]['attributes']
+                if any(k in material for k in refs) and 'TEXCOORD_0' in attrs:
+                    raw = g.acc(attrs['TEXCOORD_0'])
+                    if raw.shape == (len(verts), 2) and np.isfinite(raw).all() and len(raw) <= uv_budget:
+                        texture = material.get('baseMap')
+                        uv = np.round(raw, 5).tolist()
+                        uv_budget -= len(raw)
+                if uv is None:
+                    for k in refs:
+                        material.pop(k,None)
             parts_out.append({
                 'name': part_key,
                 'color': col,
                 'material': mat_name,
                 'tris': full_tris,
                 'has_uv': bool(ps['has_uv']),
+                'texture': texture, 'uv': uv, 'pbr': material,
                 'v': [[round(float(x), 4) for x in row] for row in verts],
                 'f': [[int(i) for i in row] for row in faces],
             })
@@ -117,11 +192,37 @@ def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[
         'metrics': info['metrics'],
         'issues': info['tier1_failures'] + info['tier2_advisories'],
         'parts': parts_out,
+        'preview_textures': textures,
     }
+
+
+def _extract_prop_motion_bundle(path, clip, linked_audio_id):
+    fps = clip.get('fps')
+    raw = clip.get('frames')
+    if not isinstance(fps, (int, float)) or not math.isfinite(fps) or not 1 <= fps <= 120 or not isinstance(raw, list) or not 2 <= len(raw) <= 3600:
+        raise ValueError('Invalid prop motion FPS or frames')
+    frames, speeds, faults = [], [], []
+    prev = None
+    for i, f in enumerate(raw):
+        p = f.get('position')
+        if not isinstance(p, list) or len(p) != 3 or not all(isinstance(v,(int,float)) and math.isfinite(v) and abs(v)<=10000 for v in p):
+            raise ValueError('Invalid prop translation')
+        x,y,z = p  # glTF Y up
+        if y < -.001: faults.append({'code':'ground_penetration','frame':i,'message':'Prop base below floor'})
+        speed = math.dist(p, prev)*fps if prev is not None else 0
+        if speed > 5: faults.append({'code':'prop_speed','frame':i,'message':'Speed exceeds 5 m/s trial profile'})
+        speeds.append(speed);prev=p
+        frames.append({'i':i,'source':[x,y+.37],'object':[x,y+.37],'tip':None,'target':None,'com':[x,y+.37],
+                       'parts':{'crate':[[x,y+.12],[x,y+.62],.38]},'feet':{},'projectile':None,'aoe':None,'bvh':[]})
+    cues=clip.get('cues',{});cue=cues.get('sfx',{}).get('frame',0)
+    if not isinstance(cue,int) or not 0<=cue<len(raw):raise ValueError('Invalid prop audio cue')
+    return {'id':path.stem,'file':path.name,'path':str(path),'report':{'fps':fps,'motion_style':'prop_translation','tier1_failures':faults,'tier2_advisories':[],'telemetry':{'tip_speeds_mps':speeds}},'events':clip.get('events',{}),'sfx_frame':cue,'linked_audio':linked_audio_id or '', 'ground':0,'target_radius':.08,'part_layers':['crate'],'frames':frames,'thumbs':{}}
 
 
 def _extract_clip_bundle(clip_path: Path, frames_dir: Path | None = None, linked_audio_id: str | None = None) -> dict[str, Any]:
     clip = json.loads(clip_path.read_text(encoding='utf-8'))
+    if clip.get('schema') == 'gdk-prop-motion/1':
+        return _extract_prop_motion_bundle(clip_path, clip, linked_audio_id)
     rep = af.analyze_clip(clip)
     _, norm_frames = af._normalize_body_and_feet(clip)
     dim = 3
@@ -200,10 +301,10 @@ def _extract_clip_bundle(clip_path: Path, frames_dir: Path | None = None, linked
     }
 
 
-def _extract_audio_bundle(wav_path: Path, max_embed_bytes: int = 900_000) -> dict[str, Any]:
+def _extract_audio_bundle(wav_path: Path, max_embed_bytes: int = 900_000, target_lufs: float | None = None) -> dict[str, Any]:
     import grade_audiotech as ga  # type: ignore
 
-    rep = ai.inspect_audio(wav_path)
+    rep = ai.inspect_audio(wav_path, target_lufs=target_lufs)
     sr, _bits, x = ga.read(wav_path)
     mono = x.mean(axis=1)
     # Downsample waveform envelope to 240 bins for instant canvas drawing
@@ -232,6 +333,8 @@ def _extract_audio_bundle(wav_path: Path, max_embed_bytes: int = 900_000) -> dic
         'path': str(wav_path),
         'metrics': rep['metrics'],
         'status': rep['status'],
+        'sha256': hashlib.sha256(wav_path.read_bytes()).hexdigest(),
+        'embedded_full': wav_path.stat().st_size <= max_embed_bytes,
         'issues': rep['tier1_failures'] + rep['tier2_advisories'],
         'peaks': peaks,
         'data_uri': data_uri,
@@ -250,7 +353,7 @@ def _extract_sprite_bundle(png_path: Path) -> dict[str, Any]:
     }
 
 
-STUDIO_ROOMS = ('all', 'anim', 'model', 'audio', 'sprite', 'lighting', 'level')
+STUDIO_ROOMS = ('all', 'anim', 'model', 'audio', 'sprite', 'lighting', 'level', 'exchange', 'designer', 'motion', 'narrative')
 
 
 def _extract_level_bundle(level_path: Path, project_dir: Path) -> dict[str, Any]:
@@ -297,11 +400,11 @@ def _extract_level_bundle(level_path: Path, project_dir: Path) -> dict[str, Any]
                         })
                 break
     cam = raw.get('camera') if isinstance(raw, dict) and isinstance(raw.get('camera'), dict) else {'pos': [0.0, -18.0, 5.5], 'target': [0.0, 0.0, 2.0], 'fov': 45}
-    rel = level_path.relative_to(project_dir).as_posix() if level_path.resolve().is_relative_to(project_dir.resolve()) else str(level_path)
+    rel = level_path.resolve().relative_to(project_dir.resolve()).as_posix() if level_path.resolve().is_relative_to(project_dir.resolve()) else str(level_path)
     return {'id': level_path.stem, 'file': rel, 'path': str(level_path), 'camera': cam, 'items': items}
 
 
-def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
+def _apply_studio_patch_unchecked(patch_path: Path, project_dir: Path) -> dict[str, Any]:
     """Deterministically apply exported `studio_patch.json` edits to 3D GLBs, clips, WAVs, and level layouts in 0 LLM tokens."""
     patch = json.loads(patch_path.read_text(encoding='utf-8'))
     applied: list[str] = []
@@ -473,6 +576,11 @@ def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
     }
 
 
+def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
+    from studio_patch_guard import apply_checked
+    return apply_checked(patch_path, project_dir, _apply_studio_patch_unchecked, _extract_glb_preview)
+
+
 def build_studio_html(
     project_dir: Path,
     out_html: Path,
@@ -483,15 +591,42 @@ def build_studio_html(
     levels: list[Path] | None = None,
     initial_room: str = 'anim',
     title: str | None = None,
+    workspace_id: str | None = None,
+    animation_preview_model: str | None = None,
 ) -> Path:
+    if workspace_id is not None and not re.fullmatch(r"[a-f0-9]{24}", workspace_id):
+        raise ValueError("workspace_id must be 24 lowercase hex characters")
     palette: list[str] = []
     style_doc = project_dir / 'STYLE_GUIDE.md'
     if style_doc.is_file():
         palette = list(dict.fromkeys(m.upper() for m in re.findall(r'#[0-9A-Fa-f]{6}\b', style_doc.read_text(encoding='utf-8-sig'))))[:14]
 
     models_data = [_extract_glb_preview(gp) for gp in glbs if gp.is_file()]
-    audio_data = [_extract_audio_bundle(wp) for wp in wavs if wp.is_file()]
+    texture_budget = 4 * 1024 * 1024
+    for model in models_data:
+        for key, data in list(model['preview_textures'].items()):
+            if len(data) > texture_budget:
+                del model['preview_textures'][key]
+                for part in model['parts']:
+                    if part['texture'] == key:
+                        part['texture'] = None
+                    for map_key in ('baseMap','mrMap','aoMap','normalMap'):
+                        if part['pbr'].get(map_key) == key:
+                            del part['pbr'][map_key]
+            else:
+                texture_budget -= len(data)
+    audio_match_path = project_dir / 'audio_match.json'
+    audio_match = json.loads(audio_match_path.read_text(encoding='utf-8')) if audio_match_path.is_file() else json.loads((ROOT/'tools'/'studio_ui'/'audio_match_presets.json').read_text(encoding='utf-8'))
+    profile_targets = {c['file']: c['target_lufs'] for c in audio_match.get('candidates',[]) if isinstance(c,dict) and isinstance(c.get('file'),str) and isinstance(c.get('target_lufs'),(int,float)) and -70 <= c['target_lufs'] <= 0}
+    audio_data = [_extract_audio_bundle(wp, target_lufs=profile_targets.get(wp.name)) for wp in wavs if wp.is_file()]
     clips_data = [_extract_clip_bundle(cp, fdir, aid) for cp, fdir, aid in clips if cp.is_file()]
+    preview_pair = None
+    if animation_preview_model is not None:
+        prop_clips = [c for c in clips_data if c['report'].get('motion_style') == 'prop_translation']
+        matching = [m for m in models_data if m['file'] == animation_preview_model]
+        if len(prop_clips) != 1 or len(matching) != 1:
+            raise ValueError('Explicit animation preview needs exactly one prop clip and one matching model filename')
+        preview_pair = {'clip': prop_clips[0]['file'], 'model': matching[0]['file']}
     sprites_data = [_extract_sprite_bundle(sp) for sp in sprites if sp.is_file()]
     levels_data = [_extract_level_bundle(lp, project_dir) for lp in (levels or []) if lp.is_file()]
     if not levels_data:
@@ -506,23 +641,59 @@ def build_studio_html(
             ],
         }]
 
-    start_room = 'anim' if initial_room == 'all' else initial_room
-    studio_title = title or f'{project_dir.name} · GDK 6-Room Multi-Discipline Studio'
+    start_room = 'exchange' if initial_room == 'all' else initial_room
+    ui_dir = ROOT / 'tools' / 'studio_ui'
+    catalog = json.loads((ui_dir / 'catalog.json').read_text(encoding='utf-8'))
+    theme = (ui_dir / 'theme.css').read_text(encoding='utf-8')
+    exchange_html = (ui_dir / 'exchange.html').read_text(encoding='utf-8')
+    exchange_js = (ui_dir / 'media_pack.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'exchange.js').read_text(encoding='utf-8')
+    theme += (ui_dir / 'workspace.css').read_text(encoding='utf-8')
+    theme += (ui_dir / 'interface.css').read_text(encoding='utf-8')
+    theme += (ui_dir / 'production.css').read_text(encoding='utf-8') + (ui_dir / 'viewport.css').read_text(encoding='utf-8')
+    theme += (ui_dir / 'workbench.css').read_text(encoding='utf-8') + (ui_dir / 'narrative.css').read_text(encoding='utf-8') + (ui_dir / 'studio_v24.css').read_text(encoding='utf-8')
+    workspace_overview_html = (ui_dir / 'workspace_overview.html').read_text(encoding='utf-8')
+    animation_workspace_html = (ui_dir / 'animation_workspace.html').read_text(encoding='utf-8')
+    v24_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('animation_view_core.js','animation_timeline_core.js','animation_view_ui.js','animation_timeline_ui.js','workspace_overview.js'))
+    narrative_html = (ui_dir / 'narrative.html').read_text(encoding='utf-8')
+    narrative_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('narrative_core.js','narrative_ui.js'))
+    workbench_html = (ui_dir / 'workbench.html').read_text(encoding='utf-8')
+    workbench_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('workbench_core.js','workbench_ui.js','effect_preview.js'))
+    production_html = (ui_dir / 'production.html').read_text(encoding='utf-8')
+    production_core = (ui_dir / 'production_core.js').read_text(encoding='utf-8')
+    mix_worker = production_core + '\n' + (ui_dir / 'mix_worker.js').read_text(encoding='utf-8')
+    production_js = (ui_dir / 'viewport_core.js').read_text(encoding='utf-8') + '\n' + production_core + '\n' + (ui_dir / 'rotation_gltf.js').read_text(encoding='utf-8') + '\nconst GDK_MIX_WORKER = ' + json.dumps(mix_worker).replace('<', '\\u003c') + ';\n' + (ui_dir / 'production_ui.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'viewport_ui.js').read_text(encoding='utf-8')
+    exchange_html = exchange_html.replace('</section>', workbench_html + production_html + '</section>', 1)
+    interface_html = (ui_dir / 'interface.html').read_text(encoding='utf-8')
+    interface_js = (ui_dir / 'interface.js').read_text(encoding='utf-8')
+    designer_html = (ui_dir / 'designer.html').read_text(encoding='utf-8')
+    designer_js = (ui_dir / 'layout_contract.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'designer.js').read_text(encoding='utf-8')
+    motion_html = (ui_dir / 'motion.html').read_text(encoding='utf-8').replace('</section>', (ui_dir / 'skeleton.html').read_text(encoding='utf-8') + '</section>', 1)
+    motion_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('motion_gltf.js', 'skeleton_core.js', 'skeleton_gltf.js', 'motion.js', 'skeleton_ui.js'))
+    audio_match_html = (ui_dir / 'audio_match.html').read_text(encoding='utf-8')
+    audio_match_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('audio_match_core.js','audio_match_ui.js'))
+    motion_sample = json.loads((ui_dir / 'motion_sample.json').read_text(encoding='utf-8'))
+    studio_title = title or f'{project_dir.name} · GDK Studio Hub'
     payload = json.dumps({
         'project': project_dir.name,
+        'workspace_id': workspace_id or hashlib.sha256(str(project_dir.resolve()).encode()).hexdigest()[:24],
         'initial_room': start_room,
+        **({'animation_preview_pair': preview_pair} if preview_pair else {}),
         'palette': palette,
         'models': models_data,
         'clips': clips_data,
         'audio': audio_data,
         'sprites': sprites_data,
         'levels': levels_data,
-    })
+        'catalog': catalog,
+        'motion_sample': motion_sample,
+        'audio_match': audio_match,
+    }).replace('<', '\\u003c')
 
     doc = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(studio_title)}</title>
 <style>
   :root {{ --bg:#0b0f17; --panel:#141a24; --panel2:#1b2332; --ink:#e6edf3; --muted:#8b949e; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --border:#2a3446; }}
@@ -549,86 +720,71 @@ def build_studio_html(
   .swatch {{ width:22px; height:22px; border-radius:5px; border:1px solid #fff4; display:inline-block; cursor:pointer; }}
   label.slider {{ display:grid; grid-template-columns:130px 1fr 56px; align-items:center; gap:8px; margin:5px 0; font-size:12px; }}
   pre#patchBox {{ margin:8px 0 0; padding:9px; background:#070a10; border:1px solid var(--border); border-radius:7px; font-size:11.5px; color:#93c5fd; max-height:130px; overflow:auto; white-space:pre-wrap; }}
+{theme}
 </style>
 </head>
-<body>
-<header>
+<body class="studio-wide">
+<header id="studioNavigation">
   <div>
-    <strong style="font-size:15px">{html.escape(studio_title)}</strong>
+    <span class="brand-mark" aria-hidden="true">G</span><strong style="font-size:15px">{html.escape(studio_title)}</strong>
     <span class="pill" id="patchCount">0 pending edits</span>
   </div>
-  <div class="tabs">
-    <button id="tab-anim" class="tab active" onclick="showRoom('anim', this)">1. Animation Studio</button>
-    <button id="tab-model" class="tab" onclick="showRoom('model', this)">2. 3D Model &amp; Parts</button>
-    <button id="tab-audio" class="tab" onclick="showRoom('audio', this)">3. Sound &amp; Mix</button>
-    <button id="tab-sprite" class="tab" onclick="showRoom('sprite', this)">4. Sprite &amp; Palette</button>
-    <button id="tab-lighting" class="tab" onclick="showRoom('lighting', this)">5. Lighting &amp; VFX</button>
-    <button id="tab-level" class="tab" onclick="showRoom('level', this)">6. Level &amp; Arena</button>
+  <div class="tabs" aria-label="Studio rooms">
+    <div class="nav-group">Workspace</div>
+    <button id="tab-exchange" class="tab" onclick="showRoom('exchange', this)">Asset Exchange</button>
+    <button id="tab-designer" class="tab" onclick="showRoom('designer', this)">GUI Designer</button>
+    <div class="nav-group">Art &amp; Motion</div>
+    <button id="tab-motion" class="tab" onclick="showRoom('motion', this)">Motion Capture</button>
+    <button id="tab-anim" class="tab active" onclick="showRoom('anim', this)">Animation Studio</button>
+    <button id="tab-model" class="tab" onclick="showRoom('model', this)">3D Model &amp; Parts</button>
+    <button id="tab-audio" class="tab" onclick="showRoom('audio', this)">Sound &amp; Mix</button>
+    <button id="tab-sprite" class="tab" onclick="showRoom('sprite', this)">Sprite &amp; Palette</button>
+    <button id="tab-lighting" class="tab" onclick="showRoom('lighting', this)">Lighting &amp; VFX</button>
+    <div class="nav-group">World &amp; Story</div>
+    <button id="tab-narrative" class="tab" onclick="showRoom('narrative', this)">Narrative Studio</button>
+    <button id="tab-level" class="tab" onclick="showRoom('level', this)">Level &amp; Arena</button>
   </div>
   <div style="display:flex;gap:6px">
     <button class="btn-primary" onclick="copyPatch()">Copy &lt;60-Token Agent Patch</button>
     <button onclick="downloadPatch()">Save studio_patch.json</button>
   </div>
 </header>
+{interface_html}
+{workspace_overview_html}
 
 <!-- ROOM 1: ANIMATION & PART-LAYER STUDIO -->
-<section id="room-anim" class="room two-col active">
-  <div class="card">
-    <div class="row" style="margin-top:0;justify-content:space-between">
-      <div>Clip: <select id="animSelect" onchange="selectClip(this.value)"></select></div>
-      <div>Linked SFX: <select id="animAudioSelect" onchange="linkAnimAudio(this.value)"></select></div>
-    </div>
-    <canvas id="animCanvas" width="820" height="420" style="height:400px;margin-top:8px"></canvas>
-    <div class="row">
-      <button class="btn-primary" id="animPlayBtn" onclick="toggleAnimPlay()">Play + Synced SFX</button>
-      <button onclick="stepAnim(-1)">&lt;</button>
-      <button onclick="stepAnim(1)">&gt;</button>
-      <input id="animScrub" type="range" min="0" max="23" value="0" style="flex:1" oninput="setAnimFrame(Number(this.value))">
-      <span id="animFrameLbl" style="min-width:92px">Frame 0</span>
-      <label><input type="checkbox" id="animOnion" checked onchange="drawAnim()"> Onion-skin</label>
-      <label><input type="checkbox" id="animThumbBg" checked onchange="drawAnim()"> Sprite PiP</label>
-    </div>
-  </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
-    <div>
-      <strong>Per-Part Layer Solo &amp; Visibility</strong>
-      <div id="animLayers" class="row"></div>
-    </div>
-    <div>
-      <strong>Live Timing, Hitbox &amp; Audio Sync Fine-Tuning</strong>
-      <label class="slider">Playback FPS <input id="slFps" type="range" min="6" max="60" value="24" oninput="tuneClip('fps', Number(this.value))"><span id="vFps">24</span></label>
-      <label class="slider">Release / Active Frame <input id="slRel" type="range" min="0" max="23" value="7" oninput="tuneClip('release', Number(this.value))"><span id="vRel">7</span></label>
-      <label class="slider">Contact Frame <input id="slHit" type="range" min="0" max="23" value="11" oninput="tuneClip('contact', Number(this.value))"><span id="vHit">11</span></label>
-      <label class="slider">SFX Trigger Frame <input id="slSfx" type="range" min="0" max="23" value="7" oninput="tuneClip('sfx_frame', Number(this.value))"><span id="vSfx">7</span></label>
-      <label class="slider">AoE/Hitbox Scale <input id="slHbox" type="range" min="0.5" max="1.5" step="0.02" value="1.0" oninput="tuneClip('hitbox_scale', Number(this.value))"><span id="vHbox">1.00x</span></label>
-    </div>
-    <div>
-      <strong>Forensics Diagnostics (click to jump to frame)</strong>
-      <div id="animIssues" class="part-list" style="max-height:155px"></div>
-    </div>
-  </div>
-</section>
+{animation_workspace_html}
 
 <!-- ROOM 2: 3D MODEL & SUB-PART STUDIO -->
 <section id="room-model" class="room two-col">
-  <div class="card">
-    <div class="row" style="margin-top:0;justify-content:space-between">
-      <div>3D GLB Model: <select id="modelSelect" onchange="selectModel(this.value)"></select></div>
-      <div>
-        Shader:
-        <select id="modelMode" onchange="drawModel()">
-          <option value="shaded">Shaded + Key Light</option>
-          <option value="wire">Wireframe Overlay</option>
-          <option value="normal">World Normal Check</option>
-          <option value="silhouette">Pure Black Silhouette Gate</option>
-        </select>
-        <button onclick="resetOrbit()">Reset Camera</button>
+  <div class="card model-workspace">
+    <div class="model-toolbar">
+      <label class="model-picker">Model <select id="modelSelect" onchange="selectModel(this.value)"></select></label>
+      <label class="model-detail">Detail <select id="modelQuality" aria-label="Viewport detail"><option value="low">Eco</option><option value="standard" selected>Balanced</option><option value="high">High</option></select></label><div class="model-segment" aria-label="Preview renderer"><button id="viewGeometry" aria-pressed="true">Geometry</button><button id="viewMaterial" aria-pressed="false">Material</button></div>
+    </div>
+    <div class="model-stage" id="modelStage">
+      <canvas id="modelCanvas" width="820" height="440" tabindex="0" aria-label="3D model geometry viewport"></canvas>
+      <canvas id="prodCanvas" width="800" height="450" tabindex="0" aria-label="3D model material viewport" hidden></canvas>
+      <div class="model-stage-tools">
+        <select id="modelViewPreset" aria-label="Camera orientation"><option value="iso">Isometric</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option></select>
+        <button id="modelFrameSelection" type="button" title="Frame selected visible part">Frame selection</button>
+        <button id="modelFit" title="Frame all visible parts">Fit</button>
+        <button id="modelZoomIn" title="Zoom in" aria-label="Zoom in">+</button><button id="modelZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="modelPan" aria-pressed="false" title="Toggle drag to pan">Pan</button>
+        <button id="modelFullscreen" title="Toggle fullscreen">Expand</button>
       </div>
     </div>
-    <canvas id="modelCanvas" width="820" height="440" style="height:420px;margin-top:8px;cursor:grab"></canvas>
-    <div class="row" style="color:var(--muted);font-size:12px">
-      Drag left-mouse to orbit 360° · Scroll wheel to zoom · Click any sub-part on the right to Solo / Highlight / Fine-Tune.
+    <div class="model-controls" id="modelGeometryTools">
+      <label>Display <select id="modelMode" onchange="drawModel()"><option value="shaded">Shaded + Key Light</option><option value="wire">Wireframe Overlay</option><option value="normal">World Normal Check</option><option value="silhouette">Pure Black Silhouette Gate</option></select></label>
+      <button onclick="resetOrbit()">Reset Camera</button>
     </div>
+    <div class="model-controls" id="modelMaterialTools" hidden>
+      <label>Roughness <input id="prodRough" type="range" min="0.05" max="1" step="0.05" value="0.5"></label>
+      <label>Metallic <input id="prodMetal" type="range" min="0" max="1" step="0.05" value="0"></label>
+      <label><input id="prodTexture" type="checkbox" checked> Use embedded textures</label>
+      <label><input id="prodSourceMaterial" type="checkbox" checked> Source materials</label>
+    </div>
+    <p class="model-hints">Drag to orbit · wheel/pinch zoom · Shift-drag or Pan · F to fit</p><p id="modelAlert" role="status" class="muted" hidden></p><div class="model-stage-status"><span id="modelViewStatus" role="status">Open the model workspace.</span><span id="prodGPUStatus" role="status" hidden></span></div>
   </div>
   <div class="card" style="display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -638,7 +794,7 @@ def build_studio_html(
         <button onclick="showAllParts()">Show All</button>
       </div>
     </div>
-    <div id="partList" class="part-list"></div>
+    <input id="modelPartSearch" class="model-part-search" type="search" aria-label="Filter sub-parts" placeholder="Find a part…"><div id="partList" class="part-list"></div>
     <div id="partInspector" style="border-top:1px solid var(--border);padding-top:8px">
       <strong id="selPartTitle">Select a sub-part</strong>
       <label class="slider">Part Scale <input id="slPScale" type="range" min="0.5" max="1.6" step="0.02" value="1.0" oninput="tunePart()"><span id="vPScale">1.00x</span></label>
@@ -674,6 +830,7 @@ def build_studio_html(
       <div id="audioIssues" class="part-list" style="max-height:130px;margin-top:5px"></div>
     </div>
   </div>
+{audio_match_html}
 </section>
 
 <!-- ROOM 4: SPRITE, SILHOUETTE & PALETTE LOUPE -->
@@ -684,9 +841,9 @@ def build_studio_html(
       <div>
         View Gate:
         <select id="spriteMode" onchange="drawSprite()">
-          <option value="shaded">1. Shaded Cutout</option>
-          <option value="silhouette">2. Pure Black Silhouette Gate</option>
-          <option value="outline">3. Perimeter Outline Isolation (#000000 = Red)</option>
+          <option value="shaded">Shaded Cutout</option>
+          <option value="silhouette">Pure Black Silhouette Gate</option>
+          <option value="outline">Perimeter Outline Isolation (#000000 = Red)</option>
         </select>
         Zoom:
         <select id="spriteZoom" onchange="resetSpritePan(); drawSprite()">
@@ -757,7 +914,12 @@ def build_studio_html(
   </div>
 </section>
 
-<div style="padding:0 16px 18px">
+{exchange_html}
+{designer_html}
+{motion_html}
+{narrative_html}
+
+<div id="studioPatchPanel" style="padding:0 16px 18px">
   <div class="card">
     <strong>Compact Agent Patch Preview (<code>git gdk studio --apply-patch studio_patch.json</code> or paste into chat in &lt;60 tokens)</strong>
     <pre id="patchBox">{{}}</pre>
@@ -775,6 +937,7 @@ function updatePatchUI() {{
   document.getElementById('patchBox').textContent = JSON.stringify(clean, null, 2);
   const cnt = ['clips','models','audio','sprites','lighting','levels'].reduce((a, k) => a + Object.keys(PATCH[k]).length, 0);
   document.getElementById('patchCount').textContent = cnt + ' tuned studio(s) · ~' + Math.ceil(txt.length / 4) + ' tokens';
+  document.dispatchEvent(new CustomEvent('gdk-patch-change'));
 }}
 function copyPatch() {{
   navigator.clipboard.writeText(document.getElementById('patchBox').textContent);
@@ -784,11 +947,20 @@ function downloadPatch() {{
   const blob = new Blob([document.getElementById('patchBox').textContent], {{type:'application/json'}});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'studio_patch.json'; a.click();
 }}
+const initializedRooms = new Set();
+function ensureRoom(id) {{
+  if(initializedRooms.has(id))return;
+  const init = {{anim:initAnimRoom,model:initModelRoom,audio:initAudioRoom,sprite:initSpriteRoom,lighting:initLightingRoom,level:initLevelRoom}}[id];
+  if(init){{init();initializedRooms.add(id);}}
+}}
 function showRoom(id, btn) {{
   document.querySelectorAll('.room').forEach(r => r.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('room-' + id).classList.add('active');
   btn.classList.add('active');
+  ensureRoom(id);
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t === btn ? 'page' : 'false'));
+  document.dispatchEvent(new CustomEvent('gdk-room-change', {{detail:id}}));
 }}
 
 // ---------------- WebAudio Engine ----------------
@@ -807,9 +979,9 @@ async function ensureAudio(id) {{
   }}
   return {{ item, buffer: decodedAudio[id] }};
 }}
-async function triggerWebAudio(id) {{
+async function triggerWebAudio(id, opts={{}}) {{
   const loaded = await ensureAudio(id);
-  if (!loaded) return;
+  if (!loaded || (opts.valid && !opts.valid())) return;
   const cfg = (PATCH.audio[loaded.item.file] || {{}});
   const src = actx.createBufferSource();
   src.buffer = loaded.buffer;
@@ -819,15 +991,30 @@ async function triggerWebAudio(id) {{
   const gain = actx.createGain();
   gain.gain.value = Math.pow(10, (cfg.gain_db || 0) / 20);
   src.connect(shelf); shelf.connect(gain); gain.connect(actx.destination);
-  const startS = Math.min(loaded.buffer.duration * 0.9, (cfg.trim_start_ms || 0) / 1000);
-  const durS = Math.max(0.04, loaded.buffer.duration - startS - ((cfg.trim_end_ms || 0) / 1000));
-  src.start(0, startS, durS);
+  const startS = Math.min(loaded.buffer.duration, (cfg.trim_start_ms || 0) / 1000 + (opts.offset || 0));
+  const durS = loaded.buffer.duration - startS - ((cfg.trim_end_ms || 0) / 1000);
+  if (durS <= 0) return;
+  src.start(0, startS, durS); return src;
 }}
 
 // ---------------- Room 1: Animation & Part-Layer Studio ----------------
-let curClipIdx = 0, animFrame = 0, animPlaying = false, animLastTs = 0, animAcc = 0;
-const layerVis = {{ weapon:true, projectile:true, aoe:true, feet:true }};
+let curClipIdx = 0, animFrame = 0, animPlaying = false, animLastTs = 0, animAcc = 0, animRAF = null;
+const layerVis = Object.assign(Object.create(null),{{weapon:true,projectile:true,aoe:true,feet:true}});
 const thumbCache = {{}};
+const animBoundsCache=new WeakMap();
+let animAudioSource=null,animAudioGeneration=0;
+function stopAnimAudio() {{
+  animAudioGeneration++;
+  if(animAudioSource){{try{{animAudioSource.stop();}}catch(e){{}}animAudioSource=null;}}
+}}
+async function startAnimAudio(c,offset=0) {{
+  stopAnimAudio();
+  const stamp=animAudioGeneration;
+  try{{const src=await triggerWebAudio(c.linked_audio,{{offset,valid:()=>stamp===animAudioGeneration&&animPlaying}});if(stamp===animAudioGeneration)animAudioSource=src||null;}}
+  catch(e){{console.warn('Animation audio preview unavailable:',e.message);}}
+}}
+document.addEventListener('gdk-room-change',e=>{{if(e.detail!=='anim'){{animPlaying=false;stopAnimAudio();document.getElementById('animPlayBtn').textContent='Play + Synced SFX';}}}});
+
 
 function drawEmptyBanner(canvasId, msg) {{
   const cv = document.getElementById(canvasId); if (!cv) return;
@@ -847,6 +1034,7 @@ function initAnimRoom() {{
   else drawEmptyBanner('animCanvas', 'No action trace JSON loaded in this session (--clip).');
 }}
 function selectClip(i) {{
+  animPlaying=false;stopAnimAudio();document.getElementById('animPlayBtn').textContent='Play + Synced SFX';
   curClipIdx = Number(i); animFrame = 0;
   const c = STUDIO.clips[curClipIdx]; if (!c || !c.frames.length) return;
   document.getElementById('animScrub').max = c.frames.length - 1;
@@ -859,24 +1047,29 @@ function selectClip(i) {{
   document.getElementById('slRel').value = rel; document.getElementById('vRel').textContent = rel;
   document.getElementById('slHit').value = hit; document.getElementById('vHit').textContent = hit;
   document.getElementById('slSfx').value = c.sfx_frame; document.getElementById('vSfx').textContent = c.sfx_frame;
-  document.getElementById('slHbox').value = 1.0; document.getElementById('vHbox').textContent = '1.00x';
+  document.getElementById('slHbox').value = c._hboxScale || 1.0; document.getElementById('vHbox').textContent = Number(c._hboxScale || 1.0).toFixed(2)+'x';
   document.getElementById('animAudioSelect').value = c.linked_audio || (STUDIO.audio[0] ? STUDIO.audio[0].id : '');
   c.linked_audio = document.getElementById('animAudioSelect').value;
 
   const lay = document.getElementById('animLayers'); lay.innerHTML = '';
-  [...c.part_layers, 'weapon', 'projectile', 'aoe', 'feet'].forEach(k => {{
+  [...new Set([...c.part_layers, 'weapon', 'projectile', 'aoe', 'feet'])].forEach(k => {{
     if (!(k in layerVis)) layerVis[k] = true;
+    const row = document.createElement('div'); row.className='anim-layer-row';
     const lbl = document.createElement('label');
-    lbl.style.cssText = 'background:#1b2332;padding:3px 8px;border-radius:5px;border:1px solid #2a3446;font-size:11.5px';
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = layerVis[k];
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = layerVis[k]; cb.dataset.animLayer=k;
     cb.onchange = () => {{ layerVis[k] = cb.checked; drawAnim(); }};
-    lbl.append(cb, ' ' + k); lay.appendChild(lbl);
+    lbl.append(cb, ' ' + k);
+    const solo=document.createElement('button');solo.type='button';solo.textContent='Solo';solo.setAttribute('aria-label','Solo '+k);
+    solo.onclick=()=>{{for(const el of lay.querySelectorAll('[data-anim-layer]')){{el.checked=el.dataset.animLayer===k;layerVis[el.dataset.animLayer]=el.checked;}}drawAnim();}};
+    row.append(lbl,solo);lay.append(row);
   }});
   const iss = document.getElementById('animIssues'); iss.innerHTML = '';
   const allIss = [...c.report.tier1_failures, ...c.report.tier2_advisories];
-  if (!allIss.length) iss.innerHTML = '<div style="color:var(--ok);padding:6px">All Tier-1 &amp; Tier-2 motion checks clean.</div>';
+  if (!allIss.length) iss.textContent = c.report.motion_style === 'prop_translation' ? 'Prop speed and ground checks clean; no physical capture or combat certification.' : 'All Tier-1 & Tier-2 motion checks clean.';
+  document.getElementById('slHbox').disabled = c.report.motion_style === 'prop_translation';
   allIss.forEach(it => {{
-    const d = document.createElement('div'); d.className = 'part-item';
+    const d = document.createElement(it.frame != null ? 'button' : 'div'); d.className = 'part-item';
+    if(it.frame != null)d.type='button';
     d.textContent = `[${{it.code}}] ${{it.frame != null ? 'f'+it.frame+': ' : ''}}${{it.message}}`;
     if (it.frame != null) d.onclick = () => setAnimFrame(it.frame);
     iss.appendChild(d);
@@ -904,31 +1097,47 @@ function tuneClip(field, val) {{
 function setAnimFrame(f) {{
   const c = STUDIO.clips[curClipIdx];
   if (!c || !c.frames || !c.frames.length) return;
-  animFrame = Math.max(0, Math.min(c.frames.length - 1, f));
+  if(animPlaying){{animPlaying=false;stopAnimAudio();document.getElementById('animPlayBtn').textContent='Play + Synced SFX';}}
+  animFrame = Math.max(0, Math.min(c.frames.length - 1, Number.isFinite(f)?Math.round(f):0));
   drawAnim();
 }}
 function stepAnim(d) {{ if (STUDIO.clips[curClipIdx]) setAnimFrame(animFrame + d); }}
 function toggleAnimPlay() {{
   if (!STUDIO.clips[curClipIdx]) return;
   animPlaying = !animPlaying;
+  const c=STUDIO.clips[curClipIdx];
+  if(!animPlaying)stopAnimAudio();
+  else if(c.linked_audio && animFrame===c.sfx_frame)startAnimAudio(c);
+  else if(c.linked_audio && c.report.motion_style==='prop_translation' && animFrame>c.sfx_frame)startAnimAudio(c,(animFrame-c.sfx_frame)/c.report.fps);
   document.getElementById('animPlayBtn').textContent = animPlaying ? 'Pause' : 'Play + Synced SFX';
   animLastTs = performance.now();
+  if(animPlaying && animRAF===null)animRAF=requestAnimationFrame(tick);
+}}
+function publishAnimFrame(c) {{
+  document.getElementById('animScrub').value = animFrame;
+  document.getElementById('animFrameLbl').textContent = `Frame ${{animFrame}} / ${{c.frames.length - 1}}`;
+  document.dispatchEvent(new CustomEvent('gdk-anim-frame',{{detail:{{clip:c,frame:animFrame,layers:{{...layerVis}},onion:document.getElementById('animOnion').checked}}}}));
 }}
 function drawAnim() {{
   const c = STUDIO.clips[curClipIdx];
   if (!c || !c.frames || !c.frames.length) {{ drawEmptyBanner('animCanvas', 'No action trace JSON loaded.'); return; }}
-  const cv = document.getElementById('animCanvas'), ctx = cv.getContext('2d');
+  const cv = document.getElementById('animCanvas');
+  if(cv.hidden){{publishAnimFrame(c);return;}}
+  const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
-  let xs = [], ys = [c.ground];
-  c.frames.forEach(f => {{
-    [f.source, f.object, f.tip, f.target, f.com, f.projectile && f.projectile.pos, f.aoe && f.aoe.center].forEach(p => {{ if (p) {{ xs.push(p[0]); ys.push(p[1]); }} }});
-    Object.values(f.parts || {{}}).forEach(cap => {{ if (cap[0]) {{ xs.push(cap[0][0]); ys.push(cap[0][1]); }} if (cap[1]) {{ xs.push(cap[1][0]); ys.push(cap[1][1]); }} }});
-  }});
-  if (!xs.length) {{ xs = [-1, 1]; ys.push(1.5); }}
-  const minX = Math.min(...xs) - 0.7, maxX = Math.max(...xs) + 0.7, minY = Math.min(...ys) - 0.3, maxY = Math.max(...ys) + 0.6;
-  const sc = Math.min((cv.width - 70) / Math.max(0.5, maxX - minX), (cv.height - 70) / Math.max(0.5, maxY - minY));
-  const toS = p => [35 + (p[0] - minX) * sc, cv.height - 35 - (p[1] - minY) * sc];
-
+  let bounds=animBoundsCache.get(c);
+  if(!bounds){{
+    let x0=Infinity,x1=-Infinity,y0=Number.isFinite(c.ground)?c.ground:0,y1=y0;
+    function include(p){{if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])){{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);}}}}
+    for(const f of c.frames){{[f.source,f.object,f.tip,f.target,f.com,f.projectile?.pos,f.aoe?.center].forEach(include);for(const cap of Object.values(f.parts||{{}})){{include(cap[0]);include(cap[1]);}}}}
+    if(!Number.isFinite(x0)){{x0=-1;x1=1;y1=Math.max(y1,1.5);}}
+    bounds=[x0-.7,x1+.7,y0-.3,y1+.6];animBoundsCache.set(c,bounds);
+  }}
+  const [minX,maxX,minY,maxY]=bounds;
+  const sc=Math.min((cv.width-70)/Math.max(.5,maxX-minX),(cv.height-70)/Math.max(.5,maxY-minY));
+  const toS=p=>[cv.width/2+(p[0]-(minX+maxX)/2)*sc,cv.height/2-(p[1]-(minY+maxY)/2)*sc];
+  ctx.fillStyle='#101722';ctx.fillRect(0,0,cv.width,cv.height);
+  if(document.getElementById('animGrid').checked){{ctx.strokeStyle='#263242';ctx.lineWidth=1;const gridStep=Math.max(.25,(maxX-minX)/100,(maxY-minY)/100,Math.ceil(24/Math.max(sc,.00001))*.25);for(let x=Math.ceil(minX/gridStep)*gridStep;x<=maxX;x+=gridStep){{const a=toS([x,minY]),b=toS([x,maxY]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}}for(let y=Math.ceil(minY/gridStep)*gridStep;y<=maxY;y+=gridStep){{const a=toS([minX,y]),b=toS([maxX,y]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();}}}}
   const [gx0, gy0] = toS([minX, c.ground]), [gx1] = toS([maxX, c.ground]);
   ctx.strokeStyle = '#2a3446'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
 
@@ -1007,31 +1216,22 @@ function drawAnim() {{
   const spdArr = (c.report.telemetry && c.report.telemetry.tip_speeds_mps) || [];
   const spdVal = Number(spdArr[animFrame] ?? 0);
   ctx.fillText(`Frame ${{animFrame}}/${{c.frames.length-1}}  Speed=${{spdVal.toFixed(2)}}m/s  ${{tags.join(' · ')}}`, 14, 22);
-  document.getElementById('animScrub').value = animFrame;
-  document.getElementById('animFrameLbl').textContent = `Frame ${{animFrame}} / ${{c.frames.length - 1}}`;
+  publishAnimFrame(c);
 }}
 
 // ---------------- Room 2: 3D Model & Sub-Part Orbit Studio ----------------
-let curModelIdx = 0, selPartName = '', orbitYaw = -0.65, orbitPitch = 0.22, orbitZoom = 1.0, dragging = false, lastMX = 0, lastMY = 0;
+let curModelIdx = 0, selPartName = '', orbitYaw = -0.65, orbitPitch = 0.22, orbitZoom = 1.0;
+let viewportReady=false;
 const partHidden = {{}};
 
 function initModelRoom() {{
   const sel = document.getElementById('modelSelect');
   STUDIO.models.forEach((m, i) => sel.add(new Option(`${{m.file}} (${{m.metrics.total_triangles}} tris, ${{m.parts.length}} parts)`, i)));
   const cv = document.getElementById('modelCanvas');
-  cv.onmousedown = e => {{ dragging = true; lastMX = e.clientX; lastMY = e.clientY; }};
-  window.addEventListener('mouseup', () => dragging = false);
-  window.addEventListener('mousemove', e => {{
-    if (!dragging) return;
-    orbitYaw += (e.clientX - lastMX) * 0.012;
-    orbitPitch = Math.max(-1.35, Math.min(1.35, orbitPitch + (e.clientY - lastMY) * 0.012));
-    lastMX = e.clientX; lastMY = e.clientY; drawModel();
-  }});
-  cv.onwheel = e => {{ e.preventDefault(); orbitZoom = Math.max(0.35, Math.min(3.5, orbitZoom * (e.deltaY < 0 ? 1.1 : 0.9))); drawModel(); }};
   if (STUDIO.models.length) selectModel(0);
   else drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded in this session (--glb).');
 }}
-function resetOrbit() {{ orbitYaw = -0.65; orbitPitch = 0.22; orbitZoom = 1.0; drawModel(); }}
+function resetOrbit() {{ if(viewportReady){{GDKViewUI.reset();return;}} orbitYaw = -0.65; orbitPitch = 0.22; orbitZoom = 1.0; drawModel(); }}
 function selectModel(i) {{
   curModelIdx = Number(i);
   const m = STUDIO.models[curModelIdx]; if (!m) return;
@@ -1041,19 +1241,24 @@ function selectModel(i) {{
 }}
 function renderPartList() {{
   const m = STUDIO.models[curModelIdx]; if (!m) return;
-  const el = document.getElementById('partList'); el.innerHTML = '';
+  const el = document.getElementById('partList'); const focused=document.activeElement?.dataset.partFocus; el.innerHTML = '';
   m.parts.forEach(p => {{
     const row = document.createElement('div');
     row.className = 'part-item' + (p.name === selPartName ? ' sel' : '');
+    const q=document.getElementById('modelPartSearch').value.trim().toLowerCase();
+    if(q && !p.name.toLowerCase().includes(q)) return;
     const key = m.file + ':' + p.name;
-    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !partHidden[key];
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !partHidden[key]; cb.setAttribute('aria-label','Show '+p.name); cb.dataset.partFocus='visibility:'+p.name;
     cb.onclick = e => {{ e.stopPropagation(); partHidden[key] = !cb.checked; drawModel(); }};
-    const lbl = document.createElement('span');
-    lbl.innerHTML = `<span class="swatch" style="width:11px;height:11px;background:${{p.color}};margin-right:6px"></span>${{p.name}} <small style="color:var(--muted)">(${{p.tris}}t · ${{p.has_uv ? 'UV' : 'no-UV'}})</small>`;
-    row.onclick = () => {{ selPartName = p.name; renderPartList(); loadPartSliders(); drawModel(); }};
+    const lbl = document.createElement('button'); lbl.type='button'; lbl.className='part-select'; lbl.setAttribute('aria-pressed',String(p.name===selPartName)); lbl.dataset.partFocus='select:'+p.name;
+    const sw = document.createElement('span'); sw.className='swatch'; sw.style.width='11px'; sw.style.height='11px'; sw.style.background=p.color; sw.style.marginRight='6px';
+    const detail = document.createElement('small'); detail.style.color='var(--muted)'; detail.textContent=`(${{p.tris}}t · ${{p.has_uv ? 'UV' : 'no-UV'}})`;
+    lbl.append(sw,document.createTextNode(p.name+' '),detail);
+    lbl.onclick = () => {{ selPartName = p.name; renderPartList(); loadPartSliders(); drawModel(); }};
     const left = document.createElement('div'); left.style.display = 'flex'; left.style.alignItems = 'center'; left.style.gap = '6px';
     left.append(cb, lbl); row.appendChild(left); el.appendChild(row);
   }});
+  if(focused) [...el.querySelectorAll('[data-part-focus]')].find(e=>e.dataset.partFocus===focused)?.focus({{preventScroll:true}});
 }}
 function soloSelectedPart() {{
   const m = STUDIO.models[curModelIdx]; if (!m || !selPartName) return;
@@ -1092,6 +1297,10 @@ function tunePart() {{
 }}
 function hexToRgb(h) {{ const n = parseInt(h.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }}
 function drawModel() {{
+  if(viewportReady){{GDKViewUI.sceneChanged();return;}}
+  renderModelNow();
+}}
+function renderModelNow() {{
   const m = STUDIO.models[curModelIdx];
   if (!m || !m.parts.length) {{ drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded.'); return; }}
   const cv = document.getElementById('modelCanvas'), ctx = cv.getContext('2d');
@@ -1099,15 +1308,18 @@ function drawModel() {{
   ctx.fillStyle = mode === 'silhouette' ? '#e2e8f0' : '#090d14';
   ctx.fillRect(0, 0, cv.width, cv.height);
 
+  const active=viewportReady?GDKViewUI.state():null;
+  const bb=active?active.bounds:null;
   let minX=1e9, minY=1e9, minZ=1e9, maxX=-1e9, maxY=-1e9, maxZ=-1e9;
-  m.parts.forEach(p => p.v.forEach(v => {{
+  if(!bb) m.parts.forEach(p => p.v.forEach(v => {{
     if (v[0]<minX) minX=v[0]; if (v[0]>maxX) maxX=v[0];
     if (v[1]<minY) minY=v[1]; if (v[1]>maxY) maxY=v[1];
     if (v[2]<minZ) minZ=v[2]; if (v[2]>maxZ) maxZ=v[2];
   }}));
-  const cx = (minX+maxX)/2, cy = (minY+maxY)/2, cz = (minZ+maxZ)/2;
-  const span = Math.max(0.4, maxX-minX, maxY-minY, maxZ-minZ);
-  const scalePx = (Math.min(cv.width, cv.height) * 0.72 / span) * orbitZoom;
+  const [cx,cy,cz]=bb?bb.center:[(minX+maxX)/2,(minY+maxY)/2,(minZ+maxZ)/2];
+  const span=bb?bb.span:Math.max(0.4,Math.hypot(maxX-minX,maxY-minY,maxZ-minZ));
+  const scalePx=(Math.min(cv.width,cv.height)*0.72/span)*orbitZoom;
+  const ox=cv.width*(.5+(active?.camera.x||0)),oy=cv.height*(.5+(active?.camera.y||0));
   const cyaw = Math.cos(orbitYaw), syaw = Math.sin(orbitYaw), cp = Math.cos(orbitPitch), sp = Math.sin(orbitPitch);
 
   // Transform into uniform meter-scale right-handed view space (+X right, +Y up, +Z toward viewer) BEFORE pixel projection
@@ -1121,21 +1333,28 @@ function drawModel() {{
   }}
 
   const tris = [];
-  m.parts.forEach(p => {{
-    if (partHidden[m.file + ':' + p.name]) return;
-    const cfg = ((PATCH.models[m.file] || {{}})[p.name]) || {{}};
-    const psc = cfg.scale || 1.0, pdx = cfg.dx || 0, pdy_up = cfg.dz || 0, pdz_depth = cfg.dy || 0;
-    let pcx=0, pcy=0, pcz=0;
-    p.v.forEach(v => {{ pcx+=v[0]; pcy+=v[1]; pcz+=v[2]; }});
-    pcx /= p.v.length; pcy /= p.v.length; pcz /= p.v.length;
-
-    const vv = p.v.map(v => toView(pcx + (v[0]-pcx)*psc + pdx, pcy + (v[1]-pcy)*psc + pdy_up, pcz + (v[2]-pcz)*psc + pdz_depth));
-    const tv = vv.map(v => [cv.width/2 + v[0]*scalePx, cv.height/2 - v[1]*scalePx, v[2]]);
+  const cap=viewportReady?GDKViewUI.cpuBudget():30000;
+  const visible=active?active.scene.parts:m.parts.filter(p=>!partHidden[m.file+':'+p.name]);
+  const total=visible.reduce((n,p)=>n+p.f.length,0);
+  const stride=Math.max(1,Math.ceil(total/cap));
+  visible.forEach(p => {{
+    let vv;
+    if(active) vv=p.v.map(v=>toView(...v));
+    else {{
+      const cfg=((PATCH.models[m.file]||{{}})[p.name])||{{}};
+      const psc=cfg.scale||1,pdx=cfg.dx||0,pdy_up=cfg.dz||0,pdz_depth=cfg.dy||0;
+      let pcx=0,pcy=0,pcz=0;
+      p.v.forEach(v=>{{pcx+=v[0];pcy+=v[1];pcz+=v[2];}});
+      pcx/=p.v.length;pcy/=p.v.length;pcz/=p.v.length;
+      vv=p.v.map(v=>toView(pcx+(v[0]-pcx)*psc+pdx,pcy+(v[1]-pcy)*psc+pdy_up,pcz+(v[2]-pcz)*psc+pdz_depth));
+    }}
+    const tv = vv.map(v => [ox + v[0]*scalePx, oy - v[1]*scalePx, v[2]]);
     const baseRgb = hexToRgb(p.color);
     const isSel = p.name === selPartName;
-    p.f.forEach(f => {{
+    for(let fi=0;fi<p.f.length && tris.length<cap;fi+=stride){{
+      const f=p.f[fi];
       const va = vv[f[0]], vb = vv[f[1]], vc = vv[f[2]];
-      if (!va || !vb || !vc) return;
+      if (!va || !vb || !vc) continue;
       const ux = vb[0]-va[0], uy = vb[1]-va[1], uz = vb[2]-va[2];
       const wx = vc[0]-va[0], wy = vc[1]-va[1], wz = vc[2]-va[2];
       let nx = uy*wz - uz*wy, ny = uz*wx - ux*wz, nz = ux*wy - uy*wx;
@@ -1144,7 +1363,7 @@ function drawModel() {{
       if (nz < 0) {{ nx = -nx; ny = -ny; nz = -nz; }}
       const a = tv[f[0]], b = tv[f[1]], c = tv[f[2]];
       tris.push({{ a, b, c, z: (va[2]+vb[2]+vc[2])/3, nx, ny, nz, rgb: baseRgb, isSel }});
-    }});
+    }}
   }});
 
   tris.sort((p, q) => p.z - q.z);
@@ -1363,21 +1582,23 @@ function drawSprite() {{
 
 // Master Animation + Synced WebAudio Loop
 function tick(ts) {{
+  animRAF = null;
   if (animPlaying && STUDIO.clips[curClipIdx]) {{
     const c = STUDIO.clips[curClipIdx];
-    animAcc += ((ts - animLastTs) / 1000) * c.report.fps;
+    animAcc += Math.min(0.25, Math.max(0,(ts - animLastTs) / 1000)) * c.report.fps;
     if (animAcc >= 1) {{
       const steps = Math.floor(animAcc); animAcc -= steps;
       for (let s = 0; s < steps; s++) {{
         animFrame = (animFrame + 1) % c.frames.length;
-        if (animFrame === c.sfx_frame && c.linked_audio) triggerWebAudio(c.linked_audio);
+        if (animFrame === c.sfx_frame && c.linked_audio) startAnimAudio(c);
       }}
       drawAnim();
     }}
   }}
   animLastTs = ts;
-  requestAnimationFrame(tick);
+  if(animPlaying)animRAF=requestAnimationFrame(tick);
 }}
+document.addEventListener('visibilitychange',()=>{{if(document.hidden&&animPlaying){{animPlaying=false;stopAnimAudio();document.getElementById('animPlayBtn').textContent='Play + Synced SFX';if(animRAF!==null)cancelAnimationFrame(animRAF);animRAF=null;}}}});
 
 // ---------------- Room 5: Lighting, Shader & VFX Studio ----------------
 function initLightingRoom() {{
@@ -1578,11 +1799,19 @@ function drawLevel() {{
   }});
 }}
 
-initAnimRoom(); initModelRoom(); initAudioRoom(); initSpriteRoom(); initLightingRoom(); initLevelRoom(); updatePatchUI();
+updatePatchUI();
 if (STUDIO.initial_room && document.getElementById('tab-' + STUDIO.initial_room)) {{
   showRoom(STUDIO.initial_room, document.getElementById('tab-' + STUDIO.initial_room));
 }}
-requestAnimationFrame(tick);
+{exchange_js}
+{designer_js}
+{motion_js}
+{interface_js}
+{audio_match_js}
+{production_js}
+{workbench_js}
+{narrative_js}
+{v24_js}
 </script>
 </body>
 </html>
@@ -1630,7 +1859,7 @@ def auto_collect_project_assets(
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--project-dir', default='.', help='Attached game root directory')
-    p.add_argument('--studio', choices=STUDIO_ROOMS, default='all', help='Open all 6 studios or focus on a specific discipline room')
+    p.add_argument('--studio', choices=STUDIO_ROOMS, default='all', help='Open the asset exchange or focus on a specific discipline room')
     p.add_argument('--out', help='Output HTML path for the Multi-Room Studio workbench')
     p.add_argument('--query', default='', help='Optional filter query when auto-collecting project assets')
     p.add_argument('--glb', nargs='*', default=[], help='Explicit .glb model(s) to load in Room 2 & Room 5')
@@ -1640,6 +1869,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument('--level', nargs='*', default=[], help='Explicit .json level/arena layout(s) to load in Room 6')
     p.add_argument('--apply-patch', help='Apply an exported studio_patch.json deterministically in 0 tokens')
     p.add_argument('--title', help='Custom Studio header title')
+    p.add_argument('--animation-preview-model', help='Explicit prop trace preview pairing by model filename; requires exactly one prop clip')
+    p.add_argument('--workspace-id', help='Explicit 24-character workspace identity for portable rebuilds (use previous release ID)')
     p.add_argument('--compact', action='store_true')
     p.add_argument('--json', action='store_true')
     args = p.parse_args(argv)
@@ -1648,7 +1879,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.apply_patch:
         res = apply_studio_patch(Path(args.apply_patch), proj)
         print(json.dumps(res, separators=(',', ':') if args.compact else None, indent=None if args.compact else 2))
-        return 0
+        return 0 if res.get('ok') else 1
 
     if any((args.glb, args.clip, args.audio, args.sprite, args.level)):
         glbs = [Path(x) for x in args.glb]
@@ -1661,11 +1892,13 @@ def main(argv: list[str] | None = None) -> int:
             fdir = cp.parent / 'frames_hd2d' if (cp.parent / 'frames_hd2d').is_dir() else None
             aid = wavs[0].stem if wavs else None
             clips.append((cp, fdir, aid))
+    elif args.studio in ('exchange', 'designer', 'motion', 'narrative') and not args.query:
+        glbs, clips, wavs, sprites, levels = [], [], [], [], []
     else:
         glbs, clips, wavs, sprites, levels = auto_collect_project_assets(proj, query=args.query)
 
     out_html = Path(args.out) if args.out else (proj / 'gdk_studio.html')
-    written = build_studio_html(proj, out_html, glbs, clips, wavs, sprites, levels=levels, initial_room=args.studio, title=args.title)
+    written = build_studio_html(proj, out_html, glbs, clips, wavs, sprites, levels=levels, initial_room=args.studio, title=args.title, workspace_id=args.workspace_id, animation_preview_model=args.animation_preview_model)
     summary = {
         'ok': True,
         'studio': args.studio,
