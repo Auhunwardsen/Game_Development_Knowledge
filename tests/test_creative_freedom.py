@@ -347,7 +347,11 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             self.assertIn('accent_missing_or_microscopic', bad_codes)
             self.assertIn('forbidden_cast_accent_bleed', bad_codes)
 
-            # Verify one-command preflight & ultra-low-token brief (< 650 chars)
+            # Verify one-command preflight (including real .glb audit) & ultra-low-token brief (< 650 chars)
+            with unittest.mock.patch.dict('os.environ', {'ONLY_KIND': 'prop'}), unittest.mock.patch.dict(
+                grade_interchange.FAULTS, {'prop': {}}
+            ):
+                make_interchange.main(d, 11)
             import action_forensics
             clip_p = d / 'cast.json'
             clip_p.write_text(json.dumps(action_forensics.scaffold_clip('projectile_spawn')), encoding='utf-8')
@@ -355,12 +359,14 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
                 name='Trial_Mage',
                 out_dir=d / 'pf_out',
                 render_path=good_png,
+                glb_path=d / 'prop.glb',
                 clip_path=clip_p,
                 forbid_black_outline=True,
                 outline_hex='#1B2540',
                 accent_hex='#F07A24',
             )
             self.assertTrue(pf['ok'], pf['next_fixes'])
+            self.assertGreater(pf['visual']['glb']['triangles'], 0)
             self.assertTrue(pathlib.Path(pf['outputs']['forensics_html']).is_file())
 
             brief_txt = gdk.format_brief(gdk.build_brief('Create a ranged mage projectile attack', root=ROOT))

@@ -18,8 +18,58 @@ if str(ROOT / 'tools') not in sys.path:
     sys.path.insert(0, str(ROOT / 'tools'))
 
 import action_forensics  # type: ignore
-import contact_sheet  # type: ignore
 import silhouette_gate  # type: ignore
+
+
+def build_frame_strip_sheet(frame_files: list[Path], out_png: Path, title: str) -> Path:
+    """Stitch numbered animation frames + a final 3-pose onion-skin composite panel in <25ms."""
+    from PIL import Image, ImageDraw
+    import numpy as np
+
+    imgs = [Image.open(fp).convert('RGBA') for fp in frame_files]
+    w, h = imgs[0].size
+
+    # Build 3-pose onion-skin composite from early / mid / impact frames
+    picks = [imgs[0], imgs[len(imgs) // 2], imgs[-2 if len(imgs) >= 3 else -1]]
+    tints = [(96, 165, 250, 0.34), (251, 146, 60, 0.52), (248, 250, 252, 0.90)]
+    onion = Image.new('RGBA', (w, h), (22, 27, 38, 255))
+    for im_p, (tr, tg, tb, op) in zip(picks, tints):
+        arr = np.asarray(im_p.resize((w, h), resample=Image.Resampling.NEAREST), dtype=np.float32).copy()
+        if op < 0.85:
+            arr[..., 0] = 0.45 * arr[..., 0] + 0.55 * tr
+            arr[..., 1] = 0.45 * arr[..., 1] + 0.55 * tg
+            arr[..., 2] = 0.45 * arr[..., 2] + 0.55 * tb
+        arr[..., 3] *= op
+        onion = Image.alpha_composite(onion, Image.fromarray(arr.astype(np.uint8), mode='RGBA'))
+
+    panels = [(fp.stem, im) for fp, im in zip(frame_files, imgs)] + [('onion_skin_3pose', onion)]
+    cols = min(4, len(panels))
+    rows = (len(panels) + cols - 1) // cols
+    pad, head_h = 10, 28
+    sheet = Image.new('RGBA', (pad + cols * (w + pad), head_h + rows * (h + 24 + pad)), (14, 18, 25, 255))
+    dr = ImageDraw.Draw(sheet)
+    dr.text((pad, 6), f'{title} · Sequence Strip & 3-Pose Onion-Skin', fill=(226, 232, 240))
+
+    yy, xx = np.indices((h, w))
+    chk_mask = ((yy // 14) + (xx // 14)) % 2 == 0
+    bg_arr = np.zeros((h, w, 4), dtype=np.uint8)
+    bg_arr[chk_mask] = (38, 44, 58, 255)
+    bg_arr[~chk_mask] = (48, 55, 72, 255)
+    checker = Image.fromarray(bg_arr, mode='RGBA')
+
+    for idx, (lbl, pim) in enumerate(panels):
+        r_i, c_i = divmod(idx, cols)
+        px = pad + c_i * (w + pad)
+        py = head_h + r_i * (h + 24 + pad)
+        pim_fit = pim.resize((w, h), resample=Image.Resampling.NEAREST)
+        cell = pim_fit if lbl == 'onion_skin_3pose' else Image.alpha_composite(checker, pim_fit)
+        sheet.paste(cell, (px, py))
+        dr.rectangle([px - 1, py - 1, px + w, py + h], outline=(64, 74, 90))
+        dr.text((px + 4, py + h + 4), f'{idx + 1}. {lbl}', fill=(148, 163, 184))
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    sheet.convert('RGB').save(out_png, format='PNG')
+    return out_png
 
 
 def run_preflight(
@@ -82,9 +132,8 @@ def run_preflight(
         frame_files = sorted(frames_dir.glob('*.png'))
         if frame_files:
             sheet_png = out_dir / f'{name}_contact_sheet.png'
-            rc = contact_sheet.main([*[str(p) for p in frame_files], '-o', str(sheet_png), '--cols', str(min(6, len(frame_files)))])
-            if rc == 0 and sheet_png.is_file():
-                outputs['contact_sheet'] = str(sheet_png)
+            build_frame_strip_sheet(frame_files, sheet_png, title=name)
+            outputs['contact_sheet'] = str(sheet_png)
 
     if clip_path is not None:
         clip_data = json.loads(clip_path.read_text(encoding='utf-8'))

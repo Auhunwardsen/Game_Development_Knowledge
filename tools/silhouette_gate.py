@@ -92,12 +92,42 @@ def srgb_to_linear_tuple(rgb: tuple[int, int, int]) -> tuple[float, float, float
     return (round(conv(rgb[0]), 4), round(conv(rgb[1]), 4), round(conv(rgb[2]), 4))
 
 
-def _color_match_mask(rgb: np.ndarray, fg: np.ndarray, target_rgb: tuple[int, int, int], tol: float = 62.0) -> np.ndarray:
+def _rgb_to_hsv_deg(arr_rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    f = arr_rgb.astype(np.float32) / 255.0
+    mx = np.max(f, axis=-1)
+    mn = np.min(f, axis=-1)
+    df = mx - mn
+    sat = np.where(mx > 1e-6, df / np.maximum(mx, 1e-6), 0.0)
+    hue = np.zeros_like(mx)
+    mask = df > 1e-6
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    rm = mask & (mx == r)
+    gm = mask & (~rm) & (mx == g)
+    bm = mask & (~rm) & (~gm)
+    hue[rm] = (60.0 * ((g[rm] - b[rm]) / df[rm])) % 360.0
+    hue[gm] = 60.0 * ((b[gm] - r[gm]) / df[gm] + 2.0)
+    hue[bm] = 60.0 * ((r[bm] - g[bm]) / df[bm] + 4.0)
+    return hue, sat, mx
+
+
+def _color_match_mask(
+    rgb: np.ndarray,
+    fg: np.ndarray,
+    target_rgb: tuple[int, int, int],
+    tol: float = 62.0,
+    strict_accent: bool = False,
+) -> np.ndarray:
     t = np.array(target_rgb, dtype=np.float32).reshape((1, 1, 3))
     diff = rgb.astype(np.float32) - t
-    # Perceptual weighted Euclidean RGB distance
     dist = np.sqrt(0.30 * (diff[..., 0] ** 2) + 0.59 * (diff[..., 1] ** 2) + 0.11 * (diff[..., 2] ** 2))
-    # Also allow lit/shaded variations of the hue when chroma matches strongly
+    if strict_accent:
+        p_h, p_s, p_v = _rgb_to_hsv_deg(rgb)
+        t_h_arr, t_s_arr, t_v_arr = _rgb_to_hsv_deg(np.array([[list(target_rgb)]], dtype=np.uint8))
+        t_h, t_s, t_v = float(t_h_arr[0, 0]), float(t_s_arr[0, 0]), float(t_v_arr[0, 0])
+        dh = np.abs(((p_h - t_h + 180.0) % 360.0) - 180.0)
+        # Distinguish vibrant cast accents (crimson/ember/mint) from shared bronze (#B07A35) & brown leather (#5A3B2A)
+        hsv_close = (dh <= 10.5) & (p_s >= max(0.68, t_s - 0.10)) & (p_v >= max(0.50, t_v - 0.22))
+        return fg & ((dist <= 26.0) | (hsv_close & (dist <= tol)))
     t_norm = t / max(1.0, float(np.linalg.norm(t)))
     px_norm = rgb.astype(np.float32) / np.maximum(1.0, np.linalg.norm(rgb.astype(np.float32), axis=-1, keepdims=True))
     cos_sim = np.sum(px_norm * t_norm, axis=-1)
@@ -129,20 +159,24 @@ def audit_glb_readonly(glb_path: Path, style_profile: str = 'pixel_hd2d') -> dic
         if any(abs(float(v) - 1.0) > 1e-3 for v in sc):
             bad_scales.append(f"{node.get('name', 'node')}:{sc}")
 
-    for mesh in parsed.meshes:
+    non_finite = False
+    for mesh in parsed.j.get('meshes', []):
         for prim in mesh.get('primitives', []):
             pos_acc = prim.get('attributes', {}).get('POSITION')
             if pos_acc is not None:
-                pts = parsed.read(pos_acc)
+                pts = parsed.acc(pos_acc)
                 vert_count += len(pts)
                 if len(pts):
                     arr = np.asarray(pts, dtype=np.float64)
-                    for axis in range(3):
-                        min_xyz[axis] = min(min_xyz[axis], float(arr[:, axis].min()))
-                        max_xyz[axis] = max(max_xyz[axis], float(arr[:, axis].max()))
+                    if not np.isfinite(arr).all():
+                        non_finite = True
+                    else:
+                        for axis in range(3):
+                            min_xyz[axis] = min(min_xyz[axis], float(arr[:, axis].min()))
+                            max_xyz[axis] = max(max_xyz[axis], float(arr[:, axis].max()))
             idx_acc = prim.get('indices')
             if idx_acc is not None:
-                tri_count += len(parsed.read(idx_acc)) // 3
+                tri_count += len(parsed.acc(idx_acc)) // 3
 
     dims = [round(max_xyz[i] - min_xyz[i], 4) if math.isfinite(min_xyz[i]) else 0.0 for i in range(3)]
     max_dim = max(dims) if dims else 0.0
@@ -165,6 +199,12 @@ def audit_glb_readonly(glb_path: Path, style_profile: str = 'pixel_hd2d') -> dic
     except Exception:
         pass
 
+    if non_finite:
+        tier1_fails.append({
+            'check': 'finite_numbers',
+            'actual': 'NaN or Inf vertex positions',
+            'expected': 'all finite floats',
+        })
     if bad_scales:
         tier1_fails.append({
             'check': 'scale_applied',
@@ -362,8 +402,7 @@ def analyze_visual(
     forbidden_mask = np.zeros((h, w), dtype=bool)
     for bad_hex in (forbid_accents or []):
         bad_rgb = parse_hex_rgb(bad_hex)
-        b_mask = _color_match_mask(rgb, fg, bad_rgb, tol=46.0)
-        # Exclude overlap if bad_hex happens to be close to bronze/lantern only when tight tol triggers
+        b_mask = _color_match_mask(rgb, fg, bad_rgb, tol=36.0, strict_accent=True)
         bad_pct = 100.0 * float(b_mask.sum()) / max(1, fg_count)
         forbidden_mask |= b_mask
         if bad_pct > 1.2:
