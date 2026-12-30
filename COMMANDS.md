@@ -311,3 +311,16 @@ git gdk studio --studio anim --out gdk_studio.html
 python -m unittest tests.test_studio_v24_workspace tests.test_studio_v24_view tests.test_studio_v24_timeline
 ```
 Use `--animation-preview-model EXACT_FILENAME` only when deliberately pairing one prop trace to one loaded model. Viewport previews use measured XY motion; native 3D animation is not inferred.
+### V25 studio shell, editors, export and asset sources
+```sh
+python tools/build_studio_v25.py            # rebuild Game_Knowledge_Studio_V25.html
+python -m unittest tests.test_studio_v25
+node tools/check_studio_wiring.js           # all modules/IDs/handlers wired in order
+node tools/validate_rig_export.js           # official glTF validator on the exports
+node tools/browser_smoke.js Game_Knowledge_Studio_V25.html --interact
+```
+Every editor room shares one docked workspace. Animation adds per-key easing and a
+`gdk-animation-clip/1` export; Motion Capture adds rig/bone editing and glTF export with
+rotation channels and a skin (auto-weighted from a chosen model mesh, or the joint-cube
+fallback); Model and Sound & Mix export tuned GLB/WAV in the browser; Narrative adds numeric
+variables; Asset Exchange records CC0/free sources. See docs/STUDIO_V25.md.

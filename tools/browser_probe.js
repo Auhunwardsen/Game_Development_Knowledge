@@ -1,0 +1,98 @@
+/* Probe computed layout of a studio room in headless Chrome.
+   Usage: node tools/browser_probe.js path/to/studio.html room */
+const { spawn } = require("node:child_process");
+const path = require("node:path");
+const fs = require("node:fs");
+const os = require("node:os");
+const CHROME =
+  process.env.GDK_CHROME ||
+  "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const [fileArg, room = "model"] = process.argv.slice(2);
+const file = path.resolve(fileArg || "Game_Knowledge_Studio_V25.html");
+const port = 9000 + Math.floor(Math.random() * 400);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "gdk-probe-"));
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-sandbox",
+    "--no-first-run",
+    `--user-data-dir=${profile}`,
+    `--remote-debugging-port=${port}`,
+    "--window-size=1440,1000",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function wsUrl() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const l = await (
+        await fetch(`http://127.0.0.1:${port}/json/list`)
+      ).json();
+      const p = l.find((t) => t.type === "page");
+      if (p) return p.webSocketDebuggerUrl;
+    } catch {}
+    await sleep(200);
+  }
+  throw new Error("no target");
+}
+(async () => {
+  try {
+    const ws = new WebSocket(await wsUrl());
+    await new Promise((res, rej) => {
+      ws.onopen = res;
+      ws.onerror = rej;
+    });
+    let id = 0;
+    const pending = new Map();
+    ws.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.id && pending.has(m.id)) {
+        pending.get(m.id)(m.result);
+        pending.delete(m.id);
+      }
+    };
+    const send = (method, params = {}) =>
+      new Promise((res) => {
+        const i = ++id;
+        pending.set(i, res);
+        ws.send(JSON.stringify({ id: i, method, params }));
+      });
+    await send("Page.enable");
+    await send("Emulation.setDeviceMetricsOverride", {
+      width: 1440,
+      height: 1000,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await send("Page.navigate", { url: "file:///" + file.replace(/\\/g, "/") });
+    await sleep(1500);
+    await send("Runtime.evaluate", {
+      expression: `document.getElementById('tab-${room}').click()`,
+    });
+    await sleep(900);
+    const expr = `(() => {
+      const r = document.getElementById('room-${room}');
+      const cs = getComputedStyle(r);
+      const kids = Array.from(r.children).map(c => ({cls: c.className, area: getComputedStyle(c).gridArea, disp: getComputedStyle(c).display, w: Math.round(c.getBoundingClientRect().width), h: Math.round(c.getBoundingClientRect().height)}));
+      return JSON.stringify({display: cs.display, cols: cs.gridTemplateColumns, areas: cs.gridTemplateAreas, active: r.className, kids});
+    })()`;
+    const res = await send("Runtime.evaluate", {
+      expression: expr,
+      returnByValue: true,
+    });
+    console.log(res.result.value);
+    ws.close();
+  } catch (e) {
+    console.log(JSON.stringify({ error: String(e) }));
+    process.exitCode = 1;
+  } finally {
+    chrome.kill();
+    try {
+      fs.rmSync(profile, { recursive: true, force: true });
+    } catch {}
+  }
+})();

@@ -1,4 +1,4 @@
-/* V25 binary export UI: tuned GLB from the Model room and tuned WAV from Sound & Mix.
+po /* V25 binary export UI: tuned GLB from the Model room and tuned WAV from Sound & Mix.
    Uses the embedded preview geometry and audio the studio already holds; no server call. */
 const GDKBinaryExportUI = (() => {
   'use strict';
