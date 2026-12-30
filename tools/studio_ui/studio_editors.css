@@ -1,0 +1,29 @@
+/* V25 editors: keyframe inspector, rig panel and engine export share one compact grammar. */
+.kf-editor,.kf-export{display:grid;gap:8px;min-width:0}
+.kf-toolbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.kf-toolbar button,.kf-toolbar .file-button{min-height:28px;padding:5px 8px;font-size:11px}
+.kf-field{display:grid;gap:4px;font-size:11px;color:var(--muted);margin:0}
+.kf-field input,.kf-field select{width:100%;min-width:0;font-size:12px;padding:6px 8px}
+#kfCurve{width:100%;height:120px!important;background:#141923;border:1px solid var(--border);border-radius:5px;display:block;cursor:crosshair;touch-action:none}
+#kfPills,#kfEnginePill{font-size:10px;color:var(--muted);overflow-wrap:anywhere;text-align:right}
+#kfStatus,#kfEngineStatus{font-size:11px;color:var(--muted);overflow-wrap:anywhere;min-height:1.2em}
+.kf-tracks{display:grid;gap:3px;margin-top:2px}
+.kf-track{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;padding:3px 4px;border-radius:4px}
+.kf-track:hover,.kf-track.sel{background:var(--panel2)}
+.kf-track-name{text-align:left;background:transparent!important;border-color:transparent!important;font-size:11px;padding:4px 5px;min-width:0;overflow-wrap:anywhere}
+.kf-track.sel .kf-track-name{color:#edf0ff}
+.kf-badge{font-size:10px;color:var(--muted)}
+.kf-add{font-size:10px;padding:3px 5px}
+.rig{display:grid;gap:6px}
+#rigPanel .ws-panel-body{display:grid;gap:8px}
+#rigPanel .sk-coords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#rigPanel .sk-coords label{font-size:11px;color:var(--muted);display:grid;gap:3px}
+#rigPanel .sk-coords input{width:100%;min-width:0}
+#rigPanel .ws-field{margin:0}
+#rigPanel .ws-camera-controls{gap:6px}
+#rigPanel .row{margin-top:4px}
+#rigPanel .pill{font-size:10px}
+#rigLog{margin:0;font-size:11px}
+@media(max-width:560px){
+ #kfCurve{height:100px!important}
+}

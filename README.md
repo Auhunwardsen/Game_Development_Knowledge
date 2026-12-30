@@ -170,3 +170,6 @@ Open [Game_Knowledge_Studio_V23.html](Game_Knowledge_Studio_V23.html) offline. A
 
 ### Studio V24 — animation workstation
 Open [Game_Knowledge_Studio_V24.html](Game_Knowledge_Studio_V24.html) offline. Restores horizontal workspace navigation and introduces the overview, enlarged orbit/planar motion editor, part outliner, inspector and synchronized timeline, retaining all V23 rooms. See [V24 release notes](docs/STUDIO_V24.md).
+
+### Studio V25 — workspace shell and rig/keyframe editors
+Open [Game_Knowledge_Studio_V25.html](Game_Knowledge_Studio_V25.html) offline. Every editor room shares one docked workspace; Animation adds an undoable keyframe editor with per-key easing and an engine-ready clip export, Motion Capture adds rig/bone editing plus glTF 2.0 export with rotation channels and an optional skin (validated by the official glTF validator) for Unreal Engine 5.9 and future engines, Model and Sound & Mix export tuned GLB/WAV files in the browser, Narrative adds numeric variables, and Asset Exchange records CC0/free asset sources. See [V25 release notes](docs/STUDIO_V25.md).

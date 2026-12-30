@@ -467,6 +467,8 @@ def _apply_studio_patch_unchecked(patch_path: Path, project_dir: Path) -> dict[s
                         for rk in ('hitbox_radius', 'hitbox_width'):
                             if rk in f[k]:
                                 f[k][rk] = round(float(f[k][rk]) * hs, 4)
+        if isinstance(edits.get('keys'), dict):
+            clip['keys'] = edits['keys']
         out_cp = Path(edits['out_path']) if edits.get('out_path') else cp
         out_cp.write_text(json.dumps(clip, indent=2), encoding='utf-8')
         applied.append(f'updated_clip:{out_cp.name}')
@@ -646,14 +648,17 @@ def build_studio_html(
     catalog = json.loads((ui_dir / 'catalog.json').read_text(encoding='utf-8'))
     theme = (ui_dir / 'theme.css').read_text(encoding='utf-8')
     exchange_html = (ui_dir / 'exchange.html').read_text(encoding='utf-8')
-    exchange_js = (ui_dir / 'media_pack.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'exchange.js').read_text(encoding='utf-8')
+    exchange_js = (ui_dir / 'media_pack.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'exchange.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'asset_sources.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'asset_sources_ui.js').read_text(encoding='utf-8')
     theme += (ui_dir / 'workspace.css').read_text(encoding='utf-8')
     theme += (ui_dir / 'interface.css').read_text(encoding='utf-8')
     theme += (ui_dir / 'production.css').read_text(encoding='utf-8') + (ui_dir / 'viewport.css').read_text(encoding='utf-8')
-    theme += (ui_dir / 'workbench.css').read_text(encoding='utf-8') + (ui_dir / 'narrative.css').read_text(encoding='utf-8') + (ui_dir / 'studio_v24.css').read_text(encoding='utf-8')
+    theme += (ui_dir / 'workbench.css').read_text(encoding='utf-8') + (ui_dir / 'narrative.css').read_text(encoding='utf-8') + (ui_dir / 'studio_v24.css').read_text(encoding='utf-8') + (ui_dir / 'studio_editors.css').read_text(encoding='utf-8') + (ui_dir / 'workspace_shell.css').read_text(encoding='utf-8')
     workspace_overview_html = (ui_dir / 'workspace_overview.html').read_text(encoding='utf-8')
     animation_workspace_html = (ui_dir / 'animation_workspace.html').read_text(encoding='utf-8')
     v24_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('animation_view_core.js','animation_timeline_core.js','animation_view_ui.js','animation_timeline_ui.js','workspace_overview.js'))
+    v25_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('keyframe_core.js','keyframe_ui.js','rig_export.js','rig_export_ui.js','binary_export.js','binary_export_ui.js','deeplink.js','deeplink_ui.js','workspace_shell.js'))
+    # V25 panels are appended inside each existing room without altering any prior element ID.
+    panel_html = lambda n: (ui_dir / n).read_text(encoding='utf-8')
     narrative_html = (ui_dir / 'narrative.html').read_text(encoding='utf-8')
     narrative_js = '\n'.join((ui_dir / n).read_text(encoding='utf-8') for n in ('narrative_core.js','narrative_ui.js'))
     workbench_html = (ui_dir / 'workbench.html').read_text(encoding='utf-8')
@@ -667,7 +672,9 @@ def build_studio_html(
     interface_js = (ui_dir / 'interface.js').read_text(encoding='utf-8')
     designer_html = (ui_dir / 'designer.html').read_text(encoding='utf-8')
     designer_js = (ui_dir / 'layout_contract.js').read_text(encoding='utf-8') + '\n' + (ui_dir / 'designer.js').read_text(encoding='utf-8')
+    rig_panel_html = (ui_dir / 'rig_panel.html').read_text(encoding='utf-8')
     motion_html = (ui_dir / 'motion.html').read_text(encoding='utf-8').replace('</section>', (ui_dir / 'skeleton.html').read_text(encoding='utf-8') + '</section>', 1)
+    motion_html = motion_html.replace('</section>', rig_panel_html + '</section>', 1)
     motion_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('motion_gltf.js', 'skeleton_core.js', 'skeleton_gltf.js', 'motion.js', 'skeleton_ui.js'))
     audio_match_html = (ui_dir / 'audio_match.html').read_text(encoding='utf-8')
     audio_match_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('audio_match_core.js','audio_match_ui.js'))
@@ -756,8 +763,9 @@ def build_studio_html(
 {animation_workspace_html}
 
 <!-- ROOM 2: 3D MODEL & SUB-PART STUDIO -->
-<section id="room-model" class="room two-col">
-  <div class="card model-workspace">
+<section id="room-model" class="room two-col ws-room ws-no-timeline">
+  <div class="ws-heading"><div><h1>3D Model &amp; Parts</h1><p>Inspect geometry, materials and sub-parts, then tune each part for your agent patch.</p></div></div>
+  <div class="card model-workspace ws-stage">
     <div class="model-toolbar">
       <label class="model-picker">Model <select id="modelSelect" onchange="selectModel(this.value)"></select></label>
       <label class="model-detail">Detail <select id="modelQuality" aria-label="Viewport detail"><option value="low">Eco</option><option value="standard" selected>Balanced</option><option value="high">High</option></select></label><div class="model-segment" aria-label="Preview renderer"><button id="viewGeometry" aria-pressed="true">Geometry</button><button id="viewMaterial" aria-pressed="false">Material</button></div>
@@ -786,7 +794,7 @@ def build_studio_html(
     </div>
     <p class="model-hints">Drag to orbit · wheel/pinch zoom · Shift-drag or Pan · F to fit</p><p id="modelAlert" role="status" class="muted" hidden></p><div class="model-stage-status"><span id="modelViewStatus" role="status">Open the model workspace.</span><span id="prodGPUStatus" role="status" hidden></span></div>
   </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="card ws-inspector" style="display:flex;flex-direction:column;gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <strong>Sub-Part Outliner (<span id="partCountLbl">0</span> parts)</strong>
       <div>
@@ -802,23 +810,27 @@ def build_studio_html(
       <label class="slider">Offset dY/Depth (m) <input id="slPDy" type="range" min="-0.4" max="0.4" step="0.01" value="0" oninput="tunePart()"><span id="vPDy">0.00</span></label>
       <label class="slider">Offset dZ/Up (m) <input id="slPDz" type="range" min="-0.4" max="0.4" step="0.01" value="0" oninput="tunePart()"><span id="vPDz">0.00</span></label>
       <div class="row"><input id="partNote" type="text" placeholder="Agent fine-tune instruction for this part..." style="flex:1" oninput="tunePart()"></div>
+      <div class="row"><button id="modelExportGlb" type="button" class="btn-primary">Export tuned GLB</button><span id="modelExportStatus" role="status" class="muted"></span></div>
     </div>
   </div>
 </section>
 
 <!-- ROOM 3: SOUND & SYNC STUDIO -->
-<section id="room-audio" class="room two-col">
-  <div class="card">
+<section id="room-audio" class="room two-col ws-room ws-no-timeline">
+  <div class="ws-heading"><div><h1>Sound &amp; Mix</h1><p>Inspect waveform forensics and tune gain, trim, pitch and shelf for the agent patch.</p></div></div>
+  <div class="card ws-stage">
     <div class="row" style="margin-top:0;justify-content:space-between">
       <div>Audio Asset: <select id="audioSelect" onchange="selectAudio(this.value)"></select></div>
       <div style="display:flex;gap:6px">
         <button class="btn-primary" onclick="playTunedAudio()">Play Live WebAudio Preview</button>
+        <button id="audioExportWav" type="button">Export tuned WAV</button>
       </div>
     </div>
     <canvas id="audioCanvas" width="820" height="280" style="height:260px;margin-top:8px"></canvas>
     <div id="audioMetrics" class="row" style="color:var(--muted)"></div>
+    <div id="audioExportStatus" role="status" class="muted"></div>
   </div>
-  <div class="card">
+  <div class="card ws-inspector">
     <strong>Real-Time WebAudio Fine-Tuning Rack</strong>
     <label class="slider">Gain Trim (dB) <input id="slAGain" type="range" min="-18" max="26" step="0.5" value="0" oninput="tuneAudio()"><span id="vAGain">0.0 dB</span></label>
     <label class="slider">Trim Leading (ms) <input id="slATrimS" type="range" min="0" max="250" step="1" value="0" oninput="tuneAudio()"><span id="vATrimS">0 ms</span></label>
@@ -834,8 +846,9 @@ def build_studio_html(
 </section>
 
 <!-- ROOM 4: SPRITE, SILHOUETTE & PALETTE LOUPE -->
-<section id="room-sprite" class="room two-col">
-  <div class="card">
+<section id="room-sprite" class="room two-col ws-room ws-no-timeline">
+  <div class="ws-heading"><div><h1>Sprite &amp; Palette</h1><p>Inspect silhouettes, outline isolation and exact palette matches for each sprite or render.</p></div></div>
+  <div class="card ws-stage">
     <div class="row" style="margin-top:0;justify-content:space-between">
       <div>Sprite / Render: <select id="spriteSelect" onchange="selectSprite(this.value)"></select></div>
       <div>
@@ -853,7 +866,7 @@ def build_studio_html(
     </div>
     <canvas id="spriteCanvas" width="760" height="420" style="height:410px;margin-top:8px;cursor:crosshair"></canvas>
   </div>
-  <div class="card">
+  <div class="card ws-inspector">
     <strong>STYLE_GUIDE.md Official Swatches &amp; Live Eyedropper</strong>
     <div id="paletteBar" class="row" style="margin:8px 0 12px"></div>
     <div id="eyedropReadout" style="padding:10px;background:#0d121b;border:1px solid var(--border);border-radius:7px">
@@ -866,15 +879,16 @@ def build_studio_html(
 </section>
 
 <!-- ROOM 5: LIGHTING, SHADER & VFX STUDIO -->
-<section id="room-lighting" class="room two-col">
-  <div class="card">
+<section id="room-lighting" class="room two-col ws-room ws-no-timeline">
+  <div class="ws-heading"><div><h1>Lighting &amp; VFX</h1><p>Preview key/fill lighting, outline and VFX radius on the selected mesh.</p></div></div>
+  <div class="card ws-stage">
     <div class="row" style="margin-top:0;justify-content:space-between">
       <strong>Live Key/Fill Lighting, Outline &amp; VFX Pulse Preview</strong>
       <div>Target Mesh: <select id="litModelSelect" onchange="drawLighting()"></select></div>
     </div>
     <canvas id="litCanvas" width="800" height="420" style="height:400px;margin-top:8px"></canvas>
   </div>
-  <div class="card">
+  <div class="card ws-inspector">
     <strong>Lighting, Rim/Outline &amp; VFX Curve Controls</strong>
     <label class="slider">Key Light Azimuth <input id="slLAz" type="range" min="-180" max="180" value="-135" oninput="tuneLighting()"><span id="vLAz">-135°</span></label>
     <label class="slider">Key Light Elevation <input id="slLEl" type="range" min="-20" max="85" value="42" oninput="tuneLighting()"><span id="vLEl">42°</span></label>
@@ -890,15 +904,16 @@ def build_studio_html(
 </section>
 
 <!-- ROOM 6: LEVEL, ARENA & CAMERA LAYOUT STUDIO -->
-<section id="room-level" class="room two-col">
-  <div class="card">
+<section id="room-level" class="room two-col ws-room ws-no-timeline">
+  <div class="ws-heading"><div><h1>Level &amp; Arena</h1><p>Drag stage actors on the spatial grid and tune the camera field of view.</p></div></div>
+  <div class="card ws-stage">
     <div class="row" style="margin-top:0;justify-content:space-between">
       <div>Stage / Level JSON: <select id="lvlSelect" onchange="selectLevel(this.value)"></select></div>
       <div style="color:var(--muted);font-size:12px">Click &amp; drag any marker on the spatial grid to reposition spawns &amp; props</div>
     </div>
     <canvas id="lvlCanvas" width="820" height="420" style="height:400px;margin-top:8px;cursor:pointer"></canvas>
   </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="card ws-inspector" style="display:flex;flex-direction:column;gap:10px">
     <div>
       <strong>Camera &amp; Stage Controls</strong>
       <label class="slider">Camera FOV (deg) <input id="slCamFov" type="range" min="20" max="95" value="46" oninput="tuneLevelCam()"><span id="vCamFov">46°</span></label>
@@ -930,7 +945,19 @@ def build_studio_html(
 const STUDIO = {payload};
 const PATCH = {{ project: STUDIO.project, clips: {{}}, models: {{}}, audio: {{}}, sprites: {{}}, lighting: {{}}, levels: {{}} }};
 
+function foldKeyframes() {{
+  // Authored keyframes travel inside the existing clips section: clips.<file>.keys.
+  const kf = PATCH.keyframes || {{}};
+  for (const file of Object.keys(kf)) {{
+    const rec = PATCH.clips[file] = PATCH.clips[file] || {{}};
+    if (Object.keys(kf[file] || {{}}).length) rec.keys = kf[file];
+    else if (rec.keys) delete rec.keys;
+  }}
+  delete PATCH.keyframes;
+}}
+
 function updatePatchUI() {{
+  foldKeyframes();
   const clean = {{ project: PATCH.project }};
   ['clips','models','audio','sprites','lighting','levels'].forEach(k => {{ if (Object.keys(PATCH[k]).length) clean[k] = PATCH[k]; }});
   const txt = JSON.stringify(clean);
@@ -1812,6 +1839,7 @@ if (STUDIO.initial_room && document.getElementById('tab-' + STUDIO.initial_room)
 {workbench_js}
 {narrative_js}
 {v24_js}
+{v25_js}
 </script>
 </body>
 </html>

@@ -41,6 +41,7 @@ class StudioExchange(unittest.TestCase):
             self.assertNotIn('innerHTML',script)
             self.assertIn('crypto.subtle.digest',script)
             self.assertIn('viewport',html)
+    @unittest.skipIf(sys.platform == 'win32', '<script> is not a legal directory name on Windows')
     def test_script_escaped_project_name(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td)/'<script>';root.mkdir()

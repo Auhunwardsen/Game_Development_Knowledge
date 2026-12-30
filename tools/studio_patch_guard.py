@@ -66,6 +66,16 @@ def apply_checked(patch_path, project_dir, apply_unchecked, model_preview):
                             num(v,.01,10,k)
                         elif k in {'release','contact','sfx_frame','telegraph_start','start','active_start','active_end','end'}:
                             if v is not None:num(v,0,len(frames)-1,k,True)
+                        elif k=='keys':
+                            if not isinstance(v,dict) or len(v)>16:fail('Invalid clip keys edit')
+                            allowed_tracks={'object_x','object_y','tip_x','tip_y','com_x','com_y','source_x','source_y'}
+                            for tid,mapv in v.items():
+                                if tid not in allowed_tracks:fail('Unknown keyframe track: '+str(tid))
+                                if not isinstance(mapv,dict) or len(mapv)>200:fail('Invalid keyframe track: '+str(tid))
+                                for fk,fv in mapv.items():
+                                    if not isinstance(fk,str) or not fk.isdigit():fail('Keyframe frame must be a non-negative integer')
+                                    num(fv,-10000,10000,'keyframe value',)
+                                    num(int(fk),0,len(frames)-1,'keyframe frame',True)
                         else:fail('Unknown clip edit: '+k)
                 elif section=='audio':
                     import wave

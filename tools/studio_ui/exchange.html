@@ -1,6 +1,6 @@
 <section id="room-exchange" class="room exchange-room">
-  <div class="exchange-heading"><div><div class="eyebrow">GAME KNOWLEDGE / ASSET WORKSPACE</div><h1>Asset Exchange</h1><p>Discover, inspect and move game assets between your tools.</p></div><button class="btn-primary" id="exExport">Export inventory</button></div>
-  <div class="exchange-stats"><div><small>Curated resources</small><strong id="exSources">0</strong></div><div><small>Local assets</small><strong id="exCount">0</strong></div><div><small>Session storage</small><strong id="exSize">0 KB</strong></div></div>
+  <div class="exchange-heading ws-heading"><div><div class="eyebrow">GAME KNOWLEDGE / ASSET WORKSPACE</div><h1>Asset Exchange</h1><p>Discover, inspect and move game assets between your tools.</p></div><button class="btn-primary" id="exExport">Export inventory</button></div>
+  <div class="exchange-stats ws-metrics"><div><small>Curated resources</small><strong id="exSources">0</strong></div><div><small>Local assets</small><strong id="exCount">0</strong></div><div><small>Session storage</small><strong id="exSize">0 KB</strong></div></div>
   <div class="exchange-grid">
     <div class="card catalog-panel"><div class="section-head"><div><h2>Resource library</h2><p>Source pages · check individual rights</p></div></div>
       <div class="exchange-filters"><input id="exSearch" type="text" placeholder="Search assets, providers, formats…" aria-label="Search resources"><select id="exCategory" aria-label="Filter category"><option value="">All categories</option></select></div><div id="exCatalog" class="source-grid"></div>
@@ -14,4 +14,16 @@
       <div class="row"><button id="exOriginal" class="btn-primary">Export original</button><button id="exRemove">Remove</button></div><div id="exConvert" class="row" hidden><select id="exFormat" aria-label="Image export format"><option>PNG</option><option>JPEG</option><option>WEBP</option></select><button id="exConvertButton">Convert image</button></div><div id="exAudioConvert" class="row" hidden><button id="exWav">Convert to PCM WAV</button></div></div>
     </div>
   </div>
+  <!-- V25 CC0 / free-source connectivity: record the provider and license per asset; never downloads. -->
+  <aside class="card ws-inspector" id="exSourcesPanel" aria-labelledby="exSourceTitle">
+    <div class="ws-panel-head"><h2 id="exSourceTitle">Asset sources</h2><span class="pill">CC0 / free</span></div>
+    <div class="ws-panel-body" id="exSourceBody">
+      <label class="ws-field">Provider kind <select id="exSourceKind"><option value="cc0">CC0 / public domain</option><option value="free">Free / permissive</option><option value="local">Local / original</option></select></label>
+      <label class="ws-field">Provider name <input id="exProvider" type="text" maxlength="80" placeholder="e.g. Poly Haven, Kenney, Poly Pizza"></label>
+      <label class="ws-field">Source URL <input id="exProviderUrl" type="text" maxlength="300" placeholder="https://…"></label>
+      <div class="row"><button id="exSourceAdd" type="button">Record source</button><button id="exSourceCopy" type="button">Copy source list</button></div>
+      <p id="exSourceNote" class="muted">Records which provider and license each local file came from. The studio never downloads or fabricates a license; verify each provider page.</p>
+      <div id="exSourceList" class="asset-list"></div>
+    </div>
+  </aside>
 </section>
