@@ -213,5 +213,160 @@ class NonRestrictiveCreativityTierTests(unittest.TestCase):
         self.assertEqual(missing_ship, skill_gate.TIER_2_CRAFT_STANDARDS)
 
 
+class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
+    def test_all_archetypes_and_motion_styles_scaffold_cleanly(self):
+        import action_forensics
+
+        for arch in action_forensics.ARCHETYPES:
+            for mstyle in action_forensics.MOTION_STYLES:
+                clip = action_forensics.scaffold_clip(arch, motion_style=mstyle, fps=24.0, height_m=1.65)
+                rep = action_forensics.analyze_clip(clip)
+                self.assertTrue(rep['ok'], (arch, mstyle, rep['tier1_failures']))
+                self.assertEqual(rep['tier1_failures'], [])
+
+    def test_style_freedom_air_stall_passes_stepped_hd2d_but_flags_grounded_heavy(self):
+        import action_forensics
+
+        clip = action_forensics.scaffold_clip('dash_transform', motion_style='stepped_hd2d_anime')
+        clip['air_stall_windows'] = [[6, 12]]
+        for k in range(6, 13):
+            clip['frames'][k]['com'][2] = 1.28
+        rep_anime = action_forensics.analyze_clip(clip, motion_style='stepped_hd2d_anime')
+        self.assertTrue(rep_anime['ok'], rep_anime['tier1_failures'])
+
+        rep_heavy = action_forensics.analyze_clip(clip, motion_style='grounded_heavy')
+        codes = {it['code'] for it in rep_heavy['tier1_failures']}
+        self.assertIn('airborne_gravity_violation', codes)
+
+    def test_broken_twins_emit_fix_recipes_and_autofix_repairs_mechanical_faults(self):
+        import action_forensics
+
+        clip = action_forensics.scaffold_clip('melee_coupled', motion_style='grounded_heavy')
+        # Inject mechanical faults: grip desync, premature damage cue, planted foot slip, dead freeze, cancel phantom hit, IK flip, BVH overlap
+        clip['frames'][5]['object'] = [0.95, 0.40, 1.50]
+        clip['cues']['damage']['frame'] = 3
+        for k in range(4, 10):
+            clip['frames'][k]['feet']['L']['at'][0] += 0.14
+        frozen_tip = list(clip['frames'][12]['tip'])
+        for k in range(12, 24):
+            clip['frames'][k]['tip'] = list(frozen_tip)
+        clip['cancel_trace'] = {
+            'cancel_frame': 6,
+            'frames': [{'active_hitbox': idx == 9} for idx in range(12)],
+        }
+        clip['frames'][7]['joints'] = {'elbow_R': [[0.0, 0.0, 1.2], [0.2, 0.15, 1.0], [0.4, 0.0, 1.0]]}
+        clip['frames'][8]['joints'] = {'elbow_R': [[0.0, 0.0, 1.2], [0.2, -0.18, 1.0], [0.4, 0.0, 1.0]]}
+        clip['frames'][9]['bvh_overlaps'] = [{'pair': 'weapon+cloak', 'count': 18, 'depth_m': 0.035}]
+
+        broken_rep = action_forensics.analyze_clip(clip)
+        self.assertFalse(broken_rep['ok'])
+        broken_codes = {it['code'] for it in broken_rep['tier1_failures']}
+        for expected in (
+            'melee_grip_desync',
+            'damage_before_contact',
+            'planted_foot_slip',
+            'post_hit_dead_freeze',
+            'cancel_phantom_hit',
+            'ik_pole_flip',
+            'bvh_mesh_intersection',
+        ):
+            self.assertIn(expected, broken_codes)
+        for it in broken_rep['tier1_failures']:
+            self.assertTrue(it.get('fix_recipe'))
+
+        # Remove non-mechanical rig/mesh records and verify --autofix repairs the rest cleanly
+        for f in clip['frames']:
+            f.pop('joints', None)
+            f.pop('bvh_overlaps', None)
+        repaired, applied = action_forensics.autofix_clip(clip)
+        self.assertTrue(len(applied) >= 4, applied)
+        fixed_rep = action_forensics.analyze_clip(repaired)
+        self.assertTrue(fixed_rep['ok'], fixed_rep['tier1_failures'])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            html_p = action_forensics.render_html_report(repaired, fixed_rep, pathlib.Path(tmp) / 'scrubber.html')
+            self.assertTrue(html_p.is_file())
+            self.assertIn('Kinematics Sparklines', html_p.read_text(encoding='utf-8'))
+
+    def test_silhouette_gate_and_minimum_token_orchestration(self):
+        from PIL import Image, ImageDraw
+        import agent_preflight
+        import silhouette_gate
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        import gdk
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            # Build articulated HD-2D cutout with #1B2540 dark-blue outline, #F07A24 ember sash, and upper-left key light
+            im = Image.new('RGBA', (160, 180), (0, 0, 0, 0))
+            dr = ImageDraw.Draw(im)
+            # Articulated silhouette: hood, extended casting arm + bell, narrow waist, wide flared bell-curve hem
+            dr.polygon([(78, 22), (96, 36), (88, 56), (68, 56), (64, 36)], fill=(68, 78, 104, 255), outline=(27, 37, 64, 255))
+            dr.polygon([(66, 56), (92, 56), (114, 152), (44, 152)], fill=(42, 52, 78, 255), outline=(27, 37, 64, 255))
+            dr.polygon([(44, 64), (68, 60), (66, 76), (30, 84)], fill=(176, 122, 53, 255), outline=(27, 37, 64, 255))
+            # Upper-left warm key light patch & exclusive #F07A24 ember sash
+            dr.polygon([(52, 58), (78, 58), (74, 102), (48, 102)], fill=(112, 124, 152, 255))
+            dr.polygon([(64, 92), (94, 96), (90, 112), (60, 106)], fill=(240, 122, 36, 255))
+            good_png = d / 'good_mage.png'
+            im.save(good_png)
+
+            rep_ok = silhouette_gate.analyze_visual(
+                good_png,
+                visual_style='pixel_hd2d',
+                forbid_black_outline=True,
+                outline_hex='#1B2540',
+                accent_hex='#F07A24',
+                forbid_accents=['#C2263A', '#5FE3B5'],
+                key_light='upper_left',
+                proof_out=d / 'good_proof.png',
+            )
+            self.assertTrue(rep_ok['ok'], rep_ok['tier1_failures'])
+            self.assertTrue((d / 'good_proof.png').is_file())
+
+            # Broken twin: pure #000000 outline + undifferentiated box + bled #C2263A accent + missing #F07A24
+            bad = Image.new('RGBA', (160, 180), (0, 0, 0, 0))
+            bdr = ImageDraw.Draw(bad)
+            bdr.rectangle([45, 30, 115, 150], fill=(40, 46, 62, 255), outline=(0, 0, 0, 255), width=3)
+            bdr.rectangle([60, 80, 95, 105], fill=(194, 38, 58, 255))
+            bad_png = d / 'bad_mage.png'
+            bad.save(bad_png)
+
+            rep_bad = silhouette_gate.analyze_visual(
+                bad_png,
+                visual_style='pixel_hd2d',
+                forbid_black_outline=True,
+                outline_hex='#1B2540',
+                accent_hex='#F07A24',
+                forbid_accents=['#C2263A'],
+                key_light='any',
+            )
+            self.assertFalse(rep_bad['ok'])
+            bad_codes = {it['code'] for it in rep_bad['tier1_failures']}
+            self.assertIn('forbidden_pure_black_outline', bad_codes)
+            self.assertIn('accent_missing_or_microscopic', bad_codes)
+            self.assertIn('forbidden_cast_accent_bleed', bad_codes)
+
+            # Verify one-command preflight & ultra-low-token brief (< 650 chars)
+            import action_forensics
+            clip_p = d / 'cast.json'
+            clip_p.write_text(json.dumps(action_forensics.scaffold_clip('projectile_spawn')), encoding='utf-8')
+            pf = agent_preflight.run_preflight(
+                name='Trial_Mage',
+                out_dir=d / 'pf_out',
+                render_path=good_png,
+                clip_path=clip_p,
+                forbid_black_outline=True,
+                outline_hex='#1B2540',
+                accent_hex='#F07A24',
+            )
+            self.assertTrue(pf['ok'], pf['next_fixes'])
+            self.assertTrue(pathlib.Path(pf['outputs']['forensics_html']).is_file())
+
+            brief_txt = gdk.format_brief(gdk.build_brief('Create a ranged mage projectile attack', root=ROOT))
+            self.assertLess(len(brief_txt), 650)
+            self.assertIn('VERIFY: git gdk preflight', brief_txt)
+
+
 if __name__ == '__main__':
     unittest.main()
