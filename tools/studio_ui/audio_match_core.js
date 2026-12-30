@@ -30,7 +30,14 @@ function audit(event,candidate,asset=null,heard=false){
   if(m.sample_rate!==48000||m.channels!==1)review.push('3D cue is not mono 48 kHz');
   if(m.dc_offset>=.005)fails.push('DC offset exceeds limit');
   if(event.mode!=='loop'&&m.tail_relative_db> -40)fails.push('Tail may click');
-  if(event.mode==='loop')review.push('Loop seam and phase continuity require a separate loop test');
+  if(event.mode==='loop'){
+   /* A real loop seam test when the caller supplies it; otherwise the deferred note stays. */
+   if(candidate.seam&&typeof candidate.seam==='object'&&candidate.seam.status){
+    if(candidate.seam.status==='FAIL'){fails.push('Loop seam fails: '+(candidate.seam.failures||[]).join('; '));}
+    else if(candidate.seam.status==='REVIEW'){review.push('Loop seam needs audition: '+(candidate.seam.review||[]).join('; '));}
+    else pass.push('Loop seam measured ('+((candidate.seam.seam_relative||0)*100).toFixed(1)+'% of peak)');
+   } else review.push('Loop seam and phase continuity require a separate loop test');
+  }
  }
  if(candidate.preview_quality===true)review.push('Lossy public preview source; replace with original recording for final master if available');
  if(!heard)review.push('Human listening approval pending');

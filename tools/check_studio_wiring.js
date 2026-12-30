@@ -63,6 +63,7 @@ function need(mod, keys) {
 need('keyframe_core.js', ['setKey', 'setEase', 'linear', 'exportKeys', 'exportClip', 'bake', 'applyKeys']);
 need('rig_export.js', ['skeletonGltf', 'rigReport', 'keyframeGltf', 'applyJointEdit', 'removeJoint', 'addJoint']);
 need('binary_export.js', ['encodeWav', 'parseWav', 'tuneAudio', 'exportTunedWav', 'exportTunedGlb']);
+need('audio_seam_core.js', ['analyze']);
 need('narrative_core.js', ['validate', 'audit', 'begin', 'step', 'available', 'sample']);
 need('asset_sources.js', ['add', 'forFile', 'toText', 'demo']);
 need('deeplink.js', ['build', 'parse', 'hash', 'selftest']);

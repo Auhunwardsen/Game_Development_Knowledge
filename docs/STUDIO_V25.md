@@ -51,9 +51,13 @@ Capture from viewers into editors. It keeps every prior room, element ID and pat
 - **Narrative numeric variables (`narrative_core.js`).** Named variables with an initial
   value, choice conditions (`when`) and additive changes (`set`), alongside monotonic facts.
   Bounded state exploration cap raised to 16,384; truncation still reports `UNCHECKED`.
+- **Loop-seam audio test (`audio_seam_core.js`).** A looping sound cue now gets a measured
+  seam/phase-continuity check (seam jump vs peak, slope reversal, head/tail RMS) from the
+  embedded audio, filling the check the sound-match audit previously deferred to a note.
+  Without a seam supplied, the deferred note remains.
 - **Integration checks.** `tools/check_studio_wiring.js` verifies every module, new element
   ID and handler is present and loaded in order; `tools/validate_rig_export.js` runs the glTF
-  validator over the three export modes.
+  validator over the four export modes.
 
 ## Constraints kept
 

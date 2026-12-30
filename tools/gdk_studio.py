@@ -677,7 +677,7 @@ def build_studio_html(
     motion_html = motion_html.replace('</section>', rig_panel_html + '</section>', 1)
     motion_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('motion_gltf.js', 'skeleton_core.js', 'skeleton_gltf.js', 'motion.js', 'skeleton_ui.js'))
     audio_match_html = (ui_dir / 'audio_match.html').read_text(encoding='utf-8')
-    audio_match_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('audio_match_core.js','audio_match_ui.js'))
+    audio_match_js = '\n'.join((ui_dir / name).read_text(encoding='utf-8') for name in ('audio_seam_core.js', 'audio_match_core.js','audio_match_ui.js'))
     motion_sample = json.loads((ui_dir / 'motion_sample.json').read_text(encoding='utf-8'))
     studio_title = title or f'{project_dir.name} · GDK Studio Hub'
     payload = json.dumps({

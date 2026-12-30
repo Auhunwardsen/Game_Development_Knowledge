@@ -234,6 +234,34 @@ console.log('ok');
 """)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_audio_loop_seam_test(self):
+        r = node("""
+const S=require('./tools/studio_ui/audio_seam_core.js'),A=require('assert');
+const n=4800,sr=48000;const sine=Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*3*i/n)*0.8);
+const clean=S.analyze(sine,sr);A.equal(clean.status,'PASS');A(clean.seam_relative<0.05);
+const clicky=sine.slice();clicky[0]=0.9;clicky[n-1]=-0.9;
+const bad=S.analyze(clicky,sr);A.equal(bad.status,'FAIL');
+A.throws(()=>S.analyze([1,2,3],sr));A.throws(()=>S.analyze(sine,0));
+console.log('ok');
+""")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_audio_match_uses_seam(self):
+        r = node("""
+const M=require('./tools/studio_ui/audio_match_core.js'),A=require('assert');
+const ev={id:'e',name:'Loop vent',action:'ambient',material:'metal',surface:'indoor',mode:'loop',duration_s:2,sync_tolerance_ms:100,target_lufs:-18};
+const c={id:'c',name:'vent',action:'ambient',material:'metal',surface:'indoor',mode:'loop',license:'CC0-1.0',source:'https://x',file:'a.wav',sha256:'a'.repeat(64),metrics:{duration_s:2,true_peak_dbtp:-2,lufs:-18,onset_ms:0,dc_offset:0.001,sample_rate:48000,channels:1,tail_relative_db:-50}};
+const assets={sha256:'a'.repeat(64),metrics:c.metrics};
+const noSeam=M.audit(ev,JSON.parse(JSON.stringify(c)),assets,false);
+A(noSeam.review.some(x=>x.includes('separate loop test')));
+const pass=JSON.parse(JSON.stringify(c));pass.seam={status:'PASS',seam_relative:0.01};
+const rp=M.audit(ev,pass,assets,false);A(rp.passed.some(x=>x.startsWith('Loop seam measured')));
+const fail=JSON.parse(JSON.stringify(c));fail.seam={status:'FAIL',failures:['Seam jump is extreme vs peak']};
+A.equal(M.audit(ev,fail,assets,false).status,'REJECT');
+console.log('ok');
+""")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_binary_export_wav_and_glb(self):
         r = node("""
 const B=require('./tools/studio_ui/binary_export.js'),A=require('assert');
