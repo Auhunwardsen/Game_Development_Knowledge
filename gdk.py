@@ -98,15 +98,19 @@ def start(root,link,args):
     audit=folder/'audit.json'
     s.dump(audit,dict(project=root.name,made_by=args.maker,tree_version=version,
                       verdicts={},new_aspects='',task_id=key))
-    print(pack)
-    print(coordinator.render(plan))
+    if getattr(args, 'compact', False):
+        print(format_brief(build_brief(task, root=root, link=link, roles=roles)))
+    else:
+        print(pack)
+        print(coordinator.render(plan))
     print('Task',key,'| roles',', '.join(roles))
     print('Guides:',', '.join(dict.fromkeys(GUIDES.get(r,'game-specialist') for r in roles)))
-    print('Target budgets:',limits or 'unspecified')
-    if visual or args.milestone:
-        print('Delivery requires a confirmed style, explicit VRAM target, motion telemetry and human approval.')
-        if link['style']=='unspecified' or 'vram_mib' not in limits:
-            print('Configure style and VRAM, then start a new task before production.')
+    if not getattr(args, 'compact', False):
+        print('Target budgets:',limits or 'unspecified')
+        if visual or args.milestone:
+            print('Delivery requires a confirmed style, explicit VRAM target, motion telemetry and human approval.')
+            if link['style']=='unspecified' or 'vram_mib' not in limits:
+                print('Configure style and VRAM, then start a new task before production.')
     print('Audit:',audit,'| scope:',scope or ('all skills' if args.milestone else 'unresolved'))
     if gap:
         print('Possible skill gap recorded privately. Review with git gdk gap',key)
@@ -250,7 +254,80 @@ def sync_all(prune_missing=False):
         print(f'  SKIPPED {path}: {reason}')
 
 
+PASSTHROUGH_TOOLS = {
+    'forensics': ('tools/action_forensics.py', ()),
+    'silhouette': ('tools/silhouette_gate.py', ()),
+    'contact-sheet': ('tools/contact_sheet.py', ()),
+    'preflight': ('tools/agent_preflight.py', ()),
+    'inspect': ('tools/asset_inspector.py', ('inspect',)),
+    'locate': ('tools/asset_inspector.py', ('locate',)),
+    'studio': ('tools/gdk_studio.py', ()),
+    'creator': ('tools/gdk_creator.py', ()),
+}
+
+
+def build_brief(request, root=None, link=None, roles=None):
+    from harness import context, tool_registry
+    base = root if root is not None else Path.cwd()
+    if link is None:
+        try:
+            link = s.linked(base)
+        except Exception:
+            link = None
+    chosen_roles = roles or route(request, link['roles'] if link else ['gameplay'])
+    profile = link.get('profile') if link else None
+    engine = ('unreal' if link['engine'] == 'ue5' else link['engine']) if link else None
+    idx = context.Index()
+    tree = s.read(s.ROOT / 'training/suite/tree.json')
+    nodes = {n['id']: n for n in tree['nodes']}
+    top_ids = context.select(context.everyday(idx) or idx, request, context.weights(), nodes, profile, 3)
+    if rigging.applies(request):
+        top_ids = list(dict.fromkeys([rigging.SKILL, rigging.CONTACT, rigging.TWIST] + top_ids))[:3]
+    entry_guides = list(dict.fromkeys(g for sid in top_ids for g in context.dossiers(sid) if g.endswith('/SKILL.md')))[:2]
+    tools = tool_registry.recommend(request, engine=engine, limit=3)
+    style_hash = 'none'
+    palette = []
+    style_file = base / 'STYLE_GUIDE.md'
+    if style_file.is_file():
+        raw_style = style_file.read_text(encoding='utf-8-sig')
+        style_hash = s.digest(raw_style)[:8]
+        palette = list(dict.fromkeys(m.upper() for m in re.findall(r'#[0-9A-Fa-f]{6}\b', raw_style)))[:10]
+    return {
+        'project': base.name,
+        'engine': f"{link['engine']} {link['version']}" if link else 'unattached',
+        'style': link.get('style', 'unspecified') if link else 'unspecified',
+        'profile': profile or 'none',
+        'roles': chosen_roles,
+        'style_sha8': style_hash,
+        'palette': palette,
+        'skills': [sid.removeprefix('game-dev/') for sid in top_ids],
+        'guides': entry_guides,
+        'tools': [f"{t['id']}({'ready' if t['installed'] else 'opt'})" for t in tools],
+        'verify': 'git gdk preflight --name <Asset> --out-dir <Dir> --compact',
+    }
+
+
+def format_brief(info):
+    pal = ','.join(info['palette']) if info['palette'] else 'see STYLE_GUIDE.md'
+    lines = [
+        f"PROJECT: {info['project']} | {info['engine']} | style={info['style']} | profile={info['profile']} | roles={','.join(info['roles'])}",
+        f"STYLE: sha8={info['style_sha8']} | palette={pal}",
+        f"SKILLS: {' ; '.join(info['skills']) or 'none'} | guides={','.join(info['guides']) or 'AGENTS.md'}",
+        f"TOOLS: {', '.join(info['tools']) or 'none'}",
+        f"VERIFY: {info['verify']}",
+    ]
+    return '\n'.join(lines)
+
+
 def main():
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,'reconfigure'):
+            stream.reconfigure(encoding='utf8',errors='replace')
+    if len(sys.argv) > 1 and sys.argv[1] in PASSTHROUGH_TOOLS:
+        rel_script, prefix = PASSTHROUGH_TOOLS[sys.argv[1]]
+        script = s.ROOT / rel_script
+        proc = subprocess.run([sys.executable, '-B', str(script), *prefix, *sys.argv[2:]])
+        raise SystemExit(proc.returncode)
     p=argparse.ArgumentParser(description=__doc__)
     commands=p.add_subparsers(dest='action',required=True)
     init=commands.add_parser('setup')
@@ -274,6 +351,19 @@ def main():
     rec_cmd.add_argument('request')
     rec_cmd.add_argument('--project-dir',default='.')
     rec_cmd.add_argument('--json',action='store_true')
+    brief_cmd=commands.add_parser('brief',help='Minimum-token (<150 tokens) progressive-disclosure dispatch card for agents')
+    brief_cmd.add_argument('request')
+    brief_cmd.add_argument('--project-dir',default='.')
+    brief_cmd.add_argument('--roles',nargs='+',choices=HINTS)
+    brief_cmd.add_argument('--json',action='store_true')
+    commands.add_parser('creator',help='Launch self-made offline 3D Modeler, Skeletal Rig/IK Animator, Pixel-PBR Painter & Foley DCC Studio or --compile .gdk_creator.json to .glb/.json/.png/.wav')
+    commands.add_parser('studio',help='Launch 6-room offline HTML5 Fine-Tuning Studio (Animation, 3D Sub-Parts, Sound/Mix, Sprite/Palette, Lighting/VFX, Level/Arena) or --apply-patch')
+    commands.add_parser('locate',help='Fast low-token multi-modal project asset locator (models, audio, textures, animations, code)')
+    commands.add_parser('inspect',help='Fine-tuning inspector for .wav audio (+anim sync & --autofix), .glb 3D sub-mesh hotspots, .png/.jpg textures, and .json clips')
+    commands.add_parser('forensics',help='Multi-archetype, multi-style action & animation forensics (--scaffold, --autofix, --compact, --html)')
+    commands.add_parser('silhouette',help='Multi-style visual, silhouette, outline, accent, key-light & GLB gate (--compact, --proof-out)')
+    commands.add_parser('contact-sheet',help='Render 6-panel 3D PBR diagnostic contact-sheet PNG from a .glb')
+    commands.add_parser('preflight',help='One-command fast agent preflight (GLB + 4-panel silhouette + strip + action forensics + audio sync)')
     commands.add_parser('catalog')
     preview=commands.add_parser('plan',help='preview department handoffs without creating a task')
     preview.add_argument('request')
@@ -285,6 +375,7 @@ def main():
     task.add_argument('request')
     task.add_argument('--maker',required=True)
     task.add_argument('--gap',action='store_true')
+    task.add_argument('--compact',action='store_true',help='Emit <180-token dispatch summary instead of full context pack')
     group=task.add_mutually_exclusive_group()
     group.add_argument('--only',nargs='+')
     group.add_argument('--milestone',action='store_true')
@@ -306,9 +397,6 @@ def main():
             group.add_argument('--rule')
             group.add_argument('--dismiss')
     args=p.parse_args()
-    for stream in (sys.stdout,sys.stderr):
-        if hasattr(stream,'reconfigure'):
-            stream.reconfigure(encoding='utf8',errors='replace')
     if args.action=='catalog':
         from harness.context import catalog
         print(catalog())
@@ -318,6 +406,15 @@ def main():
         return
     if args.action=='sync-all':
         return sync_all(args.prune_missing)
+    if args.action=='brief':
+        b_root = Path(args.project_dir).resolve()
+        try:
+            b_root = s.project(args.project_dir)
+        except Exception:
+            pass
+        info = build_brief(args.request, root=b_root, roles=args.roles)
+        print(json.dumps(info, separators=(',', ':')) if args.json else format_brief(info))
+        return
     if args.action=='plan':
         link=s.linked(Path.cwd())
         roles=args.roles or route(args.request,link['roles'] if link else ['gameplay'])

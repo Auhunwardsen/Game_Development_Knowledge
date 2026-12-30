@@ -27,13 +27,40 @@ Use `git gdk plan "Create a two-handed sword attack"` for a read-only preview. T
 ### Choose a target and start work
 
 ```sh
+git gdk brief "Implement a buffered jump"
 git gdk catalog
 git gdk recommend "Implement a buffered jump"
 git gdk doctor
 git gdk sync
 git gdk hardware
 git gdk hardware --fps 60 --vram-mib 4096 --ram-mib 8192 --workers 4
-git gdk task "Implement a buffered jump" --maker gameplay-builder
+git gdk task "Implement a buffered jump" --maker gameplay-builder --compact
+```
+
+### Minimum-token progressive disclosure & fast asset/action preflight
+
+To keep context and token usage minimal across any model or coding client, start with `git gdk brief "<task>"` (`< 150 tokens`: project metadata, `STYLE_GUIDE.md` SHA-8 digest + palette swatches, top 3 skills, top 3 free tools, and verification command) and validate work in one pass using `--compact` delta output (full telemetry, 4-panel PNG proofs, and interactive HTML scrubbers are written to disk without flooding stdout):
+
+```sh
+git gdk locate "bell" --compact
+git gdk inspect ArtSource/Audio/S_Hit.wav --sync-clip trace.json --sync-event contact --autofix S_Hit_tuned.wav --plot S_Hit_card.png --compact
+git gdk inspect ArtSource/Models/hero.glb --compact
+git gdk inspect ArtSource/Textures/T_Hero_N.png --kind normal --compact
+git gdk creator --out GDK_Creator_Studio.html
+git gdk creator --classify humanoid_biped --leg-anatomy unguligrade --topology-style modular --software ue5 --compact
+git gdk creator --scaffold centaur --topology-style modular --out centaur.gdk_creator.json --compact
+git gdk creator --compile centaur.gdk_creator.json --out-dir proofs --validate --compact
+git gdk creator --ingest-image concept.png --image-mode relief_3d --bind-bone weapon_R --out-dir proofs --validate --compact
+git gdk creator --ingest-video ref_frames --target-rig fighter --out-dir proofs --validate --compact
+git gdk creator --ingest-audio raw_hit.wav --bind-bone weapon_R --trigger-frame 47 --out-dir proofs --validate --compact
+git gdk creator --fetch-url "https://example.com/ref.png" --ingest-image fetched_asset --image-mode inflated_3d --out-dir proofs --validate --compact
+git gdk studio --studio all --out gdk_studio.html
+git gdk studio --apply-patch studio_patch.json --compact
+git gdk forensics --scaffold projectile_spawn --motion-style stepped_hd2d_anime --out trace.json --compact
+git gdk forensics trace.json --autofix trace_fixed.json --html trace_scrubber.html --compact
+git gdk silhouette render.png --visual-style pixel_hd2d --forbid-black-outline --outline-hex "#1B2540" --accent "#F07A24" --glb model.glb --proof-out proof.png --compact
+git gdk contact-sheet model.glb model_channels.png --px 320 --samples 24
+git gdk preflight --name Hero_Cast --out-dir proofs --render render.png --glb model.glb --frames-dir frames --clip trace.json --audio S_Cast.wav --sync-event release --compact
 ```
 
 The numbers are example targets. The first hardware command only reports host measurements. VRAM detection uses NVIDIA's optional `nvidia-smi`. Unavailable readings are unknown. Only explicit limits are saved to `gdk-budget.json`. These limits check delivery evidence. They do not reconfigure the engine or operating system.
