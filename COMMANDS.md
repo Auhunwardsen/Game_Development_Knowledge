@@ -46,6 +46,8 @@ git gdk locate "bell" --compact
 git gdk inspect ArtSource/Audio/S_Hit.wav --sync-clip trace.json --sync-event contact --autofix S_Hit_tuned.wav --plot S_Hit_card.png --compact
 git gdk inspect ArtSource/Models/hero.glb --compact
 git gdk inspect ArtSource/Textures/T_Hero_N.png --kind normal --compact
+git gdk studio --studio all --out gdk_studio.html
+git gdk studio --apply-patch studio_patch.json --compact
 git gdk forensics --scaffold projectile_spawn --motion-style stepped_hd2d_anime --out trace.json --compact
 git gdk forensics trace.json --autofix trace_fixed.json --html trace_scrubber.html --compact
 git gdk silhouette render.png --visual-style pixel_hd2d --forbid-black-outline --outline-hex "#1B2540" --accent "#F07A24" --glb model.glb --proof-out proof.png --compact

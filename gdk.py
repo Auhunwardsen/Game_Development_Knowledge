@@ -261,6 +261,7 @@ PASSTHROUGH_TOOLS = {
     'preflight': ('tools/agent_preflight.py', ()),
     'inspect': ('tools/asset_inspector.py', ('inspect',)),
     'locate': ('tools/asset_inspector.py', ('locate',)),
+    'studio': ('tools/gdk_studio.py', ()),
 }
 
 
@@ -354,6 +355,7 @@ def main():
     brief_cmd.add_argument('--project-dir',default='.')
     brief_cmd.add_argument('--roles',nargs='+',choices=HINTS)
     brief_cmd.add_argument('--json',action='store_true')
+    commands.add_parser('studio',help='Launch 6-room offline HTML5 Fine-Tuning Studio (Animation, 3D Sub-Parts, Sound/Mix, Sprite/Palette, Lighting/VFX, Level/Arena) or --apply-patch')
     commands.add_parser('locate',help='Fast low-token multi-modal project asset locator (models, audio, textures, animations, code)')
     commands.add_parser('inspect',help='Fine-tuning inspector for .wav audio (+anim sync & --autofix), .glb 3D sub-mesh hotspots, .png/.jpg textures, and .json clips')
     commands.add_parser('forensics',help='Multi-archetype, multi-style action & animation forensics (--scaffold, --autofix, --compact, --html)')

@@ -436,6 +436,58 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             loc = asset_inspector.locate_assets(d, query='testhit')
             self.assertGreaterEqual(loc['match_count'], 2)
 
+            # 6-Room Multi-Discipline GDK Studio HTML & zero-token apply_studio_patch
+            import gdk_studio
+
+            (d / 'STYLE_GUIDE.md').write_text('Palette: #1B2540 #F07A24 #B07A35\n', encoding='utf-8')
+            arena_p = d / 'arena.json'
+            arena_p.write_text(
+                json.dumps({
+                    'layout': [['LampPost', -4.0, 2.0, 0.0, 0.0, 1.0]],
+                    'hero': [-3.0, 0.0, 0.0],
+                    'boss': [4.0, 0.0, 0.0],
+                    'camera': {'pos': [0.0, -18.0, 5.0], 'target': [0.0, 0.0, 2.0], 'fov': 45},
+                }),
+                encoding='utf-8',
+            )
+            studio_html = gdk_studio.build_studio_html(
+                project_dir=d,
+                out_html=d / 'studio.html',
+                glbs=[d / 'prop.glb'],
+                clips=[(clip_p, None, fixed_wav.stem)],
+                wavs=[fixed_wav],
+                sprites=[nrm_p],
+                levels=[arena_p],
+                initial_room='level',
+            )
+            html_txt = studio_html.read_text(encoding='utf-8')
+            for room_title in (
+                '1. Animation Studio',
+                '2. 3D Model &amp; Parts',
+                '3. Sound &amp; Mix',
+                '4. Sprite &amp; Palette',
+                '5. Lighting &amp; VFX',
+                '6. Level &amp; Arena',
+            ):
+                self.assertIn(room_title, html_txt)
+
+            patch_p = d / 'studio_patch.json'
+            patch_p.write_text(
+                json.dumps({
+                    'clips': {'melee_trace.json': {'sfx_frame': 9, 'fps': 30}},
+                    'audio': {'S_TestHit_fixed.wav': {'gain_db': -1.5, 'trim_start_ms': 2}},
+                    'levels': {'arena.json': {'camera_fov': 52, 'items': {'spawn:boss': {'x': 5.5, 'y': -0.5}, 'layout:0': {'x': -2.5}}}},
+                }),
+                encoding='utf-8',
+            )
+            patch_res = gdk_studio.apply_studio_patch(patch_p, d)
+            self.assertEqual(len(patch_res['applied']), 3)
+            self.assertEqual(json.loads(clip_p.read_text(encoding='utf-8'))['cues']['sfx']['frame'], 9)
+            updated_arena = json.loads(arena_p.read_text(encoding='utf-8'))
+            self.assertEqual(updated_arena['camera']['fov'], 52.0)
+            self.assertEqual(updated_arena['boss'][0], 5.5)
+            self.assertEqual(updated_arena['layout'][0][1], -2.5)
+
 
 if __name__ == '__main__':
     unittest.main()
