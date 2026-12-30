@@ -178,9 +178,10 @@ def run_preflight(
     if audio_path is not None and audio_path.is_file():
         audio_plot = out_dir / f'{name}_audio_forensics.png'
         autofix_wav = (out_dir / f'{name}_autofixed.wav') if autofix else None
+        effective_clip = Path(outputs['autofixed_clip']) if 'autofixed_clip' in outputs else clip_path
         audio_rep = asset_inspector.inspect_audio(
             wav_path=audio_path,
-            sync_clip_path=clip_path,
+            sync_clip_path=effective_clip,
             sync_event=sync_event,
             autofix_out=autofix_wav,
             plot_out=audio_plot,

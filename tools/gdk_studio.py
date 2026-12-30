@@ -50,8 +50,20 @@ import asset_inspector as ai  # type: ignore
 def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[str, Any]:
     import glb as glb_mod  # type: ignore
 
-    g = glb_mod.Glb(glb_path)
+    tmp_conv: Path | None = None
+    actual_glb = glb_path
+    if glb_path.suffix.lower() in ('.fbx', '.blend', '.obj'):
+        tmp_conv = ai._convert_to_temp_glb(glb_path)
+        actual_glb = tmp_conv
+    try:
+        g = glb_mod.Glb(actual_glb)
+    finally:
+        if tmp_conv is not None:
+            tmp_conv.unlink(missing_ok=True)
+
     info = ai.inspect_model_glb(glb_path)
+    world_mats = g.world()
+    node_names = ai.unique_glb_node_names(g)
     parts_out: list[dict[str, Any]] = []
 
     # Map material baseColor factors (linear -> sRGB hex)
@@ -69,29 +81,34 @@ def _extract_glb_preview(glb_path: Path, max_tris_per_part: int = 1200) -> dict[
     for idx, node in enumerate(g.nodes):
         if 'mesh' not in node:
             continue
-        name = node.get('name', f'part_{idx}')
-        mdata = g.mesh(name, world=True)
-        verts = mdata['v']
-        faces = mdata['f']
-        if verts is None or faces is None or not len(verts) or not len(faces):
+        uname = node_names[idx]
+        mdata = ai.extract_glb_node_mesh(g, idx, world_mats)
+        prims = mdata['primitives']
+        if not prims:
             continue
-        if len(faces) > max_tris_per_part:
-            step = max(1, len(faces) // max_tris_per_part)
-            faces = faces[::step]
-        prim0 = g.j['meshes'][node['mesh']].get('primitives', [{}])[0]
-        m_idx = prim0.get('material')
-        col = mat_colors[m_idx] if (m_idx is not None and m_idx < len(mat_colors)) else '#8B9BB4'
-        mat_name = g.j['materials'][m_idx].get('name', f'mat_{m_idx}') if (m_idx is not None and m_idx < len(g.j.get('materials', []))) else 'default'
-
-        parts_out.append({
-            'name': name,
-            'color': col,
-            'material': mat_name,
-            'tris': int(len(mdata['f'])),
-            'has_uv': bool(mdata['uv'] is not None and len(mdata['uv']) == len(mdata['v'])),
-            'v': [[round(float(x), 4) for x in row] for row in verts],
-            'f': [[int(i) for i in row] for row in faces],
-        })
+        multi = len(prims) > 1
+        for ps in prims:
+            verts = ps['verts_world']
+            faces = ps['faces_local']
+            if verts is None or faces is None or not len(verts) or not len(faces):
+                continue
+            full_tris = int(len(faces))
+            if len(faces) > max_tris_per_part:
+                step = max(1, len(faces) // max_tris_per_part)
+                faces = faces[::step]
+            m_idx = ps['material_index']
+            col = mat_colors[m_idx] if (m_idx is not None and m_idx < len(mat_colors)) else '#8B9BB4'
+            mat_name = ps['material_name']
+            part_key = f'{uname}:{mat_name}' if multi else uname
+            parts_out.append({
+                'name': part_key,
+                'color': col,
+                'material': mat_name,
+                'tris': full_tris,
+                'has_uv': bool(ps['has_uv']),
+                'v': [[round(float(x), 4) for x in row] for row in verts],
+                'f': [[int(i) for i in row] for row in faces],
+            })
 
     return {
         'id': glb_path.stem,
@@ -107,7 +124,16 @@ def _extract_clip_bundle(clip_path: Path, frames_dir: Path | None = None, linked
     clip = json.loads(clip_path.read_text(encoding='utf-8'))
     rep = af.analyze_clip(clip)
     _, norm_frames = af._normalize_body_and_feet(clip)
-    dim = len(norm_frames[0]['source'])
+    dim = 3
+    for nf in norm_frames:
+        for pk in ('source', 'object', 'tip', 'target', 'com'):
+            pt_cand = nf.get(pk)
+            if isinstance(pt_cand, (list, tuple)) and len(pt_cand) >= 2:
+                dim = len(pt_cand)
+                break
+        else:
+            continue
+        break
     up_idx = int((clip.get('body') or {}).get('up', 2 if dim >= 3 else 1)) if isinstance(clip.get('body'), dict) else (2 if dim >= 3 else 1)
 
     def proj(pt: list[float] | None) -> list[float] | None:
@@ -276,9 +302,28 @@ def _extract_level_bundle(level_path: Path, project_dir: Path) -> dict[str, Any]
 
 
 def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
-    """Deterministically apply exported `studio_patch.json` edits to clips, WAVs, and level layouts in 0 LLM tokens."""
+    """Deterministically apply exported `studio_patch.json` edits to 3D GLBs, clips, WAVs, and level layouts in 0 LLM tokens."""
     patch = json.loads(patch_path.read_text(encoding='utf-8'))
     applied: list[str] = []
+    model_notes: dict[str, Any] = {}
+
+    for model_rel, part_edits in (patch.get('models') or {}).items():
+        if not isinstance(part_edits, dict):
+            continue
+        mp = Path(model_rel) if Path(model_rel).is_absolute() else (project_dir / model_rel)
+        if not mp.is_file():
+            matches = list(project_dir.rglob(Path(model_rel).name))
+            if matches:
+                mp = matches[0]
+        out_glb = Path(part_edits['__out_path__']) if isinstance(part_edits.get('__out_path__'), str) else mp
+        clean_edits = {k: v for k, v in part_edits.items() if isinstance(v, dict) and not k.startswith('__')}
+        if mp.is_file() and mp.suffix.lower() == '.glb' and clean_edits:
+            patched_parts = ai.patch_glb_subparts(mp, clean_edits, out_path=out_glb)
+            if patched_parts:
+                applied.append(f'updated_model:{out_glb.name}[{",".join(patched_parts)}]')
+        notes_only = {k: v['note'] for k, v in clean_edits.items() if v.get('note')}
+        if notes_only:
+            model_notes[model_rel] = notes_only
 
     for clip_rel, edits in (patch.get('clips') or {}).items():
         cp = Path(clip_rel) if Path(clip_rel).is_absolute() else (project_dir / clip_rel)
@@ -292,19 +337,36 @@ def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
         if 'fps' in edits:
             clip['fps'] = float(edits['fps'])
         events = clip.setdefault('events', {})
-        for ek in ('telegraph_start', 'start', 'release', 'active_start', 'contact', 'active_end', 'end'):
+        if 'release' in edits and edits['release'] is not None:
+            if 'active_start' in events and 'release' not in events:
+                events['active_start'] = int(edits['release'])
+            else:
+                events['release'] = int(edits['release'])
+        if 'contact' in edits and edits['contact'] is not None:
+            if 'active_end' in events and 'contact' not in events:
+                events['active_end'] = int(edits['contact'])
+            else:
+                events['contact'] = int(edits['contact'])
+        for ek in ('telegraph_start', 'start', 'active_start', 'active_end', 'end'):
             if ek in edits and edits[ek] is not None:
                 events[ek] = int(edits[ek])
         if 'sfx_frame' in edits and edits['sfx_frame'] is not None:
             clip.setdefault('cues', {})['sfx'] = {'frame': int(edits['sfx_frame'])}
         if 'hitbox_scale' in edits and abs(float(edits['hitbox_scale']) - 1.0) > 1e-3:
             hs = float(edits['hitbox_scale'])
+            if 'target_radius' in clip:
+                clip['target_radius'] = round(float(clip['target_radius']) * hs, 4)
             for f in clip.get('frames') or []:
+                if isinstance(f.get('projectile'), dict) and 'radius' in f['projectile']:
+                    f['projectile']['radius'] = round(float(f['projectile']['radius']) * hs, 4)
                 for k in ('aoe', 'beam'):
-                    if isinstance(f.get(k), dict) and 'hitbox_radius' in f[k]:
-                        f[k]['hitbox_radius'] = round(float(f[k]['hitbox_radius']) * hs, 4)
-        cp.write_text(json.dumps(clip, indent=2), encoding='utf-8')
-        applied.append(f'updated_clip:{cp.name}')
+                    if isinstance(f.get(k), dict):
+                        for rk in ('hitbox_radius', 'hitbox_width'):
+                            if rk in f[k]:
+                                f[k][rk] = round(float(f[k][rk]) * hs, 4)
+        out_cp = Path(edits['out_path']) if edits.get('out_path') else cp
+        out_cp.write_text(json.dumps(clip, indent=2), encoding='utf-8')
+        applied.append(f'updated_clip:{out_cp.name}')
 
     for wav_rel, edits in (patch.get('audio') or {}).items():
         wp = Path(wav_rel) if Path(wav_rel).is_absolute() else (project_dir / wav_rel)
@@ -321,11 +383,33 @@ def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
         trim_e = max(0, int(float(edits.get('trim_end_ms', 0.0)) * sr / 1000.0))
         if trim_s > 0 and trim_s < len(y) - 32:
             y = y[trim_s:]
+            fi = min(len(y), max(8, int(0.0025 * sr)))
+            y[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
         if trim_e > 0 and trim_e < len(y) - 32:
             y = y[:len(y) - trim_e]
+            fo = min(len(y), max(16, int(0.008 * sr)))
+            y[-fo:] *= (0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, fo))))[:, None]
+        pitch_st = float(edits.get('pitch_st', 0.0))
+        if abs(pitch_st) > 0.05 and len(y) > 16:
+            rate = 2.0 ** (pitch_st / 12.0)
+            new_len = max(16, int(round(len(y) / rate)))
+            src_t = np.linspace(0.0, len(y) - 1, new_len)
+            y = np.stack([np.interp(src_t, np.arange(len(y)), y[:, ch_i]) for ch_i in range(y.shape[1])], axis=1)
+        shelf_db = float(edits.get('high_shelf_db', 0.0))
+        if abs(shelf_db) > 0.05 and len(y) > 8:
+            freqs = np.fft.rfftfreq(len(y), d=1.0 / sr)
+            # Smooth 2400 Hz high-shelf response matching WebAudio Biquad highshelf
+            weight = 1.0 / (1.0 + (2400.0 / np.maximum(freqs, 1.0)) ** 2)
+            gain_curve = 10.0 ** ((shelf_db * weight) / 20.0)
+            for ch_i in range(y.shape[1]):
+                Y_f = np.fft.rfft(y[:, ch_i])
+                y[:, ch_i] = np.fft.irfft(Y_f * gain_curve, n=len(y))
         gain_db = float(edits.get('gain_db', 0.0))
         if abs(gain_db) > 0.05:
             y *= 10.0 ** (gain_db / 20.0)
+        tp_after = ga.true_peak(y)
+        if tp_after > -1.05:
+            y *= 10.0 ** ((-1.2 - tp_after) / 20.0)
         out_target = Path(edits['out_path']) if edits.get('out_path') else wp
         ai._write_pcm16_wav(out_target, sr, y)
         applied.append(f'updated_audio:{out_target.name}')
@@ -333,13 +417,20 @@ def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
     for lvl_rel, edits in (patch.get('levels') or {}).items():
         lp = Path(lvl_rel) if Path(lvl_rel).is_absolute() else (project_dir / lvl_rel)
         if not lp.is_file():
+            matches = list(project_dir.rglob(Path(lvl_rel).name))
+            if matches:
+                lp = matches[0]
+        if not lp.is_file():
             continue
         raw = json.loads(lp.read_text(encoding='utf-8'))
         if 'camera_fov' in edits and isinstance(raw.get('camera'), dict):
             raw['camera']['fov'] = float(edits['camera_fov'])
         for item_key, delta in (edits.get('items') or {}).items():
-            if item_key.startswith('layout:') and isinstance(raw.get('layout'), list):
-                idx = int(item_key.split(':', 1)[1])
+            if ':' not in item_key:
+                continue
+            prefix, rest = item_key.split(':', 1)
+            if prefix == 'layout' and isinstance(raw.get('layout'), list):
+                idx = int(rest)
                 if 0 <= idx < len(raw['layout']):
                     row = raw['layout'][idx]
                     if 'x' in delta: row[1] = round(float(delta['x']), 3)
@@ -347,19 +438,36 @@ def apply_studio_patch(patch_path: Path, project_dir: Path) -> dict[str, Any]:
                     if 'z' in delta: row[3] = round(float(delta['z']), 3)
                     if 'yaw' in delta and len(row) > 4: row[4] = round(float(delta['yaw']), 2)
                     if 'scale' in delta and len(row) > 5: row[5] = round(float(delta['scale']), 3)
-            elif item_key.startswith('spawn:'):
-                sk = item_key.split(':', 1)[1]
-                if isinstance(raw.get(sk), list) and len(raw[sk]) >= 2:
-                    if 'x' in delta: raw[sk][0] = round(float(delta['x']), 3)
-                    if 'y' in delta: raw[sk][1] = round(float(delta['y']), 3)
-                    if 'z' in delta and len(raw[sk]) > 2: raw[sk][2] = round(float(delta['z']), 3)
-        lp.write_text(json.dumps(raw, indent=2), encoding='utf-8')
-        applied.append(f'updated_level:{lp.name}')
+            elif prefix == 'spawn':
+                if isinstance(raw.get(rest), list) and len(raw[rest]) >= 2:
+                    if 'x' in delta: raw[rest][0] = round(float(delta['x']), 3)
+                    if 'y' in delta: raw[rest][1] = round(float(delta['y']), 3)
+                    if 'z' in delta and len(raw[rest]) > 2: raw[rest][2] = round(float(delta['z']), 3)
+            elif prefix in ('entities', 'actors', 'spawns', 'nodes', 'objects') and isinstance(raw.get(prefix), list):
+                idx = int(rest)
+                if 0 <= idx < len(raw[prefix]) and isinstance(raw[prefix][idx], dict):
+                    ent = raw[prefix][idx]
+                    if isinstance(ent.get('pos'), list) and len(ent['pos']) >= 2:
+                        if 'x' in delta: ent['pos'][0] = round(float(delta['x']), 3)
+                        if 'y' in delta: ent['pos'][1] = round(float(delta['y']), 3)
+                        if 'z' in delta and len(ent['pos']) > 2: ent['pos'][2] = round(float(delta['z']), 3)
+                    elif isinstance(ent.get('position'), list) and len(ent['position']) >= 2:
+                        if 'x' in delta: ent['position'][0] = round(float(delta['x']), 3)
+                        if 'y' in delta: ent['position'][1] = round(float(delta['y']), 3)
+                        if 'z' in delta and len(ent['position']) > 2: ent['position'][2] = round(float(delta['z']), 3)
+                    else:
+                        for ax in ('x', 'y', 'z'):
+                            if ax in delta: ent[ax] = round(float(delta[ax]), 3)
+                    if 'yaw' in delta: ent['yaw'] = round(float(delta['yaw']), 2)
+                    if 'scale' in delta: ent['scale'] = round(float(delta['scale']), 3)
+        out_lp = Path(edits['out_path']) if edits.get('out_path') else lp
+        out_lp.write_text(json.dumps(raw, indent=2), encoding='utf-8')
+        applied.append(f'updated_level:{out_lp.name}')
 
     return {
         'ok': True,
         'applied': applied,
-        'remaining_model_part_notes': patch.get('models') or {},
+        'remaining_model_part_notes': model_notes,
         'remaining_sprite_notes': patch.get('sprites') or {},
         'remaining_lighting_recipe': patch.get('lighting') or {},
     }
@@ -535,6 +643,7 @@ def build_studio_html(
       <strong id="selPartTitle">Select a sub-part</strong>
       <label class="slider">Part Scale <input id="slPScale" type="range" min="0.5" max="1.6" step="0.02" value="1.0" oninput="tunePart()"><span id="vPScale">1.00x</span></label>
       <label class="slider">Offset dX (m) <input id="slPDx" type="range" min="-0.4" max="0.4" step="0.01" value="0" oninput="tunePart()"><span id="vPDx">0.00</span></label>
+      <label class="slider">Offset dY/Depth (m) <input id="slPDy" type="range" min="-0.4" max="0.4" step="0.01" value="0" oninput="tunePart()"><span id="vPDy">0.00</span></label>
       <label class="slider">Offset dZ/Up (m) <input id="slPDz" type="range" min="-0.4" max="0.4" step="0.01" value="0" oninput="tunePart()"><span id="vPDz">0.00</span></label>
       <div class="row"><input id="partNote" type="text" placeholder="Agent fine-tune instruction for this part..." style="flex:1" oninput="tunePart()"></div>
     </div>
@@ -580,8 +689,8 @@ def build_studio_html(
           <option value="outline">3. Perimeter Outline Isolation (#000000 = Red)</option>
         </select>
         Zoom:
-        <select id="spriteZoom" onchange="drawSprite()">
-          <option value="1">1x</option><option value="2" selected>2x Pixel Loupe</option><option value="4">4x Texel Grid</option>
+        <select id="spriteZoom" onchange="resetSpritePan(); drawSprite()">
+          <option value="1" selected>1x Exact</option><option value="2">2x Integer Loupe</option><option value="4">4x Texel Grid</option><option value="8">8x Micro Grid</option>
         </select>
       </div>
     </div>
@@ -720,6 +829,14 @@ let curClipIdx = 0, animFrame = 0, animPlaying = false, animLastTs = 0, animAcc 
 const layerVis = {{ weapon:true, projectile:true, aoe:true, feet:true }};
 const thumbCache = {{}};
 
+function drawEmptyBanner(canvasId, msg) {{
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#090d14'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#8b949e'; ctx.font = '13px sans-serif';
+  ctx.fillText(msg, 24, Math.round(cv.height / 2));
+}}
+
 function initAnimRoom() {{
   const sel = document.getElementById('animSelect');
   STUDIO.clips.forEach((c, i) => sel.add(new Option(c.id + ' (' + c.report.motion_style + ')', i)));
@@ -727,10 +844,11 @@ function initAnimRoom() {{
   asel.add(new Option('(none)', ''));
   STUDIO.audio.forEach(a => asel.add(new Option(a.file, a.id)));
   if (STUDIO.clips.length) selectClip(0);
+  else drawEmptyBanner('animCanvas', 'No action trace JSON loaded in this session (--clip).');
 }}
 function selectClip(i) {{
   curClipIdx = Number(i); animFrame = 0;
-  const c = STUDIO.clips[curClipIdx];
+  const c = STUDIO.clips[curClipIdx]; if (!c || !c.frames.length) return;
   document.getElementById('animScrub').max = c.frames.length - 1;
   document.getElementById('slRel').max = c.frames.length - 1;
   document.getElementById('slHit').max = c.frames.length - 1;
@@ -771,28 +889,42 @@ function tuneClip(field, val) {{
   const rec = (PATCH.clips[c.file] = PATCH.clips[c.file] || {{}});
   rec[field] = val;
   if (field === 'fps') {{ c.report.fps = val; document.getElementById('vFps').textContent = val; }}
-  if (field === 'release') {{ c.events.release = val; document.getElementById('vRel').textContent = val; }}
-  if (field === 'contact') {{ c.events.contact = val; document.getElementById('vHit').textContent = val; }}
+  if (field === 'release') {{
+    if ('active_start' in c.events && !('release' in c.events)) c.events.active_start = val; else c.events.release = val;
+    document.getElementById('vRel').textContent = val;
+  }}
+  if (field === 'contact') {{
+    if ('active_end' in c.events && !('contact' in c.events)) c.events.active_end = val; else c.events.contact = val;
+    document.getElementById('vHit').textContent = val;
+  }}
   if (field === 'sfx_frame') {{ c.sfx_frame = val; document.getElementById('vSfx').textContent = val; }}
   if (field === 'hitbox_scale') {{ c._hboxScale = val; document.getElementById('vHbox').textContent = val.toFixed(2) + 'x'; }}
   updatePatchUI(); drawAnim();
 }}
-function setAnimFrame(f) {{ animFrame = Math.max(0, Math.min(STUDIO.clips[curClipIdx].frames.length - 1, f)); drawAnim(); }}
-function stepAnim(d) {{ setAnimFrame(animFrame + d); }}
+function setAnimFrame(f) {{
+  const c = STUDIO.clips[curClipIdx];
+  if (!c || !c.frames || !c.frames.length) return;
+  animFrame = Math.max(0, Math.min(c.frames.length - 1, f));
+  drawAnim();
+}}
+function stepAnim(d) {{ if (STUDIO.clips[curClipIdx]) setAnimFrame(animFrame + d); }}
 function toggleAnimPlay() {{
+  if (!STUDIO.clips[curClipIdx]) return;
   animPlaying = !animPlaying;
   document.getElementById('animPlayBtn').textContent = animPlaying ? 'Pause' : 'Play + Synced SFX';
   animLastTs = performance.now();
 }}
 function drawAnim() {{
-  const c = STUDIO.clips[curClipIdx]; if (!c) return;
+  const c = STUDIO.clips[curClipIdx];
+  if (!c || !c.frames || !c.frames.length) {{ drawEmptyBanner('animCanvas', 'No action trace JSON loaded.'); return; }}
   const cv = document.getElementById('animCanvas'), ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
   let xs = [], ys = [c.ground];
   c.frames.forEach(f => {{
-    [f.source, f.object, f.tip, f.target, f.com, f.projectile && f.projectile.pos].forEach(p => {{ if (p) {{ xs.push(p[0]); ys.push(p[1]); }} }});
+    [f.source, f.object, f.tip, f.target, f.com, f.projectile && f.projectile.pos, f.aoe && f.aoe.center].forEach(p => {{ if (p) {{ xs.push(p[0]); ys.push(p[1]); }} }});
     Object.values(f.parts || {{}}).forEach(cap => {{ if (cap[0]) {{ xs.push(cap[0][0]); ys.push(cap[0][1]); }} if (cap[1]) {{ xs.push(cap[1][0]); ys.push(cap[1][1]); }} }});
   }});
+  if (!xs.length) {{ xs = [-1, 1]; ys.push(1.5); }}
   const minX = Math.min(...xs) - 0.7, maxX = Math.max(...xs) + 0.7, minY = Math.min(...ys) - 0.3, maxY = Math.max(...ys) + 0.6;
   const sc = Math.min((cv.width - 70) / Math.max(0.5, maxX - minX), (cv.height - 70) / Math.max(0.5, maxY - minY));
   const toS = p => [35 + (p[0] - minX) * sc, cv.height - 35 - (p[1] - minY) * sc];
@@ -842,7 +974,7 @@ function drawAnim() {{
   if (f.target) {{
     const [tx, ty] = toS(f.target);
     ctx.strokeStyle = '#ef444499'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(tx, ty, Math.max(6, c.target_radius * sc), 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx, ty, Math.max(6, c.target_radius * (c._hboxScale || 1.0) * sc), 0, Math.PI*2); ctx.stroke();
   }}
   drawPose(animFrame, 1.0, null);
   if (layerVis.feet) {{
@@ -853,7 +985,6 @@ function drawAnim() {{
       ctx.fillRect(fx - 4, fy - 4, 8, 8);
     }});
   }}
-  // Picture-in-Picture rendered frame preview if available
   if (document.getElementById('animThumbBg').checked && c.thumbs) {{
     const keys = Object.keys(c.thumbs).map(Number).filter(n => !isNaN(n)).sort((a,b)=>a-b);
     if (keys.length) {{
@@ -870,10 +1001,12 @@ function drawAnim() {{
   }}
   ctx.fillStyle = '#e6edf3'; ctx.font = '12px sans-serif';
   const tags = [];
-  if (animFrame === c.events.release) tags.push('RELEASE');
-  if (animFrame === c.events.contact) tags.push('CONTACT');
+  if (animFrame === (c.events.release ?? c.events.active_start)) tags.push('RELEASE/ACTIVE');
+  if (animFrame === (c.events.contact ?? c.events.active_end)) tags.push('CONTACT/END');
   if (animFrame === c.sfx_frame) tags.push('SFX_TRIGGER');
-  ctx.fillText(`Frame ${{animFrame}}/${{c.frames.length-1}}  Speed=${{c.report.telemetry.tip_speeds_mps[animFrame].toFixed(2)}}m/s  ${{tags.join(' · ')}}`, 14, 22);
+  const spdArr = (c.report.telemetry && c.report.telemetry.tip_speeds_mps) || [];
+  const spdVal = Number(spdArr[animFrame] ?? 0);
+  ctx.fillText(`Frame ${{animFrame}}/${{c.frames.length-1}}  Speed=${{spdVal.toFixed(2)}}m/s  ${{tags.join(' · ')}}`, 14, 22);
   document.getElementById('animScrub').value = animFrame;
   document.getElementById('animFrameLbl').textContent = `Frame ${{animFrame}} / ${{c.frames.length - 1}}`;
 }}
@@ -896,6 +1029,7 @@ function initModelRoom() {{
   }});
   cv.onwheel = e => {{ e.preventDefault(); orbitZoom = Math.max(0.35, Math.min(3.5, orbitZoom * (e.deltaY < 0 ? 1.1 : 0.9))); drawModel(); }};
   if (STUDIO.models.length) selectModel(0);
+  else drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded in this session (--glb).');
 }}
 function resetOrbit() {{ orbitYaw = -0.65; orbitPitch = 0.22; orbitZoom = 1.0; drawModel(); }}
 function selectModel(i) {{
@@ -937,6 +1071,7 @@ function loadPartSliders() {{
   const cfg = ((PATCH.models[m.file] || {{}})[selPartName]) || {{}};
   document.getElementById('slPScale').value = cfg.scale || 1.0; document.getElementById('vPScale').textContent = (cfg.scale || 1.0).toFixed(2) + 'x';
   document.getElementById('slPDx').value = cfg.dx || 0; document.getElementById('vPDx').textContent = (cfg.dx || 0).toFixed(2);
+  document.getElementById('slPDy').value = cfg.dy || 0; document.getElementById('vPDy').textContent = (cfg.dy || 0).toFixed(2);
   document.getElementById('slPDz').value = cfg.dz || 0; document.getElementById('vPDz').textContent = (cfg.dz || 0).toFixed(2);
   document.getElementById('partNote').value = cfg.note || '';
 }}
@@ -944,24 +1079,26 @@ function tunePart() {{
   const m = STUDIO.models[curModelIdx]; if (!m || !selPartName) return;
   const sc = Number(document.getElementById('slPScale').value);
   const dx = Number(document.getElementById('slPDx').value);
+  const dy = Number(document.getElementById('slPDy').value);
   const dz = Number(document.getElementById('slPDz').value);
   const note = document.getElementById('partNote').value.trim();
   document.getElementById('vPScale').textContent = sc.toFixed(2) + 'x';
   document.getElementById('vPDx').textContent = dx.toFixed(2);
+  document.getElementById('vPDy').textContent = dy.toFixed(2);
   document.getElementById('vPDz').textContent = dz.toFixed(2);
   PATCH.models[m.file] = PATCH.models[m.file] || {{}};
-  PATCH.models[m.file][selPartName] = {{ scale: sc, dx, dz, ...(note ? {{note}} : {{}}) }};
+  PATCH.models[m.file][selPartName] = {{ scale: sc, dx, dy, dz, ...(note ? {{note}} : {{}}) }};
   updatePatchUI(); drawModel();
 }}
 function hexToRgb(h) {{ const n = parseInt(h.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }}
 function drawModel() {{
-  const m = STUDIO.models[curModelIdx]; if (!m) return;
+  const m = STUDIO.models[curModelIdx];
+  if (!m || !m.parts.length) {{ drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded.'); return; }}
   const cv = document.getElementById('modelCanvas'), ctx = cv.getContext('2d');
   const mode = document.getElementById('modelMode').value;
   ctx.fillStyle = mode === 'silhouette' ? '#e2e8f0' : '#090d14';
   ctx.fillRect(0, 0, cv.width, cv.height);
 
-  // Compute model center & radius (glTF is Y-up!)
   let minX=1e9, minY=1e9, minZ=1e9, maxX=-1e9, maxY=-1e9, maxZ=-1e9;
   m.parts.forEach(p => p.v.forEach(v => {{
     if (v[0]<minX) minX=v[0]; if (v[0]>maxX) maxX=v[0];
@@ -973,36 +1110,40 @@ function drawModel() {{
   const scalePx = (Math.min(cv.width, cv.height) * 0.72 / span) * orbitZoom;
   const cyaw = Math.cos(orbitYaw), syaw = Math.sin(orbitYaw), cp = Math.cos(orbitPitch), sp = Math.sin(orbitPitch);
 
-  function xform(vx, vy, vz) {{
+  // Transform into uniform meter-scale right-handed view space (+X right, +Y up, +Z toward viewer) BEFORE pixel projection
+  function toView(vx, vy, vz) {{
     const x0 = vx - cx, y0 = vy - cy, z0 = vz - cz;
     const x1 = x0 * cyaw + z0 * syaw;
     const z1 = -x0 * syaw + z0 * cyaw;
     const y2 = y0 * cp - z1 * sp;
     const z2 = y0 * sp + z1 * cp;
-    return [cv.width/2 + x1 * scalePx, cv.height/2 - y2 * scalePx, z2];
+    return [x1, y2, z2];
   }}
 
   const tris = [];
   m.parts.forEach(p => {{
     if (partHidden[m.file + ':' + p.name]) return;
     const cfg = ((PATCH.models[m.file] || {{}})[p.name]) || {{}};
-    const psc = cfg.scale || 1.0, pdx = cfg.dx || 0, pdy = cfg.dz || 0;
+    const psc = cfg.scale || 1.0, pdx = cfg.dx || 0, pdy_up = cfg.dz || 0, pdz_depth = cfg.dy || 0;
     let pcx=0, pcy=0, pcz=0;
     p.v.forEach(v => {{ pcx+=v[0]; pcy+=v[1]; pcz+=v[2]; }});
     pcx /= p.v.length; pcy /= p.v.length; pcz /= p.v.length;
 
-    const tv = p.v.map(v => xform(pcx + (v[0]-pcx)*psc + pdx, pcy + (v[1]-pcy)*psc + pdy, pcz + (v[2]-pcz)*psc));
+    const vv = p.v.map(v => toView(pcx + (v[0]-pcx)*psc + pdx, pcy + (v[1]-pcy)*psc + pdy_up, pcz + (v[2]-pcz)*psc + pdz_depth));
+    const tv = vv.map(v => [cv.width/2 + v[0]*scalePx, cv.height/2 - v[1]*scalePx, v[2]]);
     const baseRgb = hexToRgb(p.color);
     const isSel = p.name === selPartName;
     p.f.forEach(f => {{
-      const a = tv[f[0]], b = tv[f[1]], c = tv[f[2]];
-      if (!a || !b || !c) return;
-      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
-      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
-      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const va = vv[f[0]], vb = vv[f[1]], vc = vv[f[2]];
+      if (!va || !vb || !vc) return;
+      const ux = vb[0]-va[0], uy = vb[1]-va[1], uz = vb[2]-va[2];
+      const wx = vc[0]-va[0], wy = vc[1]-va[1], wz = vc[2]-va[2];
+      let nx = uy*wz - uz*wy, ny = uz*wx - ux*wz, nz = ux*wy - uy*wx;
       const nl = Math.hypot(nx, ny, nz) || 1;
       nx/=nl; ny/=nl; nz/=nl;
-      tris.push({{ a, b, c, z: (a[2]+b[2]+c[2])/3, nx, ny, nz, rgb: baseRgb, isSel }});
+      if (nz < 0) {{ nx = -nx; ny = -ny; nz = -nz; }}
+      const a = tv[f[0]], b = tv[f[1]], c = tv[f[2]];
+      tris.push({{ a, b, c, z: (va[2]+vb[2]+vc[2])/3, nx, ny, nz, rgb: baseRgb, isSel }});
     }});
   }});
 
@@ -1012,11 +1153,11 @@ function drawModel() {{
     if (mode === 'silhouette') {{
       ctx.fillStyle = '#0f131a'; ctx.fill();
     }} else if (mode === 'normal') {{
-      const r = Math.round((t.nx*0.5+0.5)*255), g = Math.round((-t.ny*0.5+0.5)*255), b = Math.round((Math.abs(t.nz)*0.5+0.5)*255);
+      const r = Math.round((t.nx*0.5+0.5)*255), g = Math.round((t.ny*0.5+0.5)*255), b = Math.round((t.nz*0.5+0.5)*255);
       ctx.fillStyle = `rgb(${{r}},${{g}},${{b}})`; ctx.fill();
     }} else {{
-      // Upper-left warm key light
-      const lit = Math.max(0.24, Math.min(1.18, 0.38 + 0.72 * Math.max(0, -0.55*t.nx - 0.55*t.ny + 0.62*Math.abs(t.nz))));
+      // Upper-left warm key light (-X, +Y, +Z in right-handed view space)
+      const lit = Math.max(0.22, Math.min(1.22, 0.34 + 0.78 * Math.max(0, -0.52*t.nx + 0.56*t.ny + 0.64*t.nz)));
       const boost = t.isSel ? 24 : 0;
       const r = Math.min(255, Math.round(t.rgb[0]*lit + boost)), g = Math.min(255, Math.round(t.rgb[1]*lit + boost)), b = Math.min(255, Math.round(t.rgb[2]*lit + boost));
       ctx.fillStyle = `rgb(${{r}},${{g}},${{b}})`; ctx.fill();
@@ -1033,6 +1174,7 @@ function initAudioRoom() {{
   const sel = document.getElementById('audioSelect');
   STUDIO.audio.forEach((a, i) => sel.add(new Option(`${{a.file}} (${{a.metrics.lufs}} LUFS, ${{a.metrics.duration_ms}}ms)`, i)));
   if (STUDIO.audio.length) selectAudio(0);
+  else drawEmptyBanner('audioCanvas', 'No .wav audio asset loaded in this session (--audio).');
 }}
 function selectAudio(i) {{
   curAudioIdx = Number(i);
@@ -1047,13 +1189,13 @@ function selectAudio(i) {{
 }}
 function tuneAudio() {{
   const a = STUDIO.audio[curAudioIdx]; if (!a) return;
-  const rec = (PATCH.audio[a.file] = {{
+  PATCH.audio[a.file] = {{
     gain_db: Number(document.getElementById('slAGain').value),
     trim_start_ms: Number(document.getElementById('slATrimS').value),
     trim_end_ms: Number(document.getElementById('slATrimE').value),
     pitch_st: Number(document.getElementById('slAPitch').value),
     high_shelf_db: Number(document.getElementById('slAHigh').value),
-  }});
+  }};
   updatePatchUI(); renderAudioUI();
 }}
 function playTunedAudio() {{ const a = STUDIO.audio[curAudioIdx]; if (a) triggerWebAudio(a.id); }}
@@ -1088,14 +1230,26 @@ function renderAudioUI() {{
     ctx.lineWidth = Math.max(2, w / n - 1);
     ctx.beginPath(); ctx.moveTo(x, mid - h); ctx.lineTo(x, mid + h); ctx.stroke();
   }});
-  const tsX = 20 + Math.min(1, (cfg.trim_start_ms || 0) / m.duration_ms) * w;
-  const teX = 20 + Math.max(0, 1 - (cfg.trim_end_ms || 0) / m.duration_ms) * w;
+  const tsX = 20 + Math.min(1, (cfg.trim_start_ms || 0) / Math.max(1, m.duration_ms)) * w;
+  const teX = 20 + Math.max(0, 1 - (cfg.trim_end_ms || 0) / Math.max(1, m.duration_ms)) * w;
   ctx.fillStyle = '#ef444433'; ctx.fillRect(20, 10, tsX - 20, cv.height - 20); ctx.fillRect(teX, 10, 20 + w - teX, cv.height - 20);
 }}
 
 // ---------------- Room 4: Sprite, Silhouette & Palette Loupe ----------------
-let curSpriteIdx = 0;
+let curSpriteIdx = 0, spritePanX = 0, spritePanY = 0, spriteDragging = false, spLastX = 0, spLastY = 0, spriteMoved = false;
+let lastOffCanvas = null, lastDrawOrigin = [0, 0, 1];
 const spriteImgs = {{}};
+function resetSpritePan() {{ spritePanX = 0; spritePanY = 0; }}
+function nearestSwatch(rgb) {{
+  if (!STUDIO.palette || !STUDIO.palette.length) return null;
+  let best = STUDIO.palette[0], bestD = 1e9;
+  STUDIO.palette.forEach(hx => {{
+    const t = hexToRgb(hx);
+    const d = Math.hypot(rgb[0]-t[0], rgb[1]-t[1], rgb[2]-t[2]);
+    if (d < bestD) {{ bestD = d; best = hx; }}
+  }});
+  return {{ hex: best, dist: Math.round(bestD) }};
+}}
 function initSpriteRoom() {{
   const sel = document.getElementById('spriteSelect');
   STUDIO.sprites.forEach((s, i) => sel.add(new Option(`${{s.file}} (${{s.metrics.width}}x${{s.metrics.height}})`, i)));
@@ -1106,19 +1260,38 @@ function initSpriteRoom() {{
     pb.appendChild(sw);
   }});
   const cv = document.getElementById('spriteCanvas');
+  cv.onmousedown = e => {{ spriteDragging = true; spriteMoved = false; spLastX = e.clientX; spLastY = e.clientY; }};
+  window.addEventListener('mouseup', () => spriteDragging = false);
+  cv.onmousemove = e => {{
+    if (!spriteDragging) return;
+    const dx = e.clientX - spLastX, dy = e.clientY - spLastY;
+    if (Math.hypot(dx, dy) > 2) spriteMoved = true;
+    spritePanX += dx; spritePanY += dy; spLastX = e.clientX; spLastY = e.clientY;
+    drawSprite();
+  }};
   cv.onclick = e => {{
+    if (spriteMoved || !lastOffCanvas) return;
     const r = cv.getBoundingClientRect();
-    const x = Math.floor((e.clientX - r.left) * (cv.width / r.width));
-    const y = Math.floor((e.clientY - r.top) * (cv.height / r.height));
-    const px = cv.getContext('2d').getImageData(x, y, 1, 1).data;
+    const cx = (e.clientX - r.left) * (cv.width / r.width);
+    const cy = (e.clientY - r.top) * (cv.height / r.height);
+    const [ox, oy, zoom] = lastDrawOrigin;
+    const ix = Math.floor((cx - ox) / zoom), iy = Math.floor((cy - oy) / zoom);
+    if (ix < 0 || iy < 0 || ix >= lastOffCanvas.width || iy >= lastOffCanvas.height) {{
+      document.getElementById('eyedropReadout').innerHTML = 'Clicked outside sprite bounds (drag to pan zoomed sprite).';
+      return;
+    }}
+    const px = lastOffCanvas.getContext('2d').getImageData(ix, iy, 1, 1).data;
     const hx = '#' + [px[0],px[1],px[2]].map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const near = nearestSwatch(px);
+    const nearHtml = near ? ` · Nearest Swatch: <span class="swatch" style="width:13px;height:13px;background:${{near.hex}};vertical-align:middle"></span> <b>${{near.hex}}</b> (&Delta;RGB=${{near.dist}})` : '';
     document.getElementById('eyedropReadout').innerHTML =
-      `Sampled Pixel (${{x}}, ${{y}}): <span class="swatch" style="width:14px;height:14px;background:${{hx}};vertical-align:middle"></span> <b>${{hx}}</b> · RGB(${{px[0]}}, ${{px[1]}}, ${{px[2]}})`;
+      `Texel (${{ix}}, ${{iy}}): <span class="swatch" style="width:14px;height:14px;background:${{hx}};vertical-align:middle"></span> <b>${{hx}}</b> · Alpha=${{px[3]}}${{nearHtml}}`;
   }};
   if (STUDIO.sprites.length) selectSprite(0);
+  else drawEmptyBanner('spriteCanvas', 'No sprite or render PNG loaded in this session (--sprite).');
 }}
 function selectSprite(i) {{
-  curSpriteIdx = Number(i);
+  curSpriteIdx = Number(i); resetSpritePan();
   const s = STUDIO.sprites[curSpriteIdx]; if (!s) return;
   document.getElementById('spriteNote').value = (PATCH.sprites[s.file] || {{}}).note || '';
   drawSprite();
@@ -1130,14 +1303,19 @@ function tuneSprite() {{
   updatePatchUI();
 }}
 function drawSprite() {{
-  const s = STUDIO.sprites[curSpriteIdx]; if (!s) return;
+  const s = STUDIO.sprites[curSpriteIdx];
+  if (!s) {{ drawEmptyBanner('spriteCanvas', 'No sprite PNG loaded.'); return; }}
   const cv = document.getElementById('spriteCanvas'), ctx = cv.getContext('2d');
   if (!spriteImgs[s.id]) {{
     const im = new Image(); im.onload = drawSprite; im.src = s.data_uri; spriteImgs[s.id] = im; return;
   }}
   const im = spriteImgs[s.id]; if (!im.complete) return;
   const mode = document.getElementById('spriteMode').value;
-  const zoom = Number(document.getElementById('spriteZoom').value);
+  const zoom = Math.max(1, Math.round(Number(document.getElementById('spriteZoom').value)));
+
+  const srcOff = document.createElement('canvas'); srcOff.width = im.width; srcOff.height = im.height;
+  srcOff.getContext('2d').drawImage(im, 0, 0);
+  lastOffCanvas = srcOff;
 
   const off = document.createElement('canvas'); off.width = im.width; off.height = im.height;
   const octx = off.getContext('2d'); octx.drawImage(im, 0, 0);
@@ -1170,9 +1348,17 @@ function drawSprite() {{
   ctx.fillStyle = mode === 'silhouette' ? '#e2e8f0' : '#131924';
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.imageSmoothingEnabled = false;
-  const dw = off.width * zoom * 0.65, dh = off.height * zoom * 0.65;
-  const ox = Math.round((cv.width - dw) / 2), oy = Math.round((cv.height - dh) / 2);
+  const dw = off.width * zoom, dh = off.height * zoom;
+  const ox = Math.round((cv.width - dw) / 2 + spritePanX), oy = Math.round((cv.height - dh) / 2 + spritePanY);
+  lastDrawOrigin = [ox, oy, zoom];
   ctx.drawImage(off, ox, oy, dw, dh);
+  if (zoom >= 4) {{
+    ctx.strokeStyle = '#ffffff14'; ctx.lineWidth = 1;
+    const xStart = Math.max(ox, 0), xEnd = Math.min(ox + dw, cv.width);
+    const yStart = Math.max(oy, 0), yEnd = Math.min(oy + dh, cv.height);
+    for (let gx = ox; gx <= xEnd; gx += zoom) {{ if (gx >= xStart) {{ ctx.beginPath(); ctx.moveTo(gx, yStart); ctx.lineTo(gx, yEnd); ctx.stroke(); }} }}
+    for (let gy = oy; gy <= yEnd; gy += zoom) {{ if (gy >= yStart) {{ ctx.beginPath(); ctx.moveTo(xStart, gy); ctx.lineTo(xEnd, gy); ctx.stroke(); }} }}
+  }}
 }}
 
 // Master Animation + Synced WebAudio Loop
@@ -1228,43 +1414,46 @@ function drawLighting() {{
   const vfxR = Number(document.getElementById('slLVfx').value);
   ctx.fillStyle = '#0a0f1a'; ctx.fillRect(0, 0, cv.width, cv.height);
 
-  const lx = Math.cos(az)*Math.cos(el), ly = Math.sin(el), lz = Math.sin(az)*Math.cos(el);
+  // Right-handed view light direction (+X right, +Y up, +Z toward viewer; az=-135° -> upper-left front key)
+  const lx = Math.cos(az)*Math.cos(el), ly = Math.sin(el), lz = -Math.sin(az)*Math.cos(el);
   const m = STUDIO.models[Number(document.getElementById('litModelSelect').value || 0)];
-  if (m) {{
-    let minY=1e9, maxY=-1e9;
-    m.parts.forEach(p => p.v.forEach(v => {{ if(v[1]<minY)minY=v[1]; if(v[1]>maxY)maxY=v[1]; }}));
-    const cy = (minY+maxY)/2, sc = cv.height * 0.64 / Math.max(0.5, maxY-minY);
-    if (vfxR > 0.05) {{
-      ctx.strokeStyle = document.getElementById('colLKey').value + 'AA'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(cv.width/2, cv.height - 48, vfxR * sc * 0.8, vfxR * sc * 0.24, 0, 0, Math.PI*2); ctx.stroke();
-    }}
-    const tris = [];
-    m.parts.forEach(p => {{
-      const base = hexToRgb(p.color);
-      const tv = p.v.map(v => [cv.width/2 + (v[0]*0.82 - v[2]*0.55)*sc, cv.height/2 - (v[1]-cy)*sc, v[2]*0.82 + v[0]*0.55]);
-      p.f.forEach(f => {{
-        const a=tv[f[0]], b=tv[f[1]], c=tv[f[2]]; if(!a||!b||!c) return;
-        let nx = (b[1]-a[1])*(c[2]-a[2]) - (b[2]-a[2])*(c[1]-a[1]);
-        let ny = (b[2]-a[2])*(c[0]-a[0]) - (b[0]-a[0])*(c[2]-a[2]);
-        let nz = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]);
-        const nl = Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
-        tris.push({{a,b,c,z:(a[2]+b[2]+c[2])/3,nx,ny,nz,base}});
-      }});
-    }});
-    tris.sort((p,q)=>p.z-q.z);
-    ctx.fillStyle = oc;
-    tris.forEach(t => {{
-      ctx.beginPath(); ctx.moveTo(t.a[0]-2,t.a[1]); ctx.lineTo(t.b[0]+2,t.b[1]); ctx.lineTo(t.c[0],t.c[1]+2); ctx.closePath(); ctx.fill();
-    }});
-    tris.forEach(t => {{
-      const ndl = Math.max(0, t.nx*lx - t.ny*ly + Math.abs(t.nz)*lz) * en;
-      const r = Math.min(255, Math.round(t.base[0]*(fl*fc[0]/255 + ndl*kc[0]/255)));
-      const g = Math.min(255, Math.round(t.base[1]*(fl*fc[1]/255 + ndl*kc[1]/255)));
-      const b = Math.min(255, Math.round(t.base[2]*(fl*fc[2]/255 + ndl*kc[2]/255)));
-      ctx.fillStyle = `rgb(${{r}},${{g}},${{b}})`;
-      ctx.beginPath(); ctx.moveTo(t.a[0],t.a[1]); ctx.lineTo(t.b[0],t.b[1]); ctx.lineTo(t.c[0],t.c[1]); ctx.closePath(); ctx.fill();
-    }});
+  if (!m) {{ drawEmptyBanner('litCanvas', 'No 3D .glb model loaded for live relighting.'); return; }}
+  let minY=1e9, maxY=-1e9;
+  m.parts.forEach(p => p.v.forEach(v => {{ if(v[1]<minY)minY=v[1]; if(v[1]>maxY)maxY=v[1]; }}));
+  const cy = (minY+maxY)/2, sc = cv.height * 0.64 / Math.max(0.5, maxY-minY);
+  if (vfxR > 0.05) {{
+    ctx.strokeStyle = document.getElementById('colLKey').value + 'AA'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cv.width/2, cv.height - 48, vfxR * sc * 0.8, vfxR * sc * 0.24, 0, 0, Math.PI*2); ctx.stroke();
   }}
+  const tris = [];
+  m.parts.forEach(p => {{
+    const base = hexToRgb(p.color);
+    const vv = p.v.map(v => [v[0]*0.82 - v[2]*0.55, v[1]-cy, v[2]*0.82 + v[0]*0.55]);
+    const tv = vv.map(v => [cv.width/2 + v[0]*sc, cv.height/2 - v[1]*sc, v[2]]);
+    p.f.forEach(f => {{
+      const va=vv[f[0]], vb=vv[f[1]], vc=vv[f[2]]; if(!va||!vb||!vc) return;
+      let nx = (vb[1]-va[1])*(vc[2]-va[2]) - (vb[2]-va[2])*(vc[1]-va[1]);
+      let ny = (vb[2]-va[2])*(vc[0]-va[0]) - (vb[0]-va[0])*(vc[2]-va[2]);
+      let nz = (vb[0]-va[0])*(vc[1]-va[1]) - (vb[1]-va[1])*(vc[0]-va[0]);
+      const nl = Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
+      if (nz < 0) {{ nx=-nx; ny=-ny; nz=-nz; }}
+      const a=tv[f[0]], b=tv[f[1]], c=tv[f[2]];
+      tris.push({{a,b,c,z:(va[2]+vb[2]+vc[2])/3,nx,ny,nz,base}});
+    }});
+  }});
+  tris.sort((p,q)=>p.z-q.z);
+  ctx.fillStyle = oc;
+  tris.forEach(t => {{
+    ctx.beginPath(); ctx.moveTo(t.a[0]-2,t.a[1]); ctx.lineTo(t.b[0]+2,t.b[1]); ctx.lineTo(t.c[0],t.c[1]+2); ctx.closePath(); ctx.fill();
+  }});
+  tris.forEach(t => {{
+    const ndl = Math.max(0, t.nx*lx + t.ny*ly + t.nz*lz) * en;
+    const r = Math.min(255, Math.round(t.base[0]*(fl*fc[0]/255 + ndl*kc[0]/255)));
+    const g = Math.min(255, Math.round(t.base[1]*(fl*fc[1]/255 + ndl*kc[1]/255)));
+    const b = Math.min(255, Math.round(t.base[2]*(fl*fc[2]/255 + ndl*kc[2]/255)));
+    ctx.fillStyle = `rgb(${{r}},${{g}},${{b}})`;
+    ctx.beginPath(); ctx.moveTo(t.a[0],t.a[1]); ctx.lineTo(t.b[0],t.b[1]); ctx.lineTo(t.c[0],t.c[1]); ctx.closePath(); ctx.fill();
+  }});
   ctx.fillStyle = document.getElementById('colLKey').value;
   ctx.fillText(`Key Sun Vector: (${{lx.toFixed(2)}}, ${{ly.toFixed(2)}}, ${{lz.toFixed(2)}}) · Outline: ${{oc}}`, 14, 22);
 }}

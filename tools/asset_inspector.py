@@ -236,9 +236,9 @@ def inspect_audio(
     dc_off = round(float(np.abs(x.mean(axis=0)).max()), 5)
     clip_share = round(float(ga.clipped(x)), 4)
 
-    # Pinpoint worst clipping window timestamp if clipped
-    clip_mask = env >= 0.985 * max(peak_amp, 1e-9)
-    worst_clip_ms = round(1000.0 * int(np.flatnonzero(clip_mask)[0]) / sr, 1) if clip_mask.any() else None
+    # Pinpoint worst full-scale digital clipping window timestamp (>= -0.13 dBFS)
+    clip_mask = env >= 0.985
+    worst_clip_ms = round(1000.0 * int(np.flatnonzero(clip_mask)[0]) / sr, 1) if clip_mask.any() else peak_ms
 
     # 3-Band FFT Spectral Balance (Low <250Hz, Mid 250-4000Hz, High >4000Hz)
     mono = x.mean(axis=1)
@@ -262,10 +262,13 @@ def inspect_audio(
     else:
         passed.append('sample_rate_ok')
 
-    if tp_db > -0.3 or (kind == 'sfx' and clip_share >= 0.025):
-        flag('tier1', 'digital_clipping_or_over', worst_clip_ms, f'True peak {tp_db} dBTP with {clip_share * 100:.1f}% near-peak clipped samples (first @ {worst_clip_ms} ms).', 'Lower synthesis/bus gain before limiting or run --autofix for headroom staging.')
+    fullscale_clip_share = round(float((env >= 0.995).mean()), 4) if len(env) else 0.0
+    if tp_db > -0.3 or fullscale_clip_share >= 0.002:
+        flag('tier1', 'digital_clipping_or_over', worst_clip_ms, f'True peak {tp_db} dBTP with {fullscale_clip_share * 100:.2f}% full-scale clipped samples (first @ {worst_clip_ms} ms).', 'Lower synthesis/bus gain before limiting or run --autofix for headroom staging.')
+    elif kind == 'sfx' and clip_share >= 0.025:
+        flag('tier2', 'brickwalled_or_undecayed_envelope', peak_ms, f'{clip_share * 100:.1f}% of samples sit within 2% of peak (brickwall-limited or un-decayed test tone).', 'Shape a natural transient decay envelope rather than turning down a clipped waveform.')
     elif tp_db > -1.0:
-        flag('tier2', 'true_peak_hot', worst_clip_ms, f'True peak {tp_db} dBTP exceeds -1.0 dBTP codec headroom.', 'Attenuate by ~1.2 dB or run --autofix.')
+        flag('tier2', 'true_peak_hot', peak_ms, f'True peak {tp_db} dBTP exceeds -1.0 dBTP codec headroom.', 'Attenuate by ~1.2 dB or run --autofix.')
     else:
         passed.append('headroom_clean')
 
@@ -449,11 +452,258 @@ def _render_audio_card(
 # 3. Deep 3D Model Sub-Part & UV/Material Hotspot Inspector (`.glb`)
 # ---------------------------------------------------------------------------
 
-def inspect_model_glb(glb_path: Path) -> dict[str, Any]:
+def extract_glb_node_mesh(g: Any, node_idx: int, world_mats: dict[int, np.ndarray]) -> dict[str, Any]:
+    """Extract world-space vertices, triangles, normals, UVs, and per-primitive slices by exact node index (safe for unnamed/duplicate nodes)."""
+    node = g.nodes[node_idx]
+    mesh_def = g.j['meshes'][node['mesh']]
+    M = world_mats[node_idx]
+    R = M[:3, :3]
+    det = float(np.linalg.det(R))
+    N_mat = np.linalg.inv(R).T if abs(det) > 1e-9 else R
+
+    P_list, F_list, N_list, U_list, prim_slices = [], [], [], [], []
+    v_off = 0
+    materials = g.j.get('materials', [])
+    for p_idx, prim in enumerate(mesh_def.get('primitives', [])):
+        attrs = prim.get('attributes', {})
+        if 'POSITION' not in attrs:
+            continue
+        v_loc = g.acc(attrs['POSITION']).astype(np.float64)
+        if not len(v_loc):
+            continue
+        v_world = v_loc @ R.T + M[:3, 3]
+        if 'indices' in prim:
+            f_loc = g.acc(prim['indices']).reshape(-1, 3).astype(np.int64)
+        else:
+            f_loc = np.arange((len(v_loc) // 3) * 3, dtype=np.int64).reshape(-1, 3)
+        if det < 0.0:
+            f_loc = f_loc[:, [0, 2, 1]]
+        n_world = None
+        if 'NORMAL' in attrs:
+            n_raw = g.acc(attrs['NORMAL']).astype(np.float64) @ N_mat.T
+            nl = np.linalg.norm(n_raw, axis=1, keepdims=True)
+            n_world = np.divide(n_raw, np.maximum(nl, 1e-9))
+        uv = g.acc(attrs['TEXCOORD_0']).astype(np.float64) if 'TEXCOORD_0' in attrs else None
+        m_i = prim.get('material')
+        mat_name = materials[m_i].get('name', f'mat_{m_i}') if (m_i is not None and m_i < len(materials)) else 'default'
+
+        P_list.append(v_world)
+        F_list.append(f_loc + v_off)
+        if n_world is not None and len(n_world) == len(v_loc):
+            N_list.append(n_world)
+        if uv is not None and len(uv) == len(v_loc):
+            U_list.append(uv)
+        prim_slices.append({
+            'prim_index': p_idx,
+            'material_index': m_i,
+            'material_name': mat_name,
+            'pos_accessor': int(attrs['POSITION']),
+            'verts_world': v_world,
+            'faces_local': f_loc,
+            'has_uv': bool(uv is not None and len(uv) == len(v_loc)),
+        })
+        v_off += len(v_loc)
+
+    verts = np.concatenate(P_list, axis=0) if P_list else None
+    faces = np.concatenate(F_list, axis=0) if F_list else None
+    norms = np.concatenate(N_list, axis=0) if (N_list and verts is not None and sum(len(x) for x in N_list) == len(verts)) else None
+    uvs = np.concatenate(U_list, axis=0) if (U_list and verts is not None and sum(len(x) for x in U_list) == len(verts)) else None
+    return {'v': verts, 'f': faces, 'n': norms, 'uv': uvs, 'primitives': prim_slices}
+
+
+def unique_glb_node_names(g: Any) -> list[str]:
+    seen: dict[str, int] = {}
+    out: list[str] = []
+    for idx, node in enumerate(g.nodes):
+        base = str(node.get('name') or f'node_{idx}')
+        cnt = seen.get(base, 0) + 1
+        seen[base] = cnt
+        out.append(base if cnt == 1 else f'{base}#{cnt}')
+    return out
+
+
+def patch_glb_subparts(glb_path: Path, part_edits: dict[str, dict[str, Any]], out_path: Path | None = None) -> list[str]:
+    """Apply Studio Room 2 per-part scale & world offsets (dx, dy=depth/Z, dz=up/Y) directly into GLB binary POSITION buffers while keeping node scale == [1,1,1]."""
     import glb as glb_mod  # type: ignore
 
     g = glb_mod.Glb(glb_path)
     world_mats = g.world()
+    node_names = unique_glb_node_names(g)
+    gltf = json.loads(json.dumps(g.j))
+    bin_buf = bytearray(g.bin)
+
+    # Count how many node-primitives reference each POSITION accessor so shared buffers get cloned cleanly
+    acc_refs: dict[int, int] = {}
+    for node in gltf.get('nodes', []):
+        if 'mesh' not in node:
+            continue
+        for prim in gltf['meshes'][node['mesh']].get('primitives', []):
+            pa = prim.get('attributes', {}).get('POSITION')
+            if pa is not None:
+                acc_refs[int(pa)] = acc_refs.get(int(pa), 0) + 1
+
+    # Also count mesh sharing across multiple nodes
+    mesh_refs: dict[int, int] = {}
+    for node in gltf.get('nodes', []):
+        if 'mesh' in node:
+            mi = int(node['mesh'])
+            mesh_refs[mi] = mesh_refs.get(mi, 0) + 1
+
+    patched_parts: list[str] = []
+    for node_idx, node in enumerate(gltf.get('nodes', [])):
+        if 'mesh' not in node:
+            continue
+        uname = node_names[node_idx]
+        mdata = extract_glb_node_mesh(g, node_idx, world_mats)
+        prims = mdata['primitives']
+        multi = len(prims) > 1
+        M = world_mats[node_idx]
+        R_inv = np.linalg.inv(M[:3, :3])
+
+        for ps in prims:
+            p_idx = ps['prim_index']
+            part_key = f"{uname}:{ps['material_name']}" if multi else uname
+            cfg = part_edits.get(part_key) or part_edits.get(uname)
+            if not cfg:
+                continue
+            sc = float(cfg.get('scale', 1.0))
+            dx = float(cfg.get('dx', 0.0))
+            dy = float(cfg.get('dy', 0.0))  # depth (+Z in glTF)
+            dz = float(cfg.get('dz', 0.0))  # up (+Y in glTF)
+            if abs(sc - 1.0) <= 1e-4 and abs(dx) <= 1e-4 and abs(dy) <= 1e-4 and abs(dz) <= 1e-4:
+                continue
+
+            vw = ps['verts_world'].copy()
+            centroid = vw.mean(axis=0)
+            vw_new = (vw - centroid) * sc + centroid + np.array([dx, dz, dy], dtype=np.float64)
+            v_local_new = ((vw_new - M[:3, 3]) @ R_inv.T).astype(np.float32)
+
+            # Clone mesh definition if multiple nodes share the same mesh and only one node is edited
+            orig_mesh_idx = int(node['mesh'])
+            if mesh_refs.get(orig_mesh_idx, 1) > 1:
+                cloned_mesh = json.loads(json.dumps(gltf['meshes'][orig_mesh_idx]))
+                gltf['meshes'].append(cloned_mesh)
+                mesh_refs[orig_mesh_idx] -= 1
+                node['mesh'] = len(gltf['meshes']) - 1
+
+            prim_def = gltf['meshes'][node['mesh']]['primitives'][p_idx]
+            pos_acc_idx = int(prim_def['attributes']['POSITION'])
+            acc_def = gltf['accessors'][pos_acc_idx]
+            raw_bytes = v_local_new.tobytes()
+
+            can_overwrite = (
+                acc_refs.get(pos_acc_idx, 1) == 1
+                and acc_def.get('componentType') == 5126
+                and acc_def.get('type') == 'VEC3'
+                and 'sparse' not in acc_def
+                and 'bufferView' in acc_def
+                and not gltf['bufferViews'][acc_def['bufferView']].get('byteStride')
+            )
+            if can_overwrite:
+                bv = gltf['bufferViews'][acc_def['bufferView']]
+                off = int(bv.get('byteOffset', 0)) + int(acc_def.get('byteOffset', 0))
+                bin_buf[off:off + len(raw_bytes)] = raw_bytes
+                target_acc = acc_def
+            else:
+                while len(bin_buf) % 4:
+                    bin_buf.append(0)
+                new_off = len(bin_buf)
+                bin_buf.extend(raw_bytes)
+                gltf.setdefault('bufferViews', []).append({
+                    'buffer': 0,
+                    'byteOffset': new_off,
+                    'byteLength': len(raw_bytes),
+                })
+                new_bv_idx = len(gltf['bufferViews']) - 1
+                target_acc = {
+                    'bufferView': new_bv_idx,
+                    'componentType': 5126,
+                    'count': int(len(v_local_new)),
+                    'type': 'VEC3',
+                }
+                gltf['accessors'].append(target_acc)
+                prim_def['attributes']['POSITION'] = len(gltf['accessors']) - 1
+                acc_refs[pos_acc_idx] = max(1, acc_refs.get(pos_acc_idx, 1) - 1)
+
+            target_acc['min'] = [float(x) for x in v_local_new.min(axis=0)]
+            target_acc['max'] = [float(x) for x in v_local_new.max(axis=0)]
+            patched_parts.append(part_key)
+
+    if not patched_parts:
+        return []
+
+    while len(bin_buf) % 4:
+        bin_buf.append(0)
+    if gltf.get('buffers'):
+        gltf['buffers'][0]['byteLength'] = len(bin_buf)
+    jb = json.dumps(gltf, separators=(',', ':')).encode('utf-8')
+    while len(jb) % 4:
+        jb += b' '
+    total_len = 12 + 8 + len(jb) + 8 + len(bin_buf)
+    dest = out_path or glb_path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open('wb') as fp:
+        fp.write(b'glTF' + struct.pack('<II', 2, total_len))
+        fp.write(struct.pack('<II', len(jb), 0x4E4F534A) + jb)
+        fp.write(struct.pack('<II', len(bin_buf), 0x004E4942) + bytes(bin_buf))
+    return patched_parts
+
+
+def _convert_to_temp_glb(model_path: Path) -> Path:
+    """Convert .fbx, .blend, or .obj to a temporary .glb using local headless Blender for inspection."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    blender_bin = shutil.which('blender')
+    if not blender_bin:
+        for cand in (
+            Path(r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'),
+            Path(r'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'),
+            Path(r'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe'),
+            Path(r'C:\Program Files\Blender Foundation\Blender 5.0\blender.exe'),
+            Path(r'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe'),
+        ):
+            if cand.is_file():
+                blender_bin = str(cand)
+                break
+    if not blender_bin:
+        raise RuntimeError(f'Cannot inspect {model_path.suffix} without local Blender; export .glb or add blender to PATH.')
+
+    tf = tempfile.NamedTemporaryFile(suffix='.glb', delete=False)
+    tf.close()
+    tmp_glb = Path(tf.name)
+    ext = model_path.suffix.lower()
+    expr = (
+        "import bpy, sys; p, out = sys.argv[-2], sys.argv[-1]; "
+        + ("bpy.ops.wm.open_mainfile(filepath=p); " if ext == '.blend' else "bpy.ops.wm.read_factory_settings(use_empty=True); ")
+        + ("bpy.ops.import_scene.fbx(filepath=p); " if ext == '.fbx' else "")
+        + ("bpy.ops.wm.obj_import(filepath=p); " if ext == '.obj' else "")
+        + "bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True)"
+    )
+    res = subprocess.run([blender_bin, '-b', '--python-expr', expr, '--', str(model_path), str(tmp_glb)], capture_output=True, text=True)
+    if res.returncode != 0 or not tmp_glb.is_file() or tmp_glb.stat().st_size == 0:
+        tmp_glb.unlink(missing_ok=True)
+        raise RuntimeError(f'Headless Blender conversion failed for {model_path.name}: {res.stderr[:240]}')
+    return tmp_glb
+
+
+def inspect_model_glb(glb_path: Path) -> dict[str, Any]:
+    import glb as glb_mod  # type: ignore
+
+    tmp_conv: Path | None = None
+    actual_glb = glb_path
+    if glb_path.suffix.lower() in ('.fbx', '.blend', '.obj'):
+        tmp_conv = _convert_to_temp_glb(glb_path)
+        actual_glb = tmp_conv
+
+    try:
+        g = glb_mod.Glb(actual_glb)
+    finally:
+        if tmp_conv is not None:
+            tmp_conv.unlink(missing_ok=True)
+    world_mats = g.world()
+    node_names = unique_glb_node_names(g)
     subparts: list[dict[str, Any]] = []
     tier1: list[dict[str, Any]] = []
     tier2: list[dict[str, Any]] = []
@@ -469,14 +719,14 @@ def inspect_model_glb(glb_path: Path) -> dict[str, Any]:
     all_max = np.array([-math.inf, -math.inf, -math.inf], dtype=np.float64)
 
     for idx, node in enumerate(g.nodes):
-        name = node.get('name', f'node_{idx}')
+        name = node_names[idx]
         sc = node.get('scale', [1.0, 1.0, 1.0])
         if any(abs(float(v) - 1.0) > 1e-3 for v in sc):
             flag('tier1', 'unapplied_node_scale', name, f'Node {name!r} has unapplied scale {[round(float(v), 4) for v in sc]}.', f'Select {name!r} in Blender and run Ctrl+A -> Apply Scale (`transform_apply(scale=True)`).')
         if 'mesh' not in node:
             continue
 
-        mdata = g.mesh(name, world=True)
+        mdata = extract_glb_node_mesh(g, idx, world_mats)
         verts = mdata['v']
         faces = mdata['f']
         norms = mdata['n']
@@ -525,12 +775,7 @@ def inspect_model_glb(glb_path: Path) -> dict[str, Any]:
             uv_area = 0.5 * np.abs((uv1[:, 0] - uv0[:, 0]) * (uv2[:, 1] - uv0[:, 1]) - (uv2[:, 0] - uv0[:, 0]) * (uv1[:, 1] - uv0[:, 1]))
             uv_collapsed_pct = round(100.0 * float((uv_area <= 1e-9).mean()), 1)
 
-        # Material names bound to primitives
-        mat_names = []
-        for prim in g.j['meshes'][node['mesh']].get('primitives', []):
-            m_i = prim.get('material')
-            if m_i is not None and m_i < len(g.j.get('materials', [])):
-                mat_names.append(g.j['materials'][m_i].get('name', f'mat_{m_i}'))
+        mat_names = [ps['material_name'] for ps in mdata['primitives']]
 
         subparts.append({
             'name': name,
@@ -733,7 +978,7 @@ def main(argv: list[str] | None = None) -> int:
             autofix_out=Path(args.autofix) if args.autofix else None,
             plot_out=Path(args.plot) if args.plot else None,
         )
-    elif ext == '.glb':
+    elif ext in ('.glb', '.fbx', '.blend', '.obj'):
         rep = inspect_model_glb(target)
     elif ext in ('.png', '.jpg', '.jpeg', '.tga'):
         rep = inspect_texture(target, role=args.kind if args.kind in ('auto', 'albedo', 'normal', 'orm', 'sprite') else 'auto')

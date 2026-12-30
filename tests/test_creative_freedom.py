@@ -488,6 +488,123 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             self.assertEqual(updated_arena['boss'][0], 5.5)
             self.assertEqual(updated_arena['layout'][0][1], -2.5)
 
+    def test_studio_glb_part_patching_unnamed_nodes_and_empty_rooms(self):
+        import struct
+        import action_forensics
+        import agent_preflight
+        import asset_inspector
+        import gdk_studio
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            # Build adversarial GLB: unnamed node_0 + duplicate 'Bell' nodes sharing a 2-primitive multi-material mesh
+            verts = np.array([[0.0, 0.0, 0.0], [0.4, 0.0, 0.0], [0.0, 0.4, 0.0], [0.0, 0.0, 0.4]], dtype=np.float32)
+            idx0 = np.array([0, 1, 2], dtype=np.uint16)
+            idx1 = np.array([0, 2, 3], dtype=np.uint16)
+            b_v = verts.tobytes()
+            b_i0 = idx0.tobytes() + b'\x00\x00'
+            b_i1 = idx1.tobytes() + b'\x00\x00'
+            bin_blob = b_v + b_i0 + b_i1
+            gltf = {
+                'asset': {'version': '2.0'},
+                'scenes': [{'nodes': [0, 1, 2]}],
+                'nodes': [
+                    {'mesh': 0},
+                    {'name': 'Bell', 'mesh': 0, 'translation': [-1.0, 0.0, 0.0]},
+                    {'name': 'Bell', 'mesh': 0, 'translation': [1.0, 0.0, 0.0]},
+                ],
+                'materials': [
+                    {'name': 'Bronze', 'pbrMetallicRoughness': {'baseColorFactor': [0.7, 0.45, 0.2, 1.0]}},
+                    {'name': 'Crimson', 'pbrMetallicRoughness': {'baseColorFactor': [0.85, 0.15, 0.22, 1.0]}},
+                ],
+                'meshes': [{
+                    'name': 'DualPrim',
+                    'primitives': [
+                        {'attributes': {'POSITION': 0}, 'indices': 1, 'material': 0},
+                        {'attributes': {'POSITION': 0}, 'indices': 2, 'material': 1},
+                    ],
+                }],
+                'accessors': [
+                    {'bufferView': 0, 'componentType': 5126, 'count': 4, 'type': 'VEC3', 'min': [0.0, 0.0, 0.0], 'max': [0.4, 0.4, 0.4]},
+                    {'bufferView': 1, 'componentType': 5123, 'count': 3, 'type': 'SCALAR'},
+                    {'bufferView': 2, 'componentType': 5123, 'count': 3, 'type': 'SCALAR'},
+                ],
+                'bufferViews': [
+                    {'buffer': 0, 'byteOffset': 0, 'byteLength': len(b_v)},
+                    {'buffer': 0, 'byteOffset': len(b_v), 'byteLength': 6},
+                    {'buffer': 0, 'byteOffset': len(b_v) + len(b_i0), 'byteLength': 6},
+                ],
+                'buffers': [{'byteLength': len(bin_blob)}],
+            }
+            jb = json.dumps(gltf).encode('utf-8')
+            while len(jb) % 4:
+                jb += b' '
+            while len(bin_blob) % 4:
+                bin_blob += b'\x00'
+            glb_p = d / 'multi_part.glb'
+            glb_p.write_bytes(
+                b'glTF'
+                + struct.pack('<II', 2, 12 + 8 + len(jb) + 8 + len(bin_blob))
+                + struct.pack('<II', len(jb), 0x4E4F534A)
+                + jb
+                + struct.pack('<II', len(bin_blob), 0x004E4942)
+                + bin_blob
+            )
+
+            rep_before = asset_inspector.inspect_model_glb(glb_p)
+            self.assertTrue(rep_before['ok'], rep_before['tier1_failures'])
+            self.assertEqual(rep_before['metrics']['submesh_count'], 3)
+
+            prev = gdk_studio._extract_glb_preview(glb_p)
+            part_names = [p['name'] for p in prev['parts']]
+            self.assertIn('node_0:Bronze', part_names)
+            self.assertIn('Bell#2:Crimson', part_names)
+
+            # Empty-room model-only studio builds cleanly
+            empty_html = gdk_studio.build_studio_html(d, d / 'model_only.html', [glb_p], [], [], [], [], initial_room='model')
+            self.assertTrue(empty_html.is_file())
+
+            # Patch 3D GLB sub-part + AoE active_start/hitbox_scale + generic entities level + audio EQ/pitch
+            aoe_p = d / 'aoe_trace.json'
+            aoe_p.write_text(json.dumps(action_forensics.scaffold_clip('ability_aoe_beam')), encoding='utf-8')
+            lvl_p = d / 'entities_stage.json'
+            lvl_p.write_text(json.dumps({'entities': [{'name': 'Pillar', 'pos': [1.0, 2.0, 0.0], 'yaw': 0.0, 'scale': 1.0}]}), encoding='utf-8')
+            sr = 48000
+            t = np.arange(int(0.16 * sr)) / float(sr)
+            wav_p = asset_inspector._write_pcm16_wav(d / 'S_Bell.wav', sr, (0.35 * np.sin(2.0 * np.pi * 660.0 * t))[:, None])
+
+            patch_p = d / 'patch_all.json'
+            patch_p.write_text(
+                json.dumps({
+                    'models': {'multi_part.glb': {'Bell#2:Crimson': {'scale': 1.5, 'dx': 0.5, 'dy': 0.1, 'dz': 0.25, 'note': 'raise crest'}}},
+                    'clips': {'aoe_trace.json': {'release': 8, 'hitbox_scale': 1.2}},
+                    'audio': {'S_Bell.wav': {'gain_db': 2.0, 'high_shelf_db': 4.5, 'pitch_st': 2.0}},
+                    'levels': {'entities_stage.json': {'items': {'entities:0': {'x': 3.5, 'yaw': 45.0}}}},
+                }),
+                encoding='utf-8',
+            )
+            res = gdk_studio.apply_studio_patch(patch_p, d)
+            self.assertEqual(len(res['applied']), 4, res)
+            self.assertEqual(res['remaining_model_part_notes']['multi_part.glb']['Bell#2:Crimson'], 'raise crest')
+
+            rep_after = asset_inspector.inspect_model_glb(glb_p)
+            self.assertTrue(rep_after['ok'], rep_after['tier1_failures'])
+            self.assertIn('all_node_scales_unit', rep_after['passed_checks'])
+            self.assertGreater(rep_after['metrics']['dimensions_m_yup'][0], rep_before['metrics']['dimensions_m_yup'][0] + 0.4)
+            self.assertEqual(json.loads(lvl_p.read_text(encoding='utf-8'))['entities'][0]['pos'][0], 3.5)
+
+            # Verify agent_preflight --autofix passes autofixed clip into audio sync check
+            pf = agent_preflight.run_preflight(
+                name='Bell_Test',
+                out_dir=d / 'pf',
+                glb_path=glb_p,
+                clip_path=aoe_p,
+                audio_path=wav_p,
+                sync_event='active_start',
+                autofix=True,
+            )
+            self.assertTrue(pf['ok'], pf['next_fixes'])
+
 
 if __name__ == '__main__':
     unittest.main()
