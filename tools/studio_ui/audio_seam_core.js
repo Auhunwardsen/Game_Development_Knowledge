@@ -3,24 +3,30 @@
    "loop" cue gets a real seam check instead of a deferred note.
    It cannot judge musical/sound quality; it only reports the measured jump and drift. */
 const GDKAudioSeam = (() => {
-  'use strict';
-  const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  "use strict";
+  const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
   /* samples: mono float array in [-1, 1]. Limits are explicit and conservative. */
   function analyze(samples, sampleRate, opts = {}) {
-    if (!Array.isArray(samples) && !(samples && typeof samples.length === 'number'))
-      throw Error('samples must be an array-like of mono floats');
+    if (
+      !Array.isArray(samples) &&
+      !(samples && typeof samples.length === "number")
+    )
+      throw Error("samples must be an array-like of mono floats");
     const n = samples.length;
-    if (n < 32) throw Error('Loop is too short to measure a seam');
-    if (!finite(sampleRate) || sampleRate <= 0) throw Error('Invalid sample rate');
+    if (n < 32) throw Error("Loop is too short to measure a seam");
+    if (!finite(sampleRate) || sampleRate <= 0)
+      throw Error("Invalid sample rate");
     const sr = opts.sampleRate || sampleRate;
-    const window = Math.max(1, Math.round((opts.windowMs || 2) * sr / 1000));
+    const window = Math.max(1, Math.round(((opts.windowMs || 2) * sr) / 1000));
     const w = Math.min(window, Math.floor(n / 2));
 
-    const first = samples[0], last = samples[n - 1];
+    const first = samples[0],
+      last = samples[n - 1];
     const seamJump = Math.abs(first - last);
     /* RMS of the first and last small windows to see if the seam sits near a discontinuity. */
-    let headRms = 0, tailRms = 0;
+    let headRms = 0,
+      tailRms = 0;
     for (let i = 0; i < w; i++) {
       headRms += samples[i] * samples[i];
       tailRms += samples[n - 1 - i] * samples[n - 1 - i];
@@ -36,23 +42,36 @@ const GDKAudioSeam = (() => {
     const tailSlope = samples[n - 1] - samples[n - 2];
     const slopeReversal = headSlope * tailSlope < 0;
 
-    const fails = [], review = [], pass = [];
+    const fails = [],
+      review = [],
+      pass = [];
     /* A hard jump larger than 5% of peak is a likely click; at the seam a jump is normal
        for many loops, so this is a review signal unless the jump is extreme. */
-    if (seamAbsolute(seamJump, peak)) fails.push('Seam jump is extreme vs peak: ' + seamJump.toFixed(4));
-    else if (seamRelative > 0.05) review.push('Seam step ' + (seamRelative * 100).toFixed(1) + '% of peak; audition for a click');
-    else pass.push('Seam step within 5% of peak');
-    if (slopeReversal && seamRelative > 0.02) review.push('Slope reverses across the seam; possible click');
-    const status = fails.length ? 'FAIL' : review.length ? 'REVIEW' : 'PASS';
+    if (seamAbsolute(seamJump, peak))
+      fails.push("Seam jump is extreme vs peak: " + seamJump.toFixed(4));
+    else if (seamRelative > 0.05)
+      review.push(
+        "Seam step " +
+          (seamRelative * 100).toFixed(1) +
+          "% of peak; audition for a click",
+      );
+    else pass.push("Seam step within 5% of peak");
+    if (slopeReversal && seamRelative > 0.02)
+      review.push("Slope reverses across the seam; possible click");
+    const status = fails.length ? "FAIL" : review.length ? "REVIEW" : "PASS";
     return {
-      schema: 'gdk-audio-seam/1',
+      schema: "gdk-audio-seam/1",
       status,
       sample_count: n,
       sample_rate: sr,
       duration_s: n / sr,
       seam_jump: seamJump,
       seam_relative: seamRelative,
-      seam_peak_ratio: seamAbsolute(seamJump, peak) ? 'extreme' : seamRelative > 0.05 ? 'review' : 'ok',
+      seam_peak_ratio: seamAbsolute(seamJump, peak)
+        ? "extreme"
+        : seamRelative > 0.05
+          ? "review"
+          : "ok",
       head_rms: headRms,
       tail_rms: tailRms,
       head_tail_rms_ratio: tailRms > 1e-9 ? headRms / tailRms : null,
@@ -61,13 +80,16 @@ const GDKAudioSeam = (() => {
       review,
       passed: pass,
       notes: [
-        'Measures the loop boundary only; musical/sound quality is not judged.',
-        'phase continuity is a property of the seam step and slope, not a proof of zero click.',
+        "Measures the loop boundary only; musical/sound quality is not judged.",
+        "phase continuity is a property of the seam step and slope, not a proof of zero click.",
       ],
     };
   }
-  function seamAbsolute(jump, peak) { return peak > 1e-9 ? jump / peak > 0.75 : jump > 0.5; }
+  function seamAbsolute(jump, peak) {
+    return peak > 1e-9 ? jump / peak > 0.75 : jump > 0.5;
+  }
 
   return { analyze };
 })();
-if (typeof module !== 'undefined' && module.exports) module.exports = GDKAudioSeam;
+if (typeof module !== "undefined" && module.exports)
+  module.exports = GDKAudioSeam;
