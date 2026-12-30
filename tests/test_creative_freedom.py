@@ -373,6 +373,69 @@ class MultiArchetypeActionForensicsAndPreflightTests(unittest.TestCase):
             self.assertLess(len(brief_txt), 650)
             self.assertIn('VERIFY: git gdk preflight', brief_txt)
 
+    def test_asset_inspector_locate_audio_sync_autofix_model_hotspots_and_textures(self):
+        from PIL import Image
+        import action_forensics
+        import asset_inspector
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            with unittest.mock.patch.dict('os.environ', {'ONLY_KIND': 'prop'}), unittest.mock.patch.dict(
+                grade_interchange.FAULTS, {'prop': {}}
+            ):
+                make_interchange.main(d, 13)
+
+            clip_p = d / 'melee_trace.json'
+            clip_p.write_text(json.dumps(action_forensics.scaffold_clip('melee_coupled')), encoding='utf-8')
+
+            # Synthesize a flawed WAV: 85ms sluggish leading silence + DC offset + hot clipping + 250ms dead tail
+            sr = 48000
+            lead = np.zeros((int(0.085 * sr), 1), dtype=np.float64)
+            t = np.arange(int(0.18 * sr)) / float(sr)
+            burst = (1.15 * np.exp(-16.0 * t) * np.sin(2.0 * np.pi * 420.0 * t))[:, None]
+            tail = np.zeros((int(0.25 * sr), 1), dtype=np.float64)
+            flawed_sig = np.clip(np.vstack([lead, burst, tail]) + 0.02, -1.0, 1.0)
+            bad_wav = asset_inspector._write_pcm16_wav(d / 'S_TestHit.wav', sr, flawed_sig)
+
+            rep_bad = asset_inspector.inspect_audio(bad_wav, sync_clip_path=clip_p, sync_event='contact')
+            bad_codes = {it['code'] for it in rep_bad['tier1_failures'] + rep_bad['tier2_advisories']}
+            self.assertIn('dc_offset_present', bad_codes)
+            self.assertIn('sluggish_leading_silence', bad_codes)
+            self.assertIn('audio_anim_sync_drift', bad_codes)
+
+            fixed_wav = d / 'S_TestHit_fixed.wav'
+            plot_png = d / 'S_TestHit_card.png'
+            rep_fixed = asset_inspector.inspect_audio(
+                bad_wav,
+                sync_clip_path=clip_p,
+                sync_event='contact',
+                autofix_out=fixed_wav,
+                plot_out=plot_png,
+            )
+            self.assertTrue(rep_fixed['ok'], rep_fixed['tier1_failures'])
+            self.assertLessEqual(rep_fixed['metrics']['onset_ms'], 10.0)
+            self.assertLess(rep_fixed['metrics']['dc_offset'], 0.005)
+            self.assertIn('anim_event_sync_35ms', rep_fixed['passed_checks'])
+            self.assertTrue(plot_png.is_file())
+
+            # Deep 3D GLB sub-mesh hotspot inspector
+            m_rep = asset_inspector.inspect_model_glb(d / 'prop.glb')
+            self.assertTrue(m_rep['ok'], m_rep['tier1_failures'])
+            self.assertTrue(len(m_rep['top_hotspots']) >= 1)
+            self.assertIn('tri_share_pct', m_rep['top_hotspots'][0])
+
+            # Texture normal-map inspector (valid flat tangent normal (128, 128, 255) POT)
+            nrm = Image.new('RGB', (64, 64), (128, 128, 255))
+            nrm_p = d / 'T_Flat_Normal.png'
+            nrm.save(nrm_p)
+            t_rep = asset_inspector.inspect_texture(nrm_p, role='normal')
+            self.assertTrue(t_rep['ok'])
+            self.assertIn('unit_tangent_normals', t_rep['passed_checks'])
+
+            # Multi-modal fast project locator
+            loc = asset_inspector.locate_assets(d, query='testhit')
+            self.assertGreaterEqual(loc['match_count'], 2)
+
 
 if __name__ == '__main__':
     unittest.main()

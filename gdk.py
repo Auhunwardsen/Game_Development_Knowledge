@@ -255,10 +255,12 @@ def sync_all(prune_missing=False):
 
 
 PASSTHROUGH_TOOLS = {
-    'forensics': 'tools/action_forensics.py',
-    'silhouette': 'tools/silhouette_gate.py',
-    'contact-sheet': 'tools/contact_sheet.py',
-    'preflight': 'tools/agent_preflight.py',
+    'forensics': ('tools/action_forensics.py', ()),
+    'silhouette': ('tools/silhouette_gate.py', ()),
+    'contact-sheet': ('tools/contact_sheet.py', ()),
+    'preflight': ('tools/agent_preflight.py', ()),
+    'inspect': ('tools/asset_inspector.py', ('inspect',)),
+    'locate': ('tools/asset_inspector.py', ('locate',)),
 }
 
 
@@ -320,8 +322,9 @@ def main():
         if hasattr(stream,'reconfigure'):
             stream.reconfigure(encoding='utf8',errors='replace')
     if len(sys.argv) > 1 and sys.argv[1] in PASSTHROUGH_TOOLS:
-        script = s.ROOT / PASSTHROUGH_TOOLS[sys.argv[1]]
-        proc = subprocess.run([sys.executable, '-B', str(script), *sys.argv[2:]])
+        rel_script, prefix = PASSTHROUGH_TOOLS[sys.argv[1]]
+        script = s.ROOT / rel_script
+        proc = subprocess.run([sys.executable, '-B', str(script), *prefix, *sys.argv[2:]])
         raise SystemExit(proc.returncode)
     p=argparse.ArgumentParser(description=__doc__)
     commands=p.add_subparsers(dest='action',required=True)
@@ -351,10 +354,12 @@ def main():
     brief_cmd.add_argument('--project-dir',default='.')
     brief_cmd.add_argument('--roles',nargs='+',choices=HINTS)
     brief_cmd.add_argument('--json',action='store_true')
+    commands.add_parser('locate',help='Fast low-token multi-modal project asset locator (models, audio, textures, animations, code)')
+    commands.add_parser('inspect',help='Fine-tuning inspector for .wav audio (+anim sync & --autofix), .glb 3D sub-mesh hotspots, .png/.jpg textures, and .json clips')
     commands.add_parser('forensics',help='Multi-archetype, multi-style action & animation forensics (--scaffold, --autofix, --compact, --html)')
     commands.add_parser('silhouette',help='Multi-style visual, silhouette, outline, accent, key-light & GLB gate (--compact, --proof-out)')
-    commands.add_parser('contact-sheet',help='Build numbered frame contact-sheet PNG from rendered strips')
-    commands.add_parser('preflight',help='One-command fast agent preflight (GLB + 4-panel silhouette + contact-sheet + action forensics)')
+    commands.add_parser('contact-sheet',help='Render 6-panel 3D PBR diagnostic contact-sheet PNG from a .glb')
+    commands.add_parser('preflight',help='One-command fast agent preflight (GLB + 4-panel silhouette + strip + action forensics + audio sync)')
     commands.add_parser('catalog')
     preview=commands.add_parser('plan',help='preview department handoffs without creating a task')
     preview.add_argument('request')

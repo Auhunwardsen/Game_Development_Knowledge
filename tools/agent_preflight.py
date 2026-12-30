@@ -18,6 +18,7 @@ if str(ROOT / 'tools') not in sys.path:
     sys.path.insert(0, str(ROOT / 'tools'))
 
 import action_forensics  # type: ignore
+import asset_inspector  # type: ignore
 import silhouette_gate  # type: ignore
 
 
@@ -79,6 +80,8 @@ def run_preflight(
     glb_path: Path | None = None,
     frames_dir: Path | None = None,
     clip_path: Path | None = None,
+    audio_path: Path | None = None,
+    sync_event: str = 'contact',
     visual_style: str = 'pixel_hd2d',
     motion_style: str | None = None,
     archetypes: list[str] | None = None,
@@ -93,7 +96,9 @@ def run_preflight(
     next_fixes: list[dict[str, Any]] = []
     outputs: dict[str, str] = {}
     visual_rep = None
+    model_rep = None
     action_rep = None
+    audio_rep = None
 
     if render_path is not None:
         proof_png = out_dir / f'{name}_proof_4panel.png'
@@ -127,6 +132,14 @@ def run_preflight(
                 'problem': f"{fail['actual']} (expected {fail['expected']})",
                 'fix': 'Apply rotation & scale in Blender, verify meter units, and recalculate normals outside.',
             })
+
+    if glb_path is not None and glb_path.is_file():
+        model_rep = asset_inspector.inspect_model_glb(glb_path)
+        for it in model_rep['tier1_failures']:
+            if not any(existing['code'].endswith(it['code']) for existing in next_fixes):
+                next_fixes.append({'priority': 'P0_TIER1_MODEL', 'code': f"{it['code']}[{it['part']}]", 'problem': it['message'], 'fix': it['fix_recipe']})
+        for it in model_rep['tier2_advisories']:
+            next_fixes.append({'priority': 'P1_TIER2_MODEL', 'code': f"{it['code']}[{it['part']}]", 'problem': it['message'], 'fix': it['fix_recipe']})
 
     if frames_dir is not None and frames_dir.is_dir():
         frame_files = sorted(frames_dir.glob('*.png'))
@@ -162,6 +175,26 @@ def run_preflight(
             loc = f" (frame {it['frame']})" if it['frame'] is not None else ''
             next_fixes.append({'priority': 'P1_TIER2_ACTION', 'code': it['code'], 'problem': it['message'] + loc, 'fix': it['fix_recipe']})
 
+    if audio_path is not None and audio_path.is_file():
+        audio_plot = out_dir / f'{name}_audio_forensics.png'
+        autofix_wav = (out_dir / f'{name}_autofixed.wav') if autofix else None
+        audio_rep = asset_inspector.inspect_audio(
+            wav_path=audio_path,
+            sync_clip_path=clip_path,
+            sync_event=sync_event,
+            autofix_out=autofix_wav,
+            plot_out=audio_plot,
+        )
+        outputs['audio_card'] = str(audio_plot)
+        if autofix_wav is not None and autofix_wav.is_file():
+            outputs['autofixed_audio'] = str(autofix_wav)
+        for it in audio_rep['tier1_failures']:
+            at = f" (@{it['at_ms']:.0f}ms)" if it.get('at_ms') is not None else ''
+            next_fixes.append({'priority': 'P0_TIER1_AUDIO', 'code': it['code'], 'problem': it['message'] + at, 'fix': it['fix_recipe']})
+        for it in audio_rep['tier2_advisories']:
+            at = f" (@{it['at_ms']:.0f}ms)" if it.get('at_ms') is not None else ''
+            next_fixes.append({'priority': 'P1_TIER2_AUDIO', 'code': it['code'], 'problem': it['message'] + at, 'fix': it['fix_recipe']})
+
     tier1_blocking = [f for f in next_fixes if f['priority'].startswith('P0_')]
     ok = len(tier1_blocking) == 0
     report = {
@@ -171,7 +204,9 @@ def run_preflight(
         'outputs': outputs,
         'next_fixes': next_fixes,
         'visual': visual_rep,
+        'model': model_rep,
         'action': action_rep,
+        'audio': audio_rep,
     }
     summary_json = out_dir / f'{name}_preflight.json'
     summary_json.write_text(json.dumps(report, indent=2), encoding='utf-8')
@@ -187,6 +222,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--glb', help='Path to exported .glb mesh')
     parser.add_argument('--frames-dir', help='Optional directory of rendered sequence PNGs for contact sheet & HTML scrubber')
     parser.add_argument('--clip', help='Optional action trace JSON for multi-archetype forensics')
+    parser.add_argument('--audio', help='Optional .wav sound effect or loop to inspect and sync against --clip')
+    parser.add_argument('--sync-event', default='contact', help='Animation event key to sync --audio against (contact, release, active_start)')
     parser.add_argument('--visual-style', choices=sorted(silhouette_gate.VISUAL_STYLES), default='pixel_hd2d')
     parser.add_argument('--motion-style', choices=sorted(action_forensics.MOTION_STYLES))
     parser.add_argument('--archetype', dest='archetypes', nargs='+', choices=action_forensics.ARCHETYPES)
@@ -195,13 +232,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--accent')
     parser.add_argument('--forbid-accents', nargs='+', default=[])
     parser.add_argument('--key-light', choices=silhouette_gate.KEY_LIGHTS, default='upper_left')
-    parser.add_argument('--autofix', action='store_true', help='Auto-repair fixable mechanical action faults before grading')
+    parser.add_argument('--autofix', action='store_true', help='Auto-repair fixable mechanical action & audio faults before grading')
     parser.add_argument('--compact', action='store_true', help='Ultra-low-token delta output (<100 tokens; full details saved to preflight_json)')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args(argv)
 
-    if not any((args.render, args.glb, args.clip, args.frames_dir)):
-        parser.error('Supply at least one of --render, --glb, --clip, or --frames-dir')
+    if not any((args.render, args.glb, args.clip, args.frames_dir, args.audio)):
+        parser.error('Supply at least one of --render, --glb, --clip, --frames-dir, or --audio')
 
     rep = run_preflight(
         name=args.name,
@@ -210,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
         glb_path=Path(args.glb) if args.glb else None,
         frames_dir=Path(args.frames_dir) if args.frames_dir else None,
         clip_path=Path(args.clip) if args.clip else None,
+        audio_path=Path(args.audio) if args.audio else None,
+        sync_event=args.sync_event,
         visual_style=args.visual_style,
         motion_style=args.motion_style,
         archetypes=args.archetypes,
