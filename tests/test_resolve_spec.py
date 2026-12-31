@@ -463,12 +463,18 @@ def _section_ingestion_ontology():
       d={k:v[f'{M}{t}.{k}'] for k in(*VAL,'reason')};on=d['micro_surface_class'] is not None;s.assertEqual([d[k] is not None for k in(*VAL,'reason')],[on]*5+[not on],(q,d))
       if on:s.assertEqual(R.check_document(dict(schema_version='1.0',slot=t,**{k:d[k] for k in VAL}),'detail_maps'),[],q)
     MADE={'exams/golden/fps_slice/SK_FragGrenade.glb':'lab/fps_slice/assets.py','exams/golden/fps_slice/SK_Rifle_Carbine.glb':'lab/fps_slice/assets.py','exams/golden/fps_slice/SK_TacticalTruck.glb':'lab/fps_slice/assets.py',**{f'lab/godot/assets/{n}.glb':'lab/blender/build_assets.py' for n in('character','rover','terrain')},**{'assets/batches/toolchain-0001/utility_case.'+x:'assets/batches/toolchain-0001/make_prop.py' for x in('blend','fbx','glb')}} # meshes made by a script of this repository
+    SYNTHETIC_QA={'studio/examples/Aligned_Skeleton_Demo.gltf','v20_trial/native/rotation.gltf'}
     MESH=re.compile(r'.*\.(glb|gltf|fbx|obj|blend1?|usd[acz]?|stl|ply|abc|dae|3ds|3mf|max|m[ab]|ztl|vrm|uasset)',re.I)
     def unexplained(files,folder,made=MADE):
      """Meshes that are neither made here nor carry FILE.source.json with source, license (CC0), author and url."""
      bad=[]
      for f in files:
       if not MESH.fullmatch(f) or f in made:continue
+      if f in SYNTHETIC_QA:
+       try:
+        extras=json.loads((folder/f).read_text(encoding='utf-8'))['asset']['extras']
+        if extras.get('source','').startswith('Synthetic QA fixture') and extras.get('license')=='Original test fixture' and extras.get('training_approved') is False:continue
+       except (OSError,ValueError,KeyError,TypeError):pass
       try:n=json.loads((folder/(f+'.source.json')).read_text(encoding='utf-8'));ok=isinstance(n,dict) and all(isinstance(n.get(k),str) and n[k].strip() for k in O['defaults']['set']['provenance_required']) and n['license'].upper().startswith('CC0') and n['url'].startswith('https://')
       except (OSError,ValueError):ok=False
       ok or bad.append(f)
