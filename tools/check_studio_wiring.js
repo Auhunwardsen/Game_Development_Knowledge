@@ -4,12 +4,26 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const htmlPath = path.resolve(process.argv[2] || path.join(ROOT, 'Game_Knowledge_Studio_V25.html'));
+const htmlPath = path.resolve(process.argv[2] || path.join(ROOT, 'studio/modules/regular_workspace.html'));
 const html = fs.readFileSync(htmlPath, 'utf8');
 const uiDir = path.join(ROOT, 'tools', 'studio_ui');
 
 const problems = [];
 const ok = (cond, msg) => { if (!cond) problems.push(msg); };
+
+// Creator Studio is a single generated shell. V25's standalone keyframe/rig
+// element IDs are intentionally not part of its merged workspace contract.
+if (html.includes('id="creator-app"') && html.includes('id="workspace-nav"')) {
+  for (const label of ['Scene Builder', 'Image & Capture', 'Asset Exchange', 'GUI Designer', 'Validate & Export', 'Motion Capture']) {
+    ok(html.includes(label), 'merged workspace label missing: ' + label);
+  }
+  ok(!/<iframe\b/i.test(html), 'merged dashboard must not nest iframe workspaces');
+  ok(html.includes('setCreatorWorkspace'), 'Creator workspace handler is not exported to the shell');
+  ok(html.includes('id="creator-app"') && html.includes('id="studio-app"'), 'merged shell roots missing');
+  console.log(JSON.stringify({ ok: problems.length === 0, problems, contract: 'merged Creator Studio' }, null, 2));
+  process.exitCode = problems.length ? 1 : 0;
+  return;
+}
 
 /* 1) Every V25 module constant is present in the generated page. */
 const modules = ['GDKKeyframes', 'GDKRigEdit', 'GDKBinaryExport', 'GDKAssetSources', 'GDKDeepLink', 'GDKWorkspaceShell', 'GDKNarrative', 'GDKProduction', 'GDKAssetSourcesUI', 'GDKBinaryExportUI', 'GDKRigUI', 'GDKKeyframeUI'];

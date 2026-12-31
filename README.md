@@ -165,11 +165,5 @@ The V5 patch guard stages and validates supported edits before applying them, re
 ### Contextual audio and foley matching (V6)
 Sound & Mix now includes Sound-to-Event Match to reject incompatible physical actions, surfaces, modes, duration and provenance. A real CC0 crate-drag recording was measured and aligned to the V5 prop trial; human audition remains pending. See [audio match workflow and research](docs/STUDIO_AUDIO_MATCH_V6.md).
 
-### Studio V23 — narrative and reliability candidate
-Open [Game_Knowledge_Studio_V23.html](Game_Knowledge_Studio_V23.html) offline. Adds a story bible, conditional plot map, playable campaign graph, reachable-state QA, explicit local story saves, safer workspace recovery, and orientation-independent 3D fit. The prior rooms and local sample bundle remain intact. See [V23 release notes](docs/STUDIO_V23.md).
-
-### Studio V24 — animation workstation
-Open [Game_Knowledge_Studio_V24.html](Game_Knowledge_Studio_V24.html) offline. Restores horizontal workspace navigation and introduces the overview, enlarged orbit/planar motion editor, part outliner, inspector and synchronized timeline, retaining all V23 rooms. See [V24 release notes](docs/STUDIO_V24.md).
-
-### Studio V25 — workspace shell and rig/keyframe editors
-Open [Game_Knowledge_Studio_V25.html](Game_Knowledge_Studio_V25.html) offline. Every editor room shares one docked workspace; Animation adds an undoable keyframe editor with per-key easing and an engine-ready clip export, Motion Capture adds rig/bone editing plus glTF 2.0 export with rotation channels and an optional skin (validated by the official glTF validator) for Unreal Engine 5.9 and future engines, Model and Sound & Mix export tuned GLB/WAV files in the browser, Narrative adds numeric variables, and Asset Exchange records CC0/free asset sources. See [V25 release notes](docs/STUDIO_V25.md).
+### Creator Studio
+Open [Creator_Studio.html](Creator_Studio.html) offline. One shared dashboard groups model creation, image capture, rigs, animation, VFX, sprites, audio, validation/export, asset exchange, GUI, motion capture, narrative and level workspaces. The GDK Creator and regular Studio engines are packaged as workspace modules under `studio/modules/` and use one shared navigation bar. See [Creator Studio build instructions](COMMANDS.md#creator-studio).

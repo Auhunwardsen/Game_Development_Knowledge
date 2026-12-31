@@ -298,29 +298,16 @@ python -m unittest tests.test_studio_v20
 
 Batch jobs: `{"schema":"gdk-batch/1","jobs":[{"source":"asset.glb","output":"converted.gltf"}]}`. Relative names only, sequential bounded work, no overwrite. Native tool and human approval remain separate from browser evidence. See `docs/STUDIO_V20.md`.
 
-### Studio V23 narrative and workspace safety
+### Creator Studio
 ```sh
-git gdk studio --studio narrative --out gdk_studio.html
-python -m unittest tests.test_studio_v23 tests.test_studio_interface
+python tools/build_creator_studio.py --generate-creator --out Creator_Studio.html
+python tools/build_creator_studio.py --project-dir PATH_TO_GAME --out PATH_TO_GAME/Creator_Studio.html
+python -m unittest tests.test_creator_dashboard tests.test_studio_v25
+node tools/check_studio_wiring.js studio/modules/regular_workspace.html
+node tools/validate_rig_export.js
+node tools/browser_smoke.js studio/modules/regular_workspace.html --interact
 ```
-Use Narrative Studio to apply scene/bible/choice edits, check reachable states, play through branches, and export gdk_narrative.json for manual review. Existing workspaces export separately. For a portable rebuild, an explicitly supplied `--workspace-id OLD_ID` retains an existing 24-lowercase-hex workspace identity; backup import/export remains the reliable cross-browser recovery route. See docs/STUDIO_V23.md.
-
-### V24 animation workstation
-```sh
-git gdk studio --studio anim --out gdk_studio.html
-python -m unittest tests.test_studio_v24_workspace tests.test_studio_v24_view tests.test_studio_v24_timeline
-```
-Use `--animation-preview-model EXACT_FILENAME` only when deliberately pairing one prop trace to one loaded model. Viewport previews use measured XY motion; native 3D animation is not inferred.
-### V25 studio shell, editors, export and asset sources
-```sh
-python tools/build_studio_v25.py            # rebuild Game_Knowledge_Studio_V25.html
-python -m unittest tests.test_studio_v25
-node tools/check_studio_wiring.js           # all modules/IDs/handlers wired in order
-node tools/validate_rig_export.js           # official glTF validator on the exports
-node tools/browser_smoke.js Game_Knowledge_Studio_V25.html --interact
-```
-Every editor room shares one docked workspace. Animation adds per-key easing and a
-`gdk-animation-clip/1` export; Motion Capture adds rig/bone editing and glTF export with
-rotation channels and a skin (auto-weighted from a chosen model mesh, or the joint-cube
-fallback); Model and Sound & Mix export tuned GLB/WAV in the browser; Narrative adds numeric
-variables; Asset Exchange records CC0/free sources. See docs/STUDIO_V25.md.
+Creator Studio is the single dashboard. Its shared navigation groups the GDK Creator
+model/image/rig/VFX/sprite/audio/export tools and the regular Studio animation/model/audio/
+sprite/lighting/exchange/GUI/mocap/narrative/level rooms. Workspace implementations live
+under `studio/modules/`; build outputs are standalone offline HTML files.

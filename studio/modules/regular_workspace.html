@@ -475,13 +475,13 @@ body.ws-focus .room.active.ws-room .ws-view-stage canvas{height:clamp(350px,60vh
  .ws-panel-body{max-height:none}
  .ws-view-stage canvas{height:clamp(260px,44vh,450px)!important}
  body.ws-focus .room.active.ws-room:not(.animation-workspace){grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "viewport" "timeline"}
- #room-motion.active.ws-room{grid-template-columns:minmax(0,1fr) minmax(200px,.6fr);grid-template-areas:"heading heading" "viewport viewport" "timeline timeline"}
+ #room-motion.active.ws-room{grid-template-columns:minmax(0,1fr) minmax(200px,.6fr);grid-template-areas:"heading heading" "viewport viewport" "timeline timeline" "outliner inspector" "sk rig"}
 }
 @media(max-width:560px){
  body:not(.prod-light) .room.active.ws-room:not(.animation-workspace){grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "viewport" "timeline" "outliner" "inspector"}
  .ws-heading h1,.ws-heading h2{font-size:22px}
  .ws-view-stage canvas{height:300px!important}
- #room-motion.active.ws-room{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "viewport" "timeline" "inspector"}
+ #room-motion.active.ws-room{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "viewport" "timeline" "outliner" "sk" "rig"}
 }
 @media(prefers-reduced-motion:reduce){
  .room.active *{scroll-behavior:auto!important}
@@ -698,6 +698,7 @@ body.ws-focus .room.active.ws-room .ws-view-stage canvas{height:clamp(350px,60vh
         <button id="modelFullscreen" title="Toggle fullscreen">Expand</button>
       </div>
     </div>
+    <p class="muted model-load-help">This inspector previews GLBs bundled into the regular Studio model list. Add your exported .GLB to that model build to inspect it here.</p>
     <div class="model-controls" id="modelGeometryTools">
       <label>Display <select id="modelMode" onchange="drawModel()"><option value="shaded">Shaded + Key Light</option><option value="wire">Wireframe Overlay</option><option value="normal">World Normal Check</option><option value="silhouette">Pure Black Silhouette Gate</option></select></label>
       <button onclick="resetOrbit()">Reset Camera</button>
@@ -1389,7 +1390,7 @@ function initModelRoom() {
   STUDIO.models.forEach((m, i) => sel.add(new Option(`${m.file} (${m.metrics.total_triangles} tris, ${m.parts.length} parts)`, i)));
   const cv = document.getElementById('modelCanvas');
   if (STUDIO.models.length) selectModel(0);
-  else drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded in this session (--glb).');
+  else drawEmptyBanner('modelCanvas', 'No GLB is bundled in the regular Studio model list. Add an exported GLB to that model build to inspect it here.');
 }
 function resetOrbit() { if(viewportReady){GDKViewUI.reset();return;} orbitYaw = -0.65; orbitPitch = 0.22; orbitZoom = 1.0; drawModel(); }
 function selectModel(i) {
@@ -1462,7 +1463,7 @@ function drawModel() {
 }
 function renderModelNow() {
   const m = STUDIO.models[curModelIdx];
-  if (!m || !m.parts.length) { drawEmptyBanner('modelCanvas', 'No 3D .glb model loaded.'); return; }
+  if (!m || !m.parts.length) { drawEmptyBanner('modelCanvas', 'No GLB is bundled in the regular Studio model list. Add an exported GLB to that model build to inspect it here.'); return; }
   const cv = document.getElementById('modelCanvas'), ctx = cv.getContext('2d');
   const mode = document.getElementById('modelMode').value;
   ctx.fillStyle = mode === 'silhouette' ? '#e2e8f0' : '#090d14';

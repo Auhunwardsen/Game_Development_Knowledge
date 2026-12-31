@@ -31,6 +31,6 @@ Hub-only work, no training or game edits. Keeps V12 rooms, IDs and workflows. Ve
 - No new web media, no music or training, no external downloads. No remote push requested; local Git only.
 
 ### Quick start
-1. Open `Game_Knowledge_Studio_V20.html` in a modern desktop browser; click Project for the register or Production for prior tools. Choose Automatic or Low power for constrained devices. Select Save now to begin local recovery, or Recover if an earlier workspace exists. Media is not copied into the browser journal; relink files from your own storage.
+1. Historical release notes. The standalone V20 dashboard has been retired; its surviving project and production workflows are available from Creator Studio. Choose Automatic or Low power for constrained devices. Select Save now to begin local recovery, or Recover if an earlier workspace exists. Media is not copied into the browser journal; relink files from your own storage.
 2. Existing Studio rooms open lazily; motion and effect playback stop on background tabs. The Foley renderer uses one short-lived worker when permitted by the browser, with explicit compatibility mode available.
 3. Native CLI commands are listed in `COMMANDS.md`. Use a new output filename; preflight never asserts shipping approval.

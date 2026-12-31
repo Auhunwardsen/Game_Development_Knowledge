@@ -557,7 +557,7 @@ def _compute_vertex_normals_np(pos: np.ndarray, idx: np.ndarray) -> np.ndarray:
 
 
 def make_biped_28_bones() -> list[dict[str, Any]]:
-    return [
+    bones = [
         {'id': 'root',       'parent': None,         'rest': [0.0, 0.0, 0.0],      'len': 0.12},
         {'id': 'pelvis',     'parent': 'root',       'rest': [0.0, 0.90, 0.0],     'len': 0.14},
         {'id': 'spine_1',    'parent': 'pelvis',     'rest': [0.0, 0.13, 0.0],     'len': 0.15},
@@ -584,12 +584,38 @@ def make_biped_28_bones() -> list[dict[str, Any]]:
         {'id': 'thigh_L',    'parent': 'pelvis',     'rest': [0.12, -0.04, 0.0],   'len': 0.42},
         {'id': 'shin_L',     'parent': 'thigh_L',    'rest': [0.0, -0.42, 0.0],    'len': 0.38},
         {'id': 'foot_L',     'parent': 'shin_L',     'rest': [0.0, -0.38, 0.0],    'len': 0.13},
-        {'id': 'toe_L',      'parent': 'foot_L',     'rest': [0.0, -0.04, 0.12],   'len': 0.10},
+        {'id': 'ball_L',     'parent': 'foot_L',     'rest': [0.0, -0.02, 0.06],   'len': 0.08},
+        {'id': 'toe_L',      'parent': 'ball_L',     'rest': [0.0, -0.02, 0.06],   'len': 0.06},
         {'id': 'thigh_R',    'parent': 'pelvis',     'rest': [-0.12, -0.04, 0.0],  'len': 0.42},
         {'id': 'shin_R',     'parent': 'thigh_R',    'rest': [0.0, -0.42, 0.0],    'len': 0.38},
         {'id': 'foot_R',     'parent': 'shin_R',     'rest': [0.0, -0.38, 0.0],    'len': 0.13},
-        {'id': 'toe_R',      'parent': 'foot_R',     'rest': [0.0, -0.04, 0.12],   'len': 0.10},
+        {'id': 'ball_R',     'parent': 'foot_R',     'rest': [0.0, -0.02, 0.06],   'len': 0.08},
+        {'id': 'toe_R',      'parent': 'ball_R',     'rest': [0.0, -0.02, 0.06],   'len': 0.06},
     ]
+    # Articulate every human-like hand: two thumb links and three phalanges
+    # for each finger. The short positive lengths keep the chains editable in
+    # the studio and exportable as ordinary GLTF joints.
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        for digit, count, spread in (('thumb', 2, 0.040), ('index', 3, 0.025), ('middle', 3, 0.008), ('ring', 3, -0.009), ('little', 3, -0.026)):
+            parent = f'hand_{side}'
+            for segment in range(1, count + 1):
+                bone_id = f'{digit}_{segment}_{side}'
+                if digit == 'thumb' and segment == 1:
+                    rest = [sign * 0.018, 0.040, 0.028]
+                elif segment == 1:
+                    rest = [sign * 0.026, spread, 0.018]
+                else:
+                    rest = [sign * (0.024 if segment < count else 0.018), 0.0, 0.0]
+                bones.append({'id': bone_id, 'parent': parent, 'rest': rest, 'len': 0.030 if segment < count else 0.022})
+                parent = bone_id
+        for digit, count, spread in (('big', 2, 0.022), ('second', 3, 0.011), ('middle', 3, 0.0), ('fourth', 3, -0.011), ('little', 2, -0.022)):
+            parent = f'toe_{side}'
+            for segment in range(1, count + 1):
+                bone_id = f'toe_{digit}_{segment}_{side}'
+                rest = [sign * spread, 0.0, 0.030 if segment == 1 else 0.024]
+                bones.append({'id': bone_id, 'parent': parent, 'rest': rest, 'len': 0.024 if segment < count else 0.018})
+                parent = bone_id
+    return bones
 
 
 def make_caster_28_bones() -> list[dict[str, Any]]:
@@ -606,7 +632,7 @@ def make_caster_28_bones() -> list[dict[str, Any]]:
 
 
 def make_quadruped_27_bones() -> list[dict[str, Any]]:
-    return [
+    bones = [
         {'id': 'root',        'parent': None,        'rest': [0.0, 0.0, 0.0],       'len': 0.12},
         {'id': 'pelvis',      'parent': 'root',      'rest': [0.0, 0.68, -0.36],    'len': 0.20},
         {'id': 'spine_1',     'parent': 'pelvis',    'rest': [0.0, 0.02, 0.24],     'len': 0.22},
@@ -638,10 +664,21 @@ def make_quadruped_27_bones() -> list[dict[str, Any]]:
         {'id': 'shin_R',      'parent': 'thigh_R',   'rest': [0.0, -0.30, 0.0],     'len': 0.28},
         {'id': 'foot_R',      'parent': 'shin_R',    'rest': [0.0, -0.28, 0.0],     'len': 0.14},
     ]
+    # Wolf/animal paws: four two-joint load-bearing digits on each paw.
+    for limb, sign in (('hand_L',1.0),('hand_R',-1.0),('foot_L',1.0),('foot_R',-1.0)):
+        for digit in range(1,5):
+            parent = limb
+            for segment in range(1,3):
+                bone_id = f'paw_{digit}_{segment}_{limb}'
+                bones.append({'id':bone_id,'parent':parent,'rest':[sign*0.018,0.0,0.026 if segment==1 else 0.022],'len':0.026 if segment==1 else 0.022})
+                parent = bone_id
+        if limb.startswith('hand_'):
+            bones.append({'id':f'dewclaw_1_{limb}','parent':limb,'rest':[sign*0.045,0.018,0.01],'len':0.022})
+    return bones
 
 
 def make_winged_drake_30_bones() -> list[dict[str, Any]]:
-    return [
+    bones = [
         {'id': 'root',       'parent': None,         'rest': [0.0, 0.0, 0.0],      'len': 0.12},
         {'id': 'pelvis',     'parent': 'root',       'rest': [0.0, 0.96, -0.18],   'len': 0.20},
         {'id': 'spine_1',    'parent': 'pelvis',     'rest': [0.0, 0.14, 0.16],    'len': 0.22},
@@ -677,6 +714,15 @@ def make_winged_drake_30_bones() -> list[dict[str, Any]]:
         {'id': 'shin_R',     'parent': 'thigh_R',    'rest': [0.0, -0.44, 0.0],    'len': 0.40},
         {'id': 'foot_R',     'parent': 'shin_R',     'rest': [0.0, -0.40, 0.0],    'len': 0.16},
     ]
+    for side, sign in (('L',1.0),('R',-1.0)):
+        for limb in (f'hand_{side}', f'foot_{side}'):
+            for digit in range(1,4):
+                parent=limb
+                for segment in range(1,3):
+                    bone_id=f'talon_{digit}_{segment}_{limb}'
+                    bones.append({'id':bone_id,'parent':parent,'rest':[sign*0.018,0.0,0.028 if segment==1 else 0.022],'len':0.028 if segment==1 else 0.022})
+                    parent=bone_id
+    return bones
 
 
 def make_hexapod_mech_26_bones() -> list[dict[str, Any]]:
@@ -740,6 +786,38 @@ def mk_part(idx: int, name: str, prim: str, bone: str, pos: list[float], radius:
     }
 
 
+def append_biped_digit_segments(objects: list[dict[str, Any]], bones: list[dict[str, Any]], next_id: int) -> int:
+    """Add a rigid visible segment mesh for every hand/toe phalanx on a biped.
+
+    Each segment is a child of its matching joint, so the current node-rig
+    exporter preserves the articulation without requiring skin weights. The
+    geometry is deliberately small and rounded for the generated blockout.
+    """
+    for bone in bones:
+        bone_id = str(bone.get('id', ''))
+        is_hand = bone_id.startswith(('thumb_', 'index_', 'middle_', 'ring_', 'little_'))
+        is_toe = bone_id.startswith(('toe_big_', 'toe_second_', 'toe_middle_', 'toe_fourth_', 'toe_little_'))
+        if not (is_hand or is_toe):
+            continue
+        length = max(0.012, float(bone.get('len', 0.02)))
+        cross_scale = 0.32 if is_hand else 0.45
+        # Finger links extend across the palm (local X); toe links extend
+        # forward (local Z), which also lets their authored X flex be visible.
+        pos = [length * 0.5, 0.0, 0.0] if is_hand else [0.0, 0.0, length * 0.5]
+        rot = [0.0, 0.0, 90.0] if is_hand else [90.0, 0.0, 0.0]
+        segment = mk_part(
+            next_id, f'DigitSegment_{bone_id}', 'capsule', bone_id, pos,
+            0.02, length, depth=0.04, rot=rot,
+            color='#9AA5B8', roughness=0.72, metallic=0.08, bevel=0.01, segs=8,
+        )
+        # generate_mesh_arrays enforces a 2 cm minimum radius for general
+        # props, so scale the link down while keeping its longitudinal axis.
+        segment['scale'] = [cross_scale, 1.1, cross_scale]
+        objects.append(segment)
+        next_id += 1
+    return next_id
+
+
 def build_archetype_scene(preset: str) -> dict[str, Any]:
     objs: list[dict[str, Any]] = []
     n = 1
@@ -781,6 +859,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
         add('Shin_R',          'capsule',  'shin_R',     [0, -0.19, 0],      0.066, 0.42, color='#4A5570')
         add('BootHeel_R',      'box',      'foot_R',     [0, -0.01, 0.02],   0.06, 0.09, 0.08, color='#5A3B2A')
         add('BootToe_R',       'box',      'toe_R',      [0, 0.02, 0.03],    0.056, 0.07, 0.07, color='#5A3B2A')
+        n = append_biped_digit_segments(objs, bones, n)
 
         kf = {
             '0':  {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':-24,'ry':0,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
@@ -927,9 +1006,10 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
         add('ArbalestLance', 'blade',    'weapon_R',   [0, 0.02, 0.24],     0.07, 0.52, 0.12, rot=[90, 0, 0], color='#B9BCC6', metallic=0.88)
         for side, sgn in (('L', 1.0), ('R', -1.0)):
             for tag in ('1', '2', '3'):
+                spike_z = {'1': 0.08, '2': 0.0, '3': -0.08}[tag]
                 add(f'CoxaPod_{side}{tag}',  'sphere',  f'coxa_{side}{tag}',  [0.08*sgn, 0.02, 0],    0.07, 0.13, color='#9B8648', metallic=0.75)
                 add(f'FemurArm_{side}{tag}', 'capsule', f'femur_{side}{tag}', [0.10*sgn, -0.24, 0],   0.048, 0.52, rot=[0, 0, 18*sgn], color='#1B2540')
-                add(f'TibiaSpike_{side}{tag}','cone',   f'tibia_{side}{tag}', [0.02*sgn, 0.14, 0],    0.045, 0.34, rot=[180, 0, 0], color='#9B8648', metallic=0.8)
+                add(f'TibiaSpike_{side}{tag}','cone',   f'tibia_{side}{tag}', [0.02*sgn, 0.14, spike_z], 0.045, 0.34, rot=[180, 0, 0], color='#9B8648', metallic=0.8)
 
         # Alternating Tripod Gait + Turret Strike (adjacent legs L1/L2/L3 stay well-separated in Z!)
         kf = {
@@ -985,7 +1065,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
 
 def make_digitigrade_biped_30_bones() -> list[dict[str, Any]]:
     """Digitigrade Biped (Werewolf / Theropod / Anthro Beast): elevated hock reverse-knee silhouette."""
-    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'toe_', 'scarf_', 'tasset_'))]
+    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'ball_', 'toe_', 'scarf_', 'tasset_'))]
     for b in base:
         if b['id'] == 'neck': b['rest'] = [0.0, 0.20, 0.03]
         elif b['id'] == 'head': b['rest'] = [0.0, 0.14, 0.03]
@@ -1004,12 +1084,18 @@ def make_digitigrade_biped_30_bones() -> list[dict[str, Any]]:
             {'id': f'hock_{side}',  'parent': f'shin_{side}',  'rest': [0.0, -0.28, -0.20],        'len': 0.28},
             {'id': f'digit_{side}', 'parent': f'hock_{side}',  'rest': [0.0, -0.26, 0.14],         'len': 0.14},
         ])
+        for digit in range(1,4):
+            parent=f'digit_{side}'
+            for segment in range(1,3):
+                bone_id=f'claw_{digit}_{segment}_{side}'
+                base.extend([{'id':bone_id,'parent':parent,'rest':[sgn*0.012,0.0,0.022 if segment==1 else 0.018],'len':0.022 if segment==1 else 0.018}])
+                parent=bone_id
     return base
 
 
 def make_unguligrade_biped_32_bones() -> list[dict[str, Any]]:
     """Unguligrade Biped (Minotaur / Satyr / Faun): elevated hock + extra fetlock pivot above cloven hoof tip."""
-    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'toe_', 'scarf_'))]
+    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'ball_', 'toe_', 'scarf_'))]
     for b in base:
         if b['id'] == 'clavicle_L': b['rest'] = [0.15, 0.13, 0.0]
         elif b['id'] == 'clavicle_R': b['rest'] = [-0.15, 0.13, 0.0]
@@ -1026,6 +1112,8 @@ def make_unguligrade_biped_32_bones() -> list[dict[str, Any]]:
             {'id': f'hock_{side}',    'parent': f'shin_{side}',    'rest': [0.0, -0.26, -0.19],      'len': 0.24},
             {'id': f'fetlock_{side}', 'parent': f'hock_{side}',    'rest': [0.0, -0.22, 0.10],       'len': 0.10},
             {'id': f'hoof_{side}',    'parent': f'fetlock_{side}', 'rest': [0.0, -0.10, 0.04],       'len': 0.08},
+            {'id': f'hoof_inner_{side}', 'parent': f'hoof_{side}', 'rest': [0.018,0,0.035], 'len':0.045},
+            {'id': f'hoof_outer_{side}', 'parent': f'hoof_{side}', 'rest': [-0.018,0,0.035], 'len':0.045},
         ])
     return base
 
@@ -1093,6 +1181,16 @@ def make_centauroid_36_bones() -> list[dict[str, Any]]:
                 {'id': f'fetlock_{tag}', 'parent': f'cannon_{tag}',  'rest': [0.0, -0.32, 0.04],          'len': 0.12},
                 {'id': f'hoof_{tag}',    'parent': f'fetlock_{tag}', 'rest': [0.0, -0.14, 0.03],          'len': 0.08},
             ])
+            # Each equine hoof gets an inner/outer split for cloven shapes.
+            bones.extend([
+                {'id': f'hoof_inner_{tag}', 'parent': f'hoof_{tag}', 'rest': [0.025 * sgn, -0.015, 0.01], 'len': 0.045},
+                {'id': f'hoof_outer_{tag}', 'parent': f'hoof_{tag}', 'rest': [-0.025 * sgn, -0.015, 0.01], 'len': 0.045},
+            ])
+    # Build both hands from the shared biped definition so topology and naming
+    # remain identical across humanoid and hybrid creature presets.
+    hand_digits = [b for b in make_biped_28_bones()
+                   if re.match(r'^(?:thumb|index|middle|ring|little)_', b['id'])]
+    bones.extend(hand_digits)
     return bones
 
 
@@ -1175,6 +1273,8 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
         # Phase 4 & 5: Cool vents & disengage back to neutral loop (F56..84)
         put(68, 'pelvis', -2,0,0, -0.02,0.04); put(68, 'turret_pitch', 2,-10,0); put(68, 'recoil_L', 0,0,0,0,0); put(68, 'weapon_R', 0,0,0,0,0); put(68, 'vent_flap_L', 0,0,0); put(68, 'vent_flap_R', 0,0,0)
         put(84, 'pelvis', 0,0,0, 0,0); put(84, 'yaw_ring', 0,-18,0); put(84, 'turret_pitch', 0,0,0); put(84, 'radar_mast', 0,360,0)
+        for fr, flex in ((0,4),(22,18),(34,0),(48,-14),(56,-5),(68,0),(84,4)):
+            put(fr, 'toe_clamp_L', flex, 0, 0); put(fr, 'toe_clamp_R', -flex, 0, 0)
         return kf
 
     # Archetype C: Hybrid Centauroid (4-leg unguligrade canter + rear-up + upper humanoid glaive combo!)
@@ -1189,6 +1289,17 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
         # Phase 4 & 5: Settle & Trot back to origin
         put(62, 'pelvis', 3,0,0, -0.03,0.10); put(62, 'human_waist', 4,8,0); put(62, 'arm_R', 14,12,-20); put(62, 'weapon_R', 16,0,0); put(62, 'uleg_fl_L', 0,0,0); put(62, 'uleg_fl_R', 0,0,0); put(62, 'uleg_hl_L', 0,0,0); put(62, 'uleg_hl_R', 0,0,0)
         put(84, 'pelvis', 0,0,0, 0,0); put(84, 'human_waist', 0,-10,0); put(84, 'arm_R', -20,10,-26); put(84, 'arm_L', 16,22,28); put(84, 'weapon_R', 20,0,0)
+        # Hybrid hands use the biped finger chains; all four hooves articulate
+        # their inner/outer sections during the canter and return to the loop pose.
+        for fr, curl, thumb, hoof in ((0,8,12,0),(12,18,24,8),(26,46,34,-18),(40,54,42,24),(48,66,48,-24),(62,22,20,5),(84,8,12,0)):
+            for side in ('L', 'R'):
+                for digit, count in (('thumb',2),('index',3),('middle',3),('ring',3),('little',3)):
+                    for segment in range(1, count + 1):
+                        amount = thumb if digit == 'thumb' else curl * (1 if segment == 1 else 0.82 if segment == 2 else 0.64)
+                        put(fr, f'{digit}_{segment}_{side}', amount, 0, (6 if side == 'L' else -6) if digit in ('thumb','little') else 0)
+            for tag in ('fl_L','fl_R','hl_L','hl_R'):
+                put(fr, f'hoof_inner_{tag}', hoof, 0, 0)
+                put(fr, f'hoof_outer_{tag}', -hoof, 0, 0)
         return kf
 
     # Archetype D: Multi-Limbed Hexapod (tripod scuttle advance -> mandible jab -> leaping lance slam -> scuttle back!)
@@ -1200,6 +1311,9 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
         put(48, 'pelvis', 10,0,0, -0.06,0.18); put(48, 'turret', 14,12,0); put(48, 'mandible_L', 0,-20,0); put(48, 'mandible_R', 0,20,0); put(48, 'weapon_R', 10,0,0)
         put(64, 'pelvis', 3,0,0, -0.02,0.06); put(64, 'turret', 4,0,0); put(64, 'weapon_R', 10,0,0); put(64, 'mandible_L', 0,0,0); put(64, 'mandible_R', 0,0,0)
         put(84, 'pelvis', 0,0,0,0,0); put(84, 'turret', 0,-14,0); put(84, 'weapon_R', 20,0,0); put(84, 'coxa_L1', 0,10,0); put(84, 'coxa_L2', 0,-10,0); put(84, 'coxa_L3', 0,10,0); put(84, 'coxa_R1', 0,10,0); put(84, 'coxa_R2', 0,-10,0); put(84, 'coxa_R3', 0,10,0)
+        for fr, flex in ((0,4),(14,16),(26,-8),(40,12),(48,-10),(64,5),(84,4)):
+            for side in ('L','R'):
+                for leg in (1,2,3): put(fr, f'tibia_{side}{leg}', flex if (leg + (side == 'R')) % 2 else -flex, 0, 0)
         return kf
 
     # Archetype E: Avian / Winged Drake (prowl -> wing-assisted claw jab -> aerial hover flare & dive slam -> land!)
@@ -1211,6 +1325,11 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
         put(48, 'pelvis', 12,10,0, -0.09,0.16); put(48, 'wing_sh_L', 22,16,-26); put(48, 'wing_elb_L', 0,0,-18); put(48, 'wing_sh_R', 22,-16,26); put(48, 'wing_elb_R', 0,0,18); put(48, 'neck_1', 20,0,0); put(48, 'jaw', 32,0,0); put(48, 'arm_R', 38,10,-12); put(48, 'arm_L', 28,-10,12); put(48, 'tail_1', -16,10,0); put(48, 'tail_2', -12,8,0)
         put(64, 'pelvis', 4,4,0, -0.04,0.06); put(64, 'wing_sh_L', 6,0,4); put(64, 'wing_elb_L', 0,0,0); put(64, 'wing_sh_R', 6,0,-4); put(64, 'wing_elb_R', 0,0,0); put(64, 'arm_R', 8,0,0); put(64, 'arm_L', 6,0,0); put(64, 'jaw', 4,0,0)
         put(84, 'pelvis', 0,0,0, -0.02,0); put(84, 'wing_sh_L', 0,-8,12); put(84, 'wing_sh_R', 0,8,-12); put(84, 'arm_R', -12,0,0); put(84, 'tail_1', 8,6,0)
+        for fr,curl in ((0,6),(14,14),(26,46),(40,54),(48,66),(64,20),(84,6)):
+            for side in ('L','R'):
+                for limb in (f'hand_{side}',f'foot_{side}'):
+                    for digit in range(1,4):
+                        put(fr,f'talon_{digit}_1_{limb}',curl,0,0); put(fr,f'talon_{digit}_2_{limb}',curl*0.7,0,0)
         return kf
 
     # Archetype F: Quadruped Wolf (stalk crouch -> quick right-paw rake -> deep coil & full bite+double-claw pounce -> land & snarl -> reset!)
@@ -1222,6 +1341,15 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
         put(48, 'pelvis', 14,0,0, 0.06,0.16); put(48, 'neck', -14,0,0); put(48, 'jaw', 30,0,0); put(48, 'arm_R', -48,0,-8); put(48, 'arm_L', -34,0,8); put(48, 'tail_1', -20,0,0); put(48, 'tail_2', -14,0,0); put(48, 'tail_3', -10,0,0)
         put(64, 'pelvis', 4,0,0, -0.05,0.06); put(64, 'jaw', 6,0,0); put(64, 'arm_R', 10,0,0); put(64, 'arm_L', 8,0,0); put(64, 'tail_1', 4,0,0)
         put(84, 'pelvis', 0,0,0, -0.02,0); put(84, 'arm_R', -8,0,0); put(84, 'arm_L', 0,0,0); put(84, 'ear_L', 0,0,0); put(84, 'ear_R', 0,0,0); put(84, 'tail_1', 12,0,0); put(84, 'tail_2', -12,0,0)
+        for fr,curl in ((0,6),(14,12),(26,48),(39,32),(48,58),(64,20),(84,6)):
+            for limb in ('hand_L','hand_R','foot_L','foot_R'):
+                for digit in range(1,5):
+                    put(fr,f'paw_{digit}_1_{limb}',curl,0,0)
+                    put(fr,f'paw_{digit}_2_{limb}',curl*0.7,0,0)
+            for side in ('L','R'):
+                for digit in ('thumb','index','middle','ring','little'):
+                    count = 2 if digit=='thumb' else 3
+                    for segment in range(1,count+1): put(fr,f'{digit}_{segment}_{side}',curl*(1.0 if segment==1 else 0.7),0,0)
         return kf
 
     # Archetype G: Humanoid Bipeds (Plantigrade Fighter/Mage/Boss, Digitigrade Werewolf-Biped, Unguligrade Minotaur-Biped!)
@@ -1244,6 +1372,26 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
     put(68, 'pelvis', 3,2,0, -0.05,0.04); put(68, 'spine_1', 2,0,0); put(68, 'clavicle_R', 2,4,-8); put(68, 'arm_R', 4,12,-22); put(68, 'forearm_R', -20,0,0); put(68, 'weapon_R', 18,0,0); put(68, 'arm_L', 6,8,28); put(68, 'scarf_1', 14,-2,0); put(68, 'tasset_F', -10,0,0); put(68, 'skirt_F', -14,0,0); put(68, 'censer_1', -6,0,0); put(68, 'jaw', 0,0,0); put(68, 'hock_L', 0,0,0); put(68, 'hock_R', 0,0,0); put(68, 'fetlock_L', 0,0,0); put(68, 'fetlock_R', 0,0,0)
     # Loop Return @ F84
     put(84, 'pelvis', 0,-10,0, -0.03,0); put(84, 'spine_1', 0,0,0); put(84, 'clavicle_R', 0,0,-8); put(84, 'arm_R', -22,12,-26); put(84, 'forearm_R', -24,0,0); put(84, 'weapon_R', 12,0,0); put(84, 'arm_L', 18,22,26); put(84, 'scarf_1', 12,0,0); put(84, 'scarf_2', 0,0,0); put(84, 'tasset_F', 0,0,0); put(84, 'skirt_F', -12,0,0); put(84, 'skirt_B', 12,0,0); put(84, 'sash_1', 0,0,0); put(84, 'censer_1', -10,0,0)
+    for fr, curl, thumb, toe in ((0,8,12,0),(14,18,24,-8),(26,46,34,18),(40,54,42,12),(48,66,48,-24),(68,22,20,4),(84,8,12,0)):
+        for side in ('L','R'):
+            for digit, count in (('thumb',2),('index',3),('middle',3),('ring',3),('little',3)):
+                for segment in range(1,count+1):
+                    angle = thumb if digit == 'thumb' else curl * (1.0 if segment == 1 else 0.82 if segment == 2 else 0.64)
+                    spread = (6 if side == 'L' else -6) if digit in ('thumb','little') and segment == 1 else 0
+                    # Finger meshes extend along local X; add flexion about Z
+                    # so the rigid segment chain visibly curls in the viewport.
+                    put(fr, f'{digit}_{segment}_{side}', angle, 0, spread + (angle * (0.45 if side == 'L' else -0.45)))
+            put(fr, f'foot_{side}', -toe * 0.35, 0, 0)
+            put(fr, f'toe_{side}', toe, 0, 0)
+            for digit, count in (('big',2),('second',3),('middle',3),('fourth',3),('little',2)):
+                for segment in range(1,count+1):
+                    put(fr, f'toe_{digit}_{segment}_{side}', toe * (1.0 if segment == 1 else 0.7), 0, 0)
+            for digit in range(1,4):
+                for segment in range(1,3): put(fr,f'claw_{digit}_{segment}_{side}',curl*(1.0 if segment==1 else 0.7),0,0)
+            for limb in (f'hand_{side}',f'foot_{side}'):
+                for digit in range(1,4):
+                    for segment in range(1,3): put(fr,f'talon_{digit}_{segment}_{limb}',curl*(1.0 if segment==1 else 0.7),0,0)
+            put(fr,f'hoof_inner_{side}',toe*0.65,0,0); put(fr,f'hoof_outer_{side}',-toe*0.65,0,0)
     return kf
 
 
@@ -1427,7 +1575,9 @@ def apply_topology_build_style(scene: dict[str, Any], topology_style: str = 'mod
         jid = 900
         for b in out.get('bones') or []:
             if b.get('parent') and not b['id'].startswith(('root', 'weapon_', 'offhand_')):
-                kept.append(mk_part(jid, f"Joint_{b['id']}", 'sphere', b['id'], [0.0, 0.0, 0.0], 0.042, 0.084, color='#637089', roughness=0.65, metallic=0.15))
+                detailed_digit = b['id'].startswith(('thumb_', 'index_', 'middle_', 'ring_', 'little_', 'toe_big_', 'toe_second_', 'toe_middle_', 'toe_fourth_', 'toe_little_'))
+                if not detailed_digit:
+                    kept.append(mk_part(jid, f"Joint_{b['id']}", 'sphere', b['id'], [0.0, 0.0, 0.0], 0.042, 0.084, color='#637089', roughness=0.65, metallic=0.15))
                 jid += 1
         out['objects'] = kept
         return out
@@ -2286,6 +2436,25 @@ def fetch_web_asset(url: str, out_dir: Path, filename: str | None = None, timeou
     return {'ok': True, 'path': str(dest), 'provenance_json': str(prov_path), **rec}
 
 
+def fit_image_to_square(image: Image.Image, size: int) -> Image.Image:
+    """Contain, never crop or stretch, an image on a square transparent or sampled-background canvas."""
+    if size < 1:
+        raise ValueError('image target size must be positive')
+    src = image.convert('RGBA')
+    alpha_min, _ = src.getchannel('A').getextrema()
+    if alpha_min < 255:
+        bg = (0, 0, 0, 0)
+    else:
+        corners = [src.getpixel((0, 0)), src.getpixel((src.width - 1, 0)),
+                   src.getpixel((0, src.height - 1)), src.getpixel((src.width - 1, src.height - 1))]
+        bg = tuple(round(sum(px[k] for px in corners) / 4) for k in range(3)) + (255,)
+    fitted = src.copy()
+    fitted.thumbnail((size, size), Image.Resampling.LANCZOS)
+    canvas = Image.new('RGBA', (size, size), bg)
+    canvas.alpha_composite(fitted, ((size - fitted.width) // 2, (size - fitted.height) // 2))
+    return canvas
+
+
 def ingest_image_to_asset(
     image_path: Path,
     out_dir: Path,
@@ -2305,11 +2474,8 @@ def ingest_image_to_asset(
     base_stem = stem or f'Scan_{Path(image_path).stem}_{mode}'
 
     with Image.open(image_path) as im_in:
-        im_rgba = im_in.convert('RGBA')
-        im_64 = im_rgba.resize((64, 64), Image.Resampling.BILINEAR)
-        arr64 = np.asarray(im_64, dtype=np.uint8).copy()
-        im_128 = im_rgba.resize((128, 128), Image.Resampling.BILINEAR)
-        arr128 = np.asarray(im_128, dtype=np.uint8)
+        arr64 = np.asarray(fit_image_to_square(im_in, 64), dtype=np.uint8).copy()
+        arr128 = np.asarray(fit_image_to_square(im_in, 128), dtype=np.uint8)
 
     # Foreground mask & dominant color palette extraction
     corners = np.vstack([arr128[0, 0], arr128[0, -1], arr128[-1, 0], arr128[-1, -1]]).astype(np.float64)
@@ -2321,8 +2487,12 @@ def ingest_image_to_asset(
         fg_mask = alpha_mask & (dist_bg > bg_tol * 1.8)
     else:
         fg_mask = alpha_mask
-    if int(fg_mask.sum()) < 24:
-        fg_mask = np.ones((128, 128), dtype=bool)
+    foreground_count = int(fg_mask.sum())
+    if foreground_count == 0:
+        if bg_alpha > 220 and bool(alpha_mask.all()):
+            fg_mask = alpha_mask
+        else:
+            raise ValueError('Image has no visible foreground pixels after alpha/background removal')
 
     fg_pixels = arr128[fg_mask][:, :3]
     quant = (np.round(fg_pixels.astype(np.float64) / 24.0) * 24).clip(0, 255).astype(np.uint8)
@@ -2330,11 +2500,7 @@ def ingest_image_to_asset(
     order = np.argsort(-counts)
     palette_hex: list[str] = []
     for rgb_row in uniq[order]:
-        if int(rgb_row.sum()) <= 20:
-            continue
         hx = f'#{int(rgb_row[0]):02X}{int(rgb_row[1]):02X}{int(rgb_row[2]):02X}'
-        if hx == '#000000':
-            hx = '#1B2540'
         if hx not in palette_hex:
             palette_hex.append(hx)
         if len(palette_hex) >= 8:
@@ -2351,7 +2517,7 @@ def ingest_image_to_asset(
     seamless64 = np.clip(np.round(arr64 * w_seam + rolled * (1.0 - w_seam)), 0, 255).astype(np.uint8)
     seamless64[..., 3] = 255
 
-    N = max(10, min(42, int(resolution)))
+    N = max(10, min(96, int(resolution)))
     cell = float(span_m) / float(N)
     pos_list: list[float] = []
     uv_list: list[float] = []
@@ -2547,19 +2713,26 @@ def _load_video_frames_rgba(source_path: Path, max_frames: int = 96) -> list[np.
     import subprocess
     import tempfile
 
+    def contain_rgb(im: Image.Image) -> np.ndarray:
+        frame = im.convert('RGB')
+        frame.thumbnail((160, 96), Image.Resampling.LANCZOS)
+        canvas = Image.new('RGB', (160, 96), (0, 0, 0))
+        canvas.paste(frame, ((160 - frame.width) // 2, (96 - frame.height) // 2))
+        return np.asarray(canvas, dtype=np.uint8)
+
     frames: list[np.ndarray] = []
     if source_path.is_dir():
         imgs = sorted([p for p in source_path.iterdir() if p.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp', '.bmp')])
         for p in imgs[:max_frames]:
             with Image.open(p) as im:
-                frames.append(np.asarray(im.convert('RGB').resize((160, 96), Image.Resampling.BILINEAR), dtype=np.uint8))
+                frames.append(contain_rgb(im))
         return frames
 
     low = source_path.suffix.lower()
     if low in ('.gif', '.webp', '.png', '.apng'):
         with Image.open(source_path) as im:
             for frm in ImageSequence.Iterator(im):
-                frames.append(np.asarray(frm.convert('RGB').resize((160, 96), Image.Resampling.BILINEAR), dtype=np.uint8))
+                frames.append(contain_rgb(frm))
                 if len(frames) >= max_frames:
                     break
         return frames
@@ -2569,12 +2742,12 @@ def _load_video_frames_rgba(source_path: Path, max_frames: int = 96) -> list[np.
         with tempfile.TemporaryDirectory() as tmpd:
             out_pat = str(Path(tmpd) / 'f_%04d.png')
             subprocess.run(
-                [ffmpeg, '-y', '-i', str(source_path), '-vf', 'fps=24,scale=160:96', '-frames:v', str(max_frames), out_pat],
+                [ffmpeg, '-y', '-i', str(source_path), '-vf', 'fps=24,scale=160:96:force_original_aspect_ratio=decrease,pad=160:96:(ow-iw)/2:(oh-ih)/2:black', '-frames:v', str(max_frames), out_pat],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
             )
             for p in sorted(Path(tmpd).glob('f_*.png')):
                 with Image.open(p) as im:
-                    frames.append(np.asarray(im.convert('RGB'), dtype=np.uint8))
+                    frames.append(contain_rgb(im))
     return frames
 
 
@@ -3427,6 +3600,107 @@ body.left-hidden #pipWrap { left: 16px; }
   #toolShelf { left: 226px; }
   #vpHeader { left: 282px; right: 280px; }
 }
+
+/* Keep viewport actions reachable when the floating VFX drawer is open. */
+@media (max-width: 1600px) {
+  #vpHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  #vpHeader .vp-bar {
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #vpHeader .vp-bar > * { min-width: 0; }
+  #vpHeader #shadeModeSelect { max-width: 94px; }
+}
+
+/* At compact widths the workspace panel starts closed. Its toolbar toggle
+   opens a right-side panel while the viewport reserves matching canvas width. */
+@media (max-width: 1600px) {
+  #subDrawer,
+  #subDrawer.wide {
+    top: 48px;
+    right: 8px;
+    bottom: 8px;
+    left: auto;
+    width: 360px;
+    max-width: calc(100vw - 330px);
+    height: auto;
+    max-height: none;
+    padding: 10px;
+  }
+  body.drawer-open #viewportWrap { margin-right: 372px; }
+  #vpHeader,
+  body.drawer-open #vpHeader,
+  body.drawer-wide #vpHeader {
+    left: 282px;
+    right: 10px;
+    top: 10px;
+  }
+  body.left-hidden #vpHeader { left: 72px; }
+  #toolShelf,
+  body.left-hidden #toolShelf { left: 226px; z-index: 25; }
+  #vpFooterHud,
+  body.drawer-open #vpFooterHud,
+  body.drawer-wide #vpFooterHud {
+    left: 282px;
+    right: 10px;
+  }
+  body.left-hidden #vpFooterHud { left: 14px; }
+  #vpHeader .vp-bar { width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 900px) {
+  #subDrawer,
+  #subDrawer.wide {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    height: 180px;
+    max-height: 42vh;
+  }
+  body.drawer-open #viewportWrap {
+    margin-right: 0;
+    margin-bottom: 190px;
+  }
+  body.drawer-open #leftDock { bottom: 198px; }
+  #vpHeader,
+  body.drawer-open #vpHeader,
+  body.drawer-wide #vpHeader { left: 292px; right: 10px; }
+  body.left-hidden #vpHeader { left: 72px; }
+  body.drawer-open #vpFooterHud { left: 292px; right: 10px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  #subDrawer,
+  #subDrawer.wide { width: 300px; }
+  body.drawer-open #viewportWrap { margin-right: 312px; }
+  #vpHeader,
+  body.drawer-open #vpHeader,
+  body.drawer-wide #vpHeader { left: 292px; }
+  body.left-hidden #vpHeader { left: 72px; }
+  #vpFooterHud,
+  body.drawer-open #vpFooterHud,
+  body.drawer-wide #vpFooterHud { left: 292px; }
+  body.left-hidden #vpFooterHud { left: 14px; }
+  body.drawer-open #glCanvas,
+  body.drawer-open #overlayCanvas { transform: translateX(80px); }
+}
+@media (min-width: 1101px) and (max-width: 1600px) {
+  #toolShelf { left: 260px; }
+  body.left-hidden #toolShelf { left: 12px; }
+  #vpHeader,
+  body.drawer-open #vpHeader,
+  body.drawer-wide #vpHeader { left: 324px; }
+  body.left-hidden #vpHeader { left: 72px; }
+}
 </style>
 </head>
 <body>
@@ -3698,7 +3972,7 @@ body.left-hidden #pipWrap { left: 16px; }
                   </div>
                   <div class="prop-row" style="grid-template-columns:68px 1fr 34px">
                     <span>Grid Res</span>
-                    <input type="range" id="rngScanRes" min="14" max="42" step="2" value="28">
+                    <input type="range" id="rngScanRes" min="14" max="96" step="2" value="28">
                     <span class="val" id="valScanRes">28</span>
                   </div>
                   <div class="prop-row" style="grid-template-columns:68px 1fr 34px">
@@ -3767,6 +4041,9 @@ body.left-hidden #pipWrap { left: 16px; }
                   <button id="btnExtractVideoAudio" class="mint" title="Rip audio waveform from loaded video into Part-Synced SFX">Rip Audio</button>
                 </div>
                 <div id="vidTrackStatus" style="font-size:10.5px;color:var(--mint);margin-top:6px;font-family:monospace">Pose Tracker Ready · Tracks COM, Spine, Limbs, Weapon Arc &amp; Foot Plant</div>
+                <div style="font-size:10.5px;line-height:1.4;color:var(--gold);margin-top:5px">Motion is an estimated single-subject 2D silhouette retarget. It does not identify anatomy or prove pose accuracy; inspect the viewport, timeline, contacts and target creature before export.</div>
+                <button id="btnApproveVideoMotion" class="mint" style="margin-top:6px">I reviewed this retarget for use</button>
+                <div id="vidReviewStatus" role="status" aria-live="polite" style="font-size:10.5px;color:var(--muted);margin-top:4px">Manual review is required before exporting video-derived motion.</div>
               </div>
             </div>
           </div>
@@ -3778,6 +4055,21 @@ body.left-hidden #pipWrap { left: 16px; }
               <div style="display:flex;gap:6px;margin-bottom:8px">
                 <input type="text" id="inpWebAssetUrl" placeholder="https://example.com/sprite_or_model_or_clip.png" style="flex:1">
                 <button id="btnFetchWebUrl" class="primary">Fetch URL</button>
+              </div>
+              <div class="card" style="margin:8px 0;padding:9px;background:#101a27;border:1px solid var(--line-soft)">
+                <div style="font-weight:700;margin-bottom:6px">Source rights record</div>
+                <div style="font-size:10.5px;color:var(--muted);margin-bottom:6px">Web media can be previewed and edited before rights are recorded. Production exports stay blocked until you attest to the exact file’s license and reuse permissions. This records your review; it does not independently validate the license.</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <input id="webRightsAuthor" type="text" placeholder="Author / rightsholder" aria-label="Web source author or rightsholder">
+                  <input id="webRightsLicenseId" type="text" placeholder="Exact license (for example CC0 1.0)" aria-label="Exact web source license">
+                  <input id="webRightsLicenseUrl" type="url" placeholder="https://… exact license or file page" aria-label="Exact web source license page" style="grid-column:1/-1">
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:10.5px">
+                  <label><input id="webRightsModification" type="checkbox"> License permits modification</label>
+                  <label><input id="webRightsRedistribution" type="checkbox"> License permits intended redistribution</label>
+                </div>
+                <button id="btnConfirmWebRights" class="mint" style="margin-top:7px">I checked this license — save record</button>
+                <div id="webRightsStatus" role="status" aria-live="polite" style="font-size:10.5px;color:var(--gold);margin-top:5px">No web source loaded.</div>
               </div>
               <div style="font-size:10.5px;color:var(--muted);line-height:1.45;margin-bottom:8px">
                 Loads CORS-enabled public <code>https://</code> images, videos, sounds, <code>.glb</code>, or <code>.obj</code> directly into the scanner, or generates a zero-CORS headless Agent CLI command below. You can also <b>Ctrl+V paste</b> any copied web image or <b>drag-and-drop</b> files anywhere.
@@ -4420,6 +4712,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return nrm;
   }
 
+  function makeIndexArray(values, vertexCount) {
+    return vertexCount > 65535 ? new Uint32Array(values) : new Uint16Array(values);
+  }
+
   function buildLathe(profile, segs) {
     // profile: array of [r, y, v] from bottom to top; watertight closed caps if r==0 at ends
     const S = Math.max(4, Math.round(segs));
@@ -4495,7 +4791,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (obj.bakedMesh && obj.bakedMesh.pos && obj.bakedMesh.idx) {
       const p = new Float32Array(obj.bakedMesh.pos);
       const u = new Float32Array(obj.bakedMesh.uv || new Float32Array((p.length/3)*2));
-      const id = new Uint16Array(obj.bakedMesh.idx);
+      const id = makeIndexArray(obj.bakedMesh.idx, p.length / 3);
       return applyModifiers({ pos: p, uv: u, idx: id }, obj);
     }
     const r = Math.max(0.02, obj.radius || 0.35);
@@ -4758,7 +5054,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const vCnt = outPos.length / 3, iCnt = outIdx.length;
       const np = new Float32Array(outPos.length * arrCount);
       const nu = new Float32Array(outUv.length * arrCount);
-      const ni = new Uint16Array(iCnt * arrCount);
+      const ni = makeIndexArray(new Array(iCnt * arrCount), vCnt * arrCount);
       for (let c = 0; c < arrCount; c++) {
         const ang = arrMode === 'radial' ? (c / arrCount) * Math.PI * 2 : 0;
         const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -4887,7 +5183,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // --- Multi-Archetype Production Skeletons (25-30 Bones Each, Zero Gaps, Zero Self-Penetrations) ---
   function makeBiped28Bones() {
-    return [
+    const bones = [
       { id: 'root',       parent: null,         rest: [0, 0, 0],          len: 0.12 },
       { id: 'pelvis',     parent: 'root',       rest: [0, 0.90, 0],       len: 0.14 },
       { id: 'spine_1',    parent: 'pelvis',     rest: [0, 0.13, 0],       len: 0.15 },
@@ -4911,12 +5207,35 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'thigh_L',    parent: 'pelvis',     rest: [0.12, -0.04, 0],   len: 0.42 },
       { id: 'shin_L',     parent: 'thigh_L',    rest: [0, -0.42, 0],      len: 0.38 },
       { id: 'foot_L',     parent: 'shin_L',     rest: [0, -0.38, 0],      len: 0.13 },
-      { id: 'toe_L',      parent: 'foot_L',     rest: [0, -0.04, 0.12],   len: 0.10 },
+      { id: 'ball_L',     parent: 'foot_L',     rest: [0, -0.02, 0.06],   len: 0.08 },
+      { id: 'toe_L',      parent: 'ball_L',     rest: [0, -0.02, 0.06],   len: 0.06 },
       { id: 'thigh_R',    parent: 'pelvis',     rest: [-0.12, -0.04, 0],  len: 0.42 },
       { id: 'shin_R',     parent: 'thigh_R',    rest: [0, -0.42, 0],      len: 0.38 },
       { id: 'foot_R',     parent: 'shin_R',     rest: [0, -0.38, 0],      len: 0.13 },
-      { id: 'toe_R',      parent: 'foot_R',     rest: [0, -0.04, 0.12],   len: 0.10 }
+      { id: 'ball_R',     parent: 'foot_R',     rest: [0, -0.02, 0.06],   len: 0.08 },
+      { id: 'toe_R',      parent: 'ball_R',     rest: [0, -0.02, 0.06],   len: 0.06 }
     ];
+    for (const [side, sign] of [['L', 1], ['R', -1]]) {
+      for (const [digit, count, spread] of [['thumb',2,0.040],['index',3,0.025],['middle',3,0.008],['ring',3,-0.009],['little',3,-0.026]]) {
+        let parent = `hand_${side}`;
+        for (let segment=1; segment<=count; segment++) {
+          const id = `${digit}_${segment}_${side}`;
+          const rest = digit==='thumb' && segment===1 ? [sign*0.018,0.040,0.028]
+            : segment===1 ? [sign*0.026,spread,0.018] : [sign*(segment<count?0.024:0.018),0,0];
+          bones.push({id,parent,rest,len:segment<count?0.030:0.022});
+          parent=id;
+        }
+      }
+      for (const [digit,count,spread] of [['big',2,0.022],['second',3,0.011],['middle',3,0],['fourth',3,-0.011],['little',2,-0.022]]) {
+        let parent=`toe_${side}`;
+        for(let segment=1;segment<=count;segment++) {
+          const id=`toe_${digit}_${segment}_${side}`;
+          bones.push({id,parent,rest:[sign*spread,0,segment===1?0.030:0.024],len:segment<count?0.024:0.018});
+          parent=id;
+        }
+      }
+    }
+    return bones;
   }
 
   function makeCaster29Bones() {
@@ -4931,7 +5250,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   function makeQuadruped27Bones() {
-    return [
+    const bones = [
       { id: 'root',      parent: null,        rest: [0, 0, 0],          len: 0.12 },
       { id: 'pelvis',    parent: 'root',      rest: [0, 0.68, -0.36],   len: 0.20 },
       { id: 'spine_1',   parent: 'pelvis',    rest: [0, 0.02, 0.24],    len: 0.22 },
@@ -4960,10 +5279,18 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.30, 0],      len: 0.28 },
       { id: 'foot_R',    parent: 'shin_R',    rest: [0, -0.28, 0],      len: 0.14 }
     ];
+    for (const [limb,sign] of [['hand_L',1],['hand_R',-1],['foot_L',1],['foot_R',-1]]) {
+      for (let digit=1;digit<=4;digit++) {
+        let parent=limb;
+        for(let segment=1;segment<=2;segment++) {const id=`paw_${digit}_${segment}_${limb}`;bones.push({id,parent,rest:[sign*0.018,0,segment===1?0.026:0.022],len:segment===1?0.026:0.022});parent=id;}
+      }
+      if(limb.startsWith('hand_')) bones.push({id:`dewclaw_1_${limb}`,parent:limb,rest:[sign*0.045,0.018,0.01],len:0.022});
+    }
+    return bones;
   }
 
   function makeWingedDrake30Bones() {
-    return [
+    const bones = [
       { id: 'root',       parent: null,         rest: [0, 0, 0],           len: 0.12 },
       { id: 'pelvis',     parent: 'root',       rest: [0, 0.96, -0.18],    len: 0.20 },
       { id: 'spine_1',    parent: 'pelvis',     rest: [0, 0.14, 0.16],     len: 0.22 },
@@ -4995,10 +5322,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'shin_R',     parent: 'thigh_R',    rest: [0, -0.44, 0],       len: 0.40 },
       { id: 'foot_R',     parent: 'shin_R',     rest: [0, -0.40, 0],       len: 0.16 }
     ];
+    for(const [side,sign] of [['L',1],['R',-1]]) for(const limb of [`hand_${side}`,`foot_${side}`]) for(let digit=1;digit<=3;digit++) {
+      let parent=limb;
+      for(let segment=1;segment<=2;segment++){const id=`talon_${digit}_${segment}_${limb}`;bones.push({id,parent,rest:[sign*0.018,0,segment===1?0.028:0.022],len:segment===1?0.028:0.022});parent=id;}
+    }
+    return bones;
   }
 
   function makeDigitigradeBipedBones() {
-    const base = makeBiped28Bones().filter(b => !/^(thigh|shin|foot|toe|scarf|tasset)_/.test(b.id)).map(b => {
+    const base = makeBiped28Bones().filter(b => !/^(thigh|shin|foot|ball|toe|scarf|tasset)_/.test(b.id)).map(b => {
       const c = Object.assign({}, b, { rest: b.rest.slice() });
       if (c.id === 'neck') c.rest = [0, 0.20, 0.03];
       else if (c.id === 'head') c.rest = [0, 0.14, 0.03];
@@ -5018,12 +5350,13 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         { id: `hock_${side}`,  parent: `shin_${side}`,  rest: [0, -0.28, -0.20],    len: 0.28 },
         { id: `digit_${side}`, parent: `hock_${side}`,  rest: [0, -0.26, 0.14],     len: 0.14 }
       );
+      for(let digit=1;digit<=3;digit++){let parent=`digit_${side}`;for(let segment=1;segment<=2;segment++){const id=`claw_${digit}_${segment}_${side}`;base.push({id,parent,rest:[sgn*0.012,0,segment===1?0.022:0.018],len:segment===1?0.022:0.018});parent=id;}}
     }
     return base;
   }
 
   function makeUnguligradeBipedBones() {
-    const base = makeBiped28Bones().filter(b => !/^(thigh|shin|foot|toe|scarf)_/.test(b.id)).map(b => {
+    const base = makeBiped28Bones().filter(b => !/^(thigh|shin|foot|ball|toe|scarf)_/.test(b.id)).map(b => {
       const c = Object.assign({}, b, { rest: b.rest.slice() });
       if (c.id === 'clavicle_L') c.rest = [0.15, 0.13, 0];
       else if (c.id === 'clavicle_R') c.rest = [-0.15, 0.13, 0];
@@ -5041,7 +5374,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         { id: `shin_${side}`,    parent: `thigh_${side}`,   rest: [0, -0.26, 0.13],     len: 0.28 },
         { id: `hock_${side}`,    parent: `shin_${side}`,    rest: [0, -0.26, -0.19],    len: 0.24 },
         { id: `fetlock_${side}`, parent: `hock_${side}`,    rest: [0, -0.22, 0.10],     len: 0.10 },
-        { id: `hoof_${side}`,    parent: `fetlock_${side}`, rest: [0, -0.10, 0.04],     len: 0.08 }
+        { id: `hoof_${side}`,    parent: `fetlock_${side}`, rest: [0, -0.10, 0.04],     len: 0.08 },
+        { id: `hoof_inner_${side}`, parent: `hoof_${side}`, rest: [0.018,0,0.035], len:0.045 },
+        { id: `hoof_outer_${side}`, parent: `hoof_${side}`, rest: [-0.018,0,0.035], len:0.045 }
       );
     }
     return base;
@@ -5099,10 +5434,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, -0.06, zb], len: 0.32 },
           { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, -0.04],     len: 0.30 },
           { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, 0.04],      len: 0.12 },
-          { id: `hoof_${t}`,    parent: `fetlock_${t}`, rest: [0, -0.14, 0.03],      len: 0.08 }
+          { id: `hoof_${t}`,    parent: `fetlock_${t}`, rest: [0, -0.14, 0.03],      len: 0.08 },
+          { id: `hoof_inner_${t}`, parent: `hoof_${t}`, rest: [0.025*sgn, -0.015, 0.01], len: 0.045 },
+          { id: `hoof_outer_${t}`, parent: `hoof_${t}`, rest: [-0.025*sgn, -0.015, 0.01], len: 0.045 }
         );
       }
     }
+    // Keep hybrid hand chains identical to the biped preset while giving each
+    // equine hoof an independently articulating split section.
+    bones.push(...makeBiped28Bones().filter(b => /^(thumb|index|middle|ring|little)_/.test(b.id)));
     return bones;
   }
 
@@ -5229,6 +5569,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
         mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.02, 0.03],    radius: 0.056, height: 0.07, depth: 0.07, color: '#5A3B2A' })
       ];
+      for (const b of bones) {
+        const id = b.id || '';
+        const hand = /^(thumb|index|middle|ring|little)_/.test(id);
+        const toe = /^toe_(big|second|middle|fourth|little)_/.test(id);
+        if (!hand && !toe) continue;
+        const length = Math.max(0.012, Number(b.len) || 0.02);
+        const cross = hand ? 0.32 : 0.45;
+        const segment = mkObj({
+          name: `DigitSegment_${id}`, prim: 'capsule', bone: id,
+          pos: hand ? [length * 0.5, 0, 0] : [0, 0, length * 0.5],
+          rot: hand ? [0, 0, 90] : [90, 0, 0],
+          radius: 0.02, height: length, depth: 0.04, segs: 8,
+          scale: [cross, 1.1, cross], color: '#9AA5B8', roughness: 0.72, metallic: 0.08, bevel: 0.01
+        });
+        objects.push(segment);
+      }
       animKind = 'combo5'; sfxKind = 'cleaver';
     } else if (kind === 'mage') {
       bones = makeCaster29Bones();
@@ -5336,10 +5692,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         for (const tag of ['1', '2', '3']) {
+          const spikeZ = { '1': 0.08, '2': 0, '3': -0.08 }[tag];
           objects.push(
             mkObj({ name: `CoxaPod_${side}${tag}`,    prim: 'sphere',  bone: `coxa_${side}${tag}`,  pos: [0.08*sgn, 0.02, 0],  radius: 0.07,  height: 0.13, color: '#9B8648', metallic: 0.75 }),
             mkObj({ name: `FemurArm_${side}${tag}`,   prim: 'capsule', bone: `femur_${side}${tag}`, pos: [0.10*sgn, -0.24, 0], rot: [0, 0, 18*sgn], radius: 0.048, height: 0.52, color: '#1B2540' }),
-            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.02*sgn, 0.14, 0],  rot: [180, 0, 0], radius: 0.045, height: 0.34, color: '#9B8648', metallic: 0.8 })
+            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.02*sgn, 0.14, spikeZ], rot: [180, 0, 0], radius: 0.045, height: 0.34, color: '#9B8648', metallic: 0.8 })
           );
         }
       }
@@ -5600,7 +5957,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     selVfxId: null,
     audioCues: [],
     customAudioSamples: null,
-    customAudioSr: 48000
+    customAudioSr: 48000,
+    webSourceRecords: [],
+    activeWebSourceId: null,
+    motionQuality: null,
+    motionReviewApproved: false
   };
 
   const undoStack = [], redoStack = [];
@@ -5643,6 +6004,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   function persistVault() {
     try {
+      const rightsState = { records: STATE.webSourceRecords, activeSourceId: STATE.activeWebSourceId };
+      localStorage.setItem('gdk_creator.web_rights.v1', JSON.stringify(rightsState));
+      localStorage.setItem('gdk_creator.motion_review.v1', JSON.stringify({
+        quality: STATE.motionQuality, approved: STATE.motionReviewApproved === true
+      }));
       if (window.pageVault && typeof window.pageVault.save === 'function') {
         const light = {
           schemaVersion: 2,
@@ -5653,6 +6019,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           interp: STATE.interp,
           events: STATE.events,
           sfx: STATE.sfx,
+          webSourceRecords: STATE.webSourceRecords,
+          activeWebSourceId: STATE.activeWebSourceId,
+          motionQuality: STATE.motionQuality,
+          motionReviewApproved: STATE.motionReviewApproved,
           bones: STATE.bones,
           objects: STATE.objects.slice(0, 64).map(o => {
             const c = Object.assign({}, o);
@@ -5678,6 +6048,33 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       if (!kf[fr]) kf[fr] = {};
       kf[fr][pfx + bid] = { rx, ry, rz, ty, tz };
     };
+    const withDigitMotion = () => {
+      const rows = kind === 'combo5' ? [[0,8,12,0],[14,18,24,-8],[26,46,34,18],[40,54,42,12],[48,66,48,-24],[68,22,20,4],[84,8,12,0]] : [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]];
+      for (const [fr,curl,thumb,toe] of rows) for (const side of ['L','R']) {
+        for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) for (let segment=1;segment<=count;segment++) {
+          const flex=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
+          const spread=(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0;
+          put(fr,`${digit}_${segment}_${side}`,flex,0,spread+flex*(side==='L'?0.45:-0.45));
+        }
+        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,toe,0,0);
+        for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]]) for (let segment=1;segment<=count;segment++)
+          put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
+        for(let digit=1;digit<=4;digit++) for(let segment=1;segment<=2;segment++) for(const limb of [`hand_${side}`,`foot_${side}`])
+          put(fr,`paw_${digit}_${segment}_${limb}`,curl*(segment===1?1:0.7),0,0);
+        put(fr,`dewclaw_1_hand_${side}`,thumb,0,0);
+        for(let digit=1;digit<=3;digit++) for(let segment=1;segment<=2;segment++) put(fr,`claw_${digit}_${segment}_${side}`,curl*(segment===1?1:0.7),0,0);
+        for(const limb of [`hand_${side}`,`foot_${side}`]) for(let digit=1;digit<=3;digit++) for(let segment=1;segment<=2;segment++) put(fr,`talon_${digit}_${segment}_${limb}`,curl*(segment===1?1:0.7),0,0);
+        put(fr,`hoof_inner_${side}`,toe*0.65,0,0); put(fr,`hoof_outer_${side}`,-toe*0.65,0,0);
+      }
+      for (const [fr,, ,toe] of rows) {
+        for (const b of bonesList) {
+          if (/^hoof_(inner|outer)_(fl|hl)_[LR]$/.test(b.id)) put(fr,b.id,b.id.includes('inner')?toe*0.65:-toe*0.65,0,0);
+          if (/^toe_clamp_[LR]\d?$/.test(b.id)) put(fr,b.id,toe*(fr===0||fr===84?0.25:1),0,0);
+          if (/^tibia_[LR][123]$/.test(b.id)) { const sign=(Number(b.id.slice(-1))+(b.id.includes('_R')?1:0))%2?1:-1; put(fr,b.id,sign*toe,0,0); }
+        }
+      }
+      return kf;
+    };
 
     if (kind === 'combo5') {
       // 84-Frame 5-Phase Multi-Step Choreographed Sequence tailored to every skeleton topology!
@@ -5695,7 +6092,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           put(fr, 'jaw', strike ? 32 : (coil ? 14 : 0), 0, 0);
           put(fr, 'rattle', Math.sin(ph*3)*18, Math.cos(ph*3)*18, 0);
         }
-        return kf;
+        return withDigitMotion();
       }
       if (has('turret_pitch')) {
         put(0, 'pelvis', 0,0,0, 0,0); put(0, 'yaw_ring', 0,-18,0); put(0, 'radar_mast', 0,0,0);
@@ -5709,7 +6106,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(56,'pelvis', 4,0,0, -0.04,0.12); put(56,'recoil_L', 0,0,0, 0,-0.04); put(56,'weapon_R', 0,0,0, 0,-0.04);
         put(68,'pelvis', -2,0,0, -0.02,0.04); put(68,'turret_pitch', 2,-10,0); put(68,'recoil_L', 0,0,0,0,0); put(68,'weapon_R', 0,0,0,0,0); put(68,'vent_flap_L', 0,0,0); put(68,'vent_flap_R', 0,0,0);
         put(84,'pelvis', 0,0,0, 0,0); put(84,'yaw_ring', 0,-18,0); put(84,'turret_pitch', 0,0,0); put(84,'radar_mast', 0,360,0);
-        return kf;
+        return withDigitMotion();
       }
       if (has('eq_chest')) {
         put(0, 'pelvis', 0,0,0, 0,0); put(0, 'human_waist', 0,-10,0); put(0, 'arm_R', -20,10,-26); put(0, 'arm_L', 16,22,28); put(0, 'weapon_R', 18,0,22);
@@ -5719,7 +6116,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(48,'pelvis', 10,0,0, -0.06,0.22); put(48,'eq_chest', 6,0,0); put(48,'human_waist', 14,24,0); put(48,'clavicle_R', 8,14,-10); put(48,'arm_R', 42,16,-14); put(48,'weapon_R', 44,0,16); put(48,'uleg_fl_L', 14,0,0); put(48,'cannon_fl_L', 0,0,0); put(48,'uleg_fl_R', -18,0,0); put(48,'cannon_fl_R', 0,0,0); put(48,'uleg_hl_L', -14,0,0); put(48,'uleg_hl_R', 14,0,0); put(48,'tail_1', 30,0,0);
         put(62,'pelvis', 3,0,0, -0.03,0.10); put(62,'human_waist', 4,8,0); put(62,'arm_R', 14,12,-20); put(62,'weapon_R', 18,0,22); put(62,'uleg_fl_L', 0,0,0); put(62,'uleg_fl_R', 0,0,0); put(62,'uleg_hl_L', 0,0,0); put(62,'uleg_hl_R', 0,0,0);
         put(84,'pelvis', 0,0,0, 0,0); put(84,'human_waist', 0,-10,0); put(84,'arm_R', -20,10,-26); put(84,'arm_L', 16,22,28); put(84,'weapon_R', 18,0,22);
-        return kf;
+        return withDigitMotion();
       }
       if (has('coxa_L1')) {
         put(0, 'pelvis', 0,0,0,0,0); put(0, 'turret', 0,-14,0); put(0, 'coxa_L1', 0,10,0); put(0, 'coxa_L2', 0,-10,0); put(0, 'coxa_L3', 0,10,0); put(0, 'coxa_R1', 0,10,0); put(0, 'coxa_R2', 0,-10,0); put(0, 'coxa_R3', 0,10,0);
@@ -5729,7 +6126,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(48,'pelvis', 10,0,0, -0.06,0.18); put(48,'turret', 14,12,0); put(48,'mandible_L', 0,-20,0); put(48,'mandible_R', 0,20,0); put(48,'weapon_R', 10,0,0);
         put(64,'pelvis', 3,0,0, -0.02,0.06); put(64,'turret', 4,0,0); put(64,'weapon_R', 6,0,0); put(64,'mandible_L', 0,0,0); put(64,'mandible_R', 0,0,0);
         put(84,'pelvis', 0,0,0,0,0); put(84,'turret', 0,-14,0); put(84,'weapon_R', 0,0,0); put(84,'coxa_L1', 0,10,0); put(84,'coxa_L2', 0,-10,0); put(84,'coxa_L3', 0,10,0); put(84,'coxa_R1', 0,10,0); put(84,'coxa_R2', 0,-10,0); put(84,'coxa_R3', 0,10,0);
-        return kf;
+        return withDigitMotion();
       }
       if (has('wing_sh_L')) {
         put(0, 'pelvis', 0,0,0, -0.02,0); put(0, 'wing_sh_L', 0,-8,12); put(0, 'wing_sh_R', 0,8,-12); put(0, 'arm_R', -12,0,0); put(0, 'tail_1', 8,6,0);
@@ -5739,7 +6136,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(48,'pelvis', 12,10,0, -0.09,0.16); put(48,'wing_sh_L', 22,16,-26); put(48,'wing_elb_L', 0,0,-18); put(48,'wing_sh_R', 22,-16,26); put(48,'wing_elb_R', 0,0,18); put(48,'neck_1', 20,0,0); put(48,'jaw', 32,0,0); put(48,'arm_R', 38,10,-12); put(48,'arm_L', 28,-10,12); put(48,'tail_1', -16,10,0); put(48,'tail_2', -12,8,0);
         put(64,'pelvis', 4,4,0, -0.04,0.06); put(64,'wing_sh_L', 6,0,4); put(64,'wing_elb_L', 0,0,0); put(64,'wing_sh_R', 6,0,-4); put(64,'wing_elb_R', 0,0,0); put(64,'arm_R', 8,0,0); put(64,'arm_L', 6,0,0); put(64,'jaw', 4,0,0);
         put(84,'pelvis', 0,0,0, -0.02,0); put(84,'wing_sh_L', 0,-8,12); put(84,'wing_sh_R', 0,8,-12); put(84,'arm_R', -12,0,0); put(84,'tail_1', 8,6,0);
-        return kf;
+        return withDigitMotion();
       }
       if (has('scapula_L')) {
         put(0, 'pelvis', 0,0,0, -0.02,0); put(0, 'arm_R', -8,0,0); put(0, 'tail_1', 12,0,0); put(0, 'tail_2', -12,0,0);
@@ -5749,7 +6146,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(48,'pelvis', 14,0,0, 0.06,0.16); put(48,'neck', -14,0,0); put(48,'jaw', 30,0,0); put(48,'arm_R', -48,0,-8); put(48,'arm_L', -34,0,8); put(48,'tail_1', -20,0,0); put(48,'tail_2', -14,0,0); put(48,'tail_3', -10,0,0);
         put(64,'pelvis', 4,0,0, -0.05,0.06); put(64,'jaw', 6,0,0); put(64,'arm_R', 10,0,0); put(64,'arm_L', 8,0,0); put(64,'tail_1', 4,0,0);
         put(84,'pelvis', 0,0,0, -0.02,0); put(84,'arm_R', -8,0,0); put(84,'arm_L', 0,0,0); put(84,'ear_L', 0,0,0); put(84,'ear_R', 0,0,0); put(84,'tail_1', 12,0,0); put(84,'tail_2', -12,0,0);
-        return kf;
+        return withDigitMotion();
       }
       // Humanoid Bipeds (Plantigrade, Digitigrade, Unguligrade, Caster, Boss)
       put(0, 'pelvis', 0,-10,0, -0.03,0); put(0, 'clavicle_R', 0,0,-8); put(0, 'arm_R', -22,12,-26); put(0, 'forearm_R', -24,0,0); put(0, 'weapon_R', 12,0,0); put(0, 'arm_L', 18,22,26); put(0, 'scarf_1', 12,0,0); put(0, 'skirt_F', -12,0,0); put(0, 'skirt_B', 12,0,0); put(0, 'censer_1', -10,0,0);
@@ -5760,7 +6157,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       put(54,'pelvis', 9,18,0, -0.11,0.13); put(54,'spine_1', 7,10,0); put(54,'clavicle_R', 6,12,-10); put(54,'arm_R', 30,16,-16); put(54,'forearm_R', -14,0,0); put(54,'weapon_R', 34,3,-5); put(54,'scarf_1', 24,-10,0); put(54,'tasset_F', -26,0,0); put(54,'skirt_F', -34,0,0); put(54,'censer_1', 14,0,0);
       put(68,'pelvis', 3,2,0, -0.05,0.04); put(68,'spine_1', 2,0,0); put(68,'clavicle_R', 2,4,-8); put(68,'arm_R', 4,12,-22); put(68,'forearm_R', -20,0,0); put(68,'weapon_R', 18,0,0); put(68,'arm_L', 6,8,28); put(68,'scarf_1', 14,-2,0); put(68,'tasset_F', -10,0,0); put(68,'skirt_F', -14,0,0); put(68,'censer_1', -6,0,0); put(68,'jaw', 0,0,0); put(68,'hock_L', 0,0,0); put(68,'hock_R', 0,0,0); put(68,'fetlock_L', 0,0,0); put(68,'fetlock_R', 0,0,0);
       put(84,'pelvis', 0,-10,0, -0.03,0); put(84,'spine_1', 0,0,0); put(84,'clavicle_R', 0,0,-8); put(84,'arm_R', -22,12,-26); put(84,'forearm_R', -24,0,0); put(84,'weapon_R', 12,0,0); put(84,'arm_L', 18,22,26); put(84,'scarf_1', 12,0,0); put(84,'scarf_2', 0,0,0); put(84,'tasset_F', 0,0,0); put(84,'skirt_F', -12,0,0); put(84,'skirt_B', 12,0,0); put(84,'sash_1', 0,0,0); put(84,'censer_1', -10,0,0);
-      return kf;
+      return withDigitMotion();
     }
     if (kind === 'drake' || has('wing_sh_L')) {
       put(0,  'pelvis', 0,0,0, -0.02,0); put(0, 'wing_sh_L', 0,-8,14); put(0, 'wing_sh_R', 0,8,-14); put(0, 'arm_R', -14,0,0); put(0, 'tail_1', 8,6,0);
@@ -5814,7 +6211,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       put(14, 'pelvis', 7,14,0, -0.08,0.09); put(14, 'clavicle_R', 5,10,-10); put(14, 'arm_R', 22,14,-18); put(14, 'forearm_R', -16,0,0); put(14, 'weapon_R', 26,2,-4); put(14, 'arm_L', -10,-8,30); put(14, 'scarf_1', 16,-6,0); put(14, 'tasset_F', -18,0,0);
       put(24, 'pelvis', 0,-10,0, -0.03,0); put(24, 'clavicle_R', 0,0,-8); put(24, 'arm_R', -22,12,-26); put(24, 'forearm_R', -24,0,0); put(24, 'weapon_R', 12,0,0); put(24, 'arm_L', 18,22,26); put(24, 'scarf_1', 12,0,0);
     }
-    return kf;
+    for (const [fr,curl,thumb,toe] of [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]]) {
+      for (const side of ['L','R']) {
+        for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) {
+          for (let segment=1; segment<=count; segment++) {
+            const angle=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
+            put(fr,`${digit}_${segment}_${side}`,angle,0,(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0);
+          }
+        }
+        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,toe,0,0);
+        for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]])
+          for(let segment=1;segment<=count;segment++) put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
+      }
+    }
+    return withDigitMotion();
   }
 
   const PHASE_PALETTE = ['#58a6ff', '#f07a24', '#e14b5f', '#c084fc', '#5fe3b5', '#ffc76b'];
@@ -6055,8 +6465,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   const ovCanvas = document.getElementById('overlayCanvas');
   const ovCtx = ovCanvas.getContext('2d');
   const gl = glCanvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, alpha: false });
+  const supportsUint32Indices = !!(gl && gl.getExtension('OES_element_index_uint'));
 
   let glProg = null, glLocs = {}, glGridBuf = null, glGridCount = 0, whiteGlTex = null;
+  let groundGridKey = '';
 
   if (gl) {
     const vsSrc = `
@@ -6156,16 +6568,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       glLocs[nm] = gl.getUniformLocation(glProg, nm);
     }
 
-    // 1m Ground Grid Buffer
-    const gPts = [];
-    for (let k = -4; k <= 4; k++) {
-      gPts.push(k, 0, -4, 0,1,0, 0,0,   k, 0, 4, 0,1,0, 0,0);
-      gPts.push(-4, 0, k, 0,1,0, 0,0,   4, 0, k, 0,1,0, 0,0);
-    }
-    glGridCount = gPts.length / 8;
     glGridBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, glGridBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gPts), gl.STATIC_DRAW);
+    updateGroundGrid();
 
     whiteGlTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, whiteGlTex);
@@ -6183,6 +6587,25 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     slot.dirty = false;
+  }
+
+
+  function updateGroundGrid() {
+    if (!glGridBuf || !gl) return;
+    const b = computeSceneBoundsAtRest();
+    const gridHalf = Math.max(6, Math.min(200, Math.ceil(Math.max(1, b.maxSpan) / 2) * 2));
+    const x = (b.minX + b.maxX) * 0.5, z = (b.minZ + b.maxZ) * 0.5;
+    const key = [gridHalf,x.toFixed(3),z.toFixed(3)].join(':');
+    if (key === groundGridKey) return;
+    groundGridKey = key;
+    const pts = [];
+    for (let k=-gridHalf;k<=gridHalf;k++) {
+      pts.push(x+k,0,z-gridHalf,0,1,0,0,0,x+k,0,z+gridHalf,0,1,0,0,0);
+      pts.push(x-gridHalf,0,z+k,0,1,0,0,0,x+gridHalf,0,z+k,0,1,0,0,0);
+    }
+    glGridCount = pts.length / 8;
+    gl.bindBuffer(gl.ARRAY_BUFFER,glGridBuf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.DYNAMIC_DRAW);
   }
 
   function getCachedGeo(obj) {
@@ -6204,7 +6627,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.idx, gl.DYNAMIC_DRAW);
         // Wireframe line index buffer
-        const wIdx = new Uint16Array(g.idx.length * 2);
+        const wIdx = makeIndexArray(g.idx.length * 2, g.pos.length / 3);
         for (let i = 0; i < g.idx.length; i += 3) {
           const k = i * 2;
           wIdx[k]=g.idx[i]; wIdx[k+1]=g.idx[i+1];
@@ -6367,14 +6790,19 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             }
 
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ibo);
-            gl.drawElements(gl.TRIANGLES, g.idx.length, gl.UNSIGNED_SHORT, 0);
+            const indexType = g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+            if (g.idx.BYTES_PER_ELEMENT === 4 && !supportsUint32Indices) {
+              toast('This browser cannot preview meshes above 65,535 vertices; export still preserves them.', '#e9a45c');
+              continue;
+            }
+            gl.drawElements(gl.TRIANGLES, g.idx.length, indexType, 0);
 
             if (alphaOverride === 1.0 && (STATE.shadeMode === 'wire' || (isSel && STATE.tool === 'sculpt'))) {
               gl.uniform3f(glLocs.uColor, isSel ? 1.0 : 0.35, isSel ? 0.78 : 0.88, isSel ? 0.42 : 0.72);
               gl.uniform1f(glLocs.uEmissive, 0.9);
               gl.uniform1i(glLocs.uUseTex, 0);
               gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.wbo);
-              gl.drawElements(gl.LINES, g.wireCount, gl.UNSIGNED_SHORT, 0);
+              gl.drawElements(gl.LINES, g.wireCount, indexType, 0);
             }
           }
         }
@@ -7268,17 +7696,48 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const g = getCachedGeo(obj);
       const mult = obj.mirrorX ? 2 : 1;
       totalTris += (g.idx.length / 3) * mult;
-      const mMat = getObjectWorldMatrix(obj, bw, 1);
-      for (let i = 0; i < g.pos.length; i += 3) {
-        const w = m4TransformPoint(mMat, [g.pos[i], g.pos[i+1], g.pos[i+2]]);
-        if (w[1] < minY) minY = w[1]; if (w[1] > maxY) maxY = w[1];
-        if (w[0] < minX) minX = w[0]; if (w[0] > maxX) maxX = w[0];
-        if (w[2] < minZ) minZ = w[2]; if (w[2] > maxZ) maxZ = w[2];
+      const signs = obj.mirrorX ? [1, -1] : [1];
+      for (const sign of signs) {
+        const mMat = getObjectWorldMatrix(obj, bw, sign);
+        for (let i = 0; i < g.pos.length; i += 3) {
+          const w = m4TransformPoint(mMat, [g.pos[i], g.pos[i+1], g.pos[i+2]]);
+          if (w[1] < minY) minY = w[1]; if (w[1] > maxY) maxY = w[1];
+          if (w[0] < minX) minX = w[0]; if (w[0] > maxX) maxX = w[0];
+          if (w[2] < minZ) minZ = w[2]; if (w[2] > maxZ) maxZ = w[2];
+        }
       }
     }
     if (!isFinite(minY)) { minX = 0; maxX = 0; minY = 0; maxY = 0; minZ = 0; maxZ = 0; }
     else maxSpan = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
     return { minX, maxX, minY, maxY, minZ, maxZ, maxSpan, totalTris };
+  }
+
+  function worldBoundsForObjects(objects) {
+    const min = [Infinity,Infinity,Infinity], max = [-Infinity,-Infinity,-Infinity];
+    const restPose = {};
+    for (const b of STATE.bones) restPose[b.id] = { rx:0, ry:0, rz:0, ty:0, tz:0 };
+    const bw = evaluateArmatureWorld(restPose);
+    for (const obj of objects || []) {
+      if (!obj || !obj.visible) continue;
+      const g = getCachedGeo(obj);
+      for (const sign of (obj.mirrorX ? [1,-1] : [1])) {
+        const m = getObjectWorldMatrix(obj, bw, sign);
+        for (let i=0;i<g.pos.length;i+=3) {
+          const p = m4TransformPoint(m,[g.pos[i],g.pos[i+1],g.pos[i+2]]);
+          for (let axis=0;axis<3;axis++) { min[axis]=Math.min(min[axis],p[axis]); max[axis]=Math.max(max[axis],p[axis]); }
+        }
+      }
+    }
+    return isFinite(min[0]) ? { min, max } : null;
+  }
+
+  function focusObjectInViewport(objects) {
+    const bounds = worldBoundsForObjects(Array.isArray(objects) ? objects : [objects]);
+    if (!bounds) return false;
+    const { min, max } = bounds;
+    STATE.camTarget = min.map((v,i)=>(v+max[i])*0.5);
+    STATE.camDist = clamp(Math.max(max[0]-min[0],max[1]-min[1],max[2]-min[2]) * 2.4, 2.2, 16.0);
+    return true;
   }
 
   function detectMeshAndAssetConflicts() {
@@ -7617,6 +8076,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // --- Binary glTF 2.0 (.GLB), .OBJ, GDK Action Clip .JSON & .WAV Exporters ---
   function downloadBlob(blob, filename) {
+    if (typeof productionExportAllowed === 'function' && !productionExportAllowed()) return false;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = filename;
@@ -7708,7 +8168,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           if (y < minP[1]) minP[1] = y; if (y > maxP[1]) maxP[1] = y;
           if (z < minP[2]) minP[2] = z; if (z > maxP[2]) maxP[2] = z;
         }
-        const idx = new Uint16Array(g.idx.length);
+        const idx = makeIndexArray(g.idx.length, vCnt);
         const flip = (sx * sy * sz) < 0;
         for (let i = 0; i < g.idx.length; i += 3) {
           idx[i]   = g.idx[i];
@@ -7729,7 +8189,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const uvAcc = accessors.length;
         accessors.push({ bufferView: uvBv, componentType: 5126, count: vCnt, type: 'VEC2' });
         const idxAcc = accessors.length;
-        accessors.push({ bufferView: idxBv, componentType: 5123, count: idx.length, type: 'SCALAR' });
+        accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' });
 
         const meshIdx = meshes.length;
         meshes.push({
@@ -7813,7 +8273,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
 
     const gltf = {
-      asset: { version: '2.0', generator: 'Game_Development_Knowledge GDK Creator Studio 1.0' },
+      asset: { version: '2.0', generator: 'Game_Development_Knowledge GDK Creator Studio 1.0',
+      extras: { webSourceRecords: STATE.webSourceRecords.map(r=>Object.assign({},r)), motionQuality: STATE.motionQuality,
+        motionReviewApproved: STATE.motionReviewApproved } },
       scene: 0,
       scenes: [{ name: 'GDK_Scene', nodes: rootIndices }],
       nodes,
@@ -7971,6 +8433,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       coupleWeapon: STATE.coupleWeapon,
       events: STATE.events,
       sfx: STATE.sfx,
+      webSourceRecords: STATE.webSourceRecords,
+      activeWebSourceId: STATE.activeWebSourceId,
+      motionQuality: STATE.motionQuality,
+      motionReviewApproved: STATE.motionReviewApproved,
       bones: STATE.bones,
       objects: STATE.objects.map(o => Object.assign({}, o, {
         sculptOffsets: o.sculptOffsets ? Array.from(o.sculptOffsets) : null,
@@ -8021,7 +8487,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       assetGroup: 'imp_' + (nextActorNum++),
       pos: [computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85, 0, 0],
       color: '#B9BCC6',
-      bakedMesh: { pos: posOut, uv: uvOut, idx: idxOut.slice(0, 65000) }
+      bakedMesh: { pos: posOut, uv: uvOut, idx: idxOut }
     });
     STATE.objects.push(o);
     STATE.selMeshId = o.id;
@@ -8036,6 +8502,37 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const jTxt = new TextDecoder().decode(new Uint8Array(arrayBuf, 20, jLen));
     const gltf = JSON.parse(jTxt);
     const binOff = 20 + jLen + 8;
+    const gltfNodes = gltf.nodes || [];
+    const parentIdx = new Array(gltfNodes.length).fill(-1);
+    gltfNodes.forEach((node, parent) => (node.children || []).forEach(child => { if (parentIdx[child] < 0) parentIdx[child] = parent; }));
+    const worldCache = new Map();
+    function nodeWorld(idx, visiting = new Set()) {
+      if (worldCache.has(idx)) return worldCache.get(idx);
+      const node = gltfNodes[idx] || {};
+      const local = Array.isArray(node.matrix) ? new Float32Array(node.matrix) : m4FromTRS(
+        node.translation || [0,0,0], node.rotation || [0,0,0,1], node.scale || [1,1,1]);
+      if (visiting.has(idx)) return local;
+      visiting.add(idx);
+      const p = parentIdx[idx];
+      const world = p >= 0 ? m4Mul(nodeWorld(p, visiting), local) : local;
+      visiting.delete(idx);
+      worldCache.set(idx, world);
+      return world;
+    }
+    // Only import nodes reachable from the active glTF scene. Valid files may
+    // retain unreferenced nodes that are authoring leftovers or hidden variants.
+    const sceneIndex = Number.isInteger(gltf.scene) ? gltf.scene : 0;
+    const sceneRoots = (gltf.scenes && gltf.scenes[sceneIndex] && gltf.scenes[sceneIndex].nodes) || [];
+    const sceneNodeSet = new Set();
+    function visitSceneNode(idx, visiting = new Set()) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= gltfNodes.length || visiting.has(idx) || sceneNodeSet.has(idx)) return;
+      visiting.add(idx);
+      sceneNodeSet.add(idx);
+      for (const child of (gltfNodes[idx].children || [])) visitSceneNode(child, visiting);
+      visiting.delete(idx);
+    }
+    for (const root of sceneRoots) visitSceneNode(root);
+    const animation = (gltf.animations || [])[0];
     const readAcc = (accIdx) => {
       const a = gltf.accessors[accIdx];
       const bv = gltf.bufferViews[a.bufferView];
@@ -8050,14 +8547,101 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     snapshotUndo();
     let imported = 0, lastImpShiftX = 0;
     const impGrp = 'glb_' + (nextActorNum++);
-    for (const node of (gltf.nodes || [])) {
+    const rigNodeSet = new Set();
+    if (animation) for (const channel of animation.channels || []) {
+      let idx = channel.target && channel.target.node;
+      if (!sceneNodeSet.has(idx) || gltfNodes[idx]?.mesh !== undefined) continue;
+      while (idx >= 0 && sceneNodeSet.has(idx)) {
+        if (gltfNodes[idx]?.mesh === undefined) rigNodeSet.add(idx);
+        idx = parentIdx[idx];
+      }
+    }
+    const rigNodeIds = new Map();
+    for (const idx of Array.from(rigNodeSet).sort((a,b)=>a-b)) {
+      const raw = (gltfNodes[idx].name || `joint_${idx}`).replace(/[^A-Za-z0-9_]/g, '_');
+      rigNodeIds.set(idx, `${impGrp}_${raw}`);
+    }
+    // Matrix-authored animated joints may carry rest rotation/scale, which the
+    // editor's bone model cannot represent. Reject those files rather than
+    // silently importing a structurally different rig.
+    for (const idx of rigNodeSet) {
+      const node = gltfNodes[idx];
+      if (!Array.isArray(node.matrix)) continue;
+      const m = node.matrix;
+      const sx = Math.hypot(m[0],m[1],m[2]), sy = Math.hypot(m[4],m[5],m[6]), sz = Math.hypot(m[8],m[9],m[10]);
+      const rotated = Math.abs(m[1]) + Math.abs(m[2]) + Math.abs(m[4]) + Math.abs(m[6]) + Math.abs(m[8]) + Math.abs(m[9]) > 1e-5;
+      if (rotated || Math.abs(sx-1)>1e-5 || Math.abs(sy-1)>1e-5 || Math.abs(sz-1)>1e-5) {
+        toast('Cannot import animated GLB: matrix-authored joint rest rotation/scale is unsupported.', '#ff5c77');
+        return;
+      }
+    }
+    const importShift = computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85;
+    for (const idx of Array.from(rigNodeSet).sort((a,b)=>a-b)) {
+      const node = gltfNodes[idx];
+      const localPos = Array.isArray(node.translation) ? node.translation.slice(0,3) : Array.isArray(node.matrix) ? [node.matrix[12],node.matrix[13],node.matrix[14]] : [0,0,0];
+      let p = parentIdx[idx]; while (p >= 0 && !rigNodeIds.has(p)) p = parentIdx[p];
+      if (p < 0) localPos[0] += importShift;
+      STATE.bones.push({ id: rigNodeIds.get(idx), parent: p >= 0 ? rigNodeIds.get(p) : null, rest: localPos, len: Math.max(0.01, Math.hypot(...localPos) || 0.1), assetGroup: impGrp });
+    }
+    let importedAnimationFrames = 0;
+    if (animation && rigNodeIds.size) {
+      for (const channel of animation.channels || []) {
+        const boneId = rigNodeIds.get(channel.target && channel.target.node);
+        if (!boneId) continue;
+        const sampler = animation.samplers && animation.samplers[channel.sampler];
+        if (!sampler || !['LINEAR','STEP'].includes(sampler.interpolation || 'LINEAR')) continue;
+        const times = readAcc(sampler.input), values = readAcc(sampler.output);
+        const components = channel.target.path === 'rotation' ? 4 : channel.target.path === 'translation' ? 3 : 0;
+        if (!components || values.length !== times.length * components) continue;
+        const importedBone = STATE.bones.find(b=>b.id===boneId);
+        for (let i=0;i<times.length;i++) {
+          const frame = Math.max(0, Math.round(times[i] * STATE.fps));
+          if (frame > 10000) continue;
+          importedAnimationFrames = Math.max(importedAnimationFrames, frame);
+          const pose = STATE.keyframes[frame] || (STATE.keyframes[frame] = {});
+          const bp = pose[boneId] || (pose[boneId] = {rx:0,ry:0,rz:0,ty:0,tz:0});
+          if (channel.target.path === 'rotation') {
+            const q = Array.from(values.slice(i*4,i*4+4));
+            const m = m4FromTRS([0,0,0],q,[1,1,1]);
+            bp.rx = Math.asin(clamp(-m[9],-1,1)) / DEG;
+            bp.ry = Math.atan2(m[8],m[10]) / DEG;
+            bp.rz = Math.atan2(m[1],m[5]) / DEG;
+          } else {
+            bp.ty = Number(values[i*3+1]) - importedBone.rest[1];
+            bp.tz = Number(values[i*3+2]) - importedBone.rest[2];
+          }
+        }
+      }
+      STATE.totalFrames = Math.max(STATE.totalFrames, importedAnimationFrames);
+    }
+    for (let nodeIdx = 0; nodeIdx < gltfNodes.length; nodeIdx++) {
+      if (!sceneNodeSet.has(nodeIdx)) continue;
+      const node = gltfNodes[nodeIdx];
       if (node.mesh === undefined) continue;
       const mesh = gltf.meshes[node.mesh];
+        const world = nodeWorld(nodeIdx);
+        let parentBoneNode = parentIdx[nodeIdx];
+        while (parentBoneNode >= 0 && !rigNodeIds.has(parentBoneNode)) parentBoneNode = parentIdx[parentBoneNode];
+        const attachedToRig = parentBoneNode >= 0;
+        const meshNodePos = Array.isArray(node.translation) ? node.translation.slice(0,3) : [0,0,0];
+        const meshNodeRot = Array.isArray(node.rotation) ? node.rotation : [0,0,0,1];
+        const meshEuler = (()=>{const m=m4FromTRS([0,0,0],meshNodeRot,[1,1,1]);return [Math.asin(clamp(-m[9],-1,1))/DEG,Math.atan2(m[8],m[10])/DEG,Math.atan2(m[1],m[5])/DEG];})();
       for (const prim of (mesh.primitives || [])) {
         if (prim.attributes.POSITION === undefined) continue;
-        const pos = Array.from(readAcc(prim.attributes.POSITION));
+        const srcPos = readAcc(prim.attributes.POSITION);
+        const pos = new Array(srcPos.length);
+        for (let i=0;i<srcPos.length;i+=3) {
+          const p = attachedToRig ? [srcPos[i],srcPos[i+1],srcPos[i+2]] : m4TransformPoint(world,[srcPos[i],srcPos[i+1],srcPos[i+2]]);
+          pos[i]=p[0]; pos[i+1]=p[1]; pos[i+2]=p[2];
+        }
         const uv = prim.attributes.TEXCOORD_0 !== undefined ? Array.from(readAcc(prim.attributes.TEXCOORD_0)) : new Array((pos.length/3)*2).fill(0.5);
-        const idx = prim.indices !== undefined ? Array.from(readAcc(prim.indices)).slice(0, 65000) : Array.from({length: pos.length/3}, (_,i)=>i);
+        const idx = prim.indices !== undefined ? Array.from(readAcc(prim.indices)) : Array.from({length: pos.length/3}, (_,i)=>i);
+        // A negative determinant mirrors the surface and reverses its winding.
+        // Restore CCW triangles so recomputed normals face outward.
+        const det3 = world[0] * (world[5] * world[10] - world[9] * world[6])
+          - world[4] * (world[1] * world[10] - world[9] * world[2])
+          + world[8] * (world[1] * world[6] - world[5] * world[2]);
+        if (det3 < 0) for (let i = 0; i + 2 < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
         let col = '#B9BCC6';
         if (prim.material !== undefined && gltf.materials && gltf.materials[prim.material]) {
           const bf = (gltf.materials[prim.material].pbrMetallicRoughness || {}).baseColorFactor;
@@ -8065,14 +8649,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             col = '#' + [bf[0],bf[1],bf[2]].map(v => clamp(Math.round(Math.pow(v, 1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('');
           }
         }
-        const tr = node.translation || [0,0,0];
         const impShiftX = imported === 0 ? (computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85) : lastImpShiftX;
         lastImpShiftX = impShiftX;
         const o = mkObj({
           assetGroup: impGrp,
           name: node.name || mesh.name || name.replace(/\.glb$/i,''),
           prim: 'custom',
-          pos: [tr[0] + impShiftX, tr[1], tr[2]],
+          bone: attachedToRig ? rigNodeIds.get(parentBoneNode) : '',
+          pos: attachedToRig ? meshNodePos : [impShiftX, 0, 0],
+          rot: attachedToRig ? meshEuler : [0,0,0],
           color: col,
           bakedMesh: { pos, uv, idx }
         });
@@ -8081,6 +8666,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         imported++;
       }
     }
+    if (imported) focusObjectInViewport(STATE.objects.filter(o => o.assetGroup === impGrp && o.visible));
     syncAllUI();
     toast(`Imported ${imported} sub-mesh(es) from ${name}`, '#5fe3b5');
   }
@@ -8224,6 +8810,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   function syncAllUI() {
+    updateGroundGrid();
     renderOutliners();
     syncInspectorFields();
     syncBoneSlidersToFrame();
@@ -8244,14 +8831,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     runGdkGateAudit();
     drawSfxWaveform();
     renderPaintCanvases();
+    syncVideoMotionReviewUi();
   }
 
   let zenMode = false;
+  let compactDrawerOpen = false;
 
   function closeAllPopovers() {
     document.querySelectorAll('.popover.open').forEach(p => p.classList.remove('open'));
   }
 
+  window.setCreatorWorkspace = setWorkspace;
   function setWorkspace(ws) {
     STATE.workspace = ws;
     closeAllPopovers();
@@ -8272,7 +8862,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('rightRigPane').style.display = ws === 'rig' ? 'block' : 'none';
     document.getElementById('inspTitle').textContent = ws === 'rig' ? 'Pose & IK Inspector' : 'Mesh Inspector';
 
-    const showTl = STATE.timelinePinned || ws === 'rig' || ws === 'vfx' || ws === 'audio';
+    const showTl = STATE.timelinePinned || ws === 'rig' || ws === 'audio' || (ws === 'vfx' && window.innerWidth > 900);
     document.getElementById('bottomDock').classList.toggle('open', showTl && !zenMode);
     const tlBtn = document.getElementById('btnToggleTimeline');
     if (tlBtn) tlBtn.classList.toggle('active', showTl && !zenMode);
@@ -8282,7 +8872,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('chkOnion').checked = false;
 
     const drawer = document.getElementById('subDrawer');
-    const showDrawer = !zenMode && (ws === 'scan' || ws === 'vfx' || ws === 'paint' || ws === 'audio' || ws === 'export');
+    const hasWorkspaceDrawer = ws === 'scan' || ws === 'vfx' || ws === 'paint' || ws === 'audio' || ws === 'export';
+    const showDrawer = !zenMode && hasWorkspaceDrawer && (window.innerWidth > 1200 || compactDrawerOpen);
     drawer.classList.toggle('open', showDrawer);
     document.getElementById('drawerScan').style.display = ws === 'scan' ? 'block' : 'none';
     document.getElementById('drawerVfx').style.display = ws === 'vfx' ? 'block' : 'none';
@@ -8721,7 +9312,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   document.getElementById('btnFrameView').addEventListener('click', () => {
     const bnd = computeSceneBoundsAtRest();
     STATE.camTarget = [(bnd.minX + bnd.maxX) * 0.5, (bnd.minY + bnd.maxY) * 0.5 || 0.85, (bnd.minZ + bnd.maxZ) * 0.5];
-    STATE.camDist = clamp(bnd.maxSpan * 1.18 + 1.4, 2.2, 12.0);
+    // Fit a sphere around the complete scene to the narrowest camera FOV.
+    // A max-axis heuristic underestimates distance for multi-actor scenes and
+    // ignores portrait/narrow viewports, leaving edge meshes off-canvas.
+    const halfX = Math.max(0, (bnd.maxX - bnd.minX) * 0.5);
+    const halfY = Math.max(0, (bnd.maxY - bnd.minY) * 0.5);
+    const halfZ = Math.max(0, (bnd.maxZ - bnd.minZ) * 0.5);
+    const radius = Math.hypot(halfX, halfY, halfZ);
+    const wrap = document.getElementById('viewportWrap');
+    const aspect = wrap ? Math.max(0.25, wrap.clientWidth / Math.max(1, wrap.clientHeight)) : 1;
+    if (STATE.camMode === 'persp') {
+      const halfVertical = 21 * DEG;
+      const halfHorizontal = Math.atan(Math.tan(halfVertical) * aspect);
+      STATE.camDist = clamp(radius * 1.16 / Math.sin(Math.min(halfVertical, halfHorizontal)), 2.2, 16.0);
+    } else {
+      // m4Ortho uses camDist * 0.44 as its half-height.
+      STATE.camDist = clamp(radius * 1.16 / (0.44 * Math.min(1, aspect)), 2.2, 16.0);
+    }
   });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
     STATE.shadeMode = e.target.value;
@@ -9010,12 +9617,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   });
   document.getElementById('btnPlaySfx').addEventListener('click', playSfxLive);
   const dlWav = () => { downloadBlob(buildWavBlob(), 'S_GDK_FoleyAction.wav'); toast('Exported 48kHz 16-bit PCM WAV!', '#5fe3b5'); };
-  document.getElementById('btnDownloadWav').addEventListener('click', dlWav);
-  document.getElementById('btnExpWav2').addEventListener('click', dlWav);
+  const gatedDlWav = () => { if (!productionExportAllowed()) return; dlWav(); };
+  document.getElementById('btnDownloadWav').addEventListener('click', gatedDlWav);
+  document.getElementById('btnExpWav2').addEventListener('click', gatedDlWav);
 
   // Import & Export Buttons
   document.getElementById('btnAutoFixAll').addEventListener('click', autoFixMechanicalFaults);
   const dlGlb = () => {
+    if (!productionExportAllowed()) return;
     const ab = buildBinaryGlbArrayBuffer();
     downloadBlob(new Blob([ab], { type: 'model/gltf-binary' }), 'SM_GDK_CreatorAsset.glb');
     toast(`Exported binary glTF 2.0 (${(ab.byteLength/1024).toFixed(1)} KB, scale=[1,1,1] + anim)!`, '#ffc76b');
@@ -9023,15 +9632,18 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   document.getElementById('btnQuickExportGlb').addEventListener('click', dlGlb);
   document.getElementById('btnExpGlbFull').addEventListener('click', dlGlb);
   document.getElementById('btnExpObj').addEventListener('click', () => {
+    if (!productionExportAllowed()) return;
     downloadBlob(new Blob([exportObjString()], { type: 'text/plain' }), 'SM_GDK_CreatorMesh.obj');
     toast('Exported static .OBJ mesh');
   });
   document.getElementById('btnExpClipJson').addEventListener('click', () => {
+    if (!productionExportAllowed()) return;
     const clip = buildActionForensicsClipJson();
     downloadBlob(new Blob([JSON.stringify(clip, null, 2)], { type: 'application/json' }), 'GDK_ActionForensics_Clip.json');
     toast('Exported GDK action_forensics.py trace JSON', '#5fe3b5');
   });
   document.getElementById('btnExpProjectJson').addEventListener('click', () => {
+    if (!productionExportAllowed()) return;
     const proj = buildCreatorProjectJson();
     downloadBlob(new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' }), 'scene.gdk_creator.json');
     toast('Saved editable .gdk_creator.json (compile via git gdk creator --compile)', '#5fe3b5');
@@ -9742,18 +10354,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function recomputeScanMaskAndPreview(label) {
     if (!scanInitialized) drawProceduralScanSample('blade');
     const tol = parseInt(document.getElementById('rngScanBgTol')?.value || '24', 10);
-    // Sample 4 corner pixels as background chroma key when image is opaque
-    const bgR = (scanRawRgba[0] + scanRawRgba[(SCAN_SZ-1)*4]) * 0.5;
-    const bgG = (scanRawRgba[1] + scanRawRgba[(SCAN_SZ-1)*4 + 1]) * 0.5;
-    const bgB = (scanRawRgba[2] + scanRawRgba[(SCAN_SZ-1)*4 + 2]) * 0.5;
-    const bgA = Math.min(scanRawRgba[3], scanRawRgba[(SCAN_SZ-1)*4 + 3]);
+    // Sample all four corners so an asymmetric background does not erase the subject.
+    const cornerI = [0, (SCAN_SZ-1)*4, (SCAN_SZ-1)*SCAN_SZ*4, (SCAN_SZ*SCAN_SZ-1)*4];
+    const bgR = cornerI.reduce((s,i)=>s+scanRawRgba[i],0)/4;
+    const bgG = cornerI.reduce((s,i)=>s+scanRawRgba[i+1],0)/4;
+    const bgB = cornerI.reduce((s,i)=>s+scanRawRgba[i+2],0)/4;
+    const bgA = Math.min(...cornerI.map(i=>scanRawRgba[i+3]));
 
     let fgCount = 0;
     const colorBins = new Map();
     for (let i = 0; i < SCAN_SZ * SCAN_SZ; i++) {
       const r = scanRawRgba[i*4], g = scanRawRgba[i*4+1], b = scanRawRgba[i*4+2], a = scanRawRgba[i*4+3];
+      // The Moss Brick sample is a full-bleed material card, not a cutout silhouette.
       let isFg = a > 32;
-      if (isFg && bgA > 220 && tol > 0) {
+      if (label !== 'Sample_cobble' && isFg && bgA > 220 && tol > 0) {
         const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
         if (dist <= tol * 1.9) isFg = false;
       }
@@ -9761,14 +10375,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       if (isFg) {
         fgCount++;
         const qr = Math.round(r / 24) * 24, qg = Math.round(g / 24) * 24, qb = Math.round(b / 24) * 24;
-        if (qr + qg + qb > 25) {
+        {
           const hex = '#' + [clamp(qr,0,255), clamp(qg,0,255), clamp(qb,0,255)].map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
           colorBins.set(hex, (colorBins.get(hex) || 0) + 1);
         }
       }
     }
     // If full-bleed texture (almost everything keyed out or everything solid), ensure non-empty mask
-    if (fgCount < 24) { for (let i = 0; i < scanMask.length; i++) scanMask[i] = 1; fgCount = scanMask.length; }
+    if (fgCount < 24 && bgA > 220) { for (let i = 0; i < scanMask.length; i++) scanMask[i] = 1; fgCount = scanMask.length; }
 
     // Render live preview with #1B2540 / #5FE3B5 detected contour highlight
     const cv = document.getElementById('scanImgCanvas');
@@ -9907,13 +10521,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.objects.push(newObj);
     STATE.selMeshId = newObj.id;
     geoCache.clear();
+    // Focus the converted asset itself. The demo scene has many parts spread
+    // across the grid, so a whole-scene fit can make a newly imported mesh look
+    // like a speck even though its geometry is valid.
+    focusObjectInViewport(newObj);
     syncAllUI();
     toast(`Scanned "${name}" (${Math.round(idxArr.length/3)} tris) -> ${bindBone || 'Scene (Auto-Spaced, 0 Conflicts)'}`, '#5fe3b5');
   }
 
   function convertScanToMesh(mode) {
     if (!scanInitialized) recomputeScanMaskAndPreview('Sample_blade');
-    const N = clamp(parseInt(document.getElementById('rngScanRes')?.value || '28', 10), 12, 44);
+    const N = clamp(parseInt(document.getElementById('rngScanRes')?.value || '28', 10), 12, 96);
     const depth = clamp(parseFloat(document.getElementById('rngScanDepth')?.value || '0.18'), 0.03, 0.80);
     const span = clamp(parseFloat(document.getElementById('rngScanScale')?.value || '0.95'), 0.25, 3.0);
     const rgbaBuf = buildMaskedRgbaBuffer(mode === 'cutout');
@@ -10079,7 +10697,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         px[di+3] = 255;
       }
     }
-    recomputeNormalAndOrm(slotIdx);
+    rebuildNormalAndOrm(slotIdx);
     slot.dirty = true;
     renderPaintCanvases();
     if (notify) {
@@ -10122,7 +10740,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   let activeVidDemo = 'jumpslash';
   let vidPreviewPlaying = false;
   let vidDemoPhase = 0;
-  let customVideoLoaded = false;
+  let customVideoLoaded = false, videoLoadPending = false, videoLoadError = '';
 
   // Renders procedural silhouette actor onto a 160x120 frame OR draws real uploaded <video> frame,
   // then runs real 2D computer-vision silhouette centroid & quadrant extremity tracking!
@@ -10137,8 +10755,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const octx = off.getContext('2d');
     const vidEl = document.getElementById('hiddenScanVideo');
 
-    if (customVideoLoaded && vidEl && vidEl.readyState >= 2) {
-      octx.drawImage(vidEl, 0, 0, vw, vh);
+    if (videoLoadPending) throw new Error('Wait for the selected video to finish loading before sampling frames.');
+    if (videoLoadError) throw new Error(videoLoadError);
+    if (customVideoLoaded) {
+      if (!vidEl || vidEl.readyState < 2) throw new Error('Video frame is not decoded yet; keep the previous preview and try again.');
+      const scale = Math.min(vw / vidEl.videoWidth, vh / vidEl.videoHeight);
+      const dw = vidEl.videoWidth * scale, dh = vidEl.videoHeight * scale;
+      octx.clearRect(0,0,vw,vh);
+      octx.drawImage(vidEl, (vw-dw)/2, (vh-dh)/2, dw, dh);
     } else {
       // Procedural Reference Performer Silhouette Feed (Jump-Slash, Spin-Kick, Beast Pounce)
       octx.fillStyle = '#090e1a'; octx.fillRect(0, 0, vw, vh);
@@ -10235,6 +10859,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
     const hxEst = headN ? (headX / headN) : comX;
     const hyEst = minY + 6;
+    const verticalSpan = Math.max(0, maxY - minY);
+    const landmarkCount = [headN >= 3, rightMaxX > 0, leftMinX < vw, maxY >= vh - 20, verticalSpan >= 18].filter(Boolean).length;
+    const trackingScore = clamp((landmarkCount / 5) * (cnt >= 80 ? 1 : Math.min(0.45, cnt / 180)), 0, 1);
 
     if (drawMonitor) {
       const mcv = document.getElementById('scanVidCanvas');
@@ -10272,11 +10899,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       armLPitch: clamp(((leftY - (hyEst + 8)) / 26) * 60, -75, 65),
       legLPitch: clamp(((footLX - comX) / 24) * 55, -55, 55),
       legRPitch: clamp(((footRX - comX) / 24) * 55, -55, 55),
-      planted: maxY >= 77
+      planted: maxY >= 77,
+      tracking: { foregroundPixels: cnt, headPixels: headN, verticalSpan, landmarkCount, score: trackingScore, usable: cnt >= 80 && landmarkCount >= 3 }
     };
   }
 
   async function extractVideoMotionToActiveRig() {
+    if (videoLoadPending) throw new Error('Selected video is still loading.');
+    if (videoLoadError) throw new Error(videoLoadError);
     snapshotUndo();
     const totalF = clamp(parseInt(document.getElementById('rngVidFrames')?.value || '72', 10), 24, 120);
     const smoothR = clamp(parseInt(document.getElementById('rngVidSmooth')?.value || '2', 10), 0, 5);
@@ -10290,12 +10920,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     for (let f = 0; f <= totalF; f += step) {
       const u = f / totalF;
       if (customVideoLoaded && vidEl && vidEl.duration > 0.1) {
-        vidEl.currentTime = u * vidEl.duration;
-        await new Promise(res => {
-          const done = () => { vidEl.removeEventListener('seeked', done); res(); };
-          vidEl.addEventListener('seeked', done);
-          setTimeout(done, 45);
-        });
+        const seekTo = Math.min(Math.max(0,u*vidEl.duration),Math.max(0,vidEl.duration-0.001));
+        if (Math.abs(vidEl.currentTime-seekTo)>0.001 || vidEl.readyState<2) {
+          await new Promise((resolve,reject) => {
+            const cleanup=()=>{vidEl.removeEventListener('seeked',done);vidEl.removeEventListener('error',failed);clearTimeout(timer);};
+            const done=()=>{cleanup();resolve();};
+            const failed=()=>{cleanup();reject(new Error('Could not decode requested video frame.'));};
+            const timer=setTimeout(()=>{cleanup();reject(new Error('Timed out waiting for decoded video frame.'));},2000);
+            vidEl.addEventListener('seeked',done,{once:true});vidEl.addEventListener('error',failed,{once:true});
+            vidEl.currentTime=seekTo;
+          });
+        }
       }
       rawTracks.push(sampleVideoMotionPoseFrame(u, f === Math.round(totalF * 0.55)));
     }
@@ -10387,6 +11022,36 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.keyframes = kf;
     STATE.ikFootL = useFootIk;
     STATE.ikFootR = useFootIk;
+    const usableFrames = rawTracks.filter(r=>r.tracking?.usable).length;
+    const trackingScores = rawTracks.map(r=>r.tracking?.score||0);
+    const averageTrackingScore = trackingScores.length ? trackingScores.reduce((a,b)=>a+b,0)/trackingScores.length : 0;
+    const lowConfidenceFrames = rawTracks.filter(r=>(r.tracking?.score||0)<0.55).length;
+    let signalSpan = 0;
+    for (const key of keys) {
+      const vals = smoothed.map(r=>Number(r[key])||0);
+      if (vals.length) signalSpan = Math.max(signalSpan, Math.max(...vals)-Math.min(...vals));
+    }
+    let loopClosureError = 0;
+    const firstPose = kf[0] || {}, lastPose = kf[totalF] || {};
+    for (const id of new Set([...Object.keys(firstPose), ...Object.keys(lastPose)])) {
+      const a = firstPose[id] || {}, b = lastPose[id] || {};
+      for (const field of ['rx','ry','rz','ty','tz']) loopClosureError = Math.max(loopClosureError, Math.abs((a[field]||0)-(b[field]||0)));
+    }
+    STATE.motionReviewApproved = false;
+    STATE.motionQuality = {
+      sourceName: customVideoLoaded ? (vidEl?._rawName || 'loaded video') : `demo:${activeVidDemo}`,
+      estimator: 'single-subject 2D silhouette heuristic',
+      framesSampled: rawTracks.length,
+      usableFrames,
+      coverageRatio: rawTracks.length ? usableFrames/rawTracks.length : 0,
+      averageTrackingScore,
+      lowConfidenceFrames,
+      signalSpan,
+      loopClosureError,
+      requiresReview: true,
+      reviewApproved: false
+    };
+    syncVideoMotionReviewUi();
     document.getElementById('chkIkFootL').checked = useFootIk;
     document.getElementById('chkIkFootR').checked = useFootIk;
 
@@ -10408,15 +11073,80 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('btnPlayAnim').textContent = 'Pause';
     syncAllUI();
     document.getElementById('vidTrackStatus').textContent =
-      `Retargeted ${totalF}f (${Object.keys(kf).length} keys) -> Peak Hit @ F${STATE.events.hitStart} · 0 Conflicts`;
-    toast(`Retargeted video motion (${totalF} frames) onto active rig! Scrub or edit in Animate.`, '#5fe3b5');
+      `Estimated ${totalF}f (${Object.keys(kf).length} keys) · coverage ${usableFrames}/${rawTracks.length} · loop ${loopClosureError.toFixed(2)}°`;
+    toast(`Created editable video pose estimate (${totalF} frames). Inspect it before export.`, averageTrackingScore < 0.55 ? '#ffc76b' : '#5fe3b5');
+    persistVault();
   }
+
+  function syncVideoMotionReviewUi() {
+    const button = document.getElementById('btnApproveVideoMotion');
+    const status = document.getElementById('vidReviewStatus');
+    if (!button || !status) return;
+    const quality = STATE.motionQuality;
+    if (!quality?.requiresReview) {
+      button.style.display = 'inline-block';
+      button.disabled = false;
+      button.textContent = 'I reviewed this retarget for use';
+      status.textContent = 'Manual review is required before exporting video-derived motion.';
+      return;
+    }
+    const coverage = Math.max(0, Math.min(1, Number(quality.coverageRatio) || 0));
+    const score = Math.max(0, Math.min(1, Number(quality.averageTrackingScore) || 0));
+    const approved = STATE.motionReviewApproved === true;
+    button.style.display = 'inline-block';
+    button.disabled = approved;
+    button.textContent = approved ? 'Video retarget review recorded' : 'I reviewed this retarget for use';
+    status.textContent = approved
+      ? `Manual review recorded · coverage ${(coverage*100).toFixed(0)}% · estimator remains approximate`
+      : `${coverage < 0.7 ? 'LOW TRACK COVERAGE' : 'TRACKING SAMPLED'} · score ${(score*100).toFixed(0)}% · review required before export`;
+  }
+  let motionQualityForUi = STATE.motionQuality || null;
+  Object.defineProperty(STATE, 'motionQuality', {
+    configurable: true,
+    get: () => motionQualityForUi,
+    set: value => { motionQualityForUi = value || null; syncVideoMotionReviewUi(); }
+  });
+
+  function presentPendingVideoMotionReview() {
+    syncVideoMotionReviewUi();
+    if (STATE.motionQuality?.requiresReview && STATE.motionReviewApproved !== true) {
+      const openReview = () => {
+        if (window.innerWidth <= 1200) compactDrawerOpen = true;
+        let scanRoute = document.querySelector('.workspace-tab[data-app="creator"][data-workspace="scan"]');
+        if (!scanRoute) {
+          document.querySelector('.category-tab')?.click();
+          scanRoute = document.querySelector('.workspace-tab[data-app="creator"][data-workspace="scan"]');
+        }
+        if (scanRoute) scanRoute.click();
+        else if (typeof window.setCreatorWorkspace === 'function') window.setCreatorWorkspace('scan');
+        else setWorkspace('scan');
+        document.querySelector('#scanSubTabs button[data-stab="vid"]')?.click();
+        syncVideoMotionReviewUi();
+      };
+      openReview();
+      requestAnimationFrame(() => requestAnimationFrame(openReview));
+    }
+  }
+  window.syncCreatorVideoReviewUi = syncVideoMotionReviewUi;
+
+  document.getElementById('btnApproveVideoMotion').addEventListener('click', () => {
+    if (!STATE.motionQuality) { toast('No video-derived pose estimate to review.', '#ffc76b'); return; }
+    STATE.motionReviewApproved = true;
+    STATE.motionQuality.reviewApproved = true;
+    STATE.motionQuality.reviewedAt = new Date().toISOString();
+    syncVideoMotionReviewUi();
+    toast('Manual retarget review recorded; exports may proceed if source rights are verified.', '#5fe3b5');
+    persistVault();
+  });
 
   document.querySelectorAll('.vid-demo-btn').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('.vid-demo-btn').forEach(x => x.classList.toggle('active', x === b));
       activeVidDemo = b.dataset.vdemo;
       customVideoLoaded = false;
+      videoLoadPending = false; videoLoadError = '';
+      const pendingVideo = document.getElementById('hiddenScanVideo');
+      if (pendingVideo?._gdkLoadTimer) clearTimeout(pendingVideo._gdkLoadTimer);
       sampleVideoMotionPoseFrame(0.52, true);
     });
   });
@@ -10430,11 +11160,26 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const f = e.target.files && e.target.files[0];
     if (!f) return;
     const vidEl = document.getElementById('hiddenScanVideo');
+    customVideoLoaded = false; videoLoadPending = true; videoLoadError = '';
+    if (vidEl._gdkLoadTimer) clearTimeout(vidEl._gdkLoadTimer);
+    vidEl._gdkLoadTimer = setTimeout(() => {
+      if (!videoLoadPending) return;
+      videoLoadPending = false; videoLoadError = 'Video load timed out; choose another file or select an explicit demo clip.';
+      document.getElementById('vidTrackStatus').textContent = videoLoadError;
+      toast(videoLoadError, '#ff5c77');
+    }, 10000);
     vidEl.src = URL.createObjectURL(f);
     vidEl.onloadeddata = () => {
+      clearTimeout(vidEl._gdkLoadTimer); videoLoadPending = false; videoLoadError = '';
       customVideoLoaded = true;
       sampleVideoMotionPoseFrame(0.25, true);
       toast(`Loaded video "${f.name}" (${vidEl.duration.toFixed(1)}s) — click Retarget Video Motion!`, '#5fe3b5');
+    };
+    vidEl.onerror = () => {
+      clearTimeout(vidEl._gdkLoadTimer); videoLoadPending = false; customVideoLoaded = false;
+      videoLoadError = 'Selected video could not be decoded; choose another file or select an explicit demo clip.';
+      document.getElementById('vidTrackStatus').textContent = videoLoadError;
+      toast(videoLoadError, '#ff5c77');
     };
     // Also cache raw ArrayBuffer so 'Rip Audio' can decode the video's audio stream!
     const r = new FileReader();
@@ -10446,7 +11191,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', () => { document.getElementById(vId).textContent = el.value; });
   }
-  document.getElementById('btnExtractVideoMotion').addEventListener('click', extractVideoMotionToActiveRig);
+  document.getElementById('btnExtractVideoMotion').addEventListener('click', async () => {
+    try { await extractVideoMotionToActiveRig(); }
+    catch (err) { toast(`Video retarget failed: ${err.message || err}`, '#ff5c77'); }
+  });
   document.getElementById('btnExtractVideoAudio').addEventListener('click', () => {
     const vidEl = document.getElementById('hiddenScanVideo');
     if (vidEl && vidEl._rawBuf) {
@@ -10528,9 +11276,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             STATE.objects = d.objects.map(o => Object.assign({}, o, { sculptOffsets: o.sculptOffsets ? new Float32Array(o.sculptOffsets) : null }));
             STATE.keyframes = d.keyframes || {};
             STATE.events = Object.assign(STATE.events, d.events || {});
+            STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
+            STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
+            STATE.motionQuality = d.motionQuality || null;
+            STATE.motionReviewApproved = d.motionReviewApproved === true;
             if (d.vfxEmitters) STATE.vfxEmitters = d.vfxEmitters;
             if (d.audioCues) STATE.audioCues = d.audioCues;
-            geoCache.clear(); syncAllUI();
+            geoCache.clear(); syncAllUI(); presentPendingVideoMotionReview();
+            renderWebRightsStatus();
+            persistVault();
             toast(`Loaded GDK Creator scene "${file.name}"`, '#5fe3b5');
           }
         } catch (_e) { toast('Could not parse JSON scene', '#ff5c77'); }
@@ -10619,6 +11373,78 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       `git gdk creator --fetch-url "${u}" ${flag} fetched_asset --out-dir ArtSource/Models_Trial --validate`;
   });
 
+  function activeWebSourceRecord() {
+    return STATE.webSourceRecords.find(r => r.id === STATE.activeWebSourceId) || null;
+  }
+  function renderWebRightsStatus() {
+    const status = document.getElementById('webRightsStatus');
+    if (!status) return;
+    const record = activeWebSourceRecord();
+    if (!record) { status.textContent = 'No web source loaded.'; status.style.color = 'var(--gold)'; return; }
+    const hashText = record.sha256 ? `SHA-256 ${record.sha256.slice(0,16)}…` : 'SHA-256 unavailable';
+    status.textContent = record.rightsVerified
+      ? `Rights recorded for ${record.fileName} · ${record.licenseId} · ${hashText}`
+      : `PREVIEW ONLY · ${record.fileName} · license/author and both reuse permissions required · ${hashText}`;
+    status.style.color = record.rightsVerified ? 'var(--ok)' : 'var(--gold)';
+  }
+  function webRightsAllowProductionExport() {
+    const unresolved = STATE.webSourceRecords.filter(r => !r.rightsVerified);
+    if (!unresolved.length) return true;
+    toast(`Export blocked: verify exact license, author, modification and redistribution rights for ${unresolved.length} web source(s).`, '#ff5c77');
+    renderWebRightsStatus();
+    return false;
+  }
+  function productionExportAllowed() {
+    if (!webRightsAllowProductionExport()) return false;
+    if (STATE.motionQuality?.requiresReview && !STATE.motionReviewApproved) {
+      toast('Export blocked: review the estimated video retarget in the viewport and timeline first.', '#ff5c77');
+      return false;
+    }
+    return true;
+  }
+  async function digestWebAsset(blob) {
+    try {
+      if (!globalThis.crypto?.subtle) return '';
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    } catch (_err) { return ''; }
+  }
+  function registerWebSource(rawUrl, file, sha256) {
+    const record = {
+      id: `web_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
+      sourceUrl: rawUrl,
+      fileName: file.name,
+      mediaType: file.type || 'application/octet-stream',
+      sizeBytes: file.size,
+      sha256,
+      fetchedAt: new Date().toISOString(),
+      author: '', licenseId: '', licenseUrl: '',
+      modificationAllowed: false, redistributionAllowed: false, rightsVerified: false
+    };
+    STATE.webSourceRecords.push(record);
+    STATE.activeWebSourceId = record.id;
+    for (const id of ['webRightsAuthor','webRightsLicenseId','webRightsLicenseUrl']) document.getElementById(id).value = '';
+    document.getElementById('webRightsModification').checked = false;
+    document.getElementById('webRightsRedistribution').checked = false;
+    renderWebRightsStatus();
+    persistVault();
+    return record;
+  }
+  document.getElementById('btnConfirmWebRights').addEventListener('click', () => {
+    const record = activeWebSourceRecord();
+    if (!record) { toast('Fetch a web source before recording its rights.', '#ffc76b'); return; }
+    record.author = document.getElementById('webRightsAuthor').value.trim();
+    record.licenseId = document.getElementById('webRightsLicenseId').value.trim();
+    record.licenseUrl = document.getElementById('webRightsLicenseUrl').value.trim();
+    record.modificationAllowed = document.getElementById('webRightsModification').checked;
+    record.redistributionAllowed = document.getElementById('webRightsRedistribution').checked;
+    const validLicenseUrl = /^https:\/\//i.test(record.licenseUrl);
+    record.rightsVerified = !!(record.sha256 && record.author && record.licenseId && validLicenseUrl && record.modificationAllowed && record.redistributionAllowed);
+    renderWebRightsStatus();
+    persistVault();
+    toast(record.rightsVerified ? 'User-checked web source rights recorded.' : 'Rights record incomplete; production exports remain blocked.', record.rightsVerified ? '#5fe3b5' : '#ffc76b');
+  });
+
   document.getElementById('btnFetchWebUrl').addEventListener('click', async () => {
     const rawUrl = (document.getElementById('inpWebAssetUrl').value || '').trim();
     if (!rawUrl || !/^https:\/\//i.test(rawUrl)) {
@@ -10631,6 +11457,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const blob = await resp.blob();
       const fname = rawUrl.split('/').pop().split('?')[0] || 'web_asset.png';
       const file = new File([blob], fname, { type: blob.type });
+      registerWebSource(rawUrl, file, await digestWebAsset(blob));
       routeAnyImportedFile(file);
     } catch (_err) {
       toast('Site blocked browser access — copied headless Agent CLI fetch command below!', '#ffc76b');
@@ -10671,11 +11498,18 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('pipWrap').classList.toggle('open', pipOpen);
     document.getElementById('btnTogglePip').classList.toggle('active', pipOpen);
   });
+  document.getElementById('btnWideDrawer').title = 'Toggle Workspace Panel (compact widths) / Wide Panel (desktop)';
   document.getElementById('btnWideDrawer').addEventListener('click', () => {
     const dr = document.getElementById('subDrawer');
-    dr.classList.toggle('wide');
-    document.getElementById('btnWideDrawer').classList.toggle('active', dr.classList.contains('wide'));
-    document.body.classList.toggle('drawer-wide', dr.classList.contains('open') && dr.classList.contains('wide'));
+    if (window.innerWidth <= 1200) {
+      compactDrawerOpen = !compactDrawerOpen;
+      setWorkspace(STATE.workspace);
+      document.getElementById('btnWideDrawer').classList.toggle('active', compactDrawerOpen);
+    } else {
+      dr.classList.toggle('wide');
+      document.getElementById('btnWideDrawer').classList.toggle('active', dr.classList.contains('wide'));
+      document.body.classList.toggle('drawer-wide', dr.classList.contains('open') && dr.classList.contains('wide'));
+    }
   });
   document.getElementById('btnToggleTimeline').addEventListener('click', () => {
     STATE.timelinePinned = !STATE.timelinePinned;
@@ -10702,6 +11536,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // 1-Click Full Game Engine Export Bundle (.GLB + Clip/VFX/Audio .JSON + .WAV + PBR PNGs)
   document.getElementById('btnExportFullBundle').addEventListener('click', () => {
+    if (!productionExportAllowed()) return;
     document.getElementById('btnExpGlbFull').click();
     setTimeout(() => {
       const manifest = {
@@ -10712,7 +11547,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         phases: STATE.phases,
         events: STATE.events,
         vfxEmitters: STATE.vfxEmitters,
-        audioCues: STATE.audioCues
+        audioCues: STATE.audioCues,
+        webSourceRecords: STATE.webSourceRecords,
+        motionQuality: STATE.motionQuality,
+        motionReviewApproved: STATE.motionReviewApproved
       };
       downloadBlob(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), 'GDK_Engine_VFX_Audio_Manifest.json');
     }, 180);
@@ -10726,6 +11564,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     loadTemplate('squad');
     setWorkspace('model');
     try {
+      const localRights = JSON.parse(localStorage.getItem('gdk_creator.web_rights.v1') || 'null');
+      if (localRights && Array.isArray(localRights.records)) {
+        STATE.webSourceRecords = localRights.records;
+        STATE.activeWebSourceId = localRights.activeSourceId || (localRights.records.length ? localRights.records[localRights.records.length - 1].id : null);
+      }
+      const localMotionReview = JSON.parse(localStorage.getItem('gdk_creator.motion_review.v1') || 'null');
+      if (localMotionReview?.quality) {
+        STATE.motionQuality = localMotionReview.quality;
+        STATE.motionReviewApproved = localMotionReview.approved === true;
+      }
+      renderWebRightsStatus();
+      presentPendingVideoMotionReview();
+    } catch (_e) {}
+    try {
       if (window.pageVault && typeof window.pageVault.load === 'function') {
         const saved = await window.pageVault.load('app.state');
         if (saved && saved.bones && saved.objects && saved.objects.length) {
@@ -10734,10 +11586,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           STATE.keyframes = saved.keyframes || STATE.keyframes;
           STATE.events = Object.assign(STATE.events, saved.events || {});
           STATE.sfx = Object.assign(STATE.sfx, saved.sfx || {});
+          STATE.webSourceRecords = Array.isArray(saved.webSourceRecords) ? saved.webSourceRecords : [];
+          STATE.activeWebSourceId = saved.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
+          STATE.motionQuality = saved.motionQuality || null;
+          STATE.motionReviewApproved = saved.motionReviewApproved === true;
           STATE.selMeshId = STATE.objects[0].id;
           STATE.selBoneId = STATE.bones[0].id;
           geoCache.clear();
-          syncAllUI();
+          syncAllUI(); presentPendingVideoMotionReview();
+          renderWebRightsStatus();
         }
         if (typeof window.pageVault.onRestore === 'function') {
           window.pageVault.onRestore(async () => {
@@ -10746,15 +11603,117 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
               if (r && r.bones && r.objects) {
                 STATE.bones = r.bones; STATE.objects = r.objects;
                 STATE.keyframes = r.keyframes || {};
-                geoCache.clear(); syncAllUI();
+                STATE.webSourceRecords = Array.isArray(r.webSourceRecords) ? r.webSourceRecords : [];
+                STATE.activeWebSourceId = r.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
+                STATE.motionQuality = r.motionQuality || null;
+                STATE.motionReviewApproved = r.motionReviewApproved === true;
+                geoCache.clear(); syncAllUI(); presentPendingVideoMotionReview();
+                renderWebRightsStatus();
               }
             } catch (_e) {}
           });
         }
       }
     } catch (_e) {}
+    syncVideoMotionReviewUi();
     requestAnimationFrame(mainLoop);
   }
+
+  // Read-only diagnostics used by the browser smoke runner and external QA.
+  window.getCreatorDiagnostics = () => {
+    const obj = STATE.objects.find(o => o.id === STATE.selMeshId);
+    if (!obj) return { selected: null };
+    const g = getCachedGeo(obj);
+    const restPose = {};
+    for (const b of STATE.bones) restPose[b.id] = { rx:0, ry:0, rz:0, ty:0, tz:0 };
+    const bw = evaluateArmatureWorld(restPose);
+    const signs = obj.mirrorX ? [1,-1] : [1];
+    const min = [Infinity,Infinity,Infinity], max = [-Infinity,-Infinity,-Infinity];
+    for (const sign of signs) {
+      const m = getObjectWorldMatrix(obj, bw, sign);
+      for (let i=0;i<g.pos.length;i+=3) {
+        const p = m4TransformPoint(m,[g.pos[i],g.pos[i+1],g.pos[i+2]]);
+        for (let axis=0;axis<3;axis++) { min[axis]=Math.min(min[axis],p[axis]); max[axis]=Math.max(max[axis],p[axis]); }
+      }
+    }
+    const groupBounds = worldBoundsForObjects(STATE.objects.filter(o=>o.assetGroup===obj.assetGroup));
+    const keyframeSignature = (()=>{let h=2166136261;for(const frame of Object.keys(STATE.keyframes).sort((a,b)=>Number(a)-Number(b))){
+      const pose=STATE.keyframes[frame]||{};for(const bone of Object.keys(pose).sort()){const p=pose[bone]||{};const s=frame+'|'+bone+'|'+[p.rx,p.ry,p.rz,p.ty,p.tz].join(',')+';';
+        for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}}}return (h>>>0).toString(16);})();
+    const digitSegments = (()=>{
+      const digitIds=new Set(STATE.bones.filter(b=>/^(thumb|index|middle|ring|little)_\d+_[LR]$|^toe_(big|second|middle|fourth|little)_\d+_[LR]$/.test(b.id)).map(b=>b.id));
+      const parts=STATE.objects.filter(o=>/^DigitSegment_/.test(o.name));
+      const framePose=frame=>evaluateArmatureWorld(sampleBonePoseAtFrame(frame));
+      const pose0=framePose(0),pose48=framePose(48);
+      let poseMovedCount=0;
+      for(const part of parts){
+        const a=m4TransformPoint(getObjectWorldMatrix(part,pose0,1),[0,0,0]);
+        const b=m4TransformPoint(getObjectWorldMatrix(part,pose48,1),[0,0,0]);
+        if(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>0.0001)poseMovedCount++;
+      }
+      const bound=new Set(parts.map(o=>o.bone).filter(id=>digitIds.has(id)));
+      return {meshCount:parts.length,boundDigitBones:bound.size,poseMovedCount};
+    })();
+    const poseSamples = {};
+    for (const boneId of ['pelvis','arm_R','hand_R','toe_L','weapon_R']) if (STATE.bones.some(b=>b.id===boneId)) {
+      poseSamples[boneId] = {};
+      for (const frame of [0,48,84]) {
+        const pose = sampleBonePoseAtFrame(frame);
+        evaluateArmatureWorld(pose);
+        poseSamples[boneId][frame] = Object.assign({}, pose[boneId]);
+      }
+    }
+    const importedPoseSamples = {};
+    for (const b of STATE.bones.filter(b=>/^glb_\d+_(pelvis|arm_R|hand_R|toe_L|weapon_R)$/.test(b.id))) {
+      importedPoseSamples[b.id] = {};
+      // Read the imported channel key itself. Sampling the timeline here would
+      // apply hit-stop a second time to values that the exporter already baked.
+      for (const frame of [0,48,84]) importedPoseSamples[b.id][frame] = Object.assign({}, STATE.keyframes[frame]?.[b.id] || {});
+    }
+    return { selected: obj.name, bounds: { min, max }, camTarget: STATE.camTarget.slice(), camDist: STATE.camDist,
+      groupBounds: groupBounds || { min, max },
+      poseSamples, importedPoseSamples,
+      indexBytes: g.idx.BYTES_PER_ELEMENT, vertices: g.pos.length/3, triangles: g.idx.length/3,
+      digitSegments,
+      scanLabel: document.getElementById('scanImgMeta')?.textContent || '',
+      scanForegroundRatio: scanMask.length ? scanMask.reduce((sum,v)=>sum+v,0)/scanMask.length : 0,
+      video: (()=>{const v=document.getElementById('hiddenScanVideo');return {loaded:customVideoLoaded,pending:videoLoadPending,error:videoLoadError,readyState:v?.readyState||0,duration:Number(v?.duration)||0};})(),
+      audioSamples: STATE.customAudioSamples?.length || 0, audioSampleRate: STATE.customAudioSr || 0,
+      audioCues: STATE.audioCues.length, keyframeFrames: Object.keys(STATE.keyframes).length, keyframeSignature,
+      rig: (()=>{
+        const ids=new Set(STATE.bones.map(b=>b.id));
+        const importedBones=STATE.bones.filter(b=>b.id.startsWith('glb_')),importedIds=new Set(importedBones.map(b=>b.id));
+        const hand=STATE.bones.filter(b=>/^(?:glb_\d+_)?(thumb|index|middle|ring|little)_\d+_[LR]$/.test(b.id));
+        const toes=STATE.bones.filter(b=>/^(?:glb_\d+_)?toe_(big|second|middle|fourth|little)_\d+_[LR]$/.test(b.id));
+        const paw=STATE.bones.filter(b=>/^(?:glb_\d+_)?paw_\d+_[12]_(hand|foot)_[LR]$/.test(b.id));
+        const talon=STATE.bones.filter(b=>/^(?:glb_\d+_)?talon_\d+_[12]_(hand|foot)_[LR]$/.test(b.id));
+        const claw=STATE.bones.filter(b=>/^(?:glb_\d+_)?claw_\d+_[12]_[LR]$/.test(b.id));
+        const equineHooves=STATE.bones.filter(b=>/^(?:glb_\d+_)?hoof_(inner|outer)_(fl|hl)_[LR]$/.test(b.id));
+        const hoofDigits=STATE.bones.filter(b=>/^(?:glb_\d+_)?hoof_(inner|outer)_[LR]$/.test(b.id));
+        const toeClamps=STATE.bones.filter(b=>/^(?:glb_\d+_)?toe_clamp_[LR]\d?$/.test(b.id));
+        const distalLegs=STATE.bones.filter(b=>/^(?:glb_\d+_)?tibia_[LR][123]$/.test(b.id));
+        const segments=STATE.bones.filter(b=>/^(?:glb_\d+_)?seg_\d+$/.test(b.id));
+        const animated=bone=>Object.values(STATE.keyframes).some(pose=>pose[bone.id]&&['rx','ry','rz','ty','tz'].some(axis=>Math.abs(pose[bone.id][axis]||0)>5));
+        let hierarchyErrors=STATE.bones.length-ids.size;
+        for(const bone of STATE.bones){if(bone.parent!=null&&!ids.has(bone.parent)){hierarchyErrors++;continue;}const seen=new Set([bone.id]);let parent=bone.parent;while(parent){if(seen.has(parent)){hierarchyErrors++;break;}seen.add(parent);parent=STATE.bones.find(b=>b.id===parent)?.parent||null;}}
+        const importedRoots=importedBones.filter(b=>!b.parent||!importedIds.has(b.parent)).length;
+        const importedLeaves=importedBones.filter(b=>!importedBones.some(child=>child.parent===b.id)).length;
+        let importedMaxDepth=0;for(const bone of importedBones){let depth=0,parent=bone.parent,seen=new Set([bone.id]);while(parent&&importedIds.has(parent)&&!seen.has(parent)){seen.add(parent);depth++;parent=STATE.bones.find(b=>b.id===parent)?.parent||null;}importedMaxDepth=Math.max(importedMaxDepth,depth);}
+        const sampled=sampleBonePoseAtFrame(48),sampleIds=['index_1_R','thumb_1_L','toe_big_1_L','foot_R'],jointSamples={};
+        for(const id of sampleIds){const p=sampled[id],imported=STATE.bones.find(b=>b.id.startsWith('glb_')&&b.id.endsWith('_'+id)),q=imported&&sampled[imported.id];jointSamples[id]={source:p?{rx:p.rx||0,ry:p.ry||0,rz:p.rz||0,ty:p.ty||0,tz:p.tz||0}:null,imported:q?{rx:q.rx||0,ry:q.ry||0,rz:q.rz||0,ty:q.ty||0,tz:q.tz||0}:null};}
+        return {boneCount:STATE.bones.length,hierarchyErrors,importedRigBones:importedBones.length,importedHierarchyRoots:importedRoots,importedLeafJoints:importedLeaves,importedMaxDepth,handDigitBones:hand.length,toeDigitBones:toes.length,pawDigitBones:paw.length,talonDigitBones:talon.length,clawDigitBones:claw.length,hoofJoints:hoofDigits.length,equineHoofJoints:equineHooves.length,toeClampBones:toeClamps.length,distalLegJoints:distalLegs.length,bodySegments:segments.length,ballJoints:['ball_L','ball_R'].filter(id=>ids.has(id)).length,animatedHandDigits:hand.filter(animated).length,animatedToeDigits:toes.filter(animated).length,animatedPawDigits:paw.filter(animated).length,animatedTalons:talon.filter(animated).length,animatedClaws:claw.filter(animated).length,animatedHoofJoints:hoofDigits.filter(animated).length,animatedEquineHoofJoints:equineHooves.filter(animated).length,animatedToeClamps:toeClamps.filter(animated).length,animatedDistalLegJoints:distalLegs.filter(animated).length,animatedBodySegments:segments.filter(animated).length,jointSamples};
+      })(),
+      lastToast: document.querySelector('#toastBox .toast:last-child')?.textContent || '',
+      webRights: { sourceCount: STATE.webSourceRecords.length, activeSourceId: STATE.activeWebSourceId,
+        exportAllowed: STATE.webSourceRecords.every(r=>r.rightsVerified),
+        sources: STATE.webSourceRecords.map(r=>({id:r.id,sourceUrl:r.sourceUrl,fileName:r.fileName,sha256:r.sha256,licenseId:r.licenseId,author:r.author,licenseUrl:r.licenseUrl,modificationAllowed:r.modificationAllowed,redistributionAllowed:r.redistributionAllowed,rightsVerified:r.rightsVerified})) },
+      motionQuality: STATE.motionQuality, motionReviewApproved: STATE.motionReviewApproved,
+      productionExportAllowed: STATE.webSourceRecords.every(r=>r.rightsVerified) && (!STATE.motionQuality?.requiresReview || STATE.motionReviewApproved),
+      gateFailures: Array.from(document.querySelectorAll('#gateReportList .gate-item.fail')).map(n=>n.textContent.trim()),
+      sprite: (()=>{const c=document.getElementById('spriteStripCanvas');if(!c)return {width:0,height:0,alphaPixels:0,meta:''};
+        const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let alphaPixels=0;for(let i=3;i<px.length;i+=4)if(px[i]>0)alphaPixels++;
+        return {width:c.width,height:c.height,alphaPixels,meta:document.getElementById('bakeMetaLabel')?.textContent||''};})() };
+  };
 
   window.onload = boot;
 })();
