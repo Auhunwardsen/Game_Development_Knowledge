@@ -8,7 +8,7 @@ const CHROME =
   process.env.GDK_CHROME ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const [fileArg, room = "model"] = process.argv.slice(2);
-const file = path.resolve(fileArg || "Game_Knowledge_Studio_V25.html");
+const file = path.resolve(fileArg || "studio/modules/regular_workspace.html");
 const port = 9000 + Math.floor(Math.random() * 400);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "gdk-probe-"));
 const chrome = spawn(
@@ -70,6 +70,46 @@ async function wsUrl() {
     });
     await send("Page.navigate", { url: "file:///" + file.replace(/\\/g, "/") });
     await sleep(1500);
+    const merged = await send("Runtime.evaluate", {
+      expression: `!!document.getElementById('creator-app') && !!document.getElementById('workspace-nav')`,
+      returnByValue: true,
+    });
+    if (merged.result.value) {
+      const widths = [600, 800, 900, 1024, 1280, 1440];
+      const reports = [];
+      for (const width of widths) {
+        await send("Emulation.setDeviceMetricsOverride", {
+          width, height: width <= 800 ? 820 : 1000, deviceScaleFactor: 1, mobile: width <= 600,
+        });
+        const expr = `(() => {
+          const reports=[]; const cats=document.querySelectorAll('.category-tab');
+          for(let ci=0;ci<cats.length;ci++){
+            document.getElementById('category-tab-'+ci).click();
+            const nav=document.getElementById('workspace-nav');
+            for(const tab of Array.from(nav.querySelectorAll('.workspace-tab'))){
+              tab.click(); const root=document.getElementById(tab.dataset.app+'-app');
+              const rect=root.getBoundingClientRect(), active=root.classList.contains('active');
+              const labelled=root.getAttribute('aria-labelledby')===tab.id;
+              const overflow=getComputedStyle(root).overflowY;
+              const scrollable=Array.from(root.querySelectorAll('*')).filter(n=>{
+                const s=getComputedStyle(n); return (s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+4;
+              }).length;
+              reports.push({category:ci,workspace:tab.dataset.workspace,app:tab.dataset.app,active,labelled,
+                width:Math.round(rect.width),height:Math.round(rect.height),overflow,scrollable});
+            }
+          }
+          return JSON.stringify(reports);
+        })()`;
+        const result = await send("Runtime.evaluate", { expression: expr, returnByValue: true });
+        const rows = JSON.parse(result.result.value || "[]");
+        reports.push(...rows.map((row) => ({ viewport: width, ...row })));
+      }
+      const issues = reports.filter((r) => !r.active || !r.labelled || r.width < 300 || r.height < 200);
+      console.log(JSON.stringify({ ok: issues.length === 0, checked: reports.length, viewports: widths, issues, sample: reports.slice(0, 8) }, null, 2));
+      if (issues.length) process.exitCode = 1;
+      ws.close();
+      return;
+    }
     await send("Runtime.evaluate", {
       expression: `document.getElementById('tab-${room}').click()`,
     });

@@ -9,7 +9,7 @@ Candidate rules recorded before implementation (source: observed only):
 
 ## Using the upgrade
 
-Open `Game_Knowledge_Studio_V23.html` from the same directory as the prior version. New builds can use `git gdk studio --studio narrative --out gdk_studio.html`. The ten rooms still include all nine V22 disciplines. Narrative Studio has:
+Historical release notes. The standalone V23 dashboard was retired when its rooms moved into the Creator Studio regular-workspace module. New builds use the single `Creator_Studio.html` dashboard. The ten rooms still include all nine earlier disciplines. Narrative Studio has:
 - Campaign title/premise, named monotonic facts and initially known facts.
 - Character, location, lore and theme records; scene/choice creation, editing and removal; explicit start and endings; conditional choices and fact grants. Apply field changes before changing selections; undo/redo stores sixteen committed drafts.
 - An adjacency plot map, playable choices, and an exhaustive reachable-state checker up to 4,096 states. Checks detect unreachable scenes, deadlocks, states without a route to an ending, and explicitly declared fact mentions before knowledge. A capped search reports UNCHECKED; it cannot validate prose, pacing, actual game integration or subjective story quality.

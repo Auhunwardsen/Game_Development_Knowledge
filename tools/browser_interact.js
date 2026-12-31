@@ -8,7 +8,7 @@ const os = require("node:os");
 const CHROME =
   process.env.GDK_CHROME ||
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const file = path.resolve(process.argv[2] || "Game_Knowledge_Studio_V25.html");
+const file = path.resolve(process.argv[2] || "studio/modules/regular_workspace.html");
 const port = 9500 + Math.floor(Math.random() * 300);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "gdk-int-"));
 const chrome = spawn(

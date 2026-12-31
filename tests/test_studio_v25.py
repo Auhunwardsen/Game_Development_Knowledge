@@ -234,6 +234,20 @@ console.log('ok');
 """)
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_rig_skin_mesh_uses_uint32_indices_above_65535_vertices(self):
+        r = node("""
+const S=require('./tools/studio_ui/skeleton_core.js'),R=require('./tools/studio_ui/rig_export.js'),A=require('assert');
+const c=S.repair(S.demo()).clip;
+const v=Array.from({length:65538},(_,i)=>[i%300,Math.floor(i/300)%300,(i%7)*0.01]);
+const f=Array.from({length:21846},(_,i)=>[i*3,i*3+1,i*3+2]);
+const g=R.skeletonGltf(c,S,{skin:true,mesh:[{name:'dense',v,f}],meshName:'dense_skin'});
+const prim=g.meshes[0].primitives[0];
+A.equal(g.accessors[prim.indices].componentType,5125);
+A.equal(g.accessors[prim.indices].count,65538);
+console.log('ok');
+""")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_audio_loop_seam_test(self):
         r = node("""
 const S=require('./tools/studio_ui/audio_seam_core.js'),A=require('assert');

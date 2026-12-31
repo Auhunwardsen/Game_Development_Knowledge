@@ -70,14 +70,14 @@ Capture from viewers into editors. It keeps every prior room, element ID and pat
 ## Build and verify
 
 ```
-python tools/build_studio_v25.py           # rebuild Game_Knowledge_Studio_V25.html from the V24 payload
+python tools/build_creator_studio.py --generate-creator --out Creator_Studio.html
 python -m unittest tests.test_studio_v25   # V25 unit + generated-HTML + patch tests
-node tools/check_studio_wiring.js          # all modules/IDs/handlers wired and loaded in order
+node tools/check_studio_wiring.js studio/modules/regular_workspace.html
 node tools/validate_rig_export.js          # glTF validator over translation/rotation/skin export
-node tools/browser_smoke.js Game_Knowledge_Studio_V25.html --interact   # headless Chrome check
-node tools/browser_shot.js Game_Knowledge_Studio_V25.html motion shot.png 1440 1100
+node tools/browser_smoke.js studio/modules/regular_workspace.html --interact
+node tools/browser_shot.js studio/modules/regular_workspace.html motion shot.png 1440 1100
 ```
 
-The build keeps the V24 workspace identity and clip data. The V24 payload stores extracted
-previews rather than source files, so model/audio/sprite/source assets are not carried into
-the V25 standalone build; use `gdk_studio.py` on the project directory to include them.
+The former V25 page is now an internal workspace module packaged into the canonical
+Creator Studio dashboard. This release note remains as feature history; users should open
+`Creator_Studio.html` from the repository root.

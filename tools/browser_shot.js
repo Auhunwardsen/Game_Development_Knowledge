@@ -10,7 +10,7 @@ const CHROME =
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const [fileArg, room = "anim", out = "shot.png", w = "1440", h = "900"] =
   process.argv.slice(2);
-const file = path.resolve(fileArg || "Game_Knowledge_Studio_V25.html");
+const file = path.resolve(fileArg || "studio/modules/regular_workspace.html");
 const port = 8700 + Math.floor(Math.random() * 400);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "gdk-shot-"));
 const chrome = spawn(
@@ -73,7 +73,7 @@ async function wsUrl() {
     await send("Page.navigate", { url: "file:///" + file.replace(/\\/g, "/") });
     await sleep(1800);
     await send("Runtime.evaluate", {
-      expression: `javascript:(function(){var t=document.getElementById('tab-${room}'); if(t) t.click();})()`,
+      expression: `(() => { if (typeof window.setCreatorWorkspace === 'function') { window.setCreatorWorkspace(${JSON.stringify(room)}); return true; } const t=document.getElementById('tab-${room}'); if(t) t.click(); return !!t; })()`,
     });
     await sleep(1800);
     const shot = await send("Page.captureScreenshot", { format: "png" });

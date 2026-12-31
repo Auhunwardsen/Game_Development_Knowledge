@@ -448,13 +448,13 @@ const GDKRigEdit = (() => {
       }
       const posAcc = addN(positions, 3, "VEC3", pmin, pmax, 5126, 34962);
       const idxAcc = (() => {
-        const a = new Uint16Array(indices), b = new Uint8Array(a.buffer);
+        const a = positions.length / 3 > 65535 ? new Uint32Array(indices) : new Uint16Array(indices), b = new Uint8Array(a.buffer);
         const vi = views.length;
         views.push({ buffer: 0, byteOffset: cursor, byteLength: b.length, target: 34963 });
         offsets.push(b);
         cursor += b.length;
         const id = accessors.length;
-        accessors.push({ bufferView: vi, componentType: 5123, count: indices.length, type: "SCALAR" });
+        accessors.push({ bufferView: vi, componentType: a.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: indices.length, type: "SCALAR" });
         return id;
       })();
       const jointsAcc = (() => {
