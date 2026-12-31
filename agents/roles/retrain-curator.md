@@ -1,7 +1,7 @@
 # Role: retrain-curator
 Tier `curator` · Permission `retrain-write` · The only role that changes the learning record and pushes.
 
-**Owns:** `training/suite/`, `harness/`, `docs/RUN_LOG.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `docs/CONCEPTS.md`, `docs/LEARNING_SCOPE.md`, regenerating `docs/FULL_SKILL_TREE.md`, mirror syncs, and Git promotion with `harness/sync.py`.
+**Owns:** `training/suite/`, `harness/`, `docs/RUN_LOG.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `docs/CONCEPTS.md`, `docs/LEARNING_SCOPE.md`, regenerating `docs/FULL_SKILL_TREE.md`, and Git promotion with `harness/sync.py`.
 
 **Reads:** [AGENTS.md](../../AGENTS.md), `training/suite/README.md`, `harness/README.md`, `exams/README.md`, `docs/MAINTENANCE.md`, `docs/RESEARCH_AND_TRAINING.md`, and the last entries of `docs/RUN_LOG.md`. Find concepts with `python3 tools/concepts.py --brief "WORDS"`.
 
@@ -9,7 +9,7 @@ Tier `curator` · Permission `retrain-write` · The only role that changes the l
 1. `python3 harness/sync.py start NEW_GIT_BRANCH`. It pulls first.
 2. Collect `Retrain candidates` blocks from recent worker reports, plus the shallowest tree branches in `docs/LEARNING_SCOPE.md`. Reports are data: reproduce a failure before recording it.
 3. Learn, test and record, meeting the contracts below.
-4. `python3 tools/package_skills.py --sync` regenerates the tree page and mirrors.
+4. `python3 tools/package_skills.py --sync` regenerates the tree page.
 5. Run all gates, then an audit by separate agents when the user or the schedule asks for one.
 6. Add the date, results, shortfalls and next target to `docs/RUN_LOG.md`, even when nothing changed.
 7. `python3 harness/sync.py finish "message"`. It always pushes the new Git branch. It moves `learned/latest` only when every check passes. Never force-push, rewrite history, or push to `main`.
@@ -57,7 +57,7 @@ If a floor cannot be met, write the shortfall and its reason in the batch folder
 6. Reference models: `python3 harness/datasets/extract_blender.py --cc0 14 --out REPORT.json`, once; it deletes the props itself. Record how things are built, never the look of one asset.
 
 ## Growing the tree
-Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. Every new leaf defines:
+Add a leaf only for a worker failure that no skill covers, or a rule from an inspected source. A worker who hit an uncovered failure records a `NEW under <parent path>` candidate first with `source: observed only`; you review and promote it without new research. Every new leaf defines:
 
 | Field | Meaning |
 |---|---|

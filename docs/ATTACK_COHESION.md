@@ -21,12 +21,12 @@ Write one line per link. A link without an answer is not ready to animate.
 - Mirrored characters: check both directions, because sockets and sprite offsets often work in only one.
 - A flat sprite has no bones. Store the source point and the grip by hand for each frame.
 
-## Check frame by frame
-1. Export the positions for each frame, with body parts, feet, center of mass and both hands, and run `python3 tools/attack_chain.py CLIP.json`. It names the broken link or body fault and the frame.
-2. Make a strip with frames before and after release and contact, at the size the player sees. Mark source, object and target.
-3. Look at the strip: can someone who does not know the move point to where it starts, where it leaves, and where it lands?
-4. Play it at full speed with sound, then with the camera moving. Repeat at 30 and 120 fps and from the other side.
-5. Interrupt it before release, in flight and at contact.
+## Check frame by frame (Multi-Archetype & Multi-Style Forensics)
+1. Start from a solved physics scaffold rather than hand-typed spline guesses: `git gdk forensics --scaffold melee_coupled|projectile_spawn|ability_aoe_beam|dash_transform --motion-style grounded_heavy|stepped_hd2d_anime|arcade_snappy|floating_zero_g --out CLIP.json --compact`.
+2. Export frame sockets, capsules, feet, center of mass, and optional Blender `blender_bvh_probe()` deformed-mesh overlaps, then run `git gdk forensics CLIP.json --html CLIP_scrubber.html --compact` (or `python3 tools/attack_chain.py CLIP.json` for legacy single-chain melee). Add `--autofix FIXED.json` to repair mechanical grip, foot-slip, ballistic-float, emitter-clearance, and post-hit freeze bugs automatically, and inspect every finding's `fix_recipe`.
+3. Verify visual readability and 3D mesh hygiene in one pass with `git gdk preflight --name Move --out-dir proofs --render hero.png --glb hero.glb --frames-dir frames --clip CLIP.json --compact`.
+4. Look at the numbered contact sheet and 4-panel silhouette proof: can someone who does not know the move point to where it starts, where it leaves, and where it lands from pure silhouette and accent?
+5. Play it at full speed with sound, then with the camera moving. Repeat at 30 and 120 fps and from the other side, and verify `cancel_trace` cleans up hitboxes and loops within 1 frame of interruption.
 
 ## The body must obey collision, gravity and weight
 The seven links can all hold while the move still looks wrong: a blade cuts through the hip, a foot slides, a leap floats, a heavy sword stops like paper. So the tool checks the body too. Without the data it says `NOT CHECKED` and the move is not finished.

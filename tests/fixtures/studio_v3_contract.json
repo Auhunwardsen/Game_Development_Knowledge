@@ -1,0 +1,1002 @@
+{
+  "patchCount": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "tab-exchange": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('exchange', this)"
+    }
+  },
+  "tab-designer": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('designer', this)"
+    }
+  },
+  "tab-motion": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('motion', this)"
+    }
+  },
+  "tab-anim": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('anim', this)"
+    }
+  },
+  "tab-model": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('model', this)"
+    }
+  },
+  "tab-audio": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('audio', this)"
+    }
+  },
+  "tab-sprite": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('sprite', this)"
+    }
+  },
+  "tab-lighting": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('lighting', this)"
+    }
+  },
+  "tab-level": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "showRoom('level', this)"
+    }
+  },
+  "room-anim": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "animSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "selectClip(this.value)"
+    }
+  },
+  "animAudioSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "linkAnimAudio(this.value)"
+    }
+  },
+  "animCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "animPlayBtn": {
+    "tag": "button",
+    "handlers": {
+      "onclick": "toggleAnimPlay()"
+    }
+  },
+  "animScrub": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "setAnimFrame(Number(this.value))"
+    }
+  },
+  "animFrameLbl": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "animOnion": {
+    "tag": "input",
+    "handlers": {
+      "onchange": "drawAnim()"
+    }
+  },
+  "animThumbBg": {
+    "tag": "input",
+    "handlers": {
+      "onchange": "drawAnim()"
+    }
+  },
+  "animLayers": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "slFps": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneClip('fps', Number(this.value))"
+    }
+  },
+  "vFps": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slRel": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneClip('release', Number(this.value))"
+    }
+  },
+  "vRel": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slHit": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneClip('contact', Number(this.value))"
+    }
+  },
+  "vHit": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slSfx": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneClip('sfx_frame', Number(this.value))"
+    }
+  },
+  "vSfx": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slHbox": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneClip('hitbox_scale', Number(this.value))"
+    }
+  },
+  "vHbox": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "animIssues": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "room-model": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "modelSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "selectModel(this.value)"
+    }
+  },
+  "modelMode": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "drawModel()"
+    }
+  },
+  "modelCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "partCountLbl": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "partList": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "partInspector": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "selPartTitle": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "slPScale": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tunePart()"
+    }
+  },
+  "vPScale": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slPDx": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tunePart()"
+    }
+  },
+  "vPDx": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slPDy": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tunePart()"
+    }
+  },
+  "vPDy": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slPDz": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tunePart()"
+    }
+  },
+  "vPDz": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "partNote": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tunePart()"
+    }
+  },
+  "room-audio": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "audioSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "selectAudio(this.value)"
+    }
+  },
+  "audioCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "audioMetrics": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "slAGain": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneAudio()"
+    }
+  },
+  "vAGain": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slATrimS": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneAudio()"
+    }
+  },
+  "vATrimS": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slATrimE": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneAudio()"
+    }
+  },
+  "vATrimE": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slAPitch": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneAudio()"
+    }
+  },
+  "vAPitch": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slAHigh": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneAudio()"
+    }
+  },
+  "vAHigh": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "audioIssues": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "room-sprite": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "spriteSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "selectSprite(this.value)"
+    }
+  },
+  "spriteMode": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "drawSprite()"
+    }
+  },
+  "spriteZoom": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "resetSpritePan(); drawSprite()"
+    }
+  },
+  "spriteCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "paletteBar": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "eyedropReadout": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "spriteNote": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneSprite()"
+    }
+  },
+  "room-lighting": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "litModelSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "drawLighting()"
+    }
+  },
+  "litCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "slLAz": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLighting()"
+    }
+  },
+  "vLAz": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLEl": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLighting()"
+    }
+  },
+  "vLEl": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLEn": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLighting()"
+    }
+  },
+  "vLEn": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLFill": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLighting()"
+    }
+  },
+  "vLFill": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLVfx": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLighting()"
+    }
+  },
+  "vLVfx": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "colLKey": {
+    "tag": "input",
+    "handlers": {
+      "onchange": "tuneLighting()"
+    }
+  },
+  "colLFill": {
+    "tag": "input",
+    "handlers": {
+      "onchange": "tuneLighting()"
+    }
+  },
+  "colLOut": {
+    "tag": "input",
+    "handlers": {
+      "onchange": "tuneLighting()"
+    }
+  },
+  "room-level": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "lvlSelect": {
+    "tag": "select",
+    "handlers": {
+      "onchange": "selectLevel(this.value)"
+    }
+  },
+  "lvlCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "slCamFov": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLevelCam()"
+    }
+  },
+  "vCamFov": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "selLvlActor": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLX": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLevelItem()"
+    }
+  },
+  "vLX": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLY": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLevelItem()"
+    }
+  },
+  "vLY": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLYaw": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLevelItem()"
+    }
+  },
+  "vLYaw": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "slLScl": {
+    "tag": "input",
+    "handlers": {
+      "oninput": "tuneLevelItem()"
+    }
+  },
+  "vLScl": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "lvlList": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "room-exchange": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "exExport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "exSources": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "exCount": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "exSize": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "exSearch": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "exCategory": {
+    "tag": "select",
+    "handlers": {}
+  },
+  "exCatalog": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exDrop": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "exStatus": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "exFiles": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exInspector": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exName": {
+    "tag": "h3",
+    "handlers": {}
+  },
+  "exPreview": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exMeta": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "exSource": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "exLicense": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "exHandoff": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "exOriginal": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "exRemove": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "exConvert": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exFormat": {
+    "tag": "select",
+    "handlers": {}
+  },
+  "exConvertButton": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "exAudioConvert": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "exWav": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "room-designer": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "gdImport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdExport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdHtml": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdLayers": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "gdUp": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdDown": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdDelete": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdPreview": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "gdStage": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "gdStatus": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "gdFields": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "gdText": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdX": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdY": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdW": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdH": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdFill": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdColor": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdFont": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdRadius": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdValue": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "gdBackground": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "room-motion": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "moFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moVideoFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moInfo": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "moDemo": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moToSkeleton": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "moPlay": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moPrev": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moNext": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moFrame": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moTime": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "moTrails": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moOverlay": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moVideo": {
+    "tag": "video",
+    "handlers": {}
+  },
+  "moStatus": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "moMethod": {
+    "tag": "dd",
+    "handlers": {}
+  },
+  "moCount": {
+    "tag": "dd",
+    "handlers": {}
+  },
+  "moPoints": {
+    "tag": "dd",
+    "handlers": {}
+  },
+  "moLicense": {
+    "tag": "dd",
+    "handlers": {}
+  },
+  "moStart": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moEnd": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "moExport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moCsv": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moGltf": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "moSources": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "skWorkspace": {
+    "tag": "section",
+    "handlers": {}
+  },
+  "skDemo": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skRawFail": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "skFail": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "skWarn": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "skEdits": {
+    "tag": "strong",
+    "handlers": {}
+  },
+  "skInfo": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "skView": {
+    "tag": "select",
+    "handlers": {}
+  },
+  "skCanvas": {
+    "tag": "canvas",
+    "handlers": {}
+  },
+  "skPlay": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skFrame": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skFrameText": {
+    "tag": "span",
+    "handlers": {}
+  },
+  "skRawOverlay": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skIssues": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "skGap": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skOutlier": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skSmooth": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skAlign": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skLock": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skRepair": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skAudit": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skReset": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skJoint": {
+    "tag": "select",
+    "handlers": {}
+  },
+  "skX": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skY": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skZ": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skApply": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skUndo": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skLength": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skSetLength": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skRigFile": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skRigExport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skLeftContact": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skRightContact": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skLoop": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skContactApply": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skGround": {
+    "tag": "input",
+    "handlers": {}
+  },
+  "skGroundApply": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skRawExport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skJson": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skReport": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skGltf": {
+    "tag": "button",
+    "handlers": {}
+  },
+  "skStatus": {
+    "tag": "p",
+    "handlers": {}
+  },
+  "studioPatchPanel": {
+    "tag": "div",
+    "handlers": {}
+  },
+  "patchBox": {
+    "tag": "pre",
+    "handlers": {}
+  }
+}

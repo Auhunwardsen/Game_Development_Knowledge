@@ -5,7 +5,7 @@ import json,pathlib,random,subprocess,sys,tempfile
 H=pathlib.Path(__file__).resolve().parent;R=H.parent;sys.path[:0]=[str(H),str(R/'exams')]
 import evidence,gate,run
 def problems():
- e=[];E=evidence.rounds();now=[x for x in E if x['code']==run.code()];P=json.loads((H/'playbook.json').read_text())['lessons']
+ valid=run.valid_codes();e=[];E=evidence.rounds();now=[x for x in E if x['code'] in valid];P=json.loads((H/'playbook.json').read_text(encoding='utf-8'))['lessons']
  if len(now)<8:e.append(f'only {len(now)} briefs recorded for the current exam code; run exams/run_all.sh')
  if len({x['seed'] for x in now})!=len(now):e.append('a seed was counted twice')
  for x in now[-8:]:
@@ -17,7 +17,7 @@ def problems():
  return e
 def replay(bpy,n):
  import json as J
- E=evidence.rounds();E=[x for x in E if x['code']==run.code()];bad=0
+ valid=run.valid_codes();E=evidence.rounds();E=[x for x in E if x['code'] in valid];bad=0
  for x in random.sample(E,min(n,len(E))):
   with tempfile.TemporaryDirectory() as d:
    d=pathlib.Path(d)/str(x['seed'])

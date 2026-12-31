@@ -6,7 +6,7 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 ## Ecosystem matrix
 | Domain | Headless tools (Tier A/B) | Reference and hand-off specs | Guides |
 |---|---|---|---|
-| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5.9 `UnrealEditor-Cmd -NullRHI` | Unity (left-handed Y-up m, C# Jobs, Burst, ECS parity); coordinate matrix below | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
+| Engines and runtimes | Godot 4 `godot --headless`; Unreal Engine 5.9 `UnrealEditor-Cmd -NullRHI` | Unity (C# Jobs, Burst, ECS parity); [canonical coordinate matrix](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps) | [environments](domains/environments-architecture-terrain.md), [build](domains/tooling-build-qa.md) |
 | 3D assets and interchange | Blender `--background`; glTF Validator; `gltf-transform` (meshopt, Draco, KTX2); `usdchecker`; `assimp info` | glTF 2.0 PBR extensions; OpenUSD layering; KTX2/Basis; Houdini and Geometry Nodes | [materials](domains/materials-shaders.md), [props](domains/interactive-props.md) |
 | Shaders and graphics APIs | `glslangValidator`; `spirv-val`; `dxc`; `naga`; Godot and Unreal headless shader compile (no check yet) | Vulkan, DX12, Metal, WebGPU binding and barriers; RenderDoc | [materials](domains/materials-shaders.md) |
 | Audio and spatial sound | `pd -nogui`; FluidSynth; FFmpeg/ffprobe; SoX; Godot headless `AudioServer` | FMOD and Wwise naming and buses; Steam Audio and OpenAL Soft HRTF and occlusion; FL Studio, Ardour, Audacity export specs | [sound](domains/sound-design-spatial-audio.md) |
@@ -15,20 +15,8 @@ The registry has 12 `tracks` (application families) and an `ecosystem` list (the
 | UI, accessibility, localization | Contrast, layout and schema checks | WCAG; Xbox Accessibility Guidelines; ICU, gettext, Fluent; right-to-left | [UI](domains/ui-ux-accessibility.md) |
 | Build, profiling, operations | `tools/audit_repository.py`; `unittest`; `suite_gate.py` | Tracy, Perfetto, Superluminal; Git LFS; CMake, SCons; crash telemetry and soak tests | [build](domains/tooling-build-qa.md), [performance](domains/performance-streaming-lod.md) |
 
-## Coordinates and units
-| Format or tool | Handedness | Up | Forward (model front) | Unit | From glTF (x, y, z) |
-|---|---|---|---|---|---|
-| glTF 2.0 | right | +Y | +Z | m | (x, y, z) |
-| Godot | right | +Y | -Z (camera and `look_at` forward) | m | (x, y, z); front faces +Z, so yaw 180 degrees to face -Z |
-| Unity | left | +Y | +Z | m | (-x, y, z) |
-| Unreal | left | +Z | +X | cm | (100z, -100x, 100y) |
-| Blender | right | +Z | -Y (front view) | m by default | (x, -z, y) |
-| USD | right | Y or Z, read `upAxis` | set by the asset | read `metersPerUnit` | Y-up: (x, y, z); Z-up: (x, -z, y), then divide by `metersPerUnit` |
-
-- A new stage made with `usd-core` here reported `upAxis` Y and `metersPerUnit` 0.01, so set both explicitly.
-- The last column is the mathematical mapping. Importers can add their own yaw or mirror, so import an asymmetric marker and measure it.
-- Going to Unity or Unreal flips handedness: triangle winding and yaw direction reverse.
-- Unreal expects DirectX normal maps (-Y); glTF, Godot and Unity use +Y.
+## Coordinates, units and asset invariants
+Canonical handedness, up/forward axes, metric-to-centimeter conversions (`glTF`, `Godot`, `Unity`, `Unreal`, `Blender`, `OpenUSD`, `BVH`), normal-map `+Y`/`-Y` green channels, and ORM/pivot/transform baselines live in [INTEGRATION_CONTRACT.md](INTEGRATION_CONTRACT.md#coordinates-units-and-normal-maps). End-to-end 10-discipline AAA authoring baselines and free-tier licensing boundaries live in [AAA_DISCIPLINE_PIPELINES.md](AAA_DISCIPLINE_PIPELINES.md). Executable tool discovery and task-scoped optional tool recommendations live in `harness/toolbox.json` (`python3 harness/doctor.py --recommend "<task>"` checks local availability and recommends optional free tools without auto-installing anything).
 
 ## Names that change on import (Godot 4.8, measured)
 - A clip whose name ends in `Loop` or `Cycle` loops, and loses that word: `Rifle_Fire_Cycle` arrives as `Rifle_Fire`.
@@ -73,16 +61,27 @@ cargo install naga-cli --root "$APPS_DIR/naga"
 
 [`lab/run_lab.sh`](../lab/run_lab.sh) `"$APPS_DIR"` downloads Godot 4.8 with a checksum check and installs the pinned `bpy` (needs Python 3.13). `gltf-transform` KTX2 commands also need KTX-Software installed. FluidSynth also needs a SoundFont with a clear license. `dxc` and Unreal are separate installs.
 
-## Environment variables
-| Variable | Meaning |
+## Environment variables and local workstation paths
+Tool discovery resolves from `harness/toolbox.json` (88 free and free-tier tools, engine plugins, addons, and reference kits) via `harness/tool_registry.py`. You can set paths through environment variables or in untracked `harness/local-private/tool_paths.json` (plus Unreal custom build GUIDs in `harness/local-private/engine_versions.json`). Run `python3 harness/doctor.py --recommend "<task>"` (or `git gdk recommend "<task>"` inside an attached game) to inspect installed vs recommended tools for a task; discovery is strictly read-only (`auto_install: false`).
+
+| Variable / `tool_paths.json` key | Meaning |
 |---|---|
-| `APPS_DIR` | folder holding the tools above |
-| `UE_ROOT` | Unreal install root; without it Unreal checks are `SKIPPED` |
-| `GODOT_BIN` | path to the Godot binary |
-| `BLENDER_PYTHON` | a Python that can import `bpy` |
+| `APPS_DIR` | folder holding locally installed lab binaries and tool venvs |
+| `UE_ROOT` | Unreal Engine 5.9 install root; without it Unreal checks are `SKIPPED` |
+| `UE_SAMPLES_DIR` | local folder containing Unreal reference projects (`LyraStarterGame`, `GASP`, `ElectricDreamsEnv`, `CropoutSample`) |
+| `FAB_LIBRARY_DIR` | local Fab / Quixel Megascans vault directory |
+| `GODOT_BIN` | path to the Godot 4.8 binary |
+| `GODOT_ADDONS_DIR` | folder holding shared Godot 4.x addons (`Terrain3D`, `LimboAI`, `PhantomCamera`, `FuncGodot`, `Dialogic2`, `GodotDialogueManager`, `ProtonScatter`, `GUT`) |
+| `BLENDER_PYTHON` | a Python interpreter that can import `bpy` (or Blender's bundled Python) |
+| `BLENDER_ADDONS_DIR` | folder holding Blender 5.x addons (`MPFB2`, `CharMorph`, `Ucupaint`, `TexTools`, `CharacterDNAAddon`) |
+| `STEAM_AUDIO_SDK_DIR` | Steam Audio SDK / plugin root |
+| `DNACALIB_PATH` | Epic `DNACalib` / `dna_viewer` checkout or build directory |
+| `MPFB2_PATH` / `CHARMORPH_PATH` | standalone checkout paths for CC0 `MPFB2` or `CharMorph` (`Vitruvian`) digital-human rigs |
+| `MATERIAL_MAKER_PATH` | `Material Maker` binary or install folder |
+| `ASSET_VAULT` | local human-made CC0/approved asset library root |
 
 ## Run the exams
-`python3 exams/run.py --tier b` runs the engine and tool checks. A missing program prints `SKIPPED`, never a pass. Offline asset checks are Tier A; see the [exam guide](../exams/README.md). For Unreal, pass a fresh empty report folder and judge only from `index.json` (`failed`, `notRun`, `inProcess` all 0, `total` at least 1).
+`python3 exams/run.py --tier b` runs the engine and tool checks. A missing program prints `SKIPPED`, never a pass. Offline asset and gameplay checks are Tier A (`--mode engine_gate` blocks only Tier 1 hard engine, data, license, and determinism bugs; `--mode craft_advisory` reports non-blocking Tier 2 craft guidance scoped to `style_profile`); see the [exam guide](../exams/README.md) and [10-discipline AAA pipelines](AAA_DISCIPLINE_PIPELINES.md). To run the 16 condensed repository test suites by validation tier, use `python3 tools/run_test_group.py tier0` (`tier0`, `tier1`, `tier2`, `tier3`, or `all`). For Unreal, pass a fresh empty report folder and judge only from `index.json` (`failed`, `notRun`, `inProcess` all 0, `total` at least 1).
 
 ## Rights
 Unity, FL Studio, ElevenLabs, FMOD, Wwise, Houdini and Superluminal are proprietary; Unreal is source-available under its own terms. Check license, version, dependencies, output rights and source consent, especially for speech and commercial assets. Publicly visible material is not automatic training permission. No protected music fetching or reconstruction.

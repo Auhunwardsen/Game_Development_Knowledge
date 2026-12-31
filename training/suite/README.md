@@ -24,7 +24,7 @@ From tree version 11, add a skill only for a worker failure that no skill covers
 - `source_ref`: `source:ID`, `batch:NNNN`, `exam:KIND/CHECK`, `drill:SKILL_ID`, `lab:FILE` or `worker:NNNN/REPORT`. It must resolve.
 - `added_in_version`: the tree version that added it.
 
-suite_gate.py refuses a hollow skill. In the same commit run `python3 tools/package_skills.py --sync`, which rewrites docs/FULL_SKILL_TREE.md and the mirrored tree; the audit fails if either is out of date.
+suite_gate.py refuses a hollow skill. In the same commit run `python3 tools/package_skills.py --sync`, which rewrites docs/FULL_SKILL_TREE.md from the canonical tree. The audit fails if the page is out of date.
 
 ## Expansion
 Add narrowly meaningful children as needed, avoid synonyms and fabricated splits. Preserve all existing IDs and targets; new nodes get at least 1,000 additional sessions and 10,000 new references per wave; raise target_sessions_minimum by the added nodes’ full quotas as the tree grows. Internal integration nodes have their own metrics and session credits. Current taxonomy is a seed, not a claim of complete coverage or completed learning. Keep legacy mapping (26 domains, 5 specialties, 12 tool tracks) and all previously verified artifacts. Use a new tree version and validate against prior. Do not open new branches merely to inflate counts.

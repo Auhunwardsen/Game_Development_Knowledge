@@ -4,6 +4,8 @@ Usage: context.py "make the character pick up a box" [-n 8]     print the contex
        context.py --learn                                       learn field weights on development tasks, choose on validation, score the sealed test once"""
 import collections,hashlib,json,math,pathlib,re,sys
 H=pathlib.Path(__file__).resolve().parent;R=H.parent;sys.path.insert(0,str(H));STOP=set('a an the of to in on for and or is it its my i with when that this be are so from as at by not do does how make want need should too game into but'.split())
+from approval_state import inactive as inactive_record
+
 def words(s):
  o=[]
  for w in re.findall(r'[a-z0-9]+',s.lower()):
@@ -36,7 +38,6 @@ class Index:
     for t,k in Q.items():
      for j,v in s.F[f].get(t,()):o[j]+=w[f]*k*v
   return [(s.ids[j],o[j]) for j in sorted(o,key=lambda j:(-o[j],s.ids[j]))]
-def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
 class Everyday:
  """Everyday wording: requests already used in earlier tests, stored with their concepts, and a small list of everyday words with the technical words they stand for."""
  def __init__(s,x,d,skip=()):
@@ -67,27 +68,206 @@ class Everyday:
 def everyday(x):
  p=H/'phrases.json';d=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {};return Everyday(x,d) if d.get('adopted') else None
 def weights():p=H/'retrieval.json';return {**{f:1. for f in FIELDS},**(json.loads(p.read_text(encoding='utf-8'))['weights'] if p.exists() else {})}
+def ref_words(text):
+ return words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',text))
+
+class ReferenceIndex:
+ """Same field weights as interactive retrieval, indexed once for bulk checks."""
+ def __init__(self):
+  self.rows=[]
+  self.names=collections.defaultdict(list)
+  self.postings=collections.defaultdict(list)
+  for file in sorted((H/'datasets/items').glob('*.jsonl')):
+   with file.open(encoding='utf8') as stream:
+    for line in stream:
+     self.rows.append(dict(json.loads(line),branch=file.stem))
+  for row in self.rows:
+   name=row['q'] if row['kind']=='fact' else row['answer']
+   if name.strip():
+    self.names[('ref:'+str(row['id'])).casefold()].append(row)
+    self.names[name.casefold().strip()].append(row)
+    self.names[(row['path']+' '+name).casefold().strip()].append(row)
+  if not self.rows or not (H/'reference_finder.json').exists():return
+  r=json.loads((H/'reference_finder.json').read_text(encoding='utf8'))
+  s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75)
+  for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),
+              ('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
+   docs=[ref_words(g(x)) for x in self.rows]
+   df=collections.Counter(w for t in docs for w in set(t))
+   avg=sum(map(len,docs))/len(docs) or 1
+   for i,t in enumerate(docs):
+    for w,k in collections.Counter(t).items():
+     score=s['w'][f]*math.log(1+(len(docs)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/avg))
+     self.postings[w].append((i,score))
+
+ def rank(self,q,n=8):
+  import heapq
+  exact=self.names.get(q.casefold().strip(),[])
+  if len(exact)>=n:return exact[:n]
+  scores=collections.defaultdict(float)
+  for term in sorted(set(ref_words(q))):
+   for i,v in self.postings.get(term,()):scores[i]+=v
+  best=heapq.nsmallest(n,scores,key=lambda i:(-scores[i],self.rows[i]['id']))
+  return (exact+[self.rows[i] for i in best if scores[i]>0 and self.rows[i] not in exact])[:n]
+
+def choices(query,nodes,refs):
+ """All exact homonyms remain addressable even when the ranked list is short."""
+ needle=query.strip().casefold()
+ matches=[k for k,node in nodes.items() if node['title'].casefold()==needle]
+ items=refs.names.get(needle,[]) if refs else []
+ out={k:nodes.get(nodes[k].get('parent'),{}).get('title','') for k in matches} if len(matches)>1 else {}
+ if len(items)>1:out.update({'ref:'+str(r['id']):r['path'] for r in items})
+ return out
+
 def references(q,n=4):
- """Entries from the checked example set, ranked with the settings that passed the held-out test."""
- p=H/'reference_finder.json';D=H/'datasets/items'
- if not p.exists() or not D.exists():return []
- r=json.loads(p.read_text(encoding='utf-8'));s=r['settings'] if r['adopted'] else dict(w=dict(name=1.,owner=1.,text=1.),k1=1.2,b=.75);X=[json.loads(l) for f in sorted(D.glob('*.jsonl')) for l in f.read_text(encoding='utf-8').splitlines()];tk=lambda z:words(re.sub(r'(?<=[a-z0-9])(?=[A-Z])|[_.:/<>()]',' ',z));Q=set(tk(q));o=[0.]*len(X)
- for f,g in (('name',lambda x:x['answer'] if x['kind']!='fact' else x['q'].split(' of ')[-1]),('owner',lambda x:x['path']),('text',lambda x:x['text']+' '+(x['q'] if x['kind']!='fact' else ''))):
-  T=[tk(g(x)) for x in X];df=collections.Counter(w for t in T for w in set(t)&Q);a=sum(map(len,T))/len(T)
-  for i,t in enumerate(T):
-   for w in Q&set(t):k=t.count(w);o[i]+=s['w'][f]*math.log(1+(len(X)-df[w]+.5)/(df[w]+.5))*k*(s['k1']+1)/(k+s['k1']*(1-s['b']+s['b']*len(t)/a))
- return [X[i] for i in sorted(range(len(X)),key=lambda i:(-o[i],X[i]['id']))[:n] if o[i]>0]
-def pack(q,n=8,refs=4):
+ return ReferenceIndex().rank(q,n) if n else []
+
+def dossiers(skill):
+ branch=skill.split('/')[1]
+ module,guide='game-development-systems','integration'
+ if branch=='rigging-and-animation':module,guide='human-animation','movement'
+ elif branch in ('application-toolchains','tools-and-content-pipeline','testing-release-and-operations'):
+  module,guide='game-creation-toolchain','workflows'
+ elif branch in ('geometry-and-asset-modeling','audio-and-music'):
+  module,guide='multimodal-modeling','mechanics'
+ if skill=='game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik':guide='pull-push-ik'
+ paths=[f'skills/{module}/SKILL.md',f'skills/{module}/references/{guide}.md']
+ for slug in skill.split('/')[2:]:
+  if (R/'docs/domains'/f'{slug}.md').is_file():paths.append(f'docs/domains/{slug}.md')
+ return paths
+
+def lessons(book,q):
+ terms=set(words(q))
+ scored=sorted(((len(terms & set(words(l['when']+' '+l['do']))),l) for l in book
+                if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0])
+ return [(m,l) for m,l in scored if m>=2 and m>=.6*scored[0][0]]
+
+def profile_terms(name):
+ if not re.fullmatch(r'[A-Za-z0-9_-]+',name):raise ValueError('invalid profile')
+ path=H/'profiles'/(name+'.json')
+ if not path.is_file():raise ValueError('unknown profile '+name)
+ data=json.loads(path.read_text(encoding='utf8'))
+ if data.get('id')!=name:raise ValueError('profile ID mismatch')
+ fields={**data,**data.get('project',{})}
+ return ' '.join(str(item) for key in ('engine','genre','pipeline','style','styles','combat','description')
+                 for val in [fields.get(key,[])] for item in (val if isinstance(val,list) else [val]))
+
+def project_context(directory):
+ root=pathlib.Path(directory)
+ if not root.is_dir():raise ValueError('invalid project directory')
+ lines=['## Project context (local data only)']
+ style=root/'STYLE_GUIDE.md'
+ if style.is_file():
+  skip=False
+  for line in style.read_text(encoding='utf-8-sig').splitlines():
+   inactive=bool(re.search(r'\b(rejected|stale)\b',line,re.I))
+   if line.startswith('#'):skip=inactive
+   if line.strip() and not skip and not inactive:lines.append(line)
+ for file in ('approvals.json','visual_approval.json','ArtSource/Staging/jobs.json'):
+  path=root/file
+  if not path.is_file():continue
+  data=json.loads(path.read_text(encoding='utf-8-sig'))
+  if isinstance(data,dict):data=data.get('approvals',data.get('jobs',[data]))
+  for entry in data:
+   if not isinstance(entry,dict) or inactive_record(entry):continue
+   if file.endswith('jobs.json') and entry.get('status')!='approved':continue
+   if 'prompt' in entry and entry.get('status')!='approved':continue
+   lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
+ return lines
+
+def select(ranker,query,settings,nodes,profile=None,n=8):
+ """Preserve exact title lookups and reserve one slot for the requested engine."""
+ terms=profile_terms(profile) if profile else ''
+ ranked=ranker.rank(' '.join([query]*3+[terms]) if terms else query,settings)
+ indexed=set(getattr(ranker,'x',ranker).ids)
+ needle=query.strip().casefold()
+ exact=[]
+ for key,node in nodes.items():
+  if key not in indexed:continue
+  if needle==key.casefold():exact.insert(0,key);continue
+  if not node.get('parent'):continue
+  parent=nodes.get(node['parent'],{}).get('title','')
+  if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
+ result=list(dict.fromkeys(exact+ranked))[:n]
+ if profile and n>1:
+  engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')
+  if engine:
+   tag=engine.split()[0].lower()
+   tag='unreal' if tag=='ue' else tag
+   if not any('/'+tag in k for k in result):
+    match=next((k for k in ranked if '/'+tag in k),None)
+    if match:result=result[:n-1]+[match]
+ return result
+
+def catalog():
+ """List entry points relative to the hub without loading skill contents."""
+ lines=['## Agent routing','agents/ROUTING.md']
+ for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','roles/*.md'),
+                         ('Agent definitions','.claude/agents/*.md'),('Skill packages','skills/*/SKILL.md'),
+                         ('Combined package entry point','skills-combined/SKILL.md')):
+  lines.append('## '+heading)
+  lines.extend(p.relative_to(R).as_posix() for p in sorted(R.glob(pattern)) if p.name!='ROLE_TEMPLATE.md')
+ spec=json.loads((H/'studio.json').read_text(encoding='utf8'))
+ lines.append('## Studio roles (choose one or two per task)')
+ lines.extend(name+' — '+rule for name,rule in spec['roles'].items())
+ return '\n'.join(lines)
+
+def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrieval=None):
+ import studio,rigging
+ link=studio.linked(project_dir) if project_dir else None
+ if roles is not None:
+  if not link:raise ValueError('--roles requires an attached game via --project-dir')
+  link=studio.validate(dict(link,roles=roles))
+ if link:
+  if profile and link.get('profile') and profile!=link['profile']:raise ValueError('conflicting game profile')
+  profile=profile or link.get('profile')
+ title=q;header=[]
+ if profile:
+  terms=profile_terms(profile)
+  header=['## Active Profile',profile+' '+terms,'']
+  q=' '.join([q]*3+[terms])
+ header+=studio.applicable(link,title)
+ procedural=rigging.applies(title)
+ if procedural:header+=rigging.instructions(link,project_dir)
+ if link:q+=' '+('unreal' if link['engine']=='ue5' else link['engine'])+' '+link['style']+' '+link['genre']
+ import tool_registry
+ header+=tool_registry.section(q,deep)
+ if project_dir:header+=project_context(project_dir)+['']
  sys.path.insert(0,str(R/'tools'));import concepts # same tree layout as tools/concepts.py --brief
- x=Index();ids=(everyday(x) or x).rank(q,weights())[:n];Q=set(words(q));L=sorted(((len(Q&set(words(l['when']+' '+l['do']))),l) for l in x.P if l.get('status') in ('adopted','candidate')),key=lambda z:-z[0]);L=[(m,l) for m,l in L if m>=2 and m>=.6*L[0][0]];o=[f'# Context for: {q}','']
+ x=Index();tree=json.loads((R/'training/suite/tree.json').read_text(encoding='utf8'))
+ nodes={node['id']:node for node in tree['nodes']}
+ ids=select(everyday(x) or x,title,weights(),nodes,profile,n)
+ if procedural:
+  ids=list(dict.fromkeys([rigging.SKILL,rigging.CONTACT,rigging.TWIST]+ids))[:n]
+ if retrieval is not None:
+  # Generic request verbs alone must not turn a missing skill into a match.
+  subject=re.sub(r'(?i)\b(please|build|make|create|add|implement|help|test|fix|my|our|game|feature|system|using|with|this|can|you|me)\b',' ',title)
+  retrieval['matches']=x.rank(subject,weights())[:8] or ([title] if title in x.c else [])
+  if procedural:retrieval['matches']=ids.copy()
+ if link and not profile and n>1:
+  tag='unreal' if link['engine']=='ue5' else link['engine']
+  match=next((key for key in x.rank(q,weights()) if '/'+tag in key),None)
+  if match and match not in ids:ids=ids[:n-1]+[match]
+ index=ReferenceIndex() if refs else None
+ menu=choices(title,nodes,index)
+ if menu:header+=['## Shared title — use an exact ID as the next query',*[f'- {key} ({label})' for key,label in menu.items()],'']
+ sources=index.rank(title if title.strip().casefold() in index.names else q,refs) if index else []
+ L=lessons(x.P,q)
+ guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
+ paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
+ header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md. Get mockup approval before production.','']
+ header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
+ if deep:
+  for i in ids:header.append(i+' -> '+', '.join(guides[i]))
+ o=[f'# Context for: {title}','',*header]
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*concepts.outline(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8')),x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160]}")+f" [{r['source']}: {r['path']}]" for r in references(q,refs)],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
-def learn():
+def learn(output=None):
  import gate,itertools
  x=Index();A=json.loads((H/'retrieval_tasks.json').read_text(encoding='utf-8'));bad=[g for _,G in A for g in G if sum(i.endswith('/'+g) for i in x.ids)!=1]
  if bad:raise SystemExit(f'unknown or unclear skills: {bad}')
@@ -98,11 +278,30 @@ def learn():
  best=max(C,key=lambda w:(sum(score(x,S['val'],w)),mr(S['val'],w)))
  def old(q): # the previous way: concepts containing every word of the request
   z=q.lower().split();return [i for i in x.ids if all(k in i.replace('-',' ') for k in z)][:8]
- T=S['test'];new=score(x,T,best);base=score(x,T,flat);prev=[int(any(i.endswith('/'+g) for i in old(q) for g in G)) for q,G in T];r=dict(tasks={k:len(v) for k,v in S.items()},weights=best,validation=dict(learned=sum(score(x,S['val'],best)),equal_weights=sum(score(x,S['val'],flat)),of=len(S['val'])),sealed_test=dict(learned=sum(new),equal_weights=sum(base),previous_word_match=sum(prev),of=len(T)),learned_vs_previous=gate.better(prev,new),learned_vs_equal=gate.better(base,new))
+ T=S['test'];new=score(x,T,best);base=score(x,T,flat);prev=[int(any(i.endswith('/'+g) for i in old(q) for g in G)) for q,G in T];r=dict(tasks_sha256=hashlib.sha256((H/'retrieval_tasks.json').read_text(encoding='utf8').encode()).hexdigest(),tasks={k:len(v) for k,v in S.items()},weights=best,validation=dict(learned=sum(score(x,S['val'],best)),equal_weights=sum(score(x,S['val'],flat)),of=len(S['val'])),sealed_test=dict(learned=sum(new),equal_weights=sum(base),previous_word_match=sum(prev),of=len(T)),learned_vs_previous=gate.better(prev,new),learned_vs_equal=gate.better(base,new))
  ok=r['learned_vs_equal']['fixed']>=r['learned_vs_equal']['broke'] and r['learned_vs_equal']['p']<.05;r['learned_weights_adopted']=ok
  if not ok:r['weights']=flat
- r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
+ r['misses']=[q for (q,_),v in zip(T,new if ok else base) if not v];(output or H/'retrieval.json').write_text(json.dumps(r,indent=1)+'\n');print(json.dumps(r,indent=1))
 if __name__=='__main__':
- a=sys.argv[1:]
- if a==['--learn']:learn()
- else:n=int(a[a.index('-n')+1]) if '-n' in a else 8;print(pack(a[0],n))
+ import argparse
+ for _stream in (sys.stdout,sys.stderr):
+  try:_stream.reconfigure(encoding='utf-8',errors='replace')
+  except (AttributeError,ValueError):pass # a StringIO in tests, or a stream without reconfiguration
+ parser=argparse.ArgumentParser()
+ mode=parser.add_mutually_exclusive_group(required=True)
+ mode.add_argument('task',nargs='?')
+ mode.add_argument('--catalog',action='store_true',help='list agent, role and skill paths relative to the hub')
+ parser.add_argument('--roles',nargs='+',help='override attached roles for this task only')
+ mode.add_argument('--learn',action='store_true')
+ parser.add_argument('-n',type=int,default=8)
+ parser.add_argument('--output',type=pathlib.Path,help='write an isolated learning report')
+ parser.add_argument('--deep',action='store_true')
+ parser.add_argument('--profile')
+ parser.add_argument('--project-dir')
+ args=parser.parse_args()
+ if args.roles and not args.task:parser.error('--roles requires a task')
+ if args.catalog:print(catalog())
+ elif args.learn:learn(args.output)
+ else:
+  try:print(pack(args.task,args.n,profile=args.profile,project_dir=args.project_dir,deep=args.deep,roles=args.roles))
+  except (OSError,ValueError) as exc:parser.error(str(exc))

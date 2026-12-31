@@ -7,8 +7,10 @@ description: Design, build, integrate and validate original game assets and mech
 
 Build original editable assets or working prototypes when asked. Study genre mechanics, never copy existing characters, levels, interfaces, music or distinctive assets. Keep user projects separate unless connected. Weapons are fictional, nonfunctional game props, not real weapon design or operation.
 
+For bidirectional IK/FK, contact locks and body-driven reach, coordinate with the human-animation specialty and its `references/pull-push-ik.md` guide before changing any graph.
+
 ## Workflow
-1. Fix player goal, loop, mode (local, co-op, online), platform, engine and version, art direction, input and accessibility, budgets and rights. Prefer the user's pipeline.
+1. Fix player goal, loop, mode (local, co-op, online), platform, engine and version, art direction (`style_profile`), input and accessibility, budgets and rights. Prefer the user's pipeline; check `docs/AAA_DISCIPLINE_PIPELINES.md` and `python3 harness/doctor.py --recommend "WORDS"` for verified free plugins, kits and tools (recommend missing ones with license/limits; never auto-install).
 2. Read [system integration](references/integration.md) for architecture and domain mechanics and [research policy](references/research.md) for licenses and ranking. Use the human-animation skill for skeletal motion, and official documentation for version-specific behavior.
 3. Design data first: stable IDs, units and axes, pivots, mesh/material/rig references, collision layers, LOD, animation events, input ownership, replication state, save version, sound and VFX triggers, provenance. A file extension never proves engine compatibility.
 4. Build one playable vertical slice: intent, movement and physics, interaction, camera, feedback, then authority, save/resume, streaming, accessibility and failure states where relevant.
@@ -27,15 +29,8 @@ Tags: **[T]** tested in this repository, **[D]** documented, **[S]** starting po
 7. Text contrast 4.5:1 (large 3:1); 18 px PC and 26 px console at 1080p. [D]
 8. Budget the 95% frame-rate floor (16.7 ms frames at 60 fps), not the average. [D]
 
-## Axis and unit traps
-| Space | Hand, up, forward, unit |
-|---|---|
-| Godot | right, Y, -Z, m |
-| Unreal | left, Z, +X, cm |
-| Unity | left, Y, +Z, m |
-| glTF | right, Y, +Z, m; normal maps +Y, roughness green, metallic blue |
-
-Unreal expects -Y (DirectX) normal maps by default. Gravity is 9.8 m/s2 or about 980 cm/s2. Convert at import once, never twice, and check one known size.
+## Axis, unit and asset baseline
+Use the canonical coordinate, normal-map, gravity (`9.8 m/s^2` / `980 cm/s^2`), transform, pivot and ORM packing contract in `docs/INTEGRATION_CONTRACT.md`. Convert at import once, never twice, and verify one known metric dimension after import.
 
 ## Exam checks
 Run `python3 exams/run.py --file KIND FILE BRIEF.json` or the area's runner; `--tier b` runs engine and tool checks, which report SKIPPED (not passed) when a tool is missing.
@@ -48,4 +43,4 @@ Run `python3 exams/run.py --file KIND FILE BRIEF.json` or the area's runner; `--
 Run `python3 tools/concepts.py --brief "WORDS"` in the repository. It prints only the matching part of the skill tree, with each rule, test and linked exam. Do not open the tree, the training suite or the ledger for normal work. New rules reach them through your `Retrain candidates` block.
 
 ## Curator only
-The canonical taxonomy is [full skill tree](references/full-skill-tree.json), with [training suite](references/full-training-suite.md) for phases, evidence and expansion, and `scripts/suite_gate.py tree.json ledger.json --summary` for declared progress. Only `agents/roles/retrain-curator.md` uses them. Newer copies in the repository win over this snapshot. For recurring research use [category registry](references/category-registry.json), [research policy](references/research.md) and `python scripts/wave_gate.py manifest.json`; the gate is a ledger check, not a quality audit, so verify provenance, hashes, review and tests first. Never count repeated or failed assets. Quotas are goals: report zero where nothing ran, keep sessions separate from optimizer updates, and raise targets, never lower them, when adding branches. Keep the best held-out model, not the newest. For a new model pipeline see [interpolation calibration](references/interpolation-pilot.md) and `scripts/interpolation_pilot.py`: a synthetic check in which the analytic baseline won, not evidence of networking or animation quality.
+Use the repository's training/suite/tree.json, README.md and suite_gate.py for taxonomy, evidence and declared progress. Exported packages include them under references/full-skill-tree.json, references/full-training-suite.md and scripts/suite_gate.py. Only `agents/roles/retrain-curator.md` uses them. Newer copies in the repository win over this snapshot. For recurring research use [category registry](references/category-registry.json), [research policy](references/research.md) and `python scripts/wave_gate.py manifest.json`; the gate is a ledger check, not a quality audit, so verify provenance, hashes, review and tests first. Never count repeated or failed assets. Quotas are goals: report zero where nothing ran, keep sessions separate from optimizer updates, and raise targets, never lower them, when adding branches. Keep the best held-out model, not the newest. For a new model pipeline see [interpolation calibration](references/interpolation-pilot.md) and `scripts/interpolation_pilot.py`: a synthetic check in which the analytic baseline won, not evidence of networking or animation quality.

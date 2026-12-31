@@ -10,8 +10,12 @@ pull -> pick a task -> context pack -> agent makes a file -> separate grader -> 
 
 | File | Job |
 |---|---|
-| `sync.py` | `start` pulls the newest `learned/latest`; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
-| `context.py` | Finds the few concepts and lessons a task needs. |
+| `sync.py` | `start` selects the newer descendant of `main` and `learned/latest` after fetching; `review` pushes only a clean `curator/*` branch for PR review; `finish` runs all checks, merges newer work, re-checks and pushes. Failing work never moves `learned/latest`. |
+| `context.py` | Finds the few concepts, lessons, references and matching verified tools a task needs. |
+| `toolbox.json`, `tool_registry.py` | Single Source of Truth for **88** verified free/free-tier engines, plugins, addons, CLIs, starter kits and Fab/Megascans asset sources, with `license`, `install_hint` and zero-install task recommendations (`recommend()`). |
+| `doctor.py` | Audits knowledge reachability, profiles and attached game wiring (`--project-dir`), and provides task-scoped `READY` vs optional `RECOMMEND` tool guidance via `--recommend "<task>"` (`auto_install: false`). |
+| `training_guard.py` | Code-enforced licensing guardrail blocking MetaHuman, ActorCore and other `NO-AI-TRAINING` or `UE-Only` assets from dataset ingestion and model training (`docs/METAHUMAN_AND_DIGITAL_HUMANS.md`). |
+| `project_setup.py` | Turnkey spoke-game detection (including local Unreal `{GUID}` mappings in `local-private/engine_versions.json`), `--scaffold` starter hygiene, and managed `gdk-*` multi-agent pointer sync. |
 | `loop.py`, `tasks.json` | Hands out random briefs, grades one submission per brief, logs it in `attempts.jsonl`. |
 | `learn_phrases.py`, `phrases.json` | Everyday wording: stored requests and a word list, tested on sealed requests. |
 | `learn_said_as.py`, `said_as.json` | Everyday words stored with each skill (`said_as` in concepts.json), tested the same way. |

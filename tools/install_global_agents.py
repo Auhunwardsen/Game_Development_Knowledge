@@ -32,8 +32,9 @@ def block(newline='\n'):
     return newline.join([
         START,
         '## Game Development Knowledge Base',
-        f'For any 3D game-development task, read `{root}/AGENTS.md` and `{root}/agents/ROUTING.md`.',
-        f'Run `{python} {script} --brief "<keywords>"` before editing and grade outputs with `exams/map.json`.',
+        f'For any game-development task, read `{root}/AGENTS.md` and `{root}/agents/ROUTING.md`.',
+        'For attached games, use the project hub from `git config --local --get gameknowledge.hub` instead. From that trusted hub run `harness/context.py --catalog` and load task context with `--project-dir`.',
+        f'Otherwise run `{python} {script} --brief "<keywords>"` before editing and grade outputs with `exams/map.json`.',
         END])
 
 
@@ -212,7 +213,10 @@ class Installer:
             return
         if new == data:
             return
-        self.say(f"{'remove the block from' if self.uninstall else 'update the block in' if START.encode() in data.replace(b'\0', b'') else 'add the block to' if data else 'create'} {path}")
+        has_block = START.encode() in data.replace(b'\0', b'')
+        action = ('remove the block from' if self.uninstall else 'update the block in'
+                  if has_block else 'add the block to' if data else 'create')
+        self.say(f'{action} {path}')
         if not self.dry:
             write(path, new)
 

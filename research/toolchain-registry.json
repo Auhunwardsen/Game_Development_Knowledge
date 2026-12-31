@@ -1,6 +1,7 @@
 {
- "version": 2,
- "note": "Named applications include proprietary tools; other candidates' exact licensing and installed versions must be verified before use or redistribution.",
+ "version": 3,
+ "canonical_toolbox": "harness/toolbox.json",
+ "note": "Executable tool discovery and probe definitions live in harness/toolbox.json (merged into references/tool-registry.json during skill packaging). Named applications include proprietary tools; verify exact licensing and installed versions before use or redistribution.",
  "tracks": [
   {
    "id": "blender",
@@ -168,7 +169,7 @@
     },
     {
      "name": "Cross-engine coordinate conversion matrix",
-     "use": "Godot right-handed Y up m; Unreal left-handed Z up cm; Unity left-handed Y up m; table in docs/GAME_CREATION_TOOLCHAIN.md",
+     "use": "Canonical SSOT table in docs/INTEGRATION_CONTRACT.md (glTF, Godot, Unity, Unreal, Blender, OpenUSD, BVH)",
      "source": null
     }
    ],

@@ -1,0 +1,21 @@
+{
+  "schema": "gdk-asset-preflight/1",
+  "file": "crate_animated.glb",
+  "sha256": "f5770ba571d2f2bbedcb8a3a8a66ab863ef04f86703a598d68ef778b4b062494",
+  "status": "REVIEW",
+  "metrics": {
+    "triangles": 1620,
+    "degenerate": 0,
+    "primitives": 15,
+    "skinned_primitives": 0,
+    "materials": 3,
+    "textures": 1
+  },
+  "findings": [],
+  "unchecked": [
+    "rights and attribution",
+    "native engine compatibility",
+    "independent visual/audio approval"
+  ],
+  "training_approved": false
+}

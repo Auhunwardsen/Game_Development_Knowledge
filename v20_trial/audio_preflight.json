@@ -1,0 +1,20 @@
+{
+  "schema": "gdk-asset-preflight/1",
+  "file": "Crate_Drag_Concrete.wav",
+  "sha256": "cb6eb39daa33b489a30234f3e55e61992939e4847a2e71863cd0c7ac8135ac8d",
+  "status": "REVIEW",
+  "metrics": {
+    "duration_s": 2.083333,
+    "sample_rate": 48000,
+    "channels": 1,
+    "integrated_lufs": -20.1,
+    "true_peak_dbtp": -1.5
+  },
+  "findings": [],
+  "unchecked": [
+    "rights and attribution",
+    "native engine compatibility",
+    "independent visual/audio approval"
+  ],
+  "training_approved": false
+}

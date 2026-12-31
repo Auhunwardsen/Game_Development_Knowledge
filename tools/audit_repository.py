@@ -2,12 +2,12 @@
 import csv,json,hashlib,pathlib,re
 R=pathlib.Path(__file__).resolve().parent.parent
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-MIRRORS=(('training/suite/tree.json','skills/game-development-systems/references/full-skill-tree.json'),('training/suite/README.md','skills/game-development-systems/references/full-training-suite.md'),('training/suite/suite_gate.py','skills/game-development-systems/scripts/suite_gate.py'))
+
 ROLES={'game-specialist':'scoped-write','asset-toolchain':'scoped-write','human-animation':'scoped-write','qa-grader':'read-only','retrain-curator':'retrain-write'}
 FIRST_BATCH_WITH_RECORDS='0010' # older batches keep their original form
-def mirrors():
+def tree_page_check():
  import package_skills as P
- e=[f'{b} differs from {a}' for a,b in MIRRORS if (R/a).read_bytes()!=(R/b).read_bytes()]
+ e=[]
  if (R/'docs/FULL_SKILL_TREE.md').read_text(encoding='utf-8')!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8'))):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
  return e
 def conform(v,s,at='record'):
@@ -49,6 +49,8 @@ def neutral():
  if 'Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md' not in a:e.append('AGENTS.md lacks the precedence block')
  if 'agents/ROUTING.md' not in a[:600]:e.append('AGENTS.md does not link ROUTING near the top')
  have={p.stem for p in (R/'agents/roles').glob('*.md')}
+ if 'unreal-cpp-multiplayer' not in have:e.append('missing Unreal C++ overlay')
+ have.discard('unreal-cpp-multiplayer')
  if have!=set(ROLES):e.append('roles differ: '+', '.join(sorted(have^set(ROLES))))
  for r,perm in ROLES.items():
   p=R/f'agents/roles/{r}.md';t=p.read_text(encoding='utf-8') if p.exists() else ''
@@ -72,7 +74,10 @@ def checksums():
    if not f.is_file() or digest(f)!=d:e.append(f'{s.parent.name}/{n} differs from its checksum')
  return e
 def audit():
- errors=[*mirrors(),*checksums(),*schemas(),*neutral()]
+ import sys
+ if str(R/'harness') not in sys.path:sys.path.insert(0,str(R/'harness'))
+ import training_guard
+ errors=[*tree_page_check(),*checksums(),*schemas(),*neutral(),*training_guard.audit(R)]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
  reg=json.loads((R/'research/category-registry.json').read_text(encoding='utf-8'));cats={x['id'] for x in reg['categories']}
@@ -80,6 +85,12 @@ def audit():
  assert_(len(cats)==len(reg['categories']),'duplicate category IDs')
  assert_(cats=={x['id'] for x in index},'registry/index mismatch')
  for x in index:assert_((R/x['path']).is_file(),'missing domain: '+x['id'])
+ for dup in ('skills/game-development-systems/references/category-registry.json','skills/game-creation-toolchain/references/tool-registry.json','skills/game-creation-toolchain/references/training-plan.json','skills/multimodal-modeling/references/training-plan.json'):
+  assert_(not (R/dup).exists(),'duplicate registry copy in skills/: '+dup)
+ import tool_registry
+ tracks={x['id'] for x in json.loads((R/'research/toolchain-registry.json').read_text(encoding='utf-8'))['tracks']}
+ for item in tool_registry.read():
+  if 'track' in item:assert_(item['track'] in tracks,'unknown toolbox track '+item['track']+' on '+item['id'])
  for p in R.rglob('*.json'):
   if '.git' in p.parts:continue
   try:json.loads(p.read_text(encoding='utf-8'))

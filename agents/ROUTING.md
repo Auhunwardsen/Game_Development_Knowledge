@@ -5,13 +5,15 @@ Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
 |---|---|---|---|
 | Gameplay, physics, AI, multiplayer, levels, UI, story, saves, performance | [game-specialist](roles/game-specialist.md) | `primary-builder` | `scoped-write` |
 | Models, textures, shaders, sound, music, export, import, engine and tool pipelines | [asset-toolchain](roles/asset-toolchain.md) | `primary-builder` | `scoped-write` |
-| Human or creature motion, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
+| Human or creature motion, IK/FK pull and push chains, rigs, BVH, retargeting | [human-animation](roles/human-animation.md) | `primary-builder` | `scoped-write` |
 | Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
 | Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
 
 On demand, next to the role above: [technical-artist](../roles/technical-artist.md) (`scoped-write`) for environments, assets, shaders and scenes.
 
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
+
+For cross-department work use [Production Coordinator](DEPARTMENTS.md) and the shared action timeline. The active role still limits edits.
 
 ## Tiers
 Names describe ability, not a product. Map them to whatever models you have.
@@ -24,6 +26,8 @@ Names describe ability, not a product. Map them to whatever models you have.
 - `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and never push.
 - `retrain-write`: may change the learning record, through `harness/sync.py` only.
 
+Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>` and `python3 harness/doctor.py --recommend "<task>"` (read-only tool availability and free-toolchain suggestions from `harness/toolbox.json`; zero auto-installs). Omit unavailable optional arguments. Use `--deep` to locate the full guides for matched skills, [integration contract](../docs/INTEGRATION_CONTRACT.md) for coordinate/unit/normal/ORM rules, and [10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md) for Tier 1 `engine_gate` vs Tier 2 `craft_advisory` baselines.
+
 Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you changed, and `harness/sync.py` refuses any role but the curator.
 
 ## Stop and report, for every role
@@ -34,12 +38,20 @@ Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you c
 
 ## Retrain candidates
 Every worker report ends with this block. Write `none` if there is nothing.
+**Before** making a change no recorded skill covers, write the `NEW under <parent path>` entry first. `source: observed only` is enough; no research is required. Do not improvise an unfamiliar fix without recording the gap.
 ```
 Retrain candidates
 - skill: <closest tree path, or NEW under <parent path>>
+  domain: gameplay | physics_ai | performance | animation | audio | ui_accessibility | pipeline | architecture_saves | visual
+  project_profile: <profile ID or generic>
   failed: <check or behavior that failed, with the measured value>
   cause: <what was wrong>
   rule: <the concrete rule that fixed it>
   check: <how to test it, and a broken version that must fail>
   source: <page, paper or engine run that supports it, or "observed only">
 ```
+
+**Never regress verified work.** If a concept, grader or asset already passes, an unfamiliar change adds a narrower rule or a marked draft; it never rewrites, loosens or downgrades the verified rule or passing check. When in doubt, stop and report the gap.
+
+## Attached games
+Use the one or two focus areas from `.gdk_link.json` within the owning role's permissions (`git gdk sync` refreshes managed `gdk-*` pointers, and `git gdk recommend "<task>"` inspects available tools). Read the matching studio standards through `context.py --project-dir`. For UE5 C++ or multiplayer load `agents/roles/unreal-cpp-multiplayer.md`. Keep game evidence local in `GDK_INBOX.md`. Only the separate curator task harvests lessons.

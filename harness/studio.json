@@ -1,0 +1,38 @@
+{
+  "universal": [
+    "Read-only Git and project/level MCP check first. Plan, rank risks, get explicit approval. Preserve existing files and use a cheap approved mockup before production.",
+    "Inspect asset licenses. Free human-made assets and native tools only; no generated art, paid APIs or plugins. Follow docs/STUDIO_CHARTER.md. Sources: docs/ASSET_SOURCES.md (one at a time, record license, no packs).",
+    "Budget VRAM for the target. Prefer 1K–2K if suitable. Cap workers. Check motion across camera angles and lighting.",
+    "Keep lessons in GDK_INBOX.md. Scope findings, record evidence and unresolved risks, and never write to the hub during game work.",
+    "If no recorded concept covers how to do a task, record a new-skill candidate first: a `NEW under <parent path>` entry in the report or a scoped GDK_INBOX.md line, with `source: observed only` and no research required. Never loosen or downgrade a concept, grader or asset that already passes."
+  ],
+  "engines": {
+    "ue5": "Unreal 5 — verify EngineAssociation, Content Browser paths and MCP project identity. Use centimeters, collision channels and tested components. Never guess plugin availability.",
+    "godot": "Godot — verify the project.godot version, node paths, resource imports, physics layers, signals and scene ownership in the active scene.",
+    "unity": "Unity — read ProjectVersion.txt and package manifest. Verify prefab overrides, serialization, physics layers, assembly definitions and target player builds.",
+    "custom": "Custom — document numeric units, coordinate basis, fixed step, asset ABI, input ownership, save schema, render backend and the actual build and replay commands."
+  },
+  "styles": {
+    "unspecified": "Confirm the art direction with the project owner before style-specific work.",
+    "2d": "2D — lock PPU, extrude atlas borders 1–2 px, use nearest and camera snapping for pixels or tight meshes and premultiplied alpha for smooth edges. Y-sort, merge tile collision.",
+    "hd2d": "HD-2D — lock sprite PPU against world units. Correct flipped normal X, use masked depth, vertical billboards, ground bias and moving occlusion tests. Check TAA and foot contact.",
+    "3d": "3D — metric scale, positive baked transforms, simplified collision, tangent and UV seam checks. Test spring-arm obstruction or a dedicated FPS viewmodel depth pass.",
+    "voxel": "Voxel — lock cell size and chunk origin. Cull interior faces, merge exposed faces and collision, check winding, seams, light propagation and negative chunk coordinates."
+  },
+  "roles": {
+    "gameplay": "Map input to authoritative state transitions and test cancellation, pause and re-entry.",
+    "combat": "Time anticipation, hit, recovery, freeze, audio and camera response on one timeline.",
+    "physics": "Check swept contacts, traction, slopes, ledges, speed extremes and timestep stability.",
+    "ai": "Verify reachability, perception occlusion, replanning, path costs and recovery after blocking.",
+    "technical-art": "Inspect pivots, clipping, normals, mip padding, depth writes, masks and draw calls.",
+    "environment": "Audit scale, navigation, lighting leaks, sight lines, modular joins and traversal.",
+    "animation": "Check rig weights, planted feet, root motion, pose arcs, socket contacts and LOD transitions.",
+    "audio": "Check headroom, event timing, cue intelligibility, particles and alternate visual signals.",
+    "ui": "Check controller focus, contrast, color independence, scaling, captions and remapping.",
+    "narrative": "Validate quest transitions, prerequisites, localization, branch recovery and save reload.",
+    "systems": "Check economy invariants, versioned migrations, interrupted writes and rollback.",
+    "netcode": "Validate server authority, ownership, prediction, packet loss, reconnect and replication cost.",
+    "performance": "Measure frame percentiles, streaming stalls, overdraw, peak VRAM and CPU on target.",
+    "qa": "Require reproducible good and broken cases, build logs, versioned evidence and rollback steps."
+  }
+}

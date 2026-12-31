@@ -29,11 +29,28 @@ def headless(app,cmd):
  if app=='unreal' and not stem(cmd[0]).lower().startswith('unrealeditor-cmd'):raise AppBlocked(f'{stem(cmd[0])} opens a window; automated checks use UnrealEditor-Cmd or the open editor over MCP')
  own=[c.lower() for c in (cmd[:cmd.index('--')] if '--' in cmd else cmd)];need=[f for f in FLAGS[app] if not set(SAME.get(f,(f,)))&set(own)]
  return cmd+need if app=='unreal' else [cmd[0],*need,*cmd[1:]]
+def _win_processes():
+ import ctypes
+ from ctypes import wintypes
+ class PE32(ctypes.Structure):
+  _fields_=[('dwSize',wintypes.DWORD),('cntUsage',wintypes.DWORD),('th32ProcessID',wintypes.DWORD),('th32DefaultHeapID',ctypes.c_size_t),('th32ModuleID',wintypes.DWORD),('cntThreads',wintypes.DWORD),('th32ParentProcessID',wintypes.DWORD),('pcPriClassBase',ctypes.c_long),('dwFlags',wintypes.DWORD),('szExeFile',wintypes.WCHAR*260)]
+ k=ctypes.windll.kernel32;k.CreateToolhelp32Snapshot.restype=wintypes.HANDLE;h=k.CreateToolhelp32Snapshot(2,0)
+ if h in (None,-1,wintypes.HANDLE(-1).value):raise OSError('CreateToolhelp32Snapshot failed')
+ try:
+  e=PE32();e.dwSize=ctypes.sizeof(PE32);L=[]
+  if k.Process32FirstW(wintypes.HANDLE(h),ctypes.byref(e)):
+   while True:
+    L.append((e.szExeFile,int(e.th32ProcessID)))
+    if not k.Process32NextW(wintypes.HANDLE(h),ctypes.byref(e)):break
+  return L
+ finally:k.CloseHandle(wintypes.HANDLE(h))
 def processes():
  """(name, process id) of everything running. An unreadable list is an AppBlocked, never an empty list."""
  try:
   if os.name=='nt':
-   r=subprocess.run(['tasklist','/FO','CSV','/NH'],capture_output=True,text=True,errors='replace',timeout=20,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));L=[(x[0],int(x[1])) for x in csv.reader(io.StringIO(r.stdout)) if len(x)>1 and x[1].isdigit()]
+   try:L=_win_processes()
+   except OSError:
+    r=subprocess.run(['tasklist','/FO','CSV','/NH'],capture_output=True,text=True,errors='replace',timeout=20,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));L=[(x[0],int(x[1])) for x in csv.reader(io.StringIO(r.stdout)) if len(x)>1 and x[1].isdigit()]
   elif pathlib.Path('/proc/self/stat').exists():
    L=[]
    for p in pathlib.Path('/proc').glob('[0-9]*/stat'):

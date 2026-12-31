@@ -46,7 +46,7 @@ def stand(P,flat,eye,half,fill=.9):
  return look(hi)
 def render(path,OUT,px,samples,view,how):
  """Runs in Blender's Python."""
- import re,time,bpy
+ import re,time,bpy,_cycles
  from mathutils import Matrix,Vector
  bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;bpy.ops.import_scene.gltf(filepath=path);keep=[];sec={}
  for o in list(bpy.data.objects):
@@ -77,7 +77,7 @@ def render(path,OUT,px,samples,view,how):
   # soft boxes around the camera direction, large enough to show up as long highlights on metal and glass
   for (r,b,u),e,sz in (((-1.5,1.2,1.7),1.,1.7),((2.2,1.,.5),.3,2.2),((1.1,-1.7,1.5),.8,1.4),((-2.,-1.2,.9),.45,1.2)):
    l=bpy.data.lights.new('box','AREA');l.size=sz*R;l.energy=e*R*R*115;o=bpy.data.objects.new('box',l);s.collection.objects.link(o);o.location=mid+(side*r+flat*b+Vector((0,0,u)))*R*1.5;o.rotation_euler=(mid-o.location).to_track_quat('-Z','Y').to_euler();hidden.append(o)
- def shot(name,n,transform,denoise):s.cycles.samples=n;s.cycles.use_denoising=denoise;s.view_settings.view_transform=transform;s.view_settings.look='None';s.render.filepath=str(pathlib.Path(OUT)/f'{name}.png');t=time.time();bpy.ops.render.render(write_still=True);sec[name]=round(time.time()-t,1)
+ def shot(name,n,transform,denoise):s.cycles.samples=n;s.cycles.use_denoising=denoise and getattr(_cycles,'with_openimagedenoise',False);s.view_settings.view_transform=transform;s.view_settings.look='None';s.render.filepath=str(pathlib.Path(OUT)/f'{name}.png');t=time.time();bpy.ops.render.render(write_still=True);sec[name]=round(time.time()-t,1)
  outdoors() if how['human'] else indoors()
  # a brighter sky than ground gives metal something to reflect
  tc=N.new('ShaderNodeTexCoord');sp=N.new('ShaderNodeSeparateXYZ');mr=N.new('ShaderNodeMapRange');K.new(tc.outputs['Generated'],sp.inputs[0]);K.new(sp.outputs[2],mr.inputs[0]);mr.inputs[1].default_value=-.3;mr.inputs[2].default_value=.9;mr.inputs[3].default_value=.12;mr.inputs[4].default_value=.75;K.new(mr.outputs[0],bg.inputs[0])

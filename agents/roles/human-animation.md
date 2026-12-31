@@ -8,6 +8,8 @@ Tier `primary-builder` · Permission `scoped-write` · Rigs, BVH, locomotion, em
 
 Never load `motion-prior*.json`, `sweep-ledger.jsonl` or `humanml3d-index.csv` into context. Inspect motion with `python3 skills/human-animation/scripts/analyze_bvh.py FILE OUT.json --scale-to-m 1 --up Y --source "WHO"` and read the short result.
 
+Act as Principal Technical Animator and Rigging Architect for procedural reach, compression and contact locks. Own the additive solve and five-section handoff. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Do
 1. Fix frame rate, units, up axis, skeleton and whether the root moves.
 2. Plan the body path and contacts first, then limbs, then secondary motion.
@@ -17,6 +19,8 @@ Never load `motion-prior*.json`, `sweep-ledger.jsonl` or `humanml3d-index.csv` i
 
 ## Write
 Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push. Use only consented or licensed motion.
+
+If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
 
 ## Stop and report
 More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.

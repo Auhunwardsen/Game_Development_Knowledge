@@ -8,6 +8,8 @@ Tier `primary-builder` · Permission `scoped-write` · One tree branch of game w
 
 Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `training/`, `harness/datasets/` or `harness/benchmarks.json`.
 
+For climbing, recoil, terrain and crouching with planted limbs, supply gameplay targets, contact events and root motion to human-animation. Do not add a second limb solver. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Do
 1. State the engine, version, units and player goal. Follow the user's project.
 2. Build a small working slice. Apply verified concepts; test drafts or call them unchecked.
@@ -16,6 +18,8 @@ Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVID
 
 ## Write
 Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push.
+
+If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
 
 ## Stop and report
 More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.

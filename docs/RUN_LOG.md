@@ -1,6 +1,26 @@
 # Run log
 Newest first. One entry per rerun, including runs that found nothing.
 
+## 2026-12-28, game links and scoped learning
+- A private game inbox supplied one reusable hook-location rule. A separate Git directory passed. A redirect to shared hooks was rejected and its contents preserved. Harvesting again returned zero pending entries and project context loaded the rule.
+- Independent review caught stale hook paths, unrelated suite selection, cache traversal and incomplete final evidence. Added regression cases and kept five permission roles plus the Unreal overlay. The first cloud run failed the old five-file assertion. The updated role test and all ten gate checks passed locally.
+- No live game motion or clean engine build certified. Check permissions, inventory, target hardware and approval on each game.
+
+## 2026-12-28, independent review after merge
+- PR 17 passed 103 tests, nine gates and 11 live fixtures on run 52381487973. Exact ID choices resolved 90 concept and 86 reference lookups at interactive limits. Learned weights scored 26 of 28 versus 24 baseline. The comparison did not qualify for adoption.
+- An independent review found branch rollback, conflicting approval flags, worker queue and regression classification gaps. The follow-up tests cover these paths. All 198 drill suffixes map to a domain.
+- Remaining limits include optional software, engine testing and human review. Confirm the next scheduled run independently from manual dispatch.
+
+## 2026-12-28, milestone hooks and registry
+- Disposable Windows Git tests passed for ordinary work, checked milestones, final and release, preserved hooks, missing targets and a detached worker with a simulated doctor. WIP took 0.172 seconds in one run.
+- The registry checks installation separately from catalog status. Check local paths and runtime compatibility before relying on any tool. A version query cannot prove engine compatibility.
+- Review cloud CI for the complete gate and live fixture results. Real game approval remains separate.
+
+## 2026-12-28, twice-daily verification
+- Review branch 4c9a56e passed unit tests, gate and fresh practice on GitHub Actions run 52376837342. Nine generated exams and scene checks supplement the concept drills.
+- Two award studies informed original interaction tests. See docs/PRACTICE.md for sources and limits. No new rule promoted.
+- Next evidence needed includes UE 5.9 runtime results, device feedback and independent play review. The hosted runner lacks the editor and a project.
+
 ## 2026-12-28, world, level and battle area design (user request)
 - Twelve sources from developers and critics became `docs/WORLD_LEVEL_BATTLE_DESIGN.md`, and the user's template became `docs/ENVIRONMENT_BRIEF.md`. The sources were read through page summaries; most are experience, not studies.
 - Tree version 18, 5 more skills (13 in this version). Two have a check: `tools/battle_area.py` finds blocked attack paths and cameras in a layout, and fighters that do not separate in gray in a picture. Three about meaning stay drafts: the place's job in the fight, story in the place, hero props against clutter.

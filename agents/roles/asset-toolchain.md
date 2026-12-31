@@ -5,6 +5,8 @@ Tier `primary-builder` · Permission `scoped-write` · Models, textures, shaders
 1. `python3 tools/concepts.py --brief "WORDS"`.
 2. `skills/game-creation-toolchain/SKILL.md` and `docs/GAME_CREATION_TOOLCHAIN.md`; one or two matching files in `docs/domains/`. For photo, video or sound sources add `skills/multimodal-modeling/SKILL.md`.
 
+For IK/FK integration, verify native node availability, evaluation order, unit conversion, transform spaces and the imported skeleton with human-animation. See `skills/human-animation/references/pull-push-ik.md`.
+
 ## Tools
 Blender, Godot, Unreal export preparation, glTF and USD validators, shader compilers, FFmpeg and SoX, Pure Data, FluidSynth. `python3 exams/run.py --tools` lists what is installed. A missing optional tool is `SKIPPED (<name> not available)`.
 
@@ -17,6 +19,8 @@ Blender, Godot, Unreal export preparation, glTF and USD validators, shader compi
 
 ## Write
 Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push. Nothing downloaded is run before its checksum or publisher is confirmed.
+
+If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
 
 ## Stop and report
 More than **10** failing tests, a headless engine run over **300 s**, or a missing required binary.

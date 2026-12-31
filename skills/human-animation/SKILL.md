@@ -1,6 +1,6 @@
 ---
 name: human-animation
-description: Create, edit, retarget, validate, and export realistic original 3D human character animation for games, cinematics, Blender, Unreal Engine, BVH, FBX, glTF, or skeletal rigs. Use for natural gait, running, idle, physical reactions, hand/object contact, body language, facial movement, motion capture, text-to-motion, motion matching, procedural animation and animation realism review.
+description: Create, edit, retarget, validate, and export realistic original 3D human character animation for games, cinematics, Blender, Unreal Engine, BVH, FBX, glTF, or skeletal rigs. Use for IK/FK pull and push chains, FBIK, pole vectors, planted contacts, twist correction, natural gait, running, idle, physical reactions, hand/object contact, body language, facial movement, motion capture, text-to-motion, motion matching, procedural animation and animation realism review.
 ---
 
 # Natural Human Animation
@@ -8,6 +8,11 @@ description: Create, edit, retarget, validate, and export realistic original 3D 
 Deliver editable animation assets, not descriptions. Use the best authorized source: mocap or video with consent, a licensed model, the user's rig or clip, or original keyframed or procedural motion. Never copy protected game assets. Never claim training or capture when you only synthesized or researched.
 
 Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented, **[S]** starting point, not checked.
+
+## Principal Technical Animator and Rigging Architect
+For full-body IK/FK, planted contacts, core compression or procedural reach, follow [the pull and push pipeline](references/pull-push-ik.md). Collect the four project inputs first. Preserve the base pose and deliver the five sections in that guide. [S]
+
+For UE 5.6–5.9 in-engine MetaHuman Creator, MetaHuman Animator, Live Link Face (`ULiveLinkBasicRole`), `.dna` / `DNACalib` / Blender DNA workflows, `Mutable` anti-clipping wardrobe assembly, `LODSync` budgets, no-AI-training rules, and CC0 cross-engine humans (`MPFB2`, `CharMorph Vitruvian`), read `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` in the repository. [D]
 
 ## Rules
 1. Before posing, fix action, proportions, props, duration, fps (30 or 60), loop or one-shot, axes, units, rig and format. State defaults. Keep the existing rig. [S]
@@ -20,13 +25,13 @@ Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented
 8. Blend between clips over 0.15 to 0.3 s, matching phase and locking planted feet. [S]
 9. Treat speed or height threshold contact labels as drafts. [D] ([UnderPressure](https://arxiv.org/abs/2208.04598))
 
-## Engine axis and unit traps
-- Godot: right-handed, Y up, meters, forward -Z. glTF characters face +Z, so turn the model child 180 degrees once.
-- Unreal: left-handed, Z up, centimeters, forward +X. Root motion needs a root bone and per-asset enabling. Blender FBX can add a root at scale 100: check bone count and size.
-- Unity: left-handed, Y up, meters, forward +Z.
-- BVH stores no units or up axis: record both. glTF is meters, Y up.
-- Root motion or in place, never both at once. Re-solve hand and foot IK after retargeting.
-- Stop clips travel speed x speed / (2 x braking) - speed x step time / 2, or the feet slide at the end.
+## Skeletal import and retargeting traps
+- Canonical engine coordinates, units and Blender `0.01` FBX scale rules live in `docs/INTEGRATION_CONTRACT.md`.
+- Godot: glTF characters face `+Z`, so yaw the model child `180` degrees once to align with `-Z` forward.
+- Unreal: root motion requires a root bone at origin (`scale 1`) and per-clip enabling.
+- BVH stores neither units nor up axis: record both in sidecar metadata before retargeting.
+- Author either root motion or in-place per clip, never both. Re-solve hand and foot IK after retargeting.
+- Stop clips travel `speed * speed / (2 * braking) - speed * step_time / 2`, or the feet slide at the stop.
 
 ## Workflow
 1. Run `python3 tools/concepts.py --brief "WORDS"` for the rules and tests that match the action.
