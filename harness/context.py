@@ -263,10 +263,9 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
- header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md. Get mockup approval before production.','']
+ header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md.','']
  cards=[p.rsplit('/',1)[1][:-3] for p in paths if p.startswith('skills/creator-studio/')][:3]
- if cards:header+=['## Basics, read first',f"skills/creator-studio/references/: {', '.join(cards)}",'']
- header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
+ header+=['## Detailed guides',*([f"Basics first: skills/creator-studio/references/{{{','.join(cards)}}}.md"] if cards else []),*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]
