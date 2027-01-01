@@ -9,6 +9,7 @@ One short card per area. Read only the cards your task needs.
 
 | Workspace | Card |
 |---|---|
+| Any new object, body, hit | [real world](references/real-world.md), before the others |
 | Scene Builder, Model & Part Inspector, Image & Capture | [model](references/model.md) |
 | Skeleton Rig | [rig](references/rig.md) |
 | Clip Animator, Motion Capture | [animate](references/animate.md); then [human motion](references/human-motion.md) or [creatures](references/creatures.md) |
@@ -22,10 +23,10 @@ One short card per area. Read only the cards your task needs.
 | Asset Exchange, GUI Designer, Validate & Export | [ship](references/ship.md) |
 
 ## Every time
-1. **Reference.** Find real pictures or film of the thing and measure it. Write down size, proportion and timing.
+1. **Reference.** Find real pictures or film and measure them. Write down size, proportion, material, weight and timing.
 2. **Order.** Shape, rig, body motion, props, look, sound. Never cover a fault with a later step.
 3. **Gate.** Run the card's checks before the next step. One fail sends you back.
-4. **Look.** View front, side and game camera, still and at full speed. Contact and clipping checks alone have passed motion that people rejected at once.
+4. **Look.** View front, side and game camera, still and at full speed. Passing checks have hidden bad motion.
 5. **Show** a rough version and wait for approval before polishing.
 
 Tags: **[D]** documented in a linked source, **[T]** measured in this repository, **[S]** starting value, not proven.

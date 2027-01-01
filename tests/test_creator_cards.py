@@ -54,6 +54,7 @@ class CreatorCards(unittest.TestCase):
                           'abilities':('wizard casting a spell','hero transforms into a bear','shapeshifter attack','girl turns into a wolf'),
                           'loose-parts':('chain wrapped around an arm','long cape when running','braids swing'),
                           'camera':('camera for the boss fight','screen shake on hit'),
+                          'real-world':('glass bottle model','bronze bell sound','steel door texture'),
                           'human-motion':('old man sits down','woman waves')}.items():
             for q in asks:self.assertEqual(context.first_cards(q,[])[0],card,q)
         for q in ('sword swing sound','axe texture','man model'):self.assertEqual(context.first_cards(q,[]),[],q)

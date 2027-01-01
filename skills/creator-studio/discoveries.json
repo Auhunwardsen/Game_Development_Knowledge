@@ -46,6 +46,17 @@
     "loose-parts": "3f4aebb0ca64861a6784449b4810179ef57df4e6bd83206ae6ec733a67fecd71",
     "camera": "f2fbe39f5a0f46fa96763e8c4818acac05bfbc4c6a846dfe33168f20813a6b41"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "One material and weight sheet drives look, motion, hit and sound together",
+   "fault": "Parts were made separately, so weight, motion and sound did not belong to the same thing",
+   "seen_on": [],
+   "user_words": "make, design, function, motion, sound, mechanics, realism, the properties of the real world and how things work together",
+   "cards": {
+    "index": "e24dbf4a9de3a6d1ba675b862d439cbae80073b7666d7f4fe7afa4c12ffc4b91",
+    "real-world": "d62467db96af4c1dc06763affec8f08211f1ce542fc74a57dfaa9157f9ba7c22"
+   }
   }
  ]
 }
