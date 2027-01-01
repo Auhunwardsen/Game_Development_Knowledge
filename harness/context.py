@@ -133,6 +133,7 @@ def basics(skill):
  return next((BASICS[p] for p in reversed(skill.split('/')) if p in BASICS),[])
 
 TRIGGERS=[(cards,set(words(w))) for cards,w in (
+ (['body'],'anatomy muscle tissue finger thumb palm knuckle wrist elbow forearm shoulder knee'),
  (['abilities'],'magic spell fireball cast casting wizard mage summon ability power transform transformation shapeshift shapeshifter shapeshifting morph'),
  (['weapons','human-motion'],'weapon sword blade axe hammer mace club spear lance staff dagger knife whip flail bow archer arrow crossbow gun rifle pistol shield slash stab parry'),
  (['creatures'],'creature monster beast animal wolf dog cat horse bear dragon bird wing tail snake serpent fish spider insect quadruped paw golem giant robot mech machine'),
@@ -143,7 +144,7 @@ TRIGGERS=[(cards,set(words(w))) for cards,w in (
 NOT_MOTION=set(words('sound audio sfx model mesh sculpt texture material shader paint sprite palette icon ui menu level light rig export'))
 def first_cards(q,paths):
  """Up to three card names for a request. Words that name a weapon, creature, power, loose part or camera put their own card first, unless the request is about another craft."""
- w=set(words(q))|({'morph'} if re.search(r'\b(turn|chang)\w* into\b',q.lower()) else set());named=[c for cards,hit in TRIGGERS if w&hit and (cards==['real-world'] or not w&NOT_MOTION) for c in cards]
+ w=set(words(q))|({'morph'} if re.search(r'\b(turn|chang)\w* into\b',q.lower()) else set())|({'finger'} if re.search(r'\bhands?\b',q.lower()) else set());named=[c for cards,hit in TRIGGERS if w&hit and (cards in (['body'],['real-world']) or not w&NOT_MOTION) for c in cards]
  return list(dict.fromkeys(named+[p.rsplit('/',1)[1][:-3] for p in paths if p.startswith('skills/creator-studio/')]))[:3]
 
 def dossiers(skill):

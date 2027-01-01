@@ -74,6 +74,17 @@
     "audio": "92386c9f8a419f842b026d8a04726ad09f64647b4686c86d3ddd26ae0f6132de",
     "real-world": "e90d7407f9566eeb8173d88dc451f2225615acb400c48d03acfd25079845c28f"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Bone, muscle and skin decide the shape of a bend, hands are one continuous surface, and every finger joint bends only toward its pad",
+   "fault": "Fingers did not look joined to the palm, and a thumb went into the bow with both joints bent backward",
+   "seen_on": [],
+   "user_words": "horrible blending between shape/models that dont look unified like fingers to the palm of the hand and there is the thumb going into the bow and unnatural annatomy",
+   "cards": {
+    "index": "ef173602b95ccfc488623fd1363db0f18ba76f4a73168e69a8044a42310efd25",
+    "body": "ea703c1490c31cb9dc5703c40a9ab35c00e89285855c1b7e824e1874c5300f87"
+   }
   }
  ]
 }

@@ -9,8 +9,8 @@ One short card per area. Read only the cards your task needs.
 
 | Workspace | Card |
 |---|---|
-| Any new object, body, hit | [real world](references/real-world.md), before the others |
-| Scene Builder, Model & Part Inspector, Image & Capture | [model](references/model.md) |
+| Anything new | [real world](references/real-world.md), before the others |
+| Scene Builder, Model & Part Inspector, Image & Capture | [model](references/model.md); for people add [body](references/body.md) |
 | Skeleton Rig | [rig](references/rig.md) |
 | Clip Animator, Motion Capture | [animate](references/animate.md); then [human motion](references/human-motion.md) or [creatures](references/creatures.md) |
 | Anything held or moved | [props](references/props.md); to fight with it add [weapons](references/weapons.md) |
