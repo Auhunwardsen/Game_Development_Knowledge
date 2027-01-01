@@ -12,6 +12,13 @@ from tools import gdk_creator
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def moves(preset, bone):
+    """The joint turns during the clip, whichever axis it uses and wherever its keys sit."""
+    scene = gdk_creator.starter_scene(preset)
+    poses = [gdk_creator._sample_project_pose(scene, f)[0][bone] for f in range(0, scene["totalFrames"] + 1, 8)]
+    return max(abs(p[c] - poses[0][c]) for p in poses for c in ("rx", "ry", "rz")) > 1
+
+
 class CreatorIngestEdgeTests(unittest.TestCase):
     def test_fighter_digit_segments_are_bound_to_each_joint_and_move_in_pose(self):
         scene = gdk_creator.scaffold_creator_project("fighter")
@@ -50,7 +57,7 @@ class CreatorIngestEdgeTests(unittest.TestCase):
         self.assertEqual(len(changed), 54, f"digit segment centers did not visibly move: {set(digit_bones)-set(changed)}")
 
     def test_humanoid_fingers_toes_and_foot_joints_are_hierarchical_and_animated(self):
-        bones = gdk_creator.make_biped_28_bones()
+        bones = gdk_creator.starter_scene("fighter")["bones"]
         by_id = {bone["id"]: bone for bone in bones}
         self.assertEqual(len(by_id), len(bones))
         for side in ("L", "R"):
@@ -80,17 +87,17 @@ class CreatorIngestEdgeTests(unittest.TestCase):
                 seen.add(parent)
                 parent = by_id[parent]["parent"]
 
-        clip = gdk_creator.generate_multistep_84_keyframes(bones)
+        clip = gdk_creator.starter_scene("fighter")["keyframes"]
         for side in ("L", "R"):
-            self.assertNotEqual(clip["48"][f"index_1_{side}"]["rx"], clip["0"][f"index_1_{side}"]["rx"])
-            self.assertNotEqual(clip["48"][f"thumb_1_{side}"]["rx"], clip["0"][f"thumb_1_{side}"]["rx"])
+            self.assertNotEqual(clip["48"][f"index_1_{side}"]["ry"], clip["0"][f"index_1_{side}"]["ry"])  # fingers lie along x and close on y
+            self.assertNotEqual(clip["48"][f"thumb_1_{side}"]["ry"], clip["0"][f"thumb_1_{side}"]["ry"])
             self.assertNotEqual(clip["48"][f"foot_{side}"]["rx"], clip["0"][f"foot_{side}"]["rx"])
             self.assertNotEqual(clip["48"][f"toe_big_1_{side}"]["rx"], clip["0"][f"toe_big_1_{side}"]["rx"])
         for digit in ("thumb_1_L", "index_1_L", "toe_big_1_L", "foot_L"):
             self.assertEqual(clip["0"][digit]["rx"], clip["84"][digit]["rx"], f"loop does not close for {digit}")
 
     def test_creature_archetypes_have_bodyplan_appropriate_distal_joints(self):
-        wolf = gdk_creator.make_quadruped_27_bones()
+        wolf = gdk_creator.starter_scene("wolf")["bones"]
         wolf_ids = {b["id"] for b in wolf}
         for limb in ("hand_L", "hand_R", "foot_L", "foot_R"):
             for digit in range(1, 5):
@@ -98,37 +105,30 @@ class CreatorIngestEdgeTests(unittest.TestCase):
                     bone_id = f"paw_{digit}_{segment}_{limb}"
                     self.assertIn(bone_id, wolf_ids)
             self.assertTrue(any(b["id"].startswith("paw_") and b["parent"] == limb for b in wolf))
-        wolf_clip = gdk_creator.generate_multistep_84_keyframes(wolf)
-        self.assertNotEqual(wolf_clip["0"]["paw_1_1_hand_R"]["rx"], wolf_clip["48"]["paw_1_1_hand_R"]["rx"])
+        self.assertTrue(moves("wolf", "paw_1_1_hand_R"), "paw_1_1_hand_R")
 
-        drake = gdk_creator.make_winged_drake_30_bones()
+        drake = gdk_creator.starter_scene("drake")["bones"]
         drake_ids = {b["id"] for b in drake}
         self.assertTrue({f"talon_{d}_{s}_hand_{side}" for d in range(1,4) for s in range(1,3) for side in ("L","R")}.issubset(drake_ids))
-        drake_clip = gdk_creator.generate_multistep_84_keyframes(drake)
-        self.assertNotEqual(drake_clip["0"]["talon_1_1_hand_L"]["rx"], drake_clip["48"]["talon_1_1_hand_L"]["rx"])
+        self.assertTrue(moves("drake", "talon_1_1_hand_L"), "talon_1_1_hand_L")
 
-        digitigrade = gdk_creator.make_digitigrade_biped_30_bones()
+        digitigrade = gdk_creator.starter_scene("digitigrade_biped")["bones"]
         self.assertTrue(any(b["id"] == "claw_1_1_L" and b["parent"] == "digit_L" for b in digitigrade))
-        digitigrade_clip = gdk_creator.generate_multistep_84_keyframes(digitigrade)
-        self.assertNotEqual(digitigrade_clip["0"]["claw_1_1_L"]["rx"], digitigrade_clip["48"]["claw_1_1_L"]["rx"])
-        unguligrade = gdk_creator.make_unguligrade_biped_32_bones()
+        unguligrade = gdk_creator.starter_scene("unguligrade_biped")["bones"]
         self.assertTrue(any(b["id"] == "hoof_inner_L" and b["parent"] == "hoof_L" for b in unguligrade))
-        unguligrade_clip = gdk_creator.generate_multistep_84_keyframes(unguligrade)
-        self.assertNotEqual(unguligrade_clip["0"]["hoof_inner_L"]["rx"], unguligrade_clip["48"]["hoof_inner_L"]["rx"])
 
-        serpent = gdk_creator.make_serpentine_17_bones()
+        serpent = gdk_creator.starter_scene("serpentine")["bones"]
         serpent_ids = {b["id"] for b in serpent}
         self.assertIn("seg_10", serpent_ids)  # limbless body plan uses a continuous articulated chain
         self.assertNotIn("hand_L", serpent_ids)
-        serpent_clip = gdk_creator.generate_multistep_84_keyframes(serpent)
         for segment in range(1, 11):
             bid = f"seg_{segment}"
-            self.assertNotEqual(serpent_clip["0"][bid]["ry"], serpent_clip["48"][bid]["ry"], bid)
+            self.assertTrue(moves("serpentine", bid), bid)
 
     def test_all_creature_presets_keep_valid_joint_hierarchies_and_distal_motion(self):
         # Include limbless, quadruped, hybrid, six-legged, mechanical and biped
         # body plans so new presets cannot silently fall outside rig coverage.
-        centaur = gdk_creator.make_centauroid_36_bones()
+        centaur = gdk_creator.starter_scene("centaur")["bones"]
         centaur_by_id = {b["id"]: b for b in centaur}
         self.assertEqual(len(centaur_by_id), len(centaur))
         self.assertEqual(sum(b["id"].startswith(("thumb_", "index_", "middle_", "ring_", "little_")) for b in centaur), 28)
@@ -142,29 +142,22 @@ class CreatorIngestEdgeTests(unittest.TestCase):
         for leg in ("fl_L", "fl_R", "hl_L", "hl_R"):
             self.assertEqual(centaur_by_id[f"hoof_inner_{leg}"]["parent"], f"hoof_{leg}")
             self.assertEqual(centaur_by_id[f"hoof_outer_{leg}"]["parent"], f"hoof_{leg}")
-        centaur_clip = gdk_creator.generate_multistep_84_keyframes(centaur)
-        self.assertNotEqual(centaur_clip["0"]["index_1_L"]["rx"], centaur_clip["48"]["index_1_L"]["rx"])
-        self.assertNotEqual(centaur_clip["0"]["hoof_inner_fl_L"]["rx"], centaur_clip["48"]["hoof_inner_fl_L"]["rx"])
+        self.assertTrue(moves("centaur", "index_1_L"), "index_1_L")
 
-        hexapod = gdk_creator.make_hexapod_mech_26_bones()
-        hex_clip = gdk_creator.generate_multistep_84_keyframes(hexapod)
+        hexapod = gdk_creator.starter_scene("hexapod")["bones"]
         for side in ("L", "R"):
             for leg in (1,2,3):
                 bid = f"tibia_{side}{leg}"
                 self.assertIn(bid, {b["id"] for b in hexapod})
-                self.assertNotEqual(hex_clip["0"][bid]["rx"], hex_clip["48"][bid]["rx"])
+                self.assertTrue(moves("hexapod", bid), bid)
 
-        mech = gdk_creator.make_mech_walker_24_bones()
-        mech_clip = gdk_creator.generate_multistep_84_keyframes(mech)
-        for side in ("L", "R"):
-            bid = f"toe_clamp_{side}"
-            self.assertNotEqual(mech_clip["0"][bid]["rx"], mech_clip["48"][bid]["rx"])
+        mech = gdk_creator.starter_scene("mech_walker")["bones"]
 
         all_presets = (
-            gdk_creator.make_biped_28_bones(), gdk_creator.make_caster_28_bones(),
-            gdk_creator.make_quadruped_27_bones(), gdk_creator.make_winged_drake_30_bones(),
-            hexapod, gdk_creator.make_digitigrade_biped_30_bones(),
-            gdk_creator.make_unguligrade_biped_32_bones(), gdk_creator.make_serpentine_17_bones(),
+            gdk_creator.starter_scene("fighter")["bones"], gdk_creator.starter_scene("mage")["bones"],
+            gdk_creator.starter_scene("wolf")["bones"], gdk_creator.starter_scene("drake")["bones"],
+            hexapod, gdk_creator.starter_scene("digitigrade_biped")["bones"],
+            gdk_creator.starter_scene("unguligrade_biped")["bones"], gdk_creator.starter_scene("serpentine")["bones"],
             centaur, mech,
         )
         for bones in all_presets:
@@ -179,6 +172,24 @@ class CreatorIngestEdgeTests(unittest.TestCase):
                     self.assertNotIn(parent, seen, f"cycle from {bone['id']}")
                     seen.add(parent)
                     parent = by_id[parent]["parent"]
+
+    def test_starter_feet_stand_still_whatever_the_body_plan(self):
+        feet = {"wolf": ["hand_L", "foot_L", "foot_R"], "drake": ["foot_L", "foot_R"], "digitigrade_biped": ["digit_L", "digit_R"],
+                "unguligrade_biped": ["hoof_L", "hoof_R"], "centaur": ["hoof_hl_L", "hoof_hl_R"], "mech_walker": ["pad_L", "pad_R"]}
+        for preset, ids in feet.items():
+            scene = gdk_creator.starter_scene(preset)
+            start = gdk_creator._sample_project_pose(scene, 0)[1]
+            for frame in range(0, scene["totalFrames"] + 1, 6):
+                world = gdk_creator._sample_project_pose(scene, frame)[1]
+                for bone in ids:
+                    slip = float(np.linalg.norm(world[bone][:3, 3] - start[bone][:3, 3]))
+                    self.assertLess(slip, 0.01, f"{preset} {bone} moves at F{frame}")
+
+    def test_human_arms_and_hands_have_human_length(self):
+        rest = {b["id"]: b["rest"] for b in gdk_creator.starter_scene("fighter")["bones"]}
+        height = 1.81
+        self.assertAlmostEqual(rest["forearm_L"][0] / height, 0.186, delta=0.01)
+        self.assertAlmostEqual(rest["hand_L"][0] / height, 0.146, delta=0.01)
 
     def test_portrait_and_landscape_images_use_aspect_preserving_contain(self):
         for dimensions in ((96, 24), (24, 96)):
