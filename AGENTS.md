@@ -6,6 +6,10 @@
 
 **Handoff, always.** Read `HANDOFF.md` right after this file, and rewrite it before you stop, pause or run low on tokens: what is true now, the next step, what is blocked, what to watch out for. Rewrite only your own lines, drop finished ones and keep it under 4,000 bytes. Hub work uses the one in this folder, which is public. Game work uses the one in the game's folder, or in the folder that holds this checkout, and private details go only there (`python3 tools/handoff.py new DIR` starts one). Check with `python3 tools/handoff.py check [DIR]`. A read-only role reports its lines to whoever started it.
 
+**Skill cards, always.** Before you build or change anything in a game, read the matching one-page card in [Creator Studio basics](skills/creator-studio/SKILL.md). When the work proves a card wrong or finds something big that is missing, update that card the way its page says, in the same change.
+
+**One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them.
+
 **Versions.** For an attached game, honor its pinned engine and tool versions. For hub work use the newest stable release of every tool, unless a known bug makes it unusable for the job; then use the newest one that works and write down the bug. No previews or betas. **Hub Unreal reference target: 5.9.** For linked games report the actual version tested. For hub reference work, give answers for 5.9, name the version when a fact comes from an older one, and never call an Unreal result tested without a 5.9 run. Details: `docs/GAME_CREATION_TOOLCHAIN.md`.
 
 ## Instruction precedence

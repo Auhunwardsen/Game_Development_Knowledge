@@ -101,6 +101,7 @@ def pointers():
     guide = ('Use the trusted hub from `git config --local --get gameknowledge.hub`. '
              'Read its AGENTS.md and agents/ROUTING.md. Paths below are hub-relative. '
              'Run `git gdk catalog`, `git gdk brief "request"` (minimum-token dispatch), `git gdk locate "query"`, `git gdk inspect <file> --compact`, `git gdk studio`, `git gdk preflight --compact`, and `git gdk task "request" --maker NAME --compact` from the game. '
+             'Read HANDOFF.md in this game first if it exists, and rewrite it before you stop. '
              'Honor the project and approval rules. Never edit the hub. '
              'Only report completion after independent review and a successful `git gdk finish ID`.\n')
     for path in ('CLAUDE.md','GEMINI.md','.github/copilot-instructions.md'):

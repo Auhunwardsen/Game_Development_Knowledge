@@ -26,6 +26,15 @@ class Handoff(unittest.TestCase):
         self.assertEqual(h.check(ROOT), [])
         self.assertIn('HANDOFF.md', (ROOT/'AGENTS.md').read_text(encoding='utf-8')[:1400])
 
+    def test_every_tool_is_sent_to_the_one_rule_file(self):
+        rules = (ROOT/'AGENTS.md').read_text(encoding='utf-8')
+        for name in ('CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md', '.aider.conf.yml'):
+            text = (ROOT/name).read_text(encoding='utf-8')
+            self.assertIn('AGENTS.md', text)
+            self.assertLess(len(text), 200, name+' must stay a pointer')
+            self.assertIn(name, rules)
+        self.assertIn('skills/creator-studio/SKILL.md', rules[:2200])
+
     def test_new_file_passes_and_is_never_overwritten(self):
         self.assertEqual(h.check(self.dir), [])
         with self.assertRaises(FileExistsError):

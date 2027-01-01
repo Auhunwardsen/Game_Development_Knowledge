@@ -2,7 +2,7 @@
 From a fresh `git clone` or `git pull` to a working setup. Replace `<PATH_TO_REPO>` with the full path of this folder, written with `/`. Run commands from this folder unless a step says otherwise.
 
 ## 1. What loads by itself
-Agents that support `AGENTS.md` can load the hub rules directly. For a tool that only reads `CLAUDE.md`, import `@AGENTS.md` in its local instructions or explicitly ask it to read `AGENTS.md`.
+Most agents load `AGENTS.md` directly. One-line pointer files cover the tools that look for `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` or `.aider.conf.yml`. For any other tool, ask it to read `AGENTS.md` first.
 
 ## 2. Make it available from your game folders
 
