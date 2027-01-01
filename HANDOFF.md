@@ -1,17 +1,18 @@
 # Handoff
-Updated: 2027-01-01 06:25 UTC
+Updated: 2027-01-01 06:40 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
-- `main` holds PRs 40 (with 37), 39 and 38 once this file is there.
+- The owner paused all work on 2027-01-01. Start nothing until the owner says so.
+- `main` holds PRs 37 to 40 and the last skills update. 891 tests passed on PRs 38 to 40 together (22 skipped).
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload.
-- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). Read the matching card before you build. Change a card only for a recorded discovery.
+- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery.
 - This handoff is required reading and is checked by `tools/handoff.py`.
 
 ## Next
-- Starter model fixes (arm and finger length, attached legs, planted feet, real materials) are finished on `claude/starter-models-lwt0in` and need a pull request. A four-legged walk is being tested for the same branch; trot and run come after. Do not delete or rewrite that branch.
-- A practice archer is being matched to real body proportions in Creator Studio. Its media stay out of this repository.
+- Paused: `claude/starter-models-lwt0in`. 29546e7 holds the finished starter model fixes (arms, fingers, legs, planted feet, materials). 0f25ced holds an unfinished four-legged walk: test groups 0 and 2 were not finished, and the owner has not seen it. Trot and gallop are not started. Do not delete or rewrite that branch.
+- Paused: the practice archer, version 3.3, body reshaped to real proportions. Next: the flames, the wood chips, then face and hair. Its files stay out of this repository.
 - Pull `main` in the local checkout before opening new scenes.
 
 ## Blocked
