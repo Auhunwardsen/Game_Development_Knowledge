@@ -2938,12 +2938,14 @@ body.left-hidden #pipWrap { left: 16px; }
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
               <button class="anim-gen-btn" data-anim="idle">Idle Breathe</button>
               <button class="anim-gen-btn" data-anim="walk" title="Four legs get a walk worked out from their own length. Two legs get a human stride.">Walk</button>
+              <button class="anim-gen-btn" data-anim="trot" title="Four legs: opposite feet land together.">Trot</button>
+              <button class="anim-gen-btn" data-anim="run" title="Four legs: a wolf's gallop, with the back folding and opening.">Run</button>
               <button class="anim-gen-btn" data-anim="slash">Cleaver Slash</button>
               <button class="anim-gen-btn" data-anim="thrust">Pike Lunge</button>
               <button class="anim-gen-btn" data-anim="cast">Bell Cast</button>
               <button class="anim-gen-btn" data-anim="pounce">Wolf Pounce</button>
             </div>
-            <label style="display:flex;align-items:center;gap:6px;font-size:11px" title="Slow stalk to brisk walk, for four-legged bodies. Faster than this an animal trots.">Walk pace <input type="range" id="walkPace" min="0.5" max="1.4" step="0.05" value="1" style="flex:1"><span id="valWalkPace">100%</span></label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px" title="Slower or quicker within the same gait, for four-legged bodies.">Pace <input type="range" id="walkPace" min="0.5" max="1.4" step="0.05" value="1" style="flex:1"><span id="valWalkPace">100%</span></label>
             <div id="seqChainReadout" style="font-size:10px;color:var(--muted);line-height:1.35">Active: 5-Phase Multi-Step Sequence (84f)</div>
           </div>
         </div>
@@ -5394,21 +5396,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return STATE.bones.some(b => /^(coxa_L1|hock_L|fetlock_L|uleg_fl_L|seg_6|turret_pitch)$/.test(b.id));
   }
 
-  // A four-legged walk is solved from the legs (maths in tools/studio_ui/gait.js), not played from stored poses.
-  function walkOnFours(pace) {
-    const r = GDKGait.walk(feelScene(), { pace }); if (!r) return null;
-    STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
-    STATE.phases = [{ name: '1. WALK', start: 0, end: r.totalFrames, col: '#58a6ff' }];
+  // A four-legged walk, trot or run is solved from the legs (maths in tools/studio_ui/gait.js), not played from stored poses.
+  function goOnFours(gait, pace) {
+    const was = STATE.fps; if (gait !== 'walk') STATE.fps = Math.max(60, STATE.fps); // a running foot is down for a tenth of a second
+    const r = GDKGait.go(feelScene(), { gait, pace }); if (!r) { STATE.fps = was; return null; }
+    STATE.gait = gait; STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
+    STATE.phases = [{ name: '1. ' + gait.toUpperCase(), start: 0, end: r.totalFrames, col: '#58a6ff' }];
     STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: true, inPlace: true, groundSpeed: r.speed, strength: STATE.events.strength };
     STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 }));
     STATE.vfxEmitters = (STATE.vfxEmitters || []).filter(v => (v.startFrame ?? 0) < r.totalFrames); // effects of the move this clip replaces
     for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
-    const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Four-legged walk: ${r.seconds.toFixed(2)} s a stride, ${r.stride.toFixed(2)} m long. Move the character at ${r.speed.toFixed(2)} m/s in the engine. ${r.notes.join(' ')}`;
+    const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Four-legged ${gait}: ${r.seconds.toFixed(2)} s a stride, ${r.stride.toFixed(2)} m long. Move the character at ${r.speed.toFixed(2)} m/s in the engine. ${r.notes.join(' ')}`;
     return r;
   }
 
   function generateMotionClip(kind, appendChain) {
-    if (kind === 'walk' && !appendChain && walkOnFours(Number(document.getElementById('walkPace').value) || 1)) return;
+    if (/^(walk|trot|run)$/.test(kind) && !appendChain && goOnFours(kind, Number(document.getElementById('walkPace').value) || 1)) return;
+    if (/^(trot|run)$/.test(kind)) { toast('Trot and Run need four legs, and a clip of their own.'); return; }
     const subKf = buildClipKeyframesForBones(STATE.bones, kind, '');
     // Also include any appended multi-actor prefixes!
     const prefixes = Array.from(new Set(STATE.bones.map(b => (b.id.match(/^(a\d+)_/) || [])[1]).filter(Boolean)));
@@ -8717,7 +8721,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   });
 
   document.getElementById('walkPace').addEventListener('input', e => { document.getElementById('valWalkPace').textContent = Math.round(e.target.value * 100) + '%'; });
-  document.getElementById('walkPace').addEventListener('change', () => { if (STATE.events.inPlace && STATE.events.groundSpeed) document.querySelector('.anim-gen-btn[data-anim=walk]').click(); });
+  document.getElementById('walkPace').addEventListener('change', () => { if (STATE.events.inPlace && STATE.events.groundSpeed) document.querySelector(`.anim-gen-btn[data-anim=${STATE.gait || 'walk'}]`).click(); });
   document.querySelectorAll('.anim-gen-btn').forEach(b => {
     b.addEventListener('click', () => {
       snapshotUndo();
@@ -11097,7 +11101,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
     legs: () => GDKLegPlant.legs(feelScene()),
-    walk: pace => { snapshotUndo(); const r = walkOnFours(pace); syncAllUI(); return r; },
+    gait: (gait, pace) => { snapshotUndo(); const r = goOnFours(gait, pace); syncAllUI(); return r; },
     plant: () => plantFeet(),
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
