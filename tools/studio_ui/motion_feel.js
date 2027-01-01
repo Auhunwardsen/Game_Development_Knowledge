@@ -30,11 +30,14 @@ const GDKMotionFeel = (() => {
   const localRot = (w, b) => mm(tr(b.parent && w[b.parent] ? rot(w[b.parent]) : ID), rot(w[b.id]));
   const held = (scene, f, pad) => { const e = scene.events || {}; return (e.multiHits || []).concat([[e.hitStart, e.hitEnd]]).some(h => f >= h[0] - pad && f <= h[0] + (e.hitStop || 0) + pad); };
 
+  // Bones that only move free parts, such as a flame. A bone that also carries the body still counts as body.
+  const freeBones = scene => { const of = p => p.skinBones || [p.bone], body = new Set(scene.parts.filter(p => !p.free).flatMap(of)); return new Set(scene.parts.filter(p => p.free).flatMap(of).filter(b => !body.has(b))); };
+
   /* The action: the quickest hand, head, paw or weapon, the chain that drives it, and when each joint is fastest. */
   function action(scene, worlds) {
     const F = scene.totalFrames, by = {}, kids = new Set(); scene.bones.forEach(b => { by[b.id] = b; if (b.parent) kids.add(b.parent); });
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), fps = scene.fps;
-    const used = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
+    const used = freeBones(scene), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
     const up = id => { const c = []; for (let b = by[id]; b && !c.includes(b); b = by[b.parent]) c.unshift(b); return c; };
     const found = [];
     for (const b of scene.bones) { if (isLoose(b) || fine.test(b.id) || used.has(b.id) || /turret|wheel|recoil|piston/i.test(b.id)) continue; const c = up(b.id); if (c.length < 3 || c.some(x => pinned.has(x.id) || isLoose(x))) continue; let best = null;
@@ -58,13 +61,14 @@ const GDKMotionFeel = (() => {
 
   function check(scene, worlds, report) {
     const F = scene.totalFrames, fps = scene.fps, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''); if (F < 3) return null;
-    const solid = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
+    const solid = freeBones(scene), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
     if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
     if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
       for (const b of scene.bones) { if (solid.has(b.id)) continue; const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
         for (let f = 2; f < F; f++) if (s[f] > 8 * fps && s[f] > 300 && s[f] > 4 * Math.max(s[f-1], s[f+1]) && !held(scene, f, 1)) cut.set(f, [...(cut.get(f) || []), b.id]);
-        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
+        // Slow at one moment is also the turning point of an overshoot, so a dead stop has to stay still for a fifth of a second.
+        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && Math.max(...s.slice(f + soon, f + soon + Math.ceil(fps * 0.2))) < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }

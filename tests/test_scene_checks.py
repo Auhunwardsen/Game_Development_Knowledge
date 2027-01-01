@@ -33,6 +33,8 @@ const cases = k => ({
   sound_prop: [scene(k, two, chest), [], ['loose_part', 'clipping', 'below_ground']],
   loose_lid: [scene(k, two, [chest[0], ['Lid','lid',[0,0.5,0,1,0.12,1]]]), ['loose_part']],
   loose_but_free: [scene(k, two, [chest[0], ['Arrow','lid',[0,0.5,0,1,0.12,1], true]]), [], ['loose_part']],
+  grass_cards: [(() => { const s = scene(k, two, [chest[0], ['Chip','lid',[1.8,-0.9,0,0.1,0.1,0.1]]], () => [0,0,0], { world: f => { const w = scene(k, two, chest).world(f); w.lid[13] += k * (1 - f / 20); return w; } });
+    const q = x => [x,0,-1, x,0,1, x,0.9,1, x,0.9,-1].map(v => v * k); s.parts.push({ id: 'grass', name: 'Grass', bone: '', group: 'world', free: false, skinned: false, pos: new Float32Array([...q(1.2), ...q(1.8)]), idx: [0,1,2, 0,2,3, 4,5,6, 4,6,7] }); return s; })(), [], ['clipping']],
   sinks: [scene(k, two, chest, () => [0,0,0], { world: f => { const s = scene(k, two, chest).world(f); for (const b in s) s[b][13] -= 0.3 * k * f / 20; return s; } }), ['below_ground']],
   sound_arm: [scene(k, arm, armParts, turn('forearm_L', 1, -60)), [], ['loose_part', 'joint_backward', 'joint_sideways', 'joint_overfold', 'twist_not_bend']],
   arm_backward: [scene(k, arm, armParts, turn('forearm_L', 1, 60)), ['joint_backward']],
@@ -50,6 +52,9 @@ const cases = k => ({
     const s = scene(k, links, bits, (id, f) => { const e = pose(f)[id]; return [e.rx, e.ry, e.rz]; }, { totalFrames: 60, keyframes: kf }); s.bones.forEach(b => { b.loose = b.id === 'charm'; }); s.pose = pose; return s; };
   const swing = ry => Object.fromEntries(['low','mid','tip'].map(n => [n, { rx: 0, ry, rz: 0 }])), same = { 0: swing(0), 20: swing(-20), 30: swing(40), 60: swing(0) };
   const codes = async s => (await C.run(s)).issues.map(i => i.code), say = (name, ok) => out.push({ name, missed: ok ? [] : ['failed'], wrong: [] });
+  // Two joints snap open: one scene stops dead, the other swings a little past and comes back.
+  const snap = settle => scene(1, [['base',null,[0,1,0]], ['a','base',[0.3,0,0]], ['b','a',[0.3,0,0]]], [['A','a',[0,0,0,0.3,0.1,0.1]], ['B','b',[0,0,0,0.3,0.1,0.1]]], (id, f) => { if (id === 'base') return [0,0,0]; const t = f - 20; return [0, t <= 0 ? 0 : t < 4 ? 15 * t : 60 + (settle ? 6 * Math.sin((t - 4) * Math.PI / 8) * Math.exp(-(t - 4) / 40) : 0), 0]; }, { fps: 120, totalFrames: 80 });
+  say('a dead stop is caught', (await C.run(snap(false))).issues.some(i => i.code === 'no_settle')); say('an overshoot is not called a dead stop', !(await C.run(snap(true))).issues.some(i => i.code === 'no_settle'));
   for (const k of [0.05, 1, 12]) { const s = make(k, same), a = await codes(s); say('same-moment swing is caught x' + k, a.includes('no_momentum')); say('rigid charm is caught x' + k, a.includes('no_inertia'));
     const l = M.lead(s, 0.08), l2 = make(k, l.keyframes), d = M.drag(l2, 0.8), b = await codes(make(k, d.keyframes)); say('tools cure both x' + k, !b.includes('no_momentum') && !b.includes('no_inertia')); say('the tip keeps its frames x' + k, l.keyframes[30].tip.ry === 40);
     say('a second press adds nothing x' + k, M.lead(l2, 0.08).moved.length === 0); say('loose part stays finite x' + k, Object.values(d.keyframes).every(p => !p.charm || [p.charm.rx, p.charm.ry, p.charm.rz].every(v => Number.isFinite(v) && Math.abs(v) < 400))); }

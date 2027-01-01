@@ -2134,7 +2134,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_llvfv0nm","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_9gfbqncb","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -9733,11 +9733,14 @@ const GDKMotionFeel = (() => {
   const localRot = (w, b) => mm(tr(b.parent && w[b.parent] ? rot(w[b.parent]) : ID), rot(w[b.id]));
   const held = (scene, f, pad) => { const e = scene.events || {}; return (e.multiHits || []).concat([[e.hitStart, e.hitEnd]]).some(h => f >= h[0] - pad && f <= h[0] + (e.hitStop || 0) + pad); };
 
+  // Bones that only move free parts, such as a flame. A bone that also carries the body still counts as body.
+  const freeBones = scene => { const of = p => p.skinBones || [p.bone], body = new Set(scene.parts.filter(p => !p.free).flatMap(of)); return new Set(scene.parts.filter(p => p.free).flatMap(of).filter(b => !body.has(b))); };
+
   /* The action: the quickest hand, head, paw or weapon, the chain that drives it, and when each joint is fastest. */
   function action(scene, worlds) {
     const F = scene.totalFrames, by = {}, kids = new Set(); scene.bones.forEach(b => { by[b.id] = b; if (b.parent) kids.add(b.parent); });
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), fps = scene.fps;
-    const used = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
+    const used = freeBones(scene), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
     const up = id => { const c = []; for (let b = by[id]; b && !c.includes(b); b = by[b.parent]) c.unshift(b); return c; };
     const found = [];
     for (const b of scene.bones) { if (isLoose(b) || fine.test(b.id) || used.has(b.id) || /turret|wheel|recoil|piston/i.test(b.id)) continue; const c = up(b.id); if (c.length < 3 || c.some(x => pinned.has(x.id) || isLoose(x))) continue; let best = null;
@@ -9761,13 +9764,14 @@ const GDKMotionFeel = (() => {
 
   function check(scene, worlds, report) {
     const F = scene.totalFrames, fps = scene.fps, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''); if (F < 3) return null;
-    const solid = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
+    const solid = freeBones(scene), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
     if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
     if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
       for (const b of scene.bones) { if (solid.has(b.id)) continue; const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
         for (let f = 2; f < F; f++) if (s[f] > 8 * fps && s[f] > 300 && s[f] > 4 * Math.max(s[f-1], s[f+1]) && !held(scene, f, 1)) cut.set(f, [...(cut.get(f) || []), b.id]);
-        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
+        // Slow at one moment is also the turning point of an overshoot, so a dead stop has to stay still for a fifth of a second.
+        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && Math.max(...s.slice(f + soon, f + soon + Math.ceil(fps * 0.2))) < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
@@ -10226,7 +10230,12 @@ const GDKSceneChecks = (() => {
       for (let z=Math.floor((Math.min(t[0][2],t[1][2],t[2][2])-o[2])/c); z<=Math.floor((Math.max(t[0][2],t[1][2],t[2][2])-o[2])/c); z++) { const key=y*1024+z; let l=g.get(key); if(!l) g.set(key,l=[]); l.push(n); } });
     return s.cols = g;
   }
+  // Separate cards, such as grass or leaves, enclose nothing, yet a point between two of them has an odd number of crossings on both sides.
+  function cards(idx, pos) { const at = new Map(), id = [], n = new Map(); for (let i = 0; i < pos.length; i += 3) { const k = [0,1,2].map(j => Math.round(pos[i+j] * 1e5)).join(); if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+    for (let i = 0; i < idx.length; i += 3) for (const [a, b] of [[0,1],[1,2],[2,0]]) { const x = id[idx[i+a]], y = id[idx[i+b]]; if (x === y) continue; const k = x < y ? x + '_' + y : y + '_' + x; n.set(k, (n.get(k) || 0) + 1); }
+    let open = 0; for (const v of n.values()) if (v === 1) open++; return n.size > 0 && open > n.size / 2; }
   function inside(s, p) { // odd crossings both ways along x, so open cloth never counts as solid
+    if (s.cards) return false;
     for (let k=0;k<3;k++) if (p[k] <= s.mn[k] || p[k] >= s.mx[k]) return false;
     const c = s.size / 24, y = p[1] + s.size * 1.37e-6, z = p[2] + s.size * 2.11e-6, l = columns(s).get(Math.floor((y-s.mn[1])/c)*1024 + Math.floor((z-s.mn[2])/c)); if (!l) return false;
     let f = 0, b = 0;
@@ -10281,7 +10290,7 @@ const GDKSceneChecks = (() => {
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]);
     const unit = Math.max(0.02, opts.height || (ys.length > 1 ? Math.max(...ys) - Math.min(...ys, 0) : 0) || 1); // scales every tolerance
     const parts = scene.parts.filter(p => p.idx.length >= 3);
-    for (const p of parts) if (!p.skinned) p.shape = shape(p.pos, p.idx, unit);
+    for (const p of parts) if (!p.skinned) { p.shape = shape(p.pos, p.idx, unit); p.shape.cards = cards(p.idx, p.pos); }
     const worlds = []; for (let f = 0; f <= F; f++) worlds.push(scene.world(f));
 
     motion(scene, add, by, rest, worlds, F);

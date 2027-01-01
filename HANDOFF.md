@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-01 09:24 UTC
+Updated: 2027-01-01 09:55 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -13,12 +13,12 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
 
-Practice archer (v3.3 is built; its files stay out of this repository):
-1. Fix the 10 faults the Studio full check reports (flames, wood chips).
-2. Face and hair.
-3. Skill check, then a new video for the owner.
+Practice archer (v3.4 is a draft sent to the owner; its files stay out of this repository):
+1. Wait for the owner's word on the new face, hair, flames and skirt, then change what they name.
+2. The full audit with `tools/skill_gate.py` (857 skills) has not been done, so never call her finished.
+3. The full check still warns that the bow limbs stop dead at the shot. The string stops them, so it is right that they do. Teach the check that a string can stop a limb.
 
-Creator Studio (two pull requests to merge in order: PR 41 `claude/starter-models-lwt0in` with the starter fixes and the walk, then `claude/project-thread-lwt0in` with the shape check, the turnaround check, trot and run):
+Creator Studio (merge PR 41 `claude/starter-models-lwt0in`, then PR 44 `claude/project-thread-lwt0in`, which already holds PR 41 and PR 45):
 1. Before showing any asset, take the turnaround: `node tools/turnaround.js SCENE OUT.png --frames=0,24` and look at it. `--focus=hand_R` looks close. Stripes are the inside of a surface.
 2. Not built: six-legged and winged motion, a run that turns.
 
