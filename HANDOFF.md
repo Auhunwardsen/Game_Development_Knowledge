@@ -10,7 +10,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 - This handoff is required reading and is checked by `tools/handoff.py`.
 
 ## Next
-- Starter model fixes (arm and finger length, attached legs, planted feet, real materials) are finished and in a draft pull request from `claude/starter-models-lwt0in`. The same branch holds a four-legged walk that passes its checks but is paused before the owner's review; trot and run are not started.
+- Starter model fixes (arm and finger length, attached legs, planted feet, real materials) and a four-legged walk are in PR 41 (`claude/starter-models-lwt0in`), ready to merge. Next in the Studio: a shape check (part sizes against real bodies, bumps in skin), then trot and run.
 - A practice archer is being matched to real body proportions in Creator Studio. Its media stay out of this repository.
 - Pull `main` in the local checkout before opening new scenes.
 
