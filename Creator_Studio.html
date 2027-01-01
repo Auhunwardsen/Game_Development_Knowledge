@@ -2146,7 +2146,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_qahx3rbk","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_ar56sfvt","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -4698,7 +4698,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
   }
 
   // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
-  const surfaceView = gl ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
   // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
   const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
   const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
@@ -6612,7 +6612,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
         const uvAcc = accessors.length;
         accessors.push({ bufferView: uvBv, componentType: 5126, count: box.n, type: 'VEC2' });
         const idxAcc = accessors.length;
-        accessors.push({ bufferView: idxBv, componentType: box.idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: box.idx.length, type: 'SCALAR' });
+        { const idx = box.idx; accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' }); }
         const more = {}; for (const [name, arr, type] of [['TEXCOORD_1', box.uv1, 'VEC2'], ['TANGENT', box.tan, 'VEC4']]) if (arr) { accessors.push({ bufferView: pushChunk(arr, 34962), componentType: 5126, count: box.n, type }); more[name] = accessors.length - 1; }
 
         const meshIdx = meshes.length;

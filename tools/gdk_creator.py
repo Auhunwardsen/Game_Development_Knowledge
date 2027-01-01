@@ -5856,7 +5856,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
-  const surfaceView = gl ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
   // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
   const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
   const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
@@ -7770,7 +7770,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const uvAcc = accessors.length;
         accessors.push({ bufferView: uvBv, componentType: 5126, count: box.n, type: 'VEC2' });
         const idxAcc = accessors.length;
-        accessors.push({ bufferView: idxBv, componentType: box.idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: box.idx.length, type: 'SCALAR' });
+        { const idx = box.idx; accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' }); }
         const more = {}; for (const [name, arr, type] of [['TEXCOORD_1', box.uv1, 'VEC2'], ['TANGENT', box.tan, 'VEC4']]) if (arr) { accessors.push({ bufferView: pushChunk(arr, 34962), componentType: 5126, count: box.n, type }); more[name] = accessors.length - 1; }
 
         const meshIdx = meshes.length;
