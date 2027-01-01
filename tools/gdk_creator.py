@@ -9753,7 +9753,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
     };
     const savedSfx = Object.assign({}, STATE.sfx);
-    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) return GDKRealWorld.hit(own, rate, cue.gainDb ?? -3); }
+    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) return GDKRealWorld.hit(own, rate, cue.gainDb ?? -3, cue.frame); }
     Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
     const gen = synthesizeSfxSamples(rate);
     Object.assign(STATE.sfx, savedSfx);
