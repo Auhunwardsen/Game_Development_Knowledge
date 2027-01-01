@@ -43,7 +43,8 @@ def interp_rows(rows,n):
         for i,x in enumerate(q):
             k=min(len(t)-2,int(x*(len(t)-1))); h=t[k+1]-t[k]; s=(x-t[k])/h; m[i,c]=(2*s**3-3*s*s+1)*y[k]+(s**3-2*s*s+s)*h*d[k]+(-2*s**3+3*s*s)*y[k+1]+(s**3-s*s)*h*d[k+1]
     return m
-SK='#e0a27f'; TUN='#2f5a5c'; LEA='#6b4028'; CLO='#3a3f55'; RUST='#a8452f'; HAIR='#9a4a24'; BRZ='#b08a45'; YEW='#8a5430'
+LOOK=dict(dict(fit=0.,sleeve='short',hem=-.266,flare=1.,pleat=1.,tunic='#2f5a5c',legs='#3a3f55',trim=True),**json.loads(os.environ.get('LOOK','{}')))
+SK='#e0a27f'; TUN=LOOK['tunic']; LEA='#6b4028'; CLO=LOOK['legs']; RUST='#a8452f'; HAIR='#9a4a24'; BRZ='#b08a45'; YEW='#8a5430'
 # torso
 add('Tunic Body','chest',*loft(body_rings(interp_rows([(-.215,.112,.086,0,0),(-.13,.112,.088,0,.002),(-.04,.130,.100,0,.006),(.03,.142,.112,0,.014),(.09,.140,.100,0,.006),(.135,.108,.078,0,-.004),(.165,.062,.056,0,-.008)],20)),28,uvr=(2,2)),TUN,.9,slot=1)
 add('Tunic Hips','pelvis',*loft(body_rings(interp_rows([(-.10,.128,.084,0,-.002),(-.04,.134,.090,0,-.002),(.05,.118,.088,0,0),(.10,.100,.076,0,0),(.125,.090,.066,0,0)],14)),28,uvr=(2,1.4)),TUN,.9,slot=1)

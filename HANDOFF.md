@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-01 22:16 UTC
+Updated: 2027-01-01 23:30 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -14,17 +14,18 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
 
-Practice archer (v3.5; scripts in `examples/creator_studio/archer/`):
-1. Wait for the owner's word. Open fails: no detail levels, collision shapes, corrective shapes or Unreal import; one sound take.
+Practice archer (v3.6; scripts in `examples/creator_studio/archer/`):
+1. Six outfits wait for the owner's yes. Then build a clothing tool for any model. Long skirts still touch the bow.
+2. Open fails: no detail levels, collision or corrective shapes, Unreal import; one sound take.
 
 Creator Studio:
-1. Before showing any asset, take the turnaround: `node tools/turnaround.js SCENE OUT.png --frames=0,24` and look at it. `--focus=hand_R` looks close. Stripes are the inside of a surface.
+1. After every change run `node tools/check_360.js SCENE OUT_FOLDER` and look at its pictures. `tools/turnaround.js ... --focus=hand_R` looks close. Stripes are the inside of a surface.
 2. An opened `.glb` now keeps skin, pictures, frame rate and joint slides (`tx`). Cubic spline curves and pictures outside the file are only lightly covered.
 3. Not built: six-legged and winged motion, a run that turns.
 
-Asset tests: seven rough pieces built from the cards, scripts in `examples/creator_studio/card_tests/`. The Studio faults they found are fixed. Left in the pieces: inward faces on the right glove and on many stages of the wolf change, and a shirt that cuts 3 cm into the trousers.
+Asset tests: seven rough pieces built from the cards, scripts in `examples/creator_studio/card_tests/`. Left: inward faces on the right glove and on many stages of the wolf change, and a shirt that cuts 3 cm into the trousers.
 
-Last of all: the rest of the repository tidy-up (shorter AGENTS.md and COMMANDS.md, duplicate files), once the items above are in `main` and the owner has approved the plan. The archive step is done.
+Last of all: the rest of the repository tidy-up (shorter AGENTS.md and COMMANDS.md, duplicate files), once the owner has approved the plan.
 
 Everyone: pull `main` in the local checkout before opening new scenes.
 

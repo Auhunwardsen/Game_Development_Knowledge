@@ -26,7 +26,7 @@ One short card per area. Read only what you need.
 1. **Reference.** Measure real pictures or film. Note size, proportion, material, weight and timing.
 2. **Order.** Shape, rig, body motion, props, look, sound. Never hide a fault with a later step.
 3. **Gate.** Run the card's checks before the next step. A fail sends you back.
-4. **Look.** Take a full circle of pictures with every mesh in a bright, contrasting color, then play it at full speed. Checks miss faults.
+4. **Look.** After every change, circle the model in bright, contrasting colors through its most different poses, then play it at full speed. Checks miss faults.
 5. **Show** a rough version and wait for approval before polishing.
 6. **Save** a workflow that gave a good result in [saved workflows](../../docs/SAVED_WORKFLOWS.md). Look there first.
 

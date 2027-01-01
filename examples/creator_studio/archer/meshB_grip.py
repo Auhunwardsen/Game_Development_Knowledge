@@ -10,7 +10,7 @@ QB=A([0,.915-.015,0]); qb=lambda w:w-QB
 y=-qAx; qx=unit(np.cross([0,0,1.],y)); qz=np.cross(qx,y)
 add('Hip Quiver','pelvis',*loft([(qb(qMouth+qAx*a),qx*r,qz*r*.86) for a,r in ((.60,.030),(.595,.040),(.58,.044),(.30,.050),(.05,.055),(.0,.057),(.0,.050),(.06,.047),(.30,.044),(.57,.038))],24,caps=True,uvr=(2,3)),LEA,.75,slot=2)
 for a in (.02,.28,.54): add(f'Quiver Band {a}','pelvis',*loft([(qb(qMouth+qAx*(a+d)),qx*r,qz*r*.86) for d,r in ((0,.0575-.022*a),(.018,.0572-.022*a))],24),BRZ,.5,.5)
-add('Quiver Hanger','pelvis',*loft([(p,A([0,.012,0]),A([.004,0,0])) for p in (A([-.120,.075,.01]),A([-.150,.060,.015]),qb(qMouth+qAx*.05+A([.050,0,0])))],8),LEA,.75,slot=2)
+add('Quiver Hanger','pelvis',*loft([(p,A([0,.012,0]),A([.004,0,0])) for p in (A([-.1345,.100,.012]),A([-.1385,.064,.016]),A([-.1560,.030,.024]),A([-.1860,-.020,.042]),qb(qMouth+qAx*.035+A([.0565,0,0])))],8),LEA,.75,slot=2)
 SH_L=AL-.06
 def vane():
     P=[];I=[]; e=[(0,.004),(.012,.0135),(.03,.0175),(.055,.0165),(.085,.010),(.098,.004)]

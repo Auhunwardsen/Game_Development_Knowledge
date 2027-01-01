@@ -3416,7 +3416,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <b style="font-size:12px">Turnaround check</b>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
-                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the hit and the poses that differ most.">
                 <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
                 <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
                 <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
@@ -6070,16 +6070,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
     if (!parts.length) throw Error('there is nothing to look at');
     angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
-    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const list = [...new Set((frames && frames.length ? frames : [E.hitStart ?? 0, ...(last ? GDKLookAround.poses(Array.from({ length: last + 1 }, (_, f) => evaluateArmatureWorld(sampleBonePoseAtFrame(f))), STATE.bones, 4) : [0])]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
     const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
     const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
     if (bone && own.length) { // a hand brings its fingers, but not the long thing it holds
       const w = evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), from = id => { for (let b = id, i = 0; b && i < 99; i++) { if (b === bone.id) return true; b = (STATE.bones.find(x => x.id === b) || {}).parent; } return false; }, b = own.map(p => T.box(T.posed(p, w))), mid = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2), size0 = Math.max(...b.map(x => Math.hypot(...[0, 1, 2].map(k => x.hi[k] - x.lo[k])))) / 2;
       for (const p of parts) if (!own.includes(p) && !p.skinned && from(p.bone)) { const x = T.box(T.posed(p, w)); if (Math.hypot(...[0, 1, 2].map(k => Math.max(Math.abs(x.lo[k] - mid[k]), Math.abs(x.hi[k] - mid[k])))) < size0 * 2.5) own.push(p); } }
     const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    // Something that flies off, such as an arrow, must not make the model tiny: it does not count for the framing.
+    const gone = new Set(); if (!low && !everything) {
+      const seen = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), at = subject.map(p => { const b = T.box(T.posed(p, w)); return [0, 1, 2].map(k => (b.lo[k] + b.hi[k]) / 2); }), mid = [0, 1, 2].map(k => at.map(c => c[k]).sort((a, b) => a - b)[at.length >> 1]); return at.map(c => Math.hypot(...c.map((v, k) => v - mid[k]))); });
+      const near = Math.min(...seen.map(d => Math.max(...d))); subject.forEach((p, i) => { if (seen.some(d => d[i] > near * 2.5)) gone.add(p); }); }
     const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
       let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
-      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      const mine = own.length || !bone ? (low ? subject : subject.filter(p => !gone.has(p))) : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
       for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
       return { f, c, r: Math.max(r, 0.02), all }; });
     const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
@@ -7507,7 +7511,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const box = document.getElementById('gateReportList');
     if (box) {
       box.innerHTML = issues.map(it =>
-        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}</div>`
+        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}${it.pair ? ` <button data-fine="${escText(JSON.stringify(it.pair))}" title="These two parts belong together, such as a strap on a shirt. Saved with the project.">Meant to touch</button>` : ''}</div>`
       ).join('');
     }
     return issues;
@@ -8015,7 +8019,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
-      lightTurn: STATE.lightTurn || 0,
+      lightTurn: STATE.lightTurn || 0, meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -8079,7 +8083,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
-    STATE.lightTurn = Number(d.lightTurn) || 0;
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -9376,7 +9380,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (it.dataset.part) { STATE.selMeshId = it.dataset.part; focusObjectInViewport(STATE.objects.find(o => o.id === it.dataset.part)); }
     syncAllUI();
   };
-  document.getElementById('gateReportList').addEventListener('click', showGateItem);
+  document.getElementById('gateReportList').addEventListener('click', e => { const pair = e.target.dataset && e.target.dataset.fine; if (!pair) return showGateItem(e);
+    const [a, b] = JSON.parse(pair); snapshotUndo(); creatorScene.meantToTouch(a, b); if (sceneReport) { sceneReport.issues = sceneReport.issues.filter(i => !(i.pair && i.pair.join('|') === a + '|' + b)); sceneReport.clean = !sceneReport.issues.some(i => i.tier !== 'NOTE'); } runGdkGateAudit(); });
   document.getElementById('gateReportList').addEventListener('keydown', showGateItem);
   document.getElementById('chkFreePart').addEventListener('change', e => {
     const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return;
@@ -11371,7 +11376,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, strands: !!o.strands, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11440,6 +11445,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     feel: applyFeel,
     blend: applyBlend,
     feelOrder,
+    lookAround: opts => { const worlds = []; for (let f = 0; f <= STATE.totalFrames; f++) worlds.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f))); return GDKLookAround.run(sceneParts(), worlds, STATE.bones, { fine: STATE.meantToTouch, fps: STATE.fps, ...opts }).then(r => ({ ...r, lines: GDKLookAround.lines(r) })); },
+    meantToTouch: (a, b) => { const k = [a, b].sort().join('|'); STATE.meantToTouch = (STATE.meantToTouch || []).filter(p => [...p].sort().join('|') !== k).concat([[a, b]]); return STATE.meantToTouch; },
     checks: opts => runSceneChecks(opts)
   };
 
@@ -11524,6 +11531,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
       rest: restWorld, world: window.creatorScene.world },
       Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
+    // Then once around the model, from every side, in its most different poses.
+    checksRunning = checksRunning.then(async report => { const look = await creatorScene.lookAround({ angles: 8, poses: 6, size: 420, onProgress: (n, all) => { if (line) line.textContent = `Looking all the way around, pose ${n} of ${all}...`; } });
+      for (const l of look.lines) report.issues.push({ tier: 'WARN', code: l.pair ? 'shows_through' : l.text.includes('points up') ? 'hangs_up' : 'cloth_air', text: l.text, frame: l.frame, parts: l.ids, pair: l.pair }); report.around = look.pictures; report.clean = !report.issues.some(i => i.tier !== 'NOTE'); return report; });
     try { sceneReport = Object.assign(await checksRunning, { sig }); } finally { checksRunning = null; }
     runGdkGateAudit();
     return sceneReport;
@@ -11644,7 +11654,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
         .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
