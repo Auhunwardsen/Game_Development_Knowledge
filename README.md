@@ -41,10 +41,6 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 
 **What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model, and tool discovery never auto-downloads or auto-installs programs. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
 
-## Studio V20
-
-The nine-room Studio includes a shared Project workspace with bounded metadata recovery, asset dependencies, adaptive device quality, and native preflight. It also includes a Production Center with workspace settings, directional skeletal rotation export, an eight-cue Foley mixer, and scoped delivery evidence. The model room adds an on-demand GPU factor-material preview. Offline conversion, native rendering, performance evidence and remaining limits are documented in [Studio V20](docs/STUDIO_V20.md).
-
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
 2. Read the one-page cards for what you are making in [Creator Studio basics](skills/creator-studio/SKILL.md), then ask for only what you need: `python3 tools/concepts.py --brief "vehicles"`, `python3 tools/search_knowledge.py "physics timestep"`, or `python3 harness/doctor.py --recommend "<task>"` (reports installed and optional free tools from the 88-entry `harness/toolbox.json` registry with `auto_install: false`).
@@ -146,24 +142,5 @@ tools/run_auto_loop.sh --agent codex --runs 25          # or claude, gemini
 - **Training on a source and redistributing it are separate permissions.** Neither follows from a page being public. See [docs/RESEARCH_AND_TRAINING.md](docs/RESEARCH_AND_TRAINING.md).
 - Never commit secrets, personal data, or recordings of people without consent.
 
-### Studio Asset Exchange
-
-The existing Studio Hub now includes a seventh room for curated resource discovery, local multi-format imports, original-file export, raster conversion, PCM WAV export and rights-aware inventory metadata. See [Studio Asset Exchange](docs/STUDIO_EXCHANGE.md).
-
-### Workspace v2: GUI design and motion
-The Studio Hub now has a grouped sidebar, visual GUI Designer (menu/HUD/inventory/settings) and Motion Capture room. An actual CC0 video-derived feature-track sample is included; optional pose inference uses a local verified MediaPipe model. See [Workspace v2](docs/STUDIO_WORKSPACE_V2.md).
-
-### Skeletal alignment and capture compliance (Studio V3)
-Open **Motion Capture → Skeletal alignment**. Inspect original vs repaired skeleton, correct named joints, import target bone proportions, mark calibrated foot contacts, and recheck before positional glTF export. See [Skeletal alignment](docs/SKELETAL_ALIGNMENT.md) for the profile and its limitations.
-
-### Studio visual interface (V4)
-The refreshed Studio shell keeps all nine rooms, with a sticky toolbar, workspace quick search (Ctrl/Cmd+K), a collapsible navigation rail and compact/comfortable spacing. See [Studio interface V4](docs/STUDIO_INTERFACE_V4.md).
-
-### Studio integrated asset trial (V5)
-The V5 patch guard stages and validates supported edits before applying them, rejects unsafe paths and invalid parameters, and reports deferred recipe work separately. The attached trial package includes an isolated CC0-textured crate, video-feature-inspired positional motion, tuned SFX, a native Godot scene, and independent reviewer reports. See [integrated trial](docs/STUDIO_INTEGRATION_TRIAL.md).
-
-### Contextual audio and foley matching (V6)
-Sound & Mix now includes Sound-to-Event Match to reject incompatible physical actions, surfaces, modes, duration and provenance. A real CC0 crate-drag recording was measured and aligned to the V5 prop trial; human audition remains pending. See [audio match workflow and research](docs/STUDIO_AUDIO_MATCH_V6.md).
-
 ### Creator Studio
-Open [Creator_Studio.html](Creator_Studio.html) offline. One shared dashboard groups model creation, image capture, rigs, animation, VFX, sprites, audio, validation/export, asset exchange, GUI, motion capture, narrative and level workspaces. The GDK Creator and regular Studio engines are packaged as workspace modules under `studio/modules/` and use one shared navigation bar. See [Creator Studio build instructions](COMMANDS.md#creator-studio).
+This is the only current Studio. Open [Creator_Studio.html](Creator_Studio.html) offline. One shared dashboard groups model creation, image capture, rigs, animation, VFX, sprites, audio, validation/export, asset exchange, GUI, motion capture, narrative and level workspaces. The GDK Creator and regular Studio engines are packaged as workspace modules under `studio/modules/` and use one shared navigation bar. See [Creator Studio build instructions](COMMANDS.md#creator-studio), [asset exchange](docs/STUDIO_EXCHANGE.md) and [skeletal alignment](docs/SKELETAL_ALIGNMENT.md). Older Studios are in the [archive](archive/README.md).

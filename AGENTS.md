@@ -4,9 +4,11 @@
 
 **Start here:** pick your role in [agents/ROUTING.md](agents/ROUTING.md), read that one role file, then do the task. These rules work the same for every model, vendor and tool.
 
-**Handoff, always.** Read `HANDOFF.md` right after this file, and rewrite it before you stop, pause or run low on tokens: what is true now, the next step, what is blocked, what to watch out for. Rewrite only your own lines, drop finished ones and keep it under 4,000 bytes. Hub work uses the one in this folder, which is public. Game work uses the one in the game's folder, or in the folder that holds this checkout, and private details go only there (`python3 tools/handoff.py new DIR` starts one). Check with `python3 tools/handoff.py check [DIR]`. A read-only role reports its lines to whoever started it.
+**Handoff, always.** Read `HANDOFF.md` right after this file, and rewrite it before you stop, pause or run low on tokens: what is true now, the next step, what is blocked, what to watch out for. Rewrite only your own lines, drop finished ones and keep it under 4,000 bytes. Hub work uses the one in this folder, which is public. Game work uses the one in the game's folder, or in the folder that holds this checkout, and private details go only there (`python3 tools/handoff.py new DIR` starts one). Check with `python3 tools/handoff.py check [DIR]`. A read-only role reports its lines to whoever started it. After a usage limit, do not resume on a timer: wait until the user asks.
 
 **Skill cards, always.** Before you build or change anything in a game, read the matching one-page card in [Creator Studio basics](skills/creator-studio/SKILL.md). When the work proves a card wrong or finds something big that is missing, update that card the way its page says, in the same change.
+
+**Current versions only.** `Creator_Studio.html` is the one Studio. Old Studios, version notes and trials are in `archive/`: do not read or use them unless the user asks. When a new version replaces something, move the old one there in the same change.
 
 **One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them.
 

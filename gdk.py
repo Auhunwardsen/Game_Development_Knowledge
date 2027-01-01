@@ -322,14 +322,28 @@ def format_brief(info):
     return '\n'.join(lines)
 
 
+def tool_command(name, args):
+    """Script and arguments for a passthrough tool. Opening a Studio always opens the one current Creator Studio."""
+    script, prefix = PASSTHROUGH_TOOLS[name]
+    flags = {a.split('=')[0] for a in args if a.startswith('--')}
+    if (name == 'studio' and '--apply-patch' not in flags
+            or name == 'creator' and flags <= {'--out', '--project-dir', '--title'}) and not {'--help', '-h'} & set(args):
+        args = list(args)
+        for flag, value in (('--project-dir', '.'), ('--out', 'Creator_Studio.html')):
+            if flag not in flags:
+                args += [flag, value]
+        return 'tools/build_creator_studio.py', args
+    return script, [*prefix, *args]
+
+
 def main():
     for stream in (sys.stdout,sys.stderr):
         if hasattr(stream,'reconfigure'):
             stream.reconfigure(encoding='utf8',errors='replace')
     if len(sys.argv) > 1 and sys.argv[1] in PASSTHROUGH_TOOLS:
-        rel_script, prefix = PASSTHROUGH_TOOLS[sys.argv[1]]
+        rel_script, args = tool_command(sys.argv[1], sys.argv[2:])
         script = s.ROOT / rel_script
-        proc = subprocess.run([sys.executable, '-B', str(script), *prefix, *sys.argv[2:]])
+        proc = subprocess.run([sys.executable, '-B', str(script), *args])
         raise SystemExit(proc.returncode)
     p=argparse.ArgumentParser(description=__doc__)
     commands=p.add_subparsers(dest='action',required=True)
@@ -359,8 +373,8 @@ def main():
     brief_cmd.add_argument('--project-dir',default='.')
     brief_cmd.add_argument('--roles',nargs='+',choices=HINTS)
     brief_cmd.add_argument('--json',action='store_true')
-    commands.add_parser('creator',help='Launch self-made offline 3D Modeler, Skeletal Rig/IK Animator, Pixel-PBR Painter & Foley DCC Studio or --compile .gdk_creator.json to .glb/.json/.png/.wav')
-    commands.add_parser('studio',help='Launch 10-room offline HTML5 Studio Hub (Asset Exchange, GUI Designer, Motion Capture, Narrative included) (Animation, 3D Sub-Parts, Sound/Mix, Sprite/Palette, Lighting/VFX, Level/Arena) or --apply-patch')
+    commands.add_parser('creator',help='Headless Creator Studio tools: --scaffold, --compile, --classify and --ingest-*. Without them it builds the same Studio as studio')
+    commands.add_parser('studio',help='Build the one current Creator Studio for this game, or --apply-patch studio_patch.json')
     commands.add_parser('locate',help='Fast low-token multi-modal project asset locator (models, audio, textures, animations, code)')
     commands.add_parser('inspect',help='Fine-tuning inspector for .wav audio (+anim sync & --autofix), .glb 3D sub-mesh hotspots, .png/.jpg textures, and .json clips')
     commands.add_parser('forensics',help='Multi-archetype, multi-style action & animation forensics (--scaffold, --autofix, --compact, --html)')

@@ -46,7 +46,7 @@ git gdk locate "bell" --compact
 git gdk inspect ArtSource/Audio/S_Hit.wav --sync-clip trace.json --sync-event contact --autofix S_Hit_tuned.wav --plot S_Hit_card.png --compact
 git gdk inspect ArtSource/Models/hero.glb --compact
 git gdk inspect ArtSource/Textures/T_Hero_N.png --kind normal --compact
-git gdk creator --out GDK_Creator_Studio.html
+git gdk studio --out Creator_Studio.html   # the one current Studio, with this game's models
 git gdk creator --classify humanoid_biped --leg-anatomy unguligrade --topology-style modular --software ue5 --compact
 git gdk creator --scaffold centaur --topology-style modular --out centaur.gdk_creator.json --compact
 git gdk creator --compile centaur.gdk_creator.json --out-dir proofs --validate --compact
@@ -54,9 +54,6 @@ git gdk creator --ingest-image concept.png --image-mode relief_3d --bind-bone we
 git gdk creator --ingest-video ref_frames --target-rig fighter --out-dir proofs --validate --compact
 git gdk creator --ingest-audio raw_hit.wav --bind-bone weapon_R --trigger-frame 47 --out-dir proofs --validate --compact
 git gdk creator --fetch-url "https://example.com/ref.png" --ingest-image fetched_asset --image-mode inflated_3d --out-dir proofs --validate --compact
-git gdk studio --studio all --out gdk_studio.html
-# Asset Exchange is the default; see docs/STUDIO_EXCHANGE.md
-git gdk studio --studio exchange --out gdk_studio.html
 git gdk studio --apply-patch studio_patch.json --compact
 git gdk forensics --scaffold projectile_spawn --motion-style stepped_hd2d_anime --out trace.json --compact
 git gdk forensics trace.json --autofix trace_fixed.json --html trace_scrubber.html --compact
@@ -235,68 +232,20 @@ python harness/gate.py
 
 Commit only reviewed hub files. With explicit publishing authorization, the curator runs `python harness/sync.py review` to push the clean curator branch for a PR. The separate [retraining workflow](agents/roles/retrain-curator.md) uses `finish "commit message"` and can advance learned/latest. Never push directly to main.
 
-### Workspace v2
+### Motion capture, audio and asset file tools
 
-```sh
-git gdk studio --studio designer --out gdk_studio.html
-git gdk studio --studio motion --out gdk_studio.html
+```bash
 python tools/motion_extract.py INPUT --out clip.json --source SOURCE --license LICENSE --rights-confirmed
-```
-See [Workspace v2](docs/STUDIO_WORKSPACE_V2.md) for limits and metadata.
-
-### Skeletal compliance checks
-```bash
-python -m unittest discover -s tests -p 'test_studio_skeleton.py' -v
-```
-In the Studio Motion Capture room, use the Skeletal alignment panel for import, repair, manual edits and audit/export. See `docs/SKELETAL_ALIGNMENT.md`.
-
-### Studio interface regression
-```bash
-python -m unittest discover -s tests -p 'test_studio_interface.py' -v
-```
-Open the standalone Studio UI. Use Ctrl/Cmd+K for quick workspace search and Navigation to restore/hide the sidebar. The optional browser smoke requires Playwright and an installed Chromium executable.
-
-### Studio integration and corruption regressions (V5)
-```bash
-python -m unittest discover -s tests -p 'test_studio*.py' -v
-```
-If using the V5 bundled trial, open its sibling `trial_bundle/project.godot` in Godot 4.8 or run `godot --headless --path trial_bundle --script check.gd` from the archive root. The trial scene is intentionally isolated. See `docs/STUDIO_INTEGRATION_TRIAL.md`.
-
-### Audio context and measurements
-```bash
 python tools/audio_foley_trial.py LOCAL_PCM_WAV
-python -m unittest discover -s tests -p 'test_studio_audio_match.py' -v
-```
-Use the Sound-to-Event Match panel for event/reference comparisons, local audition, and export. The V6 sibling `audio_trial/runtime` includes the native crate demo.
-
-### Studio production center (V12)
-
-Open Asset Exchange → Production Center; workspace preferences, audited direction rotations, layered Foley render, evidence report. Open the existing model room for the additional on-demand GPU material preview (factor-only, not textured PBR). All nine prior rooms and controls are unchanged.
-
-```bash
-python tools/studio_delivery.py prop.glb prop.gltf
-python tools/studio_delivery.py prop.gltf exported.glb
-python tools/studio_delivery.py cue.wav cue.flac
-python tools/studio_delivery.py texture.png texture.webp
-python -m unittest tests.test_studio_production
-```
-The converter rejects existing destination files, unsupported/external buffer formats, alpha loss to JPEG, and invalid output. It returns a hash-linked REVIEW evidence object rather than shipping approval. See `docs/STUDIO_V12.md` for limits and test scope.
-
-### Studio V20 workspace and low-impact native tools
-
-Use **Project** in the toolbar for shared asset references, dependency links, metadata undo/redo, recovery, device quality and navigation/effect diagnostics. Imported raw media is not persisted by the metadata journal. Use **Production** for prior tools, rotation-bearing glTF and worker-based Foley mix.
-
-```bash
-python tools/studio_preflight.py inspect asset.glb
-python tools/studio_preflight.py inspect cue.wav
+python tools/studio_delivery.py prop.glb prop.gltf          # also glTF to GLB, WAV to FLAC, PNG to WebP
+python tools/studio_preflight.py inspect asset.glb          # also WAV
 python tools/studio_preflight.py repair-obj source.obj cleaned.obj
 python tools/studio_preflight.py batch jobs.json
 python tools/studio_native_render.py asset.glb preview.png --size 384
-node tools/studio_ui/benchmark_v20.js
-python -m unittest tests.test_studio_v20
+python -m unittest discover -s tests -p 'test_studio*.py' -v
 ```
 
-Batch jobs: `{"schema":"gdk-batch/1","jobs":[{"source":"asset.glb","output":"converted.gltf"}]}`. Relative names only, sequential bounded work, no overwrite. Native tool and human approval remain separate from browser evidence. See `docs/STUDIO_V20.md`.
+The converter rejects existing destination files, unsupported/external buffer formats, alpha loss to JPEG, and invalid output. It returns a hash-linked REVIEW evidence object rather than shipping approval. Batch jobs: `{"schema":"gdk-batch/1","jobs":[{"source":"asset.glb","output":"converted.gltf"}]}`. Relative names only, sequential bounded work, no overwrite. For skeleton import, repair and audit see `docs/SKELETAL_ALIGNMENT.md`. Notes for older Studio versions are in the [archive](archive/README.md).
 
 ### Creator Studio
 ```sh
