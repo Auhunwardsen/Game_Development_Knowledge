@@ -1,0 +1,90 @@
+{
+ "about": "Why each card says what it says. Written only by scripts/cards.py record.",
+ "entries": [
+  {
+   "date": "2027-01-01",
+   "discovery": "First version: the basic steps of each Creator Studio area, including proportions, joint limits, body-led motion and how held things behave",
+   "fault": "An archer passed contact and clipping checks while the arms, the bow and the body motion were visibly wrong",
+   "seen_on": [],
+   "user_words": "anatomy is off on arms and like functionality of how physics and bows work the the mechanics of human motion is lacking and not clean",
+   "cards": {
+    "index": "191e54735f932ef79c0232c411a58cb8acf33731fce78a9b870fdc29adf87134",
+    "model": "449889bfbf338b28ef13fb6f7f6cd0e72c74209f3bc67856d96c9555d6eb4cda",
+    "rig": "6236a1a7e046938fa9889e3e22c45f1da9702aaea919bfed27514403b7feee1e",
+    "animate": "9d2bcb34fd1e6e16d005ca78e60b00b7744029f11d591cd06cd3e252d3a92767",
+    "props": "56f5b9d88145481a1f956702702d27530da363db4a462dbc80acac2d1a76342d",
+    "look": "567ced248e2e3c1a068cc51c246c56accfa4acd7a229546ea7691f453d442dfa",
+    "audio": "8bb08e4de87400ee3bb6d8d924b9382b53a268521649643e1eee7708385faaf1",
+    "world": "2ad10675d21a52c7cf5faf4f6ca24710a09c4533bfeab9cc406866e1ec354280",
+    "ship": "cdf842bd0033118d3f6a45d383318e51073ed2008c90fd038f7d3a6b8040cd87"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Momentum, inertia and blending are named steps with their own fail checks",
+   "fault": "Animations look stiff and do not flow",
+   "seen_on": [],
+   "user_words": "its because you lack momentum, inertia and animation blending. those 3 things will smooth out your animations too",
+   "cards": {
+    "animate": "ccc0bba5c843e5dcc987aed79b938de11071dc96aff2638ec50887b65656ffbe"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "General cards for human motion, weapons, creatures, abilities, loose parts and camera replace advice tied to a single move or weapon",
+   "fault": "Advice was targeted at one specific case and did not carry over to other moves, weapons and bodies",
+   "seen_on": [],
+   "user_words": "make a general motion for humans and then weapon skills so it doesnt need to be so targeted on one specific area because of the variety just get all the main importance parts ... we also need creature, ones and any other basic ones that we can fit where we are in development",
+   "cards": {
+    "index": "21fe1adc4adb542240342b1a4b84bd27e614686f118de1ec8093baf26fcba8df",
+    "animate": "b5ccd6be9b17c75c63aa816ed43fa5d95e9bdf636a282d48ad82aa9516a2d441",
+    "props": "40f99a6677d4e99cccd8351454662d38316c7aa3a43374c95f4f4679175e18e5",
+    "human-motion": "35c23e989650b0189416e6f8c5debb5316ddf2c6a2607b14bb1b15e8bef6a038",
+    "weapons": "f5ac6904c17a33dea6beabe409bf3333e37ce13ec56483d8415c5515c7949e5c",
+    "creatures": "93ca64e1aaa56aa9c2e96a469d774564975a197705a31e5b8db7ec57f09f4543",
+    "abilities": "0d038484a5c67d3096636aa3adc6bb260420fd60c38120dfa3179ab5ed07baa3",
+    "loose-parts": "3f4aebb0ca64861a6784449b4810179ef57df4e6bd83206ae6ec733a67fecd71",
+    "camera": "f2fbe39f5a0f46fa96763e8c4818acac05bfbc4c6a846dfe33168f20813a6b41"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "One material and weight sheet drives look, motion, hit and sound together",
+   "fault": "Parts were made separately, so weight, motion and sound did not belong to the same thing",
+   "seen_on": [],
+   "user_words": "make, design, function, motion, sound, mechanics, realism, the properties of the real world and how things work together",
+   "cards": {
+    "index": "e24dbf4a9de3a6d1ba675b862d439cbae80073b7666d7f4fe7afa4c12ffc4b91",
+    "real-world": "d62467db96af4c1dc06763affec8f08211f1ce542fc74a57dfaa9157f9ba7c22"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Creator Studio now checks joint limits, momentum and materials itself, so the cards name those tools instead of the old gaps",
+   "fault": "Cards would send agents around faults the Studio no longer has",
+   "seen_on": [
+    "stock human arm",
+    "flaming arrow archer"
+   ],
+   "user_words": "",
+   "cards": {
+    "animate": "bb81237ec1af6b648bb6425dc13ba7160153e4e40313730ebc74dd75e2274e52",
+    "rig": "dede34c7c58e7b45f75ba14813e2647967b40b164124ea89f549d7d46ce73cf4",
+    "ship": "eea61430eeccc96a173edeed23f758b7d34e8e16076af35e4344cd9848f4a973",
+    "audio": "92386c9f8a419f842b026d8a04726ad09f64647b4686c86d3ddd26ae0f6132de",
+    "real-world": "e90d7407f9566eeb8173d88dc451f2225615acb400c48d03acfd25079845c28f"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Bone, muscle and skin decide the shape of a bend, hands are one continuous surface, and every finger joint bends only toward its pad",
+   "fault": "Fingers did not look joined to the palm, and a thumb went into the bow with both joints bent backward",
+   "seen_on": [],
+   "user_words": "horrible blending between shape/models that dont look unified like fingers to the palm of the hand and there is the thumb going into the bow and unnatural annatomy",
+   "cards": {
+    "index": "ef173602b95ccfc488623fd1363db0f18ba76f4a73168e69a8044a42310efd25",
+    "body": "ea703c1490c31cb9dc5703c40a9ab35c00e89285855c1b7e824e1874c5300f87"
+   }
+  }
+ ]
+}

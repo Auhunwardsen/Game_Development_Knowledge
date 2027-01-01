@@ -122,6 +122,31 @@ def choices(query,nodes,refs):
 def references(q,n=4):
  return ReferenceIndex().rank(q,n) if n else []
 
+BASICS={'geometry-and-asset-modeling':['model'],'rigging-and-animation':['animate'],'materials-and-rendering':['look'],'audio-and-music':['audio'],
+ 'worlds-and-level-development':['world'],'single-player-narrative':['world'],'interfaces-and-accessibility':['ship'],'tools-and-content-pipeline':['ship'],'physics-and-vehicles':['props'],
+ 'skeletal-rigging':['rig'],'nonhuman-movement':['creatures','animate'],'creature-anatomy':['creatures','model'],'cloth-and-hair-secondary-motion':['loose-parts'],'secondary-motion':['loose-parts'],
+ 'soft-simulation':['loose-parts'],'camera-controls':['camera'],'camera-input':['camera'],'framing':['camera'],'motion-comfort':['camera'],'locomotion-and-traversal':['human-motion','animate'],'everyday-human-motion':['human-motion','animate'],'cinematic-stunts':['human-motion','animate'],
+ 'expressive-emotes':['human-motion','animate'],'object-manipulation':['human-motion','props'],'fictional-fighting-choreography':['human-motion','weapons'],'fictional-game-combat-animation':['weapons','human-motion'],
+ 'fictional-weapons-equipment':['weapons','props']}
+def basics(skill):
+ """Short Creator Studio cards for a skill; the deepest matching part of its path decides."""
+ return next((BASICS[p] for p in reversed(skill.split('/')) if p in BASICS),[])
+
+TRIGGERS=[(cards,set(words(w))) for cards,w in (
+ (['body'],'anatomy muscle tissue finger thumb palm knuckle wrist elbow forearm shoulder knee'),
+ (['abilities'],'magic spell fireball cast casting wizard mage summon ability power transform transformation shapeshift shapeshifter shapeshifting morph'),
+ (['weapons','human-motion'],'weapon sword blade axe hammer mace club spear lance staff dagger knife whip flail bow archer arrow crossbow gun rifle pistol shield slash stab parry'),
+ (['creatures'],'creature monster beast animal wolf dog cat horse bear dragon bird wing tail snake serpent fish spider insect quadruped paw golem giant robot mech machine'),
+ (['loose-parts'],'chain rope strap cloth cape cloak scarf skirt hair braid fur ponytail bell pendulum tassel'),
+ (['camera'],'camera shake zoom framing'),
+ (['real-world'],'heavy mass material metal steel iron bronze stone rock wood wooden glass ice leather impact collide shatter realistic realism physics'),
+ (['human-motion'],'human person people man woman men women boy girl kid child villager soldier'))]
+NOT_MOTION=set(words('sound audio sfx model mesh sculpt texture material shader paint sprite palette icon ui menu level light rig export'))
+def first_cards(q,paths):
+ """Up to three card names for a request. Words that name a weapon, creature, power, loose part or camera put their own card first, unless the request is about another craft."""
+ w=set(words(q))|({'morph'} if re.search(r'\b(turn|chang)\w* into\b',q.lower()) else set())|({'finger'} if re.search(r'\bhands?\b',q.lower()) else set());named=[c for cards,hit in TRIGGERS if w&hit and (cards in (['body'],['real-world']) or not w&NOT_MOTION) for c in cards]
+ return list(dict.fromkeys(named+[p.rsplit('/',1)[1][:-3] for p in paths if p.startswith('skills/creator-studio/')]))[:3]
+
 def dossiers(skill):
  branch=skill.split('/')[1]
  module,guide='game-development-systems','integration'
@@ -132,6 +157,7 @@ def dossiers(skill):
   module,guide='multimodal-modeling','mechanics'
  if skill=='game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik':guide='pull-push-ik'
  paths=[f'skills/{module}/SKILL.md',f'skills/{module}/references/{guide}.md']
+ paths+=[f'skills/creator-studio/references/{card}.md' for card in basics(skill)]
  for slug in skill.split('/')[2:]:
   if (R/'docs/domains'/f'{slug}.md').is_file():paths.append(f'docs/domains/{slug}.md')
  return paths
@@ -255,8 +281,9 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
- header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md. Get mockup approval before production.','']
- header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
+ header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md.','']
+ cards=first_cards(q,paths)
+ header+=['## Detailed guides',*([f"Basics first: skills/creator-studio/references/{{{','.join(cards)}}}.md"] if cards else []),*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]
