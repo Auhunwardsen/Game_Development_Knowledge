@@ -2,7 +2,7 @@
 
 Ways of working that gave a good result, kept so the next agent can repeat them. Read the one that fits before you start.
 
-**Save one only when** a person said the result was good, or it clearly passed both a look by eye and a measured check. Update the recipe that is already here instead of adding a similar one. Each needs: what it is for, steps, settings, proof, limits. Keep it under 250 words, and keep media and private project details out. Basic rules stay in the [cards](../skills/creator-studio/SKILL.md).
+**Save one only when** a person said the result was good, or it clearly passed both a look by eye and a measured check. Update the recipe that is already here instead of adding a similar one. Each needs: what it is for, steps, settings, proof, limits. Keep it under 250 words, and keep media and private project details out. Basic rules stay in the `creator-studio` skill cards.
 
 ## 1. Bright circle check
 **For:** finding faults in any model, pose or clip that finished materials, one camera or a measured check hide.
