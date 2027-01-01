@@ -1,12 +1,12 @@
 # Handoff
-Updated: 2027-01-01 20:01 UTC
+Updated: 2027-01-01 20:52 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
 - After a usage limit, work resumes only when the owner asks. Nothing restarts on a timer.
 - `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old Studios, version notes, trials and one-time scripts moved to `archive/`.
-- PR 43 holds PRs 41 and 44 to 46, the archive and the practice scripts. Once it is in `main`, start new branches from there.
+- PRs 37 to 47 are in `main`. Start new branches from there. To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload.
 - Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
 - `tools/handoff.py` checks this file. All rules live in AGENTS.md; the files for single tools only point to it.

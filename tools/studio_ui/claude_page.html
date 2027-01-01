@@ -1,0 +1,16 @@
+<meta name="claude:search" content="Creator Studio: a browser workshop for making and testing game assets. Build models, rig and animate them, add sound, effects, light and levels, run checks, and save scenes and 3D files. Dark page with seventeen tabs and a 3D view. Similar to a small Blender or game asset editor.">
+<script>
+// Only for the Studio as a page inside the Claude app, which blocks plain downloads, confirm() and fetch() of embedded data.
+(() => {
+  const made = new Map(), make = URL.createObjectURL.bind(URL); URL.createObjectURL = b => { const u = make(b); if (b instanceof Blob) { made.set(u, b); if (made.size > 40) made.delete(made.keys().next().value); } return u; };
+  const fromData = u => { const i = u.indexOf(','), head = u.slice(5, i), raw = /;base64/i.test(head) ? atob(u.slice(i + 1)) : decodeURIComponent(u.slice(i + 1)); return new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], { type: head.split(';')[0] || 'application/octet-stream' }); };
+  const say = (text, ms = 6000) => { let n = document.getElementById('pageNote'); if (!n) { n = document.createElement('div'); n.id = 'pageNote'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:90vw;padding:10px 16px;border-radius:8px;background:#20363b;color:#e7eef8;border:1px solid #75e1cb;font:14px/1.4 system-ui'; document.body.append(n); } n.textContent = text; n.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { n.hidden = true; }, ms); };
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    const blob = this.download && (made.get(this.href) || (this.href.startsWith('data:') && fromData(this.href))); if (!blob) return click.call(this);
+    const filename = this.download; (async () => { const d = window.claude?.use ? await claude.use('downloads') : null; if (!d) return say('Saving files is not available in this view.'); try { await d.save({ filename, data: blob }); } catch (e) { say(`${filename} was not saved${e?.message ? ': ' + e.message : ''}.`); } })();
+  };
+  const get = window.fetch.bind(window); window.fetch = (u, o) => typeof u === 'string' && u.startsWith('data:') ? Promise.resolve(new Response(fromData(u))) : typeof u === 'string' && made.has(u) ? Promise.resolve(new Response(made.get(u))) : get(u, o);
+  let asked = '', when = 0; window.confirm = q => { if (asked === q && Date.now() - when < 8000) { asked = ''; return true; } asked = q; when = Date.now(); say(q + ' Press the same button again to go ahead.', 8000); return false; };
+})();
+</script>

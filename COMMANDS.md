@@ -250,6 +250,7 @@ The converter rejects existing destination files, unsupported/external buffer fo
 ### Creator Studio
 ```sh
 python tools/build_creator_studio.py --generate-creator --out Creator_Studio.html
+python tools/build_creator_studio.py --generate-creator --claude-page --out page/index.html  # as a page in the Claude app; declare its downloads capability
 python tools/build_creator_studio.py --project-dir PATH_TO_GAME --out PATH_TO_GAME/Creator_Studio.html
 python -m unittest tests.test_creator_dashboard tests.test_studio_v25
 node tools/check_studio_wiring.js studio/modules/regular_workspace.html
