@@ -305,9 +305,23 @@ python tools/build_creator_studio.py --project-dir PATH_TO_GAME --out PATH_TO_GA
 python -m unittest tests.test_creator_dashboard tests.test_studio_v25
 node tools/check_studio_wiring.js studio/modules/regular_workspace.html
 node tools/validate_rig_export.js
+node tools/check_creator_tabs.js Creator_Studio.html   # one real job per tab, about 15 s, needs the playwright package
 node tools/browser_smoke.js studio/modules/regular_workspace.html --interact
 ```
 Creator Studio is the single dashboard. Its shared navigation groups the GDK Creator
 model/image/rig/VFX/sprite/audio/export tools and the regular Studio animation/model/audio/
 sprite/lighting/exchange/GUI/mocap/narrative/level rooms. Workspace implementations live
 under `studio/modules/`; build outputs are standalone offline HTML files.
+
+Each tab has one `point` and one `limit` line in `tools/studio_ui/tab_contract.json`, shown at the
+top of the tab. The build fails when a tab has none, and a test fails when a tab has no job in
+`tools/check_creator_tabs.js`. `tools/studio_ui/scene_checks.js` measures loose parts, clipping,
+joints, stops, jumps, momentum, inertia, blends, ground contact and cues on any rig or prop. Mark an arrow, flame or other part
+that should fly as **Free part**. Skeleton Rig has **Weight & Flow** (`motion_feel.js`): the body
+leads the hand, loose parts trail and settle, and one move blends into the next. 
+`real_world.js` holds one material per part (**Made of** in Scene Builder): weight, swing, impact sound
+and metal look come from it, and the check warns when they disagree, when a body would fall over, when
+feet skate, when a loop jumps or when a free part does not fall like real gravity. `words.json` is the
+word list behind the **Words** button.
+
+A clean result is not a judgement of style, weight or appeal.

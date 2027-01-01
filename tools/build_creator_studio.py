@@ -58,6 +58,7 @@ def _namespace_regular(source: str) -> str:
     for quote in ("'", '"'):
         source = source.replace(quote + "room-" + quote, quote + "studio_room-" + quote)
         source = source.replace(quote + "tab-" + quote, quote + "studio_tab-" + quote)
+        source = source.replace(quote + "wsFocus-" + quote, quote + "studio_wsFocus-" + quote)
         source = source.replace(quote + "#room-", quote + "#studio_room-")
         source = source.replace(quote + "#tab-", quote + "#studio_tab-")
     source = source.replace("document.querySelectorAll(", "studioRoot.querySelectorAll(")
@@ -130,7 +131,10 @@ def build(creator_path: Path, studio_path: Path, out_path: Path, title: str) -> 
     common_style = """
 :root{color-scheme:dark;--bg:#0c1420;--panel:#121e2d;--panel2:#182538;--ink:#e7eef8;--muted:#9aadc2;--accent:#75e1cb;--border:#26374a;--ok:#5fe3b5;--canvas:#0c1420}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:13px/1.4 system-ui,Segoe UI,sans-serif}
-.app{height:100%;display:grid;grid-template-rows:48px 38px minmax(0,1fr)}
+.app{height:100%;display:grid;grid-template-rows:48px 38px 26px minmax(0,1fr)}
+#tab-words-btn{margin-left:auto;min-height:28px;padding:2px 12px;background:#20363b;color:#74e0cc;border:1px solid #396e72;border-radius:8px;cursor:pointer}#tab-words{position:fixed;right:12px;top:52px;width:360px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;z-index:400;background:#101a2b;color:#dbe6ff;border:1px solid #396e72;border-radius:10px;padding:12px;font:13px/1.45 system-ui,sans-serif}#tab-words[hidden]{display:none}#tab-words input{width:100%;box-sizing:border-box;margin-bottom:8px;padding:6px 8px;background:#0b1120;color:inherit;border:1px solid #2a3c5f;border-radius:6px}#tab-words dl{margin:0}#tab-words dt{font-weight:700;color:#74e0cc;margin-top:8px}#tab-words dd{margin:0}#tab-words i{display:block;font-style:normal;font-size:12px;color:#ffc76b}
+.tab-purpose{margin:0;padding:4px 14px;font-size:12px;line-height:18px;color:var(--muted);background:#0e1824;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab-purpose b{color:var(--ink);font-weight:600}
+#studio-app .bridge-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:8px}#studio-app .bridge-bar button{min-height:30px;padding:4px 10px}#studio-app .bridge-bar input[type=text]{width:130px}#studio-app .bridge-bar span{color:var(--muted);font-size:12px}#studio-app .ws-heading{flex-wrap:wrap}
 .app-header{display:flex;align-items:center;gap:14px;min-width:0;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--border)}
 .brand{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:.02em}
 .category-nav,.workspace-nav{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:0 12px;background:#101a27;border-bottom:1px solid var(--border)}
@@ -200,30 +204,43 @@ def build(creator_path: Path, studio_path: Path, out_path: Path, title: str) -> 
 #studio-app:not(.prod-light) .nav-group{color:var(--muted)}
 #studio-app:not(.prod-light) input[type=range]{accent-color:var(--accent)!important}
 #studio-app:not(.prod-light) canvas{background:var(--canvas)!important;border-color:var(--border)!important}
+#studio-app.ws-focus .room.active.ws-room:not(.animation-workspace):not(#_){grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "viewport" "timeline"}
+#studio-app.ws-focus .room.active.ws-room:not(#_) :is(.ws-inspector,.ws-outliner){display:none!important}
 #studio-app:not(.prod-light) :is(button,select,input,textarea,a,canvas):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
 #studio-app .tab.active,#studio-app .btn-primary{background:#20363b;border-color:#396e72;color:var(--accent)}
 #studio-app .card,#studio-app .room .card{background:var(--panel);border-color:var(--border)}
-@media(max-width:620px){.app{grid-template-rows:46px 36px minmax(0,1fr)}.app-header{gap:8px;padding:0 7px}.brand{font-size:14px}.category-nav,.workspace-nav{padding:0 6px}.category-tab,.workspace-tab{padding:5px 8px;font-size:12px}}
+@media(max-width:620px){.app{grid-template-rows:46px 36px 26px minmax(0,1fr)}.app-header{gap:8px;padding:0 7px}.brand{font-size:14px}.category-nav,.workspace-nav{padding:0 6px}.category-tab,.workspace-tab{padding:5px 8px;font-size:12px}}
 """
     nav = "".join(
         f'<button type="button" id="category-tab-{i}" class="category-tab" role="tab" aria-selected="{"true" if i == 0 else "false"}" aria-controls="workspace-panel" tabindex="{"0" if i == 0 else "-1"}" data-category="{i}">{html.escape(label)}</button>'
         for i, (label, _) in enumerate(CATEGORIES)
     )
     categories_json = json.dumps(CATEGORIES, ensure_ascii=True).replace("</", "<\\/")
+    ui = Path(__file__).resolve().parent / "studio_ui"
+    tabs = json.loads((ui / "tab_contract.json").read_text(encoding="utf-8"))["tabs"]
+    missing = {f"{app}:{key}" for _, items in CATEGORIES for _, app, key in items} ^ set(tabs)
+    if missing:
+        raise ValueError("tab_contract.json and CATEGORIES disagree: " + ", ".join(sorted(missing)))
+    tabs_json = json.dumps(tabs, ensure_ascii=True).replace("</", "<\\/")
+    words_json = json.dumps(json.loads((ui / "words.json").read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
+    bridge = (ui / "scene_bridge.js").read_text(encoding="utf-8")
     page = f'''<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
 <style>{common_style}</style><style>{_scope_css(creator_styles, "creator-app")}</style><style>{_scope_css(studio_styles, "studio-app")}</style>
-</head><body><div class="app">
-<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories">{nav}</nav></header>
+</head><body><section id="tab-words" aria-label="Words" hidden></section><div class="app">
+<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories">{nav}</nav><button id="tab-words-btn" type="button" aria-expanded="false" aria-controls="tab-words" title="What the terms mean, and where to see them">Words</button></header>
 <nav id="workspace-nav" class="workspace-nav" role="tablist" aria-label="Creator Studio workspaces"></nav>
+<p id="tab-purpose" class="tab-purpose" role="note"></p>
 <main id="workspace-panel" class="work-area" role="tabpanel" aria-labelledby="category-tab-0"><div id="creator-app" class="cs-work-root active" role="tabpanel" aria-labelledby="workspace-tab-creator-model">{creator_body}</div>
 <div id="studio-app" class="cs-work-root {html.escape(studio_classes)}" role="tabpanel" aria-labelledby="workspace-tab-studio-model">{studio_body}</div></main></div>
+<script>window.CREATOR_TABS={tabs_json};window.CREATOR_WORDS={words_json};
+{bridge}</script>
 <script>(function(){{
 const categories={categories_json};
 const creatorRoot=document.getElementById('creator-app'),studioRoot=document.getElementById('studio-app');
 const categoryTabs=[...document.querySelectorAll('.category-tab')],workspaceNav=document.getElementById('workspace-nav');
 function bindTabKeys(list,selector){{list.addEventListener('keydown',event=>{{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const tabs=[...list.querySelectorAll(selector)];const current=tabs.indexOf(document.activeElement);if(current<0)return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();tabs[next].click();}});}}
-function openWorkspace(tab){{const app=tab.dataset.app,key=tab.dataset.workspace,creator=app==='creator';creatorRoot.classList.toggle('active',creator);studioRoot.classList.toggle('active',!creator);workspaceNav.querySelectorAll('.workspace-tab').forEach(t=>{{const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;}});const panel=creator?creatorRoot:studioRoot;panel.setAttribute('aria-labelledby',tab.id);if(creator){{window.setCreatorWorkspace(key);window.syncCreatorVideoReviewUi?.();}}else window.showRoom(key,document.getElementById('studio_tab-'+key));}}
+function openWorkspace(tab){{const app=tab.dataset.app,key=tab.dataset.workspace,creator=app==='creator';creatorRoot.classList.toggle('active',creator);studioRoot.classList.toggle('active',!creator);workspaceNav.querySelectorAll('.workspace-tab').forEach(t=>{{const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;}});const panel=creator?creatorRoot:studioRoot;panel.setAttribute('aria-labelledby',tab.id);if(creator){{window.setCreatorWorkspace(key);window.syncCreatorVideoReviewUi?.();}}else window.showRoom(key,document.getElementById('studio_tab-'+key));document.dispatchEvent(new CustomEvent('creator-workspace',{{detail:{{app,key}}}}));}}
 function showCategory(index,route){{const items=categories[index][1],selected=categoryTabs[index];categoryTabs.forEach(t=>{{const active=t===selected;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;}});document.getElementById('workspace-panel').setAttribute('aria-labelledby',selected.id);workspaceNav.innerHTML=items.map(([label,app,key],i)=>`<button type="button" id="workspace-tab-${{app}}-${{key}}" class="workspace-tab" role="tab" aria-selected="${{i===0}}" aria-controls="${{app}}-app" tabindex="${{i===0?0:-1}}" data-app="${{app}}" data-workspace="${{key}}">${{label}}</button>`).join('');const tabs=[...workspaceNav.querySelectorAll('.workspace-tab')],tab=route?tabs.find(t=>t.dataset.app===route.app&&t.dataset.workspace===route.key):tabs[0];if(tab)openWorkspace(tab);}}
 window.openCreatorStudioWorkspace=(app,key)=>{{const index=categories.findIndex(([,items])=>items.some(([,candidateApp,candidateKey])=>candidateApp===app&&candidateKey===key));if(index<0)return false;showCategory(index,{{app,key}});const tab=[...workspaceNav.querySelectorAll('.workspace-tab')].find(t=>t.dataset.app===app&&t.dataset.workspace===key);tab?.focus();return Boolean(tab);}};
 categoryTabs.forEach((tab,index)=>tab.addEventListener('click',()=>showCategory(index)));workspaceNav.addEventListener('click',event=>{{const tab=event.target.closest('.workspace-tab');if(tab)openWorkspace(tab);}});bindTabKeys(document.querySelector('.category-nav'),'.category-tab');bindTabKeys(workspaceNav,'.workspace-tab');showCategory(0);
