@@ -75,6 +75,28 @@ async function wsUrl() {
       returnByValue: true,
     });
     if (merged.result.value) {
+      const overviewCheck = await send("Runtime.evaluate", {
+        expression: `(() => {
+          const trigger=document.getElementById('studio_studioOverview'),dialog=document.getElementById('studio_studioOverviewDialog'),issues=[];
+          const open=()=>trigger.click();open();
+          const count=dialog.querySelectorAll('.overview-room').length;
+          for(let i=0;i<count;i++){
+            if(!dialog.open)open();
+            const card=dialog.querySelectorAll('.overview-room')[i],app=card.dataset.app,key=card.dataset.workspace;
+            card.click();
+            const selected=document.querySelector('#workspace-nav .workspace-tab[aria-selected="true"]');
+            const root=document.getElementById(app+'-app');
+            if(!selected||selected.dataset.app!==app||selected.dataset.workspace!==key||!root?.classList.contains('active'))issues.push({app,key,selected:selected?.id||null});
+          }
+          return JSON.stringify({count,issues});
+        })()`,
+        returnByValue: true,
+      });
+      const overview = JSON.parse(overviewCheck.result.value || "{}");
+      if (overview.count !== 17 || overview.issues?.length) {
+        console.log(JSON.stringify({ ok: false, overview }, null, 2));
+        process.exitCode = 1;
+      }
       const widths = [600, 800, 900, 1024, 1280, 1440];
       const reports = [];
       for (const width of widths) {
@@ -105,7 +127,7 @@ async function wsUrl() {
         reports.push(...rows.map((row) => ({ viewport: width, ...row })));
       }
       const issues = reports.filter((r) => !r.active || !r.labelled || r.width < 300 || r.height < 200);
-      console.log(JSON.stringify({ ok: issues.length === 0, checked: reports.length, viewports: widths, issues, sample: reports.slice(0, 8) }, null, 2));
+      console.log(JSON.stringify({ ok: issues.length === 0 && overview.count === 17 && overview.issues?.length === 0, overviewRoutes: overview.count, checked: reports.length, viewports: widths, issues, sample: reports.slice(0, 8) }, null, 2));
       if (issues.length) process.exitCode = 1;
       ws.close();
       return;

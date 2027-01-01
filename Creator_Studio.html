@@ -12509,30 +12509,37 @@ fallback();
 const $=id=>document.getElementById(String(id).startsWith('studio_')?id:'studio_'+id),dialog=$('studio_studioOverviewDialog');
 let side=false,focusView=false,opener=null;
 const rooms=[
- ['anim','Animation','Motion review, timing and synchronized audio',()=>STUDIO.clips.length+' clips','◉'],
- ['model','3D models','Geometry, materials and part-level editing',()=>STUDIO.models.length+' models','◇'],
- ['motion','Motion capture','Video tracks and skeletal alignment',()=> 'Capture tools','◎'],
- ['audio','Sound & mix','Waveform, foley and sound matching',()=>STUDIO.audio.length+' audio assets','♫'],
- ['sprite','Sprites & palette','Texel inspection and silhouette checks',()=>STUDIO.sprites.length+' images','▧'],
- ['lighting','Lighting & VFX','Lighting and effect previews',()=> 'Preview tools','✧'],
- ['level','Level & arena','Scene layout and camera placement',()=>STUDIO.levels.length+' layouts','▱'],
- ['narrative','Narrative','Story bible, branches and campaign playtest',()=> 'Story tools','⌘'],
- ['designer','GUI designer','Menus, HUDs and interface layout',()=> 'Layout tools','▤'],
- ['exchange','Asset exchange','Source discovery, imports and project recovery',()=> 'Asset tools','⇄']
+ ['Create','creator','model','Scene Builder','Build and organize scenes, actors and parts','◇'],
+ ['Create','studio','model','Model & Part Inspector','Inspect geometry, materials and editable sub-parts','⬡'],
+ ['Create','creator','scan','Image & Capture','Bring images, video and web sources into the asset pipeline','▧'],
+ ['Create','studio','exchange','Asset Exchange','Discover, import and recover project assets','⇄'],
+ ['Create','studio','designer','GUI Designer','Compose menus, HUDs and interface layouts','▤'],
+ ['Create','creator','export','Validate & Export','Review assets and prepare delivery files','⇧'],
+ ['Animate','creator','rig','Skeleton Rig','Build creature skeletons and define joint chains','♙'],
+ ['Animate','studio','anim','Clip Animator','Edit motion, timing, contacts and synchronized audio','◉'],
+ ['Animate','studio','motion','Motion Capture','Review video tracks and align skeletal motion','◎'],
+ ['Look','creator','vfx','Effects Composer','Build effect layers, emitters and timed events','✧'],
+ ['Look','studio','lighting','Lighting & Effects','Tune lighting, atmosphere and effect previews','☼'],
+ ['Look','creator','paint','Texture Painter','Paint texture and sprite layers','▨'],
+ ['Look','studio','sprite','Sprite & Palette','Inspect sprite layers, colors and silhouettes','▧'],
+ ['Audio','creator','audio','SFX Builder','Create and organize original sound effects','♫'],
+ ['Audio','studio','audio','Audio Mixer','Layer, mix and match project audio','♬'],
+ ['World','studio','level','Level & Arena','Arrange scenes, arenas and camera placement','▱'],
+ ['World','studio','narrative','Narrative Studio','Build story bibles, branches and campaign playtests','⌘']
 ];
 function layout(on){side=on;studioRoot.classList.toggle('studio-wide',!side);$('studio_studioLayout').textContent=side?'Top tabs':'Sidebar';$('studio_studioLayout').setAttribute('aria-pressed',String(side));}
 $('studio_studioLayout').onclick=()=>layout(!side);layout(false);
 function make(tag,cls,t){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e;}
 function overview(){
  opener=document.activeElement;
- $('studio_studioOverviewProject').textContent=STUDIO.project+' · '+rooms.length+' workspaces';
+ $('studio_studioOverviewProject').textContent=STUDIO.project+' · '+rooms.length+' workspaces across 5 production layers';
  const total=STUDIO.models.length+STUDIO.clips.length+STUDIO.audio.length+STUDIO.sprites.length+STUDIO.levels.length;
  $('studio_studioOverviewSummary').textContent=total+' embedded assets and layouts · Offline project';
  const host=$('studio_studioOverviewRooms');host.replaceChildren();
- for(const [id,name,description,stat,symbol] of rooms){
-  const b=make('button','overview-room','');b.type='button';b.append(make('span','overview-icon',symbol));
-  const body=make('span','overview-room-body','');body.append(make('strong','',name),make('span','overview-description',description),make('small','overview-stat',stat()));
-  b.append(body);b.onclick=()=>{dialog.close();$('studio_tab-'+id).click();window.scrollTo({top:0,behavior:'instant'});};host.append(b);
+ for(const [category,app,key,name,description,symbol] of rooms){
+  const b=make('button','overview-room','');b.type='button';b.dataset.app=app;b.dataset.workspace=key;b.append(make('span','overview-icon',symbol));
+  const body=make('span','overview-room-body','');body.append(make('small','overview-stat',category),make('strong','',name),make('span','overview-description',description));
+  b.append(body);b.onclick=()=>{dialog.close();if(window.openCreatorStudioWorkspace?.(app,key)){window.scrollTo({top:0,behavior:'instant'});return;}if(app==='studio')$('studio_tab-'+key)?.click();window.scrollTo({top:0,behavior:'instant'});};host.append(b);
  }
  dialog.showModal();$('studio_studioOverviewClose').focus();
 }
@@ -14710,6 +14717,7 @@ const creatorRoot=document.getElementById('creator-app'),studioRoot=document.get
 const categoryTabs=[...document.querySelectorAll('.category-tab')],workspaceNav=document.getElementById('workspace-nav');
 function bindTabKeys(list,selector){list.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;const tabs=[...list.querySelectorAll(selector)];const current=tabs.indexOf(document.activeElement);if(current<0)return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[next].focus();tabs[next].click();});}
 function openWorkspace(tab){const app=tab.dataset.app,key=tab.dataset.workspace,creator=app==='creator';creatorRoot.classList.toggle('active',creator);studioRoot.classList.toggle('active',!creator);workspaceNav.querySelectorAll('.workspace-tab').forEach(t=>{const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;});const panel=creator?creatorRoot:studioRoot;panel.setAttribute('aria-labelledby',tab.id);if(creator){window.setCreatorWorkspace(key);window.syncCreatorVideoReviewUi?.();}else window.showRoom(key,document.getElementById('studio_tab-'+key));}
-function showCategory(index){const items=categories[index][1],selected=categoryTabs[index];categoryTabs.forEach(t=>{const active=t===selected;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;});document.getElementById('workspace-panel').setAttribute('aria-labelledby',selected.id);workspaceNav.innerHTML=items.map(([label,app,key],i)=>`<button type="button" id="workspace-tab-${app}-${key}" class="workspace-tab" role="tab" aria-selected="${i===0}" aria-controls="${app}-app" tabindex="${i===0?0:-1}" data-app="${app}" data-workspace="${key}">${label}</button>`).join('');openWorkspace(workspaceNav.querySelector('.workspace-tab'));}
+function showCategory(index,route){const items=categories[index][1],selected=categoryTabs[index];categoryTabs.forEach(t=>{const active=t===selected;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;});document.getElementById('workspace-panel').setAttribute('aria-labelledby',selected.id);workspaceNav.innerHTML=items.map(([label,app,key],i)=>`<button type="button" id="workspace-tab-${app}-${key}" class="workspace-tab" role="tab" aria-selected="${i===0}" aria-controls="${app}-app" tabindex="${i===0?0:-1}" data-app="${app}" data-workspace="${key}">${label}</button>`).join('');const tabs=[...workspaceNav.querySelectorAll('.workspace-tab')],tab=route?tabs.find(t=>t.dataset.app===route.app&&t.dataset.workspace===route.key):tabs[0];if(tab)openWorkspace(tab);}
+window.openCreatorStudioWorkspace=(app,key)=>{const index=categories.findIndex(([,items])=>items.some(([,candidateApp,candidateKey])=>candidateApp===app&&candidateKey===key));if(index<0)return false;showCategory(index,{app,key});const tab=[...workspaceNav.querySelectorAll('.workspace-tab')].find(t=>t.dataset.app===app&&t.dataset.workspace===key);tab?.focus();return Boolean(tab);};
 categoryTabs.forEach((tab,index)=>tab.addEventListener('click',()=>showCategory(index)));workspaceNav.addEventListener('click',event=>{const tab=event.target.closest('.workspace-tab');if(tab)openWorkspace(tab);});bindTabKeys(document.querySelector('.category-nav'),'.category-tab');bindTabKeys(workspaceNav,'.workspace-tab');showCategory(0);
 })();</script></body></html>
