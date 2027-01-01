@@ -16,10 +16,12 @@ const GDKShape = (() => {
         for (let i = lo; i <= hi; i++) { const o = add(a, mul(u, L * (t0 + i * span))), g = sub(o, p), x = dot(g, h) / det; if (x < -1e-6 || x > 1 + 1e-6) continue; const c = cross(g, e1), y = dot(d, c) / det; if (y < -1e-6 || x + y > 1 + 1e-6) continue; const z = dot(e2, c) / det; if (z > 0 && (!grid[i][k] || z < grid[i][k])) grid[i][k] = z; } } }
     return { grid, L, N, u, v, w, t0, span }; }
 
+  // A neck widens into the head and the shoulders, and a braid or a strap is bumpy by design.
+  const FLARE = /(^|_)(neck|head|skull)(_|\d|$)/i, LOOSE = b => b.loose === undefined ? /hair|braid|tail|cloth|cape|skirt|chain|strap|rope/i.test(b.id) : !!b.loose;
   function lumps(scene, rest) {
     const by = {}, out = []; scene.bones.forEach(b => by[b.id] = b); const segs = scene.bones.filter(b => b.parent && by[b.parent].parent && len(b.rest) > 1e-4).map(b => ({ id: b.parent, to: b.id, a: at(rest[b.parent]), b: at(rest[b.id]) }));
     const kids = {}; scene.bones.forEach(b => (kids[b.parent] = kids[b.parent] || []).push(b.id)); const near = (p, s) => { const d = sub(s.b, s.a), t = Math.max(0, Math.min(1, dot(sub(p, s.a), d) / dot(d, d))); return len(sub(p, add(s.a, mul(d, t)))); };
-    for (const p of scene.parts.filter(p => p.skinned && !p.free)) { const inSkin = new Set(p.skinBones || scene.bones.map(b => b.id)), mine = segs.filter(s => inSkin.has(s.id) && inSkin.has(s.to) && !PROP.test(s.id) && !PROP.test(s.to));
+    for (const p of scene.parts.filter(p => p.skinned && !p.free)) { const inSkin = new Set(p.skinBones || scene.bones.map(b => b.id)), mine = segs.filter(s => inSkin.has(s.id) && inSkin.has(s.to) && !PROP.test(s.id) && !PROP.test(s.to) && !FLARE.test(s.to) && !LOOSE(by[s.to]));
       // Helper bones (a twist, a biceps) lie beside the real limb: measure along the child that carries on, or the first of equals.
       const run = mine.filter(s => { const sib = mine.filter(x => x.id === s.id); return (kids[s.to] || !sib.some(x => kids[x.to])) && sib.find(x => len(sub(x.b, s.b)) < 1e-4 && !!kids[x.to] === !!kids[s.to]) === s; });
  const P = pointsOf(p, rest);
@@ -45,8 +47,9 @@ const GDKShape = (() => {
   function sizes(scene, rest) {
     const by = {}; scene.bones.forEach(b => by[b.id] = b); const H = rest.head[13] + (by.head.len || 0), kid = (id, top) => { for (let b = by[id]; b && !PROP.test(b.id); b = by[b.parent]) if (b.id === top) return true; return false; }; // what the hand holds is not the hand
     const reach = (top, axis) => { let lo = Infinity, hi = -Infinity; for (const p of scene.parts) { if (p.free || !kid(p.bone, top)) continue; const P = pointsOf(p, rest); for (let i = 0; i < p.pos.length / 3; i++) { const v = dot(sub(P(i), at(rest[top])), axis); lo = Math.min(lo, v); hi = Math.max(hi, v); } } return [lo, hi]; };
+    const gap = (a, b) => len(sub(at(rest[b]), at(rest[a]))); // joint to joint, whatever helper bones lie between
     const out = (a, b) => { const d = sub(at(rest[b]), at(rest[a])); return mul(d, 1 / len(d)); }, foot = reach('foot_L', [0,0,1]);
-    return [['upper arm', len(by.forearm_L.rest), 0.186, 0.15], ['forearm', len(by.hand_L.rest), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', len(by.shin_L.rest), 0.244, 0.15], ['shin', len(by.foot_L.rest), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
+    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
       .filter(x => Number.isFinite(x[1]) && x[1] > 0 && H > 0).map(([name, v, norm, slack]) => ({ name, share: v / H, norm, off: Math.abs(v / H / norm - 1) > slack })); }
 
   function check(scene, rest, add, human) {

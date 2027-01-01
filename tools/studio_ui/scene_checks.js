@@ -169,7 +169,7 @@ const GDKSceneChecks = (() => {
           for (const i of c) { const r = loose.get(i) || { first: f, n: 0 }; r.n++; loose.set(i, r); } }
       }
       for (let i=0;i<parts.length;i++) for (let j=i+1;j<parts.length;j++) {
-        const a = parts[i], b = parts[j]; if (apart(pl[i], pl[j], 0) || a.bone === b.bone || (a.group === b.group && hops(a.bone, b.bone) <= 1)) continue;
+        const a = parts[i], b = parts[j]; if (parked[i] || parked[j] || apart(pl[i], pl[j], 0) || a.bone === b.bone || (a.group === b.group && hops(a.bone, b.bone) <= 1)) continue;
         const key = i + ':' + j, d = remember(deep, key, pl[i], pl[j], a.skinned || b.skinned, depth); if (d < unit * 0.012) continue;
         if (!baseDepth.has(key)) baseDepth.set(key, a.group === b.group ? depth(restPlaced[i], restPlaced[j]) : 0);
         const grow = d - baseDepth.get(key); if (grow < unit * 0.012) continue;
@@ -215,7 +215,7 @@ const GDKSceneChecks = (() => {
     if (twist.length) add('WARN', 'twist_not_bend', say(twist, 'only spin(s) around its own length, so the joint never bends. Rotate it on another axis.'), twist[0][2]);
 
     // Speed through keys, and pops between two frames.
-    const keys = Object.keys(scene.keyframes || {}).map(Number).sort((a, b) => a - b), stops = new Map(), pops = [];
+    const keys = Object.keys(scene.keyframes || {}).map(Number).sort((a, b) => a - b), stops = new Map(), pops = []; const ys = Object.values(rest).map(m => m[13]), tall = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0));
     const e = scene.events || {}, held = k => e.hitStop > 0 && k >= e.hitStart - 1 && k <= e.hitStart + e.hitStop + 1;
     if (scene.interp !== 'stepped') {
       const at = new Map(), w = f => { if (!at.has(f)) at.set(f, scene.world(f)); return at.get(f); };
@@ -225,7 +225,7 @@ const GDKSceneChecks = (() => {
           const a1 = rotVec(A, K), a2 = rotVec(K, B); if (dot(a1, a2) < 0.5 * len(a1) * len(a2)) continue; // a real turn-round may rest
           const v = Math.min(rotAngle(local(w(k - 0.2), b), K), rotAngle(K, local(w(k + 0.2), b))) / 0.2, mean = Math.min(d1 / (k - p), d2 / (q - k));
           if (v < mean * 0.25) { const s = stops.get(b.id) || []; s.push(k); stops.set(b.id, s); } } }
-      for (const b of bones) for (let f = 1; f <= F; f++) { const a = rotAngle(local(worlds[f-1], b), local(worlds[f], b)); if (a > 45 && a * scene.fps > 3000) { pops.push([b.id, a, f]); break; } }
+      for (const b of bones) for (let f = 1; f <= F; f++) { const a = rotAngle(local(worlds[f-1], b), local(worlds[f], b)); if (a > 45 && a * scene.fps > 3000 && Math.min(worlds[f-1][b.id][13], worlds[f][b.id][13]) > -tall * 0.25) { /* parts waiting out of sight below the ground may jump */ pops.push([b.id, a, f]); break; } }
     }
     if (stops.size) { const ids = [...stops.keys()], f = stops.get(ids[0])[0]; add('WARN', 'stops_at_keys', `${stops.size} joint(s) stop dead in the middle of a movement: ${list(ids)}. First at F${f}. Set the curve to Flowing.`, f); }
     if (pops.length) add('WARN', 'motion_pop', say(pops, 'jump(s) in a single frame.'), pops[0][2]);

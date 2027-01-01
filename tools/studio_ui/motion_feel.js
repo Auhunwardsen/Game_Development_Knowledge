@@ -4,7 +4,7 @@
    blend: one clip runs into the next without a cut. */
 const GDKMotionFeel = (() => {
   'use strict';
-  const DEG = 180 / Math.PI, CH = ['rx', 'ry', 'rz', 'ty', 'tz'], ID = [[1,0,0],[0,1,0],[0,0,1]];
+  const DEG = 180 / Math.PI, CH = ['rx', 'ry', 'rz', 'tx', 'ty', 'tz'], ID = [[1,0,0],[0,1,0],[0,0,1]];
   const LOOSE = /(^|_)(scarf|cape|cloak|skirt|tasset|sash|braid|hair|pony|ponytail|lock|plume|feather|ribbon|cloth|robe|tail|ear|ears|chain|rope|strap|tassel|censer|antenna|whip|beard|mane)(_|\d|$)/i;
   const isLoose = b => b.loose === undefined ? LOOSE.test(b.id) : !!b.loose;
   const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), mulS = (a, s) => a.map(v => v * s), dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len = a => Math.hypot(...a);
@@ -84,8 +84,11 @@ const GDKMotionFeel = (() => {
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
+    // A chain or rope with a weight on it hangs straight, so its links may keep still against each other while the top link swings.
+    const own0 = b => { const a = localRot(worlds[0], b); let m = 0; for (let f = 1; f <= F; f++) m = Math.max(m, angle(a, localRot(worlds[f], b))); return m; }, byId = Object.fromEntries(scene.bones.map(b => [b.id, b]));
+    const taut = b => { let t = b; while (byId[t.parent] && isLoose(byId[t.parent])) t = byId[t.parent]; if (t === b || own0(t) < 5) return false; const under = x => { for (let y = x; y; y = byId[y.parent]) if (y.id === b.id) return true; return false; }; return scene.bones.some(x => !isLoose(x) && under(x) && scene.parts.some(p => p.bone === x.id)); };
     const stiff = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
-      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1) stiff.push(b.id); }
+      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1 && !taut(b)) stiff.push(b.id); }
     if (stiff.length) report('WARN', 'no_inertia', `${list(stiff)} ${stiff.length > 1 ? 'are' : 'is'} stuck rigid to a body that turns. Loose parts should drag behind and settle. Use Weight & Flow.`, 0);
     return acts;
   }
