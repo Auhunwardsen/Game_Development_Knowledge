@@ -42,7 +42,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':1440,'height':1000})
  page.locator('#studioOverview').click()
  assert page.locator('#studioOverviewDialog').is_visible()
- assert page.locator('#studioOverviewRooms .overview-room').count()==10
+ assert page.locator('#studioOverviewRooms .overview-room').count()==17
  page.locator('#studioOverviewClose').click()
  page.locator('#studioLayout').click()
  assert not page.locator('body').evaluate("e=>e.classList.contains('studio-wide')")

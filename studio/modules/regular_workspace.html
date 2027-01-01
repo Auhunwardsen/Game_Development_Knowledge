@@ -3812,30 +3812,37 @@ fallback();
 const $=id=>document.getElementById(id),dialog=$('studioOverviewDialog');
 let side=false,focusView=false,opener=null;
 const rooms=[
- ['anim','Animation','Motion review, timing and synchronized audio',()=>STUDIO.clips.length+' clips','◉'],
- ['model','3D models','Geometry, materials and part-level editing',()=>STUDIO.models.length+' models','◇'],
- ['motion','Motion capture','Video tracks and skeletal alignment',()=> 'Capture tools','◎'],
- ['audio','Sound & mix','Waveform, foley and sound matching',()=>STUDIO.audio.length+' audio assets','♫'],
- ['sprite','Sprites & palette','Texel inspection and silhouette checks',()=>STUDIO.sprites.length+' images','▧'],
- ['lighting','Lighting & VFX','Lighting and effect previews',()=> 'Preview tools','✧'],
- ['level','Level & arena','Scene layout and camera placement',()=>STUDIO.levels.length+' layouts','▱'],
- ['narrative','Narrative','Story bible, branches and campaign playtest',()=> 'Story tools','⌘'],
- ['designer','GUI designer','Menus, HUDs and interface layout',()=> 'Layout tools','▤'],
- ['exchange','Asset exchange','Source discovery, imports and project recovery',()=> 'Asset tools','⇄']
+ ['Create','creator','model','Scene Builder','Build and organize scenes, actors and parts','◇'],
+ ['Create','studio','model','Model & Part Inspector','Inspect geometry, materials and editable sub-parts','⬡'],
+ ['Create','creator','scan','Image & Capture','Bring images, video and web sources into the asset pipeline','▧'],
+ ['Create','studio','exchange','Asset Exchange','Discover, import and recover project assets','⇄'],
+ ['Create','studio','designer','GUI Designer','Compose menus, HUDs and interface layouts','▤'],
+ ['Create','creator','export','Validate & Export','Review assets and prepare delivery files','⇧'],
+ ['Animate','creator','rig','Skeleton Rig','Build creature skeletons and define joint chains','♙'],
+ ['Animate','studio','anim','Clip Animator','Edit motion, timing, contacts and synchronized audio','◉'],
+ ['Animate','studio','motion','Motion Capture','Review video tracks and align skeletal motion','◎'],
+ ['Look','creator','vfx','Effects Composer','Build effect layers, emitters and timed events','✧'],
+ ['Look','studio','lighting','Lighting & Effects','Tune lighting, atmosphere and effect previews','☼'],
+ ['Look','creator','paint','Texture Painter','Paint texture and sprite layers','▨'],
+ ['Look','studio','sprite','Sprite & Palette','Inspect sprite layers, colors and silhouettes','▧'],
+ ['Audio','creator','audio','SFX Builder','Create and organize original sound effects','♫'],
+ ['Audio','studio','audio','Audio Mixer','Layer, mix and match project audio','♬'],
+ ['World','studio','level','Level & Arena','Arrange scenes, arenas and camera placement','▱'],
+ ['World','studio','narrative','Narrative Studio','Build story bibles, branches and campaign playtests','⌘']
 ];
 function layout(on){side=on;document.body.classList.toggle('studio-wide',!side);$('studioLayout').textContent=side?'Top tabs':'Sidebar';$('studioLayout').setAttribute('aria-pressed',String(side));}
 $('studioLayout').onclick=()=>layout(!side);layout(false);
 function make(tag,cls,t){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e;}
 function overview(){
  opener=document.activeElement;
- $('studioOverviewProject').textContent=STUDIO.project+' · '+rooms.length+' workspaces';
+ $('studioOverviewProject').textContent=STUDIO.project+' · '+rooms.length+' workspaces across 5 production layers';
  const total=STUDIO.models.length+STUDIO.clips.length+STUDIO.audio.length+STUDIO.sprites.length+STUDIO.levels.length;
  $('studioOverviewSummary').textContent=total+' embedded assets and layouts · Offline project';
  const host=$('studioOverviewRooms');host.replaceChildren();
- for(const [id,name,description,stat,symbol] of rooms){
-  const b=make('button','overview-room','');b.type='button';b.append(make('span','overview-icon',symbol));
-  const body=make('span','overview-room-body','');body.append(make('strong','',name),make('span','overview-description',description),make('small','overview-stat',stat()));
-  b.append(body);b.onclick=()=>{dialog.close();$('tab-'+id).click();window.scrollTo({top:0,behavior:'instant'});};host.append(b);
+ for(const [category,app,key,name,description,symbol] of rooms){
+  const b=make('button','overview-room','');b.type='button';b.dataset.app=app;b.dataset.workspace=key;b.append(make('span','overview-icon',symbol));
+  const body=make('span','overview-room-body','');body.append(make('small','overview-stat',category),make('strong','',name),make('span','overview-description',description));
+  b.append(body);b.onclick=()=>{dialog.close();if(window.openCreatorStudioWorkspace?.(app,key)){window.scrollTo({top:0,behavior:'instant'});return;}if(app==='studio')$('tab-'+key)?.click();window.scrollTo({top:0,behavior:'instant'});};host.append(b);
  }
  dialog.showModal();$('studioOverviewClose').focus();
 }

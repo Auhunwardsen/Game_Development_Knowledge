@@ -5,6 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+from tools.build_creator_studio import CATEGORIES
 
 
 class DashboardParser(HTMLParser):
@@ -58,6 +59,17 @@ class CreatorDashboard(unittest.TestCase):
             self.assertIn(key, shell)
         self.assertIn("tabs[next].focus();tabs[next].click()", shell)
         self.assertIn("panel.setAttribute('aria-labelledby',tab.id)", shell)
+        self.assertIn("window.openCreatorStudioWorkspace=(app,key)=>", shell)
+        self.assertIn("window.openCreatorStudioWorkspace=(app,key)=>", page)
+
+        regular = (ROOT / "studio" / "modules" / "regular_workspace.html").read_text(encoding="utf-8")
+        routes = [(category, label, app, key) for category, items in CATEGORIES for label, app, key in items]
+        self.assertEqual(len(routes), 17)
+        self.assertIn("workspaces across 5 production layers", regular)
+        for category, label, app, key in routes:
+            route = f"['{category}','{app}','{key}','{label}'"
+            self.assertIn(route, regular, route)
+            self.assertIn(route, page, route)
 
         for feature in ("Image Asset Scanner", "data-ws=\"model\"", "data-ws=\"scan\"",
                         "studio_room-anim", "studio_room-model", "studio_room-audio",
