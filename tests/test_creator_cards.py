@@ -60,5 +60,12 @@ class CreatorCards(unittest.TestCase):
             for q in asks:self.assertEqual(context.first_cards(q,[])[0],card,q)
         for q in ('sword swing sound','axe texture','man model'):self.assertEqual(context.first_cards(q,[]),[],q)
 
+    def test_every_entry_point_names_the_cards(self):
+        for p in ('AGENTS.md','README.md','agents/ROUTING.md','docs/INDEX.md','roles/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader'))):
+            self.assertIn('skills/creator-studio/SKILL.md',(ROOT/p).read_text(encoding='utf-8'),p)
+        for p in sorted((ROOT/'skills').glob('*/SKILL.md')):
+            if p.parent.name!='creator-studio':self.assertIn('creator-studio/SKILL.md',p.read_text(encoding='utf-8'),p)
+        self.assertIn(f"{len(cards.cards(cards.SKILL))-1} one-page cards",(ROOT/'skills-combined/SKILL.md').read_text(encoding='utf-8'))
+
 
 if __name__=='__main__':unittest.main()
