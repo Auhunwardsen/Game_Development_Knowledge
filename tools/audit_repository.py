@@ -76,8 +76,8 @@ def checksums():
 def audit():
  import sys
  if str(R/'harness') not in sys.path:sys.path.insert(0,str(R/'harness'))
- import training_guard
- errors=[*tree_page_check(),*checksums(),*schemas(),*neutral(),*training_guard.audit(R)]
+ import training_guard,handoff
+ errors=[*handoff.check(R),*tree_page_check(),*checksums(),*schemas(),*neutral(),*training_guard.audit(R)]
  def assert_(ok,msg):
   if not ok:errors.append(msg)
  reg=json.loads((R/'research/category-registry.json').read_text(encoding='utf-8'));cats={x['id'] for x in reg['categories']}

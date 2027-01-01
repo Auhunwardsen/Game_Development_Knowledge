@@ -68,6 +68,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/media"
           ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
           echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
+      - name: Handoff updated on this branch
+        if: always() && github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: python3 tools/handoff.py check --base "origin/$BASE"
       - name: Verify recorded exam evidence
         if: always()
         run: python3 harness/verify.py

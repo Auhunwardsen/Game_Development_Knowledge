@@ -44,6 +44,8 @@ List all agent, role and skill paths with python -B harness/context.py --catalog
 Use Python 3.11+ (python3 on Unix). Choose one or two task specialties with --roles after the task.
 From that hub run python -B harness/context.py "<task>" --project-dir "<game root>".
 Read the link, planned scope and current style approval. Check MCP and Git read-only first.
+Read HANDOFF.md in this game first if it exists. Rewrite it before you stop, for the next agent: now, next, blocked, watch out.
+The hub's python tools/handoff.py new "<game root>" starts one.
 Wait for approval before editing. Never edit the hub during game work.
 Append reusable findings locally to GDK_INBOX.md as - [scope] observation -> rule.
 Run the milestone hook on completion. Report blocked evidence explicitly.
