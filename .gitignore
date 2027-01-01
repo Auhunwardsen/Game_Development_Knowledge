@@ -14,3 +14,13 @@ lab/local_ingest/
 /harness/pending_candidates.tmp
 /projects.json
 /HARVEST_QUEUE.md
+
+# Built practice pieces: the scripts in examples/creator_studio make them again
+examples/creator_studio/archer/build_archer_v3.py
+examples/creator_studio/archer/ring*.json
+examples/creator_studio/archer/studio.json
+examples/creator_studio/card_tests/t?.json
+examples/creator_studio/card_tests/t7_src.json
+examples/creator_studio/**/*.wav
+examples/creator_studio/**/*.glb
+examples/creator_studio/**/*.mp4

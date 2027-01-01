@@ -23,6 +23,25 @@ def _section_gdk():
     from harness.project_setup import detect,setup,hardware
 
 
+    class OneStudio(unittest.TestCase):
+        def test_every_open_command_builds_the_current_studio(self):
+            new='tools/build_creator_studio.py'
+            for name,args in (('studio',[]),('studio',['--out','a.html']),('creator',['--out=a.html'])):
+                script,given=gdk.tool_command(name,args)
+                self.assertEqual(script,new)
+                self.assertIn('--project-dir',given)
+                self.assertEqual(sum(a.startswith('--out') for a in given),1)
+
+        def test_headless_tools_still_reach_their_scripts(self):
+            self.assertEqual(gdk.tool_command('studio',['--apply-patch','p.json'])[0],'tools/gdk_studio.py')
+            self.assertEqual(gdk.tool_command('creator',['--scaffold','wolf','--out','w.json'])[0],'tools/gdk_creator.py')
+
+        def test_old_studios_stay_in_the_archive(self):
+            names=set(s.git(s.ROOT,'ls-files').splitlines())
+            self.assertEqual([n for n in names if re.match(r'_tmp_|tools/_|docs/STUDIO_V\d|v\d+_trial/|[^/]*\.bundle$',n)],[])
+            self.assertIn('archive/README.md',names)
+
+
     class Game(unittest.TestCase):
         def setUp(self):
             temp=tempfile.TemporaryDirectory()

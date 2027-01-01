@@ -1,29 +1,31 @@
 # Handoff
-Updated: 2027-01-01 06:40 UTC
+Updated: 2027-01-01 18:05 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
-- Work is active. If a usage limit stops it, the next agent continues from here.
-- `main` holds PRs 37 to 40 and the last skills update.
+- After a usage limit, work resumes only when the owner asks. Nothing restarts on a timer.
+- `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old Studios, version notes, trials and one-time scripts moved to `archive/`.
+- PR 43 holds PRs 41 and 44 to 46, the archive and the practice scripts. Once it is in `main`, start new branches from there.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload.
-- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery.
-- This handoff is required reading and is checked by `tools/handoff.py`. All rules live in AGENTS.md; `CLAUDE.md`, `GEMINI.md` and the Copilot and Aider files only point to it.
+- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
+- `tools/handoff.py` checks this file. All rules live in AGENTS.md; the files for single tools only point to it.
 
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
 
-Practice archer (v3.3 is built; its files stay out of this repository):
-1. Fix the 10 faults the Studio full check reports (flames, wood chips).
-2. Face and hair.
-3. Skill check, then a new video for the owner.
+Practice archer (v3.4, a draft sent to the owner; scripts in `examples/creator_studio/archer/`):
+1. Wait for the owner's word on the new face, hair, flames and skirt, then change what they name.
+2. The full skill audit of v3.4 is done: 59 pass, 25 fail, 30 need another reviewer. Fix the fails, so never call her finished yet.
 
-Creator Studio (PR 41, `claude/starter-models-lwt0in`; do not delete or rewrite that branch):
-1. Finish the four-legged walk and show it to the owner. The starter model fixes are done.
-2. A general check of body shape and proportions for any model.
-3. Four-legged trot and run.
+Creator Studio:
+1. Before showing any asset, take the turnaround: `node tools/turnaround.js SCENE OUT.png --frames=0,24` and look at it. `--focus=hand_R` looks close. Stripes are the inside of a surface.
+2. An opened `.glb` now keeps skin, pictures, frame rate and joint slides (`tx`). Cubic spline curves and pictures outside the file are only lightly covered.
+3. Not built: six-legged and winged motion, a run that turns.
 
-Asset tests built from the skill cards, one at a time: a heavy weapon hit on stone, a weight on a chain, a heavy creature's steps, a person turning into an animal, a cast and its hit, one hit on four materials by sound, export and re-import.
+Asset tests: seven rough pieces built from the cards, scripts in `examples/creator_studio/card_tests/`. The Studio faults they found are fixed. Left in the pieces: inward faces on the right glove and on many stages of the wolf change, and a shirt that cuts 3 cm into the trousers.
+
+Last of all: the rest of the repository tidy-up (shorter AGENTS.md and COMMANDS.md, duplicate files), once the items above are in `main` and the owner has approved the plan. The archive step is done.
 
 Everyone: pull `main` in the local checkout before opening new scenes.
 
@@ -31,9 +33,9 @@ Everyone: pull `main` in the local checkout before opening new scenes.
 - GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. The workflow file had not changed since runs that passed, so the cause is probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.
 
 ## Watch out
-- Not tested: Creator Studio in Chrome on Windows, GLB export of painted textures, Unreal import. No asset has been built from the cards yet.
+- Not tested: Creator Studio in Chrome on Windows, Unreal import. GLB export with painted pictures was opened in three.js and has no validator errors, but was not opened in Unreal.
 - `node tools/check_creator_tabs.js` needs a browser and is not in CI. Run it after changing the Studio.
 - `Creator_Studio.html` is generated by `tools/build_creator_studio.py`. Never edit it or merge a conflict in it by hand; rebuild with `--generate-creator --out Creator_Studio.html`.
 - Several agents share one local checkout. Work on your own branch or worktree and never switch someone else's branch.
 - `harness/sync.py` starts a real commit, push and promotion even with an unknown argument such as `--help`.
-- The `_tmp_*.py` files in the root came in with a commit and look like scratch. Ask the owner before deleting them.
+- The Studio V30 bundle (V26 to V30, never in `main`) was removed on the owner's word, 2027-01-01. Git still has it in commit e4c1c09.
