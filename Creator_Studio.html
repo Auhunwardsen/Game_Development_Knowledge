@@ -2134,7 +2134,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_5afkbv0w","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -8174,7 +8174,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_5afkbv0w","engine":"custom 1.
       slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
     };
     const savedSfx = Object.assign({}, STATE.sfx);
-    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) return GDKRealWorld.hit(own, rate, cue.gainDb ?? -3); }
+    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) return GDKRealWorld.hit(own, rate, cue.gainDb ?? -3, cue.frame); }
     Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
     const gen = synthesizeSfxSamples(rate);
     Object.assign(STATE.sfx, savedSfx);
@@ -9799,37 +9799,52 @@ const GDKRealWorld = (() => {
   }
   const near0 = v => { v = v || 0; return v - 360 * Math.round(v / 360); };
 
-  /* The voice of a hit. modes = partials over the lowest one (bars, plates, glass and handbell ratios from the Csound modal table);
-     each partial fades in proportion to its pitch (Klatzky, Pai and Krotkov 2000). dull = contact time in ms: a soft body cannot
-     make bright sound. hush = ms the lowest partial takes to fade by 20 dB where the material itself hardly rings.
-     grit = [loudness, lowest Hz, highest Hz, ms] of the crush, slap or splinter noise. drop = how far the pitch falls. Loudness and grit are starting values. */
+  /* The voice of a hit on a 0.3 m piece, as [Hz, dB, ms to fade by 20 dB]: modes are tones, noise is bands about an octave and a half wide.
+     Flesh, wood, stone and steel are set from real hits measured band by band (CC0 clips on freesound.org: flesh 321810, 223965 to 223967, 399183;
+     wood 319226, 547414, 676730, 679772; stone 179360, 179365, 328926, 350750, 513694, 858891; steel 270588, 270589, 321889, 434339, 554012).
+     The others are starting values from modal tables. */
   const VOICE = {
-    flesh:   { base: 75,  modes: [1, 1.6], dull: 5, hush: 90, grit: [0.55, 80, 420, 28], drop: 0.7 },
-    leather: { base: 120, modes: [1, 1.5], dull: 2, hush: 55, grit: [0.8, 250, 1700, 16], drop: 0.4 },
-    hair:    { base: 60,  modes: [1], dull: 6, hush: 30, grit: [1.2, 150, 900, 35], drop: 0 },
-    wool:    { base: 60,  modes: [1], dull: 6, hush: 30, grit: [1.2, 100, 700, 35], drop: 0 },
-    wood:    { base: 330, modes: [1, 2.572, 4.644, 6.984], dull: 0.35, hush: 95, grit: [0.25, 500, 2600, 5], drop: 0 },
-    bone:    { base: 750, modes: [1, 2.572, 4.644], dull: 0.2, hush: 45, grit: [0.3, 1200, 4500, 4], drop: 0 },
-    stone:   { base: 1450, modes: [1, 1.47, 2.09, 2.56, 3.4], dull: 0.06, hush: 28, grit: [1.1, 1500, 8500, 16], drop: 0, thump: 0.45 },
-    clay:    { base: 620, modes: [1, 1.47, 2.11, 2.57], dull: 0.15, hush: 32, grit: [0.8, 700, 4200, 22], drop: 0, thump: 0.3 },
-    glass:   { base: 1500, modes: [1, 2.32, 4.25, 6.63, 9.38], dull: 0.05, grit: [0.15, 4000, 12000, 4], drop: 0 },
-    ice:     { base: 1100, modes: [1, 2.32, 4.25, 6.63], dull: 0.08, grit: [0.6, 2500, 9000, 12], drop: 0 },
-    steel:   { base: 620, modes: [1, 2.756, 5.423, 8.988, 13.448], dull: 0.05, grit: [0.15, 2500, 9000, 4], drop: 0 },
-    bronze:  { base: 430, modes: [1, 1.794, 2.52, 2.991, 3.786, 4.569, 6.076], dull: 0.08, grit: [0.1, 2000, 7000, 4], drop: 0 },
-    gold:    { base: 380, modes: [1, 2.756, 5.423], dull: 0.3, grit: [0.15, 1000, 4000, 4], drop: 0 }
+    flesh:   { modes: [[97, 0, 75], [122, -3, 65], [192, -5, 50], [330, -11, 35]],
+      noise: [[500, -4, 28], [1000, -4, 24], [2000, -6, 26], [4000, -7, 22], [8000, -12, 18]] },
+    leather: { modes: [[120, 0, 55], [180, -5, 37]],
+      noise: [[652, -8, 16]] },
+    hair:    { modes: [[60, -1, 30]],
+      noise: [[367, -4, 35]] },
+    wool:    { modes: [[60, -1, 30]],
+      noise: [[265, -4, 35]] },
+    wood:    { modes: [[150, -8, 45], [230, 0, 45], [252, -4, 40], [361, -2, 38], [423, -3, 36], [654, 0, 30], [739, -4, 28], [1043, -5, 26], [1277, -9, 22], [1680, -10, 18]],
+      noise: [[110, -4, 25], [600, -6, 20], [1500, -2, 15], [3200, -12, 12], [6500, -20, 10]] },
+    bone:    { modes: [[750, 0, 45], [1929, -5, 17], [3483, -10, 10]],
+      noise: [[2324, -16, 4]] },
+    stone:   { modes: [[182, -7, 30], [310, -9, 26], [586, -4, 20], [720, -3, 20], [871, 0, 18], [1015, -2, 16], [1352, 0, 15], [1576, -2, 14], [1740, -4, 13], [2000, -3, 12], [2303, -6, 11], [2911, -9, 10]],
+      noise: [[250, -9, 22], [1100, -3, 14], [2100, 0, 12], [4000, 0, 12], [7500, -7, 11]] },
+    clay:    { modes: [[620, 0, 32], [911, -4, 22], [1308, -7, 15], [1593, -9, 12]],
+      noise: [[1715, -8, 22]] },
+    glass:   { modes: [[1500, 0, 500], [3480, -4, 216], [6375, -7, 118], [9945, -10, 75], [14070, -14, 53]],
+      noise: [[6928, -22, 4]] },
+    ice:     { modes: [[1100, 0, 200], [2552, -4, 86], [4675, -8, 47], [7293, -11, 30]],
+      noise: [[4743, -10, 12]] },
+    steel:   { modes: [[240, -10, 25], [620, -14, 60], [1961, -6, 520], [2588, -9, 260], [2962, -3, 220], [3312, 0, 190], [3330, -4, 600], [3871, -4, 160], [4590, -2, 260], [5163, -8, 130], [5965, -5, 110], [6867, -9, 100], [8480, -14, 80]],
+      noise: [[200, -8, 20], [900, -6, 25], [3500, -4, 10], [8000, -6, 12]] },
+    bronze:  { modes: [[430, 0, 900], [771, -4, 502], [1084, -7, 357], [1286, -9, 301], [1628, -10, 238], [1965, -12, 197], [2613, -13, 148]],
+      noise: [[3742, -26, 4]] },
+    gold:    { modes: [[380, 0, 300], [1047, -5, 109], [2061, -9, 55]],
+      noise: [[2000, -22, 4]] }
   };
 
-  /* One hit on a part as samples. Bigger parts are lower and ring longer. */
-  function hit(part, sr, gainDb = -3) {
-    const id = VOICE[part.material] ? part.material : 'wood', m = MATERIALS[id], v = VOICE[id], big = Math.max(0.05, body(part).size) / 0.3;
-    const f0 = Math.max(38, v.base / Math.sqrt(big)), t0 = (v.hush ? v.hush / 1000 : m.ring) / 2.303 * Math.sqrt(big), two = 2 * Math.PI;
-    const modes = v.modes.map((r, i) => { const f = f0 * r; return { f, a: 1 / (1 + i * 0.55) / (1 + (f * v.dull / 1000) ** 2), t: t0 / r }; }).filter(q => q.f < sr * 0.45);
-    if (v.thump) modes.push({ f: Math.max(38, 130 / Math.sqrt(big)), a: v.thump, t: 0.018 * Math.sqrt(big) });
-    const [gl, lo, hi, ms] = v.grit, gt = ms / 2303 * Math.sqrt(Math.max(1, big)), shift = Math.sqrt(Math.max(1, big)), kl = 1 - Math.exp(-two * hi / shift / sr), kh = 1 - Math.exp(-two * lo / shift / sr);
-    const T = Math.min(3, Math.max(0.09, 7 * Math.max(gt, ...modes.map(q => q.t)))), n = Math.ceil(T * sr), x = new Float32Array(n), rise = 0.0004 + v.dull / 2000; let seed = 1337, a = 0, a2 = 0, b = 0, peak = 0, noise = 0;
-    const g = new Float32Array(n); for (let i = 0; i < n; i++) { seed = (seed * 16807) % 2147483647; a += kl * (seed / 1073741823.5 - 1 - a); a2 += kl * (a - a2); b += kh * (a2 - b); g[i] = (a2 - b) * Math.exp(-i / sr / gt); noise = Math.max(noise, Math.abs(g[i])); }
-    for (let i = 0; i < n; i++) { const t = i / sr; let s = 0; for (const q of modes) s += q.a * Math.sin(two * q.f * (t + v.drop * 0.02 * (1 - Math.exp(-t / 0.02)))) * Math.exp(-t / q.t); s += g[i] / (noise || 1) * gl; x[i] = s * (t < rise ? 0.5 - 0.5 * Math.cos(Math.PI * t / rise) : 1) * Math.min(1, (n - 1 - i) / (0.008 * sr)); peak = Math.max(peak, Math.abs(x[i])); }
-    const k = 0.85 / (peak || 1) * Math.min(1, 10 ** ((gainDb + 3) / 20)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
+  /* One hit on a part as samples. Bigger parts are lower and ring longer. Each take is a little different, as real repeats are. */
+  function hit(part, sr, gainDb = -3, take = 0) {
+    const v = VOICE[part.material] || VOICE.wood, big = Math.sqrt(Math.max(0.05, body(part).size) / 0.3), two = 2 * Math.PI, amp = d => 10 ** (d / 20), top = sr * 0.45;
+    let seed = 1337 + 7919 * Math.abs(Math.round(take)); const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1; for (let i = 0; i < 9; i++) rnd();
+    const modes = v.modes.map(([f, d, ms], i) => ({ f: Math.max(36, f / big * (1 + 0.008 * rnd())), a: amp(d + 1.5 * rnd()) * (i % 2 ? -1 : 1), t: ms * big / 2303 })).filter(q => q.f < top);
+    const bands = v.noise.map(([f, d, ms]) => ({ f: f / big, a: amp(d + rnd()), t: ms * Math.max(0.7, big) / 2303 })).filter(q => q.f < top);
+    const n = Math.ceil(Math.min(3, Math.max(0.09, 8 * Math.max(...modes.concat(bands).map(q => q.t)))) * sr), x = new Float32Array(n), rise = 0.0004 + 0.05 / Math.max(...modes.map(q => q.f)); let peak = 0;
+    for (const q of modes) for (let i = 0; i < n; i++) x[i] += q.a * Math.sin(two * q.f * i / sr) * Math.exp(-i / sr / q.t);
+    for (const q of bands) { const w = two * q.f / sr, al = Math.sin(w) / 1.8, c = Math.cos(w), g = new Float32Array(n); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, m = 0; // a band-pass filter over white noise
+      for (let i = 0; i < n; i++) { const u = rnd(), y = (al * (u - x2) + 2 * c * y1 - (1 - al) * y2) / (1 + al); x2 = x1; x1 = u; y2 = y1; y1 = y; g[i] = y; m += y * y; }
+      m = Math.sqrt(2 * m / n) || 1; for (let i = 0; i < n; i++) x[i] += q.a * g[i] / m * Math.exp(-i / sr / q.t); }
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= (t < rise ? 0.5 - 0.5 * Math.cos(Math.PI * t / rise) : 1) * Math.min(1, (n - 1 - i) / (0.008 * sr)); peak = Math.max(peak, Math.abs(x[i])); }
+    const k = 0.85 / (peak || 1) * Math.min(1, amp(gainDb + 3)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
   }
 
   return { MATERIALS, body, stance, outside, health, stretch, check, hit, of };

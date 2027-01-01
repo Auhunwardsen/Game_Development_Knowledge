@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-01 18:05 UTC
+Updated: 2027-01-01 20:01 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -28,6 +28,8 @@ Asset tests: seven rough pieces built from the cards, scripts in `examples/creat
 Last of all: the rest of the repository tidy-up (shorter AGENTS.md and COMMANDS.md, duplicate files), once the items above are in `main` and the owner has approved the plan. The archive step is done.
 
 Everyone: pull `main` in the local checkout before opening new scenes.
+
+- Flesh, wood, stone and steel hits are tuned to real recordings; other materials are not yet.
 
 ## Blocked
 - GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. The workflow file had not changed since runs that passed, so the cause is probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.
