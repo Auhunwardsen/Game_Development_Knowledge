@@ -862,13 +862,13 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
         n = append_biped_digit_segments(objs, bones, n)
 
         kf = {
-            '0':  {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':-24,'ry':0,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
-            '4':  {'pelvis': {'rx':-5,'ry':-24,'rz':0,'ty':-0.07,'tz':-0.06}, 'clavicle_R':{'rx':-8,'ry':-10,'rz':18}, 'arm_R':{'rx':-68,'ry':-14,'rz':-24}, 'forearm_R':{'rx':-28,'ry':0,'rz':0}, 'weapon_R':{'rx':-14,'ry':0,'rz':6}, 'arm_L':{'rx':28,'ry':34,'rz':30}, 'scarf_1':{'rx':22,'ry':10,'rz':0}, 'scarf_2':{'rx':18,'ry':8,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
-            '9':  {'pelvis': {'rx':9,'ry':18,'rz':0,'ty':-0.11,'tz':0.12}, 'clavicle_R':{'rx':8,'ry':14,'rz':-10}, 'arm_R':{'rx':32,'ry':18,'rz':-16}, 'forearm_R':{'rx':-12,'ry':0,'rz':0}, 'weapon_R':{'rx':36,'ry':4,'rz':-6}, 'arm_L':{'rx':-20,'ry':-18,'rz':36}, 'scarf_1':{'rx':28,'ry':-12,'rz':0}, 'scarf_2':{'rx':22,'ry':-8,'rz':0}, 'tasset_F':{'rx':-28,'ry':0,'rz':0}},
-            '14': {'pelvis': {'rx':7,'ry':14,'rz':0,'ty':-0.08,'tz':0.09}, 'clavicle_R':{'rx':5,'ry':10,'rz':-10}, 'arm_R':{'rx':22,'ry':14,'rz':-18}, 'forearm_R':{'rx':-16,'ry':0,'rz':0}, 'weapon_R':{'rx':26,'ry':2,'rz':-4}, 'arm_L':{'rx':-10,'ry':-8,'rz':30}, 'scarf_1':{'rx':16,'ry':-6,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
-            '24': {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':-24,'ry':0,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
+            '0':  {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':0,'ry':24,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
+            '4':  {'pelvis': {'rx':-5,'ry':-24,'rz':0,'ty':-0.07,'tz':-0.06}, 'clavicle_R':{'rx':-8,'ry':-10,'rz':18}, 'arm_R':{'rx':-68,'ry':-14,'rz':-24}, 'forearm_R':{'rx':0,'ry':28,'rz':0}, 'weapon_R':{'rx':-14,'ry':0,'rz':6}, 'arm_L':{'rx':28,'ry':34,'rz':30}, 'scarf_1':{'rx':22,'ry':10,'rz':0}, 'scarf_2':{'rx':18,'ry':8,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
+            '9':  {'pelvis': {'rx':9,'ry':18,'rz':0,'ty':-0.11,'tz':0.12}, 'clavicle_R':{'rx':8,'ry':14,'rz':-10}, 'arm_R':{'rx':32,'ry':18,'rz':-16}, 'forearm_R':{'rx':0,'ry':12,'rz':0}, 'weapon_R':{'rx':36,'ry':4,'rz':-6}, 'arm_L':{'rx':-20,'ry':-18,'rz':36}, 'scarf_1':{'rx':28,'ry':-12,'rz':0}, 'scarf_2':{'rx':22,'ry':-8,'rz':0}, 'tasset_F':{'rx':-28,'ry':0,'rz':0}},
+            '14': {'pelvis': {'rx':7,'ry':14,'rz':0,'ty':-0.08,'tz':0.09}, 'clavicle_R':{'rx':5,'ry':10,'rz':-10}, 'arm_R':{'rx':22,'ry':14,'rz':-18}, 'forearm_R':{'rx':0,'ry':16,'rz':0}, 'weapon_R':{'rx':26,'ry':2,'rz':-4}, 'arm_L':{'rx':-10,'ry':-8,'rz':30}, 'scarf_1':{'rx':16,'ry':-6,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
+            '24': {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':0,'ry':24,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
         }
-        return {'name': 'GDK_Fighter28', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
+        return {'name': 'GDK_Fighter28', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
                 'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
                 'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -906,7 +906,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
             '15': {'pelvis':{'rx':4,'ry':10,'rz':0,'ty':-0.04,'tz':0.06}, 'arm_R':{'rx':20,'ry':12,'rz':-18}, 'weapon_R':{'rx':18,'ry':0,'rz':0}, 'censer_1':{'rx':10,'ry':0,'rz':0}, 'skirt_F':{'rx':-18,'ry':0,'rz':0}},
             '24': {'pelvis':{'rx':0,'ry':-6,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-24}, 'arm_L':{'rx':14,'ry':18,'rz':26}, 'skirt_F':{'rx':-12,'ry':0,'rz':0}, 'skirt_B':{'rx':12,'ry':0,'rz':0}, 'censer_1':{'rx':-12,'ry':0,'rz':0}},
         }
-        return {'name': 'GDK_Mage29', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
+        return {'name': 'GDK_Mage29', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
                 'events': {'hitStart': 10, 'hitEnd': 14, 'hitStop': 2, 'sfxFrame': 10, 'cancelFrame': 19},
                 'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -947,7 +947,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
             '14': {'pelvis':{'rx':5,'ry':0,'rz':0,'ty':-0.05,'tz':0.08}, 'jaw':{'rx':4,'ry':0,'rz':0}, 'arm_R':{'rx':16,'ry':0,'rz':0}, 'arm_L':{'rx':10,'ry':0,'rz':0}, 'tail_1':{'rx':4,'ry':0,'rz':0}},
             '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-10,'ry':0,'rz':0}, 'tail_1':{'rx':12,'ry':0,'rz':0}, 'tail_2':{'rx':-14,'ry':0,'rz':0}},
         }
-        return {'name': 'GDK_Wolf27', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
+        return {'name': 'GDK_Wolf27', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
                 'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 2, 'sfxFrame': 9, 'cancelFrame': 19},
                 'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -992,7 +992,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
             '14': {'pelvis':{'rx':5,'ry':6,'rz':0,'ty':-0.05,'tz':0.06}, 'wing_sh_L':{'rx':6,'ry':4,'rz':-6}, 'wing_sh_R':{'rx':6,'ry':-4,'rz':6}, 'arm_R':{'rx':16,'ry':4,'rz':-6}, 'jaw':{'rx':6,'ry':0,'rz':0}},
             '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'wing_sh_L':{'rx':0,'ry':-8,'rz':14}, 'wing_sh_R':{'rx':0,'ry':8,'rz':-14}, 'arm_R':{'rx':-14,'ry':0,'rz':0}, 'tail_1':{'rx':8,'ry':6,'rz':0}},
         }
-        return {'name': 'GDK_WingedDrake30', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
+        return {'name': 'GDK_WingedDrake30', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
                 'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
                 'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -1019,7 +1019,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
             '14': {'pelvis':{'rx':4,'ry':0,'rz':0,'ty':-0.02,'tz':0.08}, 'turret':{'rx':6,'ry':8,'rz':0}, 'weapon_R':{'rx':14,'ry':0,'rz':0}},
             '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':0,'tz':0}, 'turret':{'rx':0,'ry':-12,'rz':0}, 'coxa_L1':{'rx':0,'ry':10,'rz':0}, 'coxa_L2':{'rx':0,'ry':-10,'rz':0}, 'coxa_L3':{'rx':0,'ry':10,'rz':0}, 'coxa_R1':{'rx':0,'ry':10,'rz':0}, 'coxa_R2':{'rx':0,'ry':-10,'rz':0}, 'coxa_R3':{'rx':0,'ry':10,'rz':0}, 'weapon_R':{'rx':0,'ry':0,'rz':0}},
         }
-        return {'name': 'GDK_HexapodMech25', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': True,
+        return {'name': 'GDK_HexapodMech25', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': True,
                 'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 2, 'sfxFrame': 9, 'cancelFrame': 19},
                 'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -1058,7 +1058,7 @@ def build_archetype_scene(preset: str) -> dict[str, Any]:
         '14': {'pelvis':{'rx':7,'ry':12,'rz':0,'ty':-0.08,'tz':0.08}, 'arm_R':{'rx':22,'ry':12,'rz':-22}, 'weapon_R':{'rx':24,'ry':0,'rz':0}, 'tasset_F':{'rx':-20,'ry':0,'rz':0}},
         '24': {'pelvis':{'rx':0,'ry':-8,'rz':0,'ty':-0.03,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-28}, 'arm_L':{'rx':16,'ry':20,'rz':32}, 'weapon_R':{'rx':10,'ry':0,'rz':0}},
     }
-    return {'name': 'GDK_Boss28', 'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
+    return {'name': 'GDK_Boss28', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
             'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
             'bones': bones, 'objects': objs, 'keyframes': kf}
 
@@ -1230,6 +1230,8 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
     def put(fr: int, bid: str, rx: float = 0, ry: float = 0, rz: float = 0, ty: float = 0, tz: float = 0) -> None:
         if bid not in ids:
             return
+        if bid in ('forearm_L', 'forearm_R') and not ry:  # T-pose arm: y folds the elbow, x would only spin it
+            rx, ry = 0.0, (-rx if bid.endswith('R') else rx)
         kf.setdefault(str(fr), {})[bid] = {'rx': round(rx, 2), 'ry': round(ry, 2), 'rz': round(rz, 2), 'ty': round(ty, 4), 'tz': round(tz, 4)}
 
     # Archetype A: Serpentine 17-bone traveling wave + coil + snap strike + hood flare!
@@ -1382,7 +1384,7 @@ def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '')
                     # so the rigid segment chain visibly curls in the viewport.
                     put(fr, f'{digit}_{segment}_{side}', angle, 0, spread + (angle * (0.45 if side == 'L' else -0.45)))
             put(fr, f'foot_{side}', -toe * 0.35, 0, 0)
-            put(fr, f'toe_{side}', toe, 0, 0)
+            put(fr, f'toe_{side}', -toe * 0.35, 0, 0)
             for digit, count in (('big',2),('second',3),('middle',3),('fourth',3),('little',2)):
                 for segment in range(1,count+1):
                     put(fr, f'toe_{digit}_{segment}_{side}', toe * (1.0 if segment == 1 else 0.7), 0, 0)
@@ -1528,7 +1530,7 @@ def build_new_archetype_scene(kind: str) -> dict[str, Any]:
         'name': f'GDK_{kind}_MultiStep84',
         'fps': 24,
         'totalFrames': 84,
-        'interp': 'cubic',
+        'interp': 'spline',
         'ikFootL': ik,
         'ikFootR': ik,
         'coupleWeapon': True,
@@ -1654,6 +1656,16 @@ def append_asset_to_scene(base_scene: dict[str, Any], add_scene: dict[str, Any],
     return merged
 
 
+def _vertex_in_part_box(points: np.ndarray, matrix: np.ndarray, local: np.ndarray, skin: float = 0.02) -> bool:
+    """True when a world point lies inside the part's own rotated box, shrunk by the skin in metres."""
+    size = np.maximum(np.linalg.norm(matrix[:3, :3], axis=0), 1e-9)
+    low, high = local.min(axis=0) + skin / size, local.max(axis=0) - skin / size
+    if not np.all(high > low) or abs(np.linalg.det(matrix[:3, :3])) < 1e-12:
+        return False
+    inside = (points - matrix[:3, 3]) @ np.linalg.inv(matrix[:3, :3]).T
+    return bool(np.any(np.all((inside > low) & (inside < high), axis=1)))
+
+
 def audit_rig_and_mesh_conflicts(scene: dict[str, Any]) -> dict[str, Any]:
     bones = scene.get('bones') or []
     objects = [o for o in (scene.get('objects') or []) if o.get('visible', True)]
@@ -1708,7 +1720,7 @@ def audit_rig_and_mesh_conflicts(scene: dict[str, Any]) -> dict[str, Any]:
             vw = (pl @ M[:3, :3].T) + M[:3, 3]
             mn, mx = vw.min(axis=0), vw.max(axis=0)
             grp = str(o.get('assetGroup') or 'actor_1')
-            world_parts.append((o, bid, grp, vw, mn, mx))
+            world_parts.append((o, bid, grp, vw, mn, mx, M, pl))
             if grp not in group_bounds:
                 group_bounds[grp] = [mn.copy(), mx.copy()]
             else:
@@ -1726,9 +1738,9 @@ def audit_rig_and_mesh_conflicts(scene: dict[str, Any]) -> dict[str, Any]:
 
         # Check non-adjacent submesh self-penetrations & coplanar Z-fighting within same assetGroup
         for i in range(len(world_parts)):
-            o1, b1, g1, vw1, mn1, mx1 = world_parts[i]
+            o1, b1, g1, vw1, mn1, mx1, m1, pl1 = world_parts[i]
             for j in range(i + 1, len(world_parts)):
-                o2, b2, g2, vw2, mn2, mx2 = world_parts[j]
+                o2, b2, g2, vw2, mn2, mx2, m2, pl2 = world_parts[j]
                 if g1 != g2:
                     continue
                 if f == 0 and np.all(np.abs(mn1 - mn2) < 0.002) and np.all(np.abs(mx1 - mx2) < 0.002):
@@ -1739,11 +1751,10 @@ def audit_rig_and_mesh_conflicts(scene: dict[str, Any]) -> dict[str, Any]:
                 ov = np.minimum(mx1, mx2) - np.maximum(mn1, mn2)
                 if not np.all(ov > 0.03):
                     continue
-                # True vertex-inside-core-AABB test (shrunk by 2cm surface skin tolerance)
-                c_mn2, c_mx2 = mn2 + 0.02, mx2 - 0.02
-                c_mn1, c_mx1 = mn1 + 0.02, mx1 - 0.02
-                in_2 = bool(np.any(np.all((vw1 > c_mn2) & (vw1 < c_mx2), axis=1))) if np.all(c_mx2 > c_mn2) else False
-                in_1 = bool(np.any(np.all((vw2 > c_mn1) & (vw2 < c_mx1), axis=1))) if np.all(c_mx1 > c_mn1) else False
+                # Vertex inside the other part's own box, which turns with the part, less a 2 cm skin.
+                # A world-aligned box around a leaning shin would also hold the empty space over the toes.
+                in_2 = _vertex_in_part_box(vw1, m2, pl2)
+                in_1 = _vertex_in_part_box(vw2, m1, pl1)
                 if in_1 or in_2:
                     self_penetrations.append({
                         'frame': f,
@@ -1803,7 +1814,7 @@ def scaffold_creator_project(preset: str = 'fighter', topology_style: str = 'mod
         sc = {
             'gdk_creator_version': '2.0',
             'name': 'GDK_Weapon',
-            'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': True,
+            'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': True,
             'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
             'sfx': {'leadMs': 0, 'gapMs': 0, 'bodyHz': 155, 'bellMix': 0.55, 'noiseMix': 0.25, 'decayMs': 280, 'gainDb': -3.0},
             'bones': [
@@ -1828,7 +1839,7 @@ def scaffold_creator_project(preset: str = 'fighter', topology_style: str = 'mod
     return {
         'gdk_creator_version': '2.0',
         'name': f'GDK_{preset.capitalize()}',
-        'fps': 24, 'totalFrames': 24, 'interp': 'cubic', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': False,
+        'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': False,
         'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 2, 'sfxFrame': 9, 'cancelFrame': 19},
         'sfx': {'leadMs': 0, 'gapMs': 0, 'bodyHz': 135, 'bellMix': 0.45, 'noiseMix': 0.30, 'decayMs': 260, 'gainDb': -3.0},
         'bones': [{'id': 'root', 'parent': None, 'rest': [0.0, 0.0, 0.0], 'len': 0.2}],
@@ -1960,9 +1971,13 @@ def _sample_project_pose(project: dict[str, Any], frame_idx: int) -> tuple[dict[
         r_shin_w = r_tw @ _quat_to_mat3(_euler_yxz_to_quat(shin_deg, 0.0, 0.0))
         fx_d, fy_d, fz_d = mat3_to_euler_yxz(r_shin_w.T)
         pose[foot_id].update({'rx': fx_d, 'ry': fy_d, 'rz': fz_d})
-        for k_id in (thigh_id, shin_id, foot_id):
+        # Everything below the hip follows the new leg, or toes, spurs and cuffs stay behind.
+        below = [thigh_id]
+        for parent_id in below:
+            below.extend(b['id'] for b in bones if b.get('parent') == parent_id and b['id'] not in below)
+        for k_id in below:
             world_m.pop(k_id, None)
-        for k_id in (thigh_id, shin_id, foot_id):
+        for k_id in below:
             eval_bone(k_id)
 
     for b_entry in bones:
@@ -2691,7 +2706,7 @@ def ingest_image_to_asset(
         'name': base_stem,
         'fps': 24,
         'totalFrames': 24,
-        'interp': 'cubic',
+        'interp': 'spline',
         'ikFootL': False,
         'ikFootR': False,
         'coupleWeapon': True,
@@ -2896,7 +2911,7 @@ def ingest_video_to_animation(
             put('pelvis', tr['spinePitch'] * 0.32, tz_safe * 36.0, 0.0, ty_safe, tz_safe)
             put('spine_1', tr['spinePitch'] * 0.35, tr['comTz'] * 12.0, 0.0)
             put('arm_R', tr['armRPitch'] * 0.85, 14.0, -22.0)
-            put('forearm_R', -18.0, 0.0, 0.0)
+            put('forearm_R', 0.0, 18.0, 0.0)  # T-pose arm: y folds the elbow, x would only spin it
             put('weapon_R', tr['weaponPitch'] * 0.65, 0.0, 0.0)
             put('arm_L', tr['armLPitch'] * 0.7, 20.0, 26.0)
             put('scarf_1', max(8.0, tr['spinePitch'] * 0.55), 0.0, 0.0)
@@ -3429,11 +3444,11 @@ input[type="color"] {
   padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 11.5px; line-height: 1.4;
   border-left: 3px solid var(--mint); background: #101a2e;
 }
-.gate-item.warn { border-left-color: var(--gold); }
+.gate-item.warn { border-left-color: #ffc76b; }
 .gate-item.fail { border-left-color: var(--crimson); background: #26121d; }
 
-.export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.export-grid button { padding: 9px 10px; justify-content: flex-start; font-weight: 600; }
+.export-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.export-grid button { white-space: normal; text-align: left; padding: 9px 10px; justify-content: flex-start; font-weight: 600; }
 
 #toastBox {
   position: fixed; bottom: 20px; right: 20px; z-index: 120;
@@ -3600,8 +3615,9 @@ body.left-hidden #pipWrap { left: 16px; }
 
 /* Scanner & VFX Grid Cards */
 .scan-preview-grid {
-  display: grid; grid-template-columns: 168px 1fr; gap: 10px; align-items: start;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: start; justify-items: center;
 }
+.scan-preview-grid > div { width: 100%; min-width: 0; text-align: center; }
 #scanImgCanvas, #scanMaskCanvas {
   width: 164px; height: 164px; border-radius: 8px; border: 1px solid var(--line);
   background: repeating-conic-gradient(#141d30 0% 25%, #0c1220 0% 50%) 50% / 14px 14px;
@@ -3798,7 +3814,7 @@ body.left-hidden #pipWrap { left: 16px; }
     <div class="top-right">
       <button id="btnToggleTimeline" class="ghost" title="Show/Hide Bottom Keyframe &amp; Cue Timeline">Timeline</button>
       <button id="btnFullscreenApp" class="ghost" title="Expand Studio to Full Monitor Window">⛶ Max</button>
-      <button id="vpGateHud" class="ghost" title="Open GDK Validation Scorecard" style="color:var(--mint);font-weight:600">● Tier-1 Ready</button>
+      <button id="vpGateHud" class="ghost" title="Open GDK Validation Scorecard" style="color:var(--muted);font-weight:600">○ Not checked</button>
       <button id="btnQuickExportGlb" class="primary" title="Compile &amp; Download Binary glTF 2.0 (.glb)">Export .GLB</button>
     </div>
   </header>
@@ -4306,7 +4322,7 @@ body.left-hidden #pipWrap { left: 16px; }
             </div>
           </div>
           <div class="card">
-            <div style="display:grid;grid-template-columns:1fr 1fr 56px 56px;gap:5px;margin-bottom:8px">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;margin-bottom:8px">
               <select id="selCueBone" title="Target Bone or Mesh Part"></select>
               <select id="selCueSound" title="Sound Preset or Imported Wave">
                 <option value="cleaver">Bell Cleaver Hit</option>
@@ -4329,6 +4345,10 @@ body.left-hidden #pipWrap { left: 16px; }
           <div class="sec-hdr" style="margin-top:0">
             <span>GDK 4-Tier Validation Gate</span>
             <button id="btnAutoFixAll" class="mint">Auto-Fix Mechanical Faults</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+            <span id="sceneCheckLine" role="status" style="font-size:11px;color:var(--muted)">Not checked yet.</span>
+            <button id="btnCheckEveryFrame" title="Look for loose and clipping parts on every frame">Check every frame</button>
           </div>
           <div class="card" id="gateReportList"></div>
 
@@ -4394,6 +4414,7 @@ body.left-hidden #pipWrap { left: 16px; }
                 <select id="selBoneBind" title="Attach Mesh to Bone">
                   <option value="">Socket: World Root</option>
                 </select>
+                <label title="Tick for arrows, chips or anything meant to leave the body, so the loose-part check skips it"><input type="checkbox" id="chkFreePart"> Free part (meant to fly)</label>
               </div>
 
               <div class="sec-hdr"><span>Transform</span></div>
@@ -4519,6 +4540,16 @@ body.left-hidden #pipWrap { left: 16px; }
           </div>
 
           <div class="card">
+            <div class="sec-hdr" style="margin-top:0"><span>Weight &amp; Flow</span></div>
+            <div class="prop-row"><span>Body leads</span><input type="range" id="feelLead" min="0" max="0.2" step="0.01" value="0.08" title="Momentum: how far the hips run ahead of the hand or weapon. The hit keeps its frame."><span class="val" id="valFeelLead">0.08s</span></div>
+            <div class="prop-row"><span>Loose drag</span><input type="range" id="feelDrag" min="0" max="1" step="0.05" value="0.8" title="Inertia: how much hair, cloth, tails and chains trail behind and settle."><span class="val" id="valFeelDrag">80%</span></div>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="chkBoneLoose"> Selected bone hangs loose</label>
+            <button id="btnFeelApply" class="primary" style="width:100%">Add momentum and inertia</button>
+            <div style="display:grid;grid-template-columns:56px 1fr;gap:5px;margin-top:8px"><input type="number" id="feelBlend" class="tl-num" min="2" max="60" value="8" title="Blend length in frames"><button id="btnFeelBlend" title="Runs the motion before this frame into the motion after it">Blend here</button></div>
+            <div id="feelReadout" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45"></div>
+          </div>
+
+          <div class="card">
             <div class="sec-hdr" style="margin-top:0"><span>Pose Clipboard</span></div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">
               <button id="btnCopyPose">Copy</button>
@@ -4548,10 +4579,11 @@ body.left-hidden #pipWrap { left: 16px; }
           <option value="24" selected>24 FPS</option>
           <option value="30">30 FPS</option>
           <option value="60">60 FPS</option>
+          <option value="120">120 FPS</option>
         </select>
         <select id="interpSelect" title="Keyframe Curve">
-          <option value="cubic" selected>Cubic Smooth</option>
-          <option value="spline">Flowing (no stop at each key)</option>
+          <option value="spline" selected>Flowing (no stop at each key)</option>
+          <option value="cubic">Ease at every key</option>
           <option value="stepped">Stepped HD-2D</option>
           <option value="linear">Linear</option>
           <option value="overshoot">Overshoot</option>
@@ -5958,7 +5990,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     totalFrames: 24,
     curFrame: 0,
     playing: false,
-    interp: 'cubic',
+    interp: 'spline',
     autoKey: true,
     ikFootL: true,
     ikFootR: true,
@@ -6068,6 +6100,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const put = (fr, bid, rx=0, ry=0, rz=0, ty=0, tz=0) => {
       if (!has(bid)) return;
       if (!kf[fr]) kf[fr] = {};
+      // A T-pose arm lies along x, where an x turn only spins it. Fold the elbow forward on y instead.
+      if (/^forearm_[LR]$/.test(bid) && !ry && Math.abs(bonesList.find(b => b.id === pfx + bid).rest[0]) > 0.05) { ry = bid.endsWith('R') ? -rx : rx; rx = 0; }
       kf[fr][pfx + bid] = { rx, ry, rz, ty, tz };
     };
     const withDigitMotion = () => {
@@ -6078,7 +6112,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const spread=(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0;
           put(fr,`${digit}_${segment}_${side}`,flex,0,spread+flex*(side==='L'?0.45:-0.45));
         }
-        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,toe,0,0);
+        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]]) for (let segment=1;segment<=count;segment++)
           put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
         for(let digit=1;digit<=4;digit++) for(let segment=1;segment<=2;segment++) for(const limb of [`hand_${side}`,`foot_${side}`])
@@ -6241,7 +6275,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             put(fr,`${digit}_${segment}_${side}`,angle,0,(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0);
           }
         }
-        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,toe,0,0);
+        put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]])
           for(let segment=1;segment<=count;segment++) put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
       }
@@ -6267,7 +6301,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       }
     }
 
-    if (appendChain && STATE.totalFrames < 144) {
+    if (appendChain && STATE.totalFrames < 3600) {
       const offset = STATE.totalFrames;
       const dur = (kind === 'combo5') ? 84 : 24;
       for (const fk of Object.keys(subKf)) {
@@ -6320,6 +6354,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       STATE.ikFootL = false; STATE.ikFootR = false;
     } else {
       STATE.ikFootL = true; STATE.ikFootR = true;
+    }
+    // Starter clips already lead from the hips and let loose parts trail, so they set a sound example.
+    if (!appendChain && typeof GDKMotionFeel !== 'undefined') {
+      if (kind !== 'walk' && kind !== 'idle') STATE.keyframes = GDKMotionFeel.lead(feelScene(), 0.08).keyframes;
+      dragLoose(0.8);
     }
     const rd = document.getElementById('seqChainReadout');
     if (rd) rd.textContent = `Active: ${STATE.phases.length}-Step Sequence (${STATE.totalFrames}f @ ${STATE.fps}fps)`;
@@ -6471,8 +6510,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const RshinLoc = m4ToMat3(m4FromTRS([0,0,0], eulerDegToQuat(shinDeg, 0, 0), [1,1,1]));
       const [fx, fy, fz] = mat3ToEulerYxz(mat3T(mat3Mul(Rtw, RshinLoc)));
       poseMap[footId]  = Object.assign({}, poseMap[footId],  { rx: fx, ry: fy, rz: fz });
-      delete worldM[thighId]; delete worldM[shinId]; delete worldM[footId];
-      evalNode(thighId); evalNode(shinId); evalNode(footId);
+      // Everything below the hip follows the new leg, or toes, spurs and cuffs stay behind.
+      const below = new Set([thighId]); let grew = true;
+      while (grew) { grew = false; for (const b of STATE.bones) if (!below.has(b.id) && below.has(b.parent)) { below.add(b.id); grew = true; } }
+      for (const id of below) delete worldM[id];
+      for (const id of below) evalNode(id);
     };
 
     for (const b of STATE.bones) {
@@ -6787,7 +6829,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
       gl.viewport(0, 0, W, H);
-      if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
+      if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
+      else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
       else gl.clearColor(0.055, 0.08, 0.14, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -6818,7 +6861,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       gl.uniform1i(glLocs.uMode, 0);
       gl.uniform1f(glLocs.uAlpha, 1.0);
       gl.uniform1i(glLocs.uUseTex, 0);
-      gl.drawArrays(gl.LINES, 0, glGridCount);
+      if (bakeBackdrop === null) gl.drawArrays(gl.LINES, 0, glGridCount);
 
       // Draw All Visible Mesh Parts (+ Mirror X Twins)
       const drawScenePass = (bMap, alphaOverride, tintOverride) => {
@@ -7702,6 +7745,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   });
   window.addEventListener('mouseup', () => { paintDragStart = null; });
 
+  let bakeBackdrop = null; // 0 black, 1 white, null for the normal viewport
   function bakeSpriteStrip() {
     const modeVal = document.getElementById('bakeCountSelect').value;
     const cell = parseInt(document.getElementById('bakeResSelect').value, 10) || 96;
@@ -7734,18 +7778,19 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       } else {
         STATE.curFrame = Math.round((i / count) * STATE.totalFrames);
       }
-      renderViewport();
-      const W = glCanvas.width, H = glCanvas.height;
-      const side = Math.min(W, H);
-      tCtx.clearRect(0, 0, cell, cell);
-      tCtx.drawImage(glCanvas, (W - side)*0.5, (H - side)*0.5, side, side, 0, 0, cell, cell);
-      const img = tCtx.getImageData(0, 0, cell, cell);
-      const d = img.data;
-      // Chroma-key dark viewport background + hide subtle grid lines into transparent alpha
+      // Same frame on black and on white: what changes is background. Dark cloth stays solid, and the floor grid is not drawn.
+      const shot = bg => {
+        bakeBackdrop = bg; renderViewport();
+        const W = glCanvas.width, H = glCanvas.height, side = Math.min(W, H);
+        tCtx.clearRect(0, 0, cell, cell);
+        tCtx.drawImage(glCanvas, (W - side)*0.5, (H - side)*0.5, side, side, 0, 0, cell, cell);
+        return tCtx.getImageData(0, 0, cell, cell);
+      };
+      const img = shot(0), d = img.data, light = shot(1).data;
       for (let p = 0; p < d.length; p += 4) {
-        if (d[p] < 48 && d[p+1] < 66 && d[p+2] < 100 && Math.abs(d[p+2] - d[p]) < 62) {
-          d[p+3] = 0;
-        }
+        const a = 1 - Math.max(0, light[p+1] - d[p+1]) / 255;
+        if (a < 0.4) { d[p+3] = 0; continue; }
+        for (let k = 0; k < 3; k++) d[p+k] = Math.min(255, d[p+k] / a);
       }
       if (addOut) {
         const edges = [];
@@ -7763,7 +7808,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       sCtx.drawImage(tmp, i * cell, 0);
     }
 
-    STATE.curFrame = savedFrame; STATE.camYaw = savedYaw; STATE.shadeMode = savedMode;
+    bakeBackdrop = null; STATE.curFrame = savedFrame; STATE.camYaw = savedYaw; STATE.shadeMode = savedMode;
     showBonesEl.checked = prevBones;
     renderViewport();
     document.getElementById('bakeMetaLabel').textContent =
@@ -7855,6 +7900,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const sampleFrames = [0, Math.round(STATE.events.hitStart * 0.5), STATE.events.hitStart, Math.round(STATE.curFrame)];
     const uniqFrames = Array.from(new Set(sampleFrames));
 
+    // Inside the part's own box, which turns with the part, less a 2 cm skin. A box along the world axes
+    // around a leaning shin would also hold the empty space over the toes.
+    const insidePart = (p, B) => [0, 1, 2].every(k => {
+      const c = [B.m[k*4], B.m[k*4+1], B.m[k*4+2]], l = Math.hypot(...c) || 1e-9, v = ((p[0]-B.m[12])*c[0] + (p[1]-B.m[13])*c[1] + (p[2]-B.m[14])*c[2]) / (l * l);
+      return v > B.lo[k] + 0.02 / l && v < B.hi[k] - 0.02 / l;
+    });
     const selfPens = [];
     const multiCols = [];
     const zFights = [];
@@ -7869,8 +7920,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const m = getObjectWorldMatrix(o, bw, 1);
         let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
         const step = Math.max(1, Math.floor((g.pos.length / 3) / 48)) * 3;
-        const pts = [];
+        const pts = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
         for (let i = 0; i < g.pos.length; i += step) {
+          for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], g.pos[i+k]); hi[k] = Math.max(hi[k], g.pos[i+k]); }
           const w = m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]);
           pts.push(w);
           if (w[0]<mn[0]) mn[0]=w[0]; if (w[0]>mx[0]) mx[0]=w[0];
@@ -7878,7 +7930,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           if (w[2]<mn[2]) mn[2]=w[2]; if (w[2]>mx[2]) mx[2]=w[2];
         }
         const grp = o.assetGroup || 'actor_1';
-        partsW.push({ o, grp, pts, mn, mx });
+        partsW.push({ o, grp, pts, mn, mx, m, lo, hi });
         if (!grpBounds[grp]) grpBounds[grp] = [mn.slice(), mx.slice()];
         else {
           for (let k = 0; k < 3; k++) {
@@ -7923,8 +7975,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const oz = Math.min(A.mx[2], B.mx[2]) - Math.max(A.mn[2], B.mn[2]);
           if (ox <= 0.03 || oy <= 0.03 || oz <= 0.03) continue;
 
-          const hitA = A.pts.some(p => p[0] > B.mn[0]+0.02 && p[0] < B.mx[0]-0.02 && p[1] > B.mn[1]+0.02 && p[1] < B.mx[1]-0.02 && p[2] > B.mn[2]+0.02 && p[2] < B.mx[2]-0.02);
-          const hitB = hitA || B.pts.some(p => p[0] > A.mn[0]+0.02 && p[0] < A.mx[0]-0.02 && p[1] > A.mn[1]+0.02 && p[1] < A.mx[1]-0.02 && p[2] > A.mn[2]+0.02 && p[2] < A.mx[2]-0.02);
+          const hitB = A.pts.some(p => insidePart(p, B)) || B.pts.some(p => insidePart(p, A));
           if (hitB) {
             selfPens.push({ f, pair: `${A.o.name} <-> ${B.o.name}`, cm: Math.round(Math.min(ox, oy, oz) * 100) });
             STATE.conflictIds.add(A.o.id); STATE.conflictIds.add(B.o.id);
@@ -8052,6 +8103,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       `<div style="margin-top:5px;padding-top:5px;border-top:1px solid var(--line-soft);color:var(--txt)"><b>Target Guide:</b> ${info.engineGuidance}</div>`;
   }
 
+  const escText = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   function runGdkGateAudit() {
     updateRigTaxonomyUI();
     const issues = [];
@@ -8059,7 +8111,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('polyBudgetTag').textContent = `${bnd.totalTris} tris`;
 
     // 1. Skeleton Point Density & Socket Health
-    const conf = detectMeshAndAssetConflicts();
+    const conf = detectMeshAndAssetConflicts(), deep = sceneReport && sceneReport.sig === sceneSignature() ? sceneReport : null;
     if (conf.orphaned.length) {
       issues.push({ tier: 'FAIL', text: `Tier 1 (orphaned_bone_socket): ${conf.orphaned.join(', ')} bound to missing bone.` });
     } else {
@@ -8067,16 +8119,16 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
 
     // 2. Multi-Asset Collision, Coplanar Z-Fighting & Non-Adjacent Sub-Mesh Penetration Audit
-    if (conf.multiCols.length) {
+    if (conf.multiCols.length && !deep) {
       const mc = conf.multiCols[0];
       issues.push({ tier: 'FAIL', text: `Tier 1 (multi_asset_overlap): Asset "${mc.g1}" & "${mc.g2}" collide by ${mc.cm}cm @ F${mc.f}. Click Auto-Fix to deconflict spacing.` });
     } else if (conf.zFights.length) {
       issues.push({ tier: 'FAIL', text: `Tier 1 (coplanar_z_fighting): Duplicate coplanar meshes (${conf.zFights[0]}).` });
-    } else if (conf.selfPens.length) {
+    } else if (conf.selfPens.length && !deep) {
       const sp = conf.selfPens[0];
       issues.push({ tier: 'WARN', text: `Tier 2 (submesh_penetration): ${sp.pair} overlaps ~${sp.cm}cm @ F${sp.f}.` });
     } else {
-      issues.push({ tier: 'PASS', text: `Tier 1 (mesh_clearance): 0 self-penetrations · 0 multi-asset collisions · 0 coplanar Z-fighting across animation.` });
+      issues.push({ tier: 'PASS', text: deep ? `Tier 1 (mesh_clearance): no duplicate surfaces. Clipping results are listed below.` : `Tier 1 (mesh_clearance): quick look at ${new Set([0, STATE.events.hitStart, Math.round(STATE.curFrame)]).size} frames only. Run the full check for the rest.` });
     }
 
     // 3. Meter unit scale & ground plane
@@ -8093,7 +8145,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       issues.push({ tier: 'FAIL', text: `Tier 1 (cancel_phantom_hit): Hitbox ends @ F${STATE.events.hitEnd} >= Cancel F${STATE.events.cancelFrame}.` });
     } else {
       const hasLegs = STATE.bones.some(b => b.id === 'foot_L' || b.id.endsWith('_foot_L'));
-      const ikMsg = hasLegs && (STATE.ikFootL || STATE.ikFootR) ? ' · 3D Pole-Vector Foot IK 0.000m slip' : '';
+      const ikMsg = hasLegs && (STATE.ikFootL || STATE.ikFootR) ? ' · feet pinned (slide is measured by the full check)' : '';
       issues.push({ tier: 'PASS', text: `Tier 1 (action_forensics): Hitbox F${STATE.events.hitStart}..${STATE.events.hitEnd} · Cancel F${STATE.events.cancelFrame}${ikMsg}.` });
     }
 
@@ -8103,16 +8155,25 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       issues.push({ tier: 'FAIL', text: 'Tier 1 (forbidden_pure_black_outline): Pure #000000 sprite outline selected; project requires #1B2540.' });
     }
 
+    // 6. Full scene check: loose parts, clipping, joints, motion, contact, cues
+    if (deep) {
+      issues.push(...deep.issues);
+      if (deep.clean) issues.push({ tier: 'PASS', text: `Full check: ${deep.parts} parts on ${deep.framesChecked} of ${deep.totalFrames} frames, joints and motion on every frame. Nothing found. It does not judge style, weight or appeal.` });
+    }
+    const line = document.getElementById('sceneCheckLine');
+    if (line && !checksRunning) line.textContent = deep ? `Checked ${deep.framesChecked} of ${deep.totalFrames} frames for loose and clipping parts.` : 'Not checked since the last change.';
+
     const hasFail = issues.some(i => i.tier === 'FAIL');
     const hasWarn = issues.some(i => i.tier === 'WARN');
     const hud = document.getElementById('vpGateHud');
-    hud.textContent = hasFail ? '● Tier-1 Conflict (Fix)' : (hasWarn ? '● Tier-1 OK · Advisory' : '● Tier-1 Ready');
-    hud.style.color = hasFail ? '#ff5c77' : (hasWarn ? '#ffc76b' : '#5fe3b5');
+    const open = issues.filter(i => i.tier === 'WARN' || i.tier === 'FAIL').length;
+    hud.textContent = hasFail ? '● Conflict (Fix)' : (hasWarn ? `● ${open} to look at` : (deep ? '● Checks clean' : '○ Not checked'));
+    hud.style.color = hasFail ? '#ff5c77' : (hasWarn ? '#ffc76b' : (deep ? '#5fe3b5' : '#9aadc2'));
 
     const box = document.getElementById('gateReportList');
     if (box) {
       box.innerHTML = issues.map(it =>
-        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"><b>[${it.tier}]</b> ${it.text}</div>`
+        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}</div>`
       ).join('');
     }
     return issues;
@@ -8158,8 +8219,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const dy = -bnd.minY;
       for (const o of STATE.objects) if (!o.bone || o.bone === 'root') o.pos[1] += dy;
     }
+    const attached = attachLooseParts(STATE.objects);
     syncAllUI();
-    toast('Resolved timeline, ground contact, socket & multi-asset spacing conflicts!', '#5fe3b5');
+    runSceneChecks().then(r => { const left = r.issues.filter(i => i.tier !== 'NOTE').length; toast(`Auto-Fix done${attached ? `, ${attached} loose part(s) attached` : ''}. ${left ? left + ' thing(s) still need you' : 'Checks are clean'}.`, left ? '#ffc76b' : '#5fe3b5'); });
   }
 
   // --- Binary glTF 2.0 (.GLB), .OBJ, GDK Action Clip .JSON & .WAV Exporters ---
@@ -8603,7 +8665,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.sfx = Object.assign(STATE.sfx, d.sfx || {});
     if (Number(d.fps) > 0) STATE.fps = Number(d.fps);
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
-    if (d.interp) STATE.interp = d.interp;
+    STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
@@ -8878,6 +8940,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   function syncBoneSlidersToFrame() {
+    { const b = STATE.bones.find(x => x.id === STATE.selBoneId); document.getElementById('chkBoneLoose').checked = !!b && GDKMotionFeel.isLoose(b); }
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const bp = pose[STATE.selBoneId] || { rx:0, ry:0, rz:0, ty:0, tz:0 };
     document.getElementById('activeBoneLabel').textContent = STATE.selBoneId || 'none';
@@ -8905,6 +8968,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
     document.getElementById('inpObjName').value = obj.name;
     bindSel.value = obj.bone || '';
+    document.getElementById('chkFreePart').checked = !!obj.free;
     document.getElementById('trPx').value = obj.pos[0].toFixed(2);
     document.getElementById('trPy').value = obj.pos[1].toFixed(2);
     document.getElementById('trPz').value = obj.pos[2].toFixed(2);
@@ -8998,6 +9062,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   function syncAllUI() {
+    // Frame fields follow the length of the scene, which may be far longer than the starter clips.
+    for (const id of ['inpVfxStart', 'inpVfxEnd', 'inpCueFrame', 'evHitStart', 'evHitEnd', 'evSfxFrame', 'evCancelFrame']) document.getElementById(id).max = STATE.totalFrames;
     updateGroundGrid();
     renderOutliners();
     syncInspectorFields();
@@ -9081,7 +9147,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     else if (ws === 'model' && STATE.tool === 'rotate') setTool('move');
     if (ws === 'paint') { renderPaintCanvases(); bakeSpriteStrip(); }
     if (ws === 'audio') drawSfxWaveform();
-    if (ws === 'export') runGdkGateAudit();
+    if (ws === 'export') { runGdkGateAudit(); if (!sceneReport || sceneReport.sig !== sceneSignature()) setTimeout(() => runSceneChecks(), 30); }
   }
 
   function setTool(t) {
@@ -9171,6 +9237,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       pos: o.bone ? o.pos.slice() : [o.pos[0] + shiftX, o.pos[1], o.pos[2]]
     }));
     STATE.objects.push(...newObjs);
+    attachLooseParts(newObjs);
 
     const addKf = buildClipKeyframesForBones(STATE.bones, animKind, pfx);
     for (const fk of Object.keys(addKf)) {
@@ -9275,6 +9342,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const p = buildScenePreset(kind);
     STATE.bones = p.bones;
     STATE.objects = p.objects;
+    geoCache.clear(); attachLooseParts(STATE.objects);
     STATE.selMeshId = STATE.objects[0] ? STATE.objects[0].id : null;
     STATE.selBoneId = STATE.bones.find(b => b.id === 'pelvis') ? 'pelvis' : STATE.bones[0].id;
     STATE.curFrame = 0;
@@ -9811,6 +9879,19 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // Import & Export Buttons
   document.getElementById('btnAutoFixAll').addEventListener('click', autoFixMechanicalFaults);
+  document.getElementById('btnCheckEveryFrame').addEventListener('click', () => runSceneChecks({ everyFrame: true }));
+  const showGateItem = e => {
+    const it = e.target.closest('[data-frame]'); if (!it || (e.type === 'keydown' && e.key !== 'Enter')) return;
+    STATE.playing = false; STATE.curFrame = Number(it.dataset.frame);
+    if (it.dataset.part) { STATE.selMeshId = it.dataset.part; focusObjectInViewport(STATE.objects.find(o => o.id === it.dataset.part)); }
+    syncAllUI();
+  };
+  document.getElementById('gateReportList').addEventListener('click', showGateItem);
+  document.getElementById('gateReportList').addEventListener('keydown', showGateItem);
+  document.getElementById('chkFreePart').addEventListener('change', e => {
+    const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return;
+    snapshotUndo(); o.free = e.target.checked; runGdkGateAudit();
+  });
   const dlGlb = () => {
     if (!productionExportAllowed()) return;
     const ab = buildBinaryGlbArrayBuffer();
@@ -10278,29 +10359,28 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   // =========================================================================
   let lastCueTriggerFrame = -1;
 
+  function cueSamples(cue, rate) {
+    if (cue.sound === 'custom' && STATE.customAudioSamples && STATE.customAudioSamples.length) return { samples: STATE.customAudioSamples, sr: STATE.customAudioSr || rate };
+    const presets = {
+      cleaver: { leadMs: 45, gapMs: 15, bodyHz: 140, bellMix: 0.52, noiseMix: 0.30, decayMs: 290, gainDb: cue.gainDb ?? -2.5 },
+      thrust:  { leadMs: 70, gapMs: 10, bodyHz: 210, bellMix: 0.25, noiseMix: 0.42, decayMs: 210, gainDb: cue.gainDb ?? -3.0 },
+      cast:    { leadMs: 30, gapMs: 10, bodyHz: 330, bellMix: 0.85, noiseMix: 0.12, decayMs: 420, gainDb: cue.gainDb ?? -3.0 },
+      wolf:    { leadMs: 35, gapMs: 10, bodyHz: 115, bellMix: 0.10, noiseMix: 0.65, decayMs: 260, gainDb: cue.gainDb ?? -3.0 },
+      slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
+    };
+    const savedSfx = Object.assign({}, STATE.sfx);
+    Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
+    const gen = synthesizeSfxSamples(rate);
+    Object.assign(STATE.sfx, savedSfx);
+    return gen;
+  }
+
   function playPartAudioCue(cue) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      let samples, sr;
-      if (cue.sound === 'custom' && STATE.customAudioSamples && STATE.customAudioSamples.length) {
-        samples = STATE.customAudioSamples;
-        sr = STATE.customAudioSr || audioCtx.sampleRate;
-      } else {
-        const presets = {
-          cleaver: { leadMs: 45, gapMs: 15, bodyHz: 140, bellMix: 0.52, noiseMix: 0.30, decayMs: 290, gainDb: cue.gainDb ?? -2.5 },
-          thrust:  { leadMs: 70, gapMs: 10, bodyHz: 210, bellMix: 0.25, noiseMix: 0.42, decayMs: 210, gainDb: cue.gainDb ?? -3.0 },
-          cast:    { leadMs: 30, gapMs: 10, bodyHz: 330, bellMix: 0.85, noiseMix: 0.12, decayMs: 420, gainDb: cue.gainDb ?? -3.0 },
-          wolf:    { leadMs: 35, gapMs: 10, bodyHz: 115, bellMix: 0.10, noiseMix: 0.65, decayMs: 260, gainDb: cue.gainDb ?? -3.0 },
-          slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
-        };
-        const savedSfx = Object.assign({}, STATE.sfx);
-        Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
-        const gen = synthesizeSfxSamples(audioCtx.sampleRate);
-        Object.assign(STATE.sfx, savedSfx);
-        samples = gen.samples; sr = gen.sr;
-      }
+      const { samples, sr } = cueSamples(cue, audioCtx.sampleRate);
 
       const ab = audioCtx.createBuffer(1, samples.length, sr);
       ab.getChannelData(0).set(samples);
@@ -11186,7 +11266,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put('spine_1', tr.spinePitch * 0.40 * amp, tr.comTz * 14, 0);
         put('chest', tr.spinePitch * 0.25 * amp, 0, 0);
         put('arm_R', tr.armRPitch * amp, 14, -22);
-        put('forearm_R', -18, 0, 0);
+        put('forearm_R', 0, 18, 0); // T-pose arm: y folds the elbow, x would only spin it
         put('weapon_R', tr.weaponPitch * 0.7 * amp, 0, 0);
         put('arm_L', tr.armLPitch * 0.75 * amp, 20, 26);
         put('thigh_L', tr.legLPitch * 0.75 * amp, 0, 0);
@@ -11788,6 +11868,139 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     requestAnimationFrame(mainLoop);
   }
 
+  // --- Shared scene access: the gate, the Studio rooms and headless checks all read the scene here ---
+/*__SCENE_CHECKS__*/
+  function sceneParts() {
+    const out = [];
+    for (const o of STATE.objects) {
+      if (!o.visible) continue;
+      const g = getCachedGeo(o), skinned = isSkinned(o, g);
+      for (const sign of (o.mirrorX && !skinned ? [1, -1] : [1])) {
+        let bone = STATE.bones.some(b => b.id === o.bone) ? o.bone : '';
+        if (sign === -1 && /_[LR]$/.test(bone)) { const twin = bone.slice(0, -1) + (bone.endsWith('L') ? 'R' : 'L'); if (STATE.bones.some(b => b.id === twin)) bone = twin; }
+        const m = getObjectWorldMatrix(o, {}, sign), pos = new Float32Array(g.pos.length);
+        for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
+        let idx = Array.from(g.idx);
+        if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, skinned, pos, idx, uv: g.uv,
+          color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
+          worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
+      }
+    }
+    return out;
+  }
+  const m4Det3 = m => m[0]*(m[5]*m[10]-m[6]*m[9]) - m[4]*(m[1]*m[10]-m[2]*m[9]) + m[8]*(m[1]*m[6]-m[2]*m[5]);
+  const restWorld = () => { const w = {}; for (const b of STATE.bones) { const r = restWorldOf(b.id); w[b.id] = m4FromTRS(r, [0,0,0,1], [1,1,1]); } return w; };
+  window.creatorScene = {
+    get state() { return STATE; },
+    parts: sceneParts,
+    rest: restWorld,
+    world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
+    wav: () => buildWavBlob(),
+    spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    clip: () => buildActionForensicsClipJson(),
+    signature: () => sceneSignature(),
+    touch: id => { markGeoDirty(id); },
+    refresh: () => syncAllUI(),
+    glb: () => buildBinaryGlbArrayBuffer(),
+    // Applies a part change made in another workspace. Bones rest without rotation, so metres map straight across.
+    tunePart(id, { scale = 1, dx = 0, dy = 0, dz = 0 }) {
+      const o = STATE.objects.find(x => x.id === id); if (!o) return false;
+      snapshotUndo(); o.scale = o.scale.map(v => v * scale); o.pos = [o.pos[0] + dx, o.pos[1] + dy, o.pos[2] + dz];
+      markGeoDirty(id); syncAllUI(); return true;
+    },
+    template: kind => loadTemplate(kind),
+    clipPreset: kind => generateMotionClip(kind),
+    load: d => { applyCreatorProject(d); syncAllUI(); },
+    sfx: () => synthesizeSfxSamples(48000),
+    cueSamples: cue => cueSamples(cue, 48000),
+    setTiming(t) { snapshotUndo(); if (t.fps) STATE.fps = t.fps; for (const k of ['hitStart', 'hitEnd', 'sfxFrame']) if (Number.isFinite(t[k])) STATE.events[k] = t[k]; document.getElementById('fpsSelect').value = String(STATE.fps); syncAllUI(); },
+    sprites() {
+      bakeSpriteStrip(); const c = document.getElementById('spriteStripCanvas'), out = [{ id: 'strip', name: 'Scene sprite strip', width: c.width, height: c.height, uri: c.toDataURL('image/png') }];
+      for (const s of texSlots) { const t = document.createElement('canvas'); t.width = t.height = TEX_SIZE; t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.pixels), TEX_SIZE, TEX_SIZE), 0, 0); out.push({ id: 'tex' + s.id, name: 'Texture slot ' + s.id, width: TEX_SIZE, height: TEX_SIZE, uri: t.toDataURL('image/png') }); }
+      return out;
+    },
+    groups() {
+      return Array.from(new Set(STATE.objects.filter(o => o.visible).map(o => o.assetGroup || 'actor_1'))).map(id => {
+        const own = STATE.objects.filter(o => (o.assetGroup || 'actor_1') === id && o.visible), b = worldBoundsForObjects(own) || { min: [0,0,0], max: [0,0,0] };
+        return { id, name: `${id} (${own[0].name.replace(/^a\d+_/, '')})`, x: (b.min[0] + b.max[0]) / 2, z: (b.min[2] + b.max[2]) / 2, r: Math.max(0.05, Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2]) / 2) };
+      });
+    },
+    moveGroup(id, dx, dz) {
+      snapshotUndo(); const own = STATE.objects.filter(o => (o.assetGroup || 'actor_1') === id), root = x => { let b = STATE.bones.find(y => y.id === x); while (b && b.parent && STATE.bones.some(y => y.id === b.parent)) b = STATE.bones.find(y => y.id === b.parent); return b; };
+      const roots = new Set(own.map(o => root(o.bone)).filter(Boolean)); for (const b of roots) b.rest = [b.rest[0] + dx, b.rest[1], b.rest[2] + dz];
+      for (const o of own) if (!root(o.bone)) { o.pos = [o.pos[0] + dx, o.pos[1], o.pos[2] + dz]; markGeoDirty(o.id); }
+      syncAllUI();
+    },
+    async importFile(file) {
+      const low = file.name.toLowerCase(), before = STATE.objects.length;
+      if (low.endsWith('.glb')) importBinaryGlb(file.name, await file.arrayBuffer()); else if (low.endsWith('.obj')) importObjText(file.name, await file.text());
+      else if (low.endsWith('.json')) { const d = JSON.parse(await file.text()); if (!Array.isArray(d.objects) || !Array.isArray(d.bones)) throw Error('this is not a Creator Studio scene'); applyCreatorProject(d); syncAllUI(); return; } else throw Error('use a .glb, .obj or scene .json file');
+      if (STATE.objects.length <= before) throw Error('no mesh was found in it');
+      syncAllUI();
+    },
+    attachLoose: () => attachLooseParts(STATE.objects),
+    feel: applyFeel,
+    blend: applyBlend,
+    feelOrder,
+    checks: opts => runSceneChecks(opts)
+  };
+
+  // Closes small gaps at rest. Templates run through it, and Auto-Fix offers it for any scene.
+  function attachLooseParts(objects) {
+    const ids = new Set(objects.map(o => o.id)), moves = GDKSceneChecks.attachMoves({ parts: sceneParts().filter(p => ids.has(p.id)), rest: restWorld });
+    for (const o of objects) if (moves[o.id]) { o.pos = o.pos.map((v, k) => v + moves[o.id][k]); markGeoDirty(o.id); }
+    return Object.keys(moves).length;
+  }
+
+  // --- Weight & Flow: momentum, inertia and blending (maths in tools/studio_ui/motion_feel.js) ---
+  const feelScene = () => ({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes, parts: sceneParts(),
+    pinned: ['foot_L', 'foot_R'].filter(id => STATE[id === 'foot_L' ? 'ikFootL' : 'ikFootR']), world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)), pose: f => sampleBonePoseAtFrame(f), rest: restWorld });
+  function feelOrder() {
+    const s = feelScene(), w = []; for (let f = 0; f <= s.totalFrames; f++) w.push(s.world(f));
+    const a = GDKMotionFeel.action(s, w); return a && a.joints.length > 1 ? 'Fastest in this order: ' + a.joints.slice().sort((x, y) => x.at - y.at).map(j => `${j.id} F${j.at.toFixed(1)}`).join(', ') : 'No fast action found.';
+  }
+  function applyFeel(lead, drag) {
+    snapshotUndo(); const m = lead > 0 ? GDKMotionFeel.lead(feelScene(), lead) : { moved: [] }; if (m.moved.length) STATE.keyframes = m.keyframes;
+    const d = dragLoose(drag); syncAllUI(); return { led: m.moved, dragged: d };
+  }
+  function dragLoose(amount) { // always starts from the motion before the last bake
+    STATE.keyframes = GDKMotionFeel.unbake(STATE.bones, STATE.keyframes); const before = STATE.keyframes, d = GDKMotionFeel.drag(feelScene(), amount); if (!d.moved.length) return [];
+    GDKMotionFeel.remember(STATE.bones, before, d.keyframes, d.moved); STATE.keyframes = d.keyframes; return d.moved;
+  }
+  function applyBlend(frame, frames) { snapshotUndo(); const r = GDKMotionFeel.blend(feelScene(), frame, frames); if (r.moved.length) STATE.keyframes = r.keyframes; syncAllUI(); return r; }
+  document.getElementById('feelLead').addEventListener('input', e => { document.getElementById('valFeelLead').textContent = Number(e.target.value).toFixed(2) + 's'; });
+  document.getElementById('feelDrag').addEventListener('input', e => { document.getElementById('valFeelDrag').textContent = Math.round(e.target.value * 100) + '%'; });
+  document.getElementById('chkBoneLoose').addEventListener('change', e => { const b = STATE.bones.find(x => x.id === STATE.selBoneId); if (b) { snapshotUndo(); b.loose = e.target.checked; } });
+  document.getElementById('btnFeelApply').addEventListener('click', () => { const r = applyFeel(Number(document.getElementById('feelLead').value), Number(document.getElementById('feelDrag').value));
+    document.getElementById('feelReadout').textContent = `${r.led.length} joint(s) now lead, ${r.dragged.length} loose bone(s) now swing. ${feelOrder()}. Undo takes it back.`; });
+  document.getElementById('btnFeelBlend').addEventListener('click', () => { const r = applyBlend(STATE.curFrame, Number(document.getElementById('feelBlend').value) || 8);
+    document.getElementById('feelReadout').textContent = r.moved.length ? `Blended ${r.moved.length} bone(s) from F${Math.round(STATE.curFrame)}. The largest jump was ${r.jump.toFixed(0)}°.` : 'There is no jump at this frame. Go to the first frame of the next move.'; });
+
+  // A check result counts only for the exact scene it looked at.
+  let sceneReport = null, checksRunning = null;
+  function sceneSignature() {
+    let h = 2166136261; const eat = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } };
+    eat(JSON.stringify([STATE.bones, STATE.keyframes, STATE.events, STATE.totalFrames, STATE.fps, STATE.interp, STATE.ikFootL, STATE.ikFootR, STATE.audioCues, STATE.vfxEmitters,
+      (STATE.customAudioSamples || []).length]));
+    for (const o of STATE.objects) { eat(JSON.stringify(Object.assign({}, o, { scanGlTex: 0, scanRgba: 0, bakedMesh: 0, skin: 0, sculptOffsets: 0 })));
+      for (const a of [o.bakedMesh?.pos, o.skin?.w, o.sculptOffsets]) if (a) for (let i = 0; i < a.length; i += 7) { h ^= Math.round(a[i] * 1e5); h = Math.imul(h, 16777619); } }
+    return (h >>> 0).toString(16);
+  }
+  async function runSceneChecks(opts) {
+    if (checksRunning) return checksRunning;
+    const sig = sceneSignature(), line = document.getElementById('sceneCheckLine');
+    const has = id => STATE.bones.some(b => b.id === id), pins = STATE.bones.filter(b => (STATE.ikFootL && /(^|_)foot_L$/.test(b.id)) || (STATE.ikFootR && /(^|_)foot_R$/.test(b.id)))
+      .filter(b => has(b.id.replace('foot_', 'shin_')) && has(b.id.replace('foot_', 'thigh_'))).map(b => b.id);
+    checksRunning = GDKSceneChecks.run({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes,
+      parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
+      rest: restWorld, world: window.creatorScene.world },
+      Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
+    try { sceneReport = Object.assign(await checksRunning, { sig }); } finally { checksRunning = null; }
+    runGdkGateAudit();
+    return sceneReport;
+  }
+
   // Read-only diagnostics used by the browser smoke runner and external QA.
   window.getCreatorDiagnostics = () => {
     const obj = STATE.objects.find(o => o.id === STATE.selMeshId);
@@ -11903,6 +12116,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
+        .replace('/*__SCENE_CHECKS__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

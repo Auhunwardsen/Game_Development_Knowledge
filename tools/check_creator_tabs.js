@@ -1,0 +1,71 @@
+/* Proves that each Creator Studio tab does its job, in a real browser (needs the playwright package).
+   Usage: node tools/check_creator_tabs.js [Creator_Studio.html] [--json] [--only=studio:level]
+   Every tab in tools/studio_ui/tab_contract.json must have a test below, so a new tab cannot ship unchecked. */
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
+const page0 = path.resolve(args.find(a => a.endsWith('.html')) || path.join(ROOT, 'Creator_Studio.html'));
+const only = (args.find(a => a.startsWith('--only=')) || '').slice(7);
+const tabs = JSON.parse(fs.readFileSync(path.join(__dirname, 'studio_ui', 'tab_contract.json'), 'utf8')).tabs;
+
+/* Runs inside the page. Each test returns '' when the tab does its job, else what went wrong. */
+const jobs = {
+  'creator:model': () => { const S = creatorScene.state, n = S.objects.length; document.getElementById('btnDupMesh').click(); const grew = S.objects.length === n + 1; document.getElementById('btnUndo').click();
+    return !grew ? 'duplicating a part did nothing' : S.objects.length !== n ? 'undo did not bring the scene back' : ''; },
+  'studio:model': () => { const m = STUDIO.models[0], o = creatorScene.state.objects[0]; if (!m || m.parts.length < creatorScene.state.objects.length) return 'the scene is not shown';
+    const was = o.pos[1], p = m.parts.find(x => x.srcId === o.id); selPartName = p.name; loadPartSliders(); const s = document.getElementById('studio_slPDz'); s.value = '0.1'; tunePart(); [...document.querySelectorAll('#bridge-model button')].find(b => b.textContent === 'Apply to scene').click();
+    const now = creatorScene.state.objects[0].pos[1]; return Math.abs(now - was - 0.1) < 1e-6 ? '' : `moving a part up 0.10 m changed the scene by ${(now - was).toFixed(3)} m`; },
+  'creator:scan': async () => { const n = creatorScene.state.objects.length; document.querySelector('.scan-sample-btn[data-sample=shield]').click(); await wait(200); document.getElementById('btnScanToRelief3D').click(); await wait(300); return creatorScene.state.objects.length > n ? '' : 'the picture did not become a mesh'; },
+  'studio:exchange': () => document.querySelectorAll('#studio_exCatalog a[href^="https://"]').length >= 10 ? '' : 'the free asset list is empty',
+  'studio:designer': () => { const n = document.querySelectorAll('#studio_room-designer button').length; [...document.querySelectorAll('#studio_room-designer button')].find(b => b.textContent === 'Progress').click(); return document.querySelectorAll('#studio_room-designer button').length > n ? '' : 'adding an element did nothing'; },
+  'creator:export': async () => { const S = creatorScene.state, codes = async () => (await creatorScene.checks()).issues.map(i => i.code); creatorScene.template('boss'); if ((await codes()).includes('loose_part')) return 'a whole model is reported as loose';
+    const o = S.objects.find(x => x.bone === 'head') || S.objects[0], was = o.pos.slice(); o.pos = [was[0], was[1] + 1.2, was[2]]; creatorScene.touch(o.id); const hit = (await codes()).includes('loose_part'), hud = document.getElementById('vpGateHud').textContent;
+    o.pos = was; creatorScene.touch(o.id); const stale = document.getElementById('vpGateHud'); creatorScene.refresh(); if (!hit) return 'a floating head was not reported'; if (/clean/i.test(hud)) return 'the status light stayed green with a floating head'; if (/clean/i.test(stale.textContent)) return 'an old result counts for a changed scene';
+    const g = creatorScene.glb(); return new DataView(g).getUint32(0, true) === 0x46546C67 && g.byteLength > 10000 ? '' : 'the GLB export is not valid'; },
+  'creator:rig': async () => { const S = creatorScene.state, s = document.getElementById('boneRx'); S.selBoneId = 'head'; S.curFrame = 0; creatorScene.refresh(); s.value = '25'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); if (Math.abs((S.keyframes[0]?.head?.rx ?? 0) - 25) > 0.5) return 'posing a bone did not set a key';
+    const lag = () => { const o = creatorScene.feelOrder(), at = id => Number((o.match(new RegExp(id + ' F([\\d.]+)')) || [])[1]); return at('weapon_R') - at('pelvis'); }, l = document.getElementById('feelLead'), was = lag(); l.value = '0.2'; document.getElementById('btnFeelApply').click(); return lag() > was + 1 ? '' : `momentum did not change the swing (hips lead by ${was}, then ${lag()} frames)`; },
+  'studio:anim': async () => { const c = STUDIO.clips[0]; if (c?.id !== 'scene-clip') return 'the scene motion is not shown'; if (c.frames.length !== creatorScene.state.totalFrames + 1) return 'the clip has the wrong length';
+    const s = document.getElementById('studio_slRel'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); [...document.querySelectorAll('#bridge-anim button')].find(b => b.textContent === 'Apply timing to scene').click(); return creatorScene.state.events.hitStart === 40 ? '' : 'retiming the hit did not reach the scene'; },
+  'studio:motion': async () => { document.getElementById('studio_moDemo').click(); await wait(300); return Number(document.getElementById('studio_moFrame').max) > 10 ? '' : 'the motion sample did not load'; },
+  'creator:vfx': () => { const S = creatorScene.state, n = S.vfxEmitters.length; [...document.querySelectorAll('#drawerVfx button')].find(b => /Shockwave/.test(b.textContent)).click(); const v = S.vfxEmitters.at(-1); return S.vfxEmitters.length === n + 1 && S.bones.some(b => b.id === v.bone) ? '' : 'a new effect was not tied to a bone'; },
+  'studio:lighting': () => { const c = document.getElementById('studio_litCanvas'), a = c.toDataURL(), s = document.getElementById('studio_slLAz'); s.value = '60'; s.dispatchEvent(new Event('input', { bubbles: true })); return !STUDIO.models.length ? 'the scene is not shown' : c.toDataURL() !== a ? '' : 'turning the light changed nothing'; },
+  'creator:paint': () => { const before = creatorScene.sprites()[1].uri; [...document.querySelectorAll('#drawerPaint button')].find(b => b.textContent.trim() === 'Bronze').click(); return creatorScene.sprites()[1].uri !== before ? '' : 'painting changed nothing'; },
+  'studio:sprite': async () => { const s = STUDIO.sprites[0]; if (!s) return 'the sprite strip is not shown'; const im = new Image(); im.src = s.data_uri; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let on = 0, edge = 0; for (let y = 0; y < c.height; y++) for (let q = 0; q < c.width; q++) if (d[(y * c.width + q) * 4 + 3]) { on++; if (q < 2) edge++; }
+    return !on ? 'the baked sprite is empty' : edge ? 'the floor grid is baked into the sprite' : ''; },
+  'creator:audio': () => { const S = creatorScene.state, n = S.audioCues.length; document.getElementById('inpCueFrame').value = '30'; document.getElementById('btnAddAudioCue').click(); return S.audioCues.length === n + 1 && S.audioCues.at(-1).frame === 30 ? '' : 'a new sound cue was not added'; },
+  'studio:audio': () => { const a = STUDIO.audio.find(x => x.id === 'scene-mix'), S = creatorScene.state; if (!a) return 'the scene mix is missing'; if (a.metrics.lufs < -60) return 'the scene mix is silent';
+    const first = Math.min(...S.audioCues.map(c => c.frame)) / S.fps * 1000; return Math.abs(a.metrics.onset_ms - first) < 120 ? '' : `the first sound is heard at ${a.metrics.onset_ms} ms, the cue is at ${first.toFixed(0)} ms`; },
+  'studio:level': () => { const l = STUDIO.levels[0], n = l?.items.length; if (l?.id !== 'scene-level') return 'the scene actors are not shown'; const press = t => [...document.querySelectorAll('#bridge-level button')].find(b => b.textContent === t).click();
+    press('Add actor'); if (l.items.length !== n + 1) return 'adding an actor did nothing'; l.items.at(-1).x = l.items[0].x; l.items.at(-1).y = l.items[0].y; document.getElementById('studio_slCamFov').dispatchEvent(new Event('input')); press('Delete actor'); if (l.items.length !== n) return 'deleting an actor did nothing';
+    const g = creatorScene.groups()[0].x; l.items[0].x += 1; press('Apply to scene'); return Math.abs(creatorScene.groups()[0].x - g - 1) < 0.02 ? '' : 'moving an actor did not move it in the scene'; },
+  'studio:narrative': async () => { document.getElementById('studio_narSample').click(); await wait(100); document.getElementById('studio_narAudit').click(); await wait(100); return /reach|ending|state/i.test(document.getElementById('studio_room-narrative').innerText) && document.querySelectorAll('#studio_room-narrative button').length > 15 ? '' : 'the story check gave no answer'; }
+};
+
+(async () => {
+  const gap = Object.keys(tabs).filter(t => !jobs[t]).concat(Object.keys(jobs).filter(t => !tabs[t]));
+  const results = gap.map(t => ({ tab: t, ok: false, why: 'tab list and tests disagree' }));
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const todo = Object.keys(jobs).filter(t => tabs[t] && (!only || t === only));
+  await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const tab = todo.shift(), [app, key] = tab.split(':'), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
+    page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => d.dismiss());
+    let why = '';
+    try {
+      await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
+      await page.evaluate(() => { window.wait = ms => new Promise(r => setTimeout(r, ms)); creatorScene.template('boss'); });
+      if (!await page.evaluate(([a, k]) => openCreatorStudioWorkspace(a, k), [app, key])) throw Error('the tab does not open');
+      await page.waitForTimeout(900);
+      why = await page.evaluate(t => document.getElementById('tab-purpose').textContent.startsWith(t) ? '' : 'the purpose line is missing', tabs[tab].point) || await page.evaluate(`(${jobs[tab]})()`);
+      if (!why && app === 'studio') why = await page.evaluate(k => { const room = document.getElementById('studio_room-' + k), b = [...room.querySelectorAll('button')].find(x => x.textContent === 'Focus view'); if (!b) return '';
+        const wide = () => [...room.querySelectorAll('canvas')].find(c => c.getClientRects().length).getBoundingClientRect().width, was = wide(); b.click(); const on = b.textContent === 'Exit focus' && wide() > was + 50; b.click(); return on && b.textContent === 'Focus view' ? '' : 'Focus view does nothing'; }, key);
+      // Controls a person cannot see or reach are missing controls.
+      if (!why) why = await page.evaluate(a => { const r = document.getElementById(a + '-app'), cut = [...r.querySelectorAll('button,select,input')].filter(e => { const b = e.getBoundingClientRect(); return e.getClientRects().length && b.width > 4 && !e.closest('#leftDock,#bottomDock,#topBar') && (b.right > innerWidth + 2 || b.left < -2); }); return cut.length ? `${cut.length} control(s) run off the screen: ${cut.slice(0, 3).map(e => e.id || e.textContent.trim().slice(0, 30)).join(', ')}` : ''; }, app);
+    } catch (e) { why = e.message.split('\n')[0]; }
+    if (!why && errors.length) why = 'page error: ' + errors[0];
+    results.push({ tab, ok: !why, why }); await page.close(); } }));
+  await browser.close();
+  results.sort((a, b) => Object.keys(tabs).indexOf(a.tab) - Object.keys(tabs).indexOf(b.tab));
+  const bad = results.filter(r => !r.ok);
+  if (args.includes('--json')) console.log(JSON.stringify({ ok: !bad.length, results }, null, 2));
+  else { for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.tab}${r.why ? ': ' + r.why : ''}`); console.log(`${results.length - bad.length} of ${results.length} tabs do their job.`); }
+  process.exitCode = bad.length ? 1 : 0;
+})();
