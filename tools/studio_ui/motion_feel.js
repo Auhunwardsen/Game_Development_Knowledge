@@ -67,7 +67,7 @@ const GDKMotionFeel = (() => {
         const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
-      if (d) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
+      if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
     const stiff = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
       for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1) stiff.push(b.id); }
     if (stiff.length) report('WARN', 'no_inertia', `${list(stiff)} ${stiff.length > 1 ? 'are' : 'is'} stuck rigid to a body that turns. Loose parts should drag behind and settle. Use Weight & Flow.`, 0);

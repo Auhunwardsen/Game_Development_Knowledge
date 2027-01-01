@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-01 09:05 UTC
+Updated: 2027-01-01 09:24 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -18,9 +18,9 @@ Practice archer (v3.3 is built; its files stay out of this repository):
 2. Face and hair.
 3. Skill check, then a new video for the owner.
 
-Creator Studio (PR 41, `claude/starter-models-lwt0in`, holds the starter model fixes and the four-legged walk, ready to merge):
-1. A general check of body shape and proportions: built on `claude/project-thread-lwt0in`, pull request follows.
-2. Four-legged trot and run, same branch.
+Creator Studio (two pull requests to merge in order: PR 41 `claude/starter-models-lwt0in` with the starter fixes and the walk, then `claude/project-thread-lwt0in` with the shape check, the turnaround check, trot and run):
+1. Before showing any asset, take the turnaround: `node tools/turnaround.js SCENE OUT.png --frames=0,24` and look at it. `--focus=hand_R` looks close. Stripes are the inside of a surface.
+2. Not built: six-legged and winged motion, a run that turns.
 
 Asset tests built from the skill cards, one at a time: a heavy weapon hit on stone, a weight on a chain, a heavy creature's steps, a person turning into an animal, a cast and its hit, one hit on four materials by sound, export and re-import.
 

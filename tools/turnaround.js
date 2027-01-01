@@ -1,7 +1,8 @@
 /* Bright part colors and pictures in a full circle, on one sheet (needs the playwright package).
    Usage: node tools/turnaround.js SCENE OUT.png [--frames=0,24,31] [--angles=8] [--focus=hand_R] [--size=420] [--pitch=8] [--real]
    SCENE is a .gdk_creator.json file, a .glb or .obj model, or a starter name such as wolf. --real shows the true materials instead.
-   Look at the sheet: gaps, loose parts, parts poking through, striped insides (a hole or a flipped face), wrong shapes. */
+   Look at the sheet: gaps, loose parts, parts poking through, striped insides (a hole or a flipped face), wrong shapes.
+   A close look leaves out parts that stand in front of the lens, so an open sleeve can show its striped inside. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const args = process.argv.slice(2), [scene, out] = args.filter(a => !a.startsWith('--')), opt = k => (args.find(a => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=');
 if (!scene || !out) { console.error('Usage: node tools/turnaround.js SCENE OUT.png [--frames=0,24,31] [--angles=8] [--focus=hand_R] [--size=420] [--pitch=8] [--real]'); process.exit(2); }

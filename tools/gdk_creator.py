@@ -4781,7 +4781,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'WolfPelvis',      prim: 'capsule',  bone: 'pelvis',    pos: [0, 0.02, 0.05],     rot: [90, 0, 0], radius: 0.15,  height: 0.42, color: '#B9BCC6' }),
         mkObj({ name: 'SpineMid',        prim: 'capsule',  bone: 'spine_1',   pos: [0, 0.02, 0.13],     rot: [88, 0, 0], radius: 0.16,  height: 0.44, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'MintStitchSeam',  prim: 'torus',    bone: 'spine_2',   pos: [0, 0.03, -0.02],    rot: [90, 0, 0], radius: 0.162, depth: 0.07,  color: '#5FE3B5', emissive: 0.85 }),
-        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.05, 0],     rot: [86, 0, 0], radius: 0.18,  height: 0.42, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.05, 0],     rot: [86, 0, 0], scale: [0.7, 1, 1], radius: 0.18,  height: 0.42, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'WolfNeck',        prim: 'capsule',  bone: 'neck',      pos: [0, 0.07, 0.07],     rot: [48, 0, 0], radius: 0.13,  height: 0.28, color: '#B9BCC6' }),
         mkObj({ name: 'WolfSkull',       prim: 'cone',     bone: 'head',      pos: [0, 0.04, 0.12],     rot: [82, 0, 0], radius: 0.13,  height: 0.34, taper: -0.25, color: '#B9BCC6' }),
         mkObj({ name: 'WolfJaw',         prim: 'box',      bone: 'jaw',       pos: [0, -0.01, 0.07],    radius: 0.06, height: 0.05, depth: 0.10, color: '#4A5570' }),
@@ -5038,6 +5038,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       bones = makeBiped28Bones().map(b => {
         const c = Object.assign({}, b, { rest: b.rest.slice() });
         if (/^(thumb|index|middle|ring|little)_/.test(c.id)) { c.rest = c.rest.map(v => v * 1.3); c.len *= 1.3; }
+        if (/^thumb_1_/.test(c.id)) c.rest = [c.rest[0] * 0.7, c.rest[1], c.rest[2] + 0.010]; // set back, so the thumb goes around the thick haft
         if (c.id === 'weapon_R') c.rest = c.rest.map(v => v * 1.3); // his hands are as big as the rest of him
         if (c.id === 'clavicle_L') c.rest = [0.18, 0.14, 0];
         else if (c.id === 'clavicle_R') c.rest = [-0.18, 0.14, 0];
@@ -5413,7 +5414,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // A four-legged walk, trot or run is solved from the legs (maths in tools/studio_ui/gait.js), not played from stored poses.
   function goOnFours(gait, pace) {
-    const was = STATE.fps; if (gait !== 'walk') STATE.fps = Math.max(60, STATE.fps); // a running foot is down for a tenth of a second
+    const was = STATE.fps, base = STATE.gaitFps && STATE.gaitFps[1] === was ? STATE.gaitFps[0] : was; STATE.fps = Math.max({ trot: 60, run: 120 }[gait] || 0, base); STATE.gaitFps = [base, STATE.fps]; // a running foot is down for a tenth of a second
     const r = GDKGait.go(feelScene(), { gait, pace }); if (!r) { STATE.fps = was; return null; }
     STATE.gait = gait; STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
     STATE.phases = [{ name: '1. ' + gait.toUpperCase(), start: 0, end: r.totalFrames, col: '#58a6ff' }];
@@ -6019,6 +6020,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
     const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
     const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
+    if (bone && own.length) { // a hand brings its fingers, but not the long thing it holds
+      const w = evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), from = id => { for (let b = id, i = 0; b && i < 99; i++) { if (b === bone.id) return true; b = (STATE.bones.find(x => x.id === b) || {}).parent; } return false; }, b = own.map(p => T.box(T.posed(p, w))), mid = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2), size0 = Math.max(...b.map(x => Math.hypot(...[0, 1, 2].map(k => x.hi[k] - x.lo[k])))) / 2;
+      for (const p of parts) if (!own.includes(p) && !p.skinned && from(p.bone)) { const x = T.box(T.posed(p, w)); if (Math.hypot(...[0, 1, 2].map(k => Math.max(Math.abs(x.lo[k] - mid[k]), Math.abs(x.hi[k] - mid[k])))) < size0 * 2.5) own.push(p); } }
     const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
     const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
       let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
@@ -6035,8 +6039,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     x.fillStyle = '#0c0e12'; x.fillRect(0, 0, sheet.width, sheet.height); x.textBaseline = 'middle'; x.font = '600 13px system-ui, sans-serif';
     try {
       Object.assign(STATE, { shadeMode: real ? 'pbr' : 'parts', camMode: 'persp', camPitch: pitch * DEG, camDist: dist, selMeshId: null, playing: false }); ticks.forEach(t => { t.checked = false; });
+      const lens = (s, yaw) => { const cp = Math.cos(pitch * DEG), d = [Math.sin(yaw) * cp, Math.sin(pitch * DEG), Math.cos(yaw) * cp], skip = new Set(); // a close look drops parts standing between the lens and the subject
+        for (const p of parts) { if (!s.only.has(p.id) || subject.includes(p)) continue; const v = s.all.get(p); let n = 0; for (let i = 0; i < v.length; i += 3) { const q = [v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]], f = q[0]*d[0] + q[1]*d[1] + q[2]*d[2]; if (f > radius * 1.4 && Math.hypot(q[0] - f*d[0], q[1] - f*d[1], q[2] - f*d[2]) < radius * 0.5) n++; } if (n) skip.add(p.id); }
+        return skip.size ? new Set([...s.only].filter(id => !skip.has(id))) : s.only; };
       shots.forEach((s, row) => { for (let a = 0; a < angles; a++) {
-        turnShot = { size: size * 2, only: s.only }; STATE.curFrame = s.f; STATE.camTarget = s.c; STATE.camYaw = a / angles * Math.PI * 2; renderViewport();
+        turnShot = { size: size * 2, only: s.only && !whole ? lens(s, a / angles * Math.PI * 2) : s.only }; STATE.curFrame = s.f; STATE.camTarget = s.c; STATE.camYaw = a / angles * Math.PI * 2; renderViewport();
         const y = row * (size + bar); x.drawImage(glCanvas, a * size, y + bar, size, size); x.fillStyle = '#eef2ff'; x.fillText(`frame ${s.f}, ${Math.round(a / angles * 360)}°${a === 0 ? ' (front)' : ''}`, a * size + 8, y + bar / 2 + 1);
       } });
     } finally { turnShot = null; Object.assign(STATE, was); ticks.forEach((t, i) => { t.checked = wasTick[i]; }); renderViewport(); }

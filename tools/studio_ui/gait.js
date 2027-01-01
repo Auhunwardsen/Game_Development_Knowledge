@@ -16,8 +16,8 @@ const GDKGait = (() => {
   /* One row per gait. phase: when each foot lands, as [hind L, fore L, hind R, fore R] shares of a stride. lift, roll and track are judged by eye. */
   const GAITS = {
     walk: { most: 1.4, phase: lag => [0, lag, 0.5, 0.5 + lag], lift: 0.11, roll: 1, track: [0.75, 0.8], time: p => ({ duty: 0.62, T: 0.74 / Math.pow(p, 0.4), step: (AHEAD + BEHIND) * LEG * Math.pow(p, 0.6) }) },
-    trot: { most: 1.4, phase: () => [0, 0.5, 0.5, 0], lift: 0.17, roll: 1.1, track: [0.8, 0.95], time: p => { const u = 2.5 * p, duty = 0.635 - 0.203 * Math.log(u), L = 0.498 + 0.286 * u; return { duty, T: L / u, step: L * duty }; } },
-    run: { most: 1.2, phase: () => [0, 0.63, 0.18, 0.42], lift: 0.24, roll: 1.2, track: [1.45, 0.85], time: p => { const u = 6 * p, duty = 0.453 - 0.102 * Math.log(u), L = 0.380 + 0.346 * u; return { duty, T: L / u, step: L * duty }; } } };
+    trot: { most: 1.4, phase: () => [0, 0.5, 0.5, 0], lift: 0.17, roll: 1.1, track: [0.8, 1.05], time: p => { const u = 2.5 * p, duty = 0.635 - 0.203 * Math.log(u), L = 0.498 + 0.286 * u; return { duty, T: L / u, step: L * duty }; } },
+    run: { most: 1.2, phase: () => [0, 0.63, 0.18, 0.42], lift: 0.24, roll: 1.2, track: [1.9, 0.9], time: p => { const u = 6 * p, duty = 0.453 - 0.102 * Math.log(u), L = 0.380 + 0.346 * u; return { duty, T: L / u, step: L * duty }; } } };
 
   /* The four legs, or null: hind pair on the back of the body, front pair on a bone further forward. */
   function four(scene) {
@@ -32,11 +32,11 @@ const GDKGait = (() => {
     if (!path(null, girdle).includes(body)) return null;
     const hoof = set.hind[0].chain.concat(set.hind[0].below).some(id => /hoof/i.test(id)), lag = hoof ? 0.25 : 0.15;
     // Step length from leg length and the measured leg angles; time from leg length; speed follows from both.
-    const hipY = l => l.restAt[0][1] - l.floor, H = (hipY(set.hind[0]) + hipY(set.fore[0])) / 2, k = H / LEG, { duty: DUTY, T: beat, step } = gait.time(pace), full = step * k; let stand = full;
+    const hipY = l => l.restAt[0][1] - l.floor, H = (hipY(set.hind[0]) + hipY(set.fore[0])) / 2, k = H / LEG, { duty: DUTY, T: beat, step } = gait.time(pace), full = Math.min(step * k, H * (hoof ? 0.72 : 1)); let stand = full;
     const F = Math.max(8, Math.round(beat * Math.sqrt(k) * scene.fps)), T = F / scene.fps, ph = gait.phase(lag), foreLag = ph[1];
     const legs = [set.hind[0], set.fore[0], set.hind[1], set.fore[1]].map((l, n) => { // the toe the foot rolls over
       const ids = [l.chain.at(-1), ...l.below], pts = scene.parts.filter(p => ids.includes(p.bone) && !p.skinned).flatMap(p => { const m = rest[p.bone], a = []; for (let i = 0; i < p.pos.length; i += 3) a.push([0,1,2].map(r => m[r]*p.pos[i] + m[r+4]*p.pos[i+1] + m[r+8]*p.pos[i+2] + m[12+r])); return a; }).filter(v => v[1] < l.floor + 0.02 * H);
-      const ankle = l.restAt.at(-1), toe = l.flat && pts.length ? [ankle[0], l.floor, Math.max(...pts.map(v => v[2]))] : null, long = pts.length ? Math.max(...pts.map(v => v[2])) - Math.min(...pts.map(v => v[2])) : 0; return { l, ph: ph[n], toe, long, hip: l.restAt[0][2], from: toe ? sub(ankle, toe) : [0,0,0], end: (toe || l.spot.map((v, i) => i === 1 ? v + l.floor : v)).map((v, i) => i === 1 ? v - l.floor : i ? v : v * (hoof && kind !== 'run' ? 0.85 : gait.track[n % 2])) }; }); // moving feet land closer to the middle than standing ones; in a run the hind feet pass outside the front ones
+      const ankle = l.restAt.at(-1), toe = l.flat && pts.length ? [ankle[0], l.floor, Math.max(...pts.map(v => v[2]))] : null, long = pts.length ? Math.max(...pts.map(v => v[2])) - Math.min(...pts.map(v => v[2])) : 0; return { l, ph: ph[n], toe, long, hip: l.restAt[0][2], from: toe ? sub(ankle, toe) : [0,0,0], end: (toe || l.spot.map((v, i) => i === 1 ? v + l.floor : v)).map((v, i) => i === 1 ? v - l.floor : i ? v : v * (hoof ? (kind === 'run' && n % 2 === 0 ? 1.9 : 0.85) : gait.track[n % 2])) }; }); // moving feet land closer to the middle than standing ones; in a run the hind feet pass outside the front ones
     const roll = hoof ? 42 : 60 * gait.roll, lift = H * gait.lift;
     const foot = (g, t) => { // where the toe is and how far the foot has rolled, at t of the stride since landing
       const u = wrap(t - g.ph), a = g.hip + stand * AHEAD / (AHEAD + BEHIND), b = a - stand;
@@ -50,7 +50,7 @@ const GDKGait = (() => {
     const c = (t, off, n) => Math.cos(TAU * (n || 1) * (t - off)), mid = DUTY / 2, far = Math.max(0.1, len(sub(P(girdle), P(body))));
     // The body. Walk: each end is highest when its standing leg is upright, like a pole vaulter. Trot: both ends sink on the
     // springy legs at mid step. Run: the back folds as the hind feet reach forward and opens as they push. The head stays calm.
-    const level = neck.length && P(head.id)[2] - P(girdle)[2] > 0.6 * (P(head.id)[1] - P(girdle)[1]), bob = H * (kind === 'walk' ? 0.014 : kind === 'trot' ? 0.022 : 0.035), fold = kind === 'run' ? 13 * RAD : 0, held = scene.keyframes[0] || {}, hold = id => { const k = held[id] || {}; return [k.rx || 0, k.ry || 0, k.rz || 0].map(v => v * RAD); };
+    const level = neck.length && P(head.id)[2] - P(girdle)[2] > 0.6 * (P(head.id)[1] - P(girdle)[1]), bob = H * (kind === 'walk' ? 0.014 : kind === 'trot' ? 0.022 : 0.035), fold = kind === 'run' ? 10 * RAD : 0, held = scene.keyframes[0] || {}, hold = id => { const k = held[id] || {}; return [k.rx || 0, k.ry || 0, k.rz || 0].map(v => v * RAD); };
     const pose = (t, sink) => {
       const run = kind === 'run', back = run ? -bob * c(t, 0.09 + mid) : kind === 'trot' ? -bob * c(t, mid, 2) : bob * c(t, mid, 2), front = run ? -bob * c(t, 0.525 + mid) : kind === 'trot' ? -bob * c(t, mid, 2) : bob * 1.2 * c(t, foreLag + mid, 2), W = {}, R = {};
       const up = DUTY + (1 - DUTY) / 2, sway = run ? 0 : 1, bend = fold * c(t, 0.95), hip = mm(rx(-bend), mm(ry(-4.5 * RAD * sway * c(t, 0)), rz(-3 * RAD * sway * c(t, up)))), sh = mm(rx(0.7 * bend), mm(ry(-3 * RAD * sway * c(t, foreLag)), rz(-1.8 * RAD * sway * c(t, foreLag + up)))); let tilt = rx(Math.asin((back - front) / far));
@@ -71,14 +71,14 @@ const GDKGait = (() => {
     for (let run = 0; run < 3; run++) for (let f = 0; f < F; f++) { const t = f / F, p = pose(t, sink); // two quiet laps let each leg settle, so the loop closes
       if (run === 2) for (const id of [body, ...spine, ...neck]) put(f, id, p.R[id], id === body ? p.dy : 0);
       legs.forEach((g, i) => { const q = goal(g, t, p), R0 = p.W[g.l.body], s = Plant.solve(g.l, p.hip(g.l), R0, q.ankle, last[i]); last[i] = s.q; if (run < 2) return;
-        const d = len(sub(s.o.at(-1), q.ankle)); if (d > miss[0]) { miss[0] = d; miss[1] = g.l.chain.at(-1); }
+        const d = len(sub(s.o.at(-1), q.ankle)); if (q.down && d > miss[0]) { miss[0] = d; miss[1] = g.l.chain.at(-1); }
         s.Rs.forEach((M, k) => put(f, g.l.chain[k], mm(tr(k ? s.Rs[k-1] : R0), M))); if (g.l.flat) put(f, g.l.chain.at(-1), mm(tr(s.Rs.at(-1)), q.M)); }); }
     for (const b of scene.bones) { if (own.has(b.id) || !held[b.id]) continue; // tail hangs, arms and weapons keep their carry pose
       const h = held[b.id]; out[0][b.id] = { rx: h.rx || 0, ry: h.ry || 0, rz: h.rz || 0, ty: h.ty || 0, tz: h.tz || 0 }; }
     for (const b of scene.bones) { const m = /^tail_(\d)$/.exec(b.id); if (!m) continue; for (let f = 0; f < F; f++) put(f, b.id, mm(rx((m[1] === '1' ? -34 : m[1] === '2' ? -12 : 4) * RAD), ry((3 + 2 * m[1]) * RAD * c(f / F, 0.12 * m[1])))); }
     for (const id of Object.keys(out[0])) { const k = out[0][id]; (out[F] = out[F] || {})[id] = { ...k }; }
     const steps = legs.map(g => ({ bone: g.l.chain.at(-1), frame: Math.round(g.ph * F) % F })).sort((a, b) => a.frame - b.frame);
-    return { gait: kind, keyframes: out, totalFrames: F, speed: +speed.toFixed(3), stride: +stride.toFixed(3), seconds: T, duty: DUTY, lag, steps, hoof, miss: miss[0], notes: miss[0] > 0.005 ? [`${miss[1]} misses its step by ${(miss[0] * 100).toFixed(1)} cm.`] : [] }; }
+    return { gait: kind, sink: +(-sink / H).toFixed(3), keyframes: out, totalFrames: F, speed: +speed.toFixed(3), stride: +stride.toFixed(3), seconds: T, duty: DUTY, lag, steps, hoof, miss: miss[0], notes: miss[0] > 0.005 ? [`${miss[1]} misses its step by ${(miss[0] * 100).toFixed(1)} cm.`] : [] }; }
   return { four, go, GAITS };
 })();
 if (typeof module !== 'undefined') module.exports = GDKGait;
