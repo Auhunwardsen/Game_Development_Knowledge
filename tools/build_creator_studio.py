@@ -260,6 +260,7 @@ def main() -> int:
     parser.add_argument("--studio", type=Path, default=Path(__file__).resolve().parents[1] / "studio" / "modules" / "regular_workspace.html")
     parser.add_argument("--out", required=True, type=Path, help="single merged dashboard HTML")
     parser.add_argument("--title", default="Creator Studio")
+    parser.add_argument("--claude-page", action="store_true", help="Also make saving and yes/no questions work when the file is used as a page inside the Claude app")
     args = parser.parse_args()
     generated = args.generate_creator or args.project_dir is not None
     if bool(args.creator) == generated:
@@ -278,6 +279,9 @@ def main() -> int:
             source_project = args.project_dir or temp_path
             build_creator_html(source_project, creator_path, include_project_glbs=args.project_dir is not None, title=args.title)
             result = build(creator_path, args.studio, args.out, args.title)
+    if args.claude_page:
+        page, extra = args.out.read_text(encoding="utf-8"), (Path(__file__).parent / "studio_ui" / "claude_page.html").read_text(encoding="utf-8")
+        args.out.write_text(page.replace("</title>", "</title>" + extra, 1), encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0
 
