@@ -5987,9 +5987,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function applySnapshot(raw) {
     const d = JSON.parse(raw);
     STATE.bones = d.bones;
-    STATE.objects = d.objects.map(o => Object.assign({}, o, {
-      sculptOffsets: o.sculptOffsets ? new Float32Array(o.sculptOffsets) : null
-    }));
+    STATE.objects = d.objects.map(reviveSceneObject);
     STATE.keyframes = d.keyframes || {};
     STATE.events = Object.assign(STATE.events, d.events || {});
     geoCache.clear();
@@ -8440,6 +8438,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       bones: STATE.bones,
       objects: STATE.objects.map(o => Object.assign({}, o, {
         sculptOffsets: o.sculptOffsets ? Array.from(o.sculptOffsets) : null,
+        scanGlTex: undefined,
+        scanRgba: o.scanRgba ? Array.from(o.scanRgba) : undefined,
         bakedMesh: o.bakedMesh ? {
           pos: Array.from(o.bakedMesh.pos),
           uv: Array.from(o.bakedMesh.uv),
@@ -8447,8 +8447,83 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         } : null
       })),
       keyframes: STATE.keyframes,
+      vfxEmitters: STATE.vfxEmitters,
+      audioCues: STATE.audioCues,
+      customAudio: STATE.customAudioSamples && STATE.customAudioSamples.length
+        ? { sampleRate: STATE.customAudioSr || 48000, pcm16: pcm16ToBase64(STATE.customAudioSamples) } : null,
       textures: texSlots.map(s => ({ id: s.id, bump: s.bump, rgba: Array.from(s.pixels) }))
     };
+  }
+
+  // --- Saved Scene Loader: restores everything buildCreatorProjectJson writes ---
+  function bytesFromSaved(v) {
+    if (!v) return null;
+    return v instanceof Uint8Array ? v : Uint8Array.from(Array.isArray(v) ? v : Object.values(v));
+  }
+
+  function reviveSceneObject(o) {
+    const out = Object.assign({}, o, { sculptOffsets: o.sculptOffsets ? Float32Array.from(Object.values(o.sculptOffsets)) : null });
+    delete out.scanGlTex; // GPU handles cannot be saved; the viewport uploads scanRgba again
+    if (o.scanRgba) out.scanRgba = bytesFromSaved(o.scanRgba);
+    return out;
+  }
+
+  function pcm16ToBase64(samples) {
+    const pcm = new Int16Array(samples.length);
+    for (let i = 0; i < pcm.length; i++) pcm[i] = Math.round(clamp(samples[i], -1, 1) * 32767);
+    const u8 = new Uint8Array(pcm.buffer);
+    let bin = '';
+    for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+
+  function pcm16FromBase64(b64) {
+    const u8 = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return Float32Array.from(new Int16Array(u8.buffer, 0, u8.length >> 1), v => v / 32767);
+  }
+
+  function applyCreatorProject(d) {
+    STATE.bones = d.bones;
+    STATE.objects = d.objects.map(reviveSceneObject);
+    STATE.keyframes = d.keyframes || {};
+    STATE.events = Object.assign(STATE.events, d.events || {});
+    STATE.sfx = Object.assign(STATE.sfx, d.sfx || {});
+    if (Number(d.fps) > 0) STATE.fps = Number(d.fps);
+    if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
+    if (d.interp) STATE.interp = d.interp;
+    for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
+    STATE.curFrame = 0;
+    STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
+    STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
+    STATE.motionQuality = d.motionQuality || null;
+    STATE.motionReviewApproved = d.motionReviewApproved === true;
+    if (d.vfxEmitters) STATE.vfxEmitters = d.vfxEmitters;
+    if (d.audioCues) STATE.audioCues = d.audioCues;
+    if (d.customAudio && d.customAudio.pcm16) {
+      STATE.customAudioSamples = pcm16FromBase64(d.customAudio.pcm16);
+      STATE.customAudioSr = d.customAudio.sampleRate || 48000;
+    }
+    (d.textures || []).forEach((t, i) => {
+      const px = bytesFromSaved(t && t.rgba), slot = texSlots[i];
+      if (!slot || !px || px.length !== slot.pixels.length) return;
+      slot.pixels.set(px); slot.bump = t.bump || 1.6; slot.dirty = true;
+      rebuildNormalAndOrm(i);
+    });
+    const fpsEl = document.getElementById('fpsSelect');
+    if (fpsEl) {
+      if (![...fpsEl.options].some(o => Number(o.value) === STATE.fps)) fpsEl.add(new Option(`${STATE.fps} FPS`, String(STATE.fps)));
+      fpsEl.value = String(STATE.fps);
+    }
+    const interpEl = document.getElementById('interpSelect');
+    if (interpEl) interpEl.value = STATE.interp;
+    geoCache.clear();
+    if (!STATE.objects.some(o => o.id === STATE.selMeshId)) STATE.selMeshId = STATE.objects[0] ? STATE.objects[0].id : null;
+    if (!STATE.bones.some(b => b.id === STATE.selBoneId)) STATE.selBoneId = STATE.bones[0] ? STATE.bones[0].id : '';
+    syncAllUI();
+    if (typeof syncVfxUI === 'function') syncVfxUI();
+    presentPendingVideoMotionReview();
+    renderWebRightsStatus();
+    persistVault();
   }
 
   // --- File Importer (.glb, .obj, .gdk_creator.json) ---
@@ -9671,14 +9746,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const d = JSON.parse(String(r.result));
           if (d.bones && d.objects) {
             snapshotUndo();
-            STATE.bones = d.bones;
-            STATE.objects = d.objects.map(o => Object.assign({}, o, {
-              sculptOffsets: o.sculptOffsets ? new Float32Array(o.sculptOffsets) : null
-            }));
-            STATE.keyframes = d.keyframes || {};
-            STATE.events = Object.assign(STATE.events, d.events || {});
-            geoCache.clear();
-            syncAllUI();
+            applyCreatorProject(d);
             toast(`Loaded GDK Creator project "${f.name}"`, '#5fe3b5');
           } else {
             toast('JSON is not a .gdk_creator.json scene', '#ff5c77');
@@ -11272,19 +11340,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const d = JSON.parse(String(r.result));
           if (d.bones && d.objects) {
             snapshotUndo();
-            STATE.bones = d.bones;
-            STATE.objects = d.objects.map(o => Object.assign({}, o, { sculptOffsets: o.sculptOffsets ? new Float32Array(o.sculptOffsets) : null }));
-            STATE.keyframes = d.keyframes || {};
-            STATE.events = Object.assign(STATE.events, d.events || {});
-            STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
-            STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
-            STATE.motionQuality = d.motionQuality || null;
-            STATE.motionReviewApproved = d.motionReviewApproved === true;
-            if (d.vfxEmitters) STATE.vfxEmitters = d.vfxEmitters;
-            if (d.audioCues) STATE.audioCues = d.audioCues;
-            geoCache.clear(); syncAllUI(); presentPendingVideoMotionReview();
-            renderWebRightsStatus();
-            persistVault();
+            applyCreatorProject(d);
             toast(`Loaded GDK Creator scene "${file.name}"`, '#5fe3b5');
           }
         } catch (_e) { toast('Could not parse JSON scene', '#ff5c77'); }
