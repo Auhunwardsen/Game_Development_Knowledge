@@ -1,0 +1,11 @@
+// node shot.js project.json outdir WxH shots.json   shots:[{f,yaw,pitch,dist,t:[x,y,z],n}]
+const fs=require('fs'),{chromium}=require('playwright');(async()=>{
+const [,,proj,out,size,shots]=process.argv,[W,H]=size.split('x').map(Number);fs.mkdirSync(out,{recursive:true});
+let h=fs.readFileSync(require('path').resolve(__dirname,'../../../Creator_Studio.html'),'utf8');
+const k=(h.match(/const STATE = \{/g)||[]).length;h=h.replace('const STATE = {','const STATE = window.__S = {').replace('function renderViewport() {','window.__rv=()=>renderViewport();function renderViewport() {');fs.writeFileSync(require('os').tmpdir()+'/gdk_studio_hook.html',h);
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1500,height:950}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));
+await p.goto('file://'+require('os').tmpdir()+'/gdk_studio_hook.html');await p.waitForTimeout(1200);
+await p.evaluate(j=>{const dt=new DataTransfer();dt.items.add(new File([j],'v2.gdk_creator.json',{type:'application/json'}));window.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}))},fs.readFileSync(proj,'utf8'));await p.waitForTimeout(2500);
+const info=await p.evaluate(([W,H])=>{const w=document.getElementById('viewportWrap');w.style.cssText+=`;position:fixed!important;left:0;top:0;width:${W}px!important;height:${H}px!important;flex:none`;__S.playing=false;__S.selMeshId=null;__S.selBoneId=null;for(const id of ['chkHitbox','chkConflicts','chkOnion','chkXray','chkArcs'])if(document.getElementById(id))document.getElementById(id).checked=false;return [__S.objects.length,__S.bones.length,__S.totalFrames,Object.keys(__S.keyframes).length,__S.vfxEmitters.length]},[W,H]);console.log('hooks',k,'objects/bones/frames/keys/vfx',info.join('/'));
+for(const s of JSON.parse(fs.readFileSync(shots))){const u=await p.evaluate(s=>{Object.assign(__S,{camMode:'persp',camYaw:s.yaw,camPitch:s.pitch,camDist:s.dist,camTarget:s.t.slice(),curFrame:s.f});__rv();return document.getElementById('glCanvas').toDataURL('image/png')},s);fs.writeFileSync(`${out}/${s.n}.png`,Buffer.from(u.split(',')[1],'base64'))}
+await b.close()})()
