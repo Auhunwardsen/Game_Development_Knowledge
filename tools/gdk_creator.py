@@ -1837,6 +1837,26 @@ def scaffold_creator_project(preset: str = 'fighter', topology_style: str = 'mod
     }
 
 
+def _spline_channel(kf: dict[int, Any], b_keys: list[int], i: int, bid: str, ch: str, t: float) -> float:
+    """Monotone spline through the keys; same maths as splineChannel() in the Studio page."""
+    def v(n: int) -> float:
+        return float(kf[b_keys[n]][bid].get(ch, 0.0))
+
+    def tangent(n: int) -> float:
+        if n <= 0 or n >= len(b_keys) - 1:
+            return 0.0
+        h0, h1 = b_keys[n] - b_keys[n - 1], b_keys[n + 1] - b_keys[n]
+        a, b = (v(n) - v(n - 1)) / h0, (v(n + 1) - v(n)) / h1
+        if a * b <= 0:
+            return 0.0
+        w1, w2 = 2 * h1 + h0, h1 + 2 * h0
+        return (w1 + w2) / (w1 / a + w2 / b)
+
+    h = b_keys[i + 1] - b_keys[i]
+    return ((2 * t**3 - 3 * t**2 + 1) * v(i) + (t**3 - 2 * t**2 + t) * h * tangent(i)
+            + (3 * t**2 - 2 * t**3) * v(i + 1) + (t**3 - t**2) * h * tangent(i + 1))
+
+
 def _sample_project_pose(project: dict[str, Any], frame_idx: int) -> tuple[dict[str, dict[str, float]], dict[str, np.ndarray]]:
     bones = project.get('bones') or []
     by_id = {b['id']: b for b in bones}
@@ -1864,6 +1884,9 @@ def _sample_project_pose(project: dict[str, Any], frame_idx: int) -> tuple[dict[
             t = raw_t * raw_t * (3.0 - 2.0 * raw_t)
             p0, p1 = kf[k0][bid], kf[k1][bid]
             for ch in ('rx', 'ry', 'rz', 'ty', 'tz'):
+                if project.get('interp') == 'spline':
+                    pose[bid][ch] = _spline_channel(kf, b_keys, b_keys.index(k0), bid, ch, raw_t)
+                    continue
                 pose[bid][ch] = float(p0.get(ch, 0.0)) * (1.0 - t) + float(p1.get(ch, 0.0)) * t
 
     world_m: dict[str, np.ndarray] = {}
@@ -4528,6 +4551,7 @@ body.left-hidden #pipWrap { left: 16px; }
         </select>
         <select id="interpSelect" title="Keyframe Curve">
           <option value="cubic" selected>Cubic Smooth</option>
+          <option value="spline">Flowing (no stop at each key)</option>
           <option value="stepped">Stepped HD-2D</option>
           <option value="linear">Linear</option>
           <option value="overshoot">Overshoot</option>
@@ -6312,6 +6336,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return t * t * (3 - 2 * t); // cubic smoothstep
   }
 
+  // Monotone spline through the keys: motion carries through a pose and only rests where the
+  // value turns around or is held. Same maths as _spline_channel() in tools/gdk_creator.py.
+  function splineChannel(bKeys, i, bid, ch, t) {
+    const v = n => STATE.keyframes[bKeys[n]][bid][ch] || 0;
+    const slope = n => (v(n + 1) - v(n)) / (bKeys[n + 1] - bKeys[n]);
+    const tangent = n => {
+      if (n <= 0 || n >= bKeys.length - 1) return 0;
+      const a = slope(n - 1), b = slope(n);
+      if (a * b <= 0) return 0;
+      const h0 = bKeys[n] - bKeys[n - 1], h1 = bKeys[n + 1] - bKeys[n], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
+      return (w1 + w2) / (w1 / a + w2 / b);
+    };
+    const h = bKeys[i + 1] - bKeys[i], t2 = t * t, t3 = t2 * t;
+    return (2*t3 - 3*t2 + 1) * v(i) + (t3 - 2*t2 + t) * h * tangent(i) + (3*t2 - 2*t3) * v(i + 1) + (t3 - t2) * h * tangent(i + 1);
+  }
+
   function sampleBonePoseAtFrame(frameFloat) {
     // Hit-stop compression: hold motion softly across [hitStart..hitStart+hitStop*0.4]
     let effFrame = frameFloat;
@@ -6345,6 +6385,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const rawT = (effFrame - k0) / Math.max(0.0001, k1 - k0);
       const t = STATE.interp === 'stepped' ? (effFrame - k0 >= (k1 - k0) * 0.85 ? 1 : 0) : curveT(rawT, STATE.interp);
       const p0 = STATE.keyframes[k0][bid], p1 = STATE.keyframes[k1][bid];
+      if (STATE.interp === 'spline') {
+        const i = bKeys.indexOf(k0);
+        for (const ch of ['rx', 'ry', 'rz', 'ty', 'tz']) out[bid][ch] = splineChannel(bKeys, i, bid, ch, rawT);
+        continue;
+      }
       out[bid] = {
         rx: lerp(p0.rx||0, p1.rx||0, t),
         ry: lerp(p0.ry||0, p1.ry||0, t),
@@ -6644,6 +6689,49 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return entry;
   }
 
+  // --- Smooth skinning: obj.skin = { bones:[id...], j:[4 per vertex], w:[4 per vertex] } ---
+  // Bones rest without rotation, so the inverse bind is only the negative rest position.
+  function restWorldOf(boneId) {
+    const acc = [0, 0, 0], seen = new Set();
+    let b = STATE.bones.find(x => x.id === boneId);
+    while (b && !seen.has(b.id)) {
+      seen.add(b.id);
+      for (let k = 0; k < 3; k++) acc[k] += b.rest[k];
+      b = b.parent ? STATE.bones.find(x => x.id === b.parent) : null;
+    }
+    return acc;
+  }
+
+  function isSkinned(obj, g) {
+    return !!(obj.skin && !obj.mirrorX && obj.skin.w && obj.skin.w.length === (g.pos.length / 3) * 4
+      && obj.skin.bones.every(id => STATE.bones.some(b => b.id === id)));
+  }
+
+  function bindSpacePositions(obj, g) {
+    const o = restWorldOf(obj.bone), m = m4FromTRS([o[0] + obj.pos[0], o[1] + obj.pos[1], o[2] + obj.pos[2]], eulerDegToQuat(obj.rot[0], obj.rot[1], obj.rot[2]), obj.scale);
+    const out = new Float32Array(g.pos.length);
+    for (let i = 0; i < out.length; i += 3) out.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
+    return out;
+  }
+
+  function deformSkinned(obj, g, boneW) {
+    const key = [restWorldOf(obj.bone), obj.pos, obj.rot, obj.scale].join();
+    if (g.bindKey !== key) { g.bindKey = key; g.bindPos = bindSpacePositions(obj, g); g.bindNrm = computeMeshNormals(g.bindPos, g.idx); }
+    const mats = obj.skin.bones.map(id => {
+      const m = boneW[id], r = restWorldOf(id), t = m4TransformPoint(m, [-r[0], -r[1], -r[2]]);
+      return [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10], t[0], t[1], t[2]];
+    });
+    const n = g.pos.length / 3, out = new Float32Array(n * 8), J = obj.skin.j, Wt = obj.skin.w, A = new Float32Array(12);
+    for (let i = 0; i < n; i++) {
+      A.fill(0);
+      for (let k = i * 4; k < i * 4 + 4; k++) { const w = Wt[k]; if (w) { const m = mats[J[k]]; for (let q = 0; q < 12; q++) A[q] += m[q] * w; } }
+      const x = g.bindPos[i*3], y = g.bindPos[i*3+1], z = g.bindPos[i*3+2], a = g.bindNrm[i*3], b = g.bindNrm[i*3+1], c = g.bindNrm[i*3+2];
+      out.set([A[0]*x + A[3]*y + A[6]*z + A[9], A[1]*x + A[4]*y + A[7]*z + A[10], A[2]*x + A[5]*y + A[8]*z + A[11],
+        A[0]*a + A[3]*b + A[6]*c, A[1]*a + A[4]*b + A[7]*c, A[2]*a + A[5]*b + A[8]*c, g.uv[i*2] || 0, g.uv[i*2+1] || 0], i * 8);
+    }
+    return out;
+  }
+
   function markGeoDirty(objId) {
     const e = geoCache.get(objId);
     if (e) e.dirty = true;
@@ -6745,9 +6833,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           if (STATE.soloMeshId && STATE.soloMeshId !== obj.id) continue;
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
+          const skinned = isSkinned(obj, g);
+          if (skinned) gl.bufferData(gl.ARRAY_BUFFER, deformSkinned(obj, g, bMap), gl.DYNAMIC_DRAW);
           const signs = obj.mirrorX ? [1, -1] : [1];
           for (const sgn of signs) {
-            const mMat = getObjectWorldMatrix(obj, bMap, sgn);
+            const mMat = skinned ? m4Identity() : getObjectWorldMatrix(obj, bMap, sgn);
             const mvp = m4Mul(cam.vp, mMat);
             gl.uniformMatrix4fv(glLocs.uModel, false, mMat);
             gl.uniformMatrix4fv(glLocs.uMVP, false, mvp);
@@ -8150,9 +8240,31 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       return materials.length - 1;
     };
 
+    const skins = [];
     for (const obj of STATE.objects) {
       if (!obj.visible) continue;
       const g = getCachedGeo(obj);
+      if (isSkinned(obj, g)) {
+        const pos = bindSpacePositions(obj, g), n = pos.length / 3, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        for (let i = 0; i < pos.length; i++) { lo[i % 3] = Math.min(lo[i % 3], pos[i]); hi[i % 3] = Math.max(hi[i % 3], pos[i]); }
+        const acc = (arr, target, componentType, count, type, extra) => {
+          accessors.push(Object.assign({ bufferView: pushChunk(arr, target), componentType, count, type }, extra || {}));
+          return accessors.length - 1;
+        };
+        const ibm = new Float32Array(obj.skin.bones.length * 16);
+        obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
+        skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
+        const idx = makeIndexArray(g.idx.length, n); idx.set(g.idx);
+        meshes.push({ name: obj.name, primitives: [{
+          attributes: {
+            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(computeMeshNormals(pos, idx), 34962, 5126, n, 'VEC3'),
+            TEXCOORD_0: acc(g.uv, 34962, 5126, n, 'VEC2'), JOINTS_0: acc(Uint16Array.from(obj.skin.j), 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(Float32Array.from(obj.skin.w), 34962, 5126, n, 'VEC4')
+          },
+          indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
+        rootIndices.push(nodes.length);
+        nodes.push({ name: obj.name, mesh: meshes.length - 1, skin: skins.length - 1 });
+        continue;
+      }
       const signs = obj.mirrorX ? [1, -1] : [1];
       for (const sgn of signs) {
         const sx = obj.scale[0] * sgn, sy = obj.scale[1], sz = obj.scale[2];
@@ -8283,6 +8395,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       accessors,
       buffers: [{ byteLength: byteLen }]
     };
+    if (skins.length) gltf.skins = skins;
     if (animations.length) gltf.animations = animations;
 
     const jsonEncoder = new TextEncoder();
