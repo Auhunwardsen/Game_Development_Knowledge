@@ -57,6 +57,23 @@
     "index": "e24dbf4a9de3a6d1ba675b862d439cbae80073b7666d7f4fe7afa4c12ffc4b91",
     "real-world": "d62467db96af4c1dc06763affec8f08211f1ce542fc74a57dfaa9157f9ba7c22"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Creator Studio now checks joint limits, momentum and materials itself, so the cards name those tools instead of the old gaps",
+   "fault": "Cards would send agents around faults the Studio no longer has",
+   "seen_on": [
+    "stock human arm",
+    "flaming arrow archer"
+   ],
+   "user_words": "",
+   "cards": {
+    "animate": "bb81237ec1af6b648bb6425dc13ba7160153e4e40313730ebc74dd75e2274e52",
+    "rig": "dede34c7c58e7b45f75ba14813e2647967b40b164124ea89f549d7d46ce73cf4",
+    "ship": "eea61430eeccc96a173edeed23f758b7d34e8e16076af35e4344cd9848f4a973",
+    "audio": "92386c9f8a419f842b026d8a04726ad09f64647b4686c86d3ddd26ae0f6132de",
+    "real-world": "e90d7407f9566eeb8173d88dc451f2225615acb400c48d03acfd25079845c28f"
+   }
   }
  ]
 }

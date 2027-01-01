@@ -15,5 +15,5 @@
 - A file has no licence record.
 
 ## In the Studio
-- "Tier-1 Ready" covers engine faults. It does not judge anatomy, motion or style.
+- "Checks clean" means no measured fault was found. It does not judge style or whether a move is good.
 - Report an engine you did not test as not tested.

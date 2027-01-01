@@ -19,10 +19,12 @@ Ring length tells materials apart better than pitch. ([study](https://www.cs.ubc
 ## Forces
 - Everything falls equally fast unless air slows it.
 - A push works both ways: what hits is also slowed.
-- Energy goes somewhere: bend, break, heat, sound or motion. A bigger hit shows more of all.
+- Energy goes somewhere: bend, break, heat, sound or motion.
 - Friction decides if it slides, tips or rolls.
 
 ## Fails if
 - Look, motion, hit and sound suggest different materials or weights.
 - A hit leaves both things unchanged.
-- An invented material breaks its own sheet.
+
+## In the Studio
+Set "Made of" on every part first. It sets mass, swing and impact sound.

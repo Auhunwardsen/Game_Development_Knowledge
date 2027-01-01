@@ -15,5 +15,6 @@
 - It starts or ends with a click, or goes on after the move is cancelled.
 
 ## In the Studio
-- Mix at the level of the whole scene, not each clip alone. Listen once on small speakers.
+- Judge the whole mix in Audio Mixer: near, from a distance, and with the repeat test. Listen once on small speakers.
+- Set a hit's sound to "Material of the part".
 - Use 48 kHz source files without lossy compression.

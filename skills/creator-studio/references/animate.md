@@ -18,5 +18,6 @@ For any body. People also need [human motion](human-motion.md).
 - It looks weightless at full speed from the side.
 
 ## In the Studio
-- "Cubic Smooth" eases to a stop at **every** key, so a move with keys in the middle stutters. Choose "Flowing" (`spline`). Without it, bake one key per frame with "Linear". [T]
+- Use the "Flowing" curve. "Cubic Smooth" stops at **every** key, so moves stutter. [T]
+- Use "Weight & Flow" to add momentum and lag, and "Curves" and the spacing trail to find hitches.
 - Captured motion from flat video is a guess at depth. Fix contacts and limits by hand.
