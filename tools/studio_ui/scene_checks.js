@@ -7,6 +7,7 @@ const GDKSceneChecks = (() => {
   'use strict';
   const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js');
   const Feel = typeof GDKMotionFeel !== 'undefined' ? GDKMotionFeel : require('./motion_feel.js');
+  const Shape = typeof GDKShape !== 'undefined' ? GDKShape : require('./shape.js');
   const DEG = 180 / Math.PI;
   const ID = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
   const len = a => Math.hypot(a[0], a[1], a[2]);
@@ -229,13 +230,10 @@ const GDKSceneChecks = (() => {
       for (let f = 1; f <= F; f++) { const m = worlds[f][id], s = Math.hypot(m[12]-o[12], m[14]-o[14]); if (s > d) { d = s; at = f; } }
       if (d > 0.01) add('WARN', 'pinned_foot_slides', `${id} is pinned but slides ${cm(d)} by F${at}. The leg cannot reach; bring the hips closer.`, at); }
 
-    // Left and right limbs should match; human arms are compared with common body measurements as a note only.
+    // Left and right limbs should match; shape.js compares human sizes, as a note only, and looks for lumps in skin.
     const odd = []; for (const b of bones) if (/_L$/.test(b.id)) { const o = by[b.id.slice(0, -1) + 'R'], l = len(b.rest), r = o ? len(o.rest) : l; if (Math.abs(l - r) > 0.03 * Math.max(l, r) && Math.max(l, r) > 0.02) odd.push(b.id.slice(0, -2)); }
     if (odd.length) add('NOTE', 'uneven_limbs', `Left and right lengths differ: ${list(odd)}.`);
-    if (['forearm_L', 'hand_L', 'shin_L', 'foot_L', 'head'].every(id => by[id]) && !has(/hock|fetlock|cannon|paw_|metatarsal/i)) {
-      const H = rest.head[13] + (by.head.len || 0), up = len(by.forearm_L.rest) / H, fo = len(by.hand_L.rest) / H;
-      if (H > 0 && (Math.abs(up / 0.186 - 1) > 0.15 || Math.abs(fo / 0.146 - 1) > 0.15)) add('NOTE', 'arm_proportion', `Upper arm is ${(up*100).toFixed(1)}% of body height and forearm ${(fo*100).toFixed(1)}%. An average adult is near 18.6% and 14.6%. Fine if the style wants it.`);
-    }
+    Shape.check(scene, rest, add, ['forearm_L', 'hand_L', 'shin_L', 'foot_L', 'head'].every(id => by[id]) && !has(/hock|fetlock|cannon|paw_|metatarsal/i));
   }
 
   function cues(scene, add, by, F) {

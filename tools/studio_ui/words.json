@@ -1,6 +1,7 @@
 [
   {"word": "Silhouette", "means": "The outline alone. If you can't tell who it is or what they do in black, details won't save it.", "where": "Scene Builder, view: Silhouette", "tabs": ["creator:model", "studio:model", "studio:lighting", "studio:sprite"]},
-  {"word": "Proportion", "means": "How long each limb is compared with body height.", "where": "Validate & Export: arm_proportion note", "tabs": ["creator:model", "studio:model"]},
+  {"word": "Surface bump", "means": "Skin that stands up where a straight edge along the bone should lie flat.", "where": "Validate & Export: skin_lump", "tabs": ["creator:model", "creator:export"]},
+  {"word": "Proportion", "means": "How long each limb is compared with body height.", "where": "Validate & Export: body_proportion note", "tabs": ["creator:model", "studio:model"]},
   {"word": "Topology", "means": "How the triangles are laid out. Joints need rings of them to bend cleanly.", "where": "Scene Builder, view: Wireframe", "tabs": ["creator:model", "studio:model"]},
   {"word": "Normals", "means": "Which way each surface faces. Flipped ones look black or see-through.", "where": "View: Normals; check: mesh_faces", "tabs": ["creator:model", "studio:model"]},
   {"word": "Closed mesh", "means": "A surface with no holes, so it has an inside and a weight.", "where": "Check: mesh_open", "tabs": ["creator:model", "studio:model"]},

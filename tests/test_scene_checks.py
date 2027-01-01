@@ -91,13 +91,37 @@ class TabContract(unittest.TestCase):
         ui = ROOT / "tools/studio_ui"
         words = json.loads((ui / "words.json").read_text(encoding="utf-8"))
         tabs = json.loads((ui / "tab_contract.json").read_text(encoding="utf-8"))["tabs"]
-        code = "".join((ui / n).read_text(encoding="utf-8") for n in ("scene_checks.js", "motion_feel.js", "real_world.js"))
+        code = "".join((ui / n).read_text(encoding="utf-8") for n in ("scene_checks.js", "motion_feel.js", "real_world.js", "shape.js"))
         self.assertEqual(set(tabs), {t for w in words for t in w["tabs"]})
         for w in words:
             with self.subTest(w["word"]):
                 self.assertLessEqual(len(w["means"].split()), 22)
                 for name in re.findall(r"\b[a-z]+_[a-z_]+\b", w["where"]):
                     self.assertIn(f"'{name}'", code)
+
+
+SHAPE = r"""
+const S = require(process.argv[1]), out = {};
+// A finger of three bones inside one skin. bump: height of the lump as a share of the finger's radius.
+function finger(k, bump, where) {
+  const R = 0.009 * k, L = 0.04 * k, bones = [['root', null, [0,1,0]], ['hand', 'root', [0,0,0]], ['f1', 'hand', [L,0,0]], ['f2', 'f1', [L,0,0]], ['f3', 'f2', [L,0,0]], ['f4', 'f3', [L,0,0]]].map(([id, parent, rest]) => ({ id, parent, rest }));
+  const rest = {}, by = {}; for (const b of bones) { by[b.id] = b; const p = b.parent ? rest[b.parent] : Array(16).fill(0), m = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; for (let i = 0; i < 3; i++) m[12+i] = (p[12+i] || 0) + b.rest[i]; rest[b.id] = m; }
+  const pos = [], idx = [], n = 160, m = 24; for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const x = 5 * L * i / n, a = j / m * 2 * Math.PI, r = R * (1 + bump * Math.max(0, Math.cos(a)) * Math.exp(-(((x - where * L) / (0.6 * R)) ** 2))); pos.push(x, r * Math.cos(a), r * Math.sin(a)); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i*m+j, b = i*m+(j+1)%m; idx.push(a, b, a+m, b, b+m, a+m); }
+  const said = []; S.check({ bones, parts: [{ id: 'p', name: 'Skin', bone: 'hand', skinned: true, pos: new Float32Array(pos), idx }] }, rest, (t, code) => said.push(code), false); return said; }
+for (const k of [0.1, 1, 40]) { out['smooth ' + k] = finger(k, 0, 2); out['gentle ' + k] = finger(k, 0.08, 2.5); out['mid bone ' + k] = finger(k, 0.5, 2.5); out['on a joint ' + k] = finger(k, 0.5, 2); }
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class Shape(unittest.TestCase):
+    def test_lumps_are_found_at_any_size_and_smooth_skin_is_left_alone(self):
+        run = subprocess.run([NODE, "-e", SHAPE, str(ROOT / "tools/studio_ui/shape.js")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr[-500:])
+        for name, said in json.loads(run.stdout).items():
+            with self.subTest(name):
+                self.assertEqual(said, ["skin_lump"] if name.startswith(("mid", "on")) else [])
 
 
 if __name__ == "__main__":

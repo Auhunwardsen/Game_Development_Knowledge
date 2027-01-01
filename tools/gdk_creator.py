@@ -4306,6 +4306,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   generateProceduralTexture(3, 'trim');
 
   // --- Multi-Archetype Production Skeletons (25-30 Bones Each, Zero Gaps, Zero Self-Penetrations) ---
+  // Fingers, and toes on a bare or split foot, shaped on the bones the rig already has.
+  function addDigits(bones, objects, { toes = false, name = 'DigitSegment', color = '#9AA5B8', size = 1 } = {}) {
+    for (const b of bones) {
+      const hand = /^(thumb|index|middle|ring|little)_/.test(b.id), toe = toes && /^toe_(big|second|middle|fourth|little)_/.test(b.id);
+      if (!hand && !toe) continue;
+      const length = Math.max(0.012, Number(b.len) || 0.02), cross = hand ? 0.42 : 0.45;
+      objects.push(mkObj({
+        name: `${name}_${b.id}`, prim: 'capsule', bone: b.id,
+        pos: hand ? [length * (b.id.endsWith('_R') ? -0.5 : 0.5), 0, 0] : [0, 0, length * 0.5],
+        rot: hand ? [0, 0, 90] : [90, 0, 0],
+        radius: 0.02 * size, height: length, depth: 0.04 * size, segs: 8,
+        scale: [cross, 1.1, cross], color, roughness: 0.72, metallic: 0.08, bevel: 0.01
+      }));
+    }
+  }
+
   function makeBiped28Bones() {
     const bones = [
       { id: 'root',       parent: null,         rest: [0, 0, 0],          len: 0.12 },
@@ -4706,22 +4722,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
         mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.02, 0.03],    radius: 0.056, height: 0.07, depth: 0.07, color: '#5A3B2A' })
       ];
-      for (const b of bones) {
-        const id = b.id || '';
-        const hand = /^(thumb|index|middle|ring|little)_/.test(id);
-        const toe = /^toe_(big|second|middle|fourth|little)_/.test(id);
-        if (!hand && !toe) continue;
-        const length = Math.max(0.012, Number(b.len) || 0.02);
-        const cross = hand ? 0.42 : 0.45;
-        const segment = mkObj({
-          name: `DigitSegment_${id}`, prim: 'capsule', bone: id,
-          pos: hand ? [length * (id.endsWith('_R') ? -0.5 : 0.5), 0, 0] : [0, 0, length * 0.5],
-          rot: hand ? [0, 0, 90] : [90, 0, 0],
-          radius: 0.02, height: length, depth: 0.04, segs: 8,
-          scale: [cross, 1.1, cross], color: '#9AA5B8', roughness: 0.72, metallic: 0.08, bevel: 0.01
-        });
-        objects.push(segment);
-      }
+      addDigits(bones, objects, { toes: true });
       animKind = 'combo5'; sfxKind = 'cleaver';
     } else if (kind === 'mage') {
       bones = makeCaster29Bones();
@@ -4750,11 +4751,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'EmberCore',     prim: 'sphere',   bone: 'censer_1',   pos: [0, -0.15, 0],     radius: 0.075, height: 0.14, color: '#FFC76B', emissive: 0.95 }),
         mkObj({ name: 'Thigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
         mkObj({ name: 'Shin_L',        prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
-        mkObj({ name: 'Boot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'Boot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.05],  radius: 0.055, height: 0.09, depth: 0.13, color: '#5A3B2A' }),
         mkObj({ name: 'Thigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
         mkObj({ name: 'Shin_R',        prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
-        mkObj({ name: 'Boot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' })
+        mkObj({ name: 'Boot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.05],  radius: 0.055, height: 0.09, depth: 0.13, color: '#5A3B2A' })
       ];
+      addDigits(bones, objects, { color: '#B9BCC6' });
       animKind = 'combo5'; sfxKind = 'cast';
     } else if (kind === 'wolf') {
       bones = makeQuadruped27Bones();
@@ -4972,6 +4974,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           );
         }
       }
+      addDigits(bones, objects);
       animKind = 'combo5'; sfxKind = 'thrust';
     } else if (kind === 'mech_walker') {
       bones = makeMechWalker22Bones();
@@ -5017,6 +5020,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     } else if (kind === 'boss') {
       bones = makeBiped28Bones().map(b => {
         const c = Object.assign({}, b, { rest: b.rest.slice() });
+        if (/^(thumb|index|middle|ring|little)_/.test(c.id)) { c.rest = c.rest.map(v => v * 1.3); c.len *= 1.3; }
+        if (c.id === 'weapon_R') c.rest = c.rest.map(v => v * 1.3); // his hands are as big as the rest of him
         if (c.id === 'clavicle_L') c.rest = [0.18, 0.14, 0];
         else if (c.id === 'clavicle_R') c.rest = [-0.18, 0.14, 0];
         else if (c.id === 'arm_L') c.rest = [0.22, 0, 0];
@@ -5039,8 +5044,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BossForearm_R',     prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],    rot: [0, 0, 90], radius: 0.065, height: 0.304, color: '#4A5570' }),
         mkObj({ name: 'BossHand_L',        prim: 'sphere',   bone: 'hand_L',     pos: [0.05, 0, 0],     radius: 0.066, height: 0.13, color: '#4A5570' }),
         mkObj({ name: 'BossHand_R',        prim: 'sphere',   bone: 'hand_R',     pos: [-0.05, 0, 0.01], radius: 0.066, height: 0.13, color: '#4A5570' }),
-        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.42, 0.12],  rot: [16, 0, 0], radius: 0.036, height: 1.30, color: '#5A3B2A' }),
-        mkObj({ name: 'TariffBellMaul',    prim: 'bell',     bone: 'weapon_R',   pos: [0, 1.06, 0.22],  rot: [106, 0, 0],radius: 0.20,  height: 0.32, color: '#9B8648', metallic: 0.84, texSlot: 1 }),
+        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.44, 0],  radius: 0.023, height: 1.34, color: '#5A3B2A' }),
+        mkObj({ name: 'TariffBellMaul',    prim: 'bell',     bone: 'weapon_R',   pos: [0, 1.08, -0.08],  rot: [90, 0, 0],radius: 0.20,  height: 0.32, color: '#9B8648', metallic: 0.84, texSlot: 1 }),
         mkObj({ name: 'BossThigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],    radius: 0.095, height: 0.44, color: '#1B2540' }),
         mkObj({ name: 'BossPillarShin_L',  prim: 'pillar',   bone: 'shin_L',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' }),
@@ -5048,6 +5053,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BossPillarShin_R',  prim: 'pillar',   bone: 'shin_R',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' })
       ];
+      addDigits(bones, objects, { name: 'BossDigit', color: '#4A5570', size: 1.3 });
       animKind = 'combo5'; sfxKind = 'slam';
     } else if (kind === 'arch') {
       bones = [{ id: 'root', parent: null, rest: [0, 0, 0], len: 0.2 }];
@@ -11072,7 +11078,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11324,7 +11330,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)
