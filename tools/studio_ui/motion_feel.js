@@ -94,6 +94,8 @@ const GDKMotionFeel = (() => {
     const rest = scene.rest(), loose = scene.bones.filter(b => isLoose(b) && b.parent && by[b.parent]); if (!loose.length || amount <= 0) return { keyframes: out, moved: done };
     const first = scene.pose(0), last = scene.pose(F), loop = scene.bones.every(b => CH.every(c => Math.abs((first[b.id]?.[c] || 0) - (last[b.id]?.[c] || 0)) < (c[0] === 'r' ? 0.5 : 0.005)));
     const SUB = Math.max(2, Math.ceil(240 / scene.fps)), dt = 1 / scene.fps / SUB, worlds = [], poses = []; for (let f = 0; f <= F; f++) { worlds.push(scene.world(f)); poses.push(scene.pose(f)); }
+    // What a loose part is made of decides how soon its swing dies: wool stops quickly, a bronze charm swings on.
+    const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js'), air = id => { const p = scene.parts.find(x => x.bone === id && Real.of(x)); return p ? Real.of(p).air : 0.38; };
     const order = []; const visit = b => { order.push(b); loose.filter(x => x.parent === b.id).forEach(visit); }; loose.filter(b => !loose.includes(by[b.parent])).forEach(visit);
     const root = b => { while (loose.includes(by[b.parent])) b = by[b.parent]; return b.id; }, span = {}; const limb = {};
     for (const b of order) { const kid = loose.find(x => x.parent === b.id), L = kid ? len(kid.rest) : (b.len || len(b.rest)); let d = kid && len(kid.rest) > 1e-5 ? unit(kid.rest) : null;
@@ -102,6 +104,7 @@ const GDKMotionFeel = (() => {
     // Away from the body: sideways from the bone the chain hangs on, in that bone's own space.
     const away = {}; for (const b of order) { const anchor = by[by[root(b)].parent].id, p = add(at(rest[b.id]), mv(rot(rest[b.id]), mulS(limb[b.id].d, limb[b.id].L))), h = sub(p, at(rest[anchor])); h[1] = 0; if (len(h) > 0.15 * span[root(b)]) away[b.id] = unit(h); }
     const baseOf = (b, cur, f0, f, t) => { const a = by[root(b)].parent; return mixRot(rot(worlds[f0][a]), rot(worlds[f][a]), t); };
+    const damp = {}; for (const b of order) damp[b.id] = air(b.id);
     const state = {}, baked = {}, passes = loop ? 3 : 1, mixRot = (A, B, t) => A.map((r, i) => r.map((v, j) => v + (B[i][j] - v) * t)), lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     const localOf = (b, f) => { const w = worlds[f]; return localRot(w, b); };
     for (let run = -1; run < passes; run++) for (let f = run < 0 ? 0 : 1; f <= (run < 0 ? 0 : F); f++) { const now = {};
@@ -109,7 +112,7 @@ const GDKMotionFeel = (() => {
         for (const b of order) { const P = cur[b.parent], PR = P ? P.R : mixRot(rot(worlds[f0][b.parent]), rot(worlds[f][b.parent]), t), o = P ? add(P.o, mv(P.R, b.rest)) : lerp(at(worlds[f0][b.id]), at(worlds[f][b.id]), t);
           const { L, d } = limb[b.id], RR = mm(PR, mixRot(localOf(b, f0), localOf(b, f), t)), stiff = unit(mv(RR, d)), home = unit(mv(rot(rest[b.id]), d));
           const goal = home[1] < -0.5 ? unit(add(mulS(stiff, 0.4), mulS(home, 0.6))) : stiff, pace = Math.min(14, Math.sqrt(9.81 / span[root(b)]) * 1.6), st = state[b.id] = state[b.id] || { p: add(o, mulS(goal, L)), v: [0,0,0] };
-          if (run >= 0) { const pull = add(mulS(sub(add(o, mulS(goal, L)), st.p), pace * pace), mulS(st.v, -2 * 0.38 * pace)); st.v = add(st.v, mulS(pull, dt)); const p = add(o, mulS(mv(arc(stiff, unit(sub(add(st.p, mulS(st.v, dt)), o)), 65), stiff), L)); const v = mulS(sub(p, st.p), 1 / dt); st.v = v; st.p = p; }
+          if (run >= 0) { const pull = add(mulS(sub(add(o, mulS(goal, L)), st.p), pace * pace), mulS(st.v, -2 * damp[b.id] * pace)); st.v = add(st.v, mulS(pull, dt)); const p = add(o, mulS(mv(arc(stiff, unit(sub(add(st.p, mulS(st.v, dt)), o)), 65), stiff), L)); const v = mulS(sub(p, st.p), 1 / dt); st.v = v; st.p = p; }
           // Cloth and hair swing out or sideways, and hardly into the body they hang on.
           let goalDir = unit(sub(st.p, o)); if (away[b.id]) { const out = mv(baseOf(b, cur, f0, f, t), away[b.id]), inn = dot(sub(goalDir, stiff), out); if (inn < 0) goalDir = unit(sub(goalDir, mulS(out, inn * 0.95))); }
           const turn = arc(stiff, goalDir, 65), part = amount >= 1 ? turn : arc(stiff, unit(mv(turn, stiff)), 65 * amount), R = mm(amount >= 1 ? turn : arc(stiff, unit(add(mulS(stiff, 1 - amount), mulS(unit(mv(part, stiff)), amount))), 65), RR);

@@ -4,6 +4,7 @@
 :root{color-scheme:dark;--bg:#0c1420;--panel:#121e2d;--panel2:#182538;--ink:#e7eef8;--muted:#9aadc2;--accent:#75e1cb;--border:#26374a;--ok:#5fe3b5;--canvas:#0c1420}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:13px/1.4 system-ui,Segoe UI,sans-serif}
 .app{height:100%;display:grid;grid-template-rows:48px 38px 26px minmax(0,1fr)}
+#tab-words-btn{margin-left:auto;min-height:28px;padding:2px 12px;background:#20363b;color:#74e0cc;border:1px solid #396e72;border-radius:8px;cursor:pointer}#tab-words{position:fixed;right:12px;top:52px;width:360px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;z-index:400;background:#101a2b;color:#dbe6ff;border:1px solid #396e72;border-radius:10px;padding:12px;font:13px/1.45 system-ui,sans-serif}#tab-words[hidden]{display:none}#tab-words input{width:100%;box-sizing:border-box;margin-bottom:8px;padding:6px 8px;background:#0b1120;color:inherit;border:1px solid #2a3c5f;border-radius:6px}#tab-words dl{margin:0}#tab-words dt{font-weight:700;color:#74e0cc;margin-top:8px}#tab-words dd{margin:0}#tab-words i{display:block;font-style:normal;font-size:12px;color:#ffc76b}
 .tab-purpose{margin:0;padding:4px 14px;font-size:12px;line-height:18px;color:var(--muted);background:#0e1824;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab-purpose b{color:var(--ink);font-weight:600}
 #studio-app .bridge-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:8px}#studio-app .bridge-bar button{min-height:30px;padding:4px 10px}#studio-app .bridge-bar input[type=text]{width:130px}#studio-app .bridge-bar span{color:var(--muted);font-size:12px}#studio-app .ws-heading{flex-wrap:wrap}
 .app-header{display:flex;align-items:center;gap:14px;min-width:0;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--border)}
@@ -1208,8 +1209,8 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 
 
 }</style>
-</head><body><div class="app">
-<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories"><button type="button" id="category-tab-0" class="category-tab" role="tab" aria-selected="true" aria-controls="workspace-panel" tabindex="0" data-category="0">Create</button><button type="button" id="category-tab-1" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="1">Animate</button><button type="button" id="category-tab-2" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="2">Look</button><button type="button" id="category-tab-3" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="3">Audio</button><button type="button" id="category-tab-4" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="4">World</button></nav></header>
+</head><body><section id="tab-words" aria-label="Words" hidden></section><div class="app">
+<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories"><button type="button" id="category-tab-0" class="category-tab" role="tab" aria-selected="true" aria-controls="workspace-panel" tabindex="0" data-category="0">Create</button><button type="button" id="category-tab-1" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="1">Animate</button><button type="button" id="category-tab-2" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="2">Look</button><button type="button" id="category-tab-3" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="3">Audio</button><button type="button" id="category-tab-4" class="category-tab" role="tab" aria-selected="false" aria-controls="workspace-panel" tabindex="-1" data-category="4">World</button></nav><button id="tab-words-btn" type="button" aria-expanded="false" aria-controls="tab-words" title="What the terms mean, and where to see them">Words</button></header>
 <nav id="workspace-nav" class="workspace-nav" role="tablist" aria-label="Creator Studio workspaces"></nav>
 <p id="tab-purpose" class="tab-purpose" role="note"></p>
 <main id="workspace-panel" class="work-area" role="tabpanel" aria-labelledby="category-tab-0"><div id="creator-app" class="cs-work-root active" role="tabpanel" aria-labelledby="workspace-tab-creator-model">
@@ -1407,6 +1408,8 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <option value="hd2d">HD-2D Pixel</option>
               <option value="normal">Normals</option>
               <option value="sil">Silhouette</option>
+              <option value="uv">UV Checker</option>
+              <option value="weight">Skin Weights</option>
             </select>
 
             <!-- Clean Overlays Popover instead of 4 permanent checkboxes -->
@@ -1417,6 +1420,8 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkShowBones"> X-Ray Armature Bones</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkOnion"> 3D Onion-Skin Ghosts</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkArc"> Weapon Motion Arc</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="One dot per frame. Dots far apart are fast, dots close together are slow."><input type="checkbox" id="chkTrail"> Trail of Selected Bone</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="Green: stands. Red: would fall."><input type="checkbox" id="chkBalance"> Balance Point</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkHitbox" checked> Active Hitbox Volume</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkConflicts" checked> Highlight Mesh Conflicts</label>
               </div>
@@ -1800,6 +1805,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
                 <option value="cast">Ember Chime</option>
                 <option value="wolf">Beast Snarl/Claw</option>
                 <option value="slam">Heavy Hoof/Slam</option>
+                <option value="material">Material of the part</option>
                 <option value="custom">Imported / Video Audio</option>
               </select>
               <input type="number" id="inpCueFrame" class="tl-num" min="0" max="180" value="24" title="Trigger Frame">
@@ -1965,7 +1971,11 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
           <!-- Sub-Tab 3: Surface Material & Project Swatches -->
           <div id="inspTabMat" style="display:none">
             <div class="card">
-              <div class="sec-hdr" style="margin-top:0"><span>PBR Surface</span></div>
+              <div class="sec-hdr" style="margin-top:0"><span>Made of</span></div>
+              <select id="matReal" style="width:100%;margin-bottom:6px" title="Sets weight, swing, impact sound and metal look together"></select>
+              <div class="prop-row"><span>Solid</span><input type="range" id="matSolid" min="0.02" max="1" step="0.02" value="1" title="Lower it for hollow things such as a bell or armor"><span class="val" id="valMatSolid">100%</span></div>
+              <div id="matMass" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
+              <div class="sec-hdr"><span>PBR Surface</span></div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                 <input type="color" id="matColorPicker" value="#9B8648">
                 <select id="matTexSlot" style="flex:1">
@@ -2059,6 +2069,8 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
           <option value="overshoot">Overshoot</option>
         </select>
         <label style="display:inline-flex;align-items:center;gap:4px;color:var(--crimson);font-weight:700;margin:0 4px"><input type="checkbox" id="chkAutoKey" checked>Auto-Key</label>
+        <select id="playSpeed" title="Playback speed, for looking at one moment"><option value="1">1x</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="0.1">1/10</option></select>
+        <button id="btnCurves" class="ghost" title="Show the selected bone as curves. Drag a dot up or down to change that key.">Curves</button>
         <button id="btnInsertKey" class="mint" title="Insert Keyframe (I)">+ Key (I)</button>
         <button id="btnDelKey" class="ghost" title="Delete Keyframe">Del Key</button>
       </div>
@@ -2078,6 +2090,10 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
             <input type="number" id="evHitStop" class="tl-num" min="0" max="8" value="3">
           </div>
           <div style="display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center">
+            <label style="grid-column:1/-1;display:flex;gap:6px;align-items:center"><input type="checkbox" id="evLoop"> Loops (carry the speed over the join)</label>
+            <label style="grid-column:1/-1;display:flex;gap:6px;align-items:center"><input type="checkbox" id="evInPlace"> On the spot (feet may slide)</label>
+            <span style="color:var(--muted)" title="1 is a strong human scaled to this body size">Strength</span>
+            <input type="number" id="evStrength" class="tl-num" min="0.1" max="50" step="0.5" value="1">
             <span style="color:var(--muted)">Foley SFX Trigger Frame</span>
             <input type="number" id="evSfxFrame" class="tl-num" min="0" max="179" value="46">
           </div>
@@ -2099,7 +2115,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -3821,6 +3837,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
       STATE.keyframes = subKf;
     }
 
+    STATE.events.inPlace = kind === 'walk'; STATE.events.loop = !appendChain && (kind === 'walk' || kind === 'idle');
     if (kind === 'walk' || hasNonPlantigradeLegs()) {
       STATE.ikFootL = false; STATE.ikFootR = false;
     } else {
@@ -3852,7 +3869,10 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     const v = n => STATE.keyframes[bKeys[n]][bid][ch] || 0;
     const slope = n => (v(n + 1) - v(n)) / (bKeys[n + 1] - bKeys[n]);
     const tangent = n => {
-      if (n <= 0 || n >= bKeys.length - 1) return 0;
+      if (n <= 0 || n >= bKeys.length - 1) { // a looping clip carries its speed over the join
+        const z = bKeys.length - 1; if (!STATE.events?.loop || bKeys[0] !== 0 || bKeys[z] !== STATE.totalFrames) return 0;
+        const h0 = bKeys[z] - bKeys[z-1], h1 = bKeys[1] - bKeys[0], a = slope(z - 1), b = slope(0); return a * b <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b);
+      }
       const a = slope(n - 1), b = slope(n);
       if (a * b <= 0) return 0;
       const h0 = bKeys[n] - bKeys[n - 1], h1 = bKeys[n + 1] - bKeys[n], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
@@ -3869,6 +3889,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     const h0 = STATE.events.hitStart || 10;
     if (hs > 0 && frameFloat >= h0 && frameFloat <= h0 + hs * 0.65) {
       effFrame = h0 + (frameFloat - h0) * 0.18;
+    } else if (hs > 0 && frameFloat > h0 && frameFloat < h0 + hs * 1.95) { // catch up, so the body does not jump when the hold ends
+      effFrame = h0 + hs * 0.117 + (frameFloat - h0 - hs * 0.65) * 1.41;
     }
 
     const keys = Object.keys(STATE.keyframes).map(Number).sort((a,b) => a - b);
@@ -4067,6 +4089,18 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
         }
         if (uMode == 5) {
           gl_FragColor = vec4(0.08, 0.11, 0.19, uAlpha);
+          return;
+        }
+        if (uMode == 6) {
+          vec2 c = floor(vUv * 16.0); float k = mod(c.x + c.y, 2.0);
+          vec3 q = mix(vec3(0.16, 0.20, 0.32), vec3(0.95, 0.86, 0.62), k) * (0.55 + 0.45 * max(0.0, dot(N, normalize(vec3(-0.4, 0.8, 0.5)))));
+          gl_FragColor = vec4(mix(q, vec3(0.85, 0.25, 0.25), step(vUv.x, 0.0625) * step(vUv.y, 0.0625) * 0.8), uAlpha);
+          return;
+        }
+        if (uMode == 7) {
+          float w = clamp(vUv.x, 0.0, 1.0);
+          vec3 q = mix(mix(vec3(0.08, 0.13, 0.45), vec3(0.10, 0.75, 0.55), min(1.0, w * 2.0)), vec3(0.98, 0.35, 0.15), max(0.0, w * 2.0 - 1.0));
+          gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
         vec3 base = uColor;
@@ -4284,6 +4318,28 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     return [(x/w * 0.5 + 0.5) * W, (0.5 - y/w * 0.5) * H, z/w];
   }
 
+  // Skin Weights view: how strongly the selected bone pulls each point, 0 blue to 1 red.
+  function paintWeights(obj, v) { const k = obj.skin.bones.indexOf(STATE.selBoneId), J = obj.skin.j, W = obj.skin.w; for (let i = 0; i < v.length / 8; i++) { let w = 0; for (let q = i * 4; q < i * 4 + 4; q++) if (J[q] === k) w += W[q]; v[i*8+6] = w; v[i*8+7] = 0; } }
+
+  // Trail of the selected bone and the balance point. Worked out once per change, not on every drawn frame.
+  let trailCache = { key: '', pts: [] }, balanceCache = { key: '', list: [] };
+  function drawMotionGuides(boneW, cam, W, H) {
+    const line = (a, b, col, w) => { if (!a || !b) return; ovCtx.strokeStyle = col; ovCtx.lineWidth = w; ovCtx.beginPath(); ovCtx.moveTo(a[0], a[1]); ovCtx.lineTo(b[0], b[1]); ovCtx.stroke(); }, at = p => projectToScreen(p, cam.vp, W, H);
+    if (document.getElementById('chkTrail').checked) {
+      const key = STATE.selBoneId + STATE.totalFrames + STATE.interp + JSON.stringify(STATE.events) + JSON.stringify(STATE.keyframes).length + '/' + trailRev;
+      if (trailCache.key !== key) { const pts = []; for (let f = 0; f <= STATE.totalFrames; f++) { const m = evaluateArmatureWorld(sampleBonePoseAtFrame(f))[STATE.selBoneId]; if (m) pts.push([m[12], m[13], m[14]]); } trailCache = { key, pts }; }
+      const P = trailCache.pts, now = Math.round(STATE.curFrame), step = P.map((p, i) => i ? Math.hypot(p[0]-P[i-1][0], p[1]-P[i-1][1], p[2]-P[i-1][2]) : 0), top = Math.max(1e-6, ...step);
+      for (let i = 1; i < P.length; i++) { const a = at(P[i-1]), b = at(P[i]), h = Math.round(200 - 190 * step[i] / top), col = `hsl(${h},85%,62%)`; line(a, b, col, 1.4); if (b) { ovCtx.fillStyle = i === now ? '#fff' : col; ovCtx.beginPath(); ovCtx.arc(b[0], b[1], i === now ? 5 : STATE.keyframes[i]?.[STATE.selBoneId] ? 3.6 : 2, 0, 7); ovCtx.fill(); } }
+      ovCtx.fillStyle = '#dbe6ff'; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${STATE.selBoneId}: ${((step[now] || 0) * STATE.fps).toFixed(1)} m/s now, ${(top * STATE.fps).toFixed(1)} at the fastest (red)`, 330, H - 58);
+    }
+    if (document.getElementById('chkBalance').checked) {
+      const f = Math.round(STATE.curFrame), key = f + '|' + trailRev + STATE.objects.length; if (balanceCache.key !== key) { const ps = sceneParts(), ys = Object.values(restWorld()).map(m => m[13]), unit = Math.max(0.02, Math.max(...ys) - Math.min(0, ...ys)), w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)); balanceCache = { key, list: [...new Set(ps.map(p => p.group))].map(g => { const s = GDKRealWorld.stance(ps.filter(p => p.group === g), w, unit); return { ...s, out: GDKRealWorld.outside(s.feet, s.com[0], s.com[2]), unit }; }) }; }
+      for (const s of balanceCache.list) { const c = at(s.com), g = at([s.com[0], 0, s.com[2]]), ok = s.out < s.unit * 0.02, col = ok ? '#5fe3b5' : '#ff5c77'; line(c, g, col, 1.5); for (const [q, r] of [[c, 6], [g, 4]]) if (q) { ovCtx.fillStyle = col; ovCtx.beginPath(); ovCtx.arc(q[0], q[1], r, 0, 7); ovCtx.fill(); }
+        for (const p of s.feet) { const q = at([p[0], 0, p[1]]); if (q) { ovCtx.fillStyle = '#ffc76b99'; ovCtx.fillRect(q[0] - 1, q[1] - 1, 2, 2); } } if (c) { ovCtx.fillStyle = col; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${s.mass.toFixed(0)} kg, ${ok ? 'over its feet' : s.feet.length ? (s.out * 100).toFixed(0) + ' cm outside its feet' : 'off the ground'}`, c[0] + 10, c[1]); } }
+    }
+  }
+  let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
+
   // --- Main 3D Scene Render Loop ---
   function renderViewport() {
     const wrap = document.getElementById('viewportWrap');
@@ -4295,7 +4351,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5 }[STATE.shadeMode] || 0;
+    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7 }[STATE.shadeMode] || 0;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
@@ -4348,7 +4404,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
           const skinned = isSkinned(obj, g);
-          if (skinned) gl.bufferData(gl.ARRAY_BUFFER, deformSkinned(obj, g, bMap), gl.DYNAMIC_DRAW);
+          if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
+          else if (shadeIdx === 7) { gl.disableVertexAttribArray(glLocs.aUv); gl.vertexAttrib2f(glLocs.aUv, obj.bone === STATE.selBoneId ? 1 : 0, 0); }
           const signs = obj.mirrorX ? [1, -1] : [1];
           for (const sgn of signs) {
             const mMat = skinned ? m4Identity() : getObjectWorldMatrix(obj, bMap, sgn);
@@ -4456,6 +4513,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
       const tipBone = STATE.bones.find(b => b.id === 'weapon_R') || STATE.bones.find(b => b.id === 'hand_R') || STATE.bones[STATE.bones.length-1];
@@ -4885,7 +4943,26 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     { label: 'Combat Events', bones: 'events', col: '#e14b5f' }
   ];
 
+  // Curves of the selected bone: three turns in degrees and how fast the bone turns. Dots are keys.
+  let showCurves = false, curveDots = [], curveDrag = null, curveScale = 1;
+  const CURVE_CH = [['rx', '#ff6b7d', 'X'], ['ry', '#5fe3b5', 'Y'], ['rz', '#6aa8ff', 'Z']];
+  function renderCurves() {
+    const wrap = document.getElementById('dopeWrap'), W = Math.max(200, wrap.clientWidth), H = Math.max(90, wrap.clientHeight), ctx = dopeCtx, L = 108, R = 16, T = 20; if (dopeCanvas.width !== W || dopeCanvas.height !== H) { dopeCanvas.width = W; dopeCanvas.height = H; }
+    ctx.fillStyle = '#0b101d'; ctx.fillRect(0, 0, W, H); const F = STATE.totalFrames, id = STATE.selBoneId, n = Math.min(600, W - L - R), x = f => L + f / F * (W - L - R), val = []; for (let i = 0; i <= n; i++) val.push(sampleBonePoseAtFrame(i / n * F)[id] || {});
+    let lo = -10, hi = 10; for (const v of val) for (const [c] of CURVE_CH) { lo = Math.min(lo, v[c] || 0); hi = Math.max(hi, v[c] || 0); } if (curveDrag) { lo = curveDrag.lo; hi = curveDrag.hi; } const y = v => H - 8 - (v - lo) / (hi - lo) * (H - T - 16); curveScale = (hi - lo) / (H - T - 16);
+    ctx.strokeStyle = '#2a3c5f'; ctx.beginPath(); ctx.moveTo(L, y(0)); ctx.lineTo(W - R, y(0)); ctx.stroke(); const sp = val.map((v, i) => i ? CURVE_CH.reduce((m, [c]) => m + Math.abs((v[c] || 0) - (val[i-1][c] || 0)), 0) : 0), top = Math.max(1e-6, ...sp);
+    ctx.fillStyle = '#ffc76b22'; ctx.beginPath(); ctx.moveTo(L, H); sp.forEach((v, i) => ctx.lineTo(x(i / n * F), H - v / top * (H - T) * 0.5)); ctx.lineTo(W - R, H); ctx.fill();
+    for (const [c, col] of CURVE_CH) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); val.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](x(i / n * F), y(v[c] || 0))); ctx.stroke(); }
+    curveDots = []; for (const f of Object.keys(STATE.keyframes).map(Number)) { const k = STATE.keyframes[f][id]; if (k) for (const [c, col] of CURVE_CH) { const d = { f, c, x: x(f), y: y(k[c] || 0), lo, hi }; curveDots.push(d); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(d.x, d.y, 3.6, 0, 7); ctx.fill(); } }
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#dbe6ff'; ctx.fillText(id, 8, 14); CURVE_CH.forEach(([c, col, t], i) => { ctx.fillStyle = col; ctx.fillText(`${t} ${(sampleBonePoseAtFrame(STATE.curFrame)[id]?.[c] || 0).toFixed(0)}°`, 8, 34 + i * 15); }); ctx.fillStyle = '#ffc76b'; ctx.fillText('Speed (fill)', 8, 82);
+    const px = x(STATE.curFrame); ctx.strokeStyle = '#ffc76b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); ctx.fillText(`F${Math.round(STATE.curFrame)}`, Math.min(px + 5, W - 34), 12);
+  }
+  document.getElementById('btnCurves').addEventListener('click', e => { showCurves = !showCurves; e.target.classList.toggle('active', showCurves); e.target.textContent = showCurves ? 'Keys' : 'Curves'; });
+  for (const [id, k] of [['evLoop', 'loop'], ['evInPlace', 'inPlace']]) document.getElementById(id).addEventListener('change', e => { snapshotUndo(); STATE.events[k] = e.target.checked; });
+  document.getElementById('evStrength').addEventListener('change', e => { STATE.events.strength = clamp(Number(e.target.value) || 1, 0.1, 50); });
+
   function renderDopeSheet() {
+    if (showCurves) return renderCurves();
     const wrap = document.getElementById('dopeWrap');
     const W = Math.max(200, wrap.clientWidth), H = Math.max(90, wrap.clientHeight);
     if (dopeCanvas.width !== W || dopeCanvas.height !== H) {
@@ -4999,7 +5076,13 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     syncBoneSlidersToFrame();
     document.getElementById('frameReadout').textContent = `F ${String(STATE.curFrame).padStart(2,'0')} / ${STATE.totalFrames}`;
   }
-  dopeCanvas.addEventListener('mousedown', e => { scrubbingDope = true; scrubDopeAt(e.clientX); });
+  dopeCanvas.addEventListener('mousedown', e => {
+    const b = dopeCanvas.getBoundingClientRect(), hit = showCurves && curveDots.map(d => ({ d, r: Math.hypot(d.x - e.clientX + b.left, d.y - e.clientY + b.top) })).sort((p, q) => p.r - q.r)[0];
+    if (hit && hit.r < 9) { snapshotUndo(); curveDrag = { ...hit.d, from: e.clientY, was: STATE.keyframes[hit.d.f][STATE.selBoneId][hit.d.c] || 0 }; return; }
+    scrubbingDope = true; scrubDopeAt(e.clientX);
+  });
+  window.addEventListener('mousemove', e => { if (curveDrag) { STATE.keyframes[curveDrag.f][STATE.selBoneId][curveDrag.c] = curveDrag.was - (e.clientY - curveDrag.from) * curveScale; syncBoneSlidersToFrame(); } });
+  window.addEventListener('mouseup', () => { curveDrag = null; });
   window.addEventListener('mousemove', e => { if (scrubbingDope) scrubDopeAt(e.clientX); });
   window.addEventListener('mouseup', () => { scrubbingDope = false; });
 
@@ -6471,6 +6554,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     document.getElementById('matColorPicker').value = obj.color;
     document.getElementById('matTexSlot').value = String(obj.texSlot ?? -1);
     setS('matRough', 'valMatRough', obj.roughness ?? 0.55, v => Number(v).toFixed(2));
+    document.getElementById('matReal').value = obj.material || ''; setS('matSolid', 'valMatSolid', obj.solid ?? 1, v => Math.round(v * 100) + '%');
+    { const p = obj.material && sceneParts().find(x => x.id === obj.id); document.getElementById('matMass').textContent = p ? `Weighs ${GDKRealWorld.body(p).mass.toFixed(2)} kg${obj.mirrorX ? ' on each side' : ''}.` : 'Pick what it is made of, so weight, swing, sound and look agree.'; }
     setS('matMetal', 'valMatMetal', obj.metallic ?? 0.20, v => Number(v).toFixed(2));
     setS('matEmissive', 'valMatEmissive', obj.emissive ?? 0, v => Number(v).toFixed(2));
 
@@ -6533,6 +6618,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
   }
 
   function syncAllUI() {
+    document.getElementById('evLoop').checked = !!STATE.events.loop; document.getElementById('evInPlace').checked = !!STATE.events.inPlace; document.getElementById('evStrength').value = STATE.events.strength || 1;
     // Frame fields follow the length of the scene, which may be far longer than the starter clips.
     for (const id of ['inpVfxStart', 'inpVfxEnd', 'inpCueFrame', 'evHitStart', 'evHitEnd', 'evSfxFrame', 'evCancelFrame']) document.getElementById(id).max = STATE.totalFrames;
     updateGroundGrid();
@@ -7460,7 +7546,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
     lastTick = now;
     if (STATE.playing) {
       const prevF = STATE.curFrame;
-      STATE.curFrame += dt * STATE.fps;
+      STATE.curFrame += dt * STATE.fps * Number(document.getElementById('playSpeed').value);
       if (STATE.curFrame > STATE.totalFrames) {
         STATE.curFrame = STATE.curFrame % STATE.totalFrames;
         lastSfxLoopTrig = -1;
@@ -7840,6 +7926,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
       slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
     };
     const savedSfx = Object.assign({}, STATE.sfx);
+    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) presets.material = Object.assign(GDKRealWorld.sound(own), { gainDb: cue.gainDb ?? -3 }); }
     Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
     const gen = synthesizeSfxSamples(rate);
     Object.assign(STATE.sfx, savedSfx);
@@ -9340,6 +9427,127 @@ const GDK_CONFIG = {"project_name":"creator_studio_v79puyqh","engine":"custom 1.
   }
 
   // --- Shared scene access: the gate, the Studio rooms and headless checks all read the scene here ---
+/* Real-world properties for Creator Studio: one material per part sets its mass, swing, sound and look,
+   and the checks say when those disagree. Also balance, falling, foot contact, loops and mesh health.
+   Density: engineeringtoolbox.com/density-solids-d_1265.html (wool, wood and flesh rounded from common tables).
+   Ring: metal and glass ring on, wood and rubber die quickly (Klatzky, Pai and Krotkov 2000).
+   Strength: golfers put 1.7 to 3.9 kW into a club at the peak (pmc.ncbi.nlm.nih.gov/articles/PMC3899668). */
+const GDKRealWorld = (() => {
+  'use strict';
+  // density kg/m3, ring = seconds to fade by 20 dB for a hand-sized piece, tone = base pitch of a 1 m piece, air = how fast a swing dies, bounce 0..1 (a starting value)
+  const MATERIALS = {
+    flesh:   { label: 'Flesh, fur', density: 1050, ring: 0.05, tone: 60, air: 0.5, bounce: 0.1, metallic: 0, roughness: 0.6 },
+    bone:    { label: 'Bone, horn', density: 1850, ring: 0.06, tone: 320, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.55 },
+    hair:    { label: 'Hair, feather', density: 300, ring: 0.03, tone: 50, air: 0.55, bounce: 0, metallic: 0, roughness: 0.7 },
+    wool:    { label: 'Wool, cloth', density: 300, ring: 0.03, tone: 50, air: 0.6, bounce: 0, metallic: 0, roughness: 0.95 },
+    leather: { label: 'Leather', density: 860, ring: 0.04, tone: 90, air: 0.45, bounce: 0.1, metallic: 0, roughness: 0.7 },
+    wood:    { label: 'Wood', density: 720, ring: 0.08, tone: 260, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.7 },
+    stone:   { label: 'Stone', density: 2600, ring: 0.07, tone: 420, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.9 },
+    clay:    { label: 'Clay, brick', density: 1900, ring: 0.06, tone: 300, air: 0.2, bounce: 0.2, metallic: 0, roughness: 0.9 },
+    glass:   { label: 'Glass, crystal', density: 2500, ring: 0.5, tone: 900, air: 0.12, bounce: 0.5, metallic: 0, roughness: 0.08 },
+    ice:     { label: 'Ice', density: 917, ring: 0.2, tone: 700, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.15 },
+    steel:   { label: 'Steel, iron', density: 7820, ring: 0.7, tone: 520, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.35 },
+    bronze:  { label: 'Bronze, brass', density: 8800, ring: 0.9, tone: 380, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.4 },
+    gold:    { label: 'Gold', density: 19290, ring: 0.3, tone: 300, air: 0.12, bounce: 0.2, metallic: 1, roughness: 0.25 },
+    energy:  { label: 'Fire, light, magic', density: 0, ring: 0, tone: 0, air: 0.5, bounce: 0, metallic: 0, roughness: 1 }
+  };
+  const of = p => MATERIALS[p.material] || null, RINGS = ['glass', 'ice', 'steel', 'bronze', 'gold'];
+  const len = Math.hypot, G = 9.81, pt = (m, p) => m ? [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]] : p;
+
+  /* Volume, centre and mass in the part's own space. An open mesh has no true volume, so its box is halved instead. */
+  function body(p) {
+    if (p.body) return p.body; let V = 0; const c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], q = p.pos;
+    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[i+k]); hi[k] = Math.max(hi[k], q[i+k]); }
+    const o = lo.map((v, k) => (v + hi[k]) / 2);
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, d] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])), v = (a[0]*(b[1]*d[2]-b[2]*d[1]) + a[1]*(b[2]*d[0]-b[0]*d[2]) + a[2]*(b[0]*d[1]-b[1]*d[0])) / 6; V += v; for (let k = 0; k < 3; k++) c[k] += v * (a[k]+b[k]+d[k]) / 4; }
+    const box = hi.reduce((m, v, k) => m * Math.max(v - lo[k], 1e-4), 1), good = Math.abs(V) > box * 0.02 && Math.abs(V) <= box * 1.001;
+    const vol = good ? Math.abs(V) : box / 2, mid = good ? c.map((v, k) => v / V + o[k]) : o, m = of(p);
+    return p.body = { volume: vol, mid, size: Math.max(...hi.map((v, k) => v - lo[k])), mass: vol * (m ? m.density : 1000) * (p.solid ?? 1) };
+  }
+
+  /* Convex hull of ground contact, and how far a point lies outside it. */
+  function outside(pts, x, z) { if (!pts.length) return Infinity; const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+    const half = l => { const h = []; for (const p of l) { while (h.length > 1 && turn(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }, h = s.length < 3 ? s : half(s).concat(half(s.reverse()));
+    let inn = h.length > 2, best = Infinity; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (turn(a, b, [x, z]) < 0) inn = false; const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))); best = Math.min(best, len(x - a[0] - t*dx, z - a[1] - t*dz)); }
+    return inn ? 0 : best; }
+
+  /* Centre of mass and ground contact of one actor on one frame. */
+  function stance(parts, world, unit) { let M = 0; const c = [0,0,0], feet = [];
+    for (const p of parts) { if (p.free || p.material === 'energy') continue; const b = body(p), w = p.skinned ? null : world[p.bone], v = p.skinned && p.worldPos ? p.worldPos(world) : p.pos, mid = p.skinned ? [0,1,2].map(k => { let s = 0; for (let i = k; i < v.length; i += 3) s += v[i]; return s / (v.length / 3); }) : pt(w, b.mid);
+      M += b.mass; for (let k = 0; k < 3; k++) c[k] += mid[k] * b.mass; if (mid[1] - b.size > unit * 0.03) continue;
+      const st = Math.max(1, Math.floor(v.length / 3 / 60)); for (let i = 0; i < v.length; i += 3 * st) { const q = pt(w, [v[i], v[i+1], v[i+2]]); if (q[1] < unit * 0.025) feet.push([q[0], q[2]]); } }
+    return { mass: M, com: c.map(v => v / (M || 1)), feet }; }
+
+  function health(p) { // welded by position, because a seam splits points that belong together
+    const at = new Map(), id = [], q = p.pos, e = new Map(); let lo = 1e9, hi = -1e9; for (const v of q) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const s = Math.max(hi - lo, 1e-6) * 2e-5;
+    for (let i = 0; i < q.length; i += 3) { const k = `${Math.round(q[i]/s)},${Math.round(q[i+1]/s)},${Math.round(q[i+2]/s)}`; if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+    let flat = 0, V = 0; const o = [q[0], q[1], q[2]];
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [id[p.idx[i]], id[p.idx[i+1]], id[p.idx[i+2]]]; if (a === b || b === c || a === c) { flat++; continue; }
+      const [A, B, D] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])); V += A[0]*(B[1]*D[2]-B[2]*D[1]) + A[1]*(B[2]*D[0]-B[0]*D[2]) + A[2]*(B[0]*D[1]-B[1]*D[0]);
+      for (const [x, y] of [[a, b], [b, c], [c, a]]) { const k = x < y ? x + '_' + y : y + '_' + x, r = e.get(k) || [0, 0]; r[x < y ? 0 : 1]++; e.set(k, r); } }
+    let open = 0, mixed = 0, many = 0; for (const [a, b] of e.values()) { if (a + b === 1) open++; else if (a + b > 2) many++; else if (a !== b) mixed++; }
+    return { open, mixed, many, flat, inside: !open && !mixed && V < 0 }; }
+
+  function stretch(p) { if (!p.uv || p.uv.length < p.pos.length / 3 * 2) return null; let all = 0, bad = 0, du = 0; const q = p.pos, t = p.uv;
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [p.idx[i], p.idx[i+1], p.idx[i+2]], E = [0,1,2].map(k => q[b*3+k] - q[a*3+k]), H = [0,1,2].map(k => q[c*3+k] - q[a*3+k]), u1 = t[b*2]-t[a*2], v1 = t[b*2+1]-t[a*2+1], u2 = t[c*2]-t[a*2], v2 = t[c*2+1]-t[a*2+1], r = u1*v2 - u2*v1;
+      const area = len(E[1]*H[2]-E[2]*H[1], E[2]*H[0]-E[0]*H[2], E[0]*H[1]-E[1]*H[0]) / 2; if (area < 1e-10) continue; all += area; du += Math.abs(r) / 2; if (Math.abs(r) < 1e-9) { bad += area; continue; }
+      const S = E.map((v, k) => (v*v2 - H[k]*v1) / r), T = E.map((v, k) => (H[k]*u1 - v*u2) / r), a2 = S.reduce((m, v) => m + v*v, 0), c2 = T.reduce((m, v) => m + v*v, 0), ab = S.reduce((m, v, k) => m + v*T[k], 0), d = Math.sqrt(Math.max(0, (a2-c2)**2 / 4 + ab*ab)), big = (a2+c2)/2 + d, small = Math.max((a2+c2)/2 - d, 1e-12); if (Math.sqrt(big / small) > 4) bad += area; }
+    return all ? { share: bad / all, density: Math.sqrt(du / all) } : null; }
+
+  function check(scene, worlds, add, unit) {
+    const F = worlds.length - 1, fps = scene.fps, e = scene.events || {}, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''), cm = v => (v * 100).toFixed(1) + ' cm', solid = scene.parts.filter(p => p.idx.length >= 3);
+
+    // Mesh health.
+    const H = solid.map(p => [p, health(p)]), bad = H.filter(([, h]) => h.inside || h.mixed || h.many), open = H.filter(([, h]) => h.open), flat = H.filter(([p, h]) => h.flat > p.idx.length / 3 * 0.25);
+    if (bad.length) add('WARN', 'mesh_faces', `${list(bad.map(x => x[0].name))}: some faces point inward or share a broken edge. They will look black or see-through in the engine. Recalculate the normals or rebuild the part.`, null, bad.map(x => x[0].id));
+    if (open.length) add('NOTE', 'mesh_open', `${list(open.map(x => x[0].name))}: the surface has open edges. Fine for cloth and cards, not for a solid.`, null, open.map(x => x[0].id));
+    if (flat.length) add('NOTE', 'mesh_flat', `${list(flat.map(x => x[0].name))}: over a quarter of the triangles have no area.`, null, flat.map(x => x[0].id));
+    const uv = solid.filter(p => p.texSlot >= 0).map(p => [p, stretch(p)]), pulled = uv.filter(([, s]) => s && s.share > 0.4); if (pulled.length) add('NOTE', 'uv_stretch', `${list(pulled.map(x => x[0].name))}: the texture is stretched over much of the surface. Look with UV checker.`, null, pulled.map(x => x[0].id));
+
+    // One material, one look.
+    if (solid.length && !solid.some(of)) add('NOTE', 'no_material', 'No part says what it is made of, so weight, falling and sound were not compared. Set Made of under Material in Scene Builder.', null);
+    const look = solid.filter(p => of(p) && p.material !== 'energy' && Math.abs((p.metallic ?? 0.2) - of(p).metallic) > 0.6);
+    if (look.length) add('WARN', 'look_mismatch', `${list(look.map(p => `${p.name} (${of(p).label})`))}: the metal setting does not fit the material.`, null, look.map(p => p.id));
+    if (F < 2) return;
+
+    // One material, one sound: how long the sound rings against what the part is made of.
+    const wrong = []; for (const c of scene.audioCues || []) { if (c.sound === 'material' || !scene.cueRing) continue; const own = solid.filter(p => p.bone === c.bone && of(p)).sort((a, b) => body(b).mass - body(a).mass)[0]; if (!own || own.material === 'energy') continue; const r = scene.cueRing(c), ring = RINGS.includes(own.material);
+      if (ring ? r < 0.06 : r > 0.4) wrong.push([c, own, ring]); }
+    if (wrong.length) add('WARN', 'sound_mismatch', `The sound at F${wrong[0][0].frame} ${wrong[0][2] ? 'dies at once, but' : 'rings on, but'} ${wrong[0][1].name} is ${of(wrong[0][1]).label.toLowerCase()}. Use "Material of the part" or a matching recording.`, wrong[0][0].frame);
+
+    // Strength: power needed to speed up a held weight, scaled from human golfers by body mass.
+    const top = Math.max(...Object.values(scene.rest()).map(m => m[13])), limit = 4000 * Math.max(0.05, top / 1.7) ** 3 * (e.strength || 1), heavy = {}, step = Math.max(1, Math.round(fps * 0.03)); for (const p of solid) if (of(p) && !p.free && !p.skinned && p.material !== 'flesh' && /weapon|hand|prop|held|bow|shield|offhand|watch/i.test(p.bone)) (heavy[p.bone] = heavy[p.bone] || []).push(p);
+    let worst = null; for (const [bone, ps] of Object.entries(heavy)) { const E = worlds.map((w, f) => ps.reduce((s, p) => { if (!f) return 0; const b = body(p), a = pt(w[bone], b.mid), q = pt(worlds[f-1][bone], b.mid); return s + 0.5 * b.mass * ((a[0]-q[0])**2 + (a[1]-q[1])**2 + (a[2]-q[2])**2) * fps * fps; }, 0)); for (let f = step; f <= F; f++) { const W = (E[f] - E[f-step]) / step * fps; if (!worst || W > worst.W) worst = { W, f, bone, kg: ps.reduce((s, p) => s + body(p).mass, 0) }; } }
+    if (worst && worst.W > limit) add('WARN', 'weightless', `The ${worst.kg.toFixed(1)} kg held by ${worst.bone} speeds up as if it weighed nothing at F${worst.f} (${(worst.W / 1000).toFixed(1)} kW; a strong body of this size gives about ${(limit / 1000).toFixed(1)}). Take longer to swing it, make it hollow, or raise Strength.`, worst.f);
+
+    // Falling: a part in free flight gains 9.81 m/s every second, whatever its size.
+    for (const p of solid) { if (!p.free || p.skinned || !of(p) || p.material === 'energy') continue; const y = worlds.map(w => pt(w[p.bone], body(p).mid)), k = Math.max(1, Math.round(fps * 0.05)), a = []; for (let f = k; f <= F - k; f++) { const v = len(y[f+k][0]-y[f-k][0], y[f+k][1]-y[f-k][1], y[f+k][2]-y[f-k][2]) / (2*k) * fps; if (v > 0.6 && y[f][1] > body(p).size) a.push([(y[f+k][1] - 2*y[f][1] + y[f-k][1]) / (k*k) * fps * fps, f]); }
+      if (a.length < fps * 0.1) continue; const m = a.map(x => x[0]).sort((x, z) => x - z)[Math.floor(a.length / 2)]; if (Math.abs(m + G) > 5) { add('WARN', 'wrong_fall', `${p.name} falls at ${(-m).toFixed(1)} m/s² from F${a[0][1]}; real gravity is 9.8. Check the scale and timing of the flight.`, a[0][1], [p.id]); break; } }
+
+    // Balance: the weight must stay over the feet. Ignores short moments, which are steps and leaps.
+    const fly = scene.bones.some(b => /wing/i.test(b.id)), tell = new Set();
+    for (const g of new Set(solid.map(p => p.group))) { const own = solid.filter(p => p.group === g), st = worlds.map(w => stance(own, w, unit)), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
+      for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
+        // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
+        const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
+
+    // Feet that touch the ground may roll but not skate. A clip made to run on the spot is excused.
+    if (!e.inPlace) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
+      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
+      slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. Lift the foot, plant it, or mark the clip as On the spot.`, slip[0][2], slip.map(s => s[0].id)); }
+
+    // A loop needs the same pose and the same speed on both sides of the join.
+    if (e.loop && scene.pose) { const a = scene.pose(0), b = scene.pose(F), c = scene.pose(1), d = scene.pose(F - 1), near = v => Math.abs(v - 360 * Math.round(v / 360)); let jump = [0, ''], kick = [0, '']; for (const x of scene.bones) for (const k of ['rx', 'ry', 'rz']) { const j = near((b[x.id][k] || 0) - (a[x.id][k] || 0)), s = Math.abs(near0(c[x.id][k] - a[x.id][k]) - near0(b[x.id][k] - d[x.id][k])) * fps; if (j > jump[0]) jump = [j, x.id]; if (s > kick[0]) kick = [s, x.id]; }
+      if (jump[0] > 2) add('WARN', 'loop_jump', `The loop jumps: ${jump[1]} ends ${jump[0].toFixed(0)}° away from where it starts.`, F); else if (kick[0] > 90) add('WARN', 'loop_jump', `The loop hitches: ${kick[1]} changes speed by ${kick[0].toFixed(0)}° per second at the join.`, F); }
+    const sparks = f => (scene.vfx || []).reduce((n, v) => n + (f >= (v.startFrame ?? 0) && f <= (v.endFrame ?? F) ? Math.max(6, Math.min(96, v.rate || 32)) : 0), 0); let many = [0, 0]; for (let f = 0; f <= F; f++) if (sparks(f) > many[0]) many = [sparks(f), f]; if (many[0] > 300) add('NOTE', 'effects_heavy', `About ${many[0]} sparks are alive at F${many[1]}. See-through layers are slow in any engine, so keep the ones that read.`, many[1]);
+  }
+  const near0 = v => { v = v || 0; return v - 360 * Math.round(v / 360); };
+
+  /* Impact sound settings from what a part is made of and how big it is: bigger is lower and rings longer. */
+  function sound(part) { const m = of(part) || MATERIALS.wood, s = Math.max(0.05, body(part).size), k = Math.sqrt(0.3 / s); const rings = m.ring >= 0.15; return { leadMs: 0, gapMs: 0, bodyHz: Math.max(45, Math.min(1400, m.tone * (0.3 / s) ** 0.5)), bellMix: rings ? 0.95 : 0.05, noiseMix: rings ? 0.12 : 0.5, decayMs: Math.max(80, Math.min(2500, m.ring * 1600 / k)), gainDb: -3 }; }
+  return { MATERIALS, body, stance, outside, health, stretch, check, sound, of };
+})();
+if (typeof module !== 'undefined') module.exports = GDKRealWorld;
 /* Momentum, inertia and blending for Creator Studio. Pure maths on any rig or prop; no character names are needed.
    scene is the same object scene_checks.js uses. Every tool returns new keyframes and leaves the scene alone.
    momentum: the body leads and the hand, head or weapon follows.  inertia: hair, cloth, tails and chains drag and settle.
@@ -9436,6 +9644,8 @@ const GDKMotionFeel = (() => {
     const rest = scene.rest(), loose = scene.bones.filter(b => isLoose(b) && b.parent && by[b.parent]); if (!loose.length || amount <= 0) return { keyframes: out, moved: done };
     const first = scene.pose(0), last = scene.pose(F), loop = scene.bones.every(b => CH.every(c => Math.abs((first[b.id]?.[c] || 0) - (last[b.id]?.[c] || 0)) < (c[0] === 'r' ? 0.5 : 0.005)));
     const SUB = Math.max(2, Math.ceil(240 / scene.fps)), dt = 1 / scene.fps / SUB, worlds = [], poses = []; for (let f = 0; f <= F; f++) { worlds.push(scene.world(f)); poses.push(scene.pose(f)); }
+    // What a loose part is made of decides how soon its swing dies: wool stops quickly, a bronze charm swings on.
+    const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js'), air = id => { const p = scene.parts.find(x => x.bone === id && Real.of(x)); return p ? Real.of(p).air : 0.38; };
     const order = []; const visit = b => { order.push(b); loose.filter(x => x.parent === b.id).forEach(visit); }; loose.filter(b => !loose.includes(by[b.parent])).forEach(visit);
     const root = b => { while (loose.includes(by[b.parent])) b = by[b.parent]; return b.id; }, span = {}; const limb = {};
     for (const b of order) { const kid = loose.find(x => x.parent === b.id), L = kid ? len(kid.rest) : (b.len || len(b.rest)); let d = kid && len(kid.rest) > 1e-5 ? unit(kid.rest) : null;
@@ -9444,6 +9654,7 @@ const GDKMotionFeel = (() => {
     // Away from the body: sideways from the bone the chain hangs on, in that bone's own space.
     const away = {}; for (const b of order) { const anchor = by[by[root(b)].parent].id, p = add(at(rest[b.id]), mv(rot(rest[b.id]), mulS(limb[b.id].d, limb[b.id].L))), h = sub(p, at(rest[anchor])); h[1] = 0; if (len(h) > 0.15 * span[root(b)]) away[b.id] = unit(h); }
     const baseOf = (b, cur, f0, f, t) => { const a = by[root(b)].parent; return mixRot(rot(worlds[f0][a]), rot(worlds[f][a]), t); };
+    const damp = {}; for (const b of order) damp[b.id] = air(b.id);
     const state = {}, baked = {}, passes = loop ? 3 : 1, mixRot = (A, B, t) => A.map((r, i) => r.map((v, j) => v + (B[i][j] - v) * t)), lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     const localOf = (b, f) => { const w = worlds[f]; return localRot(w, b); };
     for (let run = -1; run < passes; run++) for (let f = run < 0 ? 0 : 1; f <= (run < 0 ? 0 : F); f++) { const now = {};
@@ -9451,7 +9662,7 @@ const GDKMotionFeel = (() => {
         for (const b of order) { const P = cur[b.parent], PR = P ? P.R : mixRot(rot(worlds[f0][b.parent]), rot(worlds[f][b.parent]), t), o = P ? add(P.o, mv(P.R, b.rest)) : lerp(at(worlds[f0][b.id]), at(worlds[f][b.id]), t);
           const { L, d } = limb[b.id], RR = mm(PR, mixRot(localOf(b, f0), localOf(b, f), t)), stiff = unit(mv(RR, d)), home = unit(mv(rot(rest[b.id]), d));
           const goal = home[1] < -0.5 ? unit(add(mulS(stiff, 0.4), mulS(home, 0.6))) : stiff, pace = Math.min(14, Math.sqrt(9.81 / span[root(b)]) * 1.6), st = state[b.id] = state[b.id] || { p: add(o, mulS(goal, L)), v: [0,0,0] };
-          if (run >= 0) { const pull = add(mulS(sub(add(o, mulS(goal, L)), st.p), pace * pace), mulS(st.v, -2 * 0.38 * pace)); st.v = add(st.v, mulS(pull, dt)); const p = add(o, mulS(mv(arc(stiff, unit(sub(add(st.p, mulS(st.v, dt)), o)), 65), stiff), L)); const v = mulS(sub(p, st.p), 1 / dt); st.v = v; st.p = p; }
+          if (run >= 0) { const pull = add(mulS(sub(add(o, mulS(goal, L)), st.p), pace * pace), mulS(st.v, -2 * damp[b.id] * pace)); st.v = add(st.v, mulS(pull, dt)); const p = add(o, mulS(mv(arc(stiff, unit(sub(add(st.p, mulS(st.v, dt)), o)), 65), stiff), L)); const v = mulS(sub(p, st.p), 1 / dt); st.v = v; st.p = p; }
           // Cloth and hair swing out or sideways, and hardly into the body they hang on.
           let goalDir = unit(sub(st.p, o)); if (away[b.id]) { const out = mv(baseOf(b, cur, f0, f, t), away[b.id]), inn = dot(sub(goalDir, stiff), out); if (inn < 0) goalDir = unit(sub(goalDir, mulS(out, inn * 0.95))); }
           const turn = arc(stiff, goalDir, 65), part = amount >= 1 ? turn : arc(stiff, unit(mv(turn, stiff)), 65 * amount), R = mm(amount >= 1 ? turn : arc(stiff, unit(add(mulS(stiff, 1 - amount), mulS(unit(mv(part, stiff)), amount))), 65), RR);
@@ -9494,6 +9705,7 @@ if (typeof module !== 'undefined') module.exports = GDKMotionFeel;
    part  = { id, name, bone, group, free, skinned, pos:Float32Array (bone space), idx } */
 const GDKSceneChecks = (() => {
   'use strict';
+  const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js');
   const Feel = typeof GDKMotionFeel !== 'undefined' ? GDKMotionFeel : require('./motion_feel.js');
   const DEG = 180 / Math.PI;
   const ID = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
@@ -9623,6 +9835,7 @@ const GDKSceneChecks = (() => {
 
     motion(scene, add, by, rest, worlds, F);
     Feel.check(scene, worlds, add);
+    Real.check(scene, worlds, add, unit);
     cues(scene, add, by, F);
 
     // Frames looked at for solid geometry: every frame when asked, else an even spread plus the action frames.
@@ -9766,7 +9979,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, skinned, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -9837,9 +10050,16 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     return Object.keys(moves).length;
   }
 
+  // --- Real material: one choice that weight, swing, sound and look share (tools/studio_ui/real_world.js) ---
+  { const s = document.getElementById('matReal'); s.add(new Option('Not set', '')); for (const [k, m] of Object.entries(GDKRealWorld.MATERIALS)) s.add(new Option(m.label, k));
+    s.addEventListener('change', () => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; snapshotUndo(); o.material = s.value; const m = GDKRealWorld.MATERIALS[s.value]; if (m) { o.metallic = m.metallic; o.roughness = m.roughness; } syncAllUI(); });
+    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); }); }
+
   // --- Weight & Flow: momentum, inertia and blending (maths in tools/studio_ui/motion_feel.js) ---
   const feelScene = () => ({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes, parts: sceneParts(),
     pinned: ['foot_L', 'foot_R'].filter(id => STATE[id === 'foot_L' ? 'ikFootL' : 'ikFootR']), world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)), pose: f => sampleBonePoseAtFrame(f), rest: restWorld });
+  // Seconds a cue takes to fade by 20 dB after its loudest moment.
+  function cueRing(cue) { const { samples: x, sr } = cueSamples(cue, 24000), n = Math.round(sr * 0.01), env = []; for (let i = 0; i < x.length; i += n) { let m = 0; for (let j = i; j < Math.min(x.length, i + n); j++) m = Math.max(m, Math.abs(x[j])); env.push(m); } const top = env.indexOf(Math.max(...env)); let last = top; for (let i = top; i < env.length; i++) if (env[i] > env[top] * 0.1) last = i; return (last - top) * 0.01 / (cue.pitch || 1); }
   function feelOrder() {
     const s = feelScene(), w = []; for (let f = 0; f <= s.totalFrames; f++) w.push(s.world(f));
     const a = GDKMotionFeel.action(s, w); return a && a.joints.length > 1 ? 'Fastest in this order: ' + a.joints.slice().sort((x, y) => x.at - y.at).map(j => `${j.id} F${j.at.toFixed(1)}`).join(', ') : 'No fast action found.';
@@ -9876,7 +10096,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     const sig = sceneSignature(), line = document.getElementById('sceneCheckLine');
     const has = id => STATE.bones.some(b => b.id === id), pins = STATE.bones.filter(b => (STATE.ikFootL && /(^|_)foot_L$/.test(b.id)) || (STATE.ikFootR && /(^|_)foot_R$/.test(b.id)))
       .filter(b => has(b.id.replace('foot_', 'shin_')) && has(b.id.replace('foot_', 'thigh_'))).map(b => b.id);
-    checksRunning = GDKSceneChecks.run({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes,
+    checksRunning = GDKSceneChecks.run({ cueRing, pose: f => sampleBonePoseAtFrame(f), fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes,
       parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
       rest: restWorld, world: window.creatorScene.world },
       Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
@@ -15473,7 +15693,7 @@ if (typeof document !== "undefined" && document.querySelectorAll) {
 
 </script>
 </div></main></div>
-<script>window.CREATOR_TABS={"creator:model": {"point": "Build the character, prop or scene from parts and attach each part to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."}, "studio:model": {"point": "Look at the scene part by part, resize or nudge one part, and send the change back.", "limit": "Shows plain colours, not painted textures."}, "creator:scan": {"point": "Turn a picture or video into a mesh, texture or rough motion.", "limit": "Video gives an estimated pose. Review it before use."}, "studio:exchange": {"point": "Find free assets, check their licence and keep a record of every source.", "limit": "Opens source pages. It does not download for you."}, "studio:designer": {"point": "Lay out menus, HUD and inventory screens.", "limit": "Layout only. Buttons are wired up in the game engine."}, "creator:export": {"point": "Check the whole scene for loose parts, clipping, joint and motion faults, then export it.", "limit": "Finds mechanical faults. It cannot judge style, weight or appeal."}, "creator:rig": {"point": "Pose bones, set keys, then add momentum, drag on loose parts and blends with Weight & Flow.", "limit": "Joint limits are checked in Validate & Export, not enforced while posing."}, "studio:anim": {"point": "Step through the scene's motion, see speed and contact, and retime the hit and sound.", "limit": "Side view by bone. Change poses in Skeleton Rig."}, "studio:motion": {"point": "Load tracked motion, repair bad joints and foot contact, and export it.", "limit": "Does not track video itself. Use the command shown or Image & Capture."}, "creator:vfx": {"point": "Tie trails, sparks, dust and shockwaves to a bone and a frame range.", "limit": "Preview effects. Rebuild them in the engine's own effect system."}, "studio:lighting": {"point": "Test key light, fill and outline on the current scene.", "limit": "No cast shadows and no textures. The values are a guide for the engine."}, "creator:paint": {"point": "Paint colour, normal and roughness textures and bake sprite strips.", "limit": "Small tiling textures in four slots."}, "studio:sprite": {"point": "Check the baked sprite or a loaded image: silhouette, outline and palette.", "limit": "Checks only. Bake or paint in Texture Painter."}, "creator:audio": {"point": "Make or load a sound and tie it to a bone and a frame.", "limit": "Built-in sounds are synthetic. Prefer real recordings for a final."}, "studio:audio": {"point": "Hear every cue mixed in time, trim and level it, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."}, "studio:level": {"point": "Place actors, check spacing and camera view, and save the layout.", "limit": "Top-down plan only. It does not know walls or walkable ground."}, "studio:narrative": {"point": "Write branching scenes and test that every ending can be reached.", "limit": "Text and choices only."}};
+<script>window.CREATOR_TABS={"creator:model": {"point": "Build the character, prop or scene from parts, say what each is made of, and attach it to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."}, "studio:model": {"point": "Look at the scene part by part, resize or nudge one part, and send the change back.", "limit": "Shows plain colours, not painted textures."}, "creator:scan": {"point": "Turn a picture or video into a mesh, texture or rough motion.", "limit": "Video gives an estimated pose. Review it before use."}, "studio:exchange": {"point": "Find free assets, check their licence and keep a record of every source.", "limit": "Opens source pages. It does not download for you."}, "studio:designer": {"point": "Lay out menus, HUD and inventory screens.", "limit": "Layout only. Buttons are wired up in the game engine."}, "creator:export": {"point": "Check the whole scene for loose parts, clipping, joint and motion faults, then export it.", "limit": "Finds mechanical faults. It cannot judge style, weight or appeal."}, "creator:rig": {"point": "Pose bones, set keys, then add momentum, drag on loose parts and blends with Weight & Flow.", "limit": "Joint limits are checked in Validate & Export, not enforced while posing."}, "studio:anim": {"point": "Step through the scene's motion, see speed and contact, and retime the hit and sound.", "limit": "Side view by bone. Change poses in Skeleton Rig."}, "studio:motion": {"point": "Load tracked motion, repair bad joints and foot contact, and export it.", "limit": "Does not track video itself. Use the command shown or Image & Capture."}, "creator:vfx": {"point": "Tie trails, sparks, dust and shockwaves to a bone and a frame range.", "limit": "Preview effects. Rebuild them in the engine's own effect system."}, "studio:lighting": {"point": "Test key light, fill and outline on the current scene.", "limit": "No cast shadows and no textures. The values are a guide for the engine."}, "creator:paint": {"point": "Paint colour, normal and roughness textures and bake sprite strips.", "limit": "Small tiling textures in four slots."}, "studio:sprite": {"point": "Check the baked sprite or a loaded image: silhouette, outline and palette.", "limit": "Checks only. Bake or paint in Texture Painter."}, "creator:audio": {"point": "Make or load a sound and tie it to a bone and a frame.", "limit": "Built-in sounds are synthetic. Prefer real recordings for a final."}, "studio:audio": {"point": "Hear every cue mixed in time, from a distance and on repeat, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."}, "studio:level": {"point": "Place actors, check spacing and camera view, and save the layout.", "limit": "Top-down plan only. It does not know walls or walkable ground."}, "studio:narrative": {"point": "Write branching scenes and test that every ending can be reached.", "limit": "Text and choices only."}};window.CREATOR_WORDS=[{"word": "Silhouette", "means": "The outline alone. If you can't tell who it is or what they do in black, details won't save it.", "where": "Scene Builder, view: Silhouette", "tabs": ["creator:model", "studio:model", "studio:lighting", "studio:sprite"]}, {"word": "Proportion", "means": "How long each limb is compared with body height.", "where": "Validate & Export: arm_proportion note", "tabs": ["creator:model", "studio:model"]}, {"word": "Topology", "means": "How the triangles are laid out. Joints need rings of them to bend cleanly.", "where": "Scene Builder, view: Wireframe", "tabs": ["creator:model", "studio:model"]}, {"word": "Normals", "means": "Which way each surface faces. Flipped ones look black or see-through.", "where": "View: Normals; check: mesh_faces", "tabs": ["creator:model", "studio:model"]}, {"word": "Closed mesh", "means": "A surface with no holes, so it has an inside and a weight.", "where": "Check: mesh_open", "tabs": ["creator:model", "studio:model"]}, {"word": "UV map", "means": "The model's surface laid flat so a picture can be painted on it.", "where": "View: UV Checker; check: uv_stretch", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "Texel density", "means": "How many texture pixels cover one metre. Keep it equal across parts.", "where": "View: UV Checker, squares the same size", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "PBR", "means": "Colour, roughness and metal settings that react to light like real surfaces.", "where": "Scene Builder, Material", "tabs": ["creator:model", "studio:model", "creator:paint", "studio:lighting"]}, {"word": "Clipping", "means": "Two parts cutting through each other.", "where": "Check: clipping", "tabs": ["creator:model", "studio:model", "creator:export"]}, {"word": "Pivot", "means": "The point a part turns around. A wrong one makes joints and lids swing oddly.", "where": "Scene Builder: bone it is attached to", "tabs": ["creator:model", "studio:model", "creator:rig"]}, {"word": "Mass", "means": "How much a thing weighs: size times material. It decides how fast it can start and stop.", "where": "Scene Builder, Made of; check: weightless", "tabs": ["creator:model", "studio:model", "creator:rig", "creator:export"]}, {"word": "Made of", "means": "One material that weight, swing, impact sound and metal look all share.", "where": "Scene Builder, Material; checks: look_mismatch, sound_mismatch", "tabs": ["creator:model", "studio:model", "creator:audio", "studio:audio", "creator:export"]}, {"word": "Rig", "means": "The skeleton inside a model that moves it.", "where": "Skeleton Rig", "tabs": ["creator:rig"]}, {"word": "Skinning", "means": "Tying a surface to bones so it bends.", "where": "View: Skin Weights", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Weight painting", "means": "Setting how strongly each bone pulls each point of the surface.", "where": "View: Skin Weights", "tabs": ["creator:rig"]}, {"word": "FK", "means": "Forward kinematics. You turn shoulder, elbow, then hand, one after another.", "where": "Skeleton Rig sliders", "tabs": ["creator:rig"]}, {"word": "IK", "means": "Inverse kinematics. You place the foot and the knee solves itself.", "where": "Skeleton Rig: Pin foot", "tabs": ["creator:rig"]}, {"word": "Joint limit", "means": "How far a real joint can go. Elbows and knees bend one way.", "where": "Checks: joint_backward, joint_sideways, joint_overfold", "tabs": ["creator:rig", "creator:export"]}, {"word": "Socket", "means": "The spot on a hand or body where a held thing is attached.", "where": "Scene Builder: attach to bone", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Key pose", "means": "One of the few poses that tell the action: wind-up, hit, recovery.", "where": "Skeleton Rig timeline", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Anticipation", "means": "The move the other way before the action, so players see it coming.", "where": "Skeleton Rig, phases", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Contact", "means": "The frame a hit lands or a foot touches down.", "where": "Combat Timing: Active Hitbox", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Follow-through", "means": "What keeps moving after the main action stops.", "where": "Weight & Flow; check: no_settle", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Overlap", "means": "Parts of the body start and stop at different times.", "where": "Weight & Flow; check: no_momentum", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Momentum", "means": "Speed that is passed on. Hips start, then shoulder, arm, hand and weapon.", "where": "Weight & Flow: Body leads; check: no_momentum", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Inertia", "means": "A thing wants to keep doing what it was doing, so cloth, hair and heavy objects lag.", "where": "Weight & Flow: Loose drag; check: no_inertia", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Blending", "means": "Running one move into the next without a jump.", "where": "Weight & Flow: Blend here; check: no_blend", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Easing", "means": "Speeding up and slowing down instead of moving at one speed.", "where": "Curves view: slope of the line", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Curves", "means": "Lines that show how a bone turns over time. Kinks are jerks, flat parts are stops.", "where": "Skeleton Rig timeline: Curves", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Arc", "means": "The curved path a hand or foot makes. Straight paths look like a machine.", "where": "Overlays: Trail of Selected Bone", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Spacing", "means": "How far something moves each frame. Wide gaps are fast.", "where": "Overlays: Trail of Selected Bone, dots", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Centre of mass", "means": "The point where all the weight balances.", "where": "Overlays: Balance Point; check: off_balance", "tabs": ["creator:rig", "creator:export"]}, {"word": "Foot sliding", "means": "A planted foot that skates.", "where": "Checks: foot_slides, pinned_foot_slides", "tabs": ["creator:rig", "studio:motion", "creator:export"]}, {"word": "Gravity", "means": "Free things fall 9.8 metres per second faster every second.", "where": "Checks: wrong_fall, hangs_in_air", "tabs": ["creator:rig", "creator:export"]}, {"word": "Loop", "means": "A clip whose end runs into its start, in pose and in speed.", "where": "Combat Timing: Loops; check: loop_jump", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Root motion", "means": "The clip itself moves the character, instead of the game sliding it along.", "where": "Keep steps in the clip; untick On the spot", "tabs": ["creator:rig", "creator:export"]}, {"word": "In-place", "means": "A walk made on the spot. The game moves the character.", "where": "Combat Timing: On the spot", "tabs": ["creator:rig"]}, {"word": "Retargeting", "means": "Putting one skeleton's motion on another.", "where": "Motion Capture; finish in Unreal", "tabs": ["studio:motion"]}, {"word": "Motion capture cleanup", "means": "Fixing shakes, swapped joints and sliding feet in tracked motion.", "where": "Motion Capture: repair", "tabs": ["studio:motion"]}, {"word": "Hitbox", "means": "The invisible shape that deals the hit.", "where": "Overlays: Active Hitbox Volume", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Hit-stop", "means": "A short freeze on contact that sells the force.", "where": "Combat Timing: Hit-Stop", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Cancel window", "means": "When a player may start the next move.", "where": "Combat Timing: Cancel", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Emitter", "means": "The thing that spawns sparks, dust or smoke.", "where": "Effects", "tabs": ["creator:vfx"]}, {"word": "Lifetime", "means": "How long each spark lives.", "where": "Effects; fine control in Unreal Niagara", "tabs": ["creator:vfx"]}, {"word": "Overdraw", "means": "See-through layers stacked on one pixel. It slows any engine.", "where": "Check: effects_heavy", "tabs": ["creator:vfx"]}, {"word": "Key, fill and rim light", "means": "Main light, soft light for the shadows, and edge light to lift a figure off the background.", "where": "Lighting", "tabs": ["studio:lighting"]}, {"word": "Value", "means": "How light or dark something is. It guides the eye before colour does.", "where": "Lighting and Silhouette view", "tabs": ["studio:lighting", "studio:sprite"]}, {"word": "Palette", "means": "The small set of colours everything shares.", "where": "Sprite & Palette", "tabs": ["studio:sprite", "creator:paint"]}, {"word": "Baking", "means": "Saving detail or motion into a simpler form, such as a texture or sprite strip.", "where": "Texture Painter: Bake Strip", "tabs": ["creator:paint", "studio:sprite"]}, {"word": "Normal map", "means": "A picture that fakes small bumps with light.", "where": "Texture Painter: normal slot", "tabs": ["creator:paint"]}, {"word": "Transient", "means": "The sharp start of a sound that tells you something hit.", "where": "Audio Mixer: onset time", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ring", "means": "How long a sound keeps going. Bronze rings, wool and wood do not.", "where": "Cue sound: Material of the part; check: sound_mismatch", "tabs": ["creator:audio", "studio:audio", "creator:export"]}, {"word": "Layering", "means": "Building one sound from a low body, a texture and a sharp start.", "where": "SFX Builder", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Loudness (LUFS)", "means": "How loud a sound feels overall, not only at its peak.", "where": "Audio Mixer", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ducking", "means": "Turning other sounds down so the important one is heard.", "where": "Audio Mixer: crowded warning; set up in Unreal", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Attenuation", "means": "Sounds get quieter and duller with distance.", "where": "Audio Mixer: Hear from", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Variation", "means": "Small changes in pitch and level, so a repeated sound doesn't feel like a machine.", "where": "Audio Mixer: Repeat test", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Blockout", "means": "A rough level from plain shapes, to test distance and flow before art.", "where": "Level & Arena", "tabs": ["studio:level"]}, {"word": "Readability", "means": "A player can tell at a glance what matters and what will hurt.", "where": "Level & Arena camera; Silhouette view", "tabs": ["studio:level", "studio:lighting", "creator:vfx", "studio:sprite"]}, {"word": "LOD", "means": "Simpler versions of a model for when it is far away.", "where": "Made in Unreal or Blender", "tabs": ["creator:export"]}, {"word": "Draw call", "means": "One order to the graphics card. Fewer materials mean fewer orders.", "where": "Unreal; keep material count low here", "tabs": ["creator:export"]}, {"word": "Collision", "means": "The simple shape the game uses for bumping and standing.", "where": "Made in Unreal", "tabs": ["creator:export", "studio:level"]}, {"word": "Licence", "means": "What you may do with someone else's asset.", "where": "Asset Exchange", "tabs": ["studio:exchange"]}, {"word": "Safe area", "means": "The part of the screen no TV or phone cuts off.", "where": "GUI Designer", "tabs": ["studio:designer"]}, {"word": "State", "means": "What the story remembers about the player's choices.", "where": "Narrative Studio", "tabs": ["studio:narrative"]}, {"word": "Reference", "means": "Real footage, photos or measurements you compare the work with.", "where": "Image & Capture", "tabs": ["creator:scan"]}];
 /* Scene bridge: every Studio room works on the scene that is open in Scene Builder, or on a file loaded here. */
 (() => {
   'use strict';
@@ -15580,6 +15800,12 @@ if (typeof document !== "undefined" && document.querySelectorAll) {
     Object.keys(decodedAudio).filter(k => k.startsWith('scene-')).forEach(k => delete decodedAudio[k]);
     const sfx = C().sfx(); put(STUDIO.audio, [audioItem('scene-mix', `Scene mix, ${cues.length} cue(s)`, mix, sr, over), audioItem('scene-sfx', 'SFX Builder sound', sfx.samples, sfx.sr), ...names]);
   }
+  // Listening tests: the picked sound from a distance, or six times in a row with and without small changes.
+  function picked() { const a = STUDIO.audio[Number($('audioSelect').value)], s = atob(a.data_uri.split(',')[1]), n = (s.length - 44) >> 1, x = new Float32Array(n); for (let i = 0; i < n; i++) { const v = s.charCodeAt(44 + i*2) | s.charCodeAt(45 + i*2) << 8; x[i] = (v > 32767 ? v - 65536 : v) / 32768; } return { a, x, sr: a.metrics.sample_rate }; }
+  function test(id, name, x, sr) { delete decodedAudio[id]; const i = add(STUDIO.audio, audioItem(id, name, x, sr)); options('audioSelect', STUDIO.audio, a => `${a.file} (${a.metrics.lufs} LUFS, ${a.metrics.duration_ms}ms)`); $('audioSelect').value = String(i); selectAudio(i); }
+  let source = null; const original = () => { const p = picked(); return source = p.a.id.startsWith('test-') && source ? source : p; };
+  function hearFrom() { const m = Math.max(1, Number(document.getElementById('bridge-metres').value) || 10), { a, x, sr } = original(), y = new Float32Array(x.length), k = 1 - Math.exp(-2 * Math.PI * Math.min(sr * 0.45, 20000 / (1 + m / 15)) / sr); let s = 0; for (let i = 0; i < x.length; i++) { s += k * (x[i] - s); y[i] = s / m; } test('test-far', `${a.file}, heard from ${m} m`, y, sr); say('audio', `${(20 * Math.log10(m)).toFixed(0)} dB quieter than at 1 m. Play it: can you still tell what hit?`); }
+  function repeat() { const { a, x, sr } = original(), gap = Math.round(Math.max(0.3, Math.min(0.9, x.length / sr)) * sr), y = new Float32Array(gap * 12 + x.length), vary = [0, 0.04, -0.05, 0.02, -0.03, 0.05]; for (let n = 0; n < 12; n++) { const v = n < 6 ? 0 : vary[n - 6], r = 1 + v, g = 0.7 * (1 - Math.abs(v) * 3); for (let i = 0; i * r < x.length - 1; i++) { const p = i * r, q = Math.floor(p); y[n * gap + i] += g * (x[q] + (x[q+1] - x[q]) * (p - q)); } } test('test-repeat', `${a.file}, repeat test`, y, sr); say('audio', 'Six identical plays, then six with small changes. If the first six feel like a machine, give the game variations.'); }
   function openAudio() { syncAudio(); selectAudio(options('audioSelect', STUDIO.audio, a => `${a.file} (${a.metrics.lufs} LUFS, ${a.metrics.duration_ms}ms)`)); }
 
   // ---- sprite ----
@@ -15632,19 +15858,26 @@ if (typeof document !== "undefined" && document.querySelectorAll) {
     level: ['.json', async f => { const i = add(STUDIO.levels, readLevel(f.name, JSON.parse(await f.text()))); options('lvlSelect', STUDIO.levels, l => `${l.file} (${l.items.length} actors)`); showLevel(i); return null; }]
   };
   const rooms = { model: openModel, lighting: openLighting, anim: openClip, audio: openAudio, sprite: openSprite, level: openLevel };
-  const extras = { model: [['Apply to scene', applyPart]], anim: [['Apply timing to scene', applyTiming]], level: [['Add actor', addActor], ['Delete actor', dropActor], ['Save layout', saveLevel], ['Apply to scene', applyLevel]] };
+  const extras = { model: [['Apply to scene', applyPart]], anim: [['Apply timing to scene', applyTiming]], audio: [['Hear from', hearFrom], ['Repeat test', repeat]], level: [['Add actor', addActor], ['Delete actor', dropActor], ['Save layout', saveLevel], ['Apply to scene', applyLevel]] };
   function dress(room) {
     if (document.getElementById('bridge-' + room)) return;
     const [accept, load] = loaders[room], file = el('input', { type: 'file', accept, hidden: true }), bar = el('div', { id: 'bridge-' + room, className: 'bridge-bar' });
     file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return; try { const t = await load(f); if (t) say(room, t); } catch (e) { say(room, `${f.name} was not loaded: ${e.message}`); } };
     bar.append(el('button', { type: 'button', textContent: 'Load file', onclick: () => file.click() }), file);
     if (room === 'level') bar.append(el('input', { id: 'bridge-actor', type: 'text', placeholder: 'Actor name', ariaLabel: 'New actor name', maxLength: 40 }));
+    if (room === 'audio') bar.append(el('input', { id: 'bridge-metres', type: 'number', min: 1, max: 200, value: 15, ariaLabel: 'Distance in metres', title: 'Distance in metres' }));
     for (const [t, fn] of extras[room] || []) bar.append(el('button', { type: 'button', textContent: t, onclick: fn }));
     bar.append(el('span', { id: 'bridge-status-' + room, role: 'status' })); $('room-' + room).querySelector('.ws-heading, .anim-heading, header, h1').append(bar);
   }
 
+  // ---- words: what the terms mean and where to see them, for the open tab first ----
+  function showWords(tab) { const list = window.CREATOR_WORDS || [], box = document.getElementById('tab-words'), btn = document.getElementById('tab-words-btn'); if (!box) return; const find = el('input', { type: 'search', placeholder: 'Find a word', ariaLabel: 'Find a word' }), rows = el('dl');
+    const fill = () => { const q = find.value.trim().toLowerCase(), hit = list.filter(w => q ? (w.word + ' ' + w.means).toLowerCase().includes(q) : w.tabs.includes(tab)); rows.replaceChildren(...hit.flatMap(w => [el('dt', { textContent: w.word }), el('dd', {}, w.means, el('i', { textContent: w.where }))])); if (!hit.length) rows.append(el('dd', { textContent: 'No word found.' })); };
+    find.oninput = fill; fill(); box.replaceChildren(find, rows); btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); }; }
+
   document.addEventListener('creator-workspace', e => { const { app, key } = e.detail;
     const t = (window.CREATOR_TABS || {})[app + ':' + key], n = document.getElementById('tab-purpose'); if (n && t) { n.replaceChildren(el('b', { textContent: t.point }), ' ', el('span', { textContent: t.limit })); n.title = t.point + ' ' + t.limit; }
+    showWords(app + ':' + key);
     if (app !== 'studio' || !rooms[key] || !C()) return; dress(key); rooms[key](); });
   for (const id of ['lvlCanvas', 'slLX', 'slLY', 'slLScl', 'slCamFov', 'lvlSelect']) $(id)?.addEventListener(id === 'lvlCanvas' ? 'mouseup' : 'input', () => setTimeout(levelCheck, 0));
 })();

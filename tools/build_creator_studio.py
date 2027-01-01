@@ -132,6 +132,7 @@ def build(creator_path: Path, studio_path: Path, out_path: Path, title: str) -> 
 :root{color-scheme:dark;--bg:#0c1420;--panel:#121e2d;--panel2:#182538;--ink:#e7eef8;--muted:#9aadc2;--accent:#75e1cb;--border:#26374a;--ok:#5fe3b5;--canvas:#0c1420}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--canvas);color:var(--ink);font:13px/1.4 system-ui,Segoe UI,sans-serif}
 .app{height:100%;display:grid;grid-template-rows:48px 38px 26px minmax(0,1fr)}
+#tab-words-btn{margin-left:auto;min-height:28px;padding:2px 12px;background:#20363b;color:#74e0cc;border:1px solid #396e72;border-radius:8px;cursor:pointer}#tab-words{position:fixed;right:12px;top:52px;width:360px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;z-index:400;background:#101a2b;color:#dbe6ff;border:1px solid #396e72;border-radius:10px;padding:12px;font:13px/1.45 system-ui,sans-serif}#tab-words[hidden]{display:none}#tab-words input{width:100%;box-sizing:border-box;margin-bottom:8px;padding:6px 8px;background:#0b1120;color:inherit;border:1px solid #2a3c5f;border-radius:6px}#tab-words dl{margin:0}#tab-words dt{font-weight:700;color:#74e0cc;margin-top:8px}#tab-words dd{margin:0}#tab-words i{display:block;font-style:normal;font-size:12px;color:#ffc76b}
 .tab-purpose{margin:0;padding:4px 14px;font-size:12px;line-height:18px;color:var(--muted);background:#0e1824;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab-purpose b{color:var(--ink);font-weight:600}
 #studio-app .bridge-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:8px}#studio-app .bridge-bar button{min-height:30px;padding:4px 10px}#studio-app .bridge-bar input[type=text]{width:130px}#studio-app .bridge-bar span{color:var(--muted);font-size:12px}#studio-app .ws-heading{flex-wrap:wrap}
 .app-header{display:flex;align-items:center;gap:14px;min-width:0;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--border)}
@@ -221,17 +222,18 @@ def build(creator_path: Path, studio_path: Path, out_path: Path, title: str) -> 
     if missing:
         raise ValueError("tab_contract.json and CATEGORIES disagree: " + ", ".join(sorted(missing)))
     tabs_json = json.dumps(tabs, ensure_ascii=True).replace("</", "<\\/")
+    words_json = json.dumps(json.loads((ui / "words.json").read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
     bridge = (ui / "scene_bridge.js").read_text(encoding="utf-8")
     page = f'''<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>
 <style>{common_style}</style><style>{_scope_css(creator_styles, "creator-app")}</style><style>{_scope_css(studio_styles, "studio-app")}</style>
-</head><body><div class="app">
-<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories">{nav}</nav></header>
+</head><body><section id="tab-words" aria-label="Words" hidden></section><div class="app">
+<header class="app-header"><div class="brand">Creator Studio</div><nav class="category-nav" role="tablist" aria-label="Workspace categories">{nav}</nav><button id="tab-words-btn" type="button" aria-expanded="false" aria-controls="tab-words" title="What the terms mean, and where to see them">Words</button></header>
 <nav id="workspace-nav" class="workspace-nav" role="tablist" aria-label="Creator Studio workspaces"></nav>
 <p id="tab-purpose" class="tab-purpose" role="note"></p>
 <main id="workspace-panel" class="work-area" role="tabpanel" aria-labelledby="category-tab-0"><div id="creator-app" class="cs-work-root active" role="tabpanel" aria-labelledby="workspace-tab-creator-model">{creator_body}</div>
 <div id="studio-app" class="cs-work-root {html.escape(studio_classes)}" role="tabpanel" aria-labelledby="workspace-tab-studio-model">{studio_body}</div></main></div>
-<script>window.CREATOR_TABS={tabs_json};
+<script>window.CREATOR_TABS={tabs_json};window.CREATOR_WORDS={words_json};
 {bridge}</script>
 <script>(function(){{
 const categories={categories_json};

@@ -54,6 +54,16 @@ const cases = k => ({
     const l = M.lead(s, 0.08), l2 = make(k, l.keyframes), d = M.drag(l2, 0.8), b = await codes(make(k, d.keyframes)); say('tools cure both x' + k, !b.includes('no_momentum') && !b.includes('no_inertia')); say('the tip keeps its frames x' + k, l.keyframes[30].tip.ry === 40);
     say('a second press adds nothing x' + k, M.lead(l2, 0.08).moved.length === 0); say('loose part stays finite x' + k, Object.values(d.keyframes).every(p => !p.charm || [p.charm.rx, p.charm.ry, p.charm.rz].every(v => Number.isFinite(v) && Math.abs(v) < 400))); }
   const cutKeys = { 0: swing(0), 29: swing(5), 30: swing(70), 60: swing(60) }, cut = make(1, cutKeys), fixed = M.blend(cut, 30, 10); say('a cut is caught', (await codes(cut)).includes('no_blend')); say('blend removes the cut', fixed.jump > 50 && !(await codes(make(1, fixed.keyframes))).includes('no_blend')); say('blend ends on the next move', Math.abs(make(1, fixed.keyframes).pose(45).tip.ry - cut.pose(45).tip.ry) < 0.5);
+  // Real-world properties: one material decides weight, sound and look on any part.
+  const R = require(process.argv[1].replace('scene_checks', 'real_world')), prop = (mat, more = {}, sc = {}) => { const s = scene(1, [['root',null,[0,1,0]], ['hand_R','root',[0.3,0,0]]], [['Body','root',[0,0,0,0.3,2,0.3]], ['Prop','hand_R',[0.1,0,0,0.3,0.2,0.2]]], sc.pose, { totalFrames: 30, cueRing: () => sc.ring ?? 0.1, audioCues: sc.cues || [] }); s.bones[1].loose = false; Object.assign(s.parts[1], { material: mat, metallic: R.MATERIALS[mat].metallic }, more); if (sc.world) { const w = s.world; s.world = f => sc.world(w(f), f); } return s; };
+  const mass = (m, solid = 1) => R.body({ ...box(0,0,0,1,1,1), material: m, solid }).mass; say('a cubic metre of steel weighs 7820 kg', Math.abs(mass('steel') - 7820) < 1); say('hollow is lighter', Math.abs(mass('bronze', 0.1) - 880) < 1);
+  say('wool that looks like metal is caught', (await codes(prop('wool', { metallic: 1 }))).includes('look_mismatch')); const cue = [{ sound: 'x', bone: 'hand_R', frame: 3 }];
+  say('bronze that sounds dead is caught', (await codes(prop('bronze', {}, { cues: cue, ring: 0.02 }))).includes('sound_mismatch')); say('wood that rings is caught', (await codes(prop('wood', {}, { cues: cue, ring: 0.9 }))).includes('sound_mismatch')); say('fitting sound passes', !(await codes(prop('bronze', {}, { cues: cue, ring: 0.5 }))).includes('sound_mismatch'));
+  const fling = (id, f) => id === 'root' ? [0, f < 10 ? 0 : Math.min(150, (f - 10) ** 2 * 1.2), 0] : [0,0,0]; say('a flung steel block is caught', (await codes(prop('steel', {}, { pose: fling }))).includes('weightless')); say('the same swing with wool passes', !(await codes(prop('wool', { solid: 0.2 }, { pose: fling }))).includes('weightless'));
+  const fall = g => (w, f) => { const t = f / 60; w.hand_R = w.hand_R.slice(); w.hand_R[13] = 3 - g * t * t / 2; return w; }; say('a part that floats down is caught', (await codes(prop('stone', { free: true }, { world: fall(3) }))).includes('wrong_fall')); say('real gravity passes', !(await codes(prop('stone', { free: true }, { world: fall(9.81) }))).includes('wrong_fall'));
+  const lean = v => (w, f) => { const k = Math.min(1, f / 15) * v; w.hand_R = w.hand_R.slice(); w.hand_R[12] += k; return w; }; say('weight outside the feet is caught', (await codes(prop('gold', {}, { world: lean(1.2) }))).includes('off_balance')); say('standing still passes', !(await codes(prop('wood'))).includes('off_balance'));
+  const inside = prop('wood'); inside.parts[1].idx = inside.parts[1].idx.slice(); [inside.parts[1].idx[0], inside.parts[1].idx[1]] = [inside.parts[1].idx[1], inside.parts[1].idx[0]]; say('a flipped face is caught', (await codes(inside)).includes('mesh_faces')); say('a sound box passes', !(await codes(prop('wood'))).some(c => /^mesh/.test(c)));
+  say('a bigger bell is lower and rings longer', (() => { const a = R.sound({ ...box(0,0,0,0.1,0.1,0.1), material: 'bronze' }), b = R.sound({ ...box(0,0,0,1,1,1), material: 'bronze' }); return b.bodyHz < a.bodyHz && b.decayMs > a.decayMs; })());
   const gap = scene(1, two, [chest[0], ['Lid','lid',[0,0.13,0,1,0.12,1]]]), mv = C.attachMoves(gap);
   out.push({ name: 'auto-fix closes a small gap', missed: mv.p1 && mv.p1[1] < -0.06 && mv.p1[1] > -0.2 ? [] : ['attach ' + JSON.stringify(mv)], wrong: [] });
   console.log(JSON.stringify(out)); })();
@@ -76,6 +86,18 @@ class TabContract(unittest.TestCase):
         self.assertEqual(set(tabs), checks)
         for name, tab in tabs.items():
             self.assertTrue(tab["point"] and tab["limit"], name)
+
+    def test_words_are_short_and_point_to_real_checks(self):
+        ui = ROOT / "tools/studio_ui"
+        words = json.loads((ui / "words.json").read_text(encoding="utf-8"))
+        tabs = json.loads((ui / "tab_contract.json").read_text(encoding="utf-8"))["tabs"]
+        code = "".join((ui / n).read_text(encoding="utf-8") for n in ("scene_checks.js", "motion_feel.js", "real_world.js"))
+        self.assertEqual(set(tabs), {t for w in words for t in w["tabs"]})
+        for w in words:
+            with self.subTest(w["word"]):
+                self.assertLessEqual(len(w["means"].split()), 22)
+                for name in re.findall(r"\b[a-z]+_[a-z_]+\b", w["where"]):
+                    self.assertIn(f"'{name}'", code)
 
 
 if __name__ == "__main__":

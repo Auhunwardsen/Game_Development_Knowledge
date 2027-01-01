@@ -1848,14 +1848,18 @@ def scaffold_creator_project(preset: str = 'fighter', topology_style: str = 'mod
     }
 
 
-def _spline_channel(kf: dict[int, Any], b_keys: list[int], i: int, bid: str, ch: str, t: float) -> float:
+def _spline_channel(kf: dict[int, Any], b_keys: list[int], i: int, bid: str, ch: str, t: float, loop: bool = False) -> float:
     """Monotone spline through the keys; same maths as splineChannel() in the Studio page."""
     def v(n: int) -> float:
         return float(kf[b_keys[n]][bid].get(ch, 0.0))
 
     def tangent(n: int) -> float:
         if n <= 0 or n >= len(b_keys) - 1:
-            return 0.0
+            if not loop:
+                return 0.0
+            h0, h1 = b_keys[-1] - b_keys[-2], b_keys[1] - b_keys[0]
+            a, b = (v(-1) - v(-2)) / h0, (v(1) - v(0)) / h1
+            return 0.0 if a * b <= 0 else (3 * (h0 + h1)) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b)
         h0, h1 = b_keys[n] - b_keys[n - 1], b_keys[n + 1] - b_keys[n]
         a, b = (v(n) - v(n - 1)) / h0, (v(n + 1) - v(n)) / h1
         if a * b <= 0:
@@ -1896,7 +1900,8 @@ def _sample_project_pose(project: dict[str, Any], frame_idx: int) -> tuple[dict[
             p0, p1 = kf[k0][bid], kf[k1][bid]
             for ch in ('rx', 'ry', 'rz', 'ty', 'tz'):
                 if project.get('interp') == 'spline':
-                    pose[bid][ch] = _spline_channel(kf, b_keys, b_keys.index(k0), bid, ch, raw_t)
+                    pose[bid][ch] = _spline_channel(kf, b_keys, b_keys.index(k0), bid, ch, raw_t,
+                                                       bool((project.get('events') or {}).get('loop')) and b_keys[0] == 0 and b_keys[-1] == project.get('totalFrames'))
                     continue
                 pose[bid][ch] = float(p0.get(ch, 0.0)) * (1.0 - t) + float(p1.get(ch, 0.0)) * t
 
@@ -3937,6 +3942,8 @@ body.left-hidden #pipWrap { left: 16px; }
               <option value="hd2d">HD-2D Pixel</option>
               <option value="normal">Normals</option>
               <option value="sil">Silhouette</option>
+              <option value="uv">UV Checker</option>
+              <option value="weight">Skin Weights</option>
             </select>
 
             <!-- Clean Overlays Popover instead of 4 permanent checkboxes -->
@@ -3947,6 +3954,8 @@ body.left-hidden #pipWrap { left: 16px; }
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkShowBones"> X-Ray Armature Bones</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkOnion"> 3D Onion-Skin Ghosts</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkArc"> Weapon Motion Arc</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="One dot per frame. Dots far apart are fast, dots close together are slow."><input type="checkbox" id="chkTrail"> Trail of Selected Bone</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="Green: stands. Red: would fall."><input type="checkbox" id="chkBalance"> Balance Point</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkHitbox" checked> Active Hitbox Volume</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkConflicts" checked> Highlight Mesh Conflicts</label>
               </div>
@@ -4330,6 +4339,7 @@ body.left-hidden #pipWrap { left: 16px; }
                 <option value="cast">Ember Chime</option>
                 <option value="wolf">Beast Snarl/Claw</option>
                 <option value="slam">Heavy Hoof/Slam</option>
+                <option value="material">Material of the part</option>
                 <option value="custom">Imported / Video Audio</option>
               </select>
               <input type="number" id="inpCueFrame" class="tl-num" min="0" max="180" value="24" title="Trigger Frame">
@@ -4495,7 +4505,11 @@ body.left-hidden #pipWrap { left: 16px; }
           <!-- Sub-Tab 3: Surface Material & Project Swatches -->
           <div id="inspTabMat" style="display:none">
             <div class="card">
-              <div class="sec-hdr" style="margin-top:0"><span>PBR Surface</span></div>
+              <div class="sec-hdr" style="margin-top:0"><span>Made of</span></div>
+              <select id="matReal" style="width:100%;margin-bottom:6px" title="Sets weight, swing, impact sound and metal look together"></select>
+              <div class="prop-row"><span>Solid</span><input type="range" id="matSolid" min="0.02" max="1" step="0.02" value="1" title="Lower it for hollow things such as a bell or armor"><span class="val" id="valMatSolid">100%</span></div>
+              <div id="matMass" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
+              <div class="sec-hdr"><span>PBR Surface</span></div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                 <input type="color" id="matColorPicker" value="#9B8648">
                 <select id="matTexSlot" style="flex:1">
@@ -4589,6 +4603,8 @@ body.left-hidden #pipWrap { left: 16px; }
           <option value="overshoot">Overshoot</option>
         </select>
         <label style="display:inline-flex;align-items:center;gap:4px;color:var(--crimson);font-weight:700;margin:0 4px"><input type="checkbox" id="chkAutoKey" checked>Auto-Key</label>
+        <select id="playSpeed" title="Playback speed, for looking at one moment"><option value="1">1x</option><option value="0.5">1/2</option><option value="0.25">1/4</option><option value="0.1">1/10</option></select>
+        <button id="btnCurves" class="ghost" title="Show the selected bone as curves. Drag a dot up or down to change that key.">Curves</button>
         <button id="btnInsertKey" class="mint" title="Insert Keyframe (I)">+ Key (I)</button>
         <button id="btnDelKey" class="ghost" title="Delete Keyframe">Del Key</button>
       </div>
@@ -4608,6 +4624,10 @@ body.left-hidden #pipWrap { left: 16px; }
             <input type="number" id="evHitStop" class="tl-num" min="0" max="8" value="3">
           </div>
           <div style="display:grid;grid-template-columns:1fr 54px;gap:6px;align-items:center">
+            <label style="grid-column:1/-1;display:flex;gap:6px;align-items:center"><input type="checkbox" id="evLoop"> Loops (carry the speed over the join)</label>
+            <label style="grid-column:1/-1;display:flex;gap:6px;align-items:center"><input type="checkbox" id="evInPlace"> On the spot (feet may slide)</label>
+            <span style="color:var(--muted)" title="1 is a strong human scaled to this body size">Strength</span>
+            <input type="number" id="evStrength" class="tl-num" min="0.1" max="50" step="0.5" value="1">
             <span style="color:var(--muted)">Foley SFX Trigger Frame</span>
             <input type="number" id="evSfxFrame" class="tl-num" min="0" max="179" value="46">
           </div>
@@ -6350,6 +6370,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       STATE.keyframes = subKf;
     }
 
+    STATE.events.inPlace = kind === 'walk'; STATE.events.loop = !appendChain && (kind === 'walk' || kind === 'idle');
     if (kind === 'walk' || hasNonPlantigradeLegs()) {
       STATE.ikFootL = false; STATE.ikFootR = false;
     } else {
@@ -6381,7 +6402,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const v = n => STATE.keyframes[bKeys[n]][bid][ch] || 0;
     const slope = n => (v(n + 1) - v(n)) / (bKeys[n + 1] - bKeys[n]);
     const tangent = n => {
-      if (n <= 0 || n >= bKeys.length - 1) return 0;
+      if (n <= 0 || n >= bKeys.length - 1) { // a looping clip carries its speed over the join
+        const z = bKeys.length - 1; if (!STATE.events?.loop || bKeys[0] !== 0 || bKeys[z] !== STATE.totalFrames) return 0;
+        const h0 = bKeys[z] - bKeys[z-1], h1 = bKeys[1] - bKeys[0], a = slope(z - 1), b = slope(0); return a * b <= 0 ? 0 : 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b);
+      }
       const a = slope(n - 1), b = slope(n);
       if (a * b <= 0) return 0;
       const h0 = bKeys[n] - bKeys[n - 1], h1 = bKeys[n + 1] - bKeys[n], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
@@ -6398,6 +6422,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const h0 = STATE.events.hitStart || 10;
     if (hs > 0 && frameFloat >= h0 && frameFloat <= h0 + hs * 0.65) {
       effFrame = h0 + (frameFloat - h0) * 0.18;
+    } else if (hs > 0 && frameFloat > h0 && frameFloat < h0 + hs * 1.95) { // catch up, so the body does not jump when the hold ends
+      effFrame = h0 + hs * 0.117 + (frameFloat - h0 - hs * 0.65) * 1.41;
     }
 
     const keys = Object.keys(STATE.keyframes).map(Number).sort((a,b) => a - b);
@@ -6596,6 +6622,18 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         }
         if (uMode == 5) {
           gl_FragColor = vec4(0.08, 0.11, 0.19, uAlpha);
+          return;
+        }
+        if (uMode == 6) {
+          vec2 c = floor(vUv * 16.0); float k = mod(c.x + c.y, 2.0);
+          vec3 q = mix(vec3(0.16, 0.20, 0.32), vec3(0.95, 0.86, 0.62), k) * (0.55 + 0.45 * max(0.0, dot(N, normalize(vec3(-0.4, 0.8, 0.5)))));
+          gl_FragColor = vec4(mix(q, vec3(0.85, 0.25, 0.25), step(vUv.x, 0.0625) * step(vUv.y, 0.0625) * 0.8), uAlpha);
+          return;
+        }
+        if (uMode == 7) {
+          float w = clamp(vUv.x, 0.0, 1.0);
+          vec3 q = mix(mix(vec3(0.08, 0.13, 0.45), vec3(0.10, 0.75, 0.55), min(1.0, w * 2.0)), vec3(0.98, 0.35, 0.15), max(0.0, w * 2.0 - 1.0));
+          gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
         vec3 base = uColor;
@@ -6813,6 +6851,28 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return [(x/w * 0.5 + 0.5) * W, (0.5 - y/w * 0.5) * H, z/w];
   }
 
+  // Skin Weights view: how strongly the selected bone pulls each point, 0 blue to 1 red.
+  function paintWeights(obj, v) { const k = obj.skin.bones.indexOf(STATE.selBoneId), J = obj.skin.j, W = obj.skin.w; for (let i = 0; i < v.length / 8; i++) { let w = 0; for (let q = i * 4; q < i * 4 + 4; q++) if (J[q] === k) w += W[q]; v[i*8+6] = w; v[i*8+7] = 0; } }
+
+  // Trail of the selected bone and the balance point. Worked out once per change, not on every drawn frame.
+  let trailCache = { key: '', pts: [] }, balanceCache = { key: '', list: [] };
+  function drawMotionGuides(boneW, cam, W, H) {
+    const line = (a, b, col, w) => { if (!a || !b) return; ovCtx.strokeStyle = col; ovCtx.lineWidth = w; ovCtx.beginPath(); ovCtx.moveTo(a[0], a[1]); ovCtx.lineTo(b[0], b[1]); ovCtx.stroke(); }, at = p => projectToScreen(p, cam.vp, W, H);
+    if (document.getElementById('chkTrail').checked) {
+      const key = STATE.selBoneId + STATE.totalFrames + STATE.interp + JSON.stringify(STATE.events) + JSON.stringify(STATE.keyframes).length + '/' + trailRev;
+      if (trailCache.key !== key) { const pts = []; for (let f = 0; f <= STATE.totalFrames; f++) { const m = evaluateArmatureWorld(sampleBonePoseAtFrame(f))[STATE.selBoneId]; if (m) pts.push([m[12], m[13], m[14]]); } trailCache = { key, pts }; }
+      const P = trailCache.pts, now = Math.round(STATE.curFrame), step = P.map((p, i) => i ? Math.hypot(p[0]-P[i-1][0], p[1]-P[i-1][1], p[2]-P[i-1][2]) : 0), top = Math.max(1e-6, ...step);
+      for (let i = 1; i < P.length; i++) { const a = at(P[i-1]), b = at(P[i]), h = Math.round(200 - 190 * step[i] / top), col = `hsl(${h},85%,62%)`; line(a, b, col, 1.4); if (b) { ovCtx.fillStyle = i === now ? '#fff' : col; ovCtx.beginPath(); ovCtx.arc(b[0], b[1], i === now ? 5 : STATE.keyframes[i]?.[STATE.selBoneId] ? 3.6 : 2, 0, 7); ovCtx.fill(); } }
+      ovCtx.fillStyle = '#dbe6ff'; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${STATE.selBoneId}: ${((step[now] || 0) * STATE.fps).toFixed(1)} m/s now, ${(top * STATE.fps).toFixed(1)} at the fastest (red)`, 330, H - 58);
+    }
+    if (document.getElementById('chkBalance').checked) {
+      const f = Math.round(STATE.curFrame), key = f + '|' + trailRev + STATE.objects.length; if (balanceCache.key !== key) { const ps = sceneParts(), ys = Object.values(restWorld()).map(m => m[13]), unit = Math.max(0.02, Math.max(...ys) - Math.min(0, ...ys)), w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)); balanceCache = { key, list: [...new Set(ps.map(p => p.group))].map(g => { const s = GDKRealWorld.stance(ps.filter(p => p.group === g), w, unit); return { ...s, out: GDKRealWorld.outside(s.feet, s.com[0], s.com[2]), unit }; }) }; }
+      for (const s of balanceCache.list) { const c = at(s.com), g = at([s.com[0], 0, s.com[2]]), ok = s.out < s.unit * 0.02, col = ok ? '#5fe3b5' : '#ff5c77'; line(c, g, col, 1.5); for (const [q, r] of [[c, 6], [g, 4]]) if (q) { ovCtx.fillStyle = col; ovCtx.beginPath(); ovCtx.arc(q[0], q[1], r, 0, 7); ovCtx.fill(); }
+        for (const p of s.feet) { const q = at([p[0], 0, p[1]]); if (q) { ovCtx.fillStyle = '#ffc76b99'; ovCtx.fillRect(q[0] - 1, q[1] - 1, 2, 2); } } if (c) { ovCtx.fillStyle = col; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${s.mass.toFixed(0)} kg, ${ok ? 'over its feet' : s.feet.length ? (s.out * 100).toFixed(0) + ' cm outside its feet' : 'off the ground'}`, c[0] + 10, c[1]); } }
+    }
+  }
+  let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
+
   // --- Main 3D Scene Render Loop ---
   function renderViewport() {
     const wrap = document.getElementById('viewportWrap');
@@ -6824,7 +6884,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5 }[STATE.shadeMode] || 0;
+    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7 }[STATE.shadeMode] || 0;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
@@ -6877,7 +6937,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
           const skinned = isSkinned(obj, g);
-          if (skinned) gl.bufferData(gl.ARRAY_BUFFER, deformSkinned(obj, g, bMap), gl.DYNAMIC_DRAW);
+          if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
+          else if (shadeIdx === 7) { gl.disableVertexAttribArray(glLocs.aUv); gl.vertexAttrib2f(glLocs.aUv, obj.bone === STATE.selBoneId ? 1 : 0, 0); }
           const signs = obj.mirrorX ? [1, -1] : [1];
           for (const sgn of signs) {
             const mMat = skinned ? m4Identity() : getObjectWorldMatrix(obj, bMap, sgn);
@@ -6985,6 +7046,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
       const tipBone = STATE.bones.find(b => b.id === 'weapon_R') || STATE.bones.find(b => b.id === 'hand_R') || STATE.bones[STATE.bones.length-1];
@@ -7414,7 +7476,26 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     { label: 'Combat Events', bones: 'events', col: '#e14b5f' }
   ];
 
+  // Curves of the selected bone: three turns in degrees and how fast the bone turns. Dots are keys.
+  let showCurves = false, curveDots = [], curveDrag = null, curveScale = 1;
+  const CURVE_CH = [['rx', '#ff6b7d', 'X'], ['ry', '#5fe3b5', 'Y'], ['rz', '#6aa8ff', 'Z']];
+  function renderCurves() {
+    const wrap = document.getElementById('dopeWrap'), W = Math.max(200, wrap.clientWidth), H = Math.max(90, wrap.clientHeight), ctx = dopeCtx, L = 108, R = 16, T = 20; if (dopeCanvas.width !== W || dopeCanvas.height !== H) { dopeCanvas.width = W; dopeCanvas.height = H; }
+    ctx.fillStyle = '#0b101d'; ctx.fillRect(0, 0, W, H); const F = STATE.totalFrames, id = STATE.selBoneId, n = Math.min(600, W - L - R), x = f => L + f / F * (W - L - R), val = []; for (let i = 0; i <= n; i++) val.push(sampleBonePoseAtFrame(i / n * F)[id] || {});
+    let lo = -10, hi = 10; for (const v of val) for (const [c] of CURVE_CH) { lo = Math.min(lo, v[c] || 0); hi = Math.max(hi, v[c] || 0); } if (curveDrag) { lo = curveDrag.lo; hi = curveDrag.hi; } const y = v => H - 8 - (v - lo) / (hi - lo) * (H - T - 16); curveScale = (hi - lo) / (H - T - 16);
+    ctx.strokeStyle = '#2a3c5f'; ctx.beginPath(); ctx.moveTo(L, y(0)); ctx.lineTo(W - R, y(0)); ctx.stroke(); const sp = val.map((v, i) => i ? CURVE_CH.reduce((m, [c]) => m + Math.abs((v[c] || 0) - (val[i-1][c] || 0)), 0) : 0), top = Math.max(1e-6, ...sp);
+    ctx.fillStyle = '#ffc76b22'; ctx.beginPath(); ctx.moveTo(L, H); sp.forEach((v, i) => ctx.lineTo(x(i / n * F), H - v / top * (H - T) * 0.5)); ctx.lineTo(W - R, H); ctx.fill();
+    for (const [c, col] of CURVE_CH) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); val.forEach((v, i) => ctx[i ? 'lineTo' : 'moveTo'](x(i / n * F), y(v[c] || 0))); ctx.stroke(); }
+    curveDots = []; for (const f of Object.keys(STATE.keyframes).map(Number)) { const k = STATE.keyframes[f][id]; if (k) for (const [c, col] of CURVE_CH) { const d = { f, c, x: x(f), y: y(k[c] || 0), lo, hi }; curveDots.push(d); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(d.x, d.y, 3.6, 0, 7); ctx.fill(); } }
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#dbe6ff'; ctx.fillText(id, 8, 14); CURVE_CH.forEach(([c, col, t], i) => { ctx.fillStyle = col; ctx.fillText(`${t} ${(sampleBonePoseAtFrame(STATE.curFrame)[id]?.[c] || 0).toFixed(0)}°`, 8, 34 + i * 15); }); ctx.fillStyle = '#ffc76b'; ctx.fillText('Speed (fill)', 8, 82);
+    const px = x(STATE.curFrame); ctx.strokeStyle = '#ffc76b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); ctx.fillText(`F${Math.round(STATE.curFrame)}`, Math.min(px + 5, W - 34), 12);
+  }
+  document.getElementById('btnCurves').addEventListener('click', e => { showCurves = !showCurves; e.target.classList.toggle('active', showCurves); e.target.textContent = showCurves ? 'Keys' : 'Curves'; });
+  for (const [id, k] of [['evLoop', 'loop'], ['evInPlace', 'inPlace']]) document.getElementById(id).addEventListener('change', e => { snapshotUndo(); STATE.events[k] = e.target.checked; });
+  document.getElementById('evStrength').addEventListener('change', e => { STATE.events.strength = clamp(Number(e.target.value) || 1, 0.1, 50); });
+
   function renderDopeSheet() {
+    if (showCurves) return renderCurves();
     const wrap = document.getElementById('dopeWrap');
     const W = Math.max(200, wrap.clientWidth), H = Math.max(90, wrap.clientHeight);
     if (dopeCanvas.width !== W || dopeCanvas.height !== H) {
@@ -7528,7 +7609,13 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     syncBoneSlidersToFrame();
     document.getElementById('frameReadout').textContent = `F ${String(STATE.curFrame).padStart(2,'0')} / ${STATE.totalFrames}`;
   }
-  dopeCanvas.addEventListener('mousedown', e => { scrubbingDope = true; scrubDopeAt(e.clientX); });
+  dopeCanvas.addEventListener('mousedown', e => {
+    const b = dopeCanvas.getBoundingClientRect(), hit = showCurves && curveDots.map(d => ({ d, r: Math.hypot(d.x - e.clientX + b.left, d.y - e.clientY + b.top) })).sort((p, q) => p.r - q.r)[0];
+    if (hit && hit.r < 9) { snapshotUndo(); curveDrag = { ...hit.d, from: e.clientY, was: STATE.keyframes[hit.d.f][STATE.selBoneId][hit.d.c] || 0 }; return; }
+    scrubbingDope = true; scrubDopeAt(e.clientX);
+  });
+  window.addEventListener('mousemove', e => { if (curveDrag) { STATE.keyframes[curveDrag.f][STATE.selBoneId][curveDrag.c] = curveDrag.was - (e.clientY - curveDrag.from) * curveScale; syncBoneSlidersToFrame(); } });
+  window.addEventListener('mouseup', () => { curveDrag = null; });
   window.addEventListener('mousemove', e => { if (scrubbingDope) scrubDopeAt(e.clientX); });
   window.addEventListener('mouseup', () => { scrubbingDope = false; });
 
@@ -9000,6 +9087,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('matColorPicker').value = obj.color;
     document.getElementById('matTexSlot').value = String(obj.texSlot ?? -1);
     setS('matRough', 'valMatRough', obj.roughness ?? 0.55, v => Number(v).toFixed(2));
+    document.getElementById('matReal').value = obj.material || ''; setS('matSolid', 'valMatSolid', obj.solid ?? 1, v => Math.round(v * 100) + '%');
+    { const p = obj.material && sceneParts().find(x => x.id === obj.id); document.getElementById('matMass').textContent = p ? `Weighs ${GDKRealWorld.body(p).mass.toFixed(2)} kg${obj.mirrorX ? ' on each side' : ''}.` : 'Pick what it is made of, so weight, swing, sound and look agree.'; }
     setS('matMetal', 'valMatMetal', obj.metallic ?? 0.20, v => Number(v).toFixed(2));
     setS('matEmissive', 'valMatEmissive', obj.emissive ?? 0, v => Number(v).toFixed(2));
 
@@ -9062,6 +9151,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   function syncAllUI() {
+    document.getElementById('evLoop').checked = !!STATE.events.loop; document.getElementById('evInPlace').checked = !!STATE.events.inPlace; document.getElementById('evStrength').value = STATE.events.strength || 1;
     // Frame fields follow the length of the scene, which may be far longer than the starter clips.
     for (const id of ['inpVfxStart', 'inpVfxEnd', 'inpCueFrame', 'evHitStart', 'evHitEnd', 'evSfxFrame', 'evCancelFrame']) document.getElementById(id).max = STATE.totalFrames;
     updateGroundGrid();
@@ -9989,7 +10079,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     lastTick = now;
     if (STATE.playing) {
       const prevF = STATE.curFrame;
-      STATE.curFrame += dt * STATE.fps;
+      STATE.curFrame += dt * STATE.fps * Number(document.getElementById('playSpeed').value);
       if (STATE.curFrame > STATE.totalFrames) {
         STATE.curFrame = STATE.curFrame % STATE.totalFrames;
         lastSfxLoopTrig = -1;
@@ -10369,6 +10459,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
     };
     const savedSfx = Object.assign({}, STATE.sfx);
+    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) presets.material = Object.assign(GDKRealWorld.sound(own), { gainDb: cue.gainDb ?? -3 }); }
     Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
     const gen = synthesizeSfxSamples(rate);
     Object.assign(STATE.sfx, savedSfx);
@@ -11882,7 +11973,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, skinned, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11953,9 +12044,16 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return Object.keys(moves).length;
   }
 
+  // --- Real material: one choice that weight, swing, sound and look share (tools/studio_ui/real_world.js) ---
+  { const s = document.getElementById('matReal'); s.add(new Option('Not set', '')); for (const [k, m] of Object.entries(GDKRealWorld.MATERIALS)) s.add(new Option(m.label, k));
+    s.addEventListener('change', () => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; snapshotUndo(); o.material = s.value; const m = GDKRealWorld.MATERIALS[s.value]; if (m) { o.metallic = m.metallic; o.roughness = m.roughness; } syncAllUI(); });
+    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); }); }
+
   // --- Weight & Flow: momentum, inertia and blending (maths in tools/studio_ui/motion_feel.js) ---
   const feelScene = () => ({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes, parts: sceneParts(),
     pinned: ['foot_L', 'foot_R'].filter(id => STATE[id === 'foot_L' ? 'ikFootL' : 'ikFootR']), world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)), pose: f => sampleBonePoseAtFrame(f), rest: restWorld });
+  // Seconds a cue takes to fade by 20 dB after its loudest moment.
+  function cueRing(cue) { const { samples: x, sr } = cueSamples(cue, 24000), n = Math.round(sr * 0.01), env = []; for (let i = 0; i < x.length; i += n) { let m = 0; for (let j = i; j < Math.min(x.length, i + n); j++) m = Math.max(m, Math.abs(x[j])); env.push(m); } const top = env.indexOf(Math.max(...env)); let last = top; for (let i = top; i < env.length; i++) if (env[i] > env[top] * 0.1) last = i; return (last - top) * 0.01 / (cue.pitch || 1); }
   function feelOrder() {
     const s = feelScene(), w = []; for (let f = 0; f <= s.totalFrames; f++) w.push(s.world(f));
     const a = GDKMotionFeel.action(s, w); return a && a.joints.length > 1 ? 'Fastest in this order: ' + a.joints.slice().sort((x, y) => x.at - y.at).map(j => `${j.id} F${j.at.toFixed(1)}`).join(', ') : 'No fast action found.';
@@ -11992,7 +12090,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const sig = sceneSignature(), line = document.getElementById('sceneCheckLine');
     const has = id => STATE.bones.some(b => b.id === id), pins = STATE.bones.filter(b => (STATE.ikFootL && /(^|_)foot_L$/.test(b.id)) || (STATE.ikFootR && /(^|_)foot_R$/.test(b.id)))
       .filter(b => has(b.id.replace('foot_', 'shin_')) && has(b.id.replace('foot_', 'thigh_'))).map(b => b.id);
-    checksRunning = GDKSceneChecks.run({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes,
+    checksRunning = GDKSceneChecks.run({ cueRing, pose: f => sampleBonePoseAtFrame(f), fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes,
       parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
       rest: restWorld, world: window.creatorScene.world },
       Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
@@ -12116,7 +12214,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

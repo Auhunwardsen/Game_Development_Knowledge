@@ -318,4 +318,10 @@ top of the tab. The build fails when a tab has none, and a test fails when a tab
 `tools/check_creator_tabs.js`. `tools/studio_ui/scene_checks.js` measures loose parts, clipping,
 joints, stops, jumps, momentum, inertia, blends, ground contact and cues on any rig or prop. Mark an arrow, flame or other part
 that should fly as **Free part**. Skeleton Rig has **Weight & Flow** (`motion_feel.js`): the body
-leads the hand, loose parts trail and settle, and one move blends into the next. A clean result is not a judgement of style, weight or appeal.
+leads the hand, loose parts trail and settle, and one move blends into the next. 
+`real_world.js` holds one material per part (**Made of** in Scene Builder): weight, swing, impact sound
+and metal look come from it, and the check warns when they disagree, when a body would fall over, when
+feet skate, when a loop jumps or when a free part does not fall like real gravity. `words.json` is the
+word list behind the **Words** button.
+
+A clean result is not a judgement of style, weight or appeal.

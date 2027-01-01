@@ -2,7 +2,7 @@
   "schema": "gdk-creator-tabs/1",
   "note": "One line per Creator Studio tab: what it is for, what it cannot do. The page shows these lines and tools/check_creator_tabs.js proves each tab does its job.",
   "tabs": {
-    "creator:model": {"point": "Build the character, prop or scene from parts and attach each part to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."},
+    "creator:model": {"point": "Build the character, prop or scene from parts, say what each is made of, and attach it to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."},
     "studio:model": {"point": "Look at the scene part by part, resize or nudge one part, and send the change back.", "limit": "Shows plain colours, not painted textures."},
     "creator:scan": {"point": "Turn a picture or video into a mesh, texture or rough motion.", "limit": "Video gives an estimated pose. Review it before use."},
     "studio:exchange": {"point": "Find free assets, check their licence and keep a record of every source.", "limit": "Opens source pages. It does not download for you."},
@@ -16,7 +16,7 @@
     "creator:paint": {"point": "Paint colour, normal and roughness textures and bake sprite strips.", "limit": "Small tiling textures in four slots."},
     "studio:sprite": {"point": "Check the baked sprite or a loaded image: silhouette, outline and palette.", "limit": "Checks only. Bake or paint in Texture Painter."},
     "creator:audio": {"point": "Make or load a sound and tie it to a bone and a frame.", "limit": "Built-in sounds are synthetic. Prefer real recordings for a final."},
-    "studio:audio": {"point": "Hear every cue mixed in time, trim and level it, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."},
+    "studio:audio": {"point": "Hear every cue mixed in time, from a distance and on repeat, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."},
     "studio:level": {"point": "Place actors, check spacing and camera view, and save the layout.", "limit": "Top-down plan only. It does not know walls or walkable ground."},
     "studio:narrative": {"point": "Write branching scenes and test that every ending can be reached.", "limit": "Text and choices only."}
   }

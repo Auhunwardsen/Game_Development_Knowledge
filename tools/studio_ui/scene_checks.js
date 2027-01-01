@@ -5,6 +5,7 @@
    part  = { id, name, bone, group, free, skinned, pos:Float32Array (bone space), idx } */
 const GDKSceneChecks = (() => {
   'use strict';
+  const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js');
   const Feel = typeof GDKMotionFeel !== 'undefined' ? GDKMotionFeel : require('./motion_feel.js');
   const DEG = 180 / Math.PI;
   const ID = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
@@ -134,6 +135,7 @@ const GDKSceneChecks = (() => {
 
     motion(scene, add, by, rest, worlds, F);
     Feel.check(scene, worlds, add);
+    Real.check(scene, worlds, add, unit);
     cues(scene, add, by, F);
 
     // Frames looked at for solid geometry: every frame when asked, else an even spread plus the action frames.

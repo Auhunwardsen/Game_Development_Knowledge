@@ -104,6 +104,12 @@
     Object.keys(decodedAudio).filter(k => k.startsWith('scene-')).forEach(k => delete decodedAudio[k]);
     const sfx = C().sfx(); put(STUDIO.audio, [audioItem('scene-mix', `Scene mix, ${cues.length} cue(s)`, mix, sr, over), audioItem('scene-sfx', 'SFX Builder sound', sfx.samples, sfx.sr), ...names]);
   }
+  // Listening tests: the picked sound from a distance, or six times in a row with and without small changes.
+  function picked() { const a = STUDIO.audio[Number($('audioSelect').value)], s = atob(a.data_uri.split(',')[1]), n = (s.length - 44) >> 1, x = new Float32Array(n); for (let i = 0; i < n; i++) { const v = s.charCodeAt(44 + i*2) | s.charCodeAt(45 + i*2) << 8; x[i] = (v > 32767 ? v - 65536 : v) / 32768; } return { a, x, sr: a.metrics.sample_rate }; }
+  function test(id, name, x, sr) { delete decodedAudio[id]; const i = add(STUDIO.audio, audioItem(id, name, x, sr)); options('audioSelect', STUDIO.audio, a => `${a.file} (${a.metrics.lufs} LUFS, ${a.metrics.duration_ms}ms)`); $('audioSelect').value = String(i); selectAudio(i); }
+  let source = null; const original = () => { const p = picked(); return source = p.a.id.startsWith('test-') && source ? source : p; };
+  function hearFrom() { const m = Math.max(1, Number(document.getElementById('bridge-metres').value) || 10), { a, x, sr } = original(), y = new Float32Array(x.length), k = 1 - Math.exp(-2 * Math.PI * Math.min(sr * 0.45, 20000 / (1 + m / 15)) / sr); let s = 0; for (let i = 0; i < x.length; i++) { s += k * (x[i] - s); y[i] = s / m; } test('test-far', `${a.file}, heard from ${m} m`, y, sr); say('audio', `${(20 * Math.log10(m)).toFixed(0)} dB quieter than at 1 m. Play it: can you still tell what hit?`); }
+  function repeat() { const { a, x, sr } = original(), gap = Math.round(Math.max(0.3, Math.min(0.9, x.length / sr)) * sr), y = new Float32Array(gap * 12 + x.length), vary = [0, 0.04, -0.05, 0.02, -0.03, 0.05]; for (let n = 0; n < 12; n++) { const v = n < 6 ? 0 : vary[n - 6], r = 1 + v, g = 0.7 * (1 - Math.abs(v) * 3); for (let i = 0; i * r < x.length - 1; i++) { const p = i * r, q = Math.floor(p); y[n * gap + i] += g * (x[q] + (x[q+1] - x[q]) * (p - q)); } } test('test-repeat', `${a.file}, repeat test`, y, sr); say('audio', 'Six identical plays, then six with small changes. If the first six feel like a machine, give the game variations.'); }
   function openAudio() { syncAudio(); selectAudio(options('audioSelect', STUDIO.audio, a => `${a.file} (${a.metrics.lufs} LUFS, ${a.metrics.duration_ms}ms)`)); }
 
   // ---- sprite ----
@@ -156,19 +162,26 @@
     level: ['.json', async f => { const i = add(STUDIO.levels, readLevel(f.name, JSON.parse(await f.text()))); options('lvlSelect', STUDIO.levels, l => `${l.file} (${l.items.length} actors)`); showLevel(i); return null; }]
   };
   const rooms = { model: openModel, lighting: openLighting, anim: openClip, audio: openAudio, sprite: openSprite, level: openLevel };
-  const extras = { model: [['Apply to scene', applyPart]], anim: [['Apply timing to scene', applyTiming]], level: [['Add actor', addActor], ['Delete actor', dropActor], ['Save layout', saveLevel], ['Apply to scene', applyLevel]] };
+  const extras = { model: [['Apply to scene', applyPart]], anim: [['Apply timing to scene', applyTiming]], audio: [['Hear from', hearFrom], ['Repeat test', repeat]], level: [['Add actor', addActor], ['Delete actor', dropActor], ['Save layout', saveLevel], ['Apply to scene', applyLevel]] };
   function dress(room) {
     if (document.getElementById('bridge-' + room)) return;
     const [accept, load] = loaders[room], file = el('input', { type: 'file', accept, hidden: true }), bar = el('div', { id: 'bridge-' + room, className: 'bridge-bar' });
     file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return; try { const t = await load(f); if (t) say(room, t); } catch (e) { say(room, `${f.name} was not loaded: ${e.message}`); } };
     bar.append(el('button', { type: 'button', textContent: 'Load file', onclick: () => file.click() }), file);
     if (room === 'level') bar.append(el('input', { id: 'bridge-actor', type: 'text', placeholder: 'Actor name', ariaLabel: 'New actor name', maxLength: 40 }));
+    if (room === 'audio') bar.append(el('input', { id: 'bridge-metres', type: 'number', min: 1, max: 200, value: 15, ariaLabel: 'Distance in metres', title: 'Distance in metres' }));
     for (const [t, fn] of extras[room] || []) bar.append(el('button', { type: 'button', textContent: t, onclick: fn }));
     bar.append(el('span', { id: 'bridge-status-' + room, role: 'status' })); $('room-' + room).querySelector('.ws-heading, .anim-heading, header, h1').append(bar);
   }
 
+  // ---- words: what the terms mean and where to see them, for the open tab first ----
+  function showWords(tab) { const list = window.CREATOR_WORDS || [], box = document.getElementById('tab-words'), btn = document.getElementById('tab-words-btn'); if (!box) return; const find = el('input', { type: 'search', placeholder: 'Find a word', ariaLabel: 'Find a word' }), rows = el('dl');
+    const fill = () => { const q = find.value.trim().toLowerCase(), hit = list.filter(w => q ? (w.word + ' ' + w.means).toLowerCase().includes(q) : w.tabs.includes(tab)); rows.replaceChildren(...hit.flatMap(w => [el('dt', { textContent: w.word }), el('dd', {}, w.means, el('i', { textContent: w.where }))])); if (!hit.length) rows.append(el('dd', { textContent: 'No word found.' })); };
+    find.oninput = fill; fill(); box.replaceChildren(find, rows); btn.onclick = () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); }; }
+
   document.addEventListener('creator-workspace', e => { const { app, key } = e.detail;
     const t = (window.CREATOR_TABS || {})[app + ':' + key], n = document.getElementById('tab-purpose'); if (n && t) { n.replaceChildren(el('b', { textContent: t.point }), ' ', el('span', { textContent: t.limit })); n.title = t.point + ' ' + t.limit; }
+    showWords(app + ':' + key);
     if (app !== 'studio' || !rooms[key] || !C()) return; dress(key); rooms[key](); });
   for (const id of ['lvlCanvas', 'slLX', 'slLY', 'slLScl', 'slCamFov', 'lvlSelect']) $(id)?.addEventListener(id === 'lvlCanvas' ? 'mouseup' : 'input', () => setTimeout(levelCheck, 0));
 })();
