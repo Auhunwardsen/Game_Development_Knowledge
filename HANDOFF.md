@@ -13,6 +13,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 - After a merge, pull `main` in the local checkout before opening new Creator Studio scenes.
 
 ## Blocked
+- GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. The workflow file had not changed since runs that passed, so the cause is probably a repository or account setting. Until it is fixed, run the tests locally.
 - Merges wait for the owner.
 
 ## Watch out
