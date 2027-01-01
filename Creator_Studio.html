@@ -2146,7 +2146,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_5d48lle1","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_qahx3rbk","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -4483,7 +4483,7 @@ vec3 strand(vec3 T,vec3 L,vec3 V,vec3 C,float rough,float back){ float VL=dot(V,
 vec3 scatter(vec3 T,vec3 N,vec3 L,vec3 V,vec3 C,float sh){ float k=1.-abs(dot(T,L)); vec3 F=normalize(normalize(V-T*dot(V,T))*.4+N*.6); float d=mix(clamp((dot(F,L)+1.)/4.,0.,1.),k,.33)/PI,lum=max(dot(C,vec3(.3,.59,.11)),1e-4); return sqrt(C)*d*pow(C/lum,vec3(.35-.25*sh))*.85; }
 void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fract(vUv.x*6.)*.11+.0075,vUv.y); vec4 t=texture2D(uC,u); float al=1.; if(uCards>.5){ vec2 d=vec2(length(dFdx(vUv)*vec2(1024.)),length(dFdy(vUv)*vec2(1024.))); float a=t.a*(1.+.22*max(0.,log2(max(d.x,d.y)))); al=clamp((a-.33)/max(fwidth(a),.08)+.5,0.,1.); if(al<.06) discard; }
  vec3 V=normalize(uCam-vP),N=normalize(vN),T=normalize(vT+1e-6); if(dot(N,V)<0.) N=-N; N=normalize(N-T*dot(N,T)*.9); float id=t.r,rid=fract(floor(lay/4.)*.37+.13); vec3 bt=normalize(cross(N,T)); T=normalize(T+N*(id-.5)*.16+bt*(fract(id*7.3)-.5)*.10);
- vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.46,.50),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
+ vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.43,.41),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
  float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK,.16,.6);
  for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,K=i==0?KEYC:FILLC; float nl=dot(N,L),sh=i==0?exp(-thickness(vP+N*.0012)*73.):.8; sh*=smoothstep(-.55,.60,nl); o+=K*PI*(strand(T,L,V,C,rough,sh*.8)*sh*1.7+scatter(T,N,L,V,C,sh)*mix(.20,1.,sh))*occ; }
  vec3 R=reflect(-V,N),Re=normalize(R-T*dot(R,T)*.75); o+=room(Re,.55)*(.022+.16*C)*occ*occ+around(N)*sqrt(C)*C*1.5*occ; gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha*al); }`;
@@ -4618,9 +4618,9 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
-        if (uMode == 8) {
+        if (uMode == 8 || uMode == 10) { // 10: thin strips of hair, seen from both sides by design
           // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
-          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          bool inside = uMode == 8 && gl_FrontFacing != (vFlip > 0.0);
           float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
           vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
           gl_FragColor = vec4(q, uAlpha);
@@ -4699,6 +4699,16 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
 
   // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
   const surfaceView = gl ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
+  const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
+  const timeSurfaces = start => {
+    if (surfacePace.forced || surfacePace.left <= 0) return;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); surfacePace.left--;
+    surfacePace.slow = performance.now() - start > 700 ? surfacePace.slow + 1 : 0;
+    if (surfacePace.slow < 3) return;
+    surfacePace.plain = true; toast('Real surfaces are slow on this computer, so the view uses simple shading. Pick Real Surfaces again to keep them on.', '#e9a45c');
+  };
   const surfaceMath = { mul: (a, b) => m4Mul(a, b), ortho: (h, a, n, f) => m4Ortho(h, a, n, f), look: (e, t, u) => m4LookAt(e, t, u) };
   const scanTexture = obj => {
     if (!obj.scanGlTex) {
@@ -4946,12 +4956,12 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    let realDraws = null;
+    let realDraws = null; const began = performance.now();
     const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
-      if (STATE.shadeMode === 'pbr' && surfaceView) {
+      if (surfacesOn()) {
         realDraws = new Map(); const all = [];
         for (const obj of STATE.objects) {
           if (!isShown(obj)) continue;
@@ -5028,7 +5038,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
             gl.uniform1f(glLocs.uMetal, obj.metallic ?? 0.2);
             gl.uniform1f(glLocs.uEmissive, (obj.emissive || 0) + (isSel ? 0.14 : 0));
-            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx);
+            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx === 8 && obj.strands ? 10 : shadeIdx);
             gl.uniform1f(glLocs.uAlpha, alphaOverride);
 
             const strandCards = obj.strands && shadeIdx !== 0; // other views show the strips themselves
@@ -5124,6 +5134,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    if (realDraws) timeSurfaces(began);
     drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
@@ -6498,7 +6509,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     const strandPicture = obj => {
       const k = `strands|${obj.color}`; if (paints.has(k)) return paints.get(k);
       const a = GDKSurfaceMaps.strands(), c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(a.pixels.length);
-      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.46, 0.50][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
+      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.43, 0.41][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
       const index = addPicture(`T_hair_${obj.color.replace('#', '')}_D`, a.width, a.height, px, 'image/png'); paints.set(k, index); return index;
     };
     const getMatIdx = (obj) => {
@@ -7908,7 +7919,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
   });
   document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
-    STATE.shadeMode = e.target.value;
+    STATE.shadeMode = e.target.value; if (e.target.value === 'pbr') { surfacePace.forced = surfacePace.plain; surfacePace.plain = false; }
   });
 
   // Right Dock Mesh Inspector Bindings
@@ -11007,7 +11018,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     },
     attachLoose: () => attachLooseParts(STATE.objects),
     growHair,
-    surfaces: () => ({ on: !!surfaceView, materials: GDKSurfaceMaps.names }),
+    surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
     blend: applyBlend,

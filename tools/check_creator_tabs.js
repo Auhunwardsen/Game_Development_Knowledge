@@ -73,8 +73,10 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
   const gap = Object.keys(tabs).filter(t => !jobs[t]).concat(Object.keys(jobs).filter(t => !tabs[t]));
   const results = gap.map(t => ({ tab: t, ok: false, why: 'tab list and tests disagree' }));
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  // Simple shading keeps this quick without a graphics card; the surfaces test below turns the real ones on.
+  const openPage = async o => { const p = await browser.newPage(o); await p.addInitScript(() => { window.GDK_SURFACES = 'plain'; }); return p; };
   const todo = Object.keys(jobs).filter(t => tabs[t] && (!only || t === only));
-  await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const tab = todo.shift(), [app, key] = tab.split(':'), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
+  await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const tab = todo.shift(), [app, key] = tab.split(':'), page = await openPage({ viewport: { width: 1440, height: 900 } }), errors = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => d.dismiss());
     let why = '';
     try {
@@ -91,11 +93,11 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
     if (!why && errors.length) why = 'page error: ' + errors[0];
     results.push({ tab, ok: !why, why }); await page.close(); } }));
   if (!only) { const write = args.includes('--write-starters'), old = []; if (write) fs.mkdirSync(path.dirname(starterFile('x')), { recursive: true });
-    const left = STARTERS.slice(); await Promise.all([0, 1, 2].map(async () => { while (left.length) { const k = left.shift(), page = await browser.newPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
+    const left = STARTERS.slice(); await Promise.all([0, 1, 2].map(async () => { while (left.length) { const k = left.shift(), page = await openPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
       const text = starterText(await page.evaluate(starterOf, k)); if (write) fs.writeFileSync(starterFile(k), text); else if (!fs.existsSync(starterFile(k)) || fs.readFileSync(starterFile(k), 'utf8') !== text) old.push(k);
       const found = await page.evaluate(async () => (await creatorScene.checks()).issues.filter(i => !['mesh_open', 'uv_stretch'].includes(i.code)).map(i => i.code)); if (found.length) results.push({ tab: 'starter:' + k, ok: false, why: 'the full check reports ' + found.join(', ') }); await page.close(); } }));
     results.push({ tab: 'starters', ok: !old.length, why: old.length ? `saved copies differ from the page (${old.join(', ')}). Run with --write-starters.` : '' });
-    const page = await browser.newPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
+    const page = await openPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
     // The turnaround: a full circle of pictures, touching parts in different colors, nothing in the scene changed, and a flipped part shows stripes.
     const turn = await page.evaluate(async () => { const S = creatorScene.state, snap = () => JSON.stringify([S.objects, S.curFrame, S.camYaw, S.camDist, S.camTarget, S.camMode, S.shadeMode]);
       const cells = async o => { const r = creatorScene.turnaround(o), im = new Image(); im.src = r.png; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, seen = new Array(r.angles * r.frames.length).fill(0), edge = seen.slice(), W = o.size, H = W + 22; let stripe = 0;
@@ -104,6 +106,11 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
         if (seen.length !== 12 || seen.some(n => n < 160)) return k + ': a picture is empty'; if (edge.some(Boolean)) return k + ': the model is cut off at the edge of a picture'; if (r.weak.length > r.touching * 0.03) return `${k}: ${r.weak.length} of ${r.touching} touching pairs look alike`; if (stripe > 60) return k + ': a part shows its inside'; }
       creatorScene.template('fighter'); const o = S.objects.find(x => x.bone === 'head'); o.scale = o.scale.map((v, i) => i ? v : -v); creatorScene.touch(o.id); return (await cells({ angles: 6, frames: [0], size: 160 })).stripe > 60 ? '' : 'a part turned inside out was not striped'; });
     results.push({ tab: 'turnaround', ok: !turn, why: turn });
+    // Real surfaces: the picture changes, no graphics errors, hair grows on a part, turns with its bone and reaches the exported file.
+    const real = await page.evaluate(async () => { const S = creatorScene.state, gl = document.getElementById('glCanvas').getContext('webgl'), w = document.getElementById('viewportWrap'); w.style.cssText += ';position:fixed!important;width:240px!important;height:240px!important;flex:none'; creatorScene.template('fighter'); const pic = () => { creatorScene.surfacesReady(); return document.getElementById('glCanvas').toDataURL(); };
+      const plain = pic(); if (creatorScene.surfaces().on) return 'simple shading was asked for and not used'; creatorScene.surfaces('real'); const lit = pic(); if (lit === plain) return 'real surfaces look the same as simple shading'; S.lightTurn = 120; const turned = pic(); S.lightTurn = 0; if (turned === lit) return 'turning the light changed nothing'; if (gl.getError()) return 'the graphics card reported an error';
+      const o = S.objects.find(x => x.bone === 'head'), h = creatorScene.growHair(o.id, { style: 'back', most: 300 }); const hair = S.objects.find(x => x.strands); if (!hair) return 'no hair grew'; if (hair.bone !== 'head') return 'the hair does not follow the head'; if (pic() === lit) return 'the hair is not drawn'; creatorScene.surfaces('plain'); return ''; });
+    results.push({ tab: 'real surfaces', ok: !real, why: real });
     // The four-legged gaits: clean at every pace, still clean on a body it has not seen, and a wrong travel speed must be caught.
     for (const [k, size] of [['wolf', 1], ['centaur', 1], ['wolf', 1.3]]) { const bad = await page.evaluate(async ([k, size]) => { creatorScene.template(k); const S = creatorScene.state, out = []; if (size !== 1) for (const b of S.bones) if (/^(shin|forearm|foot|hand)_[LR]$/.test(b.id)) b.rest[1] *= size;
         if (size !== 1) S.bones.find(b => b.id === 'pelvis').rest[1] += 0.06; creatorScene.refresh();

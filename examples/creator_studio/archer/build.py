@@ -30,7 +30,7 @@ skin(_o,['scarf_1','scarf_2','scarf_3'],lambda v:blend([(.055,0),(.145,1),(.155,
 '''+A_[j:]
 i=A_.index("add('Tunic Body'"); A_=A_[:i]+A_[A_.index("add('Tunic Hips'"):]
 i=A_.index("add('Neck','neck'"); j=A_.index("add('Scarf Wrap'")
-A_=A_[:i]+'''skin(add('Neck','neck',*loft([((0,y,z),(0,0,-d),(w,0,0)) for y,w,d,z in ((-.060,.072,.050,-.006),(-.045,.062,.050,-.005),(-.02,.050,.047,-.002),(.01,.0485,.0485,-.001),(.04,.0470,.0485,.001),(.065,.0475,.0495,.003),(.085,.0480,.0505,.005),(.105,.042,.044,.008))],28),SK,.8),['chest','neck','head'],lambda v:blend([(-.05,0),(.0,1),(.025,1),(.085,2)],v[1]))
+A_=A_[:i]+'''skin(add('Neck','neck',*loft([((0,y,z),(0,0,-d),(w,0,0)) for y,w,d,z in ((-.060,.072,.050,-.006),(-.045,.062,.050,-.005),(-.02,.050,.047,-.002),(.01,.0485,.0485,-.001),(.04,.0470,.0485,.001),(.065,.0475,.0495,.003),(.085,.0480,.0520,.001),(.105,.0490,.0560,-.006),(.125,.0480,.0590,-.013),(.145,.040,.050,-.016))],28),SK,.8),['chest','neck','head'],lambda v:blend([(-.05,0),(.0,1),(.025,1),(.085,2)],v[1]))
 '''+A_[j:]
 a_=open('arms.py').read(); i=a_.index('def blend('); j=a_.index('rng_=lambda'); helpers=a_[i:j]; a_=a_[:i]+a_[j:]
 lp=r(lp,"    limb(f,'',","    setk(f,'bow_riser',HG.T); limb(f,'',")
@@ -54,7 +54,14 @@ for o in objs:   # faces squashed to a line draw nothing and break tangents on e
     if not _k.all(): _M['idx']=[int(x) for x in _t[_k].ravel()]
 for o in objs:
     m=madeOf(o['name']); o['name'].startswith('Chip') and o.update(free=True)
-    if m: o['material']=m
+    if re.search('Lace|Quiver Band',o['name']): m='bronze'
+    elif o['name']=='Bow Grip': m='leather'
+    elif re.search('Trunk|Bark|Branch',o['name']): m='bark'
+    elif o['name']=='Braid Root Wrap': m='wool'
+    if m: o['material']=m; o['texSlot']=-1; o['metallic']=1. if m in ('bronze','steel') else 0.
+    if m=='flesh' and not o['name'].startswith('Eyeball'): o['roughness']=.6
+    if o['name'].startswith('Eyeball'): o['relief']=0.
+    if 'nail' in o['name']: o['relief']=.15
     else: print('no material:',o['name'])
     M=o['bakedMesh']; p_=A(M['pos']).reshape(-1,3); t_=A(M['idx'],int).reshape(-1,3)
     if o['name'].startswith('Hand '):   # two points of the grown skin that landed on each other are moved apart
@@ -111,4 +118,4 @@ B=B[:i]+'''    LG=interp_rows([(.0,.078,.080,0),(-.10,.083,.086,0),(-.22,.071,.0
     skin(add('Thigh '+s,'thigh_'+s,*loft([((0,y,z),(w,0,0),(0,0,d_)) for y,w,d_,z in LG],24),CLO,.92),['thigh_'+s,'shin_'+s],lambda v:blend([(.345,0),(.475,1)],-v[1]))
 '''+B[j:]
 i=A_.index('# head ---'); A_=A_[:i]
-open('build_archer_v3.py','w').write(top+open('leglimb.py').read()+open('hands.py').read()+lp+helpers+A_+a_+open('flesh.py').read()+open('face.py').read()+open('hair.py').read()+'\nglobals().update({k:v for k,v in _G0.items() if k!="_G0"})\n'+open('tunic.py').read()+'for s,g in (("L",1),("R",-1)):\n'+B+W)
+open('build_archer_v3.py','w').write(top+open('leglimb.py').read()+open('hands.py').read()+lp+helpers+A_+a_+open('flesh.py').read()+open('face.py').read()+open('hair.py').read()+open('strands.py').read()+'\nglobals().update({k:v for k,v in _G0.items() if k!="_G0"})\n'+open('tunic.py').read()+'for s,g in (("L",1),("R",-1)):\n'+B+W)

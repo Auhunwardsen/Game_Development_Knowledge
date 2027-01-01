@@ -13,7 +13,7 @@ for i in {i for k in keys.values() for i in k}:   # drop keys that only repeat t
         a,b,c=(keys.get(x,{}).get(i) for x in (f-1,f,f+1))
         same=lambda p,r:p is not None and r is not None and all(abs(p[x]-r[x])<1e-4 for x in p)
         if f in (0,N) or not(same(keys[f-1][i],keys[f][i]) and same(keys[f+1][i],keys[f][i])): out.setdefault(str(f),{})[i]=keys[f][i]
-base.update(bones=bones,objects=objs,keyframes=dict(sorted(out.items(),key=lambda k:int(k[0]))),fps=FPS,totalFrames=N,interp='cubic',ikFootL=False,ikFootR=False,coupleWeapon=False,motionQuality=None,motionReviewApproved=False,audioCues=[],
+base.update(lightTurn=90,bones=bones,objects=objs,keyframes=dict(sorted(out.items(),key=lambda k:int(k[0]))),fps=FPS,totalFrames=N,interp='cubic',ikFootL=False,ikFootR=False,coupleWeapon=False,motionQuality=None,motionReviewApproved=False,audioCues=[],
  events=dict(hitStart=HIT,hitEnd=HIT+2,hitStop=0,sfxFrame=REL,cancelFrame=N,multiHits=[[HIT,HIT+2]],multiSfx=[REL,HIT]),
  vfxEmitters=[dict(id='v2_hit',name='Tree Hit Embers',kind='sparks',bone='impact_fx',startFrame=HIT,endFrame=HIT+26,color='#ff8a2e',rate=30,speed=.85,size=.010,gravity=1.6)])
 import base64,os,wave

@@ -12,7 +12,8 @@ _ck=np.exp(-(((abs(CV[:,0])-4.6)/1.7)**2+((_y+.9)/1.9)**2)); CV[:,2]+=.18*_ck; _
 _lp=np.exp(-((CV[:,0]/2.2)**2+((_y+4.35)/1.1)**2)**1.5); CV[:,2]+=.16*_lp; CV[:,1]+=_lp*(_y+4.27)*.14
 def fsp(v): v=A(v,float); return np.stack([v[...,0]*.0094,(v[...,1]+9.4)*.0093-.014,v[...,2]*.0094+.033],-1)
 FV=fsp(CV); EC={}
-T0=A([t for t in CT if not (set(t)<=set(EYR) or set(t)<=set(EYL))])
+LIPI=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]   # inner edge of the lips: the mouth is a real opening
+T0=A([t for t in CT if not (set(t)<=set(EYR) or set(t)<=set(EYL) or set(t)<=set(LIPI))])
 def subdiv(V,T):
     """One step of Loop subdivision; open edges follow a smooth curve."""
     n=len(V); e=np.sort(np.vstack([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1); op=np.concatenate([T[:,2],T[:,0],T[:,1]]); ue,iv,ct=np.unique(e,axis=0,return_inverse=True,return_counts=True); iv=iv.ravel(); so=np.zeros((len(ue),3)); np.add.at(so,iv,V[op]); bd=ct==1
@@ -35,7 +36,7 @@ def loops(T):
     return out
 V_,T_=FV,T0
 for _ in range(2): V_,T_=subdiv(V_,T_)
-LPS=sorted(loops(T_),key=len,reverse=True); rim=LPS[0]; eyeL=[l for l in LPS[1:]]
+LPS=sorted(loops(T_),key=len,reverse=True); rim=LPS[0]; eyeL=sorted(LPS[1:],key=lambda l:V_[l][:,1].mean()); mouL=eyeL.pop(0); assert len(eyeL)==2
 SKC=A([0,.120,-.010]); SKR=A([.0725,.088,.090])
 def skull(d):   # the bone of the head, without the face
     d=d/np.linalg.norm(d,axis=-1,keepdims=True); return 1/np.sqrt(((d/SKR)**2).sum(-1))
@@ -99,12 +100,37 @@ for g in (1,-1):   # brows made of single hairs, lashes darken the lid edge
     n_=LM[97 if g<0 else 326]; mix(.0*blob(n_+A([-g*-.0026,.0012,0]),.0022,.0011),(112,56,46))
 for _ in range(46): p=A([rs.normal(0,.024),rs.uniform(.052,.082)]); mix(rs.uniform(.18,.40)*np.clip(1.3-np.hypot(GX-p[0],GY-p[1])/rs.uniform(.0006,.0011),0,1),(178,106,78))
 faceTex=np.dstack([img,np.full(GX.shape,255.)]).clip(0,255).astype(np.uint8)
+img_=faceTex; img_[-10:,:14,:3]=(58,16,16)   # a dark red corner of the picture colors the inside of the mouth
+# the inside of the mouth: a dark pocket behind the lips, and two rows of teeth
+mq=HV[mouL]; MC=mq.mean(0); mxc=np.ptp(mq[:,0])/2; n_=len(mouL); MP=[mq.copy()]
+# the loop runs corner to corner twice: once along the upper lip, once along the lower one
+_a,_b=sorted((int(np.argmin(mq[:,0])),int(np.argmax(mq[:,0])))); _in=np.zeros(n_,bool); _in[_a+1:_b]=True; _ot=~_in; _ot[[_a,_b]]=False
+LOW=_in if mq[_in][:,1].mean()<mq[_ot][:,1].mean() else _ot; CRN=~(_in|_ot); UPP=~(LOW|CRN)
+def chain(x,m): q=mq[m|CRN]; q=q[np.argsort(q[:,0])]; return np.interp(x,q[:,0],q[:,1])
+lipY=lambda x:(chain(x,LOW)+chain(x,UPP))/2; print('lip points up',UPP.sum(),'low',LOW.sum(),'gap at rest',abs(chain(mq[:,0],UPP)-chain(mq[:,0],LOW)).max())
+for dep,wy in ((.003,.0026),(.0075,.0100),(.016,.0130),(.026,.0090)):
+    z_=mq.copy(); z_[:,0]=MC[0]+(z_[:,0]-MC[0])*(1-dep*9); z_[:,1]+=(UPP*1.-LOW*1.)*wy*np.clip(1-(abs(mq[:,0]-MC[0])/mxc)**4,0,1); z_[:,2]-=dep; MP.append(z_)
+MP.append(np.tile(MC-A([0,0,.030]),(1,1))); mb=len(HV); HV=np.vstack([HV]+MP); mF=[]
+for i in range(4):
+    a=mb+i*n_+np.arange(n_); b=np.roll(a,-1); c=a+n_; e=np.roll(c,-1); mF+=[np.stack([b,a,c],1),np.stack([b,c,e],1)]
+a=mb+4*n_+np.arange(n_); mF.append(np.stack([np.roll(a,-1),a,np.full(n_,mb+5*n_)],1)); _t=np.vstack(mF); _p=HV[_t]; _n=np.cross(_p[:,1]-_p[:,0],_p[:,2]-_p[:,0]); _c=_p.mean(1); _x=MC-_c; _x[:,2]=np.maximum(_x[:,2],0)*.3+.002; _d=(_n*_x).sum(1)>0; print('mouth pocket faces inward',_d.mean()); mF=[_t if _d.mean()>.5 else _t[:,::-1]]; HT=np.vstack([HT]+mF); HUV=fuv(HV); HUV[mb:]=(.006,.994)
+JP=A([0,.075,.008]); bone('jaw','head',JP,.05)
+_o=np.argsort(abs(mq[:,0])); zx_=abs(mq[_o,0]); zz_=np.convolve(np.pad(mq[_o,2],4,'edge'),np.ones(9)/9,'valid'); print('mouth half width',mxc,'lip depth',zz_[0]-zz_[-1])
+def arch(y,dz,up): return loft([(A([x,y,np.interp(abs(x),zx_,zz_)-dz]),unit([x*1.6,0,.021])*.0016,A([0,up,0])) for x in np.linspace(-.84*mxc,.84*mxc,15)],8)
+for nm,bn,y,dz,up,o_ in (('Teeth Upper','head',MC[1]+.0034,.0108,.0038,A([0,0,0.])),('Teeth Lower','jaw',MC[1]-.0098,.0125,.0034,JP)):
+    p_,u_,i_=arch(y,dz,up); o=add(nm,bn,A(p_)-o_,u_,i_,'#e6dccb',.35)
+MCO={s:mq[np.argmax(mq[:,0]*g)] for s,g in (('L',1),('R',-1))}; BRC={s:LM[q].mean(0) for s,q in (('L',[334,283,282]),('R',[105,53,52]))}; BRC={s:BRC[s] if BRC[s][0]*g>0 else BRC['R' if s=='L' else 'L'] for s,g in (('L',1),('R',-1))}
+for s in 'LR': bone('mouth_'+s,'head',MCO[s]-A([0,0,.035]),.03); bone('brow_'+s,'head',BRC[s]-A([0,0,.040]),.03)
 # lids open and close on their own bone
 W_=np.zeros((len(HV),4)); W_[:,0]=1; J_=np.tile([0,1,2,0],(len(HV),1))
 for k,s in ((1,'L'),(2,'R')):
     c=EYE[s]; d=HV-c; q=EYE[s+'rim']; hw=np.ptp(q[:,0])/2; x=d[:,0]/hw; f=np.clip(1.25-x*x*1.0,0,1)**.38; e_=np.interp(HV[:,0],*[z_[np.argsort(q[q[:,1]>c[1]][:,0])] for z_ in (q[q[:,1]>c[1]][:,0],q[q[:,1]>c[1]][:,1])]); u=np.clip(1-(HV[:,1]-e_)/.0075,0,1); u=u*u*(3-2*u); w=f*u*(HV[:,1]>c[1]-.0005)*(d[:,2]>0)*(np.linalg.norm(d,axis=1)<.022); W_[:,k]=w
-W_[:,0]=1-W_[:,1]-W_[:,2]
-_h=add('Head and Face','head',HV,fuv(HV),HT[:,[0,1,2]],SK,.62,tex=faceTex); _h['skin']=dict(bones=['head','lid_L','lid_R'],j=[int(x) for x in J_.ravel()],w=[round(float(x),4) for x in W_.ravel()])
+ax=abs(HV[:,0]); ym=lipY(HV[:,0]); out_x=np.maximum(0,ax-mxc); hh=.0006+out_x*1.3; jw=np.clip(.5+(ym-HV[:,1])/(2*hh),0,1); jw=jw*jw*(3-2*jw); z_=np.clip((HV[:,2]-.004)/.045,0,1); jw*=z_*z_*(3-2*z_); jw[mb:mb+n_]=LOW+.5*CRN
+for k_ in range(1,5): jw[mb+k_*n_:mb+(k_+1)*n_]=jw[mb:mb+n_]
+jw[-1]=.5; low_=np.zeros(len(HV),bool); low_[mouL]=True; jw[mouL]=jw[mb:mb+n_]
+free=1-W_[:,1]-W_[:,2]; mw={s:.85*np.exp(-((HV-MCO[s])**2).sum(1)/.0125**2) for s in 'LR'}; bw={s:.95*np.exp(-((HV[:,0]-BRC[s][0])/.021)**2-((HV[:,1]-BRC[s][1])/.0095)**2)*(HV[:,2]>.03) for s in 'LR'}
+WW=np.stack([W_[:,1],W_[:,2],free*mw['L'],free*mw['R'],free*bw['L'],free*bw['R']],1); WW/=np.maximum(1,WW.sum(1))[:,None]; rest_=1-WW.sum(1); WW=np.column_stack([rest_*(1-jw),WW,rest_*jw]); od=np.argsort(-WW,1)[:,:4]; J_=od; W_=np.take_along_axis(WW,od,1); W_/=W_.sum(1)[:,None]
+_h=add('Head and Face','head',HV,HUV,HT[:,[0,1,2]],SK,.62,tex=faceTex); _h['skin']=dict(bones=['head','lid_L','lid_R','mouth_L','mouth_R','brow_L','brow_R','jaw'],j=[int(x) for x in J_.ravel()],w=[round(float(x),4) for x in W_.ravel()])
 # eyeballs: wet, with a clear ring around the iris
 ES=128; yy,xx=np.mgrid[0:ES,0:ES]; rr=(yy+.5)/ES*1.7; an=(xx+.5)/ES*2*math.pi; img=np.ones(rr.shape+(3,))*A([236,228,220.]); aa=lambda d,w:np.clip(.5-d/w,0,1)   # rows: angle from the pupil, in units where the iris edge is .5
 mix(np.clip((rr-.55)*1.6,0,.5),(206,150,136)); mix(aa(rr-.53,.05),(34,58,46)); fib=.5+.5*np.sin(an*37+3*np.sin(an*5))*np.sin(an*23+1); mix(aa(rr-.475,.05),(74,128,92)); mix(aa(rr-.475,.05)*.5*fib,(138,176,120)); mix(aa(rr-.28,.10)*.55,(150,138,74)); mix(aa(rr-.20,.035),(12,12,14))
@@ -161,3 +187,9 @@ for t0 in (.40,2.28,4.95):
 aim_=np.array([sm((f/FPS-3.3)/.6)*(1-sm((f/FPS-4.3)/.5)) for f in FR_ALL])
 for f in FR_ALL:
     for s in 'LR': setk(f,'eye_'+s,e=(_g[f][0],_g[f][1],0)); setk(f,'lid_'+s,e=(max(-4,_g[f][0]*.45)*(1-bl[f])+37*bl[f]+3.5*aim_[f],0,0))
+
+# the rest of the face acts: a breath in through parted lips, lips pressed and brows down while she holds the aim, a breath out with the arrow, a small smile at the hit
+_r=REL/FPS; _e=N/FPS; _jw=curve([(0,.5),(1.2,.5),(2.5,3.0),(3.2,1.0),(3.65,.15),(_r-.04,.15),(_r+.13,5.2),(_r+.75,1.5),(_r+1.5,.7),(_e,.6)]); _sm=curve([(0,0),(3.2,0),(3.7,-1.),(_r-.02,-1.),(_r+.15,0),(_r+.55,.4),(_r+1.1,3.6),(_e-.3,3.0),(_e,2.6)]); _bw=curve([(0,0),(2.9,0),(3.6,2.6),(_r-.02,2.8),(_r+.14,-1.8),(_r+.7,-.6),(_e,0)])
+for f in FR_ALL:
+    setk(f,'jaw',e=(float(_jw[f][0]),0,0))
+    for s,g in (('L',1),('R',-1)): v=float(_sm[f][0]); setk(f,'mouth_'+s,e=(-v*1.3,g*max(0,v)*1.1,0)); setk(f,'brow_'+s,e=(float(_bw[f][0]),-g*max(0,float(_bw[f][0]))*.5,0))

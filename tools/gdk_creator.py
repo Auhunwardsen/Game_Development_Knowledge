@@ -5776,9 +5776,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
-        if (uMode == 8) {
+        if (uMode == 8 || uMode == 10) { // 10: thin strips of hair, seen from both sides by design
           // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
-          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          bool inside = uMode == 8 && gl_FrontFacing != (vFlip > 0.0);
           float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
           vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
           gl_FragColor = vec4(q, uAlpha);
@@ -5857,6 +5857,16 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
   // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
   const surfaceView = gl ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
+  const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
+  const timeSurfaces = start => {
+    if (surfacePace.forced || surfacePace.left <= 0) return;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); surfacePace.left--;
+    surfacePace.slow = performance.now() - start > 700 ? surfacePace.slow + 1 : 0;
+    if (surfacePace.slow < 3) return;
+    surfacePace.plain = true; toast('Real surfaces are slow on this computer, so the view uses simple shading. Pick Real Surfaces again to keep them on.', '#e9a45c');
+  };
   const surfaceMath = { mul: (a, b) => m4Mul(a, b), ortho: (h, a, n, f) => m4Ortho(h, a, n, f), look: (e, t, u) => m4LookAt(e, t, u) };
   const scanTexture = obj => {
     if (!obj.scanGlTex) {
@@ -6104,12 +6114,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    let realDraws = null;
+    let realDraws = null; const began = performance.now();
     const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
-      if (STATE.shadeMode === 'pbr' && surfaceView) {
+      if (surfacesOn()) {
         realDraws = new Map(); const all = [];
         for (const obj of STATE.objects) {
           if (!isShown(obj)) continue;
@@ -6186,7 +6196,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
             gl.uniform1f(glLocs.uMetal, obj.metallic ?? 0.2);
             gl.uniform1f(glLocs.uEmissive, (obj.emissive || 0) + (isSel ? 0.14 : 0));
-            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx);
+            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx === 8 && obj.strands ? 10 : shadeIdx);
             gl.uniform1f(glLocs.uAlpha, alphaOverride);
 
             const strandCards = obj.strands && shadeIdx !== 0; // other views show the strips themselves
@@ -6282,6 +6292,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    if (realDraws) timeSurfaces(began);
     drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
@@ -7656,7 +7667,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const strandPicture = obj => {
       const k = `strands|${obj.color}`; if (paints.has(k)) return paints.get(k);
       const a = GDKSurfaceMaps.strands(), c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(a.pixels.length);
-      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.46, 0.50][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
+      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.43, 0.41][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
       const index = addPicture(`T_hair_${obj.color.replace('#', '')}_D`, a.width, a.height, px, 'image/png'); paints.set(k, index); return index;
     };
     const getMatIdx = (obj) => {
@@ -9066,7 +9077,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   });
   document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
-    STATE.shadeMode = e.target.value;
+    STATE.shadeMode = e.target.value; if (e.target.value === 'pbr') { surfacePace.forced = surfacePace.plain; surfacePace.plain = false; }
   });
 
   // Right Dock Mesh Inspector Bindings
@@ -11424,7 +11435,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     },
     attachLoose: () => attachLooseParts(STATE.objects),
     growHair,
-    surfaces: () => ({ on: !!surfaceView, materials: GDKSurfaceMaps.names }),
+    surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
     blend: applyBlend,

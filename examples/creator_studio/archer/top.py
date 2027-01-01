@@ -2,7 +2,7 @@
 What changed from v2: real limb proportions, arms as one skinned surface with a pure elbow hinge and spread forearm twist,
 elbow path solved over the whole clip inside human joint limits, bow driven by a draw-force curve, body motion with overlap.
 120 fps so the 15-20 ms the arrow spends on the string is visible."""
-import json, math, os, sys
+import json, math, os, re, sys
 import numpy as np
 rng=np.random.default_rng(7); A=np.array; FPS=120; G=9.81
 S=lambda t:int(round(t*FPS))
