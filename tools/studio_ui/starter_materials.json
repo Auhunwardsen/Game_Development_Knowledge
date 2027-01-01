@@ -1,0 +1,15 @@
+[
+  ["Ember|Lantern(?!Paul)|Optic|CrackEmber|MintS|Seam$", "energy", 1],
+  ["Sash|Scarf|Skirt|Tabard|Plume|Hood$|NeckWrap|Sleeve|Cape|Saddle|Wing(Fore|Membrane)", "wool", 0.5],
+  ["^(Spider|Mandible|Arbalest|Coxa|Femur|Tibia|Knee|PelvisAxle|Turret|Armored|Radar|Vent|Cannon(Pod|_)|Recoil|Mech|Piston|Walker|ToeClamp)", "steel", 0.25],
+  ["Blade|HeadHelm|HumanHelm|TollCrown", "steel", 0.08],
+  ["Maul$", "bronze", 0.025],
+  ["Bell|Tasset|Pauldron|Buckler|Shield$|HumanCuirass|Rattle|Shackle", "bronze", 0.05],
+  ["Haft|Hilt|Shaft|Staff|ShieldGrip", "wood", 1],
+  ["ChestCuirass|Belt|Glove|Boot|Leather|Collar|Wrap", "leather", 0.8],
+  ["Horn|Hoof|Fang|Talon|Pinion|ClawHand|Skull", "bone", 0.7],
+  ["Tail", "hair", 1],
+  ["Boss(Pillar|Boot|Thigh)", "stone", 0.9],
+  ["Boss", "stone", 0.25],
+  [".", "flesh", 1]
+]

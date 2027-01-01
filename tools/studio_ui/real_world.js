@@ -57,7 +57,7 @@ const GDKRealWorld = (() => {
       const [A, B, D] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])); V += A[0]*(B[1]*D[2]-B[2]*D[1]) + A[1]*(B[2]*D[0]-B[0]*D[2]) + A[2]*(B[0]*D[1]-B[1]*D[0]);
       for (const [x, y] of [[a, b], [b, c], [c, a]]) { const k = x < y ? x + '_' + y : y + '_' + x, r = e.get(k) || [0, 0]; r[x < y ? 0 : 1]++; e.set(k, r); } }
     let open = 0, mixed = 0, many = 0; for (const [a, b] of e.values()) { if (a + b === 1) open++; else if (a + b > 2) many++; else if (a !== b) mixed++; }
-    return { open, mixed, many, flat, inside: !open && !mixed && V < 0 }; }
+    return { open, mixed, many, flat, inside: open < e.size * 0.1 && !mixed && V < 0 }; }
 
   function stretch(p) { if (!p.uv || p.uv.length < p.pos.length / 3 * 2) return null; let all = 0, bad = 0, du = 0; const q = p.pos, t = p.uv;
     for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [p.idx[i], p.idx[i+1], p.idx[i+2]], E = [0,1,2].map(k => q[b*3+k] - q[a*3+k]), H = [0,1,2].map(k => q[c*3+k] - q[a*3+k]), u1 = t[b*2]-t[a*2], v1 = t[b*2+1]-t[a*2+1], u2 = t[c*2]-t[a*2], v2 = t[c*2+1]-t[a*2+1], r = u1*v2 - u2*v1;
@@ -99,23 +99,58 @@ const GDKRealWorld = (() => {
     const fly = scene.bones.some(b => /wing/i.test(b.id)), tell = new Set();
     for (const g of new Set(solid.map(p => p.group))) { const own = solid.filter(p => p.group === g), st = worlds.map(w => stance(own, w, unit)), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
       for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
+        if (e.loop && e.inPlace && e.groundSpeed ** 2 > G * b[1]) continue; // above this speed (Froude number 1) no body can walk: it bounds from foot to foot and its momentum carries it
         // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
         const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
 
-    // Feet that touch the ground may roll but not skate. A clip made to run on the spot is excused.
-    if (!e.inPlace) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
-      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
-      slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. Lift the foot, plant it, or mark the clip as On the spot.`, slip[0][2], slip.map(s => s[0].id)); }
+    // Feet that touch the ground may roll but not skate. On the spot, a standing foot must move back exactly as fast as
+    // the character will travel; without that speed the clip cannot be judged, so it is excused.
+    const go = (e.inPlace ? e.groundSpeed || 0 : 0) / fps; if (!e.inPlace || go) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
+      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]+go) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
+      slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. ${go ? `Each standing foot must move back at ${e.groundSpeed.toFixed(2)} m/s, the speed the character travels.` : 'Lift the foot, plant it, or mark the clip as On the spot.'}`, slip[0][2], slip.map(s => s[0].id)); }
 
-    // A loop needs the same pose and the same speed on both sides of the join.
+    // A loop needs the same pose and the same speed on both sides of the join. A limb that also snaps elsewhere, such as
+    // a paw leaving the ground, is no hitch.
+    const usual = id => { let m = 0; for (let f = 1; f < F; f++) { const a = scene.pose(f - 1)[id], b = scene.pose(f)[id], c = scene.pose(f + 1)[id]; for (const k of ['rx', 'ry', 'rz']) m = Math.max(m, Math.abs(near0(c[k] - b[k]) - near0(b[k] - a[k])) * fps); } return m; };
     if (e.loop && scene.pose) { const a = scene.pose(0), b = scene.pose(F), c = scene.pose(1), d = scene.pose(F - 1), near = v => Math.abs(v - 360 * Math.round(v / 360)); let jump = [0, ''], kick = [0, '']; for (const x of scene.bones) for (const k of ['rx', 'ry', 'rz']) { const j = near((b[x.id][k] || 0) - (a[x.id][k] || 0)), s = Math.abs(near0(c[x.id][k] - a[x.id][k]) - near0(b[x.id][k] - d[x.id][k])) * fps; if (j > jump[0]) jump = [j, x.id]; if (s > kick[0]) kick = [s, x.id]; }
-      if (jump[0] > 2) add('WARN', 'loop_jump', `The loop jumps: ${jump[1]} ends ${jump[0].toFixed(0)}° away from where it starts.`, F); else if (kick[0] > 90) add('WARN', 'loop_jump', `The loop hitches: ${kick[1]} changes speed by ${kick[0].toFixed(0)}° per second at the join.`, F); }
+      if (jump[0] > 2) add('WARN', 'loop_jump', `The loop jumps: ${jump[1]} ends ${jump[0].toFixed(0)}° away from where it starts.`, F); else if (kick[0] > 90 && kick[0] > usual(kick[1]) * 1.5) add('WARN', 'loop_jump', `The loop hitches: ${kick[1]} changes speed by ${kick[0].toFixed(0)}° per second at the join.`, F); }
     const sparks = f => (scene.vfx || []).reduce((n, v) => n + (f >= (v.startFrame ?? 0) && f <= (v.endFrame ?? F) ? Math.max(6, Math.min(96, v.rate || 32)) : 0), 0); let many = [0, 0]; for (let f = 0; f <= F; f++) if (sparks(f) > many[0]) many = [sparks(f), f]; if (many[0] > 300) add('NOTE', 'effects_heavy', `About ${many[0]} sparks are alive at F${many[1]}. See-through layers are slow in any engine, so keep the ones that read.`, many[1]);
   }
   const near0 = v => { v = v || 0; return v - 360 * Math.round(v / 360); };
 
-  /* Impact sound settings from what a part is made of and how big it is: bigger is lower and rings longer. */
-  function sound(part) { const m = of(part) || MATERIALS.wood, s = Math.max(0.05, body(part).size), k = Math.sqrt(0.3 / s); const rings = m.ring >= 0.15; return { leadMs: 0, gapMs: 0, bodyHz: Math.max(45, Math.min(1400, m.tone * (0.3 / s) ** 0.5)), bellMix: rings ? 0.95 : 0.05, noiseMix: rings ? 0.12 : 0.5, decayMs: Math.max(80, Math.min(2500, m.ring * 1600 / k)), gainDb: -3 }; }
-  return { MATERIALS, body, stance, outside, health, stretch, check, sound, of };
+  /* The voice of a hit. modes = partials over the lowest one (bars, plates, glass and handbell ratios from the Csound modal table);
+     each partial fades in proportion to its pitch (Klatzky, Pai and Krotkov 2000). dull = contact time in ms: a soft body cannot
+     make bright sound. hush = ms the lowest partial takes to fade by 20 dB where the material itself hardly rings.
+     grit = [loudness, lowest Hz, highest Hz, ms] of the crush, slap or splinter noise. drop = how far the pitch falls. Loudness and grit are starting values. */
+  const VOICE = {
+    flesh:   { base: 75,  modes: [1, 1.6], dull: 5, hush: 90, grit: [0.55, 80, 420, 28], drop: 0.7 },
+    leather: { base: 120, modes: [1, 1.5], dull: 2, hush: 55, grit: [0.8, 250, 1700, 16], drop: 0.4 },
+    hair:    { base: 60,  modes: [1], dull: 6, hush: 30, grit: [1.2, 150, 900, 35], drop: 0 },
+    wool:    { base: 60,  modes: [1], dull: 6, hush: 30, grit: [1.2, 100, 700, 35], drop: 0 },
+    wood:    { base: 330, modes: [1, 2.572, 4.644, 6.984], dull: 0.35, hush: 95, grit: [0.25, 500, 2600, 5], drop: 0 },
+    bone:    { base: 750, modes: [1, 2.572, 4.644], dull: 0.2, hush: 45, grit: [0.3, 1200, 4500, 4], drop: 0 },
+    stone:   { base: 1450, modes: [1, 1.47, 2.09, 2.56, 3.4], dull: 0.06, hush: 28, grit: [1.1, 1500, 8500, 16], drop: 0, thump: 0.45 },
+    clay:    { base: 620, modes: [1, 1.47, 2.11, 2.57], dull: 0.15, hush: 32, grit: [0.8, 700, 4200, 22], drop: 0, thump: 0.3 },
+    glass:   { base: 1500, modes: [1, 2.32, 4.25, 6.63, 9.38], dull: 0.05, grit: [0.15, 4000, 12000, 4], drop: 0 },
+    ice:     { base: 1100, modes: [1, 2.32, 4.25, 6.63], dull: 0.08, grit: [0.6, 2500, 9000, 12], drop: 0 },
+    steel:   { base: 620, modes: [1, 2.756, 5.423, 8.988, 13.448], dull: 0.05, grit: [0.15, 2500, 9000, 4], drop: 0 },
+    bronze:  { base: 430, modes: [1, 1.794, 2.52, 2.991, 3.786, 4.569, 6.076], dull: 0.08, grit: [0.1, 2000, 7000, 4], drop: 0 },
+    gold:    { base: 380, modes: [1, 2.756, 5.423], dull: 0.3, grit: [0.15, 1000, 4000, 4], drop: 0 }
+  };
+
+  /* One hit on a part as samples. Bigger parts are lower and ring longer. */
+  function hit(part, sr, gainDb = -3) {
+    const id = VOICE[part.material] ? part.material : 'wood', m = MATERIALS[id], v = VOICE[id], big = Math.max(0.05, body(part).size) / 0.3;
+    const f0 = Math.max(38, v.base / Math.sqrt(big)), t0 = (v.hush ? v.hush / 1000 : m.ring) / 2.303 * Math.sqrt(big), two = 2 * Math.PI;
+    const modes = v.modes.map((r, i) => { const f = f0 * r; return { f, a: 1 / (1 + i * 0.55) / (1 + (f * v.dull / 1000) ** 2), t: t0 / r }; }).filter(q => q.f < sr * 0.45);
+    if (v.thump) modes.push({ f: Math.max(38, 130 / Math.sqrt(big)), a: v.thump, t: 0.018 * Math.sqrt(big) });
+    const [gl, lo, hi, ms] = v.grit, gt = ms / 2303 * Math.sqrt(Math.max(1, big)), shift = Math.sqrt(Math.max(1, big)), kl = 1 - Math.exp(-two * hi / shift / sr), kh = 1 - Math.exp(-two * lo / shift / sr);
+    const T = Math.min(3, Math.max(0.09, 7 * Math.max(gt, ...modes.map(q => q.t)))), n = Math.ceil(T * sr), x = new Float32Array(n), rise = 0.0004 + v.dull / 2000; let seed = 1337, a = 0, a2 = 0, b = 0, peak = 0, noise = 0;
+    const g = new Float32Array(n); for (let i = 0; i < n; i++) { seed = (seed * 16807) % 2147483647; a += kl * (seed / 1073741823.5 - 1 - a); a2 += kl * (a - a2); b += kh * (a2 - b); g[i] = (a2 - b) * Math.exp(-i / sr / gt); noise = Math.max(noise, Math.abs(g[i])); }
+    for (let i = 0; i < n; i++) { const t = i / sr; let s = 0; for (const q of modes) s += q.a * Math.sin(two * q.f * (t + v.drop * 0.02 * (1 - Math.exp(-t / 0.02)))) * Math.exp(-t / q.t); s += g[i] / (noise || 1) * gl; x[i] = s * (t < rise ? 0.5 - 0.5 * Math.cos(Math.PI * t / rise) : 1) * Math.min(1, (n - 1 - i) / (0.008 * sr)); peak = Math.max(peak, Math.abs(x[i])); }
+    const k = 0.85 / (peak || 1) * Math.min(1, 10 ** ((gainDb + 3) / 20)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
+  }
+
+  return { MATERIALS, body, stance, outside, health, stretch, check, hit, of };
 })();
 if (typeof module !== 'undefined') module.exports = GDKRealWorld;

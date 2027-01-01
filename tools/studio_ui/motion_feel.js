@@ -30,16 +30,31 @@ const GDKMotionFeel = (() => {
   const localRot = (w, b) => mm(tr(b.parent && w[b.parent] ? rot(w[b.parent]) : ID), rot(w[b.id]));
   const held = (scene, f, pad) => { const e = scene.events || {}; return (e.multiHits || []).concat([[e.hitStart, e.hitEnd]]).some(h => f >= h[0] - pad && f <= h[0] + (e.hitStop || 0) + pad); };
 
+  // Bones that only move free parts, such as a flame. A bone that also carries the body still counts as body.
+  const freeBones = scene => { const of = p => p.skinBones || [p.bone], body = new Set(scene.parts.filter(p => !p.free).flatMap(of)); return new Set(scene.parts.filter(p => p.free).flatMap(of).filter(b => !body.has(b))); };
+
+  /* Frames where a string, spring or trigger lets go: something beside a hand leaves from rest at over four times the speed
+     of every hand near it. A thrown thing leaves at the speed of the hand, so a throw is still judged as a swing. */
+  function releases(scene, worlds) {
+    const F = scene.totalFrames, fps = scene.fps, hand = scene.bones.filter(b => /(^|_)(hand|paw|claw|fist)(_|$)/i.test(b.id)), out = []; if (!hand.length || F < 3) return out;
+    const ys = Object.values(scene.rest()).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), v = (id, f) => len(sub(at(worlds[f][id]), at(worlds[f-1][id]))) * fps, snap = Math.max(1, Math.round(fps * 0.05)), hands = new Set(hand.map(h => h.id));
+    for (const p of new Set(scene.parts.flatMap(p => p.skinned ? [] : [p.bone]))) { if (!worlds[0][p] || hands.has(p)) continue;
+      for (let f = 2; f + snap <= F; f++) { const top = v(p, f + snap); if (top < size * 4 || v(p, f - 1) > top * 0.05) continue;
+        const near = hand.filter(h => len(sub(at(worlds[f-1][h.id]), at(worlds[f-1][p]))) < size * 0.5); if (!near.length) continue;
+        let quick = 0; for (const h of near) for (let g = f - 1; g <= Math.min(F, f + snap); g++) quick = Math.max(quick, v(h.id, g)); if (quick * 4 < top) { if (!out.some(x => Math.abs(x - f) <= snap)) out.push(f); break; } } }
+    return out;
+  }
+
   /* The action: the quickest hand, head, paw or weapon, the chain that drives it, and when each joint is fastest. */
   function action(scene, worlds) {
     const F = scene.totalFrames, by = {}, kids = new Set(); scene.bones.forEach(b => { by[b.id] = b; if (b.parent) kids.add(b.parent); });
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), fps = scene.fps;
-    const used = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
+    const used = freeBones(scene), fine = /(^|_)(thumb|index|middle|ring|little|toe|big|second|fourth|pinky|finger)(_|\d|$)/i, pinned = new Set(scene.pinned || []);
     const up = id => { const c = []; for (let b = by[id]; b && !c.includes(b); b = by[b.parent]) c.unshift(b); return c; };
-    const found = [];
+    const found = [], off = releases(scene, worlds), loose = f => off.some(x => f >= x - 2 && f <= x + fps * 0.5); // the recoil after a release is not a swing
     for (const b of scene.bones) { if (isLoose(b) || fine.test(b.id) || used.has(b.id) || /turret|wheel|recoil|piston/i.test(b.id)) continue; const c = up(b.id); if (c.length < 3 || c.some(x => pinned.has(x.id) || isLoose(x))) continue; let best = null;
       // Speed against the top of its own chain, so a thrown or parked prop is not mistaken for a swing.
-      for (let f = 1; f <= F; f++) { const v = len(sub(sub(at(worlds[f][b.id]), at(worlds[f-1][b.id])), sub(at(worlds[f][c[0].id]), at(worlds[f-1][c[0].id])))) * fps / size; if (!best || v > best.v * 1.02) best = { v, f, id: b.id, c }; } if (best) found.push(best); }
+      for (let f = 1; f <= F; f++) { if (loose(f)) continue; const v = len(sub(sub(at(worlds[f][b.id]), at(worlds[f-1][b.id])), sub(at(worlds[f][c[0].id]), at(worlds[f-1][c[0].id])))) * fps / size; if (!best || v > best.v * 1.02) best = { v, f, id: b.id, c }; } if (best) found.push(best); }
     if (!found.length) return null; found.sort((a, b) => b.v - a.v);
     // The quickest tip with a real chain behind it. An arrow in flight is quicker than the arm, but only the arm has joints.
     const one = best => { const span = Math.max(2, Math.round(fps * 0.3)), lo = Math.max(0, best.f - span), hi = Math.min(F, best.f + span), joints = [], step = Math.min(0.5, 30 / fps), ws = []; for (let f = lo; f <= hi + 1e-6; f += step) ws.push([f, scene.world(f)]);
@@ -53,20 +68,22 @@ const GDKMotionFeel = (() => {
 
   // Each character or machine in the scene is judged by its own swing.
   function actors(scene) { const by = {}, sets = {}; scene.bones.forEach(b => by[b.id] = b); for (const b of scene.bones) { let t = b; while (by[t.parent]) t = by[t.parent]; (sets[t.id] = sets[t.id] || []).push(b); } return Object.values(sets).filter(x => x.length > 2).map(bones => ({ ...scene, bones })); }
+  const steady = s => { const e = s.events || {}; return !!(e.loop && e.inPlace && e.groundSpeed); }; // a gait has no one strike for the hips to lead
   const stiffSwing = a => a && a.joints.length >= 3 && a.speed > 1.2 && a.lead < 0.012;
 
   function check(scene, worlds, report) {
     const F = scene.totalFrames, fps = scene.fps, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''); if (F < 3) return null;
-    const solid = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
-    if (act) { // spread of the peaks, measured and not guessed from the keys
+    const solid = freeBones(scene), off = releases(scene, worlds), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
+    if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
     if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
-      for (const b of scene.bones) { if (solid.has(b.id)) continue; const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
+      for (const b of scene.bones) { if (solid.has(b.id) || /(^|_)(eye|eyeball|pupil)(_|\d|$)/i.test(b.id)) continue; /* eyes do jump and stop dead */ const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
         for (let f = 2; f < F; f++) if (s[f] > 8 * fps && s[f] > 300 && s[f] > 4 * Math.max(s[f-1], s[f+1]) && !held(scene, f, 1)) cut.set(f, [...(cut.get(f) || []), b.id]);
-        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05))) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
+        // Slow at one moment is also the turning point of an overshoot, so a dead stop has to stay still for a fifth of a second.
+        const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && Math.max(...s.slice(f + soon, f + soon + Math.ceil(fps * 0.2))) < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05)) && !off.some(x => f >= x && f <= x + fps * 0.08)) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
-      if (d) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
+      if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
     const stiff = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
       for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1) stiff.push(b.id); }
     if (stiff.length) report('WARN', 'no_inertia', `${list(stiff)} ${stiff.length > 1 ? 'are' : 'is'} stuck rigid to a body that turns. Loose parts should drag behind and settle. Use Weight & Flow.`, 0);
@@ -127,9 +144,9 @@ const GDKMotionFeel = (() => {
   /* Keys of a loose bone as they were before the last bake, so a second press starts from the same motion.
      Keys that were edited since then count as new motion. */
   const mark = (kf, id) => { let h = 7; const t = JSON.stringify(keysOf(kf, id).map(k => [k, kf[k][id]])); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-  function unbake(bones, keyframes) {
-    const out = copy(keyframes); for (const b of bones) if (b.looseBase && b.looseBase.mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b.looseBase.keys) put(out, k, b.id, p); } return prune(out); }
-  function remember(bones, before, after, ids) { for (const b of bones) if (ids.includes(b.id)) b.looseBase = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
+  function unbake(bones, keyframes, slot = 'looseBase') {
+    const out = copy(keyframes); for (const b of bones) if (b[slot] && b[slot].mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b[slot].keys) put(out, k, b.id, p); } return prune(out); }
+  function remember(bones, before, after, ids, slot = 'looseBase') { for (const b of bones) if (ids.includes(b.id)) b[slot] = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
 
   /* Blend: carries the pose and speed from before the cut into the next clip and lets the difference fade out. */
   function blend(scene, cut, frames) {
@@ -145,6 +162,6 @@ const GDKMotionFeel = (() => {
       moved.push(b.id); }
     return { keyframes: prune(out), moved, jump };
   }
-  return { isLoose, action, check, lead, drag, blend, unbake, remember };
+  return { releases, isLoose, euler, action, check, lead, drag, blend, unbake, remember };
 })();
 if (typeof module !== 'undefined') module.exports = GDKMotionFeel;

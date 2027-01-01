@@ -7,6 +7,7 @@ const GDKSceneChecks = (() => {
   'use strict';
   const Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js');
   const Feel = typeof GDKMotionFeel !== 'undefined' ? GDKMotionFeel : require('./motion_feel.js');
+  const Shape = typeof GDKShape !== 'undefined' ? GDKShape : require('./shape.js');
   const DEG = 180 / Math.PI;
   const ID = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
   const len = a => Math.hypot(a[0], a[1], a[2]);
@@ -75,7 +76,12 @@ const GDKSceneChecks = (() => {
       for (let z=Math.floor((Math.min(t[0][2],t[1][2],t[2][2])-o[2])/c); z<=Math.floor((Math.max(t[0][2],t[1][2],t[2][2])-o[2])/c); z++) { const key=y*1024+z; let l=g.get(key); if(!l) g.set(key,l=[]); l.push(n); } });
     return s.cols = g;
   }
+  // Separate cards, such as grass or leaves, enclose nothing, yet a point between two of them has an odd number of crossings on both sides.
+  function cards(idx, pos) { const at = new Map(), id = [], n = new Map(); for (let i = 0; i < pos.length; i += 3) { const k = [0,1,2].map(j => Math.round(pos[i+j] * 1e5)).join(); if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+    for (let i = 0; i < idx.length; i += 3) for (const [a, b] of [[0,1],[1,2],[2,0]]) { const x = id[idx[i+a]], y = id[idx[i+b]]; if (x === y) continue; const k = x < y ? x + '_' + y : y + '_' + x; n.set(k, (n.get(k) || 0) + 1); }
+    let open = 0; for (const v of n.values()) if (v === 1) open++; return n.size > 0 && open > n.size / 2; }
   function inside(s, p) { // odd crossings both ways along x, so open cloth never counts as solid
+    if (s.cards) return false;
     for (let k=0;k<3;k++) if (p[k] <= s.mn[k] || p[k] >= s.mx[k]) return false;
     const c = s.size / 24, y = p[1] + s.size * 1.37e-6, z = p[2] + s.size * 2.11e-6, l = columns(s).get(Math.floor((y-s.mn[1])/c)*1024 + Math.floor((z-s.mn[2])/c)); if (!l) return false;
     let f = 0, b = 0;
@@ -130,7 +136,7 @@ const GDKSceneChecks = (() => {
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]);
     const unit = Math.max(0.02, opts.height || (ys.length > 1 ? Math.max(...ys) - Math.min(...ys, 0) : 0) || 1); // scales every tolerance
     const parts = scene.parts.filter(p => p.idx.length >= 3);
-    for (const p of parts) if (!p.skinned) p.shape = shape(p.pos, p.idx, unit);
+    for (const p of parts) if (!p.skinned) { p.shape = shape(p.pos, p.idx, unit); p.shape.cards = cards(p.idx, p.pos); }
     const worlds = []; for (let f = 0; f <= F; f++) worlds.push(scene.world(f));
 
     motion(scene, add, by, rest, worlds, F);
@@ -229,13 +235,10 @@ const GDKSceneChecks = (() => {
       for (let f = 1; f <= F; f++) { const m = worlds[f][id], s = Math.hypot(m[12]-o[12], m[14]-o[14]); if (s > d) { d = s; at = f; } }
       if (d > 0.01) add('WARN', 'pinned_foot_slides', `${id} is pinned but slides ${cm(d)} by F${at}. The leg cannot reach; bring the hips closer.`, at); }
 
-    // Left and right limbs should match; human arms are compared with common body measurements as a note only.
+    // Left and right limbs should match; shape.js compares human sizes, as a note only, and looks for lumps in skin.
     const odd = []; for (const b of bones) if (/_L$/.test(b.id)) { const o = by[b.id.slice(0, -1) + 'R'], l = len(b.rest), r = o ? len(o.rest) : l; if (Math.abs(l - r) > 0.03 * Math.max(l, r) && Math.max(l, r) > 0.02) odd.push(b.id.slice(0, -2)); }
     if (odd.length) add('NOTE', 'uneven_limbs', `Left and right lengths differ: ${list(odd)}.`);
-    if (['forearm_L', 'hand_L', 'shin_L', 'foot_L', 'head'].every(id => by[id]) && !has(/hock|fetlock|cannon|paw_|metatarsal/i)) {
-      const H = rest.head[13] + (by.head.len || 0), up = len(by.forearm_L.rest) / H, fo = len(by.hand_L.rest) / H;
-      if (H > 0 && (Math.abs(up / 0.186 - 1) > 0.15 || Math.abs(fo / 0.146 - 1) > 0.15)) add('NOTE', 'arm_proportion', `Upper arm is ${(up*100).toFixed(1)}% of body height and forearm ${(fo*100).toFixed(1)}%. An average adult is near 18.6% and 14.6%. Fine if the style wants it.`);
-    }
+    Shape.check(scene, rest, add, ['forearm_L', 'hand_L', 'shin_L', 'foot_L', 'head'].every(id => by[id]) && !has(/hock|fetlock|cannon|paw_|metatarsal/i));
   }
 
   function cues(scene, add, by, F) {

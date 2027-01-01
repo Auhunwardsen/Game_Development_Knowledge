@@ -33,6 +33,8 @@ const cases = k => ({
   sound_prop: [scene(k, two, chest), [], ['loose_part', 'clipping', 'below_ground']],
   loose_lid: [scene(k, two, [chest[0], ['Lid','lid',[0,0.5,0,1,0.12,1]]]), ['loose_part']],
   loose_but_free: [scene(k, two, [chest[0], ['Arrow','lid',[0,0.5,0,1,0.12,1], true]]), [], ['loose_part']],
+  grass_cards: [(() => { const s = scene(k, two, [chest[0], ['Chip','lid',[1.8,-0.9,0,0.1,0.1,0.1]]], () => [0,0,0], { world: f => { const w = scene(k, two, chest).world(f); w.lid[13] += k * (1 - f / 20); return w; } });
+    const q = x => [x,0,-1, x,0,1, x,0.9,1, x,0.9,-1].map(v => v * k); s.parts.push({ id: 'grass', name: 'Grass', bone: '', group: 'world', free: false, skinned: false, pos: new Float32Array([...q(1.2), ...q(1.8)]), idx: [0,1,2, 0,2,3, 4,5,6, 4,6,7] }); return s; })(), [], ['clipping']],
   sinks: [scene(k, two, chest, () => [0,0,0], { world: f => { const s = scene(k, two, chest).world(f); for (const b in s) s[b][13] -= 0.3 * k * f / 20; return s; } }), ['below_ground']],
   sound_arm: [scene(k, arm, armParts, turn('forearm_L', 1, -60)), [], ['loose_part', 'joint_backward', 'joint_sideways', 'joint_overfold', 'twist_not_bend']],
   arm_backward: [scene(k, arm, armParts, turn('forearm_L', 1, 60)), ['joint_backward']],
@@ -50,6 +52,18 @@ const cases = k => ({
     const s = scene(k, links, bits, (id, f) => { const e = pose(f)[id]; return [e.rx, e.ry, e.rz]; }, { totalFrames: 60, keyframes: kf }); s.bones.forEach(b => { b.loose = b.id === 'charm'; }); s.pose = pose; return s; };
   const swing = ry => Object.fromEntries(['low','mid','tip'].map(n => [n, { rx: 0, ry, rz: 0 }])), same = { 0: swing(0), 20: swing(-20), 30: swing(40), 60: swing(0) };
   const codes = async s => (await C.run(s)).issues.map(i => i.code), say = (name, ok) => out.push({ name, missed: ok ? [] : ['failed'], wrong: [] });
+  // Two joints snap open: one scene stops dead, the other swings a little past and comes back.
+  const snap = settle => scene(1, [['base',null,[0,1,0]], ['a','base',[0.3,0,0]], ['b','a',[0.3,0,0]]], [['A','a',[0,0,0,0.3,0.1,0.1]], ['B','b',[0,0,0,0.3,0.1,0.1]]], (id, f) => { if (id === 'base') return [0,0,0]; const t = f - 20; return [0, t <= 0 ? 0 : t < 4 ? 15 * t : 60 + (settle ? 6 * Math.sin((t - 4) * Math.PI / 8) * Math.exp(-(t - 4) / 40) : 0), 0]; }, { fps: 120, totalFrames: 80 });
+  say('a dead stop is caught', (await C.run(snap(false))).issues.some(i => i.code === 'no_settle')); say('an overshoot is not called a dead stop', !(await C.run(snap(true))).issues.some(i => i.code === 'no_settle'));
+  // A bow: the hand lets go at frame 20 and only twitches, the arrow leaves and the bow limb snaps to a stop. Thrown, the arrow moves with the hand.
+  const shot = thrown => { const s = make(1, same), w = s.world, arm = (id, f) => pose(f)[id], pose = f => swing(f < 20 ? 0 : Math.min(thrown ? 40 : 3, (f - 20) * (thrown ? 10 : 0.5)));
+    s.bones = [['base',null,[0,1,0]], ['low','base',[0.3,0,0]], ['mid','low',[0.3,0,0]], ['hand_R','mid',[0.3,0,0]], ['arrow',null,[0,0,0]]].map(([id,parent,rest]) => ({ id, parent, rest, len: 0.3 }));
+    const body = scene(1, [['base',null,[0,1,0]], ['low','base',[0.3,0,0]], ['mid','low',[0.3,0,0]], ['hand_R','mid',[0.3,0,0]]], [['A','low',[0,0,0,0.3,0.1,0.1]], ['B','mid',[0,0,0,0.3,0.1,0.1]], ['C','hand_R',[0,0,0,0.1,0.1,0.1]]], (id, f) => id === 'base' ? [0,0,0] : [0, arm({ low:'low', mid:'mid', hand_R:'tip' }[id], f).ry, 0], { totalFrames: 60 });
+    const at0 = body.world(0).hand_R, arrow = f => { const m = at0.slice(), h = body.world(Math.min(f, 24)).hand_R; if (thrown) { m[12] = h[12]; m[13] = h[13]; m[14] = h[14]; } else m[12] += Math.max(0, f - 20); return m; }, both = f => ({ ...body.world(f), arrow: arrow(f) });
+    return { ...body, bones: body.bones.concat([{ id: 'arrow', parent: null, rest: [0.9,1,0], len: 0.3 }]), rest: () => ({ ...body.rest(), arrow: at0 }), world: both, parts: body.parts.concat([{ ...body.parts[2], id: 'arrow', name: 'Arrow', bone: 'arrow', free: true }]) }; };
+  const loosed = shot(false), thrown = shot(true), W = s => Array.from({ length: s.totalFrames + 1 }, (_, f) => s.world(f));
+  say('a string letting go is a release', M.releases(loosed, W(loosed)).length === 1); say('a throw is not a release', M.releases(thrown, W(thrown)).length === 0);
+  say('a release is not a swing', !(await codes(loosed)).includes('no_momentum')); say('a stiff throw still is', (await codes(thrown)).includes('no_momentum'));
   for (const k of [0.05, 1, 12]) { const s = make(k, same), a = await codes(s); say('same-moment swing is caught x' + k, a.includes('no_momentum')); say('rigid charm is caught x' + k, a.includes('no_inertia'));
     const l = M.lead(s, 0.08), l2 = make(k, l.keyframes), d = M.drag(l2, 0.8), b = await codes(make(k, d.keyframes)); say('tools cure both x' + k, !b.includes('no_momentum') && !b.includes('no_inertia')); say('the tip keeps its frames x' + k, l.keyframes[30].tip.ry === 40);
     say('a second press adds nothing x' + k, M.lead(l2, 0.08).moved.length === 0); say('loose part stays finite x' + k, Object.values(d.keyframes).every(p => !p.charm || [p.charm.rx, p.charm.ry, p.charm.rz].every(v => Number.isFinite(v) && Math.abs(v) < 400))); }
@@ -63,7 +77,9 @@ const cases = k => ({
   const fall = g => (w, f) => { const t = f / 60; w.hand_R = w.hand_R.slice(); w.hand_R[13] = 3 - g * t * t / 2; return w; }; say('a part that floats down is caught', (await codes(prop('stone', { free: true }, { world: fall(3) }))).includes('wrong_fall')); say('real gravity passes', !(await codes(prop('stone', { free: true }, { world: fall(9.81) }))).includes('wrong_fall'));
   const lean = v => (w, f) => { const k = Math.min(1, f / 15) * v; w.hand_R = w.hand_R.slice(); w.hand_R[12] += k; return w; }; say('weight outside the feet is caught', (await codes(prop('gold', {}, { world: lean(1.2) }))).includes('off_balance')); say('standing still passes', !(await codes(prop('wood'))).includes('off_balance'));
   const inside = prop('wood'); inside.parts[1].idx = inside.parts[1].idx.slice(); [inside.parts[1].idx[0], inside.parts[1].idx[1]] = [inside.parts[1].idx[1], inside.parts[1].idx[0]]; say('a flipped face is caught', (await codes(inside)).includes('mesh_faces')); say('a sound box passes', !(await codes(prop('wood'))).some(c => /^mesh/.test(c)));
-  say('a bigger bell is lower and rings longer', (() => { const a = R.sound({ ...box(0,0,0,0.1,0.1,0.1), material: 'bronze' }), b = R.sound({ ...box(0,0,0,1,1,1), material: 'bronze' }); return b.bodyHz < a.bodyHz && b.decayMs > a.decayMs; })());
+  const voice = (m, d = 0.3) => { const x = R.hit({ ...box(0,0,0,d,d,d), material: m }, 48000).samples; let e = 0, h = 0, top = 0, end = 0; for (let i = 1; i < x.length; i++) { e += x[i] ** 2; h += (x[i] - x[i-1]) ** 2; top = Math.max(top, Math.abs(x[i])); } x.forEach((v, i) => { if (Math.abs(v) > top / 10) end = i; }); return { hz: Math.sqrt(h / e) * 48000 / 2 / Math.PI, ms: end / 48, top, last: Math.abs(x.at(-1)) }; };
+  const [fl, wo, st, me] = ['flesh', 'wood', 'stone', 'steel'].map(m => voice(m)); say('flesh, wood and stone are each twice as bright as the last', wo.hz > fl.hz * 2 && st.hz > wo.hz * 2); say('steel rings on, the others die', me.ms > 3 * Math.max(fl.ms, wo.ms, st.ms)); say('every hit is under the peak limit and ends without a click', Object.keys(R.MATERIALS).every(m => { const q = voice(m); return q.top <= 0.88 && q.last < 0.001; }));
+  say('a bigger bell is lower and rings longer', voice('bronze', 1).hz < voice('bronze', 0.1).hz && voice('bronze', 1).ms > voice('bronze', 0.1).ms);
   const gap = scene(1, two, [chest[0], ['Lid','lid',[0,0.13,0,1,0.12,1]]]), mv = C.attachMoves(gap);
   out.push({ name: 'auto-fix closes a small gap', missed: mv.p1 && mv.p1[1] < -0.06 && mv.p1[1] > -0.2 ? [] : ['attach ' + JSON.stringify(mv)], wrong: [] });
   console.log(JSON.stringify(out)); })();
@@ -91,13 +107,37 @@ class TabContract(unittest.TestCase):
         ui = ROOT / "tools/studio_ui"
         words = json.loads((ui / "words.json").read_text(encoding="utf-8"))
         tabs = json.loads((ui / "tab_contract.json").read_text(encoding="utf-8"))["tabs"]
-        code = "".join((ui / n).read_text(encoding="utf-8") for n in ("scene_checks.js", "motion_feel.js", "real_world.js"))
+        code = "".join((ui / n).read_text(encoding="utf-8") for n in ("scene_checks.js", "motion_feel.js", "real_world.js", "shape.js"))
         self.assertEqual(set(tabs), {t for w in words for t in w["tabs"]})
         for w in words:
             with self.subTest(w["word"]):
                 self.assertLessEqual(len(w["means"].split()), 22)
                 for name in re.findall(r"\b[a-z]+_[a-z_]+\b", w["where"]):
                     self.assertIn(f"'{name}'", code)
+
+
+SHAPE = r"""
+const S = require(process.argv[1]), out = {};
+// A finger of three bones inside one skin. bump: height of the lump as a share of the finger's radius.
+function finger(k, bump, where) {
+  const R = 0.009 * k, L = 0.04 * k, bones = [['root', null, [0,1,0]], ['hand', 'root', [0,0,0]], ['f1', 'hand', [L,0,0]], ['f2', 'f1', [L,0,0]], ['f3', 'f2', [L,0,0]], ['f4', 'f3', [L,0,0]]].map(([id, parent, rest]) => ({ id, parent, rest }));
+  const rest = {}, by = {}; for (const b of bones) { by[b.id] = b; const p = b.parent ? rest[b.parent] : Array(16).fill(0), m = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; for (let i = 0; i < 3; i++) m[12+i] = (p[12+i] || 0) + b.rest[i]; rest[b.id] = m; }
+  const pos = [], idx = [], n = 160, m = 24; for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const x = 5 * L * i / n, a = j / m * 2 * Math.PI, r = R * (1 + bump * Math.max(0, Math.cos(a)) * Math.exp(-(((x - where * L) / (0.6 * R)) ** 2))); pos.push(x, r * Math.cos(a), r * Math.sin(a)); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i*m+j, b = i*m+(j+1)%m; idx.push(a, b, a+m, b, b+m, a+m); }
+  const said = []; S.check({ bones, parts: [{ id: 'p', name: 'Skin', bone: 'hand', skinned: true, pos: new Float32Array(pos), idx }] }, rest, (t, code) => said.push(code), false); return said; }
+for (const k of [0.1, 1, 40]) { out['smooth ' + k] = finger(k, 0, 2); out['gentle ' + k] = finger(k, 0.08, 2.5); out['mid bone ' + k] = finger(k, 0.5, 2.5); out['on a joint ' + k] = finger(k, 0.5, 2); }
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class Shape(unittest.TestCase):
+    def test_lumps_are_found_at_any_size_and_smooth_skin_is_left_alone(self):
+        run = subprocess.run([NODE, "-e", SHAPE, str(ROOT / "tools/studio_ui/shape.js")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr[-500:])
+        for name, said in json.loads(run.stdout).items():
+            with self.subTest(name):
+                self.assertEqual(said, ["skin_lump"] if name.startswith(("mid", "on")) else [])
 
 
 if __name__ == "__main__":

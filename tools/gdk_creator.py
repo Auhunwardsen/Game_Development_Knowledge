@@ -453,10 +453,10 @@ def generate_mesh_arrays(obj: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, n
                     b = a + 1
                     c = (k + 1) * 7 + i
                     dd = c + 1
-                    if k < rows - 1:
-                        i_l.append([a, b, dd])
                     if k > 0:
-                        i_l.append([a, dd, c])
+                        i_l.append([a, dd, b])
+                    if k < rows - 1:
+                        i_l.append([a, c, dd])
             pos, uv, idx = np.asarray(p_l, float), np.asarray(u_l, float), np.asarray(i_l, np.int32)
         elif prim == 'bell':
             prof = [
@@ -556,199 +556,8 @@ def _compute_vertex_normals_np(pos: np.ndarray, idx: np.ndarray) -> np.ndarray:
     return nrm / lens
 
 
-def make_biped_28_bones() -> list[dict[str, Any]]:
-    bones = [
-        {'id': 'root',       'parent': None,         'rest': [0.0, 0.0, 0.0],      'len': 0.12},
-        {'id': 'pelvis',     'parent': 'root',       'rest': [0.0, 0.90, 0.0],     'len': 0.14},
-        {'id': 'spine_1',    'parent': 'pelvis',     'rest': [0.0, 0.13, 0.0],     'len': 0.15},
-        {'id': 'spine_2',    'parent': 'spine_1',    'rest': [0.0, 0.15, 0.0],     'len': 0.15},
-        {'id': 'chest',      'parent': 'spine_2',    'rest': [0.0, 0.15, 0.0],     'len': 0.16},
-        {'id': 'neck',       'parent': 'chest',      'rest': [0.0, 0.16, 0.0],     'len': 0.10},
-        {'id': 'head',       'parent': 'neck',       'rest': [0.0, 0.10, 0.0],     'len': 0.22},
-        # Articulated Clavicles prevent shoulder/pauldron collision on overhead swings!
-        {'id': 'clavicle_L', 'parent': 'chest',      'rest': [0.08, 0.12, 0.0],    'len': 0.15},
-        {'id': 'arm_L',      'parent': 'clavicle_L', 'rest': [0.15, 0.0, 0.0],     'len': 0.26},
-        {'id': 'forearm_L',  'parent': 'arm_L',      'rest': [0.26, 0.0, 0.0],     'len': 0.24},
-        {'id': 'hand_L',     'parent': 'forearm_L',  'rest': [0.24, 0.0, 0.0],     'len': 0.10},
-        {'id': 'offhand_L',  'parent': 'hand_L',     'rest': [0.06, 0.0, 0.06],    'len': 0.22},
-        {'id': 'clavicle_R', 'parent': 'chest',      'rest': [-0.08, 0.12, 0.0],   'len': 0.15},
-        {'id': 'arm_R',      'parent': 'clavicle_R', 'rest': [-0.15, 0.0, 0.0],    'len': 0.26},
-        {'id': 'forearm_R',  'parent': 'arm_R',      'rest': [-0.26, 0.0, 0.0],    'len': 0.24},
-        {'id': 'hand_R',     'parent': 'forearm_R',  'rest': [-0.24, 0.0, 0.0],    'len': 0.10},
-        {'id': 'weapon_R',   'parent': 'hand_R',     'rest': [-0.04, 0.0, 0.06],   'len': 0.72},
-        # Secondary Cloth / Scarf / Tasset chains prevent cape & skirt clipping!
-        {'id': 'scarf_1',    'parent': 'neck',       'rest': [0.04, -0.02, -0.14], 'len': 0.20},
-        {'id': 'scarf_2',    'parent': 'scarf_1',    'rest': [0.02, -0.20, -0.05], 'len': 0.20},
-        {'id': 'tasset_F',   'parent': 'pelvis',     'rest': [0.0, -0.04, 0.13],   'len': 0.18},
-        # 4-Joint Legs (Thigh -> Shin -> Foot -> Toe)
-        {'id': 'thigh_L',    'parent': 'pelvis',     'rest': [0.12, -0.04, 0.0],   'len': 0.42},
-        {'id': 'shin_L',     'parent': 'thigh_L',    'rest': [0.0, -0.42, 0.0],    'len': 0.38},
-        {'id': 'foot_L',     'parent': 'shin_L',     'rest': [0.0, -0.38, 0.0],    'len': 0.13},
-        {'id': 'ball_L',     'parent': 'foot_L',     'rest': [0.0, -0.02, 0.06],   'len': 0.08},
-        {'id': 'toe_L',      'parent': 'ball_L',     'rest': [0.0, -0.02, 0.06],   'len': 0.06},
-        {'id': 'thigh_R',    'parent': 'pelvis',     'rest': [-0.12, -0.04, 0.0],  'len': 0.42},
-        {'id': 'shin_R',     'parent': 'thigh_R',    'rest': [0.0, -0.42, 0.0],    'len': 0.38},
-        {'id': 'foot_R',     'parent': 'shin_R',     'rest': [0.0, -0.38, 0.0],    'len': 0.13},
-        {'id': 'ball_R',     'parent': 'foot_R',     'rest': [0.0, -0.02, 0.06],   'len': 0.08},
-        {'id': 'toe_R',      'parent': 'ball_R',     'rest': [0.0, -0.02, 0.06],   'len': 0.06},
-    ]
-    # Articulate every human-like hand: two thumb links and three phalanges
-    # for each finger. The short positive lengths keep the chains editable in
-    # the studio and exportable as ordinary GLTF joints.
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        for digit, count, spread in (('thumb', 2, 0.040), ('index', 3, 0.025), ('middle', 3, 0.008), ('ring', 3, -0.009), ('little', 3, -0.026)):
-            parent = f'hand_{side}'
-            for segment in range(1, count + 1):
-                bone_id = f'{digit}_{segment}_{side}'
-                if digit == 'thumb' and segment == 1:
-                    rest = [sign * 0.018, 0.040, 0.028]
-                elif segment == 1:
-                    rest = [sign * 0.026, spread, 0.018]
-                else:
-                    rest = [sign * (0.024 if segment < count else 0.018), 0.0, 0.0]
-                bones.append({'id': bone_id, 'parent': parent, 'rest': rest, 'len': 0.030 if segment < count else 0.022})
-                parent = bone_id
-        for digit, count, spread in (('big', 2, 0.022), ('second', 3, 0.011), ('middle', 3, 0.0), ('fourth', 3, -0.011), ('little', 2, -0.022)):
-            parent = f'toe_{side}'
-            for segment in range(1, count + 1):
-                bone_id = f'toe_{digit}_{segment}_{side}'
-                rest = [sign * spread, 0.0, 0.030 if segment == 1 else 0.024]
-                bones.append({'id': bone_id, 'parent': parent, 'rest': rest, 'len': 0.024 if segment < count else 0.018})
-                parent = bone_id
-    return bones
-
-
-def make_caster_28_bones() -> list[dict[str, Any]]:
-    b = [dict(x, rest=list(x['rest'])) for x in make_biped_28_bones()]
-    # Replace scarf/tasset with split 3-panel bell-skirt bones + hanging censer pendulum bone!
-    out = [x for x in b if x['id'] not in ('scarf_1', 'scarf_2', 'tasset_F')]
-    out.extend([
-        {'id': 'skirt_F',   'parent': 'pelvis',   'rest': [0.0, -0.05, 0.11],   'len': 0.38},
-        {'id': 'skirt_B',   'parent': 'pelvis',   'rest': [0.0, -0.05, -0.11],  'len': 0.38},
-        {'id': 'sash_1',    'parent': 'spine_1',  'rest': [0.21, -0.02, 0.0],  'len': 0.24},
-        {'id': 'censer_1',  'parent': 'weapon_R', 'rest': [0.0, 0.96, 0.16],    'len': 0.22},
-    ])
-    return out
-
-
-def make_quadruped_27_bones() -> list[dict[str, Any]]:
-    bones = [
-        {'id': 'root',        'parent': None,        'rest': [0.0, 0.0, 0.0],       'len': 0.12},
-        {'id': 'pelvis',      'parent': 'root',      'rest': [0.0, 0.68, -0.36],    'len': 0.20},
-        {'id': 'spine_1',     'parent': 'pelvis',    'rest': [0.0, 0.02, 0.24],     'len': 0.22},
-        {'id': 'spine_2',     'parent': 'spine_1',   'rest': [0.0, 0.02, 0.22],     'len': 0.22},
-        {'id': 'chest',       'parent': 'spine_2',   'rest': [0.0, 0.03, 0.22],     'len': 0.22},
-        {'id': 'neck',        'parent': 'chest',     'rest': [0.0, 0.14, 0.16],     'len': 0.18},
-        {'id': 'head',        'parent': 'neck',      'rest': [0.0, 0.12, 0.14],     'len': 0.22},
-        {'id': 'jaw',         'parent': 'head',      'rest': [0.0, -0.05, 0.08],    'len': 0.16},
-        {'id': 'ear_L',       'parent': 'head',      'rest': [0.08, 0.12, -0.02],   'len': 0.14},
-        {'id': 'ear_R',       'parent': 'head',      'rest': [-0.08, 0.12, -0.02],  'len': 0.14},
-        # 3-Bone S-Curve Tail
-        {'id': 'tail_1',      'parent': 'pelvis',    'rest': [0.0, 0.05, -0.14],    'len': 0.22},
-        {'id': 'tail_2',      'parent': 'tail_1',    'rest': [0.0, -0.04, -0.20],   'len': 0.22},
-        {'id': 'tail_3',      'parent': 'tail_2',    'rest': [0.0, -0.02, -0.20],   'len': 0.18},
-        # Scapula + Forelimbs
-        {'id': 'scapula_L',   'parent': 'chest',     'rest': [0.14, 0.02, 0.04],    'len': 0.14},
-        {'id': 'arm_L',       'parent': 'scapula_L', 'rest': [0.02, -0.12, 0.0],    'len': 0.28},
-        {'id': 'forearm_L',   'parent': 'arm_L',     'rest': [0.0, -0.28, 0.02],    'len': 0.26},
-        {'id': 'hand_L',      'parent': 'forearm_L', 'rest': [0.0, -0.25, 0.04],    'len': 0.10},
-        {'id': 'scapula_R',   'parent': 'chest',     'rest': [-0.14, 0.02, 0.04],   'len': 0.14},
-        {'id': 'arm_R',       'parent': 'scapula_R', 'rest': [-0.02, -0.12, 0.0],   'len': 0.28},
-        {'id': 'forearm_R',   'parent': 'arm_R',     'rest': [0.0, -0.28, 0.02],    'len': 0.26},
-        {'id': 'hand_R',      'parent': 'forearm_R', 'rest': [0.0, -0.25, 0.04],    'len': 0.10},
-        # Digitigrade Hindlimbs (Thigh -> Shin -> Hock/Foot)
-        {'id': 'thigh_L',     'parent': 'pelvis',    'rest': [0.14, -0.04, 0.0],    'len': 0.30},
-        {'id': 'shin_L',      'parent': 'thigh_L',   'rest': [0.0, -0.30, 0.0],     'len': 0.28},
-        {'id': 'foot_L',      'parent': 'shin_L',    'rest': [0.0, -0.28, 0.0],     'len': 0.14},
-        {'id': 'thigh_R',     'parent': 'pelvis',    'rest': [-0.14, -0.04, 0.0],   'len': 0.30},
-        {'id': 'shin_R',      'parent': 'thigh_R',   'rest': [0.0, -0.30, 0.0],     'len': 0.28},
-        {'id': 'foot_R',      'parent': 'shin_R',    'rest': [0.0, -0.28, 0.0],     'len': 0.14},
-    ]
-    # Wolf/animal paws: four two-joint load-bearing digits on each paw.
-    for limb, sign in (('hand_L',1.0),('hand_R',-1.0),('foot_L',1.0),('foot_R',-1.0)):
-        for digit in range(1,5):
-            parent = limb
-            for segment in range(1,3):
-                bone_id = f'paw_{digit}_{segment}_{limb}'
-                bones.append({'id':bone_id,'parent':parent,'rest':[sign*0.018,0.0,0.026 if segment==1 else 0.022],'len':0.026 if segment==1 else 0.022})
-                parent = bone_id
-        if limb.startswith('hand_'):
-            bones.append({'id':f'dewclaw_1_{limb}','parent':limb,'rest':[sign*0.045,0.018,0.01],'len':0.022})
-    return bones
-
-
-def make_winged_drake_30_bones() -> list[dict[str, Any]]:
-    bones = [
-        {'id': 'root',       'parent': None,         'rest': [0.0, 0.0, 0.0],      'len': 0.12},
-        {'id': 'pelvis',     'parent': 'root',       'rest': [0.0, 0.96, -0.18],   'len': 0.20},
-        {'id': 'spine_1',    'parent': 'pelvis',     'rest': [0.0, 0.14, 0.16],    'len': 0.22},
-        {'id': 'chest',      'parent': 'spine_1',    'rest': [0.0, 0.16, 0.18],    'len': 0.24},
-        {'id': 'neck_1',     'parent': 'chest',      'rest': [0.0, 0.18, 0.14],    'len': 0.20},
-        {'id': 'neck_2',     'parent': 'neck_1',    'rest': [0.0, 0.18, 0.12],    'len': 0.18},
-        {'id': 'head',       'parent': 'neck_2',     'rest': [0.0, 0.14, 0.14],    'len': 0.24},
-        {'id': 'jaw',        'parent': 'head',       'rest': [0.0, -0.06, 0.10],   'len': 0.18},
-        # Dual 4-Joint Folding Wings (mounted high dorsally so they clear legs & tail!)
-        {'id': 'wing_sh_L',  'parent': 'chest',      'rest': [0.18, 0.16, -0.04],  'len': 0.36},
-        {'id': 'wing_elb_L', 'parent': 'wing_sh_L',  'rest': [0.36, 0.14, -0.06],  'len': 0.44},
-        {'id': 'wing_wr_L',  'parent': 'wing_elb_L', 'rest': [0.42, -0.06, -0.08], 'len': 0.46},
-        {'id': 'wing_tip_L', 'parent': 'wing_wr_L',  'rest': [0.40, -0.16, -0.10], 'len': 0.32},
-        {'id': 'wing_sh_R',  'parent': 'chest',      'rest': [-0.18, 0.16, -0.04], 'len': 0.36},
-        {'id': 'wing_elb_R', 'parent': 'wing_sh_R',  'rest': [-0.36, 0.14, -0.06], 'len': 0.44},
-        {'id': 'wing_wr_R',  'parent': 'wing_elb_R', 'rest': [-0.42, -0.06, -0.08],'len': 0.46},
-        {'id': 'wing_tip_R', 'parent': 'wing_wr_R',  'rest': [-0.40, -0.16, -0.10],'len': 0.32},
-        # Fore-claws
-        {'id': 'arm_L',      'parent': 'chest',      'rest': [0.18, -0.04, 0.14],  'len': 0.24},
-        {'id': 'hand_L',     'parent': 'arm_L',      'rest': [0.12, -0.18, 0.12],  'len': 0.14},
-        {'id': 'arm_R',      'parent': 'chest',      'rest': [-0.18, -0.04, 0.14], 'len': 0.24},
-        {'id': 'hand_R',     'parent': 'arm_R',      'rest': [-0.12, -0.18, 0.12], 'len': 0.14},
-        # 4-Bone Counterbalance Tail
-        {'id': 'tail_1',     'parent': 'pelvis',     'rest': [0.0, -0.04, -0.20],  'len': 0.28},
-        {'id': 'tail_2',     'parent': 'tail_1',     'rest': [0.0, -0.08, -0.28],  'len': 0.28},
-        {'id': 'tail_3',     'parent': 'tail_2',     'rest': [0.0, -0.06, -0.28],  'len': 0.26},
-        {'id': 'tail_spade', 'parent': 'tail_3',     'rest': [0.0, -0.02, -0.24],  'len': 0.20},
-        # Taloned Hindlegs
-        {'id': 'thigh_L',    'parent': 'pelvis',     'rest': [0.18, -0.06, 0.0],   'len': 0.44},
-        {'id': 'shin_L',     'parent': 'thigh_L',    'rest': [0.0, -0.44, 0.0],    'len': 0.40},
-        {'id': 'foot_L',     'parent': 'shin_L',     'rest': [0.0, -0.40, 0.0],    'len': 0.16},
-        {'id': 'thigh_R',    'parent': 'pelvis',     'rest': [-0.18, -0.06, 0.0],  'len': 0.44},
-        {'id': 'shin_R',     'parent': 'thigh_R',    'rest': [0.0, -0.44, 0.0],    'len': 0.40},
-        {'id': 'foot_R',     'parent': 'shin_R',     'rest': [0.0, -0.40, 0.0],    'len': 0.16},
-    ]
-    for side, sign in (('L',1.0),('R',-1.0)):
-        for limb in (f'hand_{side}', f'foot_{side}'):
-            for digit in range(1,4):
-                parent=limb
-                for segment in range(1,3):
-                    bone_id=f'talon_{digit}_{segment}_{limb}'
-                    bones.append({'id':bone_id,'parent':parent,'rest':[sign*0.018,0.0,0.028 if segment==1 else 0.022],'len':0.028 if segment==1 else 0.022})
-                    parent=bone_id
-    return bones
-
-
-def make_hexapod_mech_26_bones() -> list[dict[str, Any]]:
-    bones = [
-        {'id': 'root',       'parent': None,         'rest': [0.0, 0.0, 0.0],     'len': 0.12},
-        {'id': 'pelvis',     'parent': 'root',       'rest': [0.0, 0.56, 0.0],    'len': 0.20},
-        {'id': 'turret',     'parent': 'pelvis',     'rest': [0.0, 0.18, 0.0],    'len': 0.26},
-        {'id': 'clapper',    'parent': 'turret',     'rest': [0.0, 0.06, 0.0],    'len': 0.22},
-        {'id': 'mandible_L', 'parent': 'pelvis',     'rest': [0.14, -0.02, 0.34], 'len': 0.22},
-        {'id': 'mandible_R', 'parent': 'pelvis',     'rest': [-0.14, -0.02, 0.34],'len': 0.22},
-        {'id': 'weapon_R',   'parent': 'turret',     'rest': [0.0, 0.22, 0.24],   'len': 0.45},
-    ]
-    # 6 Radially separated 3-joint legs (L1/L2/L3 & R1/R2/R3 at Z = +0.26, 0.0, -0.26)
-    z_offsets = [('1', 0.26), ('2', 0.0), ('3', -0.26)]
-    for side, sgn in (('L', 1.0), ('R', -1.0)):
-        for tag, z_off in z_offsets:
-            c_id = f'coxa_{side}{tag}'
-            f_id = f'femur_{side}{tag}'
-            t_id = f'tibia_{side}{tag}'
-            bones.extend([
-                {'id': c_id, 'parent': 'pelvis', 'rest': [0.28 * sgn, 0.0, z_off],      'len': 0.18},
-                {'id': f_id, 'parent': c_id,     'rest': [0.22 * sgn, 0.10, z_off*0.2], 'len': 0.30},
-                {'id': t_id, 'parent': f_id,     'rest': [0.18 * sgn, -0.58, 0.0],      'len': 0.28},
-            ])
-    return bones
-
+# What each starter part is made of and how much of it is solid. The page reads the same list.
+STARTER_MATERIALS = json.loads((Path(__file__).resolve().parent / 'studio_ui' / 'starter_materials.json').read_text(encoding='utf-8'))
 
 
 def mk_part(idx: int, name: str, prim: str, bone: str, pos: list[float], radius: float, height: float,
@@ -756,7 +565,11 @@ def mk_part(idx: int, name: str, prim: str, bone: str, pos: list[float], radius:
             roughness: float = 0.55, metallic: float = 0.20, emissive: float = 0.0,
             taper: float = 0.0, bend: float = 0.0, bevel: float = 0.06, segs: int = 12,
             mirrorX: bool = False, asset_group: str = 'actor_1') -> dict[str, Any]:
+    material, solid = next((m, k) for pattern, m, k in STARTER_MATERIALS if re.search(pattern, name))
+    metallic = max(0.6, metallic) if material in ('steel', 'bronze') else min(0.2, metallic)
     return {
+        'material': material,
+        'solid': solid,
         'id': f'm{idx}',
         'name': name,
         'prim': prim,
@@ -783,773 +596,6 @@ def mk_part(idx: int, name: str, prim: str, bone: str, pos: list[float], radius:
         'metallic': metallic,
         'emissive': emissive,
         'texSlot': -1,
-    }
-
-
-def append_biped_digit_segments(objects: list[dict[str, Any]], bones: list[dict[str, Any]], next_id: int) -> int:
-    """Add a rigid visible segment mesh for every hand/toe phalanx on a biped.
-
-    Each segment is a child of its matching joint, so the current node-rig
-    exporter preserves the articulation without requiring skin weights. The
-    geometry is deliberately small and rounded for the generated blockout.
-    """
-    for bone in bones:
-        bone_id = str(bone.get('id', ''))
-        is_hand = bone_id.startswith(('thumb_', 'index_', 'middle_', 'ring_', 'little_'))
-        is_toe = bone_id.startswith(('toe_big_', 'toe_second_', 'toe_middle_', 'toe_fourth_', 'toe_little_'))
-        if not (is_hand or is_toe):
-            continue
-        length = max(0.012, float(bone.get('len', 0.02)))
-        cross_scale = 0.32 if is_hand else 0.45
-        # Finger links extend across the palm (local X); toe links extend
-        # forward (local Z), which also lets their authored X flex be visible.
-        pos = [length * 0.5, 0.0, 0.0] if is_hand else [0.0, 0.0, length * 0.5]
-        rot = [0.0, 0.0, 90.0] if is_hand else [90.0, 0.0, 0.0]
-        segment = mk_part(
-            next_id, f'DigitSegment_{bone_id}', 'capsule', bone_id, pos,
-            0.02, length, depth=0.04, rot=rot,
-            color='#9AA5B8', roughness=0.72, metallic=0.08, bevel=0.01, segs=8,
-        )
-        # generate_mesh_arrays enforces a 2 cm minimum radius for general
-        # props, so scale the link down while keeping its longitudinal axis.
-        segment['scale'] = [cross_scale, 1.1, cross_scale]
-        objects.append(segment)
-        next_id += 1
-    return next_id
-
-
-def build_archetype_scene(preset: str) -> dict[str, Any]:
-    objs: list[dict[str, Any]] = []
-    n = 1
-    def add(*args, **kwargs):
-        nonlocal n
-        objs.append(mk_part(n, *args, **kwargs))
-        n += 1
-
-    if preset == 'fighter':
-        bones = make_biped_28_bones()
-        # Seamless torso + waist + neck + head + ball-jointed limbs + clavicle pauldrons + articulated scarf + weapon + shield
-        add('PelvisBelt',      'box',      'pelvis',     [0, 0.04, 0],       0.15, 0.16, 0.12, color='#5A3B2A', bevel=0.12)
-        add('FrontTasset',     'box',      'tasset_F',   [0, -0.08, 0.02],   0.09, 0.18, 0.025, color='#9B8648', metallic=0.72)
-        add('LowerTorso',      'capsule',  'spine_1',    [0, 0.10, 0],       0.155, 0.30, color='#1B2540')
-        add('ChestCuirass',    'capsule',  'chest',      [0, 0.06, 0],       0.175, 0.34, color='#1B2540')
-        add('NeckCollar',      'cylinder', 'neck',       [0, 0.05, 0],       0.068, 0.14, color='#4A5570')
-        add('HeadHelm',        'sphere',   'head',       [0, 0.11, 0],       0.125, 0.25, color='#B9BCC6', metallic=0.45)
-        add('CrimsonScarfRing','torus',    'neck',       [0, 0.03, 0.01],    0.112, 0.10, 0.13, color='#C2263A')
-        add('ScarfUpper',      'box',      'scarf_1',    [0, -0.09, -0.02],  0.06, 0.22, 0.022, color='#C2263A')
-        add('ScarfTail',       'box',      'scarf_2',    [0, -0.10, -0.02],  0.05, 0.22, 0.02, taper=-0.45, color='#C2263A')
-        # Clavicle-mounted pauldrons move WITH the shoulders so arms never clip pauldrons!
-        add('Pauldron_L',      'bell',     'clavicle_L', [0.12, 0.03, 0],    0.10, 0.15, rot=[0, 0, -28], color='#4A5570', metallic=0.6)
-        add('Pauldron_R',      'bell',     'clavicle_R', [-0.12, 0.03, 0],   0.10, 0.15, rot=[0, 0, 28],  color='#4A5570', metallic=0.6)
-        add('UpperArm_L',      'capsule',  'arm_L',      [0.13, 0, 0],       0.058, 0.30, rot=[0, 0, 90], color='#1B2540')
-        add('Forearm_L',       'capsule',  'forearm_L',  [0.12, 0, 0],       0.054, 0.27, rot=[0, 0, 90], color='#5A3B2A')
-        add('Hand_L',          'sphere',   'hand_L',     [0.04, 0, 0],       0.052, 0.10, color='#5A3B2A')
-        add('BucklerShield',   'bell',     'offhand_L',  [0.05, 0, 0.06],    0.19, 0.09, rot=[90, 0, 0], color='#9B8648', metallic=0.78)
-        add('UpperArm_R',      'capsule',  'arm_R',      [-0.13, 0, 0],      0.058, 0.30, rot=[0, 0, 90], color='#1B2540')
-        add('Forearm_R',       'capsule',  'forearm_R',  [-0.12, 0, 0],      0.054, 0.27, rot=[0, 0, 90], color='#5A3B2A')
-        add('Hand_R',          'sphere',   'hand_R',     [-0.04, 0, 0],      0.052, 0.10, color='#5A3B2A')
-        add('CleaverHilt',     'cylinder', 'weapon_R',   [0, 0.12, 0],       0.028, 0.30, color='#5A3B2A')
-        add('CleaverGuard',    'bell',     'weapon_R',   [0, 0.28, 0],       0.085, 0.11, color='#9B8648', metallic=0.8)
-        add('CarillonBlade',   'blade',    'weapon_R',   [0, 0.74, 0.01],    0.13, 0.84, 0.20, taper=0.35, color='#B9BCC6', metallic=0.85, roughness=0.26)
-        add('Thigh_L',         'capsule',  'thigh_L',    [0, -0.21, 0],      0.078, 0.46, color='#1B2540')
-        add('Shin_L',          'capsule',  'shin_L',     [0, -0.19, 0],      0.066, 0.42, color='#4A5570')
-        add('BootHeel_L',      'box',      'foot_L',     [0, -0.01, 0.02],   0.06, 0.09, 0.08, color='#5A3B2A')
-        add('BootToe_L',       'box',      'toe_L',      [0, 0.02, 0.03],    0.056, 0.07, 0.07, color='#5A3B2A')
-        add('Thigh_R',         'capsule',  'thigh_R',    [0, -0.21, 0],      0.078, 0.46, color='#1B2540')
-        add('Shin_R',          'capsule',  'shin_R',     [0, -0.19, 0],      0.066, 0.42, color='#4A5570')
-        add('BootHeel_R',      'box',      'foot_R',     [0, -0.01, 0.02],   0.06, 0.09, 0.08, color='#5A3B2A')
-        add('BootToe_R',       'box',      'toe_R',      [0, 0.02, 0.03],    0.056, 0.07, 0.07, color='#5A3B2A')
-        n = append_biped_digit_segments(objs, bones, n)
-
-        kf = {
-            '0':  {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':0,'ry':24,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
-            '4':  {'pelvis': {'rx':-5,'ry':-24,'rz':0,'ty':-0.07,'tz':-0.06}, 'clavicle_R':{'rx':-8,'ry':-10,'rz':18}, 'arm_R':{'rx':-68,'ry':-14,'rz':-24}, 'forearm_R':{'rx':0,'ry':28,'rz':0}, 'weapon_R':{'rx':-14,'ry':0,'rz':6}, 'arm_L':{'rx':28,'ry':34,'rz':30}, 'scarf_1':{'rx':22,'ry':10,'rz':0}, 'scarf_2':{'rx':18,'ry':8,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
-            '9':  {'pelvis': {'rx':9,'ry':18,'rz':0,'ty':-0.11,'tz':0.12}, 'clavicle_R':{'rx':8,'ry':14,'rz':-10}, 'arm_R':{'rx':32,'ry':18,'rz':-16}, 'forearm_R':{'rx':0,'ry':12,'rz':0}, 'weapon_R':{'rx':36,'ry':4,'rz':-6}, 'arm_L':{'rx':-20,'ry':-18,'rz':36}, 'scarf_1':{'rx':28,'ry':-12,'rz':0}, 'scarf_2':{'rx':22,'ry':-8,'rz':0}, 'tasset_F':{'rx':-28,'ry':0,'rz':0}},
-            '14': {'pelvis': {'rx':7,'ry':14,'rz':0,'ty':-0.08,'tz':0.09}, 'clavicle_R':{'rx':5,'ry':10,'rz':-10}, 'arm_R':{'rx':22,'ry':14,'rz':-18}, 'forearm_R':{'rx':0,'ry':16,'rz':0}, 'weapon_R':{'rx':26,'ry':2,'rz':-4}, 'arm_L':{'rx':-10,'ry':-8,'rz':30}, 'scarf_1':{'rx':16,'ry':-6,'rz':0}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
-            '24': {'pelvis': {'rx':0,'ry':-10,'rz':0,'ty':-0.03,'tz':0}, 'clavicle_R':{'rx':0,'ry':0,'rz':-8}, 'arm_R':{'rx':-22,'ry':12,'rz':-26}, 'forearm_R':{'rx':0,'ry':24,'rz':0}, 'weapon_R':{'rx':12,'ry':0,'rz':0}, 'arm_L':{'rx':18,'ry':22,'rz':26}, 'scarf_1':{'rx':12,'ry':0,'rz':0}},
-        }
-        return {'name': 'GDK_Fighter28', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
-                'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
-                'bones': bones, 'objects': objs, 'keyframes': kf}
-
-    if preset == 'mage':
-        bones = make_caster_28_bones()
-        add('PelvisCore',    'capsule',  'pelvis',     [0, 0.04, 0],       0.14, 0.22, color='#1B2540')
-        add('SkirtPanel_F',  'wedge',    'skirt_F',    [0, -0.18, 0.04],   0.18, 0.40, 0.07, color='#1B2540')
-        add('SkirtPanel_B',  'wedge',    'skirt_B',    [0, -0.18, -0.04],  0.20, 0.42, 0.08, rot=[0, 180, 0], color='#1B2540')
-        add('EmberWaistSash','torus',    'spine_1',    [0, 0.02, 0],       0.155, 0.14, 0.16, color='#F07A24')
-        add('EmberSashTail', 'box',      'sash_1',     [0.07, -0.14, 0.0], 0.045, 0.28, 0.02, rot=[0, 0, 18], bend=12, color='#F07A24')
-        add('MageBodice',    'capsule',  'chest',      [0, 0.05, 0],       0.15, 0.34, color='#1B2540')
-        add('NeckWrap',      'cylinder', 'neck',       [0, 0.05, 0],       0.06, 0.12, color='#4A5570')
-        add('MageHead',      'sphere',   'head',       [0, 0.10, 0],       0.115, 0.22, color='#B9BCC6')
-        add('PointedHood',   'cone',     'head',       [0, 0.22, -0.03],   0.16, 0.34, rot=[-18, 0, 0], bend=-22, color='#1B2540')
-        add('ClavCape_L',    'bell',     'clavicle_L', [0.10, 0.02, 0],    0.09, 0.13, rot=[0, 0, -25], color='#1B2540')
-        add('ClavCape_R',    'bell',     'clavicle_R', [-0.10, 0.02, 0],   0.09, 0.13, rot=[0, 0, 25],  color='#1B2540')
-        add('UpperArm_L',    'capsule',  'arm_L',      [0.13, 0, 0],       0.052, 0.28, rot=[0, 0, 90], color='#1B2540')
-        add('BellSleeve_L',  'bell',     'forearm_L',  [0.12, 0, 0],       0.085, 0.25, rot=[0, 0, -90], color='#1B2540')
-        add('UpperArm_R',    'capsule',  'arm_R',      [-0.13, 0, 0],      0.052, 0.28, rot=[0, 0, 90], color='#1B2540')
-        add('SmithGlove_R',  'capsule',  'forearm_R',  [-0.12, 0, 0],      0.064, 0.27, rot=[0, 0, 90], color='#5A3B2A')
-        add('CrookStaff',    'cylinder', 'weapon_R',   [0, 0.54, 0.08],    0.024, 1.04, rot=[18, 0, 0], bend=12, color='#5A3B2A')
-        add('CappedBellLid', 'bell',     'censer_1',   [0, -0.08, 0],      0.13, 0.18, color='#9B8648', metallic=0.8)
-        add('EmberCore',     'sphere',   'censer_1',   [0, -0.15, 0],      0.075, 0.14, color='#FFC76B', emissive=0.95)
-        add('Thigh_L',       'capsule',  'thigh_L',    [0, -0.20, 0],      0.068, 0.42, color='#4A5570')
-        add('Shin_L',        'capsule',  'shin_L',     [0, -0.18, 0],      0.058, 0.38, color='#4A5570')
-        add('Boot_L',        'box',      'foot_L',     [0, -0.01, 0.03],   0.055, 0.09, 0.10, color='#5A3B2A')
-        add('Thigh_R',       'capsule',  'thigh_R',    [0, -0.20, 0],      0.068, 0.42, color='#4A5570')
-        add('Shin_R',        'capsule',  'shin_R',     [0, -0.18, 0],      0.058, 0.38, color='#4A5570')
-        add('Boot_R',        'box',      'foot_R',     [0, -0.01, 0.03],   0.055, 0.09, 0.10, color='#5A3B2A')
-
-        kf = {
-            '0':  {'pelvis':{'rx':0,'ry':-6,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-24}, 'arm_L':{'rx':14,'ry':18,'rz':26}, 'skirt_F':{'rx':-12,'ry':0,'rz':0}, 'skirt_B':{'rx':12,'ry':0,'rz':0}, 'censer_1':{'rx':-12,'ry':0,'rz':0}},
-            '5':  {'pelvis':{'rx':-5,'ry':-18,'rz':0,'ty':0.02,'tz':-0.05}, 'clavicle_R':{'rx':-6,'ry':0,'rz':16}, 'arm_R':{'rx':-66,'ry':8,'rz':-18}, 'weapon_R':{'rx':-16,'ry':0,'rz':0}, 'censer_1':{'rx':24,'ry':0,'rz':0}, 'skirt_F':{'rx':-18,'ry':0,'rz':0}},
-            '10': {'pelvis':{'rx':7,'ry':16,'rz':0,'ty':-0.07,'tz':0.10}, 'arm_R':{'rx':34,'ry':14,'rz':-14}, 'weapon_R':{'rx':32,'ry':0,'rz':0}, 'censer_1':{'rx':-34,'ry':0,'rz':0}, 'skirt_F':{'rx':-28,'ry':0,'rz':0}, 'skirt_B':{'rx':18,'ry':0,'rz':0}, 'sash_1':{'rx':8,'ry':0,'rz':22}},
-            '15': {'pelvis':{'rx':4,'ry':10,'rz':0,'ty':-0.04,'tz':0.06}, 'arm_R':{'rx':20,'ry':12,'rz':-18}, 'weapon_R':{'rx':18,'ry':0,'rz':0}, 'censer_1':{'rx':10,'ry':0,'rz':0}, 'skirt_F':{'rx':-18,'ry':0,'rz':0}},
-            '24': {'pelvis':{'rx':0,'ry':-6,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-24}, 'arm_L':{'rx':14,'ry':18,'rz':26}, 'skirt_F':{'rx':-12,'ry':0,'rz':0}, 'skirt_B':{'rx':12,'ry':0,'rz':0}, 'censer_1':{'rx':-12,'ry':0,'rz':0}},
-        }
-        return {'name': 'GDK_Mage29', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
-                'events': {'hitStart': 10, 'hitEnd': 14, 'hitStop': 2, 'sfxFrame': 10, 'cancelFrame': 19},
-                'bones': bones, 'objects': objs, 'keyframes': kf}
-
-    if preset == 'wolf':
-        bones = make_quadruped_27_bones()
-        add('WolfPelvis',      'capsule',  'pelvis',    [0, 0.02, 0.08],    0.15, 0.34, rot=[90, 0, 0], color='#B9BCC6')
-        add('SpineMid',        'capsule',  'spine_1',   [0, 0.02, 0.11],    0.16, 0.32, rot=[88, 0, 0], color='#1B2540')
-        add('MintStitchSeam',  'torus',    'spine_2',   [0, 0.03, 0.04],    0.162, 0.12, 0.07, rot=[90, 0, 0], color='#5FE3B5', emissive=0.85)
-        add('TurnedCoatRibs',  'capsule',  'chest',     [0, 0.03, 0.08],    0.19, 0.38, rot=[86, 0, 0], color='#1B2540')
-        add('WolfNeck',        'capsule',  'neck',      [0, 0.07, 0.07],    0.13, 0.28, rot=[48, 0, 0], color='#B9BCC6')
-        add('WolfSkull',       'cone',     'head',      [0, 0.04, 0.12],    0.13, 0.34, rot=[82, 0, 0], taper=-0.25, color='#B9BCC6')
-        add('WolfJaw',         'box',      'jaw',       [0, -0.01, 0.07],   0.06, 0.05, 0.10, color='#4A5570')
-        add('Ear_L',           'cone',     'ear_L',     [0, 0.07, 0],       0.042, 0.14, color='#4A5570')
-        add('Ear_R',           'cone',     'ear_R',     [0, 0.07, 0],       0.042, 0.14, color='#4A5570')
-        add('TailBase',        'capsule',  'tail_1',    [0, -0.02, -0.10],  0.068, 0.26, rot=[-78, 0, 0], color='#B9BCC6')
-        add('TailMid',         'capsule',  'tail_2',    [0, -0.01, -0.10],  0.058, 0.24, rot=[-84, 0, 0], color='#B9BCC6')
-        add('TailTip',         'cone',     'tail_3',    [0, 0, -0.10],      0.05, 0.22, rot=[-90, 0, 0], color='#B9BCC6')
-        # Forelimbs
-        add('ForeUpper_L',     'capsule',  'arm_L',     [0, -0.14, 0],      0.058, 0.31, color='#1B2540')
-        add('ForeLower_L',     'capsule',  'forearm_L', [0, -0.13, 0.01],   0.048, 0.28, color='#B9BCC6')
-        add('ForePaw_L',       'box',      'hand_L',    [0, -0.01, 0.03],   0.05, 0.06, 0.07, color='#4A5570')
-        add('ForeUpper_R',     'capsule',  'arm_R',     [0, -0.14, 0],      0.058, 0.31, color='#1B2540')
-        add('BandagedFore_R',  'cylinder', 'forearm_R', [0, -0.13, 0.01],   0.054, 0.26, color='#E6EDF7')
-        add('SeamShackleBell', 'bell',     'forearm_R', [-0.06, -0.16, 0.03], 0.052, 0.08, color='#9B8648', metallic=0.78)
-        add('ForePaw_R',       'box',      'hand_R',    [0, -0.01, 0.03],   0.05, 0.06, 0.07, color='#4A5570')
-        # Hindlimbs
-        add('HindThigh_L',     'capsule',  'thigh_L',   [0, -0.15, 0],      0.068, 0.34, color='#B9BCC6')
-        add('HindShin_L',      'capsule',  'shin_L',    [0, -0.14, 0],      0.052, 0.30, color='#B9BCC6')
-        add('HindPaw_L',       'box',      'foot_L',    [0, -0.01, 0.03],   0.052, 0.07, 0.08, color='#4A5570')
-        add('HindThigh_R',     'capsule',  'thigh_R',   [0, -0.15, 0],      0.068, 0.34, color='#B9BCC6')
-        add('HindShin_R',      'capsule',  'shin_R',    [0, -0.14, 0],      0.052, 0.30, color='#B9BCC6')
-        add('HindPaw_R',       'box',      'foot_R',    [0, -0.01, 0.03],   0.052, 0.07, 0.08, color='#4A5570')
-
-        kf = {
-            '0':  {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-10,'ry':0,'rz':0}, 'tail_1':{'rx':12,'ry':0,'rz':0}, 'tail_2':{'rx':-14,'ry':0,'rz':0}},
-            '4':  {'pelvis':{'rx':-10,'ry':0,'rz':0,'ty':-0.10,'tz':-0.08}, 'neck':{'rx':14,'ry':0,'rz':0}, 'jaw':{'rx':18,'ry':0,'rz':0}, 'arm_R':{'rx':-34,'ry':0,'rz':0}, 'arm_L':{'rx':-22,'ry':0,'rz':0}, 'tail_1':{'rx':24,'ry':0,'rz':0}, 'tail_2':{'rx':-18,'ry':0,'rz':0}},
-            '9':  {'pelvis':{'rx':12,'ry':0,'rz':0,'ty':0.06,'tz':0.14}, 'neck':{'rx':-12,'ry':0,'rz':0}, 'jaw':{'rx':26,'ry':0,'rz':0}, 'arm_R':{'rx':-46,'ry':0,'rz':-8}, 'arm_L':{'rx':-28,'ry':0,'rz':6}, 'tail_1':{'rx':-18,'ry':0,'rz':0}, 'tail_2':{'rx':-12,'ry':0,'rz':0}, 'tail_3':{'rx':-10,'ry':0,'rz':0}},
-            '14': {'pelvis':{'rx':5,'ry':0,'rz':0,'ty':-0.05,'tz':0.08}, 'jaw':{'rx':4,'ry':0,'rz':0}, 'arm_R':{'rx':16,'ry':0,'rz':0}, 'arm_L':{'rx':10,'ry':0,'rz':0}, 'tail_1':{'rx':4,'ry':0,'rz':0}},
-            '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'arm_R':{'rx':-10,'ry':0,'rz':0}, 'tail_1':{'rx':12,'ry':0,'rz':0}, 'tail_2':{'rx':-14,'ry':0,'rz':0}},
-        }
-        return {'name': 'GDK_Wolf27', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
-                'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 2, 'sfxFrame': 9, 'cancelFrame': 19},
-                'bones': bones, 'objects': objs, 'keyframes': kf}
-
-    if preset == 'drake':
-        bones = make_winged_drake_30_bones()
-        add('DrakePelvis',   'capsule', 'pelvis',     [0, 0.04, 0.04],     0.17, 0.34, rot=[55, 0, 0], color='#4A5570')
-        add('DrakeAbdomen',  'capsule', 'spine_1',    [0, 0.08, 0.08],     0.18, 0.34, rot=[48, 0, 0], color='#1B2540')
-        add('DrakeChest',    'capsule', 'chest',      [0, 0.08, 0.06],     0.20, 0.38, rot=[42, 0, 0], color='#4A5570')
-        add('DrakeNeck1',    'capsule', 'neck_1',     [0, 0.09, 0.06],     0.11, 0.28, rot=[36, 0, 0], color='#4A5570')
-        add('DrakeNeck2',    'capsule', 'neck_2',     [0, 0.08, 0.06],     0.095, 0.25, rot=[42, 0, 0], color='#4A5570')
-        add('DrakeSkull',    'cone',    'head',       [0, 0.04, 0.14],     0.12, 0.36, rot=[82, 0, 0], color='#9B8648', metallic=0.65)
-        add('DrakeJaw',      'cone',    'jaw',        [0, -0.02, 0.10],    0.08, 0.24, rot=[94, 0, 0], color='#4A5570')
-        # Articulated 4-Joint Left & Right Wings
-        add('WingArm_L',     'capsule', 'wing_sh_L',  [0.18, 0.07, -0.03], 0.055, 0.42, rot=[0, 0, -68], color='#9B8648', metallic=0.6)
-        add('WingFore_L',    'box',     'wing_elb_L', [0.21, -0.03, -0.10],0.22, 0.04, 0.16, rot=[12, 0, -8], color='#C2263A')
-        add('WingMembrane_L','wedge',   'wing_wr_L',  [0.20, -0.08, -0.12],0.22, 0.05, 0.20, rot=[14, 0, -18], color='#1B2540')
-        add('WingPinion_L',  'blade',   'wing_tip_L', [0.16, -0.06, -0.04],0.06, 0.36, 0.10, rot=[0, 0, -68], color='#9B8648', metallic=0.7)
-        add('WingArm_R',     'capsule', 'wing_sh_R',  [-0.18, 0.07, -0.03],0.055, 0.42, rot=[0, 0, 68], color='#9B8648', metallic=0.6)
-        add('WingFore_R',    'box',     'wing_elb_R', [-0.21, -0.03, -0.10],0.22, 0.04, 0.16, rot=[12, 0, 8], color='#C2263A')
-        add('WingMembrane_R','wedge',   'wing_wr_R',  [-0.20, -0.08, -0.12],0.22, 0.05, 0.20, rot=[14, 0, 18], color='#1B2540')
-        add('WingPinion_R',  'blade',   'wing_tip_R', [-0.16, -0.06, -0.04],0.06, 0.36, 0.10, rot=[0, 0, 68], color='#9B8648', metallic=0.7)
-        # Foreclaws & 4-segment Tail & Hindlegs
-        add('ForeClaw_L',    'capsule', 'arm_L',      [0.06, -0.09, 0.06], 0.05, 0.24, rot=[35, 0, -25], color='#4A5570')
-        add('TalonHand_L',   'cone',    'hand_L',     [0.02, -0.06, 0.05], 0.045, 0.16, rot=[65, 0, 0], color='#9B8648')
-        add('ForeClaw_R',    'capsule', 'arm_R',      [-0.06, -0.09, 0.06],0.05, 0.24, rot=[35, 0, 25], color='#4A5570')
-        add('TalonHand_R',   'cone',    'hand_R',     [-0.02, -0.06, 0.05],0.045, 0.16, rot=[65, 0, 0], color='#9B8648')
-        add('TailSeg1',      'capsule', 'tail_1',     [0, -0.04, -0.14],   0.10, 0.32, rot=[-76, 0, 0], color='#4A5570')
-        add('TailSeg2',      'capsule', 'tail_2',     [0, -0.03, -0.14],   0.08, 0.32, rot=[-82, 0, 0], color='#1B2540')
-        add('TailSeg3',      'capsule', 'tail_3',     [0, -0.01, -0.13],   0.062, 0.30, rot=[-86, 0, 0], color='#4A5570')
-        add('TailBellSpade', 'bell',    'tail_spade', [0, 0, -0.10],       0.09, 0.18, rot=[-90, 0, 0], color='#9B8648', metallic=0.8)
-        add('DrakeThigh_L',  'capsule', 'thigh_L',    [0, -0.22, 0],       0.085, 0.46, color='#4A5570')
-        add('DrakeShin_L',   'capsule', 'shin_L',     [0, -0.20, 0],       0.068, 0.42, color='#1B2540')
-        add('DrakeFoot_L',   'box',     'foot_L',     [0, -0.01, 0.04],    0.068, 0.08, 0.11, color='#9B8648')
-        add('DrakeThigh_R',  'capsule', 'thigh_R',    [0, -0.22, 0],       0.085, 0.46, color='#4A5570')
-        add('DrakeShin_R',   'capsule', 'shin_R',     [0, -0.20, 0],       0.068, 0.42, color='#1B2540')
-        add('DrakeFoot_R',   'box',     'foot_R',     [0, -0.01, 0.04],    0.068, 0.08, 0.11, color='#9B8648')
-
-        kf = {
-            '0':  {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'wing_sh_L':{'rx':0,'ry':-8,'rz':14}, 'wing_sh_R':{'rx':0,'ry':8,'rz':-14}, 'arm_R':{'rx':-14,'ry':0,'rz':0}, 'tail_1':{'rx':8,'ry':6,'rz':0}},
-            '4':  {'pelvis':{'rx':-8,'ry':-10,'rz':0,'ty':0.04,'tz':-0.06}, 'wing_sh_L':{'rx':-12,'ry':-18,'rz':36}, 'wing_elb_L':{'rx':0,'ry':0,'rz':18}, 'wing_sh_R':{'rx':-12,'ry':18,'rz':-36}, 'wing_elb_R':{'rx':0,'ry':0,'rz':-18}, 'neck_1':{'rx':-14,'ry':0,'rz':0}, 'jaw':{'rx':22,'ry':0,'rz':0}, 'arm_R':{'rx':-44,'ry':0,'rz':0}, 'tail_1':{'rx':16,'ry':-10,'rz':0}},
-            '9':  {'pelvis':{'rx':10,'ry':12,'rz':0,'ty':-0.08,'tz':0.12}, 'wing_sh_L':{'rx':18,'ry':14,'rz':-22}, 'wing_elb_L':{'rx':0,'ry':0,'rz':-16}, 'wing_sh_R':{'rx':18,'ry':-14,'rz':22}, 'wing_elb_R':{'rx':0,'ry':0,'rz':16}, 'neck_1':{'rx':18,'ry':0,'rz':0}, 'jaw':{'rx':28,'ry':0,'rz':0}, 'arm_R':{'rx':38,'ry':10,'rz':-12}, 'tail_1':{'rx':-14,'ry':12,'rz':0}, 'tail_2':{'rx':-10,'ry':10,'rz':0}},
-            '14': {'pelvis':{'rx':5,'ry':6,'rz':0,'ty':-0.05,'tz':0.06}, 'wing_sh_L':{'rx':6,'ry':4,'rz':-6}, 'wing_sh_R':{'rx':6,'ry':-4,'rz':6}, 'arm_R':{'rx':16,'ry':4,'rz':-6}, 'jaw':{'rx':6,'ry':0,'rz':0}},
-            '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':-0.02,'tz':0}, 'wing_sh_L':{'rx':0,'ry':-8,'rz':14}, 'wing_sh_R':{'rx':0,'ry':8,'rz':-14}, 'arm_R':{'rx':-14,'ry':0,'rz':0}, 'tail_1':{'rx':8,'ry':6,'rz':0}},
-        }
-        return {'name': 'GDK_WingedDrake30', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
-                'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
-                'bones': bones, 'objects': objs, 'keyframes': kf}
-
-    if preset == 'hexapod':
-        bones = make_hexapod_mech_26_bones()
-        add('SpiderChassis', 'cylinder', 'pelvis',     [0, 0.04, 0],        0.30, 0.22, 0.34, color='#4A5570', metallic=0.65)
-        add('BellTurret',    'bell',     'turret',     [0, 0.16, 0],        0.26, 0.36, color='#9B8648', metallic=0.82)
-        add('CoreLantern',   'sphere',   'clapper',    [0, 0.02, 0],        0.10, 0.18, color='#FFC76B', emissive=1.0)
-        add('Mandible_L',    'blade',    'mandible_L', [0.02, 0, 0.14],     0.05, 0.28, 0.08, rot=[90, -18, 0], color='#B9BCC6', metallic=0.85)
-        add('Mandible_R',    'blade',    'mandible_R', [-0.02, 0, 0.14],    0.05, 0.28, 0.08, rot=[90, 18, 0],  color='#B9BCC6', metallic=0.85)
-        add('ArbalestLance', 'blade',    'weapon_R',   [0, 0.02, 0.24],     0.07, 0.52, 0.12, rot=[90, 0, 0], color='#B9BCC6', metallic=0.88)
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            for tag in ('1', '2', '3'):
-                spike_z = {'1': 0.08, '2': 0.0, '3': -0.08}[tag]
-                add(f'CoxaPod_{side}{tag}',  'sphere',  f'coxa_{side}{tag}',  [0.08*sgn, 0.02, 0],    0.07, 0.13, color='#9B8648', metallic=0.75)
-                add(f'FemurArm_{side}{tag}', 'capsule', f'femur_{side}{tag}', [0.10*sgn, -0.24, 0],   0.048, 0.52, rot=[0, 0, 18*sgn], color='#1B2540')
-                add(f'TibiaSpike_{side}{tag}','cone',   f'tibia_{side}{tag}', [0.02*sgn, 0.14, spike_z], 0.045, 0.34, rot=[180, 0, 0], color='#9B8648', metallic=0.8)
-
-        # Alternating Tripod Gait + Turret Strike (adjacent legs L1/L2/L3 stay well-separated in Z!)
-        kf = {
-            '0':  {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':0,'tz':0}, 'turret':{'rx':0,'ry':-12,'rz':0}, 'coxa_L1':{'rx':0,'ry':10,'rz':0}, 'coxa_L2':{'rx':0,'ry':-10,'rz':0}, 'coxa_L3':{'rx':0,'ry':10,'rz':0}, 'coxa_R1':{'rx':0,'ry':10,'rz':0}, 'coxa_R2':{'rx':0,'ry':-10,'rz':0}, 'coxa_R3':{'rx':0,'ry':10,'rz':0}, 'weapon_R':{'rx':0,'ry':0,'rz':0}},
-            '4':  {'pelvis':{'rx':-6,'ry':0,'rz':0,'ty':0.04,'tz':-0.06}, 'turret':{'rx':-10,'ry':-22,'rz':0}, 'mandible_L':{'rx':0,'ry':22,'rz':0}, 'mandible_R':{'rx':0,'ry':-22,'rz':0}, 'weapon_R':{'rx':-18,'ry':0,'rz':0}, 'coxa_L1':{'rx':0,'ry':-12,'rz':12}, 'coxa_R2':{'rx':0,'ry':12,'rz':-12}, 'coxa_L3':{'rx':0,'ry':-12,'rz':12}},
-            '9':  {'pelvis':{'rx':8,'ry':0,'rz':0,'ty':-0.05,'tz':0.14}, 'turret':{'rx':12,'ry':16,'rz':0}, 'mandible_L':{'rx':0,'ry':-14,'rz':0}, 'mandible_R':{'rx':0,'ry':14,'rz':0}, 'weapon_R':{'rx':26,'ry':0,'rz':0}, 'coxa_L1':{'rx':0,'ry':14,'rz':-6}, 'coxa_R2':{'rx':0,'ry':-14,'rz':6}, 'coxa_L3':{'rx':0,'ry':14,'rz':-6}},
-            '14': {'pelvis':{'rx':4,'ry':0,'rz':0,'ty':-0.02,'tz':0.08}, 'turret':{'rx':6,'ry':8,'rz':0}, 'weapon_R':{'rx':14,'ry':0,'rz':0}},
-            '24': {'pelvis':{'rx':0,'ry':0,'rz':0,'ty':0,'tz':0}, 'turret':{'rx':0,'ry':-12,'rz':0}, 'coxa_L1':{'rx':0,'ry':10,'rz':0}, 'coxa_L2':{'rx':0,'ry':-10,'rz':0}, 'coxa_L3':{'rx':0,'ry':10,'rz':0}, 'coxa_R1':{'rx':0,'ry':10,'rz':0}, 'coxa_R2':{'rx':0,'ry':-10,'rz':0}, 'coxa_R3':{'rx':0,'ry':10,'rz':0}, 'weapon_R':{'rx':0,'ry':0,'rz':0}},
-        }
-        return {'name': 'GDK_HexapodMech25', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': False, 'ikFootR': False, 'coupleWeapon': True,
-                'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 2, 'sfxFrame': 9, 'cancelFrame': 19},
-                'bones': bones, 'objects': objs, 'keyframes': kf}
-
-    # Boss: 28-bone Heavy Construct (widened shoulder & carapace skeleton proportions)
-    bones = [dict(x, rest=list(x['rest'])) for x in make_biped_28_bones()]
-    for b in bones:
-        if b['id'] == 'clavicle_L': b['rest'] = [0.18, 0.14, 0.0]
-        elif b['id'] == 'clavicle_R': b['rest'] = [-0.18, 0.14, 0.0]
-        elif b['id'] == 'arm_L': b['rest'] = [0.22, 0.0, 0.0]
-        elif b['id'] == 'arm_R': b['rest'] = [-0.22, 0.0, 0.0]
-        elif b['id'] == 'neck': b['rest'] = [0.0, 0.22, 0.0]
-    add('BossPelvisGirdle', 'box',      'pelvis',     [0, 0.03, 0],       0.20, 0.16, 0.16, color='#4A5570')
-    add('BossTabard',       'box',      'tasset_F',   [0, -0.14, 0.08],   0.13, 0.26, 0.03, color='#C2263A')
-    add('GreatBellShell',   'bell',     'chest',      [0, 0.08, 0],       0.31, 0.50, color='#9B8648', metallic=0.80)
-    add('CrackEmberSeam',   'box',      'chest',      [0, 0.06, 0.27],    0.024, 0.36, 0.04, rot=[0, 0, 12], color='#FFC76B', emissive=1.1)
-    add('TollCrownHelm',    'pillar',   'head',       [0, 0.15, 0],       0.13, 0.28, color='#4A5570', metallic=0.65)
-    add('LanternPauldron_L','bell',     'clavicle_L', [0.20, 0.05, 0],    0.13, 0.20, rot=[0, 0, -24], color='#4A5570')
-    add('LanternPauldron_R','bell',     'clavicle_R', [-0.20, 0.05, 0],   0.13, 0.20, rot=[0, 0, 24],  color='#4A5570')
-    add('BossArm_L',        'capsule',  'arm_L',      [0.14, 0, 0],       0.068, 0.30, rot=[0, 0, 90], color='#1B2540')
-    add('BossForearm_L',    'capsule',  'forearm_L',  [0.13, 0, 0],       0.065, 0.28, rot=[0, 0, 90], color='#4A5570')
-    add('BossArm_R',        'capsule',  'arm_R',      [-0.14, 0, 0],      0.068, 0.30, rot=[0, 0, 90], color='#1B2540')
-    add('BossForearm_R',    'capsule',  'forearm_R',  [-0.13, 0, 0],      0.065, 0.28, rot=[0, 0, 90], color='#4A5570')
-    add('MaulHaft',         'cylinder', 'weapon_R',   [0, 0.56, 0.08],    0.036, 1.12, rot=[16, 0, 0], color='#5A3B2A')
-    add('TariffBellMaul',   'bell',     'weapon_R',   [0, 1.06, 0.22],    0.20, 0.32, rot=[106, 0, 0], color='#9B8648', metallic=0.84)
-    add('BossThigh_L',      'capsule',  'thigh_L',    [0, -0.21, 0],      0.095, 0.44, color='#1B2540')
-    add('BossPillarShin_L', 'pillar',   'shin_L',     [0, -0.19, 0],      0.095, 0.40, color='#4A5570')
-    add('BossBoot_L',       'box',      'foot_L',     [0, -0.01, 0.03],   0.08, 0.09, 0.12, color='#4A5570')
-    add('BossThigh_R',      'capsule',  'thigh_R',    [0, -0.21, 0],      0.095, 0.44, color='#1B2540')
-    add('BossPillarShin_R', 'pillar',   'shin_R',     [0, -0.19, 0],      0.095, 0.40, color='#4A5570')
-    add('BossBoot_R',       'box',      'foot_R',     [0, -0.01, 0.03],   0.08, 0.09, 0.12, color='#4A5570')
-
-    kf = {
-        '0':  {'pelvis':{'rx':0,'ry':-8,'rz':0,'ty':-0.03,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-28}, 'arm_L':{'rx':16,'ry':20,'rz':32}, 'weapon_R':{'rx':10,'ry':0,'rz':0}},
-        '4':  {'pelvis':{'rx':-6,'ry':-20,'rz':0,'ty':-0.06,'tz':-0.06}, 'clavicle_R':{'rx':-8,'ry':-8,'rz':20}, 'arm_R':{'rx':-68,'ry':-10,'rz':-26}, 'weapon_R':{'rx':-14,'ry':0,'rz':0}, 'arm_L':{'rx':26,'ry':28,'rz':36}, 'tasset_F':{'rx':-18,'ry':0,'rz':0}},
-        '9':  {'pelvis':{'rx':10,'ry':16,'rz':0,'ty':-0.12,'tz':0.12}, 'clavicle_R':{'rx':8,'ry':12,'rz':-10}, 'arm_R':{'rx':34,'ry':16,'rz':-20}, 'weapon_R':{'rx':36,'ry':0,'rz':0}, 'arm_L':{'rx':-18,'ry':-14,'rz':38}, 'tasset_F':{'rx':-30,'ry':0,'rz':0}},
-        '14': {'pelvis':{'rx':7,'ry':12,'rz':0,'ty':-0.08,'tz':0.08}, 'arm_R':{'rx':22,'ry':12,'rz':-22}, 'weapon_R':{'rx':24,'ry':0,'rz':0}, 'tasset_F':{'rx':-20,'ry':0,'rz':0}},
-        '24': {'pelvis':{'rx':0,'ry':-8,'rz':0,'ty':-0.03,'tz':0}, 'arm_R':{'rx':-24,'ry':10,'rz':-28}, 'arm_L':{'rx':16,'ry':20,'rz':32}, 'weapon_R':{'rx':10,'ry':0,'rz':0}},
-    }
-    return {'name': 'GDK_Boss28', 'fps': 24, 'totalFrames': 24, 'interp': 'spline', 'ikFootL': True, 'ikFootR': True, 'coupleWeapon': True,
-            'events': {'hitStart': 9, 'hitEnd': 13, 'hitStop': 3, 'sfxFrame': 9, 'cancelFrame': 19},
-            'bones': bones, 'objects': objs, 'keyframes': kf}
-
-
-def make_digitigrade_biped_30_bones() -> list[dict[str, Any]]:
-    """Digitigrade Biped (Werewolf / Theropod / Anthro Beast): elevated hock reverse-knee silhouette."""
-    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'ball_', 'toe_', 'scarf_', 'tasset_'))]
-    for b in base:
-        if b['id'] == 'neck': b['rest'] = [0.0, 0.20, 0.03]
-        elif b['id'] == 'head': b['rest'] = [0.0, 0.14, 0.03]
-        elif b['id'] == 'clavicle_L': b['rest'] = [0.13, 0.12, 0.0]
-        elif b['id'] == 'clavicle_R': b['rest'] = [-0.13, 0.12, 0.0]
-    base.extend([
-        {'id': 'jaw',      'parent': 'head',   'rest': [0.0, 0.02, 0.10],   'len': 0.14},
-        {'id': 'tail_1',   'parent': 'pelvis', 'rest': [0.0, 0.0, -0.14],   'len': 0.26},
-        {'id': 'tail_2',   'parent': 'tail_1', 'rest': [0.0, -0.05, -0.24], 'len': 0.26},
-    ])
-    for side, sgn in (('L', 1.0), ('R', -1.0)):
-        # Elevated hock zig-zag: thigh forward (+Z), shin backward (-Z), hock/tarsus forward-down (+Z), digit_pad flat on floor!
-        base.extend([
-            {'id': f'thigh_{side}', 'parent': 'pelvis',        'rest': [0.14 * sgn, -0.04, 0.0],   'len': 0.32},
-            {'id': f'shin_{side}',  'parent': f'thigh_{side}', 'rest': [0.0, -0.28, 0.14],         'len': 0.30},
-            {'id': f'hock_{side}',  'parent': f'shin_{side}',  'rest': [0.0, -0.28, -0.20],        'len': 0.28},
-            {'id': f'digit_{side}', 'parent': f'hock_{side}',  'rest': [0.0, -0.26, 0.14],         'len': 0.14},
-        ])
-        for digit in range(1,4):
-            parent=f'digit_{side}'
-            for segment in range(1,3):
-                bone_id=f'claw_{digit}_{segment}_{side}'
-                base.extend([{'id':bone_id,'parent':parent,'rest':[sgn*0.012,0.0,0.022 if segment==1 else 0.018],'len':0.022 if segment==1 else 0.018}])
-                parent=bone_id
-    return base
-
-
-def make_unguligrade_biped_32_bones() -> list[dict[str, Any]]:
-    """Unguligrade Biped (Minotaur / Satyr / Faun): elevated hock + extra fetlock pivot above cloven hoof tip."""
-    base = [dict(b, rest=list(b['rest'])) for b in make_biped_28_bones() if not b['id'].startswith(('thigh_', 'shin_', 'foot_', 'ball_', 'toe_', 'scarf_'))]
-    for b in base:
-        if b['id'] == 'clavicle_L': b['rest'] = [0.15, 0.13, 0.0]
-        elif b['id'] == 'clavicle_R': b['rest'] = [-0.15, 0.13, 0.0]
-        elif b['id'] == 'neck': b['rest'] = [0.0, 0.19, 0.0]
-    base.extend([
-        {'id': 'horn_L', 'parent': 'head',   'rest': [0.10, 0.14, 0.02],  'len': 0.22},
-        {'id': 'horn_R', 'parent': 'head',   'rest': [-0.10, 0.14, 0.02], 'len': 0.22},
-        {'id': 'tail_1', 'parent': 'pelvis', 'rest': [0.0, -0.02, -0.14], 'len': 0.28},
-    ])
-    for side, sgn in (('L', 1.0), ('R', -1.0)):
-        base.extend([
-            {'id': f'thigh_{side}',   'parent': 'pelvis',          'rest': [0.15 * sgn, -0.04, 0.0], 'len': 0.30},
-            {'id': f'shin_{side}',    'parent': f'thigh_{side}',   'rest': [0.0, -0.26, 0.13],       'len': 0.28},
-            {'id': f'hock_{side}',    'parent': f'shin_{side}',    'rest': [0.0, -0.26, -0.19],      'len': 0.24},
-            {'id': f'fetlock_{side}', 'parent': f'hock_{side}',    'rest': [0.0, -0.22, 0.10],       'len': 0.10},
-            {'id': f'hoof_{side}',    'parent': f'fetlock_{side}', 'rest': [0.0, -0.10, 0.04],       'len': 0.08},
-            {'id': f'hoof_inner_{side}', 'parent': f'hoof_{side}', 'rest': [0.018,0,0.035], 'len':0.045},
-            {'id': f'hoof_outer_{side}', 'parent': f'hoof_{side}', 'rest': [-0.018,0,0.035], 'len':0.045},
-        ])
-    return base
-
-
-def make_serpentine_17_bones() -> list[dict[str, Any]]:
-    """Serpentine / Tentacle: continuous 12-bone spline spine + rising cobra neck/hood/head/jaw + rattle bell."""
-    bones = [{'id': 'root', 'parent': None, 'rest': [0.0, 0.0, 0.0], 'len': 0.12}]
-    # Grounded S-coil body segments seg_1 (tail end) -> seg_8 -> rising neck seg_9..12 -> head
-    coords = [
-        ('seg_1',  'root',   [0.0, 0.08, -0.78], 0.20),
-        ('seg_2',  'seg_1',  [0.10, 0.0, 0.18],  0.20),
-        ('seg_3',  'seg_2',  [0.08, 0.0, 0.18],  0.20),
-        ('seg_4',  'seg_3',  [-0.08, 0.0, 0.18], 0.20),
-        ('seg_5',  'seg_4',  [-0.10, 0.0, 0.18], 0.20),
-        ('seg_6',  'seg_5',  [0.06, 0.02, 0.18], 0.20),
-        ('seg_7',  'seg_6',  [0.04, 0.10, 0.16], 0.20),
-        ('seg_8',  'seg_7',  [-0.04, 0.18, 0.12],0.20),
-        ('seg_9',  'seg_8',  [-0.04, 0.22, 0.08],0.20),
-        ('seg_10', 'seg_9',  [0.0, 0.22, 0.06],  0.18),
-        ('head',   'seg_10', [0.0, 0.18, 0.10],  0.22),
-        ('jaw',    'head',   [0.0, -0.05, 0.09], 0.16),
-        ('hood_L', 'seg_9',  [0.12, 0.06, 0.0],  0.18),
-        ('hood_R', 'seg_9',  [-0.12, 0.06, 0.0], 0.18),
-        ('rattle', 'seg_1',  [0.0, 0.04, -0.18], 0.16),
-        ('weapon_R','head',  [0.0, 0.0, 0.16],   0.20),
-    ]
-    for bid, par, rst, ln in coords:
-        bones.append({'id': bid, 'parent': par, 'rest': rst, 'len': ln})
-    return bones
-
-
-def make_centauroid_36_bones() -> list[dict[str, Any]]:
-    """Hybrid / Centauroid: Humanoid upper torso & arms mounted atop a 4-legged Unguligrade equine lower body."""
-    bones = [
-        {'id': 'root',          'parent': None,            'rest': [0.0, 0.0, 0.0],       'len': 0.12},
-        {'id': 'pelvis',        'parent': 'root',          'rest': [0.0, 0.88, -0.38],    'len': 0.22},
-        {'id': 'eq_spine',      'parent': 'pelvis',        'rest': [0.0, 0.02, 0.32],     'len': 0.28},
-        {'id': 'eq_chest',      'parent': 'eq_spine',      'rest': [0.0, 0.04, 0.32],     'len': 0.24},
-        # Upper Humanoid Torso rising from eq_chest!
-        {'id': 'human_waist',   'parent': 'eq_chest',      'rest': [0.0, 0.16, 0.10],     'len': 0.16},
-        {'id': 'chest',         'parent': 'human_waist',   'rest': [0.0, 0.18, 0.02],     'len': 0.18},
-        {'id': 'neck',          'parent': 'chest',         'rest': [0.0, 0.18, 0.0],      'len': 0.10},
-        {'id': 'head',          'parent': 'neck',          'rest': [0.0, 0.10, 0.0],      'len': 0.22},
-        {'id': 'clavicle_L',    'parent': 'chest',         'rest': [0.09, 0.13, 0.0],     'len': 0.15},
-        {'id': 'arm_L',         'parent': 'clavicle_L',    'rest': [0.15, 0.0, 0.0],      'len': 0.25},
-        {'id': 'forearm_L',     'parent': 'arm_L',         'rest': [0.25, 0.0, 0.0],      'len': 0.23},
-        {'id': 'hand_L',        'parent': 'forearm_L',     'rest': [0.22, 0.0, 0.0],      'len': 0.10},
-        {'id': 'offhand_L',     'parent': 'hand_L',        'rest': [0.05, 0.0, 0.06],     'len': 0.22},
-        {'id': 'clavicle_R',    'parent': 'chest',         'rest': [-0.09, 0.13, 0.0],    'len': 0.15},
-        {'id': 'arm_R',         'parent': 'clavicle_R',    'rest': [-0.15, 0.0, 0.0],     'len': 0.25},
-        {'id': 'forearm_R',     'parent': 'arm_R',         'rest': [-0.25, 0.0, 0.0],     'len': 0.23},
-        {'id': 'hand_R',        'parent': 'forearm_R',     'rest': [-0.22, 0.0, 0.0],     'len': 0.10},
-        {'id': 'weapon_R',      'parent': 'hand_R',        'rest': [-0.04, 0.0, 0.08],    'len': 0.85},
-        # Equine Tail
-        {'id': 'tail_1',        'parent': 'pelvis',        'rest': [0.0, 0.06, -0.18],    'len': 0.24},
-        {'id': 'tail_2',        'parent': 'tail_1',        'rest': [0.0, -0.12, -0.20],   'len': 0.26},
-    ]
-    # 4 Unguligrade Equine Legs (Front L/R from eq_chest, Hind L/R from pelvis)
-    for prefix, par, z_bias in (('fl', 'eq_chest', 0.08), ('hl', 'pelvis', -0.04)):
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            tag = f'{prefix}_{side}'
-            bones.extend([
-                {'id': f'uleg_{tag}',    'parent': par,              'rest': [0.16 * sgn, -0.06, z_bias], 'len': 0.32},
-                {'id': f'cannon_{tag}',  'parent': f'uleg_{tag}',    'rest': [0.0, -0.34, -0.04],         'len': 0.30},
-                {'id': f'fetlock_{tag}', 'parent': f'cannon_{tag}',  'rest': [0.0, -0.32, 0.04],          'len': 0.12},
-                {'id': f'hoof_{tag}',    'parent': f'fetlock_{tag}', 'rest': [0.0, -0.14, 0.03],          'len': 0.08},
-            ])
-            # Each equine hoof gets an inner/outer split for cloven shapes.
-            bones.extend([
-                {'id': f'hoof_inner_{tag}', 'parent': f'hoof_{tag}', 'rest': [0.025 * sgn, -0.015, 0.01], 'len': 0.045},
-                {'id': f'hoof_outer_{tag}', 'parent': f'hoof_{tag}', 'rest': [-0.025 * sgn, -0.015, 0.01], 'len': 0.045},
-            ])
-    # Build both hands from the shared biped definition so topology and naming
-    # remain identical across humanoid and hybrid creature presets.
-    hand_digits = [b for b in make_biped_28_bones()
-                   if re.match(r'^(?:thumb|index|middle|ring|little)_', b['id'])]
-    bones.extend(hand_digits)
-    return bones
-
-
-def make_mech_walker_24_bones() -> list[dict[str, Any]]:
-    """Mechanical / Hard-Surface: Rigid-pivot Digitigrade Turret Walker (zero organic skin squash)."""
-    bones = [
-        {'id': 'root',         'parent': None,           'rest': [0.0, 0.0, 0.0],       'len': 0.12},
-        {'id': 'pelvis',       'parent': 'root',         'rest': [0.0, 0.86, 0.0],      'len': 0.18},
-        {'id': 'yaw_ring',     'parent': 'pelvis',       'rest': [0.0, 0.16, 0.0],      'len': 0.18},
-        {'id': 'turret_pitch', 'parent': 'yaw_ring',     'rest': [0.0, 0.18, 0.0],      'len': 0.28},
-        {'id': 'radar_mast',   'parent': 'turret_pitch', 'rest': [0.0, 0.28, -0.08],    'len': 0.22},
-        {'id': 'cannon_L',     'parent': 'turret_pitch', 'rest': [0.28, 0.04, 0.12],    'len': 0.45},
-        {'id': 'recoil_L',     'parent': 'cannon_L',     'rest': [0.0, 0.0, 0.18],      'len': 0.42},
-        {'id': 'cannon_R',     'parent': 'turret_pitch', 'rest': [-0.28, 0.04, 0.12],   'len': 0.45},
-        {'id': 'weapon_R',     'parent': 'cannon_R',     'rest': [0.0, 0.0, 0.18],      'len': 0.42},
-        {'id': 'vent_flap_L',  'parent': 'turret_pitch', 'rest': [0.18, 0.14, -0.22],   'len': 0.16},
-        {'id': 'vent_flap_R',  'parent': 'turret_pitch', 'rest': [-0.18, 0.14, -0.22],  'len': 0.16},
-    ]
-    for side, sgn in (('L', 1.0), ('R', -1.0)):
-        bones.extend([
-            {'id': f'hip_hinge_{side}',  'parent': 'pelvis',             'rest': [0.24 * sgn, -0.04, 0.0], 'len': 0.30},
-            {'id': f'reverse_kn_{side}', 'parent': f'hip_hinge_{side}',  'rest': [0.04 * sgn, -0.28, 0.16],'len': 0.32},
-            {'id': f'strut_{side}',      'parent': f'reverse_kn_{side}', 'rest': [0.0, -0.28, -0.24],      'len': 0.30},
-            {'id': f'pad_{side}',        'parent': f'strut_{side}',      'rest': [0.0, -0.26, 0.12],       'len': 0.16},
-            {'id': f'toe_clamp_{side}',  'parent': f'pad_{side}',        'rest': [0.0, 0.0, 0.12],         'len': 0.10},
-        ])
-    # Add rear stabilizer spur on each pad -> 11 + 12 = 23 + 1 core piston = 24 bones
-    bones.append({'id': 'core_bell', 'parent': 'turret_pitch', 'rest': [0.0, -0.04, 0.18], 'len': 0.16})
-    return bones
-
-
-def generate_multistep_84_keyframes(bones: list[dict[str, Any]], kind: str = '') -> dict[str, dict[str, dict[str, float]]]:
-    """Generate a 5-Stage 84-Frame Choreographed Sequence tailored to any of the 7 rig archetypes!"""
-    ids = {b['id'] for b in bones}
-    kf: dict[str, dict[str, dict[str, float]]] = {}
-
-    def put(fr: int, bid: str, rx: float = 0, ry: float = 0, rz: float = 0, ty: float = 0, tz: float = 0) -> None:
-        if bid not in ids:
-            return
-        if bid in ('forearm_L', 'forearm_R') and not ry:  # T-pose arm: y folds the elbow, x would only spin it
-            rx, ry = 0.0, (-rx if bid.endswith('R') else rx)
-        kf.setdefault(str(fr), {})[bid] = {'rx': round(rx, 2), 'ry': round(ry, 2), 'rz': round(rz, 2), 'ty': round(ty, 4), 'tz': round(tz, 4)}
-
-    # Archetype A: Serpentine 17-bone traveling wave + coil + snap strike + hood flare!
-    if 'seg_6' in ids:
-        key_frames = [0, 8, 16, 22, 26, 34, 41, 48, 56, 68, 84]
-        for fr in key_frames:
-            ph = (fr / 84.0) * math.pi * 4.0
-            is_coil = (36 <= fr <= 44)
-            is_strike = (fr in (26, 48))
-            for s_i in range(1, 11):
-                wave_yaw = math.sin(ph - s_i * 0.65) * (10.0 if is_strike else 18.0)
-                pitch = 0.0
-                if s_i >= 7:
-                    if is_coil:
-                        pitch = -14.0
-                    elif fr == 48:
-                        pitch = 18.0
-                    elif fr == 26:
-                        pitch = 12.0
-                put(fr, f'seg_{s_i}', pitch, wave_yaw, 0.0)
-            put(fr, 'hood_L', 0, 0, -24 if (is_coil or is_strike) else -6)
-            put(fr, 'hood_R', 0, 0, 24 if (is_coil or is_strike) else 6)
-            put(fr, 'jaw', 32 if is_strike else (14 if is_coil else 0), 0, 0)
-            put(fr, 'rattle', math.sin(ph * 3) * 18, math.cos(ph * 3) * 18, 0)
-        return kf
-
-    # Archetype B: Mechanical Hard-Surface Turret Walker (rigid-axis scan -> stride -> dual-barrel recoil!)
-    if 'turret_pitch' in ids:
-        # Phase 1: Radar scan & target lock (F0..16)
-        put(0,  'pelvis', 0,0,0, 0,0); put(0, 'yaw_ring', 0,-18,0); put(0, 'radar_mast', 0,0,0)
-        put(10, 'pelvis', 0,0,0, -0.03,0); put(10, 'yaw_ring', 0,22,0); put(10, 'radar_mast', 0,90,0)
-        put(16, 'pelvis', 2,0,0, -0.04,0.04); put(16, 'yaw_ring', 0,0,0); put(16, 'turret_pitch', -6,0,0); put(16, 'radar_mast', 0,180,0)
-        # Phase 2: Step & Left Cannon Volley (F16..34, Hit #1 @ F26)
-        put(22, 'pelvis', 4,0,0, -0.02,0.12); put(22, 'hip_hinge_L', -16,0,0); put(22, 'reverse_kn_L', 18,0,0); put(22, 'hip_hinge_R', 12,0,0)
-        put(26, 'pelvis', 3,0,0, -0.05,0.14); put(26, 'turret_pitch', -4,-8,0); put(26, 'recoil_L', 0,0,0, 0,-0.16); put(26, 'vent_flap_L', 35,0,0)
-        put(34, 'pelvis', 0,0,0, -0.02,0.10); put(34, 'hip_hinge_L', 0,0,0); put(34, 'reverse_kn_L', 0,0,0); put(34, 'hip_hinge_R', 0,0,0); put(34, 'recoil_L', 0,0,0, 0,0)
-        # Phase 3: Charge Pitch-Up & Heavy Dual-Cannon Barrage (F34..56, Hit #2 @ F48)
-        put(41, 'pelvis', -6,0,0, -0.08,0.02); put(41, 'turret_pitch', -16,12,0); put(41, 'vent_flap_L', 45,0,0); put(41, 'vent_flap_R', 45,0,0); put(41, 'radar_mast', 0,270,0)
-        put(48, 'pelvis', 8,0,0, -0.06,0.18); put(48, 'turret_pitch', 8,0,0); put(48, 'recoil_L', 0,0,0, 0,-0.20); put(48, 'weapon_R', 0,0,0, 0,-0.22)
-        put(56, 'pelvis', 4,0,0, -0.04,0.12); put(56, 'recoil_L', 0,0,0, 0,-0.04); put(56, 'weapon_R', 0,0,0, 0,-0.04)
-        # Phase 4 & 5: Cool vents & disengage back to neutral loop (F56..84)
-        put(68, 'pelvis', -2,0,0, -0.02,0.04); put(68, 'turret_pitch', 2,-10,0); put(68, 'recoil_L', 0,0,0,0,0); put(68, 'weapon_R', 0,0,0,0,0); put(68, 'vent_flap_L', 0,0,0); put(68, 'vent_flap_R', 0,0,0)
-        put(84, 'pelvis', 0,0,0, 0,0); put(84, 'yaw_ring', 0,-18,0); put(84, 'turret_pitch', 0,0,0); put(84, 'radar_mast', 0,360,0)
-        for fr, flex in ((0,4),(22,18),(34,0),(48,-14),(56,-5),(68,0),(84,4)):
-            put(fr, 'toe_clamp_L', flex, 0, 0); put(fr, 'toe_clamp_R', -flex, 0, 0)
-        return kf
-
-    # Archetype C: Hybrid Centauroid (4-leg unguligrade canter + rear-up + upper humanoid glaive combo!)
-    if 'eq_chest' in ids:
-        put(0,  'pelvis', 0,0,0, 0,0); put(0, 'human_waist', 0,-10,0); put(0, 'arm_R', -20,10,-26); put(0, 'arm_L', 16,22,28); put(0, 'weapon_R', 18,0,22)
-        put(12, 'pelvis', -3,0,0, -0.04,-0.04); put(12, 'human_waist', -6,-22,0); put(12, 'arm_R', -48,-12,-24); put(12, 'uleg_fl_R', -22,0,0); put(12, 'fetlock_fl_R', 28,0,0)
-        # Phase 2: Canter Lunge + Glaive Sweep (Hit #1 @ F26)
-        put(26, 'pelvis', 5,0,0, -0.03,0.18); put(26, 'human_waist', 12,20,0); put(26, 'arm_R', 36,18,-14); put(26, 'weapon_R', 28,0,0); put(26, 'uleg_fl_L', -24,0,0); put(26, 'uleg_fl_R', 16,0,0); put(26, 'uleg_hl_L', 18,0,0); put(26, 'uleg_hl_R', -16,0,0); put(26, 'tail_1', 22,0,0)
-        # Phase 3: Heroic Centaur Rear-Up Chamber (F40) -> Plunging Glaive Slam (F48, Hit #2!)
-        put(40, 'pelvis', -24,0,0, 0.14,-0.06); put(40, 'eq_chest', -10,0,0); put(40, 'human_waist', 14,-24,0); put(40, 'clavicle_R', -8,-10,18); put(40, 'arm_R', -72,-14,-24); put(40, 'uleg_fl_L', -38,0,0); put(40, 'cannon_fl_L', 42,0,0); put(40, 'uleg_fl_R', -46,0,0); put(40, 'cannon_fl_R', 48,0,0); put(40, 'uleg_hl_L', 20,0,0); put(40, 'uleg_hl_R', 20,0,0)
-        put(48, 'pelvis', 10,0,0, -0.06,0.22); put(48, 'eq_chest', 6,0,0); put(48, 'human_waist', 14,24,0); put(48, 'clavicle_R', 8,14,-10); put(48, 'arm_R', 42,16,-14); put(48, 'weapon_R', 44,0,0); put(48, 'uleg_fl_L', 14,0,0); put(48, 'cannon_fl_L', 0,0,0); put(48, 'uleg_fl_R', -18,0,0); put(48, 'cannon_fl_R', 0,0,0); put(48, 'uleg_hl_L', -14,0,0); put(48, 'uleg_hl_R', 14,0,0); put(48, 'tail_1', 30,0,0)
-        # Phase 4 & 5: Settle & Trot back to origin
-        put(62, 'pelvis', 3,0,0, -0.03,0.10); put(62, 'human_waist', 4,8,0); put(62, 'arm_R', 14,12,-20); put(62, 'weapon_R', 16,0,0); put(62, 'uleg_fl_L', 0,0,0); put(62, 'uleg_fl_R', 0,0,0); put(62, 'uleg_hl_L', 0,0,0); put(62, 'uleg_hl_R', 0,0,0)
-        put(84, 'pelvis', 0,0,0, 0,0); put(84, 'human_waist', 0,-10,0); put(84, 'arm_R', -20,10,-26); put(84, 'arm_L', 16,22,28); put(84, 'weapon_R', 20,0,0)
-        # Hybrid hands use the biped finger chains; all four hooves articulate
-        # their inner/outer sections during the canter and return to the loop pose.
-        for fr, curl, thumb, hoof in ((0,8,12,0),(12,18,24,8),(26,46,34,-18),(40,54,42,24),(48,66,48,-24),(62,22,20,5),(84,8,12,0)):
-            for side in ('L', 'R'):
-                for digit, count in (('thumb',2),('index',3),('middle',3),('ring',3),('little',3)):
-                    for segment in range(1, count + 1):
-                        amount = thumb if digit == 'thumb' else curl * (1 if segment == 1 else 0.82 if segment == 2 else 0.64)
-                        put(fr, f'{digit}_{segment}_{side}', amount, 0, (6 if side == 'L' else -6) if digit in ('thumb','little') else 0)
-            for tag in ('fl_L','fl_R','hl_L','hl_R'):
-                put(fr, f'hoof_inner_{tag}', hoof, 0, 0)
-                put(fr, f'hoof_outer_{tag}', -hoof, 0, 0)
-        return kf
-
-    # Archetype D: Multi-Limbed Hexapod (tripod scuttle advance -> mandible jab -> leaping lance slam -> scuttle back!)
-    if 'coxa_L1' in ids:
-        put(0,  'pelvis', 0,0,0,0,0); put(0, 'turret', 0,-14,0); put(0, 'coxa_L1', 0,10,0); put(0, 'coxa_L2', 0,-10,0); put(0, 'coxa_L3', 0,10,0); put(0, 'coxa_R1', 0,10,0); put(0, 'coxa_R2', 0,-10,0); put(0, 'coxa_R3', 0,10,0)
-        put(14, 'pelvis', -4,0,0, -0.03,-0.04); put(14, 'turret', -6,-24,0); put(14, 'coxa_L1', 0,-14,12); put(14, 'coxa_R2', 0,14,-12); put(14, 'coxa_L3', 0,-14,12)
-        put(26, 'pelvis', 6,0,0, -0.03,0.14); put(26, 'turret', 8,16,0); put(26, 'mandible_L', 0,-18,0); put(26, 'mandible_R', 0,18,0); put(26, 'weapon_R', 20,0,0); put(26, 'coxa_L1', 0,14,-6); put(26, 'coxa_R2', 0,-14,6); put(26, 'coxa_L3', 0,14,-6)
-        put(40, 'pelvis', -10,0,0, 0.08,-0.04); put(40, 'turret', -14,-18,0); put(40, 'mandible_L', 0,26,0); put(40, 'mandible_R', 0,-26,0); put(40, 'weapon_R', -22,0,0)
-        put(48, 'pelvis', 10,0,0, -0.06,0.18); put(48, 'turret', 14,12,0); put(48, 'mandible_L', 0,-20,0); put(48, 'mandible_R', 0,20,0); put(48, 'weapon_R', 10,0,0)
-        put(64, 'pelvis', 3,0,0, -0.02,0.06); put(64, 'turret', 4,0,0); put(64, 'weapon_R', 10,0,0); put(64, 'mandible_L', 0,0,0); put(64, 'mandible_R', 0,0,0)
-        put(84, 'pelvis', 0,0,0,0,0); put(84, 'turret', 0,-14,0); put(84, 'weapon_R', 20,0,0); put(84, 'coxa_L1', 0,10,0); put(84, 'coxa_L2', 0,-10,0); put(84, 'coxa_L3', 0,10,0); put(84, 'coxa_R1', 0,10,0); put(84, 'coxa_R2', 0,-10,0); put(84, 'coxa_R3', 0,10,0)
-        for fr, flex in ((0,4),(14,16),(26,-8),(40,12),(48,-10),(64,5),(84,4)):
-            for side in ('L','R'):
-                for leg in (1,2,3): put(fr, f'tibia_{side}{leg}', flex if (leg + (side == 'R')) % 2 else -flex, 0, 0)
-        return kf
-
-    # Archetype E: Avian / Winged Drake (prowl -> wing-assisted claw jab -> aerial hover flare & dive slam -> land!)
-    if 'wing_sh_L' in ids:
-        put(0,  'pelvis', 0,0,0, -0.02,0); put(0, 'wing_sh_L', 0,-8,12); put(0, 'wing_sh_R', 0,8,-12); put(0, 'arm_R', -12,0,0); put(0, 'tail_1', 8,6,0)
-        put(14, 'pelvis', -6,-10,0, -0.06,-0.05); put(14, 'wing_sh_L', -10,-16,28); put(14, 'wing_sh_R', -10,16,-28); put(14, 'neck_1', -12,0,0); put(14, 'jaw', 16,0,0)
-        put(26, 'pelvis', 8,12,0, -0.05,0.12); put(26, 'wing_sh_L', 14,10,-16); put(26, 'wing_sh_R', 14,-10,16); put(26, 'arm_R', -42,10,-10); put(26, 'jaw', 24,0,0); put(26, 'tail_1', -12,12,0)
-        put(40, 'pelvis', -12,-8,0, 0.09,-0.06); put(40, 'wing_sh_L', -16,-22,42); put(40, 'wing_elb_L', 0,0,20); put(40, 'wing_sh_R', -16,22,-42); put(40, 'wing_elb_R', 0,0,-20); put(40, 'neck_1', -18,0,0); put(40, 'jaw', 28,0,0); put(40, 'arm_R', -46,0,0); put(40, 'arm_L', -38,0,0)
-        put(48, 'pelvis', 12,10,0, -0.09,0.16); put(48, 'wing_sh_L', 22,16,-26); put(48, 'wing_elb_L', 0,0,-18); put(48, 'wing_sh_R', 22,-16,26); put(48, 'wing_elb_R', 0,0,18); put(48, 'neck_1', 20,0,0); put(48, 'jaw', 32,0,0); put(48, 'arm_R', 38,10,-12); put(48, 'arm_L', 28,-10,12); put(48, 'tail_1', -16,10,0); put(48, 'tail_2', -12,8,0)
-        put(64, 'pelvis', 4,4,0, -0.04,0.06); put(64, 'wing_sh_L', 6,0,4); put(64, 'wing_elb_L', 0,0,0); put(64, 'wing_sh_R', 6,0,-4); put(64, 'wing_elb_R', 0,0,0); put(64, 'arm_R', 8,0,0); put(64, 'arm_L', 6,0,0); put(64, 'jaw', 4,0,0)
-        put(84, 'pelvis', 0,0,0, -0.02,0); put(84, 'wing_sh_L', 0,-8,12); put(84, 'wing_sh_R', 0,8,-12); put(84, 'arm_R', -12,0,0); put(84, 'tail_1', 8,6,0)
-        for fr,curl in ((0,6),(14,14),(26,46),(40,54),(48,66),(64,20),(84,6)):
-            for side in ('L','R'):
-                for limb in (f'hand_{side}',f'foot_{side}'):
-                    for digit in range(1,4):
-                        put(fr,f'talon_{digit}_1_{limb}',curl,0,0); put(fr,f'talon_{digit}_2_{limb}',curl*0.7,0,0)
-        return kf
-
-    # Archetype F: Quadruped Wolf (stalk crouch -> quick right-paw rake -> deep coil & full bite+double-claw pounce -> land & snarl -> reset!)
-    if 'scapula_L' in ids:
-        put(0,  'pelvis', 0,0,0, -0.02,0); put(0, 'arm_R', -8,0,0); put(0, 'tail_1', 12,0,0); put(0, 'tail_2', -12,0,0)
-        put(14, 'pelvis', -8,0,0, -0.08,-0.06); put(14, 'neck', 10,0,0); put(14, 'ear_L', -16,0,0); put(14, 'ear_R', -16,0,0); put(14, 'tail_1', 20,0,0)
-        put(26, 'pelvis', 6,6,0, -0.02,0.10); put(26, 'arm_R', -42,0,-8); put(26, 'jaw', 20,0,0); put(26, 'tail_1', -10,12,0)
-        put(39, 'pelvis', -12,0,0, -0.11,-0.09); put(39, 'neck', 16,0,0); put(39, 'jaw', 16,0,0); put(39, 'arm_R', 16,0,0); put(39, 'arm_L', 14,0,0); put(39, 'tail_1', 26,0,0); put(39, 'tail_2', -18,0,0)
-        put(48, 'pelvis', 14,0,0, 0.06,0.16); put(48, 'neck', -14,0,0); put(48, 'jaw', 30,0,0); put(48, 'arm_R', -48,0,-8); put(48, 'arm_L', -34,0,8); put(48, 'tail_1', -20,0,0); put(48, 'tail_2', -14,0,0); put(48, 'tail_3', -10,0,0)
-        put(64, 'pelvis', 4,0,0, -0.05,0.06); put(64, 'jaw', 6,0,0); put(64, 'arm_R', 10,0,0); put(64, 'arm_L', 8,0,0); put(64, 'tail_1', 4,0,0)
-        put(84, 'pelvis', 0,0,0, -0.02,0); put(84, 'arm_R', -8,0,0); put(84, 'arm_L', 0,0,0); put(84, 'ear_L', 0,0,0); put(84, 'ear_R', 0,0,0); put(84, 'tail_1', 12,0,0); put(84, 'tail_2', -12,0,0)
-        for fr,curl in ((0,6),(14,12),(26,48),(39,32),(48,58),(64,20),(84,6)):
-            for limb in ('hand_L','hand_R','foot_L','foot_R'):
-                for digit in range(1,5):
-                    put(fr,f'paw_{digit}_1_{limb}',curl,0,0)
-                    put(fr,f'paw_{digit}_2_{limb}',curl*0.7,0,0)
-            for side in ('L','R'):
-                for digit in ('thumb','index','middle','ring','little'):
-                    count = 2 if digit=='thumb' else 3
-                    for segment in range(1,count+1): put(fr,f'{digit}_{segment}_{side}',curl*(1.0 if segment==1 else 0.7),0,0)
-        return kf
-
-    # Archetype G: Humanoid Bipeds (Plantigrade Fighter/Mage/Boss, Digitigrade Werewolf-Biped, Unguligrade Minotaur-Biped!)
-    # 5-Phase Tactical Weapon Combo:
-    #   F0..16:  Stance & Guard Coil
-    #   F16..34: Step-In Horizontal Opener Slash (Hit #1 @ F26)
-    #   F34..56: Counter-Spin High Overhead Chamber (F40) -> Heavy Vertical Cleave Slam (Hit #2 @ F48)
-    #   F56..70: Follow-Through & Scarf/Skirt/Censer Pendulum Settle
-    #   F70..84: Guard Disengage Reset
-    put(0,  'pelvis', 0,-10,0, -0.03,0); put(0, 'clavicle_R', 0,0,-8); put(0, 'arm_R', -22,12,-26); put(0, 'forearm_R', -24,0,0); put(0, 'weapon_R', 12,0,0); put(0, 'arm_L', 18,22,26); put(0, 'scarf_1', 12,0,0); put(0, 'skirt_F', -12,0,0); put(0, 'skirt_B', 12,0,0); put(0, 'censer_1', -10,0,0)
-    put(14, 'pelvis', -4,-22,0, -0.06,-0.05); put(14, 'spine_1', -4,-10,0); put(14, 'clavicle_R', -4,-10,12); put(14, 'arm_R', -48,-18,-28); put(14, 'forearm_R', -32,0,0); put(14, 'weapon_R', -8,0,8); put(14, 'arm_L', 26,30,28); put(14, 'scarf_1', 18,8,0); put(14, 'tasset_F', -16,0,0); put(14, 'skirt_F', -18,0,0); put(14, 'censer_1', 20,0,0)
-    # Hit #1 @ F26 (Quick Horizontal Opener)
-    put(26, 'pelvis', 7,18,0, -0.09,0.11); put(26, 'spine_1', 6,12,0); put(26, 'clavicle_R', 6,14,-8); put(26, 'arm_R', 26,22,-18); put(26, 'forearm_R', -14,0,0); put(26, 'weapon_R', 30,8,-8); put(26, 'arm_L', -16,-14,34); put(26, 'scarf_1', 24,-12,0); put(26, 'scarf_2', 18,-8,0); put(26, 'tasset_F', -24,0,0); put(26, 'skirt_F', -24,0,0); put(26, 'skirt_B', 16,0,0); put(26, 'censer_1', -28,0,0); put(26, 'jaw', 22,0,0)
-    # High Overhead Finisher Chamber @ F40
-    put(40, 'pelvis', -6,-26,0, -0.07,-0.06); put(40, 'spine_1', -6,-12,0); put(40, 'clavicle_R', -8,-10,18); put(40, 'arm_R', -68,-14,-24); put(40, 'forearm_R', -28,0,0); put(40, 'weapon_R', -16,0,6); put(40, 'arm_L', 30,34,30); put(40, 'scarf_1', 22,12,0); put(40, 'scarf_2', 18,10,0); put(40, 'tasset_F', -18,0,0); put(40, 'skirt_F', -20,0,0); put(40, 'censer_1', 26,0,0); put(40, 'hock_L', 14,0,0); put(40, 'hock_R', 14,0,0); put(40, 'fetlock_L', -12,0,0); put(40, 'fetlock_R', -12,0,0)
-    # Hit #2 @ F48 (Heavy Finisher Slam!)
-    put(48, 'pelvis', 10,20,0, -0.12,0.14); put(48, 'spine_1', 8,12,0); put(48, 'clavicle_R', 8,14,-10); put(48, 'arm_R', 34,18,-16); put(48, 'forearm_R', -12,0,0); put(48, 'weapon_R', 38,4,-6); put(48, 'arm_L', -22,-18,36); put(48, 'scarf_1', 30,-14,0); put(48, 'scarf_2', 24,-10,0); put(48, 'tasset_F', -30,0,0); put(48, 'skirt_F', -38,0,0); put(48, 'skirt_B', 18,0,0); put(48, 'sash_1', 8,0,22); put(48, 'censer_1', -34,0,0); put(48, 'jaw', 28,0,0); put(48, 'hock_L', -10,0,0); put(48, 'fetlock_L', 14,0,0)
-    # Hit-Stop + Follow-Through Settle @ F54..66
-    put(54, 'pelvis', 9,18,0, -0.11,0.13); put(54, 'spine_1', 7,10,0); put(54, 'clavicle_R', 6,12,-10); put(54, 'arm_R', 30,16,-16); put(54, 'forearm_R', -14,0,0); put(54, 'weapon_R', 34,3,-5); put(54, 'scarf_1', 24,-10,0); put(54, 'tasset_F', -26,0,0); put(54, 'skirt_F', -34,0,0); put(54, 'censer_1', 14,0,0)
-    put(68, 'pelvis', 3,2,0, -0.05,0.04); put(68, 'spine_1', 2,0,0); put(68, 'clavicle_R', 2,4,-8); put(68, 'arm_R', 4,12,-22); put(68, 'forearm_R', -20,0,0); put(68, 'weapon_R', 18,0,0); put(68, 'arm_L', 6,8,28); put(68, 'scarf_1', 14,-2,0); put(68, 'tasset_F', -10,0,0); put(68, 'skirt_F', -14,0,0); put(68, 'censer_1', -6,0,0); put(68, 'jaw', 0,0,0); put(68, 'hock_L', 0,0,0); put(68, 'hock_R', 0,0,0); put(68, 'fetlock_L', 0,0,0); put(68, 'fetlock_R', 0,0,0)
-    # Loop Return @ F84
-    put(84, 'pelvis', 0,-10,0, -0.03,0); put(84, 'spine_1', 0,0,0); put(84, 'clavicle_R', 0,0,-8); put(84, 'arm_R', -22,12,-26); put(84, 'forearm_R', -24,0,0); put(84, 'weapon_R', 12,0,0); put(84, 'arm_L', 18,22,26); put(84, 'scarf_1', 12,0,0); put(84, 'scarf_2', 0,0,0); put(84, 'tasset_F', 0,0,0); put(84, 'skirt_F', -12,0,0); put(84, 'skirt_B', 12,0,0); put(84, 'sash_1', 0,0,0); put(84, 'censer_1', -10,0,0)
-    for fr, curl, thumb, toe in ((0,8,12,0),(14,18,24,-8),(26,46,34,18),(40,54,42,12),(48,66,48,-24),(68,22,20,4),(84,8,12,0)):
-        for side in ('L','R'):
-            for digit, count in (('thumb',2),('index',3),('middle',3),('ring',3),('little',3)):
-                for segment in range(1,count+1):
-                    angle = thumb if digit == 'thumb' else curl * (1.0 if segment == 1 else 0.82 if segment == 2 else 0.64)
-                    spread = (6 if side == 'L' else -6) if digit in ('thumb','little') and segment == 1 else 0
-                    # Finger meshes extend along local X; add flexion about Z
-                    # so the rigid segment chain visibly curls in the viewport.
-                    put(fr, f'{digit}_{segment}_{side}', angle, 0, spread + (angle * (0.45 if side == 'L' else -0.45)))
-            put(fr, f'foot_{side}', -toe * 0.35, 0, 0)
-            put(fr, f'toe_{side}', -toe * 0.35, 0, 0)
-            for digit, count in (('big',2),('second',3),('middle',3),('fourth',3),('little',2)):
-                for segment in range(1,count+1):
-                    put(fr, f'toe_{digit}_{segment}_{side}', toe * (1.0 if segment == 1 else 0.7), 0, 0)
-            for digit in range(1,4):
-                for segment in range(1,3): put(fr,f'claw_{digit}_{segment}_{side}',curl*(1.0 if segment==1 else 0.7),0,0)
-            for limb in (f'hand_{side}',f'foot_{side}'):
-                for digit in range(1,4):
-                    for segment in range(1,3): put(fr,f'talon_{digit}_{segment}_{limb}',curl*(1.0 if segment==1 else 0.7),0,0)
-            put(fr,f'hoof_inner_{side}',toe*0.65,0,0); put(fr,f'hoof_outer_{side}',-toe*0.65,0,0)
-    return kf
-
-
-def build_new_archetype_scene(kind: str) -> dict[str, Any]:
-    objs: list[dict[str, Any]] = []
-    n = 1
-    def add(*args, **kwargs):
-        nonlocal n
-        objs.append(mk_part(n, *args, **kwargs))
-        n += 1
-
-    if kind == 'digitigrade_biped':
-        bones = make_digitigrade_biped_30_bones()
-        add('BeastPelvis',   'capsule', 'pelvis',     [0, 0.04, 0],       0.14, 0.22, color='#1B2540')
-        add('BeastAbdomen',  'capsule', 'spine_1',    [0, 0.10, 0.02],    0.15, 0.28, rot=[8,0,0], color='#1B2540')
-        add('BeastRibs',     'capsule', 'chest',      [0, 0.02, 0.0],     0.175, 0.30, rot=[8,0,0], color='#1B2540')
-        add('MintSeamHarness','torus',  'chest',      [0, 0.10, 0.04],    0.18, 0.14, 0.10, rot=[14,0,0], color='#5FE3B5', emissive=0.75)
-        add('BeastNeck',     'capsule', 'neck',       [0, 0.06, 0.04],    0.09, 0.18, rot=[24,0,0], color='#B9BCC6')
-        add('WerewolfSkull', 'cone',    'head',       [0, 0.06, 0.11],    0.12, 0.32, rot=[76,0,0], taper=-0.25, color='#B9BCC6')
-        add('WerewolfJaw',   'box',     'jaw',        [0, -0.01, 0.07],   0.055, 0.045, 0.10, color='#4A5570')
-        add('Tail1',         'capsule', 'tail_1',     [0, -0.03, -0.12],  0.07, 0.28, rot=[-74,0,0], color='#B9BCC6')
-        add('Tail2',         'cone',    'tail_2',     [0, -0.02, -0.12],  0.06, 0.28, rot=[-82,0,0], color='#B9BCC6')
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            add(f'Clav_{side}',    'sphere',  f'clavicle_{side}', [0.10*sgn, 0.02, 0],  0.08, 0.14, color='#4A5570')
-            add(f'Arm_{side}',     'capsule', f'arm_{side}',      [0.13*sgn, 0, 0],     0.06, 0.28, rot=[0,0,90], color='#B9BCC6')
-            add(f'Forearm_{side}', 'capsule', f'forearm_{side}',  [0.12*sgn, 0, 0],     0.055, 0.26, rot=[0,0,90], color='#B9BCC6')
-            add(f'ClawHand_{side}','cone',    f'hand_{side}',     [0.08*sgn, 0, 0.02],  0.055, 0.16, rot=[0,0,-90*sgn], color='#4A5570')
-            # Digitigrade 3-segment Z-leg meshes!
-            add(f'DigiThigh_{side}','capsule',f'thigh_{side}',    [0, -0.14, 0.07],     0.082, 0.34, rot=[-26,0,0], color='#1B2540')
-            add(f'DigiShin_{side}', 'capsule',f'shin_{side}',     [0, -0.14, -0.10],    0.064, 0.34, rot=[35,0,0],  color='#B9BCC6')
-            add(f'ElevatedHock_{side}','capsule',f'hock_{side}',  [0, -0.13, 0.07],     0.048, 0.30, rot=[-28,0,0], color='#B9BCC6')
-            add(f'DigitPad_{side}', 'box',    f'digit_{side}',    [0, 0.02, 0.05],      0.065, 0.06, 0.09, color='#4A5570')
-        bones_out, ik = bones, False
-
-    elif kind == 'unguligrade_biped':
-        bones = make_unguligrade_biped_32_bones()
-        add('MinotaurPelvis','box',     'pelvis',     [0, 0.04, 0],       0.17, 0.16, 0.14, color='#5A3B2A')
-        add('BronzeTasset',  'box',     'tasset_F',   [0, -0.09, 0.03],   0.10, 0.20, 0.025, color='#9B8648', metallic=0.78)
-        add('BullAbdomen',   'capsule', 'spine_1',    [0, 0.10, 0],       0.17, 0.30, color='#5A3B2A')
-        add('BullChest',     'capsule', 'chest',      [0, 0.08, 0.02],    0.21, 0.36, color='#5A3B2A')
-        add('BullHead',      'box',     'head',       [0, 0.10, 0.06],    0.12, 0.22, 0.16, bevel=0.14, color='#5A3B2A')
-        add('Horn_L',        'cone',    'horn_L',     [0.08, 0.08, 0.04], 0.045, 0.26, rot=[25,0,-48], bend=28, color='#E6EDF7')
-        add('Horn_R',        'cone',    'horn_R',     [-0.08, 0.08, 0.04],0.045, 0.26, rot=[25,0,48],  bend=-28, color='#E6EDF7')
-        add('BullTail',      'cone',    'tail_1',     [0, -0.12, -0.06],  0.04, 0.28, rot=[-25,0,0], color='#5A3B2A')
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            add(f'Pauldron_{side}', 'bell',    f'clavicle_{side}', [0.14*sgn, 0.04, 0], 0.11, 0.16, rot=[0,0,-26*sgn], color='#9B8648', metallic=0.75)
-            add(f'Arm_{side}',      'capsule', f'arm_{side}',      [0.13*sgn, 0, 0],    0.068, 0.28, rot=[0,0,90], color='#5A3B2A')
-            add(f'Forearm_{side}',  'capsule', f'forearm_{side}',  [0.12*sgn, 0, 0],    0.062, 0.26, rot=[0,0,90], color='#4A5570')
-            # Unguligrade 4-segment Hooved Leg (thigh -> shin -> hock_cannon -> fetlock_pivot -> cloven hoof tip!)
-            add(f'UngThigh_{side}', 'capsule', f'thigh_{side}',    [0, -0.13, 0.06],    0.088, 0.32, rot=[-26,0,0], color='#5A3B2A')
-            add(f'UngShin_{side}',  'capsule', f'shin_{side}',     [0, -0.13, -0.09],   0.066, 0.32, rot=[36,0,0],  color='#5A3B2A')
-            add(f'Cannon_{side}',   'cylinder',f'hock_{side}',     [0, -0.11, 0.05],    0.042, 0.25, rot=[-24,0,0], color='#4A5570')
-            add(f'Fetlock_{side}',  'sphere',  f'fetlock_{side}',  [0, -0.04, 0.02],    0.046, 0.10, color='#5A3B2A')
-            add(f'ClovenHoof_{side}','cone',   f'hoof_{side}',     [0, 0.03, 0.02],     0.062, 0.09, color='#1B2540', metallic=0.4)
-        add('LabrysHaft',    'cylinder','weapon_R',   [0, 0.44, 0.04],    0.03, 0.98, rot=[10,0,0], color='#5A3B2A')
-        add('LabrysBlade',   'blade',   'weapon_R',   [0, 0.82, 0.12],    0.18, 0.42, 0.22, rot=[90,0,0], color='#B9BCC6', metallic=0.86)
-        bones_out, ik = bones, False
-
-    elif kind == 'serpentine':
-        bones = make_serpentine_17_bones()
-        radii = [0.055, 0.07, 0.085, 0.098, 0.108, 0.112, 0.108, 0.102, 0.095, 0.088]
-        for idx_s in range(1, 11):
-            r_s = radii[idx_s - 1]
-            rot_x = 85 if idx_s <= 6 else (45 if idx_s == 7 else 15)
-            col = '#1B2540' if idx_s % 2 == 1 else '#4A5570'
-            add(f'SerpSeg_{idx_s}', 'capsule', f'seg_{idx_s}', [0, 0.08 if idx_s>=7 else 0.0, 0.07 if idx_s<=7 else 0.03], r_s, 0.26, rot=[rot_x,0,0], color=col)
-        add('CobraHood_L',   'wedge',   'hood_L',  [0.06, 0.04, -0.02], 0.12, 0.28, 0.03, rot=[0,0,-18], color='#C2263A')
-        add('CobraHood_R',   'wedge',   'hood_R',  [-0.06, 0.04, -0.02],0.12, 0.28, 0.03, rot=[0,0,18],  color='#C2263A')
-        add('SerpentSkull',  'cone',    'head',    [0, 0.04, 0.12],     0.11, 0.30, rot=[78,0,0], color='#9B8648', metallic=0.72)
-        add('SerpentFangs',  'cone',    'jaw',     [0, -0.02, 0.07],    0.07, 0.18, rot=[95,0,0], color='#E6EDF7')
-        add('TailBellRattle','bell',    'rattle',  [0, 0.02, -0.08],    0.075, 0.16, rot=[-80,0,0], color='#9B8648', metallic=0.84)
-        bones_out, ik = bones, False
-
-    elif kind == 'centaur':
-        bones = make_centauroid_36_bones()
-        # Equine lower barrel + 4 unguligrade hooved legs
-        add('EquineCroup',   'capsule', 'pelvis',      [0, 0.02, 0.10],   0.19, 0.40, rot=[90,0,0], color='#5A3B2A')
-        add('EquineBarrel',  'capsule', 'eq_spine',    [0, 0.02, 0.14],   0.21, 0.44, rot=[88,0,0], color='#5A3B2A')
-        add('EquineWithers', 'capsule', 'eq_chest',    [0, 0.05, 0.10],   0.22, 0.40, rot=[82,0,0], color='#5A3B2A')
-        add('BardingSaddle', 'box',     'eq_spine',    [0, 0.16, 0.12],   0.22, 0.08, 0.22, color='#1B2540')
-        add('CentaurTail1',  'capsule', 'tail_1',      [0, -0.06, -0.10], 0.06, 0.26, rot=[-55,0,0], color='#1B2540')
-        add('CentaurTail2',  'cone',    'tail_2',      [0, -0.10, -0.08], 0.065, 0.28, rot=[-45,0,0], color='#1B2540')
-        for prefix in ('fl', 'hl'):
-            for side in ('L', 'R'):
-                t = f'{prefix}_{side}'
-                add(f'EqUpper_{t}',  'capsule',  f'uleg_{t}',    [0, -0.16, 0],    0.072, 0.36, color='#5A3B2A')
-                add(f'EqCannon_{t}', 'cylinder', f'cannon_{t}',  [0, -0.15, 0.01], 0.046, 0.32, color='#4A5570')
-                add(f'EqFetlock_{t}','sphere',   f'fetlock_{t}', [0, -0.05, 0.01], 0.048, 0.10, color='#5A3B2A')
-                add(f'EqHoof_{t}',   'cone',     f'hoof_{t}',    [0, 0.04, 0.02],  0.062, 0.09, color='#9B8648', metallic=0.65)
-        # Humanoid upper warrior torso, arms, shield & lance
-        add('HumanWaist',    'capsule', 'human_waist', [0, 0.08, 0],      0.15, 0.26, color='#1B2540')
-        add('HumanCuirass',  'capsule', 'chest',       [0, 0.08, 0],      0.175, 0.34, color='#9B8648', metallic=0.75)
-        add('HumanHelm',     'sphere',  'head',        [0, 0.11, 0],      0.12, 0.25, color='#B9BCC6', metallic=0.55)
-        add('HelmPlume',     'blade',   'head',        [0, 0.25, -0.06],  0.06, 0.26, 0.08, rot=[-32,0,0], color='#C2263A')
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            add(f'Pauldron_{side}', 'bell',    f'clavicle_{side}', [0.12*sgn, 0.03, 0], 0.10, 0.15, rot=[0,0,-26*sgn], color='#9B8648', metallic=0.75)
-            add(f'HumArm_{side}',   'capsule', f'arm_{side}',      [0.12*sgn, 0, 0],    0.056, 0.28, rot=[0,0,90], color='#1B2540')
-            add(f'HumFore_{side}',  'capsule', f'forearm_{side}',  [0.11*sgn, 0, 0],    0.052, 0.25, rot=[0,0,90], color='#4A5570')
-        add('CentaurShield', 'bell',    'offhand_L',   [0.08, 0, 0.08],   0.20, 0.10, rot=[90,0,0], color='#9B8648', metallic=0.8)
-        add('HumHand_L',     'sphere',  'hand_L',      [0.04, 0, 0],        0.050, 0.10, color='#5A3B2A')
-        add('HumHand_R',     'sphere',  'hand_R',      [-0.04, 0, 0],       0.050, 0.10, color='#5A3B2A')
-        add('GlaiveShaft',   'cylinder','weapon_R',    [0, 0.42, 0],        0.026, 1.12, color='#5A3B2A')
-        add('GlaiveBlade',   'blade',   'weapon_R',    [0, 1.08, 0.01],     0.11, 0.54, 0.16, color='#B9BCC6', metallic=0.88)
-        bones_out, ik = bones, False
-
-    elif kind == 'mech_walker':
-        bones = make_mech_walker_24_bones()
-        add('PelvisAxleBlock','box',    'pelvis',       [0, 0.04, 0],       0.22, 0.16, 0.18, bevel=0.04, color='#4A5570', metallic=0.8)
-        add('TurretYawRing', 'cylinder','yaw_ring',     [0, 0.08, 0],       0.22, 0.14, bevel=0.05, color='#9B8648', metallic=0.85)
-        add('ArmoredCockpit','box',     'turret_pitch', [0, 0.14, 0.02],    0.26, 0.28, 0.30, bevel=0.08, color='#1B2540', metallic=0.7)
-        add('OpticBellVisor','sphere',  'core_bell',    [0, 0.14, 0.12],    0.09, 0.14, color='#FFC76B', emissive=1.05)
-        add('RadarDish',     'bell',    'radar_mast',   [0, 0.12, 0],       0.14, 0.09, rot=[65,0,0], color='#9B8648', metallic=0.85)
-        add('VentFlap_L',    'box',     'vent_flap_L',  [0, 0.04, -0.06],   0.06, 0.03, 0.10, rot=[22,0,0], color='#9B8648', metallic=0.7)
-        add('VentFlap_R',    'box',     'vent_flap_R',  [0, 0.04, -0.06],   0.06, 0.03, 0.10, rot=[22,0,0], color='#9B8648', metallic=0.7)
-        add('CannonPod_L',   'box',     'cannon_L',     [0.04, 0.06, 0],    0.08, 0.14, 0.20, color='#4A5570', metallic=0.8)
-        add('RecoilBarrel_L','cylinder','recoil_L',     [0.04, 0.06, 0.16], 0.036, 0.44, rot=[90,0,0], color='#B9BCC6', metallic=0.9)
-        add('CannonPod_R',   'box',     'cannon_R',     [-0.04, 0.06, 0],   0.08, 0.14, 0.20, color='#4A5570', metallic=0.8)
-        add('RecoilBarrel_R','cylinder','weapon_R',     [-0.04, 0.06, 0.16],0.036, 0.44, rot=[90,0,0], color='#B9BCC6', metallic=0.9)
-        for side, sgn in (('L', 1.0), ('R', -1.0)):
-            add(f'MechHip_{side}',   'box',      f'hip_hinge_{side}',  [0.04*sgn, -0.13, 0.08], 0.06, 0.30, 0.07, rot=[-28,0,0], color='#4A5570', metallic=0.8)
-            add(f'MechKnee_{side}',  'cylinder', f'reverse_kn_{side}', [0, 0, 0],               0.07, 0.12, rot=[0,0,90], color='#9B8648', metallic=0.85)
-            add(f'MechStrut_{side}', 'box',      f'reverse_kn_{side}', [0, -0.14, -0.12],       0.05, 0.32, 0.06, rot=[40,0,0], color='#1B2540', metallic=0.75)
-            add(f'PistonShank_{side}','cylinder',f'strut_{side}',      [0, -0.13, 0.06],        0.042, 0.28, rot=[-24,0,0], color='#B9BCC6', metallic=0.9)
-            add(f'WalkerFoot_{side}','wedge',    f'pad_{side}',        [0, 0.04, 0.04],         0.10, 0.08, 0.14, color='#4A5570', metallic=0.8)
-            add(f'ToeClamp_{side}',  'box',      f'toe_clamp_{side}',  [0, 0.02, 0.04],         0.08, 0.04, 0.06, color='#9B8648', metallic=0.8)
-        bones_out, ik = bones, False
-
-    else:
-        return build_archetype_scene(kind)
-
-    kf = generate_multistep_84_keyframes(bones_out, kind)
-    return {
-        'gdk_creator_version': '2.0',
-        'name': f'GDK_{kind}_MultiStep84',
-        'fps': 24,
-        'totalFrames': 84,
-        'interp': 'spline',
-        'ikFootL': ik,
-        'ikFootR': ik,
-        'coupleWeapon': True,
-        'phases': [
-            {'name': '1. Stance & Telegraph', 'start': 0,  'end': 16, 'color': '#58a6ff'},
-            {'name': '2. Dash & Opener Hit',  'start': 16, 'end': 34, 'color': '#f07a24'},
-            {'name': '3. Chamber & Finisher', 'start': 34, 'end': 56, 'color': '#e14b5f'},
-            {'name': '4. Recoil & Settle',    'start': 56, 'end': 70, 'color': '#c084fc'},
-            {'name': '5. Disengage to Loop',  'start': 70, 'end': 84, 'color': '#5fe3b5'},
-        ],
-        'events': {
-            'hitStart': 47, 'hitEnd': 52, 'hitStop': 4, 'sfxFrame': 47, 'cancelFrame': 68,
-            'multiHits': [[24, 28], [47, 52]],
-            'multiSfx': [24, 47],
-        },
-        'sfx': {'leadMs': 0, 'gapMs': 0, 'bodyHz': 135, 'bellMix': 0.45, 'noiseMix': 0.32, 'decayMs': 280, 'gainDb': -3.0},
-        'bones': bones_out,
-        'objects': objs,
-        'keyframes': kf,
     }
 
 
@@ -1776,39 +822,32 @@ def audit_rig_and_mesh_conflicts(scene: dict[str, Any]) -> dict[str, Any]:
 
 
 
+STARTERS = ('fighter', 'mage', 'wolf', 'drake', 'hexapod', 'boss', 'digitigrade_biped', 'unguligrade_biped', 'serpentine', 'centaur', 'mech_walker')
+
+
+def starter_scene(preset: str) -> dict[str, Any]:
+    """A starter exactly as the Studio page makes it. `node tools/check_creator_tabs.js --write-starters` saves them from the page."""
+    data = json.loads((Path(__file__).resolve().parent / 'studio_ui' / 'starters' / f'{preset}.json').read_text(encoding='utf-8'))
+    keys: dict[str, Any] = {}
+    for bone, track in data.pop('tracks').items():
+        for i, frame in enumerate(track['f']):
+            keys.setdefault(str(frame), {})[bone] = {ch: track[ch][i] if ch in track else 0 for ch in ('rx', 'ry', 'rz', 'ty', 'tz')}
+    data['keyframes'] = dict(sorted(keys.items(), key=lambda kv: int(kv[0])))
+    return data
+
+
 def scaffold_creator_project(preset: str = 'fighter', topology_style: str = 'modular') -> dict[str, Any]:
     """Create a complete parametric `.gdk_creator.json` scene dictionary across all 7 body plans, 3 leg anatomies, and 3 topology styles."""
     if preset not in PRESET_CHOICES:
         raise ValueError(f'Unknown preset {preset!r}; choose from {PRESET_CHOICES}')
-    default_phases = [
-        {'name': '1. Stance & Telegraph', 'start': 0,  'end': 16, 'color': '#58a6ff'},
-        {'name': '2. Dash & Opener Hit',  'start': 16, 'end': 34, 'color': '#f07a24'},
-        {'name': '3. Chamber & Finisher', 'start': 34, 'end': 56, 'color': '#e14b5f'},
-        {'name': '4. Recoil & Settle',    'start': 56, 'end': 70, 'color': '#c084fc'},
-        {'name': '5. Disengage to Loop',  'start': 70, 'end': 84, 'color': '#5fe3b5'},
-    ]
-    default_events_84 = {
-        'hitStart': 47, 'hitEnd': 52, 'hitStop': 4, 'sfxFrame': 47, 'cancelFrame': 68,
-        'multiHits': [[24, 28], [47, 52]],
-        'multiSfx': [24, 47],
-    }
-    if preset in ('digitigrade_biped', 'unguligrade_biped', 'serpentine', 'centaur', 'mech_walker'):
-        sc = build_new_archetype_scene(preset)
-        return apply_topology_build_style(sc, topology_style)
-    if preset in ('fighter', 'mage', 'wolf', 'drake', 'hexapod', 'boss'):
-        sc = build_archetype_scene(preset)
-        sc['gdk_creator_version'] = '2.0'
-        sc['totalFrames'] = 84
-        sc['phases'] = default_phases
-        sc['events'] = dict(default_events_84)
-        sc['keyframes'] = generate_multistep_84_keyframes(sc['bones'], preset)
-        sc.setdefault('sfx', {'leadMs': 0, 'gapMs': 0, 'bodyHz': 135, 'bellMix': 0.45, 'noiseMix': 0.32, 'decayMs': 280, 'gainDb': -3.0})
-        return apply_topology_build_style(sc, topology_style)
+    if preset in STARTERS:
+        return apply_topology_build_style(starter_scene(preset), topology_style)
     if preset == 'squad':
         combo = scaffold_creator_project('fighter', topology_style=topology_style)
         combo = append_asset_to_scene(combo, scaffold_creator_project('centaur', topology_style=topology_style), 'centaur')
         combo = append_asset_to_scene(combo, scaffold_creator_project('serpentine', topology_style=topology_style), 'serpentine')
         combo['name'] = 'GDK_MultiRig_Squad81'
+        combo['events']['strength'] = 2  # the centaur's body drives its glaive
         return combo
     if preset == 'weapon':
         sc = {
@@ -2229,6 +1268,13 @@ def compile_creator_project(
     def to_z_up(pt3: np.ndarray | list[float]) -> list[float]:
         return [round(float(pt3[2]), 4), round(float(pt3[0]), 4), round(float(pt3[1]), 4)]
 
+    rest_of = {b['id']: b for b in data.get('bones') or []}
+    foot_rest = {}
+    for side in 'LR':
+        bone, height = rest_of.get(f'foot_{side}'), 0.0
+        while bone:
+            height, bone = height + float(bone['rest'][1]), rest_of.get(bone.get('parent'))
+        foot_rest[side] = height
     clip_frames: list[dict[str, Any]] = []
     for f_i, (_, w_map) in enumerate(sampled_frames):
         pel = w_map.get('pelvis', w_map.get('root', np.eye(4)))
@@ -2237,13 +1283,13 @@ def compile_creator_project(
         hand_pt = hand[:3, 3]
         wpn_base = hand_pt if data.get('coupleWeapon', True) else wpn[:3, 3]
         tip_w = (wpn @ np.array([0.0, 0.75, 0.06, 1.0]))[:3]
-        feet_rec = {}
+        feet_rec = {}  # a foot is down when it is pinned or stands at its rest height
         if 'foot_L' in w_map:
             fl = w_map['foot_L'][:3, 3]
-            feet_rec['L'] = {'at': to_z_up([fl[0], max(0.0, fl[1] - 0.06), fl[2]]), 'planted': bool(data.get('ikFootL', True))}
+            feet_rec['L'] = {'at': to_z_up([fl[0], max(0.0, fl[1] - 0.06), fl[2]]), 'planted': bool(data.get('ikFootL', True)) or float(fl[1]) < float(foot_rest['L']) + 0.015}
         if 'foot_R' in w_map:
             fr = w_map['foot_R'][:3, 3]
-            feet_rec['R'] = {'at': to_z_up([fr[0], max(0.0, fr[1] - 0.06), fr[2]]), 'planted': bool(data.get('ikFootR', True))}
+            feet_rec['R'] = {'at': to_z_up([fr[0], max(0.0, fr[1] - 0.06), fr[2]]), 'planted': bool(data.get('ikFootR', True)) or float(fr[1]) < float(foot_rest['R']) + 0.015}
         clip_frames.append({
             'frame': f_i,
             'com': to_z_up(pel[:3, 3]),
@@ -3891,12 +2937,15 @@ body.left-hidden #pipWrap { left: 16px; }
             <button class="anim-gen-btn primary" data-anim="combo5" style="width:100%">★ 5-Step Tactical Combo (84f · 5 Phases)</button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
               <button class="anim-gen-btn" data-anim="idle">Idle Breathe</button>
-              <button class="anim-gen-btn" data-anim="walk">Stride Cycle</button>
+              <button class="anim-gen-btn" data-anim="walk" title="Four legs get a walk worked out from their own length. Two legs get a human stride.">Walk</button>
+              <button class="anim-gen-btn" data-anim="trot" title="Four legs: opposite feet land together.">Trot</button>
+              <button class="anim-gen-btn" data-anim="run" title="Four legs: a wolf's gallop, with the back folding and opening.">Run</button>
               <button class="anim-gen-btn" data-anim="slash">Cleaver Slash</button>
               <button class="anim-gen-btn" data-anim="thrust">Pike Lunge</button>
               <button class="anim-gen-btn" data-anim="cast">Bell Cast</button>
               <button class="anim-gen-btn" data-anim="pounce">Wolf Pounce</button>
             </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px" title="Slower or quicker within the same gait, for four-legged bodies.">Pace <input type="range" id="walkPace" min="0.5" max="1.4" step="0.05" value="1" style="flex:1"><span id="valWalkPace">100%</span></label>
             <div id="seqChainReadout" style="font-size:10px;color:var(--muted);line-height:1.35">Active: 5-Phase Multi-Step Sequence (84f)</div>
           </div>
         </div>
@@ -3944,6 +2993,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <option value="sil">Silhouette</option>
               <option value="uv">UV Checker</option>
               <option value="weight">Skin Weights</option>
+              <option value="parts">Part Colors</option>
             </select>
 
             <!-- Clean Overlays Popover instead of 4 permanent checkboxes -->
@@ -4360,6 +3410,20 @@ body.left-hidden #pipWrap { left: 16px; }
             <span id="sceneCheckLine" role="status" style="font-size:11px;color:var(--muted)">Not checked yet.</span>
             <button id="btnCheckEveryFrame" title="Look for loose and clipping parts on every frame">Check every frame</button>
           </div>
+          <div class="card" id="turnCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <b style="font-size:12px">Turnaround check</b>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
+                <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
+                <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
+              </div>
+            </div>
+            <div id="turnNote" role="status" style="font-size:11px;color:var(--muted);margin-top:6px">Every part gets its own bright color, seen from a full circle. Look for gaps, parts poking through, striped insides and wrong shapes. Your materials stay as they are.</div>
+            <div id="turnView" style="overflow:auto;max-height:360px;margin-top:6px"></div>
+          </div>
           <div class="card" id="gateReportList"></div>
 
           <div class="sec-hdr">
@@ -4559,6 +3623,7 @@ body.left-hidden #pipWrap { left: 16px; }
             <div class="prop-row"><span>Loose drag</span><input type="range" id="feelDrag" min="0" max="1" step="0.05" value="0.8" title="Inertia: how much hair, cloth, tails and chains trail behind and settle."><span class="val" id="valFeelDrag">80%</span></div>
             <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="chkBoneLoose"> Selected bone hangs loose</label>
             <button id="btnFeelApply" class="primary" style="width:100%">Add momentum and inertia</button>
+            <button id="btnPlantFeet" style="width:100%;margin-top:6px" title="Keeps every standing foot still on the ground and the body over its feet, for two, four, six or more legs. Legs the clip lifts on purpose still lift.">Plant feet</button>
             <div style="display:grid;grid-template-columns:56px 1fr;gap:5px;margin-top:8px"><input type="number" id="feelBlend" class="tl-num" min="2" max="60" value="8" title="Blend length in frames"><button id="btnFeelBlend" title="Runs the motion before this frame into the motion after it">Blend here</button></div>
             <div id="feelReadout" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45"></div>
           </div>
@@ -4972,8 +4037,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let k = 0; k < rows; k++) {
           for (let i = 0; i < 6; i++) {
             const a = k*row + i, b = a + 1, c = (k+1)*row + i, dd = c + 1;
-            if (k < rows - 1) idx.push(a, b, dd);
-            if (k > 0) idx.push(a, dd, c);
+            if (k > 0) idx.push(a, dd, b);
+            if (k < rows - 1) idx.push(a, c, dd);
           }
         }
         geo = { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
@@ -5258,6 +4323,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   generateProceduralTexture(3, 'trim');
 
   // --- Multi-Archetype Production Skeletons (25-30 Bones Each, Zero Gaps, Zero Self-Penetrations) ---
+  // Fingers, and toes on a bare or split foot, shaped on the bones the rig already has.
+  function addDigits(bones, objects, { toes = false, name = 'DigitSegment', color = '#9AA5B8', size = 1 } = {}) {
+    for (const b of bones) {
+      const hand = /^(thumb|index|middle|ring|little)_/.test(b.id), toe = toes && /^toe_(big|second|middle|fourth|little)_/.test(b.id);
+      if (!hand && !toe) continue;
+      const length = Math.max(0.012, Number(b.len) || 0.02), cross = hand ? 0.42 : 0.45;
+      objects.push(mkObj({
+        name: `${name}_${b.id}`, prim: 'capsule', bone: b.id,
+        pos: hand ? [length * (b.id.endsWith('_R') ? -0.5 : 0.5), 0, 0] : [0, 0, length * 0.5],
+        rot: hand ? [0, 0, 90] : [90, 0, 0],
+        radius: 0.02 * size, height: length, depth: 0.04 * size, segs: 8,
+        scale: [cross, 1.1, cross], color, roughness: 0.72, metallic: 0.08, bevel: 0.01
+      }));
+    }
+  }
+
   function makeBiped28Bones() {
     const bones = [
       { id: 'root',       parent: null,         rest: [0, 0, 0],          len: 0.12 },
@@ -5268,15 +4349,15 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'neck',       parent: 'chest',      rest: [0, 0.16, 0],       len: 0.10 },
       { id: 'head',       parent: 'neck',       rest: [0, 0.10, 0],       len: 0.22 },
       { id: 'clavicle_L', parent: 'chest',      rest: [0.08, 0.12, 0],    len: 0.15 },
-      { id: 'arm_L',      parent: 'clavicle_L', rest: [0.15, 0, 0],       len: 0.26 },
-      { id: 'forearm_L',  parent: 'arm_L',      rest: [0.26, 0, 0],       len: 0.24 },
-      { id: 'hand_L',     parent: 'forearm_L',  rest: [0.24, 0, 0],       len: 0.10 },
-      { id: 'offhand_L',  parent: 'hand_L',     rest: [0.06, 0, 0.06],    len: 0.22 },
+      { id: 'arm_L',      parent: 'clavicle_L', rest: [0.15, 0, 0],       len: 0.337 },
+      { id: 'forearm_L',  parent: 'arm_L',      rest: [0.337, 0, 0],       len: 0.264 },
+      { id: 'hand_L',     parent: 'forearm_L',  rest: [0.264, 0, 0],       len: 0.10 },
+      { id: 'offhand_L',  parent: 'hand_L',     rest: [0.066, 0, 0.040],    len: 0.22 },
       { id: 'clavicle_R', parent: 'chest',      rest: [-0.08, 0.12, 0],   len: 0.15 },
-      { id: 'arm_R',      parent: 'clavicle_R', rest: [-0.15, 0, 0],      len: 0.26 },
-      { id: 'forearm_R',  parent: 'arm_R',      rest: [-0.26, 0, 0],      len: 0.24 },
-      { id: 'hand_R',     parent: 'forearm_R',  rest: [-0.24, 0, 0],      len: 0.10 },
-      { id: 'weapon_R',   parent: 'hand_R',     rest: [-0.04, 0, 0.06],   len: 0.72 },
+      { id: 'arm_R',      parent: 'clavicle_R', rest: [-0.15, 0, 0],      len: 0.337 },
+      { id: 'forearm_R',  parent: 'arm_R',      rest: [-0.337, 0, 0],      len: 0.264 },
+      { id: 'hand_R',     parent: 'forearm_R',  rest: [-0.264, 0, 0],      len: 0.10 },
+      { id: 'weapon_R',   parent: 'hand_R',     rest: [-0.066, 0, 0.040], len: 0.72 },
       { id: 'scarf_1',    parent: 'neck',       rest: [0.04, -0.02, -0.14], len: 0.20 },
       { id: 'scarf_2',    parent: 'scarf_1',    rest: [0.02, -0.20, -0.05], len: 0.20 },
       { id: 'tasset_F',   parent: 'pelvis',     rest: [0, -0.04, 0.13],   len: 0.18 },
@@ -5296,9 +4377,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         let parent = `hand_${side}`;
         for (let segment=1; segment<=count; segment++) {
           const id = `${digit}_${segment}_${side}`;
-          const rest = digit==='thumb' && segment===1 ? [sign*0.018,0.040,0.028]
-            : segment===1 ? [sign*0.026,spread,0.018] : [sign*(segment<count?0.024:0.018),0,0];
-          bones.push({id,parent,rest,len:segment<count?0.030:0.022});
+          const rest = digit==='thumb' && segment===1 ? [sign*0.028,0.040,0.022]
+            : segment===1 ? [sign*0.075,spread,0] : [sign*(segment===2?0.042:0.026),0,0];
+          bones.push({id,parent,rest,len:segment===1?0.042:segment<count?0.026:digit==='thumb'?0.030:0.022});
           parent=id;
         }
       }
@@ -5317,10 +4398,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function makeCaster29Bones() {
     const base = makeBiped28Bones().filter(b => !['scarf_1','scarf_2','tasset_F'].includes(b.id));
     base.push(
-      { id: 'skirt_F',  parent: 'pelvis',   rest: [0, -0.05, 0.11],  len: 0.38 },
-      { id: 'skirt_B',  parent: 'pelvis',   rest: [0, -0.05, -0.11], len: 0.38 },
+      { id: 'skirt_F',  parent: 'pelvis',   rest: [0, -0.03, 0.16], loose: false, /* the legs push it, so it follows its keys */  len: 0.38 },
+      { id: 'skirt_B',  parent: 'pelvis',   rest: [0, -0.05, -0.12], len: 0.38 },
       { id: 'sash_1',   parent: 'spine_1',  rest: [0.21, -0.02, 0],  len: 0.24 },
-      { id: 'censer_1', parent: 'weapon_R', rest: [0, 0.96, 0.22],   len: 0.22 }
+      { id: 'censer_1', parent: 'weapon_R', rest: [0, 1.02, 0.18],   len: 0.22 }
     );
     return base;
   }
@@ -5328,7 +4409,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function makeQuadruped27Bones() {
     const bones = [
       { id: 'root',      parent: null,        rest: [0, 0, 0],          len: 0.12 },
-      { id: 'pelvis',    parent: 'root',      rest: [0, 0.68, -0.36],   len: 0.20 },
+      { id: 'pelvis',    parent: 'root',      rest: [0, 0.665, -0.36],  len: 0.20 },
       { id: 'spine_1',   parent: 'pelvis',    rest: [0, 0.02, 0.24],    len: 0.22 },
       { id: 'spine_2',   parent: 'spine_1',   rest: [0, 0.02, 0.22],    len: 0.22 },
       { id: 'chest',     parent: 'spine_2',   rest: [0, 0.03, 0.22],    len: 0.22 },
@@ -5341,19 +4422,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'tail_2',    parent: 'tail_1',    rest: [0, -0.04, -0.20],  len: 0.22 },
       { id: 'tail_3',    parent: 'tail_2',    rest: [0, -0.02, -0.20],  len: 0.18 },
       { id: 'scapula_L', parent: 'chest',     rest: [0.14, 0.02, 0.04], len: 0.14 },
-      { id: 'arm_L',     parent: 'scapula_L', rest: [0.02, -0.12, 0],   len: 0.28 },
-      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.28, 0.02],   len: 0.26 },
-      { id: 'hand_L',    parent: 'forearm_L', rest: [0, -0.25, 0.04],   len: 0.10 },
+      { id: 'arm_L',     parent: 'scapula_L', rest: [0.04, -0.14, 0.08], len: 0.21 },
+      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.18, -0.11],  len: 0.28 },
+      { id: 'carpus_L',  parent: 'forearm_L', rest: [0, -0.28, 0.04],   len: 0.11 },
+      { id: 'hand_L',    parent: 'carpus_L',  rest: [0, -0.115, 0.01],  len: 0.10 },
       { id: 'scapula_R', parent: 'chest',     rest: [-0.14, 0.02, 0.04],len: 0.14 },
-      { id: 'arm_R',     parent: 'scapula_R', rest: [-0.02, -0.12, 0],  len: 0.28 },
-      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.28, 0.02],   len: 0.26 },
-      { id: 'hand_R',    parent: 'forearm_R', rest: [0, -0.25, 0.04],   len: 0.10 },
+      { id: 'arm_R',     parent: 'scapula_R', rest: [-0.04, -0.14, 0.08], len: 0.21 },
+      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.18, -0.11],  len: 0.28 },
+      { id: 'carpus_R',  parent: 'forearm_R', rest: [0, -0.28, 0.04],   len: 0.11 },
+      { id: 'hand_R',    parent: 'carpus_R',  rest: [0, -0.115, 0.01],  len: 0.10 },
       { id: 'thigh_L',   parent: 'pelvis',    rest: [0.14, -0.04, 0],   len: 0.30 },
-      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.30, 0],      len: 0.28 },
-      { id: 'foot_L',    parent: 'shin_L',    rest: [0, -0.28, 0],      len: 0.14 },
+      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.22, 0.10],   len: 0.26 },
+      { id: 'hock_L',    parent: 'shin_L',    rest: [0, -0.20, -0.16],  len: 0.17 },
+      { id: 'foot_L',    parent: 'hock_L',    rest: [0, -0.16, 0.04],   len: 0.14 },
       { id: 'thigh_R',   parent: 'pelvis',    rest: [-0.14, -0.04, 0],  len: 0.30 },
-      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.30, 0],      len: 0.28 },
-      { id: 'foot_R',    parent: 'shin_R',    rest: [0, -0.28, 0],      len: 0.14 }
+      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.22, 0.10],   len: 0.26 },
+      { id: 'hock_R',    parent: 'shin_R',    rest: [0, -0.20, -0.16],  len: 0.17 },
+      { id: 'foot_R',    parent: 'hock_R',    rest: [0, -0.16, 0.04],   len: 0.14 }
     ];
     for (const [limb,sign] of [['hand_L',1],['hand_R',-1],['foot_L',1],['foot_R',-1]]) {
       for (let digit=1;digit<=4;digit++) {
@@ -5491,25 +4576,25 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'neck',        parent: 'chest',       rest: [0, 0.18, 0],       len: 0.10 },
       { id: 'head',        parent: 'neck',        rest: [0, 0.10, 0],       len: 0.22 },
       { id: 'clavicle_L',  parent: 'chest',       rest: [0.09, 0.13, 0],    len: 0.15 },
-      { id: 'arm_L',       parent: 'clavicle_L',  rest: [0.15, 0, 0],       len: 0.25 },
-      { id: 'forearm_L',   parent: 'arm_L',       rest: [0.25, 0, 0],       len: 0.23 },
-      { id: 'hand_L',      parent: 'forearm_L',   rest: [0.22, 0, 0],       len: 0.10 },
-      { id: 'offhand_L',   parent: 'hand_L',      rest: [0.05, 0, 0.06],    len: 0.22 },
+      { id: 'arm_L',       parent: 'clavicle_L',  rest: [0.15, 0, 0],       len: 0.337 },
+      { id: 'forearm_L',   parent: 'arm_L',       rest: [0.337, 0, 0],       len: 0.264 },
+      { id: 'hand_L',      parent: 'forearm_L',   rest: [0.264, 0, 0],       len: 0.10 },
+      { id: 'offhand_L',   parent: 'hand_L',      rest: [0.066, 0, 0.040],    len: 0.22 },
       { id: 'clavicle_R',  parent: 'chest',       rest: [-0.09, 0.13, 0],   len: 0.15 },
-      { id: 'arm_R',       parent: 'clavicle_R',  rest: [-0.15, 0, 0],      len: 0.25 },
-      { id: 'forearm_R',   parent: 'arm_R',       rest: [-0.25, 0, 0],      len: 0.23 },
-      { id: 'hand_R',      parent: 'forearm_R',   rest: [-0.22, 0, 0],      len: 0.10 },
-      { id: 'weapon_R',    parent: 'hand_R',      rest: [-0.04, 0, 0.08],   len: 0.85 },
-      { id: 'tail_1',      parent: 'pelvis',      rest: [0, 0.06, -0.18],   len: 0.24 },
+      { id: 'arm_R',       parent: 'clavicle_R',  rest: [-0.15, 0, 0],      len: 0.337 },
+      { id: 'forearm_R',   parent: 'arm_R',       rest: [-0.337, 0, 0],      len: 0.264 },
+      { id: 'hand_R',      parent: 'forearm_R',   rest: [-0.264, 0, 0],      len: 0.10 },
+      { id: 'weapon_R',    parent: 'hand_R',      rest: [-0.066, 0, 0.040],   len: 0.85 },
+      { id: 'tail_1',      parent: 'pelvis',      rest: [0, 0.06, -0.04],   len: 0.24 },
       { id: 'tail_2',      parent: 'tail_1',      rest: [0, -0.12, -0.20],  len: 0.26 }
     ];
     for (const [pfx, par, zb] of [['fl', 'eq_chest', 0.08], ['hl', 'pelvis', -0.04]]) {
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         const t = `${pfx}_${side}`;
         bones.push(
-          { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, -0.06, zb], len: 0.32 },
-          { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, -0.04],     len: 0.30 },
-          { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, 0.04],      len: 0.12 },
+          { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, pfx === 'fl' ? -0.12 : -0.06, zb], len: 0.32 },
+          { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, pfx === 'fl' ? 0.02 : -0.04], len: 0.30 },
+          { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, pfx === 'fl' ? -0.02 : 0.04], len: 0.12 },
           { id: `hoof_${t}`,    parent: `fetlock_${t}`, rest: [0, -0.14, 0.03],      len: 0.08 },
           { id: `hoof_inner_${t}`, parent: `hoof_${t}`, rest: [0.025*sgn, -0.015, 0.01], len: 0.045 },
           { id: `hoof_outer_${t}`, parent: `hoof_${t}`, rest: [-0.025*sgn, -0.015, 0.01], len: 0.045 }
@@ -5563,8 +4648,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       for (const [tag, zOff] of [['1', 0.26], ['2', 0.0], ['3', -0.26]]) {
         bones.push(
           { id: `coxa_${side}${tag}`,  parent: 'pelvis',             rest: [0.28*sgn, 0, zOff],       len: 0.18 },
-          { id: `femur_${side}${tag}`, parent: `coxa_${side}${tag}`, rest: [0.22*sgn, 0.10, zOff*0.2],len: 0.30 },
-          { id: `tibia_${side}${tag}`, parent: `femur_${side}${tag}`,rest: [0.18*sgn, -0.58, 0],      len: 0.28 }
+          { id: `femur_${side}${tag}`, parent: `coxa_${side}${tag}`, rest: [0.10*sgn, 0.05, zOff*0.1],len: 0.30 },
+          { id: `tibia_${side}${tag}`, parent: `femur_${side}${tag}`,rest: [0.24*sgn, 0.14, zOff*0.3],len: 0.72 }
         );
       }
     }
@@ -5606,7 +4691,13 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }, o);
   }
 
+  // Every starter part says what it is made of, so weight, sound and look are checked from the first click.
   function buildScenePreset(kind) {
+    const p = buildPresetParts(kind);
+    for (const o of p.objects) if (!o.material) { const m = STARTER_MATERIALS.find(x => new RegExp(x[0]).test(o.name)); o.material = m[1]; o.solid = m[2]; o.metallic = ['steel', 'bronze'].includes(m[1]) ? Math.max(0.6, o.metallic) : Math.min(0.2, o.metallic); }
+    return p;
+  }
+  function buildPresetParts(kind) {
     let bones = makeBiped28Bones();
     let objects = [];
     let animKind = 'combo5';
@@ -5626,16 +4717,19 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'ScarfTail',       prim: 'box',      bone: 'scarf_2',    pos: [0, -0.10, -0.02],  radius: 0.05,  height: 0.22, depth: 0.02, taper: -0.45, color: '#C2263A' }),
         mkObj({ name: 'Pauldron_L',      prim: 'bell',     bone: 'clavicle_L', pos: [0.12, 0.03, 0],    rot: [0, 0, -28], radius: 0.10, height: 0.15, color: '#4A5570', metallic: 0.6 }),
         mkObj({ name: 'Pauldron_R',      prim: 'bell',     bone: 'clavicle_R', pos: [-0.12, 0.03, 0],   rot: [0, 0, 28],  radius: 0.10, height: 0.15, color: '#4A5570', metallic: 0.6 }),
-        mkObj({ name: 'UpperArm_L',      prim: 'capsule',  bone: 'arm_L',      pos: [0.13, 0, 0],       rot: [0, 0, 90], radius: 0.058, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'Forearm_L',       prim: 'capsule',  bone: 'forearm_L',  pos: [0.12, 0, 0],       rot: [0, 0, 90], radius: 0.054, height: 0.27, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_L',      prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],       rot: [0, 0, 90], radius: 0.058, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'Forearm_L',       prim: 'capsule',  bone: 'forearm_L',  pos: [0.132, 0, 0],       rot: [0, 0, 90], radius: 0.054, height: 0.294, color: '#5A3B2A' }),
         mkObj({ name: 'Hand_L',          prim: 'sphere',   bone: 'hand_L',     pos: [0.04, 0, 0],       radius: 0.052, height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'BucklerShield',   prim: 'bell',     bone: 'offhand_L',  pos: [0.05, 0, 0.06],    rot: [90, 0, 0], radius: 0.19, height: 0.09, color: '#9B8648', metallic: 0.78, texSlot: 1 }),
-        mkObj({ name: 'UpperArm_R',      prim: 'capsule',  bone: 'arm_R',      pos: [-0.13, 0, 0],      rot: [0, 0, 90], radius: 0.058, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'Forearm_R',       prim: 'capsule',  bone: 'forearm_R',  pos: [-0.12, 0, 0],      rot: [0, 0, 90], radius: 0.054, height: 0.27, color: '#5A3B2A' }),
+        mkObj({ name: 'BucklerShield',   prim: 'bell',     bone: 'offhand_L',  pos: [0, 0, 0.11],    rot: [90, 0, 0], radius: 0.19, height: 0.09, color: '#9B8648', metallic: 0.78, texSlot: 1 }),
+        mkObj({ name: 'ShieldGrip', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0, 0], rot: [0, 0, 0], radius: 0.014, height: 0.15, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost1', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost2', prim: 'cylinder', bone: 'offhand_L', pos: [0, -0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_R',      prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],      rot: [0, 0, 90], radius: 0.058, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'Forearm_R',       prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],      rot: [0, 0, 90], radius: 0.054, height: 0.294, color: '#5A3B2A' }),
         mkObj({ name: 'Hand_R',          prim: 'sphere',   bone: 'hand_R',     pos: [-0.04, 0, 0],      radius: 0.052, height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'CleaverHilt',     prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.12, 0],       radius: 0.028, height: 0.30, color: '#5A3B2A' }),
+        mkObj({ name: 'CleaverHilt',     prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.12, 0],       radius: 0.018, height: 0.30, color: '#5A3B2A' }),
         mkObj({ name: 'CleaverBellGuard',prim: 'bell',     bone: 'weapon_R',   pos: [0, 0.28, 0],       radius: 0.085, height: 0.11, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
-        mkObj({ name: 'CarillonBlade',   prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.74, 0.01],    radius: 0.13,  height: 0.84, depth: 0.20, taper: 0.35, color: '#B9BCC6', metallic: 0.85, roughness: 0.26 }),
+        mkObj({ name: 'CarillonBlade',   prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.66, 0.01],    radius: 0.13,  height: 0.84, depth: 0.20, taper: 0.35, color: '#B9BCC6', metallic: 0.85, roughness: 0.26 }),
         mkObj({ name: 'Thigh_L',         prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_L',          prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_L',      prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
@@ -5645,79 +4739,75 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
         mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.02, 0.03],    radius: 0.056, height: 0.07, depth: 0.07, color: '#5A3B2A' })
       ];
-      for (const b of bones) {
-        const id = b.id || '';
-        const hand = /^(thumb|index|middle|ring|little)_/.test(id);
-        const toe = /^toe_(big|second|middle|fourth|little)_/.test(id);
-        if (!hand && !toe) continue;
-        const length = Math.max(0.012, Number(b.len) || 0.02);
-        const cross = hand ? 0.32 : 0.45;
-        const segment = mkObj({
-          name: `DigitSegment_${id}`, prim: 'capsule', bone: id,
-          pos: hand ? [length * 0.5, 0, 0] : [0, 0, length * 0.5],
-          rot: hand ? [0, 0, 90] : [90, 0, 0],
-          radius: 0.02, height: length, depth: 0.04, segs: 8,
-          scale: [cross, 1.1, cross], color: '#9AA5B8', roughness: 0.72, metallic: 0.08, bevel: 0.01
-        });
-        objects.push(segment);
-      }
+      addDigits(bones, objects, { toes: true });
       animKind = 'combo5'; sfxKind = 'cleaver';
     } else if (kind === 'mage') {
       bones = makeCaster29Bones();
       objects = [
         mkObj({ name: 'PelvisCore',    prim: 'capsule',  bone: 'pelvis',     pos: [0, 0.04, 0],      radius: 0.14,  height: 0.22, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'SkirtPanel_F',  prim: 'wedge',    bone: 'skirt_F',    pos: [0, -0.18, 0.04],  radius: 0.18,  height: 0.40, depth: 0.07, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'SkirtPanel_B',  prim: 'wedge',    bone: 'skirt_B',    pos: [0, -0.18, -0.04], rot: [0, 180, 0], radius: 0.20, height: 0.42, depth: 0.08, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'SkirtHoop',     prim: 'cylinder', bone: 'pelvis',     pos: [0, 0, 0.01],      radius: 0.165, height: 0.05, color: '#1B2540' }),
+        mkObj({ name: 'SkirtPanel_F',  prim: 'box',      bone: 'skirt_F',    pos: [0, -0.15, 0],     radius: 0.15,  height: 0.32, depth: 0.02, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'SkirtPanel_B',  prim: 'wedge',    bone: 'skirt_B',    pos: [0, -0.18, -0.10], rot: [0, 180, 0], radius: 0.20, height: 0.42, depth: 0.08, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'EmberWaistSash',prim: 'torus',    bone: 'spine_1',    pos: [0, 0.02, 0],      radius: 0.155, depth: 0.16, color: '#F07A24' }),
         mkObj({ name: 'EmberSashTail', prim: 'box',      bone: 'sash_1',     pos: [0.07, -0.14, 0],  rot: [0, 0, 18], radius: 0.045, height: 0.28, depth: 0.02, bend: 12, color: '#F07A24' }),
+        mkObj({ name: 'MageWaist',     prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],      radius: 0.13,  height: 0.34, color: '#1B2540' }),
         mkObj({ name: 'MageBodice',    prim: 'capsule',  bone: 'chest',      pos: [0, 0.05, 0],      radius: 0.15,  height: 0.34, color: '#1B2540' }),
         mkObj({ name: 'NeckWrap',      prim: 'cylinder', bone: 'neck',       pos: [0, 0.05, 0],      radius: 0.06,  height: 0.12, color: '#4A5570' }),
         mkObj({ name: 'MageHead',      prim: 'sphere',   bone: 'head',       pos: [0, 0.10, 0],      radius: 0.115, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'PointedHood',   prim: 'cone',     bone: 'head',       pos: [0, 0.22, -0.03],  rot: [-18, 0, 0], radius: 0.16, height: 0.34, bend: -22, color: '#1B2540' }),
         mkObj({ name: 'ClavCape_L',    prim: 'bell',     bone: 'clavicle_L', pos: [0.10, 0.02, 0],   rot: [0, 0, -25], radius: 0.09, height: 0.13, color: '#1B2540' }),
         mkObj({ name: 'ClavCape_R',    prim: 'bell',     bone: 'clavicle_R', pos: [-0.10, 0.02, 0],  rot: [0, 0, 25],  radius: 0.09, height: 0.13, color: '#1B2540' }),
-        mkObj({ name: 'UpperArm_L',    prim: 'capsule',  bone: 'arm_L',      pos: [0.13, 0, 0],      rot: [0, 0, 90], radius: 0.052, height: 0.28, color: '#1B2540' }),
-        mkObj({ name: 'BellSleeve_L',  prim: 'bell',     bone: 'forearm_L',  pos: [0.12, 0, 0],      rot: [0, 0, -90], radius: 0.085, height: 0.25, color: '#1B2540' }),
-        mkObj({ name: 'UpperArm_R',    prim: 'capsule',  bone: 'arm_R',      pos: [-0.13, 0, 0],     rot: [0, 0, 90], radius: 0.052, height: 0.28, color: '#1B2540' }),
-        mkObj({ name: 'SmithGlove_R',  prim: 'capsule',  bone: 'forearm_R',  pos: [-0.12, 0, 0],     rot: [0, 0, 90], radius: 0.064, height: 0.27, color: '#5A3B2A' }),
-        mkObj({ name: 'CrookStaff',    prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.54, 0.08],   rot: [18, 0, 0], radius: 0.024, height: 1.04, bend: 12, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_L',    prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],      rot: [0, 0, 90], radius: 0.052, height: 0.357, color: '#1B2540' }),
+        mkObj({ name: 'BellSleeve_L',  prim: 'bell',     bone: 'forearm_L',  pos: [0.132, 0, 0],      rot: [0, 0, -90], radius: 0.085, height: 0.274, color: '#1B2540' }),
+        mkObj({ name: 'UpperArm_R',    prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],     rot: [0, 0, 90], radius: 0.052, height: 0.357, color: '#1B2540' }),
+        mkObj({ name: 'SmithGlove_R',  prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],     rot: [0, 0, 90], radius: 0.064, height: 0.294, color: '#5A3B2A' }),
+        mkObj({ name: 'MageHand_L',    prim: 'sphere',   bone: 'hand_L',     pos: [0.04, 0, 0],      radius: 0.046, height: 0.10, color: '#B9BCC6' }),
+        mkObj({ name: 'MageHand_R',    prim: 'sphere',   bone: 'hand_R',     pos: [-0.04, 0, 0.02],  radius: 0.052, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'CrookStaff',    prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.34, 0.06],   rot: [10, 0, 0], radius: 0.024, height: 1.40, color: '#5A3B2A' }),
         mkObj({ name: 'CappedBellLid', prim: 'bell',     bone: 'censer_1',   pos: [0, -0.08, 0],     radius: 0.13,  height: 0.18, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
         mkObj({ name: 'EmberCore',     prim: 'sphere',   bone: 'censer_1',   pos: [0, -0.15, 0],     radius: 0.075, height: 0.14, color: '#FFC76B', emissive: 0.95 }),
-        mkObj({ name: 'Thigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.20, 0],     radius: 0.068, height: 0.42, color: '#4A5570' }),
-        mkObj({ name: 'Shin_L',        prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.38, color: '#4A5570' }),
-        mkObj({ name: 'Boot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'Thigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.20, 0],     radius: 0.068, height: 0.42, color: '#4A5570' }),
-        mkObj({ name: 'Shin_R',        prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.38, color: '#4A5570' }),
-        mkObj({ name: 'Boot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' })
+        mkObj({ name: 'Thigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
+        mkObj({ name: 'Shin_L',        prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
+        mkObj({ name: 'Boot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.05],  radius: 0.055, height: 0.09, depth: 0.13, color: '#5A3B2A' }),
+        mkObj({ name: 'Thigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
+        mkObj({ name: 'Shin_R',        prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
+        mkObj({ name: 'Boot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.05],  radius: 0.055, height: 0.09, depth: 0.13, color: '#5A3B2A' })
       ];
+      addDigits(bones, objects, { color: '#B9BCC6' });
       animKind = 'combo5'; sfxKind = 'cast';
     } else if (kind === 'wolf') {
       bones = makeQuadruped27Bones();
       objects = [
-        mkObj({ name: 'WolfPelvis',      prim: 'capsule',  bone: 'pelvis',    pos: [0, 0.02, 0.08],     rot: [90, 0, 0], radius: 0.15,  height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'SpineMid',        prim: 'capsule',  bone: 'spine_1',   pos: [0, 0.02, 0.11],     rot: [88, 0, 0], radius: 0.16,  height: 0.32, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'MintStitchSeam',  prim: 'torus',    bone: 'spine_2',   pos: [0, 0.03, 0.04],     rot: [90, 0, 0], radius: 0.162, depth: 0.07,  color: '#5FE3B5', emissive: 0.85 }),
-        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.03, 0.08],     rot: [86, 0, 0], radius: 0.19,  height: 0.38, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'WolfPelvis',      prim: 'capsule',  bone: 'pelvis',    pos: [0, 0.02, 0.05],     rot: [90, 0, 0], radius: 0.15,  height: 0.42, color: '#B9BCC6' }),
+        mkObj({ name: 'SpineMid',        prim: 'capsule',  bone: 'spine_1',   pos: [0, 0.02, 0.13],     rot: [88, 0, 0], radius: 0.16,  height: 0.44, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'MintStitchSeam',  prim: 'torus',    bone: 'spine_2',   pos: [0, 0.03, -0.02],    rot: [90, 0, 0], radius: 0.162, depth: 0.07,  color: '#5FE3B5', emissive: 0.85 }),
+        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.05, 0],     rot: [86, 0, 0], scale: [0.7, 1, 1], radius: 0.18,  height: 0.42, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'WolfNeck',        prim: 'capsule',  bone: 'neck',      pos: [0, 0.07, 0.07],     rot: [48, 0, 0], radius: 0.13,  height: 0.28, color: '#B9BCC6' }),
         mkObj({ name: 'WolfSkull',       prim: 'cone',     bone: 'head',      pos: [0, 0.04, 0.12],     rot: [82, 0, 0], radius: 0.13,  height: 0.34, taper: -0.25, color: '#B9BCC6' }),
         mkObj({ name: 'WolfJaw',         prim: 'box',      bone: 'jaw',       pos: [0, -0.01, 0.07],    radius: 0.06, height: 0.05, depth: 0.10, color: '#4A5570' }),
         mkObj({ name: 'Ear_L',           prim: 'cone',     bone: 'ear_L',     pos: [0, 0.07, 0],        radius: 0.042, height: 0.14, color: '#4A5570' }),
         mkObj({ name: 'Ear_R',           prim: 'cone',     bone: 'ear_R',     pos: [0, 0.07, 0],        radius: 0.042, height: 0.14, color: '#4A5570' }),
         mkObj({ name: 'TailBase',        prim: 'capsule',  bone: 'tail_1',    pos: [0, -0.02, -0.10],   rot: [-78, 0, 0], radius: 0.068, height: 0.26, color: '#B9BCC6' }),
-        mkObj({ name: 'TailMid',         prim: 'capsule',  bone: 'tail_2',    pos: [0, -0.01, -0.10],   rot: [-84, 0, 0], radius: 0.058, height: 0.24, color: '#B9BCC6' }),
-        mkObj({ name: 'TailTip',         prim: 'cone',     bone: 'tail_3',    pos: [0, 0, -0.10],       rot: [-90, 0, 0], radius: 0.05,  height: 0.22, color: '#B9BCC6' }),
-        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.14, 0],       radius: 0.058, height: 0.31, color: '#1B2540' }),
-        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.13, 0.01],    radius: 0.048, height: 0.28, color: '#B9BCC6' }),
+        mkObj({ name: 'TailMid',         prim: 'capsule',  bone: 'tail_2',    pos: [0, -0.01, -0.10],   rot: [-84, 0, 0], radius: 0.058, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'TailTip',         prim: 'cone',     bone: 'tail_3',    pos: [0, 0, -0.08],       rot: [-90, 0, 0], radius: 0.05,  height: 0.26, color: '#B9BCC6' }),
+        mkObj({ name: 'Shoulder_L',      prim: 'capsule',  bone: 'scapula_L', pos: [0.02, -0.07, 0.04], rot: [-29.7, 0, 0], radius: 0.075, height: 0.25, color: '#1B2540' }),
+        mkObj({ name: 'Shoulder_R',      prim: 'capsule',  bone: 'scapula_R', pos: [-0.02, -0.07, 0.04], rot: [-29.7, 0, 0], radius: 0.075, height: 0.25, color: '#1B2540' }),
+        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.09, -0.055], rot: [31.4, 0, 0], radius: 0.06, height: 0.30, color: '#1B2540' }),
+        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.14, 0.02], rot: [-8.1, 0, 0], radius: 0.046, height: 0.35, color: '#B9BCC6' }),
+        mkObj({ name: 'ForeWrist_L',     prim: 'capsule',  bone: 'carpus_L',  pos: [0, -0.055, 0.005], rot: [-5.2, 0, 0], radius: 0.04, height: 0.17, color: '#B9BCC6' }),
         mkObj({ name: 'ForePaw_L',       prim: 'box',      bone: 'hand_L',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.14, 0],       radius: 0.058, height: 0.31, color: '#1B2540' }),
-        mkObj({ name: 'BandagedFore_R',  prim: 'cylinder', bone: 'forearm_R', pos: [0, -0.13, 0.01],    radius: 0.054, height: 0.26, color: '#E6EDF7' }),
-        mkObj({ name: 'SeamShackleBell', prim: 'bell',     bone: 'forearm_R', pos: [-0.06, -0.16, 0.03],radius: 0.052, height: 0.08, color: '#9B8648', metallic: 0.78 }),
+        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.09, -0.055], rot: [31.4, 0, 0], radius: 0.06, height: 0.30, color: '#1B2540' }),
+        mkObj({ name: 'BandagedFore_R',  prim: 'capsule',  bone: 'forearm_R', pos: [0, -0.14, 0.02], rot: [-8.1, 0, 0], radius: 0.05, height: 0.36, color: '#E6EDF7' }),
+        mkObj({ name: 'ForeWrist_R',     prim: 'capsule',  bone: 'carpus_R',  pos: [0, -0.055, 0.005], rot: [-5.2, 0, 0], radius: 0.04, height: 0.17, color: '#B9BCC6' }),
+        mkObj({ name: 'SeamShackleBell', prim: 'bell',     bone: 'forearm_R', pos: [-0.06, -0.20, 0.03],radius: 0.052, height: 0.08, color: '#9B8648', metallic: 0.78 }),
         mkObj({ name: 'ForePaw_R',       prim: 'box',      bone: 'hand_R',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.15, 0],       radius: 0.068, height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.14, 0],       radius: 0.052, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.11, 0.05], rot: [-24.4, 0, 0], radius: 0.075, height: 0.34, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.10, -0.08], rot: [38.7, 0, 0], radius: 0.05, height: 0.33, color: '#B9BCC6' }),
+        mkObj({ name: 'HindHock_L',      prim: 'capsule',  bone: 'hock_L',    pos: [0, -0.08, 0.02], rot: [-14, 0, 0], radius: 0.038, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_L',       prim: 'box',      bone: 'foot_L',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.15, 0],       radius: 0.068, height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.14, 0],       radius: 0.052, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.11, 0.05], rot: [-24.4, 0, 0], radius: 0.075, height: 0.34, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.10, -0.08], rot: [38.7, 0, 0], radius: 0.05, height: 0.33, color: '#B9BCC6' }),
+        mkObj({ name: 'HindHock_R',      prim: 'capsule',  bone: 'hock_R',    pos: [0, -0.08, 0.02], rot: [-14, 0, 0], radius: 0.038, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_R',       prim: 'box',      bone: 'foot_R',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' })
       ];
       animKind = 'combo5'; sfxKind = 'wolf';
@@ -5732,18 +4822,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'DrakeSkull',    prim: 'cone',    bone: 'head',       pos: [0, 0.04, 0.14],      rot: [82, 0, 0], radius: 0.12,  height: 0.36, color: '#9B8648', metallic: 0.65, texSlot: 1 }),
         mkObj({ name: 'DrakeJaw',      prim: 'cone',    bone: 'jaw',        pos: [0, -0.02, 0.10],     rot: [94, 0, 0], radius: 0.08,  height: 0.24, color: '#4A5570' }),
         mkObj({ name: 'WingArm_L',     prim: 'capsule', bone: 'wing_sh_L',  pos: [0.18, 0.07, -0.03],  rot: [0, 0, -68], radius: 0.055, height: 0.42, color: '#9B8648', metallic: 0.6 }),
+        mkObj({ name: 'WingRoot_L',    prim: 'sphere',  bone: 'wing_sh_L',  pos: [-0.03, -0.02, 0.02], radius: 0.10, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'WingFore_L',    prim: 'box',     bone: 'wing_elb_L', pos: [0.21, -0.03, -0.10], rot: [12, 0, -8], radius: 0.22,  height: 0.04, depth: 0.16, color: '#C2263A' }),
         mkObj({ name: 'WingMembrane_L',prim: 'wedge',   bone: 'wing_wr_L',  pos: [0.20, -0.08, -0.12], rot: [14, 0, -18],radius: 0.22,  height: 0.05, depth: 0.20, color: '#1B2540' }),
-        mkObj({ name: 'WingPinion_L',  prim: 'blade',   bone: 'wing_tip_L', pos: [0.16, -0.06, -0.04], rot: [0, 0, -68], radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
+        mkObj({ name: 'WingPinion_L',  prim: 'blade',   bone: 'wing_tip_L', pos: [0.15, 0.05, -0.03], rot: [0, 0, -68], radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
         mkObj({ name: 'WingArm_R',     prim: 'capsule', bone: 'wing_sh_R',  pos: [-0.18, 0.07, -0.03], rot: [0, 0, 68],  radius: 0.055, height: 0.42, color: '#9B8648', metallic: 0.6 }),
+        mkObj({ name: 'WingRoot_R',    prim: 'sphere',  bone: 'wing_sh_R',  pos: [0.03, -0.02, 0.02], radius: 0.10, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'WingFore_R',    prim: 'box',     bone: 'wing_elb_R', pos: [-0.21, -0.03,-0.10], rot: [12, 0, 8],  radius: 0.22,  height: 0.04, depth: 0.16, color: '#C2263A' }),
         mkObj({ name: 'WingMembrane_R',prim: 'wedge',   bone: 'wing_wr_R',  pos: [-0.20, -0.08,-0.12], rot: [14, 0, 18], radius: 0.22,  height: 0.05, depth: 0.20, color: '#1B2540' }),
-        mkObj({ name: 'WingPinion_R',  prim: 'blade',   bone: 'wing_tip_R', pos: [-0.16, -0.06,-0.04], rot: [0, 0, 68],  radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
-        mkObj({ name: 'ForeClaw_L',    prim: 'capsule', bone: 'arm_L',      pos: [0.06, -0.09, 0.06],  rot: [35, 0, -25],radius: 0.05,  height: 0.24, color: '#4A5570' }),
-        mkObj({ name: 'TalonHand_L',   prim: 'cone',    bone: 'hand_L',     pos: [0.02, -0.06, 0.05],  rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
-        mkObj({ name: 'ForeClaw_R',    prim: 'capsule', bone: 'arm_R',      pos: [-0.06, -0.09, 0.06], rot: [35, 0, 25], radius: 0.05,  height: 0.24, color: '#4A5570' }),
-        mkObj({ name: 'TalonHand_R',   prim: 'cone',    bone: 'hand_R',     pos: [-0.02, -0.06, 0.05], rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
-        mkObj({ name: 'TailSeg1',      prim: 'capsule', bone: 'tail_1',     pos: [0, -0.04, -0.14],    rot: [-76, 0, 0], radius: 0.10,  height: 0.32, color: '#4A5570' }),
+        mkObj({ name: 'WingPinion_R',  prim: 'blade',   bone: 'wing_tip_R', pos: [-0.15, 0.05, -0.03], rot: [0, 0, 68],  radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
+        mkObj({ name: 'ForeClaw_L',    prim: 'capsule', bone: 'arm_L',      pos: [0.06, -0.09, 0.06],  rot: [-34, 0, 29],radius: 0.05,  height: 0.30, color: '#4A5570' }),
+        mkObj({ name: 'ForeShoulder_L',prim: 'sphere',  bone: 'arm_L',     pos: [-0.03, 0.01, -0.03], radius: 0.09, height: 0.18, color: '#4A5570' }),
+        mkObj({ name: 'TalonHand_L',   prim: 'cone',    bone: 'hand_L',     pos: [0, -0.01, 0.03],  rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
+        mkObj({ name: 'ForeClaw_R',    prim: 'capsule', bone: 'arm_R',      pos: [-0.06, -0.09, 0.06], rot: [-34, 0, -29], radius: 0.05,  height: 0.30, color: '#4A5570' }),
+        mkObj({ name: 'ForeShoulder_R',prim: 'sphere',  bone: 'arm_R',     pos: [0.03, 0.01, -0.03], radius: 0.09, height: 0.18, color: '#4A5570' }),
+        mkObj({ name: 'TalonHand_R',   prim: 'cone',    bone: 'hand_R',     pos: [0, -0.01, 0.03], rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
+        mkObj({ name: 'TailSeg1',      prim: 'capsule', bone: 'tail_1',     pos: [0, -0.03, -0.08],    rot: [-76, 0, 0], radius: 0.10,  height: 0.46, color: '#4A5570' }),
         mkObj({ name: 'TailSeg2',      prim: 'capsule', bone: 'tail_2',     pos: [0, -0.03, -0.14],    rot: [-82, 0, 0], radius: 0.08,  height: 0.32, color: '#1B2540' }),
         mkObj({ name: 'TailSeg3',      prim: 'capsule', bone: 'tail_3',     pos: [0, -0.01, -0.13],    rot: [-86, 0, 0], radius: 0.062, height: 0.30, color: '#4A5570' }),
         mkObj({ name: 'TailBellSpade', prim: 'bell',    bone: 'tail_spade', pos: [0, 0, -0.10],        rot: [-90, 0, 0], radius: 0.09,  height: 0.18, color: '#9B8648', metallic: 0.8 }),
@@ -5759,20 +4853,21 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       bones = makeHexapod25Bones();
       ikLegs = false;
       objects = [
-        mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.30, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
+        mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.34, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
         mkObj({ name: 'BellTurret',    prim: 'bell',     bone: 'turret',     pos: [0, 0.16, 0],     radius: 0.26, height: 0.36, color: '#9B8648', metallic: 0.82, texSlot: 1 }),
         mkObj({ name: 'CoreLantern',   prim: 'sphere',   bone: 'clapper',    pos: [0, 0.02, 0],     radius: 0.10, height: 0.18, color: '#FFC76B', emissive: 1.0 }),
-        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.14],  rot: [90, -18, 0], radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.14], rot: [90, 18, 0],  radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.02, 0.24],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
+        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -8, 0], radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 8, 0],  radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, -0.05, 0.14],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         for (const tag of ['1', '2', '3']) {
-          const spikeZ = { '1': 0.08, '2': 0, '3': -0.08 }[tag];
+          const back = { '1': 0.26, '2': 0, '3': -0.26 }[tag] * 0.3;
           objects.push(
-            mkObj({ name: `CoxaPod_${side}${tag}`,    prim: 'sphere',  bone: `coxa_${side}${tag}`,  pos: [0.08*sgn, 0.02, 0],  radius: 0.07,  height: 0.13, color: '#9B8648', metallic: 0.75 }),
-            mkObj({ name: `FemurArm_${side}${tag}`,   prim: 'capsule', bone: `femur_${side}${tag}`, pos: [0.10*sgn, -0.24, 0], rot: [0, 0, 18*sgn], radius: 0.048, height: 0.52, color: '#1B2540' }),
-            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.02*sgn, 0.14, spikeZ], rot: [180, 0, 0], radius: 0.045, height: 0.34, color: '#9B8648', metallic: 0.8 })
+            mkObj({ name: `CoxaPod_${side}${tag}`,    prim: 'sphere',  bone: `coxa_${side}${tag}`,  pos: [0, 0.02, 0],  radius: 0.10, height: 0.18, color: '#9B8648', metallic: 0.75 }),
+            mkObj({ name: `FemurArm_${side}${tag}`,   prim: 'capsule', bone: `femur_${side}${tag}`, pos: [0.12*sgn, 0.07, back/2], rot: [0, -Math.atan2(back, 0.24)*57.2958*sgn, -59.7*sgn], radius: 0.048, height: 0.34, color: '#1B2540' }),
+            mkObj({ name: `KneeBall_${side}${tag}`,   prim: 'sphere',  bone: `tibia_${side}${tag}`, pos: [0, 0, 0], radius: 0.052, height: 0.10, color: '#4A5570', metallic: 0.7 }),
+            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.045*sgn, -0.37, 0], rot: [180, 0, -7*sgn], radius: 0.045, height: 0.76, color: '#9B8648', metallic: 0.8 })
           );
         }
       }
@@ -5788,14 +4883,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BeastNeck',      prim: 'capsule', bone: 'neck',    pos: [0, 0.06, 0.04],  rot: [24,0,0], radius: 0.09,  height: 0.18, color: '#B9BCC6' }),
         mkObj({ name: 'WerewolfSkull',  prim: 'cone',    bone: 'head',    pos: [0, 0.06, 0.11],  rot: [76,0,0], radius: 0.12,  height: 0.32, taper: -0.25, color: '#B9BCC6' }),
         mkObj({ name: 'WerewolfJaw',    prim: 'box',     bone: 'jaw',     pos: [0, -0.01, 0.07], radius: 0.055, height: 0.045, depth: 0.10, color: '#4A5570' }),
-        mkObj({ name: 'Tail1',          prim: 'capsule', bone: 'tail_1',  pos: [0, -0.03, -0.12],rot: [-74,0,0],radius: 0.07,  height: 0.28, color: '#B9BCC6' }),
+        mkObj({ name: 'Tail1',          prim: 'capsule', bone: 'tail_1',  pos: [0, -0.02, -0.07],rot: [-74,0,0],radius: 0.07,  height: 0.40, color: '#B9BCC6' }),
         mkObj({ name: 'Tail2',          prim: 'cone',    bone: 'tail_2',  pos: [0, -0.02, -0.12],rot: [-82,0,0],radius: 0.06,  height: 0.28, color: '#B9BCC6' })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Clav_${side}`,        prim: 'sphere',  bone: `clavicle_${side}`, pos: [0.10*sgn, 0.02, 0], radius: 0.08,  height: 0.14, color: '#4A5570' }),
-          mkObj({ name: `Arm_${side}`,         prim: 'capsule', bone: `arm_${side}`,      pos: [0.13*sgn, 0, 0],    rot: [0,0,90], radius: 0.06,  height: 0.28, color: '#B9BCC6' }),
-          mkObj({ name: `Forearm_${side}`,     prim: 'capsule', bone: `forearm_${side}`,  pos: [0.12*sgn, 0, 0],    rot: [0,0,90], radius: 0.055, height: 0.26, color: '#B9BCC6' }),
+          mkObj({ name: `Arm_${side}`,         prim: 'capsule', bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90], radius: 0.06,  height: 0.357, color: '#B9BCC6' }),
+          mkObj({ name: `Forearm_${side}`,     prim: 'capsule', bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90], radius: 0.055, height: 0.284, color: '#B9BCC6' }),
           mkObj({ name: `ClawHand_${side}`,    prim: 'cone',    bone: `hand_${side}`,     pos: [0.08*sgn, 0, 0.02], rot: [0,0,-90*sgn], radius: 0.055, height: 0.16, color: '#4A5570' }),
           mkObj({ name: `DigiThigh_${side}`,   prim: 'capsule', bone: `thigh_${side}`,    pos: [0, -0.14, 0.07],    rot: [-26,0,0],radius: 0.082, height: 0.34, color: '#1B2540' }),
           mkObj({ name: `DigiShin_${side}`,    prim: 'capsule', bone: `shin_${side}`,     pos: [0, -0.14, -0.10],   rot: [35,0,0], radius: 0.064, height: 0.34, color: '#B9BCC6' }),
@@ -5815,15 +4910,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'BullHead',       prim: 'box',     bone: 'head',     pos: [0, 0.10, 0.06],     radius: 0.12, height: 0.22, depth: 0.16, bevel: 0.14, color: '#5A3B2A' }),
         mkObj({ name: 'Horn_L',         prim: 'cone',    bone: 'horn_L',   pos: [0.08, 0.08, 0.04],  rot: [25,0,-48], radius: 0.045, height: 0.26, bend: 28, color: '#E6EDF7' }),
         mkObj({ name: 'Horn_R',         prim: 'cone',    bone: 'horn_R',   pos: [-0.08, 0.08, 0.04], rot: [25,0,48],  radius: 0.045, height: 0.26, bend: -28, color: '#E6EDF7' }),
-        mkObj({ name: 'BullTail',       prim: 'cone',    bone: 'tail_1',   pos: [0, -0.12, -0.06],   rot: [-25,0,0],  radius: 0.04,  height: 0.28, color: '#5A3B2A' }),
-        mkObj({ name: 'LabrysHaft',     prim: 'cylinder',bone: 'weapon_R', pos: [0, 0.44, 0.04],     rot: [10,0,0],   radius: 0.03,  height: 0.98, color: '#5A3B2A' }),
+        mkObj({ name: 'BullTail',       prim: 'cone',    bone: 'tail_1',   pos: [0, -0.12, -0.06],   rot: [-153,0,0],  radius: 0.04,  height: 0.28, color: '#5A3B2A' }),
+        mkObj({ name: 'BullHand_L',     prim: 'sphere',  bone: 'hand_L',   pos: [0.05, 0, 0],        radius: 0.064, height: 0.12, color: '#5A3B2A' }),
+        mkObj({ name: 'BullHand_R',     prim: 'sphere',  bone: 'hand_R',   pos: [-0.05, 0, 0.01],    radius: 0.064, height: 0.12, color: '#5A3B2A' }),
+        mkObj({ name: 'LabrysHaft',     prim: 'cylinder',bone: 'weapon_R', pos: [0, 0.40, 0.07],     rot: [10,0,0],   radius: 0.022,  height: 0.98, color: '#5A3B2A' }),
         mkObj({ name: 'LabrysBlade',    prim: 'blade',   bone: 'weapon_R', pos: [0, 0.82, 0.12],     rot: [90,0,0],   radius: 0.18,  height: 0.42, depth: 0.22, color: '#B9BCC6', metallic: 0.86 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Pauldron_${side}`,  prim: 'bell',     bone: `clavicle_${side}`, pos: [0.14*sgn, 0.04, 0], rot: [0,0,-26*sgn], radius: 0.11, height: 0.16, color: '#9B8648', metallic: 0.75, texSlot: 1 }),
-          mkObj({ name: `Arm_${side}`,       prim: 'capsule',  bone: `arm_${side}`,      pos: [0.13*sgn, 0, 0],    rot: [0,0,90],  radius: 0.068, height: 0.28, color: '#5A3B2A' }),
-          mkObj({ name: `Forearm_${side}`,   prim: 'capsule',  bone: `forearm_${side}`,  pos: [0.12*sgn, 0, 0],    rot: [0,0,90],  radius: 0.062, height: 0.26, color: '#4A5570' }),
+          mkObj({ name: `Arm_${side}`,       prim: 'capsule',  bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90],  radius: 0.068, height: 0.357, color: '#5A3B2A' }),
+          mkObj({ name: `Forearm_${side}`,   prim: 'capsule',  bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90],  radius: 0.062, height: 0.284, color: '#4A5570' }),
           mkObj({ name: `UngThigh_${side}`,  prim: 'capsule',  bone: `thigh_${side}`,    pos: [0, -0.13, 0.06],    rot: [-26,0,0], radius: 0.088, height: 0.32, color: '#5A3B2A' }),
           mkObj({ name: `UngShin_${side}`,   prim: 'capsule',  bone: `shin_${side}`,     pos: [0, -0.13, -0.09],   rot: [36,0,0],  radius: 0.066, height: 0.32, color: '#5A3B2A' }),
           mkObj({ name: `Cannon_${side}`,    prim: 'cylinder', bone: `hock_${side}`,     pos: [0, -0.11, 0.05],    rot: [-24,0,0], radius: 0.042, height: 0.25, color: '#4A5570' }),
@@ -5850,7 +4947,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'CobraHood_R',    prim: 'wedge', bone: 'hood_R', pos: [-0.06, 0.04, -0.02], rot: [0,0,18],   radius: 0.12,  height: 0.28, depth: 0.03, color: '#C2263A' }),
         mkObj({ name: 'SerpentSkull',   prim: 'cone',  bone: 'head',   pos: [0, 0.04, 0.12],      rot: [78,0,0],   radius: 0.11,  height: 0.30, color: '#9B8648', metallic: 0.72, texSlot: 1 }),
         mkObj({ name: 'SerpentFangs',   prim: 'cone',  bone: 'jaw',    pos: [0, -0.02, 0.07],     rot: [95,0,0],   radius: 0.07,  height: 0.18, color: '#E6EDF7' }),
-        mkObj({ name: 'TailBellRattle', prim: 'bell',  bone: 'rattle', pos: [0, 0.02, -0.08],     rot: [-80,0,0],  radius: 0.075, height: 0.16, color: '#9B8648', metallic: 0.84, texSlot: 1 })
+        mkObj({ name: 'TailBellRattle', prim: 'bell',  bone: 'rattle', pos: [0, 0, 0.05],     rot: [-80,0,0],  radius: 0.075, height: 0.16, color: '#9B8648', metallic: 0.84, texSlot: 1 })
       );
       animKind = 'combo5'; sfxKind = 'wolf';
     } else if (kind === 'centaur') {
@@ -5860,43 +4957,47 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'EquineCroup',   prim: 'capsule', bone: 'pelvis',      pos: [0, 0.02, 0.10],   rot: [90,0,0],  radius: 0.19, height: 0.40, color: '#5A3B2A' }),
         mkObj({ name: 'EquineBarrel',  prim: 'capsule', bone: 'eq_spine',    pos: [0, 0.02, 0.14],   rot: [88,0,0],  radius: 0.21, height: 0.44, color: '#5A3B2A' }),
         mkObj({ name: 'EquineWithers', prim: 'capsule', bone: 'eq_chest',    pos: [0, 0.05, 0.10],   rot: [82,0,0],  radius: 0.22, height: 0.40, color: '#5A3B2A' }),
-        mkObj({ name: 'BardingSaddle', prim: 'box',     bone: 'eq_spine',    pos: [0, 0.16, 0.12],   radius: 0.22, height: 0.08, depth: 0.22, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'CentaurTail1',  prim: 'capsule', bone: 'tail_1',      pos: [0, -0.06, -0.10], rot: [-55,0,0], radius: 0.06, height: 0.26, color: '#1B2540' }),
-        mkObj({ name: 'CentaurTail2',  prim: 'cone',    bone: 'tail_2',      pos: [0, -0.10, -0.08], rot: [-45,0,0], radius: 0.065,height: 0.28, color: '#1B2540' }),
+        mkObj({ name: 'BardingSaddle', prim: 'box',     bone: 'eq_spine',    pos: [0, 0.16, 0.06],   radius: 0.22, height: 0.08, depth: 0.17, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'CentaurTail1',  prim: 'capsule', bone: 'tail_1',      pos: [0, -0.06, -0.10], rot: [59,0,0], radius: 0.06, height: 0.26, color: '#1B2540' }),
+        mkObj({ name: 'CentaurTail2',  prim: 'cone',    bone: 'tail_2',      pos: [0, -0.10, -0.08], rot: [-139,0,0], radius: 0.065,height: 0.28, color: '#1B2540' }),
         mkObj({ name: 'HumanWaist',    prim: 'capsule', bone: 'human_waist', pos: [0, 0.08, 0],      radius: 0.15, height: 0.26, color: '#1B2540' }),
         mkObj({ name: 'HumanCuirass',  prim: 'capsule', bone: 'chest',       pos: [0, 0.08, 0],      radius: 0.175,height: 0.34, color: '#9B8648', metallic: 0.75, texSlot: 1 }),
         mkObj({ name: 'HumanHelm',     prim: 'sphere',  bone: 'head',        pos: [0, 0.11, 0],      radius: 0.12, height: 0.25, color: '#B9BCC6', metallic: 0.55 }),
         mkObj({ name: 'HelmPlume',     prim: 'blade',   bone: 'head',        pos: [0, 0.25, -0.06],  rot: [-32,0,0], radius: 0.06, height: 0.26, depth: 0.08, color: '#C2263A' }),
-        mkObj({ name: 'CentaurShield', prim: 'bell',    bone: 'offhand_L',   pos: [0.08, 0, 0.08],   rot: [90,0,0],  radius: 0.20, height: 0.10, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
+        mkObj({ name: 'CentaurShield', prim: 'bell',    bone: 'offhand_L',   pos: [0, 0, 0.11],   rot: [90,0,0],  radius: 0.20, height: 0.10, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
+        mkObj({ name: 'ShieldGrip', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0, 0], rot: [0, 0, 0], radius: 0.014, height: 0.15, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost1', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost2', prim: 'cylinder', bone: 'offhand_L', pos: [0, -0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
         mkObj({ name: 'HumHand_L',     prim: 'sphere',  bone: 'hand_L',      pos: [0.04, 0, 0],       radius: 0.050,height: 0.10, color: '#5A3B2A' }),
         mkObj({ name: 'HumHand_R',     prim: 'sphere',  bone: 'hand_R',      pos: [-0.04, 0, 0],      radius: 0.050,height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'GlaiveShaft',   prim: 'cylinder',bone: 'weapon_R',    pos: [0, 0.42, 0],       radius: 0.026,height: 1.12, color: '#5A3B2A' }),
+        mkObj({ name: 'GlaiveShaft',   prim: 'cylinder',bone: 'weapon_R',    pos: [0, 0.42, 0],       radius: 0.018,height: 1.12, color: '#5A3B2A' }),
         mkObj({ name: 'GlaiveBlade',   prim: 'blade',   bone: 'weapon_R',    pos: [0, 1.08, 0.01],    radius: 0.11, height: 0.54, depth: 0.16, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Pauldron_${side}`, prim: 'bell',    bone: `clavicle_${side}`, pos: [0.12*sgn, 0.03, 0], rot: [0,0,-26*sgn], radius: 0.10, height: 0.15, color: '#9B8648', metallic: 0.75 }),
-          mkObj({ name: `HumArm_${side}`,   prim: 'capsule', bone: `arm_${side}`,      pos: [0.12*sgn, 0, 0],    rot: [0,0,90], radius: 0.056, height: 0.28, color: '#1B2540' }),
-          mkObj({ name: `HumFore_${side}`,  prim: 'capsule', bone: `forearm_${side}`,  pos: [0.11*sgn, 0, 0],    rot: [0,0,90], radius: 0.052, height: 0.25, color: '#4A5570' })
+          mkObj({ name: `HumArm_${side}`,   prim: 'capsule', bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90], radius: 0.056, height: 0.357, color: '#1B2540' }),
+          mkObj({ name: `HumFore_${side}`,  prim: 'capsule', bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90], radius: 0.052, height: 0.274, color: '#4A5570' })
         );
       }
       for (const pfx of ['fl', 'hl']) {
         for (const side of ['L', 'R']) {
           const t = `${pfx}_${side}`;
           objects.push(
-            mkObj({ name: `EqUpper_${t}`,   prim: 'capsule',  bone: `uleg_${t}`,    pos: [0, -0.16, 0],    radius: 0.072, height: 0.36, color: '#5A3B2A' }),
-            mkObj({ name: `EqCannon_${t}`,  prim: 'cylinder', bone: `cannon_${t}`,  pos: [0, -0.15, 0.01], radius: 0.046, height: 0.32, color: '#4A5570' }),
+            mkObj({ name: `EqUpper_${t}`,   prim: 'capsule',  bone: `uleg_${t}`,    pos: [0, -0.14, pfx === 'fl' ? 0.01 : -0.02], rot: [pfx === 'fl' ? -3.4 : 6.7, 0, 0], radius: 0.082, height: 0.46, color: '#5A3B2A' }),
+            mkObj({ name: `EqCannon_${t}`,  prim: 'cylinder', bone: `cannon_${t}`,  pos: [0, -0.16, pfx === 'fl' ? -0.01 : 0.02], rot: [pfx === 'fl' ? 3.6 : -7.1, 0, 0], radius: 0.046, height: 0.32, color: '#4A5570' }),
             mkObj({ name: `EqFetlock_${t}`, prim: 'sphere',   bone: `fetlock_${t}`, pos: [0, -0.05, 0.01], radius: 0.048, height: 0.10, color: '#5A3B2A' }),
             mkObj({ name: `EqHoof_${t}`,    prim: 'cone',     bone: `hoof_${t}`,    pos: [0, 0.04, 0.02],  radius: 0.062, height: 0.09, color: '#9B8648', metallic: 0.65 })
           );
         }
       }
+      addDigits(bones, objects);
       animKind = 'combo5'; sfxKind = 'thrust';
     } else if (kind === 'mech_walker') {
       bones = makeMechWalker22Bones();
       ikLegs = false;
       objects = [
-        mkObj({ name: 'PelvisAxleBlock',prim: 'box',      bone: 'pelvis',       pos: [0, 0.04, 0],        radius: 0.22, height: 0.16, depth: 0.18, bevel: 0.04, color: '#4A5570', metallic: 0.8 }),
+        mkObj({ name: 'PelvisAxleBlock',prim: 'box',      bone: 'pelvis',       pos: [0, 0.07, 0],        radius: 0.22, height: 0.26, depth: 0.18, bevel: 0.04, color: '#4A5570', metallic: 0.8 }),
         mkObj({ name: 'TurretYawRing',  prim: 'cylinder', bone: 'yaw_ring',     pos: [0, 0.08, 0],        radius: 0.22, height: 0.14, bevel: 0.05, color: '#9B8648', metallic: 0.85, texSlot: 1 }),
         mkObj({ name: 'ArmoredCockpit', prim: 'box',      bone: 'turret_pitch', pos: [0, 0.14, 0.02],     radius: 0.26, height: 0.28, depth: 0.30, bevel: 0.08, color: '#1B2540', metallic: 0.7, texSlot: 0 }),
         mkObj({ name: 'OpticBellVisor', prim: 'sphere',   bone: 'core_bell',    pos: [0, 0.14, 0.12],     radius: 0.09, height: 0.14, color: '#FFC76B', emissive: 1.05 }),
@@ -5936,6 +5037,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     } else if (kind === 'boss') {
       bones = makeBiped28Bones().map(b => {
         const c = Object.assign({}, b, { rest: b.rest.slice() });
+        if (/^(thumb|index|middle|ring|little)_/.test(c.id)) { c.rest = c.rest.map(v => v * 1.3); c.len *= 1.3; }
+        if (/^thumb_1_/.test(c.id)) c.rest = [c.rest[0] * 0.7, c.rest[1], c.rest[2] + 0.010]; // set back, so the thumb goes around the thick haft
+        if (c.id === 'weapon_R') c.rest = c.rest.map(v => v * 1.3); // his hands are as big as the rest of him
         if (c.id === 'clavicle_L') c.rest = [0.18, 0.14, 0];
         else if (c.id === 'clavicle_R') c.rest = [-0.18, 0.14, 0];
         else if (c.id === 'arm_L') c.rest = [0.22, 0, 0];
@@ -5946,24 +5050,28 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       objects = [
         mkObj({ name: 'BossPelvisGirdle',  prim: 'box',      bone: 'pelvis',     pos: [0, 0.03, 0],     radius: 0.20, height: 0.16, depth: 0.16, color: '#4A5570' }),
         mkObj({ name: 'BossTabard',        prim: 'box',      bone: 'tasset_F',   pos: [0, -0.14, 0.08], radius: 0.13, height: 0.26, depth: 0.03, color: '#C2263A' }),
-        mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.08, 0],     radius: 0.31, height: 0.50, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
+        mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.14, 0],     radius: 0.31, height: 0.42, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
+        mkObj({ name: 'BossAbdomen',       prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],     radius: 0.15, height: 0.40, color: '#4A5570' }),
         mkObj({ name: 'CrackEmberSeam',    prim: 'box',      bone: 'chest',      pos: [0, 0.06, 0.27],  rot: [0, 0, 12], radius: 0.024, height: 0.36, depth: 0.04, color: '#FFC76B', emissive: 1.1 }),
         mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.15, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
         mkObj({ name: 'LanternPauldron_L', prim: 'bell',     bone: 'clavicle_L', pos: [0.20, 0.05, 0],  rot: [0, 0, -24], radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'LanternPauldron_R', prim: 'bell',     bone: 'clavicle_R', pos: [-0.20, 0.05, 0], rot: [0, 0, 24],  radius: 0.13, height: 0.20, color: '#4A5570' }),
-        mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.14, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'BossForearm_L',     prim: 'capsule',  bone: 'forearm_L',  pos: [0.13, 0, 0],     rot: [0, 0, 90], radius: 0.065, height: 0.28, color: '#4A5570' }),
-        mkObj({ name: 'BossArm_R',         prim: 'capsule',  bone: 'arm_R',      pos: [-0.14, 0, 0],    rot: [0, 0, 90], radius: 0.068, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'BossForearm_R',     prim: 'capsule',  bone: 'forearm_R',  pos: [-0.13, 0, 0],    rot: [0, 0, 90], radius: 0.065, height: 0.28, color: '#4A5570' }),
-        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.56, 0.08],  rot: [16, 0, 0], radius: 0.036, height: 1.12, color: '#5A3B2A' }),
-        mkObj({ name: 'TariffBellMaul',    prim: 'bell',     bone: 'weapon_R',   pos: [0, 1.06, 0.22],  rot: [106, 0, 0],radius: 0.20,  height: 0.32, color: '#9B8648', metallic: 0.84, texSlot: 1 }),
+        mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'BossForearm_L',     prim: 'capsule',  bone: 'forearm_L',  pos: [0.132, 0, 0],     rot: [0, 0, 90], radius: 0.065, height: 0.304, color: '#4A5570' }),
+        mkObj({ name: 'BossArm_R',         prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],    rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'BossForearm_R',     prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],    rot: [0, 0, 90], radius: 0.065, height: 0.304, color: '#4A5570' }),
+        mkObj({ name: 'BossHand_L',        prim: 'sphere',   bone: 'hand_L',     pos: [0.05, 0, 0],     radius: 0.066, height: 0.13, color: '#4A5570' }),
+        mkObj({ name: 'BossHand_R',        prim: 'sphere',   bone: 'hand_R',     pos: [-0.05, 0, 0.01], radius: 0.066, height: 0.13, color: '#4A5570' }),
+        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.44, 0],  radius: 0.023, height: 1.34, color: '#5A3B2A' }),
+        mkObj({ name: 'TariffBellMaul',    prim: 'bell',     bone: 'weapon_R',   pos: [0, 1.08, -0.08],  rot: [90, 0, 0],radius: 0.20,  height: 0.32, color: '#9B8648', metallic: 0.84, texSlot: 1 }),
         mkObj({ name: 'BossThigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],    radius: 0.095, height: 0.44, color: '#1B2540' }),
-        mkObj({ name: 'BossPillarShin_L',  prim: 'pillar',   bone: 'shin_L',     pos: [0, -0.19, 0],    radius: 0.095, height: 0.40, color: '#4A5570' }),
+        mkObj({ name: 'BossPillarShin_L',  prim: 'pillar',   bone: 'shin_L',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' }),
         mkObj({ name: 'BossThigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],    radius: 0.095, height: 0.44, color: '#1B2540' }),
-        mkObj({ name: 'BossPillarShin_R',  prim: 'pillar',   bone: 'shin_R',     pos: [0, -0.19, 0],    radius: 0.095, height: 0.40, color: '#4A5570' }),
+        mkObj({ name: 'BossPillarShin_R',  prim: 'pillar',   bone: 'shin_R',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' })
       ];
+      addDigits(bones, objects, { name: 'BossDigit', color: '#4A5570', size: 1.3 });
       animKind = 'combo5'; sfxKind = 'slam';
     } else if (kind === 'arch') {
       bones = [{ id: 'root', parent: null, rest: [0, 0, 0], len: 0.2 }];
@@ -6128,9 +5236,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const rows = kind === 'combo5' ? [[0,8,12,0],[14,18,24,-8],[26,46,34,18],[40,54,42,12],[48,66,48,-24],[68,22,20,4],[84,8,12,0]] : [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]];
       for (const [fr,curl,thumb,toe] of rows) for (const side of ['L','R']) {
         for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) for (let segment=1;segment<=count;segment++) {
-          const flex=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
-          const spread=(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0;
-          put(fr,`${digit}_${segment}_${side}`,flex,0,spread+flex*(side==='L'?0.45:-0.45));
+          // A finger lies along x, so it closes on y; x would only spin it. A hand that holds something stays closed.
+          const hold=has(side==='R'?'weapon_R':'offhand_L')?58+curl*0.1:curl, in_=side==='L'?-1:1;
+          const flex=digit==='thumb'?(segment===1?50+thumb*0.5:-thumb*0.8):hold*(segment===1?1:segment===2?0.82:0.64);
+          put(fr,`${digit}_${segment}_${side}`,0,in_*flex,digit==='little'&&segment===1?-in_*6:0);
         }
         put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]]) for (let segment=1;segment<=count;segment++)
@@ -6187,8 +5296,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       if (has('eq_chest')) {
         put(0, 'pelvis', 0,0,0, 0,0); put(0, 'human_waist', 0,-10,0); put(0, 'arm_R', -20,10,-26); put(0, 'arm_L', 16,22,28); put(0, 'weapon_R', 18,0,22);
         put(12,'pelvis', -3,0,0, -0.04,-0.04); put(12,'human_waist', -6,-22,0); put(12,'arm_R', -48,-12,-24); put(12,'uleg_fl_R', -22,0,0); put(12,'fetlock_fl_R', 28,0,0);
-        put(26,'pelvis', 5,0,0, -0.03,0.18); put(26,'human_waist', 12,20,0); put(26,'arm_R', 36,18,-14); put(26,'weapon_R', 28,0,18); put(26,'uleg_fl_L', -24,0,0); put(26,'uleg_fl_R', 16,0,0); put(26,'uleg_hl_L', 18,0,0); put(26,'uleg_hl_R', -16,0,0); put(26,'tail_1', 22,0,0);
-        put(40,'pelvis', -24,0,0, 0.14,-0.06); put(40,'eq_chest', -10,0,0); put(40,'human_waist', 14,-24,0); put(40,'clavicle_R', -8,-10,18); put(40,'arm_R', -72,-14,-24); put(40,'uleg_fl_L', -38,0,0); put(40,'cannon_fl_L', 42,0,0); put(40,'uleg_fl_R', -46,0,0); put(40,'cannon_fl_R', 48,0,0); put(40,'uleg_hl_L', 20,0,0); put(40,'uleg_hl_R', 20,0,0);
+        put(26,'pelvis', 5,0,0, -0.03,0.18); put(26,'human_waist', 12,20,0); put(26,'arm_R', 36,18,-14); put(26,'weapon_R', 28,0,18); put(26,'uleg_fl_L', -24,0,0); put(26,'uleg_fl_R', 8,0,0); put(26,'uleg_hl_L', 18,0,0); put(26,'uleg_hl_R', -16,0,0); put(26,'tail_1', 22,0,0);
+        put(36,'pelvis', -24,0,0, 0.14,-0.06); put(36,'eq_chest', -10,0,0); put(36,'human_waist', 14,-24,0); put(36,'clavicle_R', -8,-10,18); put(36,'arm_R', -72,-14,-24); put(36,'uleg_fl_L', -54,0,0); put(36,'cannon_fl_L', 46,0,0); put(36,'uleg_fl_R', -46,0,0); put(36,'cannon_fl_R', 48,0,0); put(36,'uleg_hl_L', 20,0,0); put(36,'uleg_hl_R', 20,0,0);
         put(48,'pelvis', 10,0,0, -0.06,0.22); put(48,'eq_chest', 6,0,0); put(48,'human_waist', 14,24,0); put(48,'clavicle_R', 8,14,-10); put(48,'arm_R', 42,16,-14); put(48,'weapon_R', 44,0,16); put(48,'uleg_fl_L', 14,0,0); put(48,'cannon_fl_L', 0,0,0); put(48,'uleg_fl_R', -18,0,0); put(48,'cannon_fl_R', 0,0,0); put(48,'uleg_hl_L', -14,0,0); put(48,'uleg_hl_R', 14,0,0); put(48,'tail_1', 30,0,0);
         put(62,'pelvis', 3,0,0, -0.03,0.10); put(62,'human_waist', 4,8,0); put(62,'arm_R', 14,12,-20); put(62,'weapon_R', 18,0,22); put(62,'uleg_fl_L', 0,0,0); put(62,'uleg_fl_R', 0,0,0); put(62,'uleg_hl_L', 0,0,0); put(62,'uleg_hl_R', 0,0,0);
         put(84,'pelvis', 0,0,0, 0,0); put(84,'human_waist', 0,-10,0); put(84,'arm_R', -20,10,-26); put(84,'arm_L', 16,22,28); put(84,'weapon_R', 18,0,22);
@@ -6219,7 +5328,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         put(14,'pelvis', -8,0,0, -0.08,-0.06); put(14,'neck', 10,0,0); put(14,'ear_L', -16,0,0); put(14,'ear_R', -16,0,0); put(14,'tail_1', 20,0,0);
         put(26,'pelvis', 6,6,0, -0.02,0.10); put(26,'arm_R', -42,0,-8); put(26,'jaw', 20,0,0); put(26,'tail_1', -10,12,0);
         put(39,'pelvis', -12,0,0, -0.11,-0.09); put(39,'neck', 16,0,0); put(39,'jaw', 16,0,0); put(39,'arm_R', 16,0,0); put(39,'arm_L', 14,0,0); put(39,'tail_1', 26,0,0); put(39,'tail_2', -18,0,0);
-        put(48,'pelvis', 14,0,0, 0.06,0.16); put(48,'neck', -14,0,0); put(48,'jaw', 30,0,0); put(48,'arm_R', -48,0,-8); put(48,'arm_L', -34,0,8); put(48,'tail_1', -20,0,0); put(48,'tail_2', -14,0,0); put(48,'tail_3', -10,0,0);
+        put(48,'pelvis', 14,0,0, 0.06,0.16); put(48,'neck', -14,0,0); put(48,'jaw', 30,0,0); put(48,'arm_R', -56,0,-8); put(48,'arm_L', -6,0,4); put(48,'tail_1', -20,0,0); put(48,'tail_2', -14,0,0); put(48,'tail_3', -10,0,0);
         put(64,'pelvis', 4,0,0, -0.05,0.06); put(64,'jaw', 6,0,0); put(64,'arm_R', 10,0,0); put(64,'arm_L', 8,0,0); put(64,'tail_1', 4,0,0);
         put(84,'pelvis', 0,0,0, -0.02,0); put(84,'arm_R', -8,0,0); put(84,'arm_L', 0,0,0); put(84,'ear_L', 0,0,0); put(84,'ear_R', 0,0,0); put(84,'tail_1', 12,0,0); put(84,'tail_2', -12,0,0);
         return withDigitMotion();
@@ -6228,7 +5337,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       put(0, 'pelvis', 0,-10,0, -0.03,0); put(0, 'clavicle_R', 0,0,-8); put(0, 'arm_R', -22,12,-26); put(0, 'forearm_R', -24,0,0); put(0, 'weapon_R', 12,0,0); put(0, 'arm_L', 18,22,26); put(0, 'scarf_1', 12,0,0); put(0, 'skirt_F', -12,0,0); put(0, 'skirt_B', 12,0,0); put(0, 'censer_1', -10,0,0);
       put(14,'pelvis', -4,-22,0, -0.06,-0.05); put(14,'spine_1', -4,-10,0); put(14,'clavicle_R', -4,-10,12); put(14,'arm_R', -48,-18,-28); put(14,'forearm_R', -32,0,0); put(14,'weapon_R', -8,0,8); put(14,'arm_L', 26,30,28); put(14,'scarf_1', 18,8,0); put(14,'tasset_F', -16,0,0); put(14,'skirt_F', -18,0,0); put(14,'censer_1', 20,0,0);
       put(26,'pelvis', 7,18,0, -0.09,0.11); put(26,'spine_1', 6,12,0); put(26,'clavicle_R', 6,14,-8); put(26,'arm_R', 26,22,-18); put(26,'forearm_R', -14,0,0); put(26,'weapon_R', 30,8,-8); put(26,'arm_L', -16,-14,34); put(26,'scarf_1', 24,-12,0); put(26,'scarf_2', 18,-8,0); put(26,'tasset_F', -24,0,0); put(26,'skirt_F', -24,0,0); put(26,'skirt_B', 16,0,0); put(26,'censer_1', -28,0,0); put(26,'jaw', 22,0,0);
-      put(40,'pelvis', -6,-26,0, -0.07,-0.06); put(40,'spine_1', -6,-12,0); put(40,'clavicle_R', -8,-10,18); put(40,'arm_R', -68,-14,-24); put(40,'forearm_R', -28,0,0); put(40,'weapon_R', -16,0,6); put(40,'arm_L', 30,34,30); put(40,'scarf_1', 22,12,0); put(40,'scarf_2', 18,10,0); put(40,'tasset_F', -18,0,0); put(40,'skirt_F', -20,0,0); put(40,'censer_1', 26,0,0); put(40,'hock_L', 14,0,0); put(40,'hock_R', 14,0,0); put(40,'fetlock_L', -12,0,0); put(40,'fetlock_R', -12,0,0);
+      put(36,'pelvis', -6,-26,0, -0.07,-0.06); put(36,'spine_1', -6,-12,0); put(36,'clavicle_R', -8,-10,18); put(36,'arm_R', -68,-14,-24); put(36,'forearm_R', -28,0,0); put(36,'weapon_R', -16,0,6); put(36,'arm_L', 30,34,30); put(36,'scarf_1', 22,12,0); put(36,'scarf_2', 18,10,0); put(36,'tasset_F', -18,0,0); put(36,'skirt_F', -20,0,0); put(36,'censer_1', 26,0,0); put(36,'hock_L', 14,0,0); put(36,'hock_R', 14,0,0); put(36,'fetlock_L', -12,0,0); put(36,'fetlock_R', -12,0,0);
       put(48,'pelvis', 10,20,0, -0.12,0.14); put(48,'spine_1', 8,12,0); put(48,'clavicle_R', 8,14,-10); put(48,'arm_R', 34,18,-16); put(48,'forearm_R', -12,0,0); put(48,'weapon_R', 38,4,-6); put(48,'arm_L', -22,-18,36); put(48,'scarf_1', 30,-14,0); put(48,'scarf_2', 24,-10,0); put(48,'tasset_F', -30,0,0); put(48,'skirt_F', -38,0,0); put(48,'skirt_B', 18,0,0); put(48,'sash_1', 8,0,22); put(48,'censer_1', -34,0,0); put(48,'jaw', 28,0,0); put(48,'hock_L', -10,0,0); put(48,'fetlock_L', 14,0,0);
       put(54,'pelvis', 9,18,0, -0.11,0.13); put(54,'spine_1', 7,10,0); put(54,'clavicle_R', 6,12,-10); put(54,'arm_R', 30,16,-16); put(54,'forearm_R', -14,0,0); put(54,'weapon_R', 34,3,-5); put(54,'scarf_1', 24,-10,0); put(54,'tasset_F', -26,0,0); put(54,'skirt_F', -34,0,0); put(54,'censer_1', 14,0,0);
       put(68,'pelvis', 3,2,0, -0.05,0.04); put(68,'spine_1', 2,0,0); put(68,'clavicle_R', 2,4,-8); put(68,'arm_R', 4,12,-22); put(68,'forearm_R', -20,0,0); put(68,'weapon_R', 18,0,0); put(68,'arm_L', 6,8,28); put(68,'scarf_1', 14,-2,0); put(68,'tasset_F', -10,0,0); put(68,'skirt_F', -14,0,0); put(68,'censer_1', -6,0,0); put(68,'jaw', 0,0,0); put(68,'hock_L', 0,0,0); put(68,'hock_R', 0,0,0); put(68,'fetlock_L', 0,0,0); put(68,'fetlock_R', 0,0,0);
@@ -6289,12 +5398,6 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
     for (const [fr,curl,thumb,toe] of [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]]) {
       for (const side of ['L','R']) {
-        for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) {
-          for (let segment=1; segment<=count; segment++) {
-            const angle=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
-            put(fr,`${digit}_${segment}_${side}`,angle,0,(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0);
-          }
-        }
         put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]])
           for(let segment=1;segment<=count;segment++) put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
@@ -6309,7 +5412,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return STATE.bones.some(b => /^(coxa_L1|hock_L|fetlock_L|uleg_fl_L|seg_6|turret_pitch)$/.test(b.id));
   }
 
+  // A four-legged walk, trot or run is solved from the legs (maths in tools/studio_ui/gait.js), not played from stored poses.
+  function goOnFours(gait, pace) {
+    const was = STATE.fps, base = STATE.gaitFps && STATE.gaitFps[1] === was ? STATE.gaitFps[0] : was; STATE.fps = Math.max({ trot: 60, run: 120 }[gait] || 0, base); STATE.gaitFps = [base, STATE.fps]; // a running foot is down for a tenth of a second
+    const r = GDKGait.go(feelScene(), { gait, pace }); if (!r) { STATE.fps = was; return null; }
+    STATE.gait = gait; STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
+    STATE.phases = [{ name: '1. ' + gait.toUpperCase(), start: 0, end: r.totalFrames, col: '#58a6ff' }];
+    STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: true, inPlace: true, groundSpeed: r.speed, strength: STATE.events.strength };
+    STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 }));
+    STATE.vfxEmitters = (STATE.vfxEmitters || []).filter(v => (v.startFrame ?? 0) < r.totalFrames); // effects of the move this clip replaces
+    for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
+    const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Four-legged ${gait}: ${r.seconds.toFixed(2)} s a stride, ${r.stride.toFixed(2)} m long. Move the character at ${r.speed.toFixed(2)} m/s in the engine. ${r.notes.join(' ')}`;
+    return r;
+  }
+
   function generateMotionClip(kind, appendChain) {
+    if (/^(walk|trot|run)$/.test(kind) && !appendChain && goOnFours(kind, Number(document.getElementById('walkPace').value) || 1)) return;
+    if (/^(trot|run)$/.test(kind)) { toast('Trot and Run need four legs, and a clip of their own.'); return; }
     const subKf = buildClipKeyframesForBones(STATE.bones, kind, '');
     // Also include any appended multi-actor prefixes!
     const prefixes = Array.from(new Set(STATE.bones.map(b => (b.id.match(/^(a\d+)_/) || [])[1]).filter(Boolean)));
@@ -6379,6 +5498,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     // Starter clips already lead from the hips and let loose parts trail, so they set a sound example.
     if (!appendChain && typeof GDKMotionFeel !== 'undefined') {
       if (kind !== 'walk' && kind !== 'idle') STATE.keyframes = GDKMotionFeel.lead(feelScene(), 0.08).keyframes;
+      if (kind !== 'walk' && (hasNonPlantigradeLegs() || STATE.bones.some(b => b.id === 'scapula_L' || b.id === 'wing_sh_L'))) plantFeet();
       dragLoose(0.8);
     }
     const rd = document.getElementById('seqChainReadout');
@@ -6507,6 +5627,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     };
     const solveLegIK = (thighId, shinId, footId, zBias) => {
       if (!byId[thighId] || !byId[shinId] || !byId[footId]) return;
+      if ([shinId, footId].some(id => Math.hypot(byId[id].rest[0], byId[id].rest[2]) > Math.abs(byId[id].rest[1]) * 0.2)) return; // bent animal legs use Plant feet
       const parId = byId[thighId].parent;
       const Rpar = (parId && worldM[parId]) ? m4ToMat3(worldM[parId]) : [[1,0,0],[0,1,0],[0,0,1]];
       const hip = [worldM[thighId][12], worldM[thighId][13], worldM[thighId][14]];
@@ -6592,9 +5713,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       void main() {
         vec4 wp = uModel * vec4(aPos, 1.0);
         vWorldPos = wp.xyz;
+        vFlip = uFlipN;
         vNrm = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNrm * uFlipN);
         vUv = aUv;
         gl_Position = uMVP * vec4(aPos, 1.0);
@@ -6605,6 +5728,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       uniform vec3 uColor;
       uniform vec3 uCamPos;
       uniform float uRough;
@@ -6634,6 +5758,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           float w = clamp(vUv.x, 0.0, 1.0);
           vec3 q = mix(mix(vec3(0.08, 0.13, 0.45), vec3(0.10, 0.75, 0.55), min(1.0, w * 2.0)), vec3(0.98, 0.35, 0.15), max(0.0, w * 2.0 - 1.0));
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
+          return;
+        }
+        if (uMode == 8) {
+          // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
+          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
+          vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
+          gl_FragColor = vec4(q, uAlpha);
           return;
         }
         vec3 base = uColor;
@@ -6838,7 +5970,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       tgt[2] + Math.cos(yaw) * cp * dist
     ];
     const view = m4LookAt(eye, tgt, [0, 1, 0]);
-    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, 0.05, 45.0);
+    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * 4));
     return { eye, view, proj, vp: m4Mul(proj, view), ortho };
   }
 
@@ -6873,10 +6005,55 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
   let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
 
+  // --- Part colors and the turnaround sheet (color choice in tools/studio_ui/turnaround.js) ---
+  let partColorCache = { key: '', value: null }, turnShot = null; // turnShot: {size, only} while a sheet is being taken
+  function partColors() {
+    const key = STATE.totalFrames + '|' + STATE.objects.filter(o => o.visible).map(o => o.id + (o.mirrorX ? 'm' : '')).join();
+    if (partColorCache.key !== key) { const at = [0, 0.2, 0.4, 0.6, 0.8].map(t => evaluateArmatureWorld(sampleBonePoseAtFrame(Math.round(t * STATE.totalFrames)))); partColorCache = { key, value: GDKTurnaround.colors(sceneParts(), at, STATE.bones) }; }
+    return partColorCache.value;
+  }
+  // Pictures in a full circle, one row per frame, one column per angle. focus: a bone, part or actor name, for a close look.
+  function turnaroundSheet({ angles = 8, frames = null, size = 420, focus = '', pitch = 8, real = false } = {}) {
+    const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
+    if (!parts.length) throw Error('there is nothing to look at');
+    angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
+    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
+    const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
+    if (bone && own.length) { // a hand brings its fingers, but not the long thing it holds
+      const w = evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), from = id => { for (let b = id, i = 0; b && i < 99; i++) { if (b === bone.id) return true; b = (STATE.bones.find(x => x.id === b) || {}).parent; } return false; }, b = own.map(p => T.box(T.posed(p, w))), mid = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2), size0 = Math.max(...b.map(x => Math.hypot(...[0, 1, 2].map(k => x.hi[k] - x.lo[k])))) / 2;
+      for (const p of parts) if (!own.includes(p) && !p.skinned && from(p.bone)) { const x = T.box(T.posed(p, w)); if (Math.hypot(...[0, 1, 2].map(k => Math.max(Math.abs(x.lo[k] - mid[k]), Math.abs(x.hi[k] - mid[k])))) < size0 * 2.5) own.push(p); } }
+    const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
+      let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
+      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
+      return { f, c, r: Math.max(r, 0.02), all }; });
+    const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
+    const close = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) < radius) return true; return false; };
+    const within = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) > radius) return false; return true; };
+    // Scenery is left out of a picture of the model. A close look shows what is near, and things wholly in reach, such as an arrow, always show.
+    for (const s of shots) s.only = everything || (!low && subject.length === parts.length) ? null : new Set(parts.filter(p => (own.length || !low) && subject.includes(p) || (whole ? p.free && close(p, s) || within(p, s) : close(p, s))).map(p => p.id));
+    const keep = ['curFrame', 'camYaw', 'camPitch', 'camDist', 'camTarget', 'camMode', 'shadeMode', 'selMeshId', 'playing'], was = Object.fromEntries(keep.map(k => [k, STATE[k]])), ticks = ['chkOnion', 'chkTrail', 'chkBalance', 'chkShowBones', 'chkConflicts'].map(id => document.getElementById(id)).filter(Boolean), wasTick = ticks.map(t => t.checked);
+    const bar = 22, sheet = document.createElement('canvas'), x = sheet.getContext('2d'); sheet.width = angles * size; sheet.height = list.length * (size + bar);
+    x.fillStyle = '#0c0e12'; x.fillRect(0, 0, sheet.width, sheet.height); x.textBaseline = 'middle'; x.font = '600 13px system-ui, sans-serif';
+    try {
+      Object.assign(STATE, { shadeMode: real ? 'pbr' : 'parts', camMode: 'persp', camPitch: pitch * DEG, camDist: dist, selMeshId: null, playing: false }); ticks.forEach(t => { t.checked = false; });
+      const lens = (s, yaw) => { const cp = Math.cos(pitch * DEG), d = [Math.sin(yaw) * cp, Math.sin(pitch * DEG), Math.cos(yaw) * cp], skip = new Set(); // a close look drops parts standing between the lens and the subject
+        for (const p of parts) { if (!s.only.has(p.id) || subject.includes(p)) continue; const v = s.all.get(p); let n = 0; for (let i = 0; i < v.length; i += 3) { const q = [v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]], f = q[0]*d[0] + q[1]*d[1] + q[2]*d[2]; if (f > radius * 1.4 && Math.hypot(q[0] - f*d[0], q[1] - f*d[1], q[2] - f*d[2]) < radius * 0.5) n++; } if (n) skip.add(p.id); }
+        return skip.size ? new Set([...s.only].filter(id => !skip.has(id))) : s.only; };
+      shots.forEach((s, row) => { for (let a = 0; a < angles; a++) {
+        turnShot = { size: size * 2, only: s.only && !whole ? lens(s, a / angles * Math.PI * 2) : s.only }; STATE.curFrame = s.f; STATE.camTarget = s.c; STATE.camYaw = a / angles * Math.PI * 2; renderViewport();
+        const y = row * (size + bar); x.drawImage(glCanvas, a * size, y + bar, size, size); x.fillStyle = '#eef2ff'; x.fillText(`frame ${s.f}, ${Math.round(a / angles * 360)}°${a === 0 ? ' (front)' : ''}`, a * size + 8, y + bar / 2 + 1);
+      } });
+    } finally { turnShot = null; Object.assign(STATE, was); ticks.forEach((t, i) => { t.checked = wasTick[i]; }); renderViewport(); }
+    const c = partColors(); return { canvas: sheet, framed: subject.length, of: parts.length, frames: list, angles, colors: c.named, touching: c.touching, weakest: c.weakest, weak: c.weak };
+  }
+
   // --- Main 3D Scene Render Loop ---
   function renderViewport() {
     const wrap = document.getElementById('viewportWrap');
-    const W = Math.max(64, wrap.clientWidth), H = Math.max(64, wrap.clientHeight);
+    const W = turnShot ? turnShot.size : Math.max(64, wrap.clientWidth), H = turnShot ? turnShot.size : Math.max(64, wrap.clientHeight);
     if (glCanvas.width !== W || glCanvas.height !== H) {
       glCanvas.width = W; glCanvas.height = H;
       ovCanvas.width = W; ovCanvas.height = H;
@@ -6884,13 +6061,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7 }[STATE.shadeMode] || 0;
+    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
       else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
+      else if (partColor) gl.clearColor(0.38, 0.39, 0.41, 1.0);
       else gl.clearColor(0.055, 0.08, 0.14, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -6914,7 +6092,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       gl.uniformMatrix4fv(glLocs.uModel, false, idM);
       gl.uniformMatrix4fv(glLocs.uMVP, false, cam.vp);
       gl.uniform1f(glLocs.uFlipN, 1.0);
-      gl.uniform3f(glLocs.uColor, 0.16, 0.23, 0.36);
+      gl.uniform3fv(glLocs.uColor, partColor ? [0.17, 0.17, 0.18] : [0.16, 0.23, 0.36]);
       gl.uniform1f(glLocs.uRough, 1.0);
       gl.uniform1f(glLocs.uMetal, 0.0);
       gl.uniform1f(glLocs.uEmissive, 0.45);
@@ -6933,7 +6111,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         }
         for (const obj of STATE.objects) {
           if (!obj.visible) continue;
-          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id) continue;
+          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) continue;
+          if (turnShot && turnShot.only && !turnShot.only.has(obj.id)) continue;
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
           const skinned = isSkinned(obj, g);
@@ -6947,7 +6126,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             gl.uniformMatrix4fv(glLocs.uMVP, false, mvp);
             gl.uniform1f(glLocs.uFlipN, sgn < 0 ? -1.0 : 1.0);
             const isConflict = (alphaOverride === 1.0 && document.getElementById('chkConflicts') && document.getElementById('chkConflicts').checked && STATE.conflictIds.has(obj.id));
-            const rgb = tintOverride || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
+            const rgb = tintOverride || (partColor ? hexToRgb01(partColor[obj.id + (skinned || sgn > 0 ? '|1' : '|-1')] || '#ffffff') : null) || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
             const isSel = (obj.id === STATE.selMeshId && alphaOverride === 1.0);
             gl.uniform3f(glLocs.uColor, rgb[0], rgb[1], rgb[2]);
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
@@ -7010,7 +6189,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       }
 
       drawScenePass(boneW, 1.0, null);
-      if (typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
+      if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
     }
 
     // --- 2D Vector HUD, HD-2D Pixel Outline Preview, X-Ray Bones, Motion Arcs, Hitbox & 3D Transform Gizmos ---
@@ -8366,10 +7545,41 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
     // 2. Materials & Mesh Nodes (scale baked into POSITION, winding flipped when mirrorSign < 0!)
     const matMap = new Map();
+    // Pictures: an object's own painted or scanned one, or a paint slot already mixed with the part's color, as the viewport shows it.
+    const images = [], textures = [], samplers = [], paints = new Map();
+    const usesSlot = obj => !(obj.uvDirect && obj.scanRgba) && obj.texSlot >= 0 && obj.texSlot < 4;
+    const exportUv = (obj, uv) => usesSlot(obj) ? Float32Array.from(uv, v => v * 2) : uv; // a slot repeats twice across a part
+    const paintOf = (obj) => {
+      const own = !!(obj.uvDirect && obj.scanRgba);
+      if (typeof document === 'undefined' || (!own && !usesSlot(obj))) return null;
+      const key = own ? `own|${obj.id}` : `slot|${obj.texSlot}|${obj.color}`;
+      if (paints.has(key)) return paints.get(key);
+      const w = own ? obj.scanW || 128 : TEX_SIZE, h = own ? obj.scanH || 128 : TEX_SIZE, px = new Uint8ClampedArray(own ? obj.scanRgba : texSlots[obj.texSlot].pixels);
+      let cut = false;
+      if (own) { for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { cut = true; break; } }
+      else { const c = hexToRgb01(obj.color); for (let i = 0; i < px.length; i += 4) { for (let k = 0; k < 3; k++) px[i+k] = px[i+k] * (c[k] * 1.45 * 0.35 + 0.65); px[i+3] = 255; } }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+      const png = Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
+      images.push({ name: own ? obj.name : `Slot${obj.texSlot}_${obj.color}`, mimeType: 'image/png', bufferView: pushChunk(png) });
+      samplers.push({ magFilter: 9728, minFilter: 9729, wrapS: own ? 33071 : 10497, wrapT: own ? 33071 : 10497 });
+      textures.push({ source: images.length - 1, sampler: samplers.length - 1 });
+      const paint = { key, index: textures.length - 1, cut }; paints.set(key, paint); return paint;
+    };
+    // Engines reject normals of length zero, weights that do not add up to 1, and a bone number beside a zero weight.
+    const unitNormals = nrm => { const o = Float32Array.from(nrm); for (let i = 0; i < o.length; i += 3) if (!(Math.hypot(o[i], o[i+1], o[i+2]) > 0.5)) { o[i] = 0; o[i+1] = 1; o[i+2] = 0; } return o; };
+    const cleanSkin = skin => {
+      const j = Uint16Array.from(skin.j), w = Float32Array.from(skin.w);
+      for (let i = 0; i < w.length; i += 4) {
+        let sum = 0; for (let k = 0; k < 4; k++) { if (!(w[i+k] > 1e-6)) w[i+k] = 0; sum += w[i+k]; }
+        if (!sum) { w[i] = 1; sum = 1; }
+        for (let k = 0; k < 4; k++) { w[i+k] /= sum; if (!w[i+k]) j[i+k] = 0; }
+      }
+      return { j, w };
+    };
     const getMatIdx = (obj) => {
-      const key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}`;
+      const paint = paintOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}`;
       if (matMap.has(key)) return matMap.get(key);
-      const rgb = hexToRgb01(obj.color);
+      const rgb = paint ? [1, 1, 1] : hexToRgb01(obj.color);
       // sRGB -> linear
       const lin = rgb.map(c => Math.pow(c, 2.2));
       const m = {
@@ -8383,6 +7593,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       };
       if ((obj.emissive || 0) > 0.01) {
         m.emissiveFactor = lin.map(v => Math.min(1.0, v * obj.emissive));
+      }
+      if (paint) {
+        m.pbrMetallicRoughness.baseColorTexture = { index: paint.index };
+        if (m.emissiveFactor) m.emissiveTexture = { index: paint.index };
+        if (paint.cut) { m.alphaMode = 'MASK'; m.alphaCutoff = 0.12; m.doubleSided = true; }
       }
       materials.push(m);
       matMap.set(key, materials.length - 1);
@@ -8403,11 +7618,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
         skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
-        const idx = makeIndexArray(g.idx.length, n); idx.set(g.idx);
+        const idx = makeIndexArray(g.idx.length, n), skin = cleanSkin(obj.skin); idx.set(g.idx);
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
-            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(computeMeshNormals(pos, idx), 34962, 5126, n, 'VEC3'),
-            TEXCOORD_0: acc(g.uv, 34962, 5126, n, 'VEC2'), JOINTS_0: acc(Uint16Array.from(obj.skin.j), 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(Float32Array.from(obj.skin.w), 34962, 5126, n, 'VEC4')
+            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(unitNormals(computeMeshNormals(pos, idx)), 34962, 5126, n, 'VEC3'),
+            TEXCOORD_0: acc(exportUv(obj, g.uv), 34962, 5126, n, 'VEC2'), JOINTS_0: acc(skin.j, 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(skin.w, 34962, 5126, n, 'VEC4')
           },
           indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
         rootIndices.push(nodes.length);
@@ -8434,11 +7649,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           idx[i+1] = flip ? g.idx[i+2] : g.idx[i+1];
           idx[i+2] = flip ? g.idx[i+1] : g.idx[i+2];
         }
-        const nrm = computeMeshNormals(pos, idx);
+        const nrm = unitNormals(computeMeshNormals(pos, idx));
 
         const posBv = pushChunk(pos, 34962);
         const nrmBv = pushChunk(nrm, 34962);
-        const uvBv  = pushChunk(g.uv, 34962);
+        const uvBv  = pushChunk(exportUv(obj, g.uv), 34962);
         const idxBv = pushChunk(idx, 34963);
 
         const posAcc = accessors.length;
@@ -8544,6 +7759,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       accessors,
       buffers: [{ byteLength: byteLen }]
     };
+    if (images.length) Object.assign(gltf, { images, textures, samplers });
     if (skins.length) gltf.skins = skins;
     if (animations.length) gltf.animations = animations;
 
@@ -8623,8 +7839,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       const tipPt = m4TransformPoint(wpn, [0, 0.72, 0.05]);
 
       const feet = {};
-      if (fL) feet.L = { at: toZUp([fL[12], Math.max(0, fL[13] - 0.06), fL[14]]), planted: Boolean(STATE.ikFootL) };
-      if (fR) feet.R = { at: toZUp([fR[12], Math.max(0, fR[13] - 0.06), fR[14]]), planted: Boolean(STATE.ikFootR) };
+      if (fL) feet.L = { at: toZUp([fL[12], Math.max(0, fL[13] - 0.06), fL[14]]), planted: STATE.ikFootL || fL[13] < restWorldOf('foot_L')[1] + 0.015 };
+      if (fR) feet.R = { at: toZUp([fR[12], Math.max(0, fR[13] - 0.06), fR[14]]), planted: STATE.ikFootR || fR[13] < restWorldOf('foot_R')[1] + 0.015 };
 
       frames.push({
         frame: f,
@@ -9396,6 +8612,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       loadTemplate('fighter');
       appendTemplateToScene('centaur', true);
       appendTemplateToScene('serpentine', true);
+      STATE.events.strength = 2;
       if (typeof seedDefaultVfxAndCues === 'function') seedDefaultVfxAndCues();
       syncAllUI();
       document.getElementById('btnFrameView').click();
@@ -9432,12 +8649,13 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const p = buildScenePreset(kind);
     STATE.bones = p.bones;
     STATE.objects = p.objects;
-    geoCache.clear(); attachLooseParts(STATE.objects);
+    geoCache.clear();
     STATE.selMeshId = STATE.objects[0] ? STATE.objects[0].id : null;
     STATE.selBoneId = STATE.bones.find(b => b.id === 'pelvis') ? 'pelvis' : STATE.bones[0].id;
     STATE.curFrame = 0;
     geoCache.clear();
     generateMotionClip(p.animKind);
+    if (kind === 'boss' || kind === 'centaur') STATE.events.strength = 2; // stone giant, and a man with a horse's body behind the blow
     const tsEl = document.getElementById('topologyStyleSelect');
     if (tsEl && tsEl.value !== 'modular') applyTopologyBuildStyle(tsEl.value);
     applySfxPreset(p.sfxKind, true);
@@ -9613,6 +8831,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     toast(`Reset frame ${f} to rest T-pose`);
   });
 
+  document.getElementById('walkPace').addEventListener('input', e => { document.getElementById('valWalkPace').textContent = Math.round(e.target.value * 100) + '%'; });
+  document.getElementById('walkPace').addEventListener('change', () => { if (STATE.events.inPlace && STATE.events.groundSpeed) document.querySelector(`.anim-gen-btn[data-anim=${STATE.gait || 'walk'}]`).click(); });
   document.querySelectorAll('.anim-gen-btn').forEach(b => {
     b.addEventListener('click', () => {
       snapshotUndo();
@@ -9676,6 +8896,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       STATE.camDist = clamp(radius * 1.16 / (0.44 * Math.min(1, aspect)), 2.2, 16.0);
     }
   });
+  let turnSheet = null;
+  document.getElementById('btnTurnaround').addEventListener('click', () => {
+    const note = document.getElementById('turnNote'), typed = document.getElementById('turnFrames').value.match(/\d+/g);
+    try {
+      turnSheet = turnaroundSheet({ angles: +document.getElementById('turnAngles').value, frames: typed && typed.map(Number), focus: document.getElementById('turnFocus').value.trim() });
+      const im = turnSheet.canvas; im.style.cssText = 'width:100%;height:auto;display:block;cursor:zoom-in'; im.title = 'Click for full size'; im.onclick = () => { im.style.width = im.style.width === '100%' ? im.width + 'px' : '100%'; };
+      document.getElementById('turnView').replaceChildren(im); document.getElementById('btnTurnSave').disabled = false;
+      note.textContent = `${turnSheet.angles} angles, frames ${turnSheet.frames.join(', ')}. Look for gaps, parts poking through, striped insides and wrong shapes. Click the sheet for full size.`;
+    } catch (e) { note.textContent = 'No pictures taken: ' + e.message + '.'; }
+  });
+  document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
     STATE.shadeMode = e.target.value;
   });
@@ -10459,7 +9690,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       slam:    { leadMs: 20, gapMs: 10, bodyHz: 78,  bellMix: 0.30, noiseMix: 0.52, decayMs: 340, gainDb: cue.gainDb ?? -2.0 }
     };
     const savedSfx = Object.assign({}, STATE.sfx);
-    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) presets.material = Object.assign(GDKRealWorld.sound(own), { gainDb: cue.gainDb ?? -3 }); }
+    if (cue.sound === 'material') { const own = sceneParts().filter(p => p.bone === cue.bone || p.id === cue.bone || p.name === cue.bone).sort((a, b) => GDKRealWorld.body(b).mass - GDKRealWorld.body(a).mass)[0]; if (own) return GDKRealWorld.hit(own, rate, cue.gainDb ?? -3); }
     Object.assign(STATE.sfx, presets[cue.sound] || presets.cleaver);
     const gen = synthesizeSfxSamples(rate);
     Object.assign(STATE.sfx, savedSfx);
@@ -11973,7 +11204,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11989,8 +11220,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
+    legs: () => GDKLegPlant.legs(feelScene()),
+    gait: (gait, pace) => { snapshotUndo(); const r = goOnFours(gait, pace); syncAllUI(); return r; },
+    plant: () => plantFeet(),
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
     glb: () => buildBinaryGlbArrayBuffer(),
@@ -12066,12 +11301,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.keyframes = GDKMotionFeel.unbake(STATE.bones, STATE.keyframes); const before = STATE.keyframes, d = GDKMotionFeel.drag(feelScene(), amount); if (!d.moved.length) return [];
     GDKMotionFeel.remember(STATE.bones, before, d.keyframes, d.moved); STATE.keyframes = d.keyframes; return d.moved;
   }
+  // Feet: any number of legs (maths in tools/studio_ui/leg_plant.js). Solved on the clip without hit-stop, which then holds feet and body alike.
+  function plantFeet() {
+    const e = STATE.events, hold = e.hitStop; e.hitStop = 0; let r;
+    try { STATE.keyframes = GDKMotionFeel.unbake(STATE.bones, STATE.keyframes, 'plantBase'); STATE.ikFootL = STATE.ikFootR = false; const before = STATE.keyframes; r = GDKLegPlant.plant(feelScene()); GDKMotionFeel.remember(STATE.bones, before, r.keyframes, r.moved, 'plantBase'); STATE.keyframes = r.keyframes; }
+    finally { e.hitStop = hold; } return r;
+  }
   function applyBlend(frame, frames) { snapshotUndo(); const r = GDKMotionFeel.blend(feelScene(), frame, frames); if (r.moved.length) STATE.keyframes = r.keyframes; syncAllUI(); return r; }
   document.getElementById('feelLead').addEventListener('input', e => { document.getElementById('valFeelLead').textContent = Number(e.target.value).toFixed(2) + 's'; });
   document.getElementById('feelDrag').addEventListener('input', e => { document.getElementById('valFeelDrag').textContent = Math.round(e.target.value * 100) + '%'; });
   document.getElementById('chkBoneLoose').addEventListener('change', e => { const b = STATE.bones.find(x => x.id === STATE.selBoneId); if (b) { snapshotUndo(); b.loose = e.target.checked; } });
   document.getElementById('btnFeelApply').addEventListener('click', () => { const r = applyFeel(Number(document.getElementById('feelLead').value), Number(document.getElementById('feelDrag').value));
     document.getElementById('feelReadout').textContent = `${r.led.length} joint(s) now lead, ${r.dragged.length} loose bone(s) now swing. ${feelOrder()}. Undo takes it back.`; });
+  document.getElementById('btnPlantFeet').addEventListener('click', () => { const read = document.getElementById('feelReadout'); if (STATE.events.inPlace) { read.textContent = 'This clip runs on the spot, so its feet must slide. Untick On the spot first.'; return; }
+    snapshotUndo(); const r = plantFeet(); syncAllUI(); read.textContent = r.legs ? `${r.legs} leg(s) now stand still while they carry weight. ${r.notes.join(' ') || 'Every foot reaches its spot.'}` : 'No legs found. A leg needs at least two bones and a part that touches the ground.'; });
   document.getElementById('btnFeelBlend').addEventListener('click', () => { const r = applyBlend(STATE.curFrame, Number(document.getElementById('feelBlend').value) || 8);
     document.getElementById('feelReadout').textContent = r.moved.length ? `Blended ${r.moved.length} bone(s) from F${Math.round(STATE.curFrame)}. The largest jump was ${r.jump.toFixed(0)}°.` : 'There is no jump at this frame. Go to the first frame of the next move.'; });
 
@@ -12214,7 +11457,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

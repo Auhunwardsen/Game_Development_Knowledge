@@ -305,7 +305,10 @@ python tools/build_creator_studio.py --project-dir PATH_TO_GAME --out PATH_TO_GA
 python -m unittest tests.test_creator_dashboard tests.test_studio_v25
 node tools/check_studio_wiring.js studio/modules/regular_workspace.html
 node tools/validate_rig_export.js
-node tools/check_creator_tabs.js Creator_Studio.html   # one real job per tab, about 15 s, needs the playwright package
+node tools/check_creator_tabs.js Creator_Studio.html   # one real job per tab and a full check of every starter and the four-legged walk, about 35 s, needs the playwright package
+node tools/turnaround.js scene.gdk_creator.json sheet.png --frames=0,24,31   # every part in its own bright color, pictures in a full circle, one sheet; also takes .glb, .obj or a starter name
+node tools/turnaround.js scene.gdk_creator.json hand.png --focus=hand_R       # close look at a bone, part or actor; --angles=12, --real for true materials, --focus=all for the whole scene
+node tools/check_creator_tabs.js --write-starters       # after a starter changes: saves the page's starters for --scaffold
 node tools/browser_smoke.js studio/modules/regular_workspace.html --interact
 ```
 Creator Studio is the single dashboard. Its shared navigation groups the GDK Creator
