@@ -75,7 +75,12 @@ const GDKSceneChecks = (() => {
       for (let z=Math.floor((Math.min(t[0][2],t[1][2],t[2][2])-o[2])/c); z<=Math.floor((Math.max(t[0][2],t[1][2],t[2][2])-o[2])/c); z++) { const key=y*1024+z; let l=g.get(key); if(!l) g.set(key,l=[]); l.push(n); } });
     return s.cols = g;
   }
+  // Separate cards, such as grass or leaves, enclose nothing, yet a point between two of them has an odd number of crossings on both sides.
+  function cards(idx, pos) { const at = new Map(), id = [], n = new Map(); for (let i = 0; i < pos.length; i += 3) { const k = [0,1,2].map(j => Math.round(pos[i+j] * 1e5)).join(); if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+    for (let i = 0; i < idx.length; i += 3) for (const [a, b] of [[0,1],[1,2],[2,0]]) { const x = id[idx[i+a]], y = id[idx[i+b]]; if (x === y) continue; const k = x < y ? x + '_' + y : y + '_' + x; n.set(k, (n.get(k) || 0) + 1); }
+    let open = 0; for (const v of n.values()) if (v === 1) open++; return n.size > 0 && open > n.size / 2; }
   function inside(s, p) { // odd crossings both ways along x, so open cloth never counts as solid
+    if (s.cards) return false;
     for (let k=0;k<3;k++) if (p[k] <= s.mn[k] || p[k] >= s.mx[k]) return false;
     const c = s.size / 24, y = p[1] + s.size * 1.37e-6, z = p[2] + s.size * 2.11e-6, l = columns(s).get(Math.floor((y-s.mn[1])/c)*1024 + Math.floor((z-s.mn[2])/c)); if (!l) return false;
     let f = 0, b = 0;
@@ -130,7 +135,7 @@ const GDKSceneChecks = (() => {
     const rest = scene.rest(), ys = Object.values(rest).map(m => m[13]);
     const unit = Math.max(0.02, opts.height || (ys.length > 1 ? Math.max(...ys) - Math.min(...ys, 0) : 0) || 1); // scales every tolerance
     const parts = scene.parts.filter(p => p.idx.length >= 3);
-    for (const p of parts) if (!p.skinned) p.shape = shape(p.pos, p.idx, unit);
+    for (const p of parts) if (!p.skinned) { p.shape = shape(p.pos, p.idx, unit); p.shape.cards = cards(p.idx, p.pos); }
     const worlds = []; for (let f = 0; f <= F; f++) worlds.push(scene.world(f));
 
     motion(scene, add, by, rest, worlds, F);

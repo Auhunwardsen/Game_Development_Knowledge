@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-01 06:40 UTC
+Updated: 2027-01-01 09:45 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -13,10 +13,10 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
 
-Practice archer (v3.3 is built; its files stay out of this repository):
-1. Fix the 10 faults the Studio full check reports (flames, wood chips).
-2. Face and hair.
-3. Skill check, then a new video for the owner.
+Practice archer (v3.4 is a draft sent to the owner; its files stay out of this repository):
+1. Wait for the owner's word on the new face, hair, flames and skirt, then change what they name.
+2. The full audit with `tools/skill_gate.py` (857 skills) has not been done, so never call her finished.
+3. The full check still warns that the bow limbs stop dead at the shot. The string stops them, so it is right that they do. Teach the check that a string can stop a limb.
 
 Creator Studio (PR 41, `claude/starter-models-lwt0in`; do not delete or rewrite that branch):
 1. Finish the four-legged walk and show it to the owner. The starter model fixes are done.
