@@ -85,6 +85,17 @@
     "index": "ef173602b95ccfc488623fd1363db0f18ba76f4a73168e69a8044a42310efd25",
     "body": "ea703c1490c31cb9dc5703c40a9ab35c00e89285855c1b7e824e1874c5300f87"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Shape needs its own check: judge the open hand beside a photo, compare sizes with measured people, and look for bumps",
+   "fault": "A hand was too long with a bump on it, although every motion and clipping check had passed",
+   "seen_on": [],
+   "user_words": "check the models like the hand has like a bump on the hand and kind of long if you need too look into pictures of body parts",
+   "cards": {
+    "body": "1f3fdb2baef0901c3de5c1a3d4051dfef425d68235e14c2a2c808be5193375cc",
+    "model": "ee35673e574d4074ef1bdff7038f8568fa20a01555f22245b745335ab4a22a4b"
+   }
   }
  ]
 }

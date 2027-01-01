@@ -47,7 +47,7 @@ The nine-room Studio includes a shared Project workspace with bounded metadata r
 
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
-2. Ask for only what you need: `python3 tools/concepts.py --brief "vehicles"`, `python3 tools/search_knowledge.py "physics timestep"`, or `python3 harness/doctor.py --recommend "<task>"` (reports installed and optional free tools from the 88-entry `harness/toolbox.json` registry with `auto_install: false`).
+2. Read the one-page cards for what you are making in [Creator Studio basics](skills/creator-studio/SKILL.md), then ask for only what you need: `python3 tools/concepts.py --brief "vehicles"`, `python3 tools/search_knowledge.py "physics timestep"`, or `python3 harness/doctor.py --recommend "<task>"` (reports installed and optional free tools from the 88-entry `harness/toolbox.json` registry with `auto_install: false`).
 3. Check your result without restricting creative direction: run `python3 exams/run.py --tier a` (`--mode engine_gate` for Tier 1 hard engine/safety invariants or `--mode craft_advisory` for `style_profile`-scoped craft telemetry), `--tier b` for installed external tools, or `python3 tools/run_test_group.py tier0` (`tier0`..`tier3`) across the 16 domain suites. Missing tools are reported as `SKIPPED`.
 
 Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional: `lab/run_lab.sh APPS_DIR` and `lab/install_tools.sh APPS_DIR` install most of them.
