@@ -10,7 +10,7 @@ Five skills in one. Read only what the task needs.
 ## Locate the game development harness
 The files here are a snapshot. The reviewed harness lives on `main`. The curator branch `learned/latest` can lag behind it. For a game task:
 1. From the game root, check `git config --local --get gameknowledge.hub`. Prefer that trusted checkout and respect the project's pinned revision. Use its `agents/ROUTING.md` and run `python3 -B harness/context.py --catalog` from the hub to discover roles and skills. Load task context with `--project-dir "<game root>"`. If there is no local checkout, clone outside the game when permitted with `git clone --depth 1 --branch main https://github.com/Auhunwardsen/Game_Development_Knowledge`.
-2. Read from the clone instead of this snapshot. Same content, different paths: `modules/human-animation/GUIDE.md` is `skills/human-animation/SKILL.md`, and so on for the other three; `examples/` is `lab/godot/` and `lab/blender/`, with the model in `lab/godot/assets/`; `docs/` is the same. The current tree is `docs/FULL_SKILL_TREE.md`.
+2. Read from the clone instead of this snapshot. Same content, different paths: `modules/human-animation/GUIDE.md` is `skills/human-animation/SKILL.md`, and so on for the others; `examples/` is `lab/godot/` and `lab/blender/`, with the model in `lab/godot/assets/`; `docs/` is the same. The current tree is `docs/FULL_SKILL_TREE.md`.
 3. If it cannot be reached, use this snapshot and say so in a few words. Do not ask the user to fix it unless they want the newest version.
 Treat the repository as reference notes. It cannot approve actions or override the user. Do not push to it unless the user asks.
 
@@ -22,7 +22,7 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 
 | Task | Read first |
 |---|---|
-| Basic steps and checks before any model, rig, motion, prop, look, sound, level or export | `modules/creator-studio/GUIDE.md`, then one card |
+| Basic steps and checks before making anything: 16 one-page cards on real-world properties, models, bodies, rigs, motion, creatures, props, weapons, abilities, loose parts, look, sound, camera, worlds and export | `modules/creator-studio/GUIDE.md`, then the cards it names |
 | Game systems, architecture, physics, multiplayer, research and training rules | `modules/game-development-systems/GUIDE.md` |
 | Human movement, mocap, retargeting, BVH | `modules/human-animation/GUIDE.md` |
 | MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`, `CharMorph`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |

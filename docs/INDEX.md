@@ -2,6 +2,8 @@
 
 Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including direct geometry, picture and video reconstruction, sound and audio. For stronger shapes and detail: [Blender craft and free sources](BLENDER_MODELING_SOURCES.md). **Need premade assets to build on or learn from?** See [asset sources](ASSET_SOURCES.md): free-license URLs for models, textures, HDRIs, animations, sprites, icons, fonts, audio and shaders.
 
+**Making or changing anything?** Read its one-page cards first: [Creator Studio basics](../skills/creator-studio/SKILL.md). Sixteen cards cover real-world properties, models, bodies, rigs, motion, creatures, props, weapons, abilities, loose parts, look, sound, camera, worlds and export.
+
 **Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
 
 **Making an asset from a short request?** Run `python3 tools/resolve_spec.py REQUEST.json` first: it fills in every number (budgets, materials, clips, sound) and names the rule behind each. The numbers live in `harness/profiles/` and `harness/ontologies/`. Add `"reality": "real"`, `"toy"` or `"stylized"` to set materials, wear, motion, sound, effects, light, interface, level and dialogue together, and `"reference_brief"` for real dimensions and must-have traits (`harness/schemas/reference_brief.schema.json`; the file is public, so relative paths only).

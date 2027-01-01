@@ -4,6 +4,8 @@ description: Learn and apply game-development application workflows across Blend
 ---
 # Game Creation Toolchain
 
+Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting.
+
 Build original editable assets or runnable pipelines, not replicas of proprietary games or software. Treat named proprietary products as tools used through documented, authorized access. Use `game-development-systems` for architecture, `multimodal-modeling` for source reconstruction and audio modeling, `human-animation` for skeletal motion.
 
 For bidirectional IK/FK, contact locks and body-driven reach, coordinate with the human-animation specialty and its `references/pull-push-ik.md` guide before changing any graph.

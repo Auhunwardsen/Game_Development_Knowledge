@@ -284,6 +284,7 @@ def build_brief(request, root=None, link=None, roles=None):
     if rigging.applies(request):
         top_ids = list(dict.fromkeys([rigging.SKILL, rigging.CONTACT, rigging.TWIST] + top_ids))[:3]
     entry_guides = list(dict.fromkeys(g for sid in top_ids for g in context.dossiers(sid) if g.endswith('/SKILL.md')))[:2]
+    cards = context.first_cards(request, [g for sid in top_ids for g in context.dossiers(sid)])
     tools = tool_registry.recommend(request, engine=engine, limit=3)
     style_hash = 'none'
     palette = []
@@ -302,6 +303,7 @@ def build_brief(request, root=None, link=None, roles=None):
         'palette': palette,
         'skills': [sid.removeprefix('game-dev/') for sid in top_ids],
         'guides': entry_guides,
+        'cards': cards,
         'tools': [f"{t['id']}({'ready' if t['installed'] else 'opt'})" for t in tools],
         'verify': 'git gdk preflight --name <Asset> --out-dir <Dir> --compact',
     }
@@ -313,6 +315,7 @@ def format_brief(info):
         f"PROJECT: {info['project']} | {info['engine']} | style={info['style']} | profile={info['profile']} | roles={','.join(info['roles'])}",
         f"STYLE: sha8={info['style_sha8']} | palette={pal}",
         f"SKILLS: {' ; '.join(info['skills']) or 'none'} | guides={','.join(info['guides']) or 'AGENTS.md'}",
+        *([f"BASICS: skills/creator-studio/references/{{{','.join(info['cards'])}}}.md"] if info.get('cards') else []),
         f"TOOLS: {', '.join(info['tools']) or 'none'}",
         f"VERIFY: {info['verify']}",
     ]

@@ -5,6 +5,7 @@ Tier `primary-builder` · Permission `scoped-write` · One tree branch of game w
 1. `python3 tools/concepts.py --brief "WORDS"`, with words from your task, unless the concepts were pasted in.
 2. One or two matching files in `docs/domains/`.
 3. `skills/game-development-systems/SKILL.md`.
+4. For anything seen or heard in play, the matching cards in `skills/creator-studio/SKILL.md`: abilities, weapons, camera or world.
 
 Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `training/`, `harness/datasets/` or `harness/benchmarks.json`.
 
