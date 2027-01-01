@@ -28,6 +28,24 @@
    "cards": {
     "animate": "ccc0bba5c843e5dcc987aed79b938de11071dc96aff2638ec50887b65656ffbe"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "General cards for human motion, weapons, creatures, abilities, loose parts and camera replace advice tied to a single move or weapon",
+   "fault": "Advice was targeted at one specific case and did not carry over to other moves, weapons and bodies",
+   "seen_on": [],
+   "user_words": "make a general motion for humans and then weapon skills so it doesnt need to be so targeted on one specific area because of the variety just get all the main importance parts ... we also need creature, ones and any other basic ones that we can fit where we are in development",
+   "cards": {
+    "index": "21fe1adc4adb542240342b1a4b84bd27e614686f118de1ec8093baf26fcba8df",
+    "animate": "b5ccd6be9b17c75c63aa816ed43fa5d95e9bdf636a282d48ad82aa9516a2d441",
+    "props": "40f99a6677d4e99cccd8351454662d38316c7aa3a43374c95f4f4679175e18e5",
+    "human-motion": "35c23e989650b0189416e6f8c5debb5316ddf2c6a2607b14bb1b15e8bef6a038",
+    "weapons": "f5ac6904c17a33dea6beabe409bf3333e37ce13ec56483d8415c5515c7949e5c",
+    "creatures": "93ca64e1aaa56aa9c2e96a469d774564975a197705a31e5b8db7ec57f09f4543",
+    "abilities": "0d038484a5c67d3096636aa3adc6bb260420fd60c38120dfa3179ab5ed07baa3",
+    "loose-parts": "3f4aebb0ca64861a6784449b4810179ef57df4e6bd83206ae6ec733a67fecd71",
+    "camera": "f2fbe39f5a0f46fa96763e8c4818acac05bfbc4c6a846dfe33168f20813a6b41"
+   }
   }
  ]
 }

@@ -43,8 +43,20 @@ class CreatorCards(unittest.TestCase):
             for card in context.basics(skill):self.assertTrue((cards.SKILL/'references'/f'{card}.md').is_file(),card)
         rigging='game-dev/rigging-and-animation/'
         self.assertEqual(context.basics(rigging+'skeletal-rigging/skin-weights'),['rig'])
-        self.assertEqual(context.basics(rigging+'everyday-human-motion/reach'),['animate'])
+        self.assertEqual(context.basics(rigging+'everyday-human-motion/reach'),['human-motion','animate'])
+        self.assertEqual(context.basics(rigging+'nonhuman-movement/quadruped-gait'),['creatures','animate'])
+        self.assertIn('weapons',context.basics(rigging+'fictional-game-combat-animation/windup-and-recovery'))
         self.assertEqual(context.basics('game-dev/npc-ai-and-behavior'),[])
+
+    def test_named_things_bring_their_own_card_first(self):
+        for card,asks in {'weapons':('two handed hammer slam','throws a spear','archer shoots an arrow','gun recoil','whips attack'),
+                          'creatures':('wolf runs and pounces','stone golem stomps','dragon flaps its wings','giant robot walks','spider crawls'),
+                          'abilities':('wizard casting a spell','hero transforms into a bear','shapeshifter attack','girl turns into a wolf'),
+                          'loose-parts':('chain wrapped around an arm','long cape when running','braids swing'),
+                          'camera':('camera for the boss fight','screen shake on hit'),
+                          'human-motion':('old man sits down','woman waves')}.items():
+            for q in asks:self.assertEqual(context.first_cards(q,[])[0],card,q)
+        for q in ('sword swing sound','axe texture','man model'):self.assertEqual(context.first_cards(q,[]),[],q)
 
 
 if __name__=='__main__':unittest.main()

@@ -5,14 +5,17 @@ description: Basic steps for every part of Creator Studio, in order, with the ch
 
 # Creator Studio basics
 
-One short card per area. Read the card for the area you are about to work in, and no other.
+One short card per area. Read only the cards your task needs.
 
 | Workspace | Card |
 |---|---|
 | Scene Builder, Model & Part Inspector, Image & Capture | [model](references/model.md) |
 | Skeleton Rig | [rig](references/rig.md) |
-| Clip Animator, Motion Capture | [animate](references/animate.md) |
-| Anything held, drawn, thrown or shot | [props](references/props.md), after animate |
+| Clip Animator, Motion Capture | [animate](references/animate.md); then [human motion](references/human-motion.md) or [creatures](references/creatures.md) |
+| Anything held or moved | [props](references/props.md); to fight with it add [weapons](references/weapons.md) |
+| Magic, powers, shape changes | [abilities](references/abilities.md) |
+| Chains, cloth, hair, anything that hangs | [loose parts](references/loose-parts.md) |
+| Any game or fight camera | [camera](references/camera.md) |
 | Effects, Lighting, Texture Painter, Sprite & Palette | [look](references/look.md) |
 | SFX Builder, Audio Mixer | [audio](references/audio.md) |
 | Level & Arena, Narrative Studio | [world](references/world.md) |
