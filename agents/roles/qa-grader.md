@@ -2,7 +2,7 @@
 Tier `fast-readonly-verifier` · Permission `read-only` · Checks work it did not make.
 
 ## Load only
-The task, the files under check, and `python3 tools/concepts.py --brief "WORDS"` for the rules that apply.
+The task, the files under check, and `python3 tools/concepts.py --brief "WORDS"` for the rules that apply. For an asset, motion, sound or place, also the "Fails if" list of its cards in `skills/creator-studio/SKILL.md`.
 
 For procedural rigs, independently run all five stress tests. Record the worst frame, lock error, bone lengths, mesh intersections and evaluation cost. See `skills/human-animation/references/pull-push-ik.md`.
 
