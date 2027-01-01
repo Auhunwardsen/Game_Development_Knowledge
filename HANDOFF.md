@@ -1,18 +1,31 @@
 # Handoff
-Updated: 2027-01-01 06:25 UTC
+Updated: 2027-01-01 06:40 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
-- `main` holds PRs 40 (with 37), 39 and 38 once this file is there.
+- Work is active. If a usage limit stops it, the next agent continues from here.
+- `main` holds PRs 37 to 40 and the last skills update.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload.
-- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). Read the matching card before you build. Change a card only for a recorded discovery.
-- This handoff is required reading and is checked by `tools/handoff.py`.
+- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery.
+- This handoff is required reading and is checked by `tools/handoff.py`. All rules live in AGENTS.md; `CLAUDE.md`, `GEMINI.md` and the Copilot and Aider files only point to it.
 
 ## Next
-- Starter model fixes (arm and finger length, attached legs, planted feet, real materials) are finished on `claude/starter-models-lwt0in` and need a pull request. A four-legged walk is being tested for the same branch; trot and run come after. Do not delete or rewrite that branch.
-- A practice archer is being matched to real body proportions in Creator Studio. Its media stay out of this repository.
-- Pull `main` in the local checkout before opening new scenes.
+Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
+
+Practice archer (v3.3 is built; its files stay out of this repository):
+1. Fix the 10 faults the Studio full check reports (flames, wood chips).
+2. Face and hair.
+3. Skill check, then a new video for the owner.
+
+Creator Studio (PR 41, `claude/starter-models-lwt0in`; do not delete or rewrite that branch):
+1. Finish the four-legged walk and show it to the owner. The starter model fixes are done.
+2. A general check of body shape and proportions for any model.
+3. Four-legged trot and run.
+
+Asset tests built from the skill cards, one at a time: a heavy weapon hit on stone, a weight on a chain, a heavy creature's steps, a person turning into an animal, a cast and its hit, one hit on four materials by sound, export and re-import.
+
+Everyone: pull `main` in the local checkout before opening new scenes.
 
 ## Blocked
 - GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. The workflow file had not changed since runs that passed, so the cause is probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.

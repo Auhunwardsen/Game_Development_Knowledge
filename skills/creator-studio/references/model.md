@@ -13,5 +13,5 @@
 - A part floats, or is joined only by sinking it into its neighbour.
 
 ## In the Studio
-- The stock human skeleton's upper arm is .26 m and forearm .24 m on a body of about 1.81 m: 14% and 13% of height, too short. Correct both before modeling arms. [T]
+- Measure the stock skeleton against the shares above before modeling on it. Older scenes have arms that are too short. [T]
 - One picture cannot give depth. Mark guessed sides.

@@ -5,6 +5,8 @@ description: Create, edit, retarget, validate, and export realistic original 3D 
 
 # Natural Human Animation
 
+Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting.
+
 Deliver editable animation assets, not descriptions. Use the best authorized source: mocap or video with consent, a licensed model, the user's rig or clip, or original keyframed or procedural motion. Never copy protected game assets. Never claim training or capture when you only synthesized or researched.
 
 Evidence tags: **[T]** tested here (batch or exam threshold), **[D]** documented, **[S]** starting point, not checked.
