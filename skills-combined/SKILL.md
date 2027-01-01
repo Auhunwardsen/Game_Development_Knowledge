@@ -5,7 +5,7 @@ description: Use for any game development work - 3D models, animation, motion, s
 
 # Game Development Suite
 
-Four skills in one. Read only what the task needs.
+Five skills in one. Read only what the task needs.
 
 ## Locate the game development harness
 The files here are a snapshot. The reviewed harness lives on `main`. The curator branch `learned/latest` can lag behind it. For a game task:
@@ -22,6 +22,7 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 
 | Task | Read first |
 |---|---|
+| Basic steps and checks before any model, rig, motion, prop, look, sound, level or export | `modules/creator-studio/GUIDE.md`, then one card |
 | Game systems, architecture, physics, multiplayer, research and training rules | `modules/game-development-systems/GUIDE.md` |
 | Human movement, mocap, retargeting, BVH | `modules/human-animation/GUIDE.md` |
 | MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`, `CharMorph`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |
@@ -38,7 +39,7 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 | Which role to act as, and its limits | `agents/ROUTING.md`, then one file in `agents/roles/` |
 | Single-source-of-truth coordinates, units, normal maps, ORM & collision | `docs/INTEGRATION_CONTRACT.md` |
 
-Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the four skills, open that module here.
+Each guide's `references/`, `scripts/` and `assets/` paths are relative to that guide's own folder. Where a guide names another of the five skills, open that module here.
 
 ## Tested examples
 Original Godot 4.8 and Blender code that passed the lab checks. Port the idea to the user's engine; do not assume it runs elsewhere unchanged.
