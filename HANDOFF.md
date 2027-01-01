@@ -23,6 +23,8 @@ Creator Studio (PR 41, `claude/starter-models-lwt0in`; do not delete or rewrite 
 2. A general check of body shape and proportions for any model.
 3. Four-legged trot and run.
 
+Asset tests built from the skill cards, one at a time: a heavy weapon hit on stone, a weight on a chain, a heavy creature's steps, a person turning into an animal, a cast and its hit, one hit on four materials by sound, export and re-import.
+
 Everyone: pull `main` in the local checkout before opening new scenes.
 
 ## Blocked
