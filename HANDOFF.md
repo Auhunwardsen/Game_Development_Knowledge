@@ -25,6 +25,8 @@ Creator Studio (PR 41, `claude/starter-models-lwt0in`; do not delete or rewrite 
 
 Asset tests built from the skill cards, one at a time: a heavy weapon hit on stone, a weight on a chain, a heavy creature's steps, a person turning into an animal, a cast and its hit, one hit on four materials by sound, export and re-import.
 
+Last of all: a repository-wide tidy-up. Move or delete nothing before the items above are in `main` and the owner has approved the plan.
+
 Everyone: pull `main` in the local checkout before opening new scenes.
 
 ## Blocked
