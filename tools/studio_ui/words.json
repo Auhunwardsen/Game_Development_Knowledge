@@ -31,7 +31,7 @@
   {"word": "Arc", "means": "The curved path a hand or foot makes. Straight paths look like a machine.", "where": "Overlays: Trail of Selected Bone", "tabs": ["creator:rig", "studio:anim"]},
   {"word": "Spacing", "means": "How far something moves each frame. Wide gaps are fast.", "where": "Overlays: Trail of Selected Bone, dots", "tabs": ["creator:rig", "studio:anim"]},
   {"word": "Centre of mass", "means": "The point where all the weight balances.", "where": "Overlays: Balance Point; check: off_balance", "tabs": ["creator:rig", "creator:export"]},
-  {"word": "Foot sliding", "means": "A planted foot that skates.", "where": "Checks: foot_slides, pinned_foot_slides", "tabs": ["creator:rig", "studio:motion", "creator:export"]},
+  {"word": "Foot sliding", "means": "A planted foot that skates.", "where": "Weight & Flow: Plant feet; checks: foot_slides, pinned_foot_slides", "tabs": ["creator:rig", "studio:motion", "creator:export"]},
   {"word": "Gravity", "means": "Free things fall 9.8 metres per second faster every second.", "where": "Checks: wrong_fall, hangs_in_air", "tabs": ["creator:rig", "creator:export"]},
   {"word": "Loop", "means": "A clip whose end runs into its start, in pose and in speed.", "where": "Combat Timing: Loops; check: loop_jump", "tabs": ["creator:rig", "studio:anim"]},
   {"word": "Root motion", "means": "The clip itself moves the character, instead of the game sliding it along.", "where": "Keep steps in the clip; untick On the spot", "tabs": ["creator:rig", "creator:export"]},

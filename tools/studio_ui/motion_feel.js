@@ -127,9 +127,9 @@ const GDKMotionFeel = (() => {
   /* Keys of a loose bone as they were before the last bake, so a second press starts from the same motion.
      Keys that were edited since then count as new motion. */
   const mark = (kf, id) => { let h = 7; const t = JSON.stringify(keysOf(kf, id).map(k => [k, kf[k][id]])); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-  function unbake(bones, keyframes) {
-    const out = copy(keyframes); for (const b of bones) if (b.looseBase && b.looseBase.mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b.looseBase.keys) put(out, k, b.id, p); } return prune(out); }
-  function remember(bones, before, after, ids) { for (const b of bones) if (ids.includes(b.id)) b.looseBase = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
+  function unbake(bones, keyframes, slot = 'looseBase') {
+    const out = copy(keyframes); for (const b of bones) if (b[slot] && b[slot].mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b[slot].keys) put(out, k, b.id, p); } return prune(out); }
+  function remember(bones, before, after, ids, slot = 'looseBase') { for (const b of bones) if (ids.includes(b.id)) b[slot] = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
 
   /* Blend: carries the pose and speed from before the cut into the next clip and lets the difference fade out. */
   function blend(scene, cut, frames) {
@@ -145,6 +145,6 @@ const GDKMotionFeel = (() => {
       moved.push(b.id); }
     return { keyframes: prune(out), moved, jump };
   }
-  return { isLoose, action, check, lead, drag, blend, unbake, remember };
+  return { isLoose, euler, action, check, lead, drag, blend, unbake, remember };
 })();
 if (typeof module !== 'undefined') module.exports = GDKMotionFeel;

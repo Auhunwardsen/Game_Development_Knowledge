@@ -2025,6 +2025,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
             <div class="prop-row"><span>Loose drag</span><input type="range" id="feelDrag" min="0" max="1" step="0.05" value="0.8" title="Inertia: how much hair, cloth, tails and chains trail behind and settle."><span class="val" id="valFeelDrag">80%</span></div>
             <label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin-bottom:8px"><input type="checkbox" id="chkBoneLoose"> Selected bone hangs loose</label>
             <button id="btnFeelApply" class="primary" style="width:100%">Add momentum and inertia</button>
+            <button id="btnPlantFeet" style="width:100%;margin-top:6px" title="Keeps every standing foot still on the ground and the body over its feet, for two, four, six or more legs. Legs the clip lifts on purpose still lift.">Plant feet</button>
             <div style="display:grid;grid-template-columns:56px 1fr;gap:5px;margin-top:8px"><input type="number" id="feelBlend" class="tl-num" min="2" max="60" value="8" title="Blend length in frames"><button id="btnFeelBlend" title="Runs the motion before this frame into the motion after it">Blend here</button></div>
             <div id="feelReadout" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45"></div>
           </div>
@@ -2115,7 +2116,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_49j4yi37","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -2735,15 +2736,15 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       { id: 'neck',       parent: 'chest',      rest: [0, 0.16, 0],       len: 0.10 },
       { id: 'head',       parent: 'neck',       rest: [0, 0.10, 0],       len: 0.22 },
       { id: 'clavicle_L', parent: 'chest',      rest: [0.08, 0.12, 0],    len: 0.15 },
-      { id: 'arm_L',      parent: 'clavicle_L', rest: [0.15, 0, 0],       len: 0.26 },
-      { id: 'forearm_L',  parent: 'arm_L',      rest: [0.26, 0, 0],       len: 0.24 },
-      { id: 'hand_L',     parent: 'forearm_L',  rest: [0.24, 0, 0],       len: 0.10 },
-      { id: 'offhand_L',  parent: 'hand_L',     rest: [0.06, 0, 0.06],    len: 0.22 },
+      { id: 'arm_L',      parent: 'clavicle_L', rest: [0.15, 0, 0],       len: 0.337 },
+      { id: 'forearm_L',  parent: 'arm_L',      rest: [0.337, 0, 0],       len: 0.264 },
+      { id: 'hand_L',     parent: 'forearm_L',  rest: [0.264, 0, 0],       len: 0.10 },
+      { id: 'offhand_L',  parent: 'hand_L',     rest: [0.066, 0, 0.040],    len: 0.22 },
       { id: 'clavicle_R', parent: 'chest',      rest: [-0.08, 0.12, 0],   len: 0.15 },
-      { id: 'arm_R',      parent: 'clavicle_R', rest: [-0.15, 0, 0],      len: 0.26 },
-      { id: 'forearm_R',  parent: 'arm_R',      rest: [-0.26, 0, 0],      len: 0.24 },
-      { id: 'hand_R',     parent: 'forearm_R',  rest: [-0.24, 0, 0],      len: 0.10 },
-      { id: 'weapon_R',   parent: 'hand_R',     rest: [-0.04, 0, 0.06],   len: 0.72 },
+      { id: 'arm_R',      parent: 'clavicle_R', rest: [-0.15, 0, 0],      len: 0.337 },
+      { id: 'forearm_R',  parent: 'arm_R',      rest: [-0.337, 0, 0],      len: 0.264 },
+      { id: 'hand_R',     parent: 'forearm_R',  rest: [-0.264, 0, 0],      len: 0.10 },
+      { id: 'weapon_R',   parent: 'hand_R',     rest: [-0.066, 0, 0.040], len: 0.72 },
       { id: 'scarf_1',    parent: 'neck',       rest: [0.04, -0.02, -0.14], len: 0.20 },
       { id: 'scarf_2',    parent: 'scarf_1',    rest: [0.02, -0.20, -0.05], len: 0.20 },
       { id: 'tasset_F',   parent: 'pelvis',     rest: [0, -0.04, 0.13],   len: 0.18 },
@@ -2763,9 +2764,9 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         let parent = `hand_${side}`;
         for (let segment=1; segment<=count; segment++) {
           const id = `${digit}_${segment}_${side}`;
-          const rest = digit==='thumb' && segment===1 ? [sign*0.018,0.040,0.028]
-            : segment===1 ? [sign*0.026,spread,0.018] : [sign*(segment<count?0.024:0.018),0,0];
-          bones.push({id,parent,rest,len:segment<count?0.030:0.022});
+          const rest = digit==='thumb' && segment===1 ? [sign*0.028,0.040,0.022]
+            : segment===1 ? [sign*0.075,spread,0] : [sign*(segment===2?0.042:0.026),0,0];
+          bones.push({id,parent,rest,len:segment===1?0.042:segment<count?0.026:digit==='thumb'?0.030:0.022});
           parent=id;
         }
       }
@@ -2784,10 +2785,10 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
   function makeCaster29Bones() {
     const base = makeBiped28Bones().filter(b => !['scarf_1','scarf_2','tasset_F'].includes(b.id));
     base.push(
-      { id: 'skirt_F',  parent: 'pelvis',   rest: [0, -0.05, 0.11],  len: 0.38 },
-      { id: 'skirt_B',  parent: 'pelvis',   rest: [0, -0.05, -0.11], len: 0.38 },
+      { id: 'skirt_F',  parent: 'pelvis',   rest: [0, -0.03, 0.16], loose: false, /* the legs push it, so it follows its keys */  len: 0.38 },
+      { id: 'skirt_B',  parent: 'pelvis',   rest: [0, -0.05, -0.12], len: 0.38 },
       { id: 'sash_1',   parent: 'spine_1',  rest: [0.21, -0.02, 0],  len: 0.24 },
-      { id: 'censer_1', parent: 'weapon_R', rest: [0, 0.96, 0.22],   len: 0.22 }
+      { id: 'censer_1', parent: 'weapon_R', rest: [0, 1.02, 0.18],   len: 0.22 }
     );
     return base;
   }
@@ -2809,18 +2810,18 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       { id: 'tail_3',    parent: 'tail_2',    rest: [0, -0.02, -0.20],  len: 0.18 },
       { id: 'scapula_L', parent: 'chest',     rest: [0.14, 0.02, 0.04], len: 0.14 },
       { id: 'arm_L',     parent: 'scapula_L', rest: [0.02, -0.12, 0],   len: 0.28 },
-      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.28, 0.02],   len: 0.26 },
-      { id: 'hand_L',    parent: 'forearm_L', rest: [0, -0.25, 0.04],   len: 0.10 },
+      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.27, -0.06],  len: 0.28 },
+      { id: 'hand_L',    parent: 'forearm_L', rest: [0, -0.32, 0.08],   len: 0.10 },
       { id: 'scapula_R', parent: 'chest',     rest: [-0.14, 0.02, 0.04],len: 0.14 },
       { id: 'arm_R',     parent: 'scapula_R', rest: [-0.02, -0.12, 0],  len: 0.28 },
-      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.28, 0.02],   len: 0.26 },
-      { id: 'hand_R',    parent: 'forearm_R', rest: [0, -0.25, 0.04],   len: 0.10 },
+      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.27, -0.06],  len: 0.28 },
+      { id: 'hand_R',    parent: 'forearm_R', rest: [0, -0.32, 0.08],   len: 0.10 },
       { id: 'thigh_L',   parent: 'pelvis',    rest: [0.14, -0.04, 0],   len: 0.30 },
-      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.30, 0],      len: 0.28 },
-      { id: 'foot_L',    parent: 'shin_L',    rest: [0, -0.28, 0],      len: 0.14 },
+      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.27, 0.13],   len: 0.34 },
+      { id: 'foot_L',    parent: 'shin_L',    rest: [0, -0.31, -0.15],  len: 0.14 },
       { id: 'thigh_R',   parent: 'pelvis',    rest: [-0.14, -0.04, 0],  len: 0.30 },
-      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.30, 0],      len: 0.28 },
-      { id: 'foot_R',    parent: 'shin_R',    rest: [0, -0.28, 0],      len: 0.14 }
+      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.27, 0.13],   len: 0.34 },
+      { id: 'foot_R',    parent: 'shin_R',    rest: [0, -0.31, -0.15],  len: 0.14 }
     ];
     for (const [limb,sign] of [['hand_L',1],['hand_R',-1],['foot_L',1],['foot_R',-1]]) {
       for (let digit=1;digit<=4;digit++) {
@@ -2958,23 +2959,23 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       { id: 'neck',        parent: 'chest',       rest: [0, 0.18, 0],       len: 0.10 },
       { id: 'head',        parent: 'neck',        rest: [0, 0.10, 0],       len: 0.22 },
       { id: 'clavicle_L',  parent: 'chest',       rest: [0.09, 0.13, 0],    len: 0.15 },
-      { id: 'arm_L',       parent: 'clavicle_L',  rest: [0.15, 0, 0],       len: 0.25 },
-      { id: 'forearm_L',   parent: 'arm_L',       rest: [0.25, 0, 0],       len: 0.23 },
-      { id: 'hand_L',      parent: 'forearm_L',   rest: [0.22, 0, 0],       len: 0.10 },
-      { id: 'offhand_L',   parent: 'hand_L',      rest: [0.05, 0, 0.06],    len: 0.22 },
+      { id: 'arm_L',       parent: 'clavicle_L',  rest: [0.15, 0, 0],       len: 0.337 },
+      { id: 'forearm_L',   parent: 'arm_L',       rest: [0.337, 0, 0],       len: 0.264 },
+      { id: 'hand_L',      parent: 'forearm_L',   rest: [0.264, 0, 0],       len: 0.10 },
+      { id: 'offhand_L',   parent: 'hand_L',      rest: [0.066, 0, 0.040],    len: 0.22 },
       { id: 'clavicle_R',  parent: 'chest',       rest: [-0.09, 0.13, 0],   len: 0.15 },
-      { id: 'arm_R',       parent: 'clavicle_R',  rest: [-0.15, 0, 0],      len: 0.25 },
-      { id: 'forearm_R',   parent: 'arm_R',       rest: [-0.25, 0, 0],      len: 0.23 },
-      { id: 'hand_R',      parent: 'forearm_R',   rest: [-0.22, 0, 0],      len: 0.10 },
-      { id: 'weapon_R',    parent: 'hand_R',      rest: [-0.04, 0, 0.08],   len: 0.85 },
-      { id: 'tail_1',      parent: 'pelvis',      rest: [0, 0.06, -0.18],   len: 0.24 },
+      { id: 'arm_R',       parent: 'clavicle_R',  rest: [-0.15, 0, 0],      len: 0.337 },
+      { id: 'forearm_R',   parent: 'arm_R',       rest: [-0.337, 0, 0],      len: 0.264 },
+      { id: 'hand_R',      parent: 'forearm_R',   rest: [-0.264, 0, 0],      len: 0.10 },
+      { id: 'weapon_R',    parent: 'hand_R',      rest: [-0.066, 0, 0.040],   len: 0.85 },
+      { id: 'tail_1',      parent: 'pelvis',      rest: [0, 0.06, -0.04],   len: 0.24 },
       { id: 'tail_2',      parent: 'tail_1',      rest: [0, -0.12, -0.20],  len: 0.26 }
     ];
     for (const [pfx, par, zb] of [['fl', 'eq_chest', 0.08], ['hl', 'pelvis', -0.04]]) {
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         const t = `${pfx}_${side}`;
         bones.push(
-          { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, -0.06, zb], len: 0.32 },
+          { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, pfx === 'fl' ? -0.12 : -0.06, zb], len: 0.32 },
           { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, -0.04],     len: 0.30 },
           { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, 0.04],      len: 0.12 },
           { id: `hoof_${t}`,    parent: `fetlock_${t}`, rest: [0, -0.14, 0.03],      len: 0.08 },
@@ -3030,8 +3031,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       for (const [tag, zOff] of [['1', 0.26], ['2', 0.0], ['3', -0.26]]) {
         bones.push(
           { id: `coxa_${side}${tag}`,  parent: 'pelvis',             rest: [0.28*sgn, 0, zOff],       len: 0.18 },
-          { id: `femur_${side}${tag}`, parent: `coxa_${side}${tag}`, rest: [0.22*sgn, 0.10, zOff*0.2],len: 0.30 },
-          { id: `tibia_${side}${tag}`, parent: `femur_${side}${tag}`,rest: [0.18*sgn, -0.58, 0],      len: 0.28 }
+          { id: `femur_${side}${tag}`, parent: `coxa_${side}${tag}`, rest: [0.10*sgn, 0.05, zOff*0.1],len: 0.30 },
+          { id: `tibia_${side}${tag}`, parent: `femur_${side}${tag}`,rest: [0.24*sgn, 0.14, zOff*0.3],len: 0.72 }
         );
       }
     }
@@ -3073,7 +3074,13 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
     }, o);
   }
 
+  // Every starter part says what it is made of, so weight, sound and look are checked from the first click.
   function buildScenePreset(kind) {
+    const p = buildPresetParts(kind);
+    for (const o of p.objects) if (!o.material) { const m = STARTER_MATERIALS.find(x => new RegExp(x[0]).test(o.name)); o.material = m[1]; o.solid = m[2]; o.metallic = ['steel', 'bronze'].includes(m[1]) ? Math.max(0.6, o.metallic) : Math.min(0.2, o.metallic); }
+    return p;
+  }
+  function buildPresetParts(kind) {
     let bones = makeBiped28Bones();
     let objects = [];
     let animKind = 'combo5';
@@ -3093,16 +3100,19 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'ScarfTail',       prim: 'box',      bone: 'scarf_2',    pos: [0, -0.10, -0.02],  radius: 0.05,  height: 0.22, depth: 0.02, taper: -0.45, color: '#C2263A' }),
         mkObj({ name: 'Pauldron_L',      prim: 'bell',     bone: 'clavicle_L', pos: [0.12, 0.03, 0],    rot: [0, 0, -28], radius: 0.10, height: 0.15, color: '#4A5570', metallic: 0.6 }),
         mkObj({ name: 'Pauldron_R',      prim: 'bell',     bone: 'clavicle_R', pos: [-0.12, 0.03, 0],   rot: [0, 0, 28],  radius: 0.10, height: 0.15, color: '#4A5570', metallic: 0.6 }),
-        mkObj({ name: 'UpperArm_L',      prim: 'capsule',  bone: 'arm_L',      pos: [0.13, 0, 0],       rot: [0, 0, 90], radius: 0.058, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'Forearm_L',       prim: 'capsule',  bone: 'forearm_L',  pos: [0.12, 0, 0],       rot: [0, 0, 90], radius: 0.054, height: 0.27, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_L',      prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],       rot: [0, 0, 90], radius: 0.058, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'Forearm_L',       prim: 'capsule',  bone: 'forearm_L',  pos: [0.132, 0, 0],       rot: [0, 0, 90], radius: 0.054, height: 0.294, color: '#5A3B2A' }),
         mkObj({ name: 'Hand_L',          prim: 'sphere',   bone: 'hand_L',     pos: [0.04, 0, 0],       radius: 0.052, height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'BucklerShield',   prim: 'bell',     bone: 'offhand_L',  pos: [0.05, 0, 0.06],    rot: [90, 0, 0], radius: 0.19, height: 0.09, color: '#9B8648', metallic: 0.78, texSlot: 1 }),
-        mkObj({ name: 'UpperArm_R',      prim: 'capsule',  bone: 'arm_R',      pos: [-0.13, 0, 0],      rot: [0, 0, 90], radius: 0.058, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'Forearm_R',       prim: 'capsule',  bone: 'forearm_R',  pos: [-0.12, 0, 0],      rot: [0, 0, 90], radius: 0.054, height: 0.27, color: '#5A3B2A' }),
+        mkObj({ name: 'BucklerShield',   prim: 'bell',     bone: 'offhand_L',  pos: [0, 0, 0.11],    rot: [90, 0, 0], radius: 0.19, height: 0.09, color: '#9B8648', metallic: 0.78, texSlot: 1 }),
+        mkObj({ name: 'ShieldGrip', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0, 0], rot: [0, 0, 0], radius: 0.014, height: 0.15, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost1', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost2', prim: 'cylinder', bone: 'offhand_L', pos: [0, -0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_R',      prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],      rot: [0, 0, 90], radius: 0.058, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'Forearm_R',       prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],      rot: [0, 0, 90], radius: 0.054, height: 0.294, color: '#5A3B2A' }),
         mkObj({ name: 'Hand_R',          prim: 'sphere',   bone: 'hand_R',     pos: [-0.04, 0, 0],      radius: 0.052, height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'CleaverHilt',     prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.12, 0],       radius: 0.028, height: 0.30, color: '#5A3B2A' }),
+        mkObj({ name: 'CleaverHilt',     prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.12, 0],       radius: 0.018, height: 0.30, color: '#5A3B2A' }),
         mkObj({ name: 'CleaverBellGuard',prim: 'bell',     bone: 'weapon_R',   pos: [0, 0.28, 0],       radius: 0.085, height: 0.11, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
-        mkObj({ name: 'CarillonBlade',   prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.74, 0.01],    radius: 0.13,  height: 0.84, depth: 0.20, taper: 0.35, color: '#B9BCC6', metallic: 0.85, roughness: 0.26 }),
+        mkObj({ name: 'CarillonBlade',   prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.66, 0.01],    radius: 0.13,  height: 0.84, depth: 0.20, taper: 0.35, color: '#B9BCC6', metallic: 0.85, roughness: 0.26 }),
         mkObj({ name: 'Thigh_L',         prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_L',          prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_L',      prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
@@ -3118,10 +3128,10 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         const toe = /^toe_(big|second|middle|fourth|little)_/.test(id);
         if (!hand && !toe) continue;
         const length = Math.max(0.012, Number(b.len) || 0.02);
-        const cross = hand ? 0.32 : 0.45;
+        const cross = hand ? 0.42 : 0.45;
         const segment = mkObj({
           name: `DigitSegment_${id}`, prim: 'capsule', bone: id,
-          pos: hand ? [length * 0.5, 0, 0] : [0, 0, length * 0.5],
+          pos: hand ? [length * (id.endsWith('_R') ? -0.5 : 0.5), 0, 0] : [0, 0, length * 0.5],
           rot: hand ? [0, 0, 90] : [90, 0, 0],
           radius: 0.02, height: length, depth: 0.04, segs: 8,
           scale: [cross, 1.1, cross], color: '#9AA5B8', roughness: 0.72, metallic: 0.08, bevel: 0.01
@@ -3133,58 +3143,64 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       bones = makeCaster29Bones();
       objects = [
         mkObj({ name: 'PelvisCore',    prim: 'capsule',  bone: 'pelvis',     pos: [0, 0.04, 0],      radius: 0.14,  height: 0.22, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'SkirtPanel_F',  prim: 'wedge',    bone: 'skirt_F',    pos: [0, -0.18, 0.04],  radius: 0.18,  height: 0.40, depth: 0.07, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'SkirtPanel_B',  prim: 'wedge',    bone: 'skirt_B',    pos: [0, -0.18, -0.04], rot: [0, 180, 0], radius: 0.20, height: 0.42, depth: 0.08, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'SkirtHoop',     prim: 'cylinder', bone: 'pelvis',     pos: [0, 0, 0.01],      radius: 0.165, height: 0.05, color: '#1B2540' }),
+        mkObj({ name: 'SkirtPanel_F',  prim: 'box',      bone: 'skirt_F',    pos: [0, -0.15, 0],     radius: 0.15,  height: 0.32, depth: 0.02, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'SkirtPanel_B',  prim: 'wedge',    bone: 'skirt_B',    pos: [0, -0.18, -0.10], rot: [0, 180, 0], radius: 0.20, height: 0.42, depth: 0.08, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'EmberWaistSash',prim: 'torus',    bone: 'spine_1',    pos: [0, 0.02, 0],      radius: 0.155, depth: 0.16, color: '#F07A24' }),
         mkObj({ name: 'EmberSashTail', prim: 'box',      bone: 'sash_1',     pos: [0.07, -0.14, 0],  rot: [0, 0, 18], radius: 0.045, height: 0.28, depth: 0.02, bend: 12, color: '#F07A24' }),
+        mkObj({ name: 'MageWaist',     prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],      radius: 0.13,  height: 0.34, color: '#1B2540' }),
         mkObj({ name: 'MageBodice',    prim: 'capsule',  bone: 'chest',      pos: [0, 0.05, 0],      radius: 0.15,  height: 0.34, color: '#1B2540' }),
         mkObj({ name: 'NeckWrap',      prim: 'cylinder', bone: 'neck',       pos: [0, 0.05, 0],      radius: 0.06,  height: 0.12, color: '#4A5570' }),
         mkObj({ name: 'MageHead',      prim: 'sphere',   bone: 'head',       pos: [0, 0.10, 0],      radius: 0.115, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'PointedHood',   prim: 'cone',     bone: 'head',       pos: [0, 0.22, -0.03],  rot: [-18, 0, 0], radius: 0.16, height: 0.34, bend: -22, color: '#1B2540' }),
         mkObj({ name: 'ClavCape_L',    prim: 'bell',     bone: 'clavicle_L', pos: [0.10, 0.02, 0],   rot: [0, 0, -25], radius: 0.09, height: 0.13, color: '#1B2540' }),
         mkObj({ name: 'ClavCape_R',    prim: 'bell',     bone: 'clavicle_R', pos: [-0.10, 0.02, 0],  rot: [0, 0, 25],  radius: 0.09, height: 0.13, color: '#1B2540' }),
-        mkObj({ name: 'UpperArm_L',    prim: 'capsule',  bone: 'arm_L',      pos: [0.13, 0, 0],      rot: [0, 0, 90], radius: 0.052, height: 0.28, color: '#1B2540' }),
-        mkObj({ name: 'BellSleeve_L',  prim: 'bell',     bone: 'forearm_L',  pos: [0.12, 0, 0],      rot: [0, 0, -90], radius: 0.085, height: 0.25, color: '#1B2540' }),
-        mkObj({ name: 'UpperArm_R',    prim: 'capsule',  bone: 'arm_R',      pos: [-0.13, 0, 0],     rot: [0, 0, 90], radius: 0.052, height: 0.28, color: '#1B2540' }),
-        mkObj({ name: 'SmithGlove_R',  prim: 'capsule',  bone: 'forearm_R',  pos: [-0.12, 0, 0],     rot: [0, 0, 90], radius: 0.064, height: 0.27, color: '#5A3B2A' }),
-        mkObj({ name: 'CrookStaff',    prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.54, 0.08],   rot: [18, 0, 0], radius: 0.024, height: 1.04, bend: 12, color: '#5A3B2A' }),
+        mkObj({ name: 'UpperArm_L',    prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],      rot: [0, 0, 90], radius: 0.052, height: 0.357, color: '#1B2540' }),
+        mkObj({ name: 'BellSleeve_L',  prim: 'bell',     bone: 'forearm_L',  pos: [0.132, 0, 0],      rot: [0, 0, -90], radius: 0.085, height: 0.274, color: '#1B2540' }),
+        mkObj({ name: 'UpperArm_R',    prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],     rot: [0, 0, 90], radius: 0.052, height: 0.357, color: '#1B2540' }),
+        mkObj({ name: 'SmithGlove_R',  prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],     rot: [0, 0, 90], radius: 0.064, height: 0.294, color: '#5A3B2A' }),
+        mkObj({ name: 'MageHand_L',    prim: 'sphere',   bone: 'hand_L',     pos: [0.04, 0, 0],      radius: 0.046, height: 0.10, color: '#B9BCC6' }),
+        mkObj({ name: 'MageHand_R',    prim: 'sphere',   bone: 'hand_R',     pos: [-0.04, 0, 0.02],  radius: 0.052, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'CrookStaff',    prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.34, 0.06],   rot: [10, 0, 0], radius: 0.024, height: 1.40, color: '#5A3B2A' }),
         mkObj({ name: 'CappedBellLid', prim: 'bell',     bone: 'censer_1',   pos: [0, -0.08, 0],     radius: 0.13,  height: 0.18, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
         mkObj({ name: 'EmberCore',     prim: 'sphere',   bone: 'censer_1',   pos: [0, -0.15, 0],     radius: 0.075, height: 0.14, color: '#FFC76B', emissive: 0.95 }),
-        mkObj({ name: 'Thigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.20, 0],     radius: 0.068, height: 0.42, color: '#4A5570' }),
-        mkObj({ name: 'Shin_L',        prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.38, color: '#4A5570' }),
+        mkObj({ name: 'Thigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
+        mkObj({ name: 'Shin_L',        prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
         mkObj({ name: 'Boot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'Thigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.20, 0],     radius: 0.068, height: 0.42, color: '#4A5570' }),
-        mkObj({ name: 'Shin_R',        prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.38, color: '#4A5570' }),
+        mkObj({ name: 'Thigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],     radius: 0.068, height: 0.47, color: '#4A5570' }),
+        mkObj({ name: 'Shin_R',        prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.18, 0],     radius: 0.058, height: 0.43, color: '#4A5570' }),
         mkObj({ name: 'Boot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03],  radius: 0.055, height: 0.09, depth: 0.10, color: '#5A3B2A' })
       ];
       animKind = 'combo5'; sfxKind = 'cast';
     } else if (kind === 'wolf') {
       bones = makeQuadruped27Bones();
       objects = [
-        mkObj({ name: 'WolfPelvis',      prim: 'capsule',  bone: 'pelvis',    pos: [0, 0.02, 0.08],     rot: [90, 0, 0], radius: 0.15,  height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'SpineMid',        prim: 'capsule',  bone: 'spine_1',   pos: [0, 0.02, 0.11],     rot: [88, 0, 0], radius: 0.16,  height: 0.32, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'MintStitchSeam',  prim: 'torus',    bone: 'spine_2',   pos: [0, 0.03, 0.04],     rot: [90, 0, 0], radius: 0.162, depth: 0.07,  color: '#5FE3B5', emissive: 0.85 }),
-        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.03, 0.08],     rot: [86, 0, 0], radius: 0.19,  height: 0.38, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'WolfPelvis',      prim: 'capsule',  bone: 'pelvis',    pos: [0, 0.02, 0.05],     rot: [90, 0, 0], radius: 0.15,  height: 0.42, color: '#B9BCC6' }),
+        mkObj({ name: 'SpineMid',        prim: 'capsule',  bone: 'spine_1',   pos: [0, 0.02, 0.13],     rot: [88, 0, 0], radius: 0.16,  height: 0.44, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'MintStitchSeam',  prim: 'torus',    bone: 'spine_2',   pos: [0, 0.03, -0.02],    rot: [90, 0, 0], radius: 0.162, depth: 0.07,  color: '#5FE3B5', emissive: 0.85 }),
+        mkObj({ name: 'TurnedCoatRibs',  prim: 'capsule',  bone: 'chest',     pos: [0, 0.05, 0],     rot: [86, 0, 0], radius: 0.18,  height: 0.42, color: '#1B2540', texSlot: 2 }),
         mkObj({ name: 'WolfNeck',        prim: 'capsule',  bone: 'neck',      pos: [0, 0.07, 0.07],     rot: [48, 0, 0], radius: 0.13,  height: 0.28, color: '#B9BCC6' }),
         mkObj({ name: 'WolfSkull',       prim: 'cone',     bone: 'head',      pos: [0, 0.04, 0.12],     rot: [82, 0, 0], radius: 0.13,  height: 0.34, taper: -0.25, color: '#B9BCC6' }),
         mkObj({ name: 'WolfJaw',         prim: 'box',      bone: 'jaw',       pos: [0, -0.01, 0.07],    radius: 0.06, height: 0.05, depth: 0.10, color: '#4A5570' }),
         mkObj({ name: 'Ear_L',           prim: 'cone',     bone: 'ear_L',     pos: [0, 0.07, 0],        radius: 0.042, height: 0.14, color: '#4A5570' }),
         mkObj({ name: 'Ear_R',           prim: 'cone',     bone: 'ear_R',     pos: [0, 0.07, 0],        radius: 0.042, height: 0.14, color: '#4A5570' }),
         mkObj({ name: 'TailBase',        prim: 'capsule',  bone: 'tail_1',    pos: [0, -0.02, -0.10],   rot: [-78, 0, 0], radius: 0.068, height: 0.26, color: '#B9BCC6' }),
-        mkObj({ name: 'TailMid',         prim: 'capsule',  bone: 'tail_2',    pos: [0, -0.01, -0.10],   rot: [-84, 0, 0], radius: 0.058, height: 0.24, color: '#B9BCC6' }),
-        mkObj({ name: 'TailTip',         prim: 'cone',     bone: 'tail_3',    pos: [0, 0, -0.10],       rot: [-90, 0, 0], radius: 0.05,  height: 0.22, color: '#B9BCC6' }),
-        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.14, 0],       radius: 0.058, height: 0.31, color: '#1B2540' }),
-        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.13, 0.01],    radius: 0.048, height: 0.28, color: '#B9BCC6' }),
+        mkObj({ name: 'TailMid',         prim: 'capsule',  bone: 'tail_2',    pos: [0, -0.01, -0.10],   rot: [-84, 0, 0], radius: 0.058, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'TailTip',         prim: 'cone',     bone: 'tail_3',    pos: [0, 0, -0.08],       rot: [-90, 0, 0], radius: 0.05,  height: 0.26, color: '#B9BCC6' }),
+        mkObj({ name: 'Shoulder_L',      prim: 'sphere',   bone: 'scapula_L', pos: [0, -0.06, 0],     radius: 0.085, height: 0.19, color: '#1B2540' }),
+        mkObj({ name: 'Shoulder_R',      prim: 'sphere',   bone: 'scapula_R', pos: [0, -0.06, 0],     radius: 0.085, height: 0.19, color: '#1B2540' }),
+        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.135, -0.03], rot: [12.5, 0, 0], radius: 0.058, height: 0.33, color: '#1B2540' }),
+        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.16, 0.04], rot: [-14, 0, 0], radius: 0.048, height: 0.36, color: '#B9BCC6' }),
         mkObj({ name: 'ForePaw_L',       prim: 'box',      bone: 'hand_L',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.14, 0],       radius: 0.058, height: 0.31, color: '#1B2540' }),
-        mkObj({ name: 'BandagedFore_R',  prim: 'cylinder', bone: 'forearm_R', pos: [0, -0.13, 0.01],    radius: 0.054, height: 0.26, color: '#E6EDF7' }),
+        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.135, -0.03], rot: [12.5, 0, 0], radius: 0.058, height: 0.33, color: '#1B2540' }),
+        mkObj({ name: 'BandagedFore_R',  prim: 'cylinder', bone: 'forearm_R', pos: [0, -0.16, 0.04], rot: [-14, 0, 0], radius: 0.054, height: 0.34, color: '#E6EDF7' }),
         mkObj({ name: 'SeamShackleBell', prim: 'bell',     bone: 'forearm_R', pos: [-0.06, -0.16, 0.03],radius: 0.052, height: 0.08, color: '#9B8648', metallic: 0.78 }),
         mkObj({ name: 'ForePaw_R',       prim: 'box',      bone: 'hand_R',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.15, 0],       radius: 0.068, height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.14, 0],       radius: 0.052, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.135, 0.065], rot: [-25.7, 0, 0], radius: 0.068, height: 0.35, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.155, -0.075], rot: [25.8, 0, 0], radius: 0.052, height: 0.38, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_L',       prim: 'box',      bone: 'foot_L',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.15, 0],       radius: 0.068, height: 0.34, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.14, 0],       radius: 0.052, height: 0.30, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.135, 0.065], rot: [-25.7, 0, 0], radius: 0.068, height: 0.35, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.155, -0.075], rot: [25.8, 0, 0], radius: 0.052, height: 0.38, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_R',       prim: 'box',      bone: 'foot_R',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' })
       ];
       animKind = 'combo5'; sfxKind = 'wolf';
@@ -3199,18 +3215,22 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'DrakeSkull',    prim: 'cone',    bone: 'head',       pos: [0, 0.04, 0.14],      rot: [82, 0, 0], radius: 0.12,  height: 0.36, color: '#9B8648', metallic: 0.65, texSlot: 1 }),
         mkObj({ name: 'DrakeJaw',      prim: 'cone',    bone: 'jaw',        pos: [0, -0.02, 0.10],     rot: [94, 0, 0], radius: 0.08,  height: 0.24, color: '#4A5570' }),
         mkObj({ name: 'WingArm_L',     prim: 'capsule', bone: 'wing_sh_L',  pos: [0.18, 0.07, -0.03],  rot: [0, 0, -68], radius: 0.055, height: 0.42, color: '#9B8648', metallic: 0.6 }),
+        mkObj({ name: 'WingRoot_L',    prim: 'sphere',  bone: 'wing_sh_L',  pos: [-0.03, -0.02, 0.02], radius: 0.10, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'WingFore_L',    prim: 'box',     bone: 'wing_elb_L', pos: [0.21, -0.03, -0.10], rot: [12, 0, -8], radius: 0.22,  height: 0.04, depth: 0.16, color: '#C2263A' }),
         mkObj({ name: 'WingMembrane_L',prim: 'wedge',   bone: 'wing_wr_L',  pos: [0.20, -0.08, -0.12], rot: [14, 0, -18],radius: 0.22,  height: 0.05, depth: 0.20, color: '#1B2540' }),
-        mkObj({ name: 'WingPinion_L',  prim: 'blade',   bone: 'wing_tip_L', pos: [0.16, -0.06, -0.04], rot: [0, 0, -68], radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
+        mkObj({ name: 'WingPinion_L',  prim: 'blade',   bone: 'wing_tip_L', pos: [0.15, 0.05, -0.03], rot: [0, 0, -68], radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
         mkObj({ name: 'WingArm_R',     prim: 'capsule', bone: 'wing_sh_R',  pos: [-0.18, 0.07, -0.03], rot: [0, 0, 68],  radius: 0.055, height: 0.42, color: '#9B8648', metallic: 0.6 }),
+        mkObj({ name: 'WingRoot_R',    prim: 'sphere',  bone: 'wing_sh_R',  pos: [0.03, -0.02, 0.02], radius: 0.10, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'WingFore_R',    prim: 'box',     bone: 'wing_elb_R', pos: [-0.21, -0.03,-0.10], rot: [12, 0, 8],  radius: 0.22,  height: 0.04, depth: 0.16, color: '#C2263A' }),
         mkObj({ name: 'WingMembrane_R',prim: 'wedge',   bone: 'wing_wr_R',  pos: [-0.20, -0.08,-0.12], rot: [14, 0, 18], radius: 0.22,  height: 0.05, depth: 0.20, color: '#1B2540' }),
-        mkObj({ name: 'WingPinion_R',  prim: 'blade',   bone: 'wing_tip_R', pos: [-0.16, -0.06,-0.04], rot: [0, 0, 68],  radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
-        mkObj({ name: 'ForeClaw_L',    prim: 'capsule', bone: 'arm_L',      pos: [0.06, -0.09, 0.06],  rot: [35, 0, -25],radius: 0.05,  height: 0.24, color: '#4A5570' }),
-        mkObj({ name: 'TalonHand_L',   prim: 'cone',    bone: 'hand_L',     pos: [0.02, -0.06, 0.05],  rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
-        mkObj({ name: 'ForeClaw_R',    prim: 'capsule', bone: 'arm_R',      pos: [-0.06, -0.09, 0.06], rot: [35, 0, 25], radius: 0.05,  height: 0.24, color: '#4A5570' }),
-        mkObj({ name: 'TalonHand_R',   prim: 'cone',    bone: 'hand_R',     pos: [-0.02, -0.06, 0.05], rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
-        mkObj({ name: 'TailSeg1',      prim: 'capsule', bone: 'tail_1',     pos: [0, -0.04, -0.14],    rot: [-76, 0, 0], radius: 0.10,  height: 0.32, color: '#4A5570' }),
+        mkObj({ name: 'WingPinion_R',  prim: 'blade',   bone: 'wing_tip_R', pos: [-0.15, 0.05, -0.03], rot: [0, 0, 68],  radius: 0.06,  height: 0.36, depth: 0.10, color: '#9B8648', metallic: 0.7 }),
+        mkObj({ name: 'ForeClaw_L',    prim: 'capsule', bone: 'arm_L',      pos: [0.06, -0.09, 0.06],  rot: [-34, 0, 29],radius: 0.05,  height: 0.30, color: '#4A5570' }),
+        mkObj({ name: 'ForeShoulder_L',prim: 'sphere',  bone: 'arm_L',     pos: [-0.03, 0.01, -0.03], radius: 0.09, height: 0.18, color: '#4A5570' }),
+        mkObj({ name: 'TalonHand_L',   prim: 'cone',    bone: 'hand_L',     pos: [0, -0.01, 0.03],  rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
+        mkObj({ name: 'ForeClaw_R',    prim: 'capsule', bone: 'arm_R',      pos: [-0.06, -0.09, 0.06], rot: [-34, 0, -29], radius: 0.05,  height: 0.30, color: '#4A5570' }),
+        mkObj({ name: 'ForeShoulder_R',prim: 'sphere',  bone: 'arm_R',     pos: [0.03, 0.01, -0.03], radius: 0.09, height: 0.18, color: '#4A5570' }),
+        mkObj({ name: 'TalonHand_R',   prim: 'cone',    bone: 'hand_R',     pos: [0, -0.01, 0.03], rot: [65, 0, 0],  radius: 0.045, height: 0.16, color: '#9B8648' }),
+        mkObj({ name: 'TailSeg1',      prim: 'capsule', bone: 'tail_1',     pos: [0, -0.03, -0.08],    rot: [-76, 0, 0], radius: 0.10,  height: 0.46, color: '#4A5570' }),
         mkObj({ name: 'TailSeg2',      prim: 'capsule', bone: 'tail_2',     pos: [0, -0.03, -0.14],    rot: [-82, 0, 0], radius: 0.08,  height: 0.32, color: '#1B2540' }),
         mkObj({ name: 'TailSeg3',      prim: 'capsule', bone: 'tail_3',     pos: [0, -0.01, -0.13],    rot: [-86, 0, 0], radius: 0.062, height: 0.30, color: '#4A5570' }),
         mkObj({ name: 'TailBellSpade', prim: 'bell',    bone: 'tail_spade', pos: [0, 0, -0.10],        rot: [-90, 0, 0], radius: 0.09,  height: 0.18, color: '#9B8648', metallic: 0.8 }),
@@ -3226,20 +3246,21 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       bones = makeHexapod25Bones();
       ikLegs = false;
       objects = [
-        mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.30, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
+        mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.34, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
         mkObj({ name: 'BellTurret',    prim: 'bell',     bone: 'turret',     pos: [0, 0.16, 0],     radius: 0.26, height: 0.36, color: '#9B8648', metallic: 0.82, texSlot: 1 }),
         mkObj({ name: 'CoreLantern',   prim: 'sphere',   bone: 'clapper',    pos: [0, 0.02, 0],     radius: 0.10, height: 0.18, color: '#FFC76B', emissive: 1.0 }),
-        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.14],  rot: [90, -18, 0], radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.14], rot: [90, 18, 0],  radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, 0.02, 0.24],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
+        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -18, 0], radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 18, 0],  radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, -0.05, 0.14],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         for (const tag of ['1', '2', '3']) {
-          const spikeZ = { '1': 0.08, '2': 0, '3': -0.08 }[tag];
+          const back = { '1': 0.26, '2': 0, '3': -0.26 }[tag] * 0.3;
           objects.push(
-            mkObj({ name: `CoxaPod_${side}${tag}`,    prim: 'sphere',  bone: `coxa_${side}${tag}`,  pos: [0.08*sgn, 0.02, 0],  radius: 0.07,  height: 0.13, color: '#9B8648', metallic: 0.75 }),
-            mkObj({ name: `FemurArm_${side}${tag}`,   prim: 'capsule', bone: `femur_${side}${tag}`, pos: [0.10*sgn, -0.24, 0], rot: [0, 0, 18*sgn], radius: 0.048, height: 0.52, color: '#1B2540' }),
-            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.02*sgn, 0.14, spikeZ], rot: [180, 0, 0], radius: 0.045, height: 0.34, color: '#9B8648', metallic: 0.8 })
+            mkObj({ name: `CoxaPod_${side}${tag}`,    prim: 'sphere',  bone: `coxa_${side}${tag}`,  pos: [0, 0.02, 0],  radius: 0.10, height: 0.18, color: '#9B8648', metallic: 0.75 }),
+            mkObj({ name: `FemurArm_${side}${tag}`,   prim: 'capsule', bone: `femur_${side}${tag}`, pos: [0.12*sgn, 0.07, back/2], rot: [0, -Math.atan2(back, 0.24)*57.2958*sgn, -59.7*sgn], radius: 0.048, height: 0.34, color: '#1B2540' }),
+            mkObj({ name: `KneeBall_${side}${tag}`,   prim: 'sphere',  bone: `tibia_${side}${tag}`, pos: [0, 0, 0], radius: 0.052, height: 0.10, color: '#4A5570', metallic: 0.7 }),
+            mkObj({ name: `TibiaSpike_${side}${tag}`, prim: 'cone',    bone: `tibia_${side}${tag}`, pos: [0.045*sgn, -0.37, 0], rot: [180, 0, -7*sgn], radius: 0.045, height: 0.76, color: '#9B8648', metallic: 0.8 })
           );
         }
       }
@@ -3255,14 +3276,14 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'BeastNeck',      prim: 'capsule', bone: 'neck',    pos: [0, 0.06, 0.04],  rot: [24,0,0], radius: 0.09,  height: 0.18, color: '#B9BCC6' }),
         mkObj({ name: 'WerewolfSkull',  prim: 'cone',    bone: 'head',    pos: [0, 0.06, 0.11],  rot: [76,0,0], radius: 0.12,  height: 0.32, taper: -0.25, color: '#B9BCC6' }),
         mkObj({ name: 'WerewolfJaw',    prim: 'box',     bone: 'jaw',     pos: [0, -0.01, 0.07], radius: 0.055, height: 0.045, depth: 0.10, color: '#4A5570' }),
-        mkObj({ name: 'Tail1',          prim: 'capsule', bone: 'tail_1',  pos: [0, -0.03, -0.12],rot: [-74,0,0],radius: 0.07,  height: 0.28, color: '#B9BCC6' }),
+        mkObj({ name: 'Tail1',          prim: 'capsule', bone: 'tail_1',  pos: [0, -0.02, -0.07],rot: [-74,0,0],radius: 0.07,  height: 0.40, color: '#B9BCC6' }),
         mkObj({ name: 'Tail2',          prim: 'cone',    bone: 'tail_2',  pos: [0, -0.02, -0.12],rot: [-82,0,0],radius: 0.06,  height: 0.28, color: '#B9BCC6' })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Clav_${side}`,        prim: 'sphere',  bone: `clavicle_${side}`, pos: [0.10*sgn, 0.02, 0], radius: 0.08,  height: 0.14, color: '#4A5570' }),
-          mkObj({ name: `Arm_${side}`,         prim: 'capsule', bone: `arm_${side}`,      pos: [0.13*sgn, 0, 0],    rot: [0,0,90], radius: 0.06,  height: 0.28, color: '#B9BCC6' }),
-          mkObj({ name: `Forearm_${side}`,     prim: 'capsule', bone: `forearm_${side}`,  pos: [0.12*sgn, 0, 0],    rot: [0,0,90], radius: 0.055, height: 0.26, color: '#B9BCC6' }),
+          mkObj({ name: `Arm_${side}`,         prim: 'capsule', bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90], radius: 0.06,  height: 0.357, color: '#B9BCC6' }),
+          mkObj({ name: `Forearm_${side}`,     prim: 'capsule', bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90], radius: 0.055, height: 0.284, color: '#B9BCC6' }),
           mkObj({ name: `ClawHand_${side}`,    prim: 'cone',    bone: `hand_${side}`,     pos: [0.08*sgn, 0, 0.02], rot: [0,0,-90*sgn], radius: 0.055, height: 0.16, color: '#4A5570' }),
           mkObj({ name: `DigiThigh_${side}`,   prim: 'capsule', bone: `thigh_${side}`,    pos: [0, -0.14, 0.07],    rot: [-26,0,0],radius: 0.082, height: 0.34, color: '#1B2540' }),
           mkObj({ name: `DigiShin_${side}`,    prim: 'capsule', bone: `shin_${side}`,     pos: [0, -0.14, -0.10],   rot: [35,0,0], radius: 0.064, height: 0.34, color: '#B9BCC6' }),
@@ -3282,15 +3303,17 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'BullHead',       prim: 'box',     bone: 'head',     pos: [0, 0.10, 0.06],     radius: 0.12, height: 0.22, depth: 0.16, bevel: 0.14, color: '#5A3B2A' }),
         mkObj({ name: 'Horn_L',         prim: 'cone',    bone: 'horn_L',   pos: [0.08, 0.08, 0.04],  rot: [25,0,-48], radius: 0.045, height: 0.26, bend: 28, color: '#E6EDF7' }),
         mkObj({ name: 'Horn_R',         prim: 'cone',    bone: 'horn_R',   pos: [-0.08, 0.08, 0.04], rot: [25,0,48],  radius: 0.045, height: 0.26, bend: -28, color: '#E6EDF7' }),
-        mkObj({ name: 'BullTail',       prim: 'cone',    bone: 'tail_1',   pos: [0, -0.12, -0.06],   rot: [-25,0,0],  radius: 0.04,  height: 0.28, color: '#5A3B2A' }),
-        mkObj({ name: 'LabrysHaft',     prim: 'cylinder',bone: 'weapon_R', pos: [0, 0.44, 0.04],     rot: [10,0,0],   radius: 0.03,  height: 0.98, color: '#5A3B2A' }),
+        mkObj({ name: 'BullTail',       prim: 'cone',    bone: 'tail_1',   pos: [0, -0.12, -0.06],   rot: [-153,0,0],  radius: 0.04,  height: 0.28, color: '#5A3B2A' }),
+        mkObj({ name: 'BullHand_L',     prim: 'sphere',  bone: 'hand_L',   pos: [0.05, 0, 0],        radius: 0.064, height: 0.12, color: '#5A3B2A' }),
+        mkObj({ name: 'BullHand_R',     prim: 'sphere',  bone: 'hand_R',   pos: [-0.05, 0, 0.01],    radius: 0.064, height: 0.12, color: '#5A3B2A' }),
+        mkObj({ name: 'LabrysHaft',     prim: 'cylinder',bone: 'weapon_R', pos: [0, 0.40, 0.07],     rot: [10,0,0],   radius: 0.022,  height: 0.98, color: '#5A3B2A' }),
         mkObj({ name: 'LabrysBlade',    prim: 'blade',   bone: 'weapon_R', pos: [0, 0.82, 0.12],     rot: [90,0,0],   radius: 0.18,  height: 0.42, depth: 0.22, color: '#B9BCC6', metallic: 0.86 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Pauldron_${side}`,  prim: 'bell',     bone: `clavicle_${side}`, pos: [0.14*sgn, 0.04, 0], rot: [0,0,-26*sgn], radius: 0.11, height: 0.16, color: '#9B8648', metallic: 0.75, texSlot: 1 }),
-          mkObj({ name: `Arm_${side}`,       prim: 'capsule',  bone: `arm_${side}`,      pos: [0.13*sgn, 0, 0],    rot: [0,0,90],  radius: 0.068, height: 0.28, color: '#5A3B2A' }),
-          mkObj({ name: `Forearm_${side}`,   prim: 'capsule',  bone: `forearm_${side}`,  pos: [0.12*sgn, 0, 0],    rot: [0,0,90],  radius: 0.062, height: 0.26, color: '#4A5570' }),
+          mkObj({ name: `Arm_${side}`,       prim: 'capsule',  bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90],  radius: 0.068, height: 0.357, color: '#5A3B2A' }),
+          mkObj({ name: `Forearm_${side}`,   prim: 'capsule',  bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90],  radius: 0.062, height: 0.284, color: '#4A5570' }),
           mkObj({ name: `UngThigh_${side}`,  prim: 'capsule',  bone: `thigh_${side}`,    pos: [0, -0.13, 0.06],    rot: [-26,0,0], radius: 0.088, height: 0.32, color: '#5A3B2A' }),
           mkObj({ name: `UngShin_${side}`,   prim: 'capsule',  bone: `shin_${side}`,     pos: [0, -0.13, -0.09],   rot: [36,0,0],  radius: 0.066, height: 0.32, color: '#5A3B2A' }),
           mkObj({ name: `Cannon_${side}`,    prim: 'cylinder', bone: `hock_${side}`,     pos: [0, -0.11, 0.05],    rot: [-24,0,0], radius: 0.042, height: 0.25, color: '#4A5570' }),
@@ -3317,7 +3340,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'CobraHood_R',    prim: 'wedge', bone: 'hood_R', pos: [-0.06, 0.04, -0.02], rot: [0,0,18],   radius: 0.12,  height: 0.28, depth: 0.03, color: '#C2263A' }),
         mkObj({ name: 'SerpentSkull',   prim: 'cone',  bone: 'head',   pos: [0, 0.04, 0.12],      rot: [78,0,0],   radius: 0.11,  height: 0.30, color: '#9B8648', metallic: 0.72, texSlot: 1 }),
         mkObj({ name: 'SerpentFangs',   prim: 'cone',  bone: 'jaw',    pos: [0, -0.02, 0.07],     rot: [95,0,0],   radius: 0.07,  height: 0.18, color: '#E6EDF7' }),
-        mkObj({ name: 'TailBellRattle', prim: 'bell',  bone: 'rattle', pos: [0, 0.02, -0.08],     rot: [-80,0,0],  radius: 0.075, height: 0.16, color: '#9B8648', metallic: 0.84, texSlot: 1 })
+        mkObj({ name: 'TailBellRattle', prim: 'bell',  bone: 'rattle', pos: [0, 0, 0.05],     rot: [-80,0,0],  radius: 0.075, height: 0.16, color: '#9B8648', metallic: 0.84, texSlot: 1 })
       );
       animKind = 'combo5'; sfxKind = 'wolf';
     } else if (kind === 'centaur') {
@@ -3327,24 +3350,27 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         mkObj({ name: 'EquineCroup',   prim: 'capsule', bone: 'pelvis',      pos: [0, 0.02, 0.10],   rot: [90,0,0],  radius: 0.19, height: 0.40, color: '#5A3B2A' }),
         mkObj({ name: 'EquineBarrel',  prim: 'capsule', bone: 'eq_spine',    pos: [0, 0.02, 0.14],   rot: [88,0,0],  radius: 0.21, height: 0.44, color: '#5A3B2A' }),
         mkObj({ name: 'EquineWithers', prim: 'capsule', bone: 'eq_chest',    pos: [0, 0.05, 0.10],   rot: [82,0,0],  radius: 0.22, height: 0.40, color: '#5A3B2A' }),
-        mkObj({ name: 'BardingSaddle', prim: 'box',     bone: 'eq_spine',    pos: [0, 0.16, 0.12],   radius: 0.22, height: 0.08, depth: 0.22, color: '#1B2540', texSlot: 2 }),
-        mkObj({ name: 'CentaurTail1',  prim: 'capsule', bone: 'tail_1',      pos: [0, -0.06, -0.10], rot: [-55,0,0], radius: 0.06, height: 0.26, color: '#1B2540' }),
-        mkObj({ name: 'CentaurTail2',  prim: 'cone',    bone: 'tail_2',      pos: [0, -0.10, -0.08], rot: [-45,0,0], radius: 0.065,height: 0.28, color: '#1B2540' }),
+        mkObj({ name: 'BardingSaddle', prim: 'box',     bone: 'eq_spine',    pos: [0, 0.16, 0.06],   radius: 0.22, height: 0.08, depth: 0.17, color: '#1B2540', texSlot: 2 }),
+        mkObj({ name: 'CentaurTail1',  prim: 'capsule', bone: 'tail_1',      pos: [0, -0.06, -0.10], rot: [59,0,0], radius: 0.06, height: 0.26, color: '#1B2540' }),
+        mkObj({ name: 'CentaurTail2',  prim: 'cone',    bone: 'tail_2',      pos: [0, -0.10, -0.08], rot: [-139,0,0], radius: 0.065,height: 0.28, color: '#1B2540' }),
         mkObj({ name: 'HumanWaist',    prim: 'capsule', bone: 'human_waist', pos: [0, 0.08, 0],      radius: 0.15, height: 0.26, color: '#1B2540' }),
         mkObj({ name: 'HumanCuirass',  prim: 'capsule', bone: 'chest',       pos: [0, 0.08, 0],      radius: 0.175,height: 0.34, color: '#9B8648', metallic: 0.75, texSlot: 1 }),
         mkObj({ name: 'HumanHelm',     prim: 'sphere',  bone: 'head',        pos: [0, 0.11, 0],      radius: 0.12, height: 0.25, color: '#B9BCC6', metallic: 0.55 }),
         mkObj({ name: 'HelmPlume',     prim: 'blade',   bone: 'head',        pos: [0, 0.25, -0.06],  rot: [-32,0,0], radius: 0.06, height: 0.26, depth: 0.08, color: '#C2263A' }),
-        mkObj({ name: 'CentaurShield', prim: 'bell',    bone: 'offhand_L',   pos: [0.08, 0, 0.08],   rot: [90,0,0],  radius: 0.20, height: 0.10, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
+        mkObj({ name: 'CentaurShield', prim: 'bell',    bone: 'offhand_L',   pos: [0, 0, 0.11],   rot: [90,0,0],  radius: 0.20, height: 0.10, color: '#9B8648', metallic: 0.8, texSlot: 1 }),
+        mkObj({ name: 'ShieldGrip', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0, 0], rot: [0, 0, 0], radius: 0.014, height: 0.15, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost1', prim: 'cylinder', bone: 'offhand_L', pos: [0, 0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
+        mkObj({ name: 'ShieldGripPost2', prim: 'cylinder', bone: 'offhand_L', pos: [0, -0.07, 0.045], rot: [90, 0, 0], radius: 0.012, height: 0.10, color: '#5A3B2A' }),
         mkObj({ name: 'HumHand_L',     prim: 'sphere',  bone: 'hand_L',      pos: [0.04, 0, 0],       radius: 0.050,height: 0.10, color: '#5A3B2A' }),
         mkObj({ name: 'HumHand_R',     prim: 'sphere',  bone: 'hand_R',      pos: [-0.04, 0, 0],      radius: 0.050,height: 0.10, color: '#5A3B2A' }),
-        mkObj({ name: 'GlaiveShaft',   prim: 'cylinder',bone: 'weapon_R',    pos: [0, 0.42, 0],       radius: 0.026,height: 1.12, color: '#5A3B2A' }),
+        mkObj({ name: 'GlaiveShaft',   prim: 'cylinder',bone: 'weapon_R',    pos: [0, 0.42, 0],       radius: 0.018,height: 1.12, color: '#5A3B2A' }),
         mkObj({ name: 'GlaiveBlade',   prim: 'blade',   bone: 'weapon_R',    pos: [0, 1.08, 0.01],    radius: 0.11, height: 0.54, depth: 0.16, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
         objects.push(
           mkObj({ name: `Pauldron_${side}`, prim: 'bell',    bone: `clavicle_${side}`, pos: [0.12*sgn, 0.03, 0], rot: [0,0,-26*sgn], radius: 0.10, height: 0.15, color: '#9B8648', metallic: 0.75 }),
-          mkObj({ name: `HumArm_${side}`,   prim: 'capsule', bone: `arm_${side}`,      pos: [0.12*sgn, 0, 0],    rot: [0,0,90], radius: 0.056, height: 0.28, color: '#1B2540' }),
-          mkObj({ name: `HumFore_${side}`,  prim: 'capsule', bone: `forearm_${side}`,  pos: [0.11*sgn, 0, 0],    rot: [0,0,90], radius: 0.052, height: 0.25, color: '#4A5570' })
+          mkObj({ name: `HumArm_${side}`,   prim: 'capsule', bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90], radius: 0.056, height: 0.357, color: '#1B2540' }),
+          mkObj({ name: `HumFore_${side}`,  prim: 'capsule', bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90], radius: 0.052, height: 0.274, color: '#4A5570' })
         );
       }
       for (const pfx of ['fl', 'hl']) {
@@ -3363,7 +3389,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       bones = makeMechWalker22Bones();
       ikLegs = false;
       objects = [
-        mkObj({ name: 'PelvisAxleBlock',prim: 'box',      bone: 'pelvis',       pos: [0, 0.04, 0],        radius: 0.22, height: 0.16, depth: 0.18, bevel: 0.04, color: '#4A5570', metallic: 0.8 }),
+        mkObj({ name: 'PelvisAxleBlock',prim: 'box',      bone: 'pelvis',       pos: [0, 0.07, 0],        radius: 0.22, height: 0.26, depth: 0.18, bevel: 0.04, color: '#4A5570', metallic: 0.8 }),
         mkObj({ name: 'TurretYawRing',  prim: 'cylinder', bone: 'yaw_ring',     pos: [0, 0.08, 0],        radius: 0.22, height: 0.14, bevel: 0.05, color: '#9B8648', metallic: 0.85, texSlot: 1 }),
         mkObj({ name: 'ArmoredCockpit', prim: 'box',      bone: 'turret_pitch', pos: [0, 0.14, 0.02],     radius: 0.26, height: 0.28, depth: 0.30, bevel: 0.08, color: '#1B2540', metallic: 0.7, texSlot: 0 }),
         mkObj({ name: 'OpticBellVisor', prim: 'sphere',   bone: 'core_bell',    pos: [0, 0.14, 0.12],     radius: 0.09, height: 0.14, color: '#FFC76B', emissive: 1.05 }),
@@ -3413,22 +3439,25 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       objects = [
         mkObj({ name: 'BossPelvisGirdle',  prim: 'box',      bone: 'pelvis',     pos: [0, 0.03, 0],     radius: 0.20, height: 0.16, depth: 0.16, color: '#4A5570' }),
         mkObj({ name: 'BossTabard',        prim: 'box',      bone: 'tasset_F',   pos: [0, -0.14, 0.08], radius: 0.13, height: 0.26, depth: 0.03, color: '#C2263A' }),
-        mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.08, 0],     radius: 0.31, height: 0.50, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
+        mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.14, 0],     radius: 0.31, height: 0.42, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
+        mkObj({ name: 'BossAbdomen',       prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],     radius: 0.15, height: 0.40, color: '#4A5570' }),
         mkObj({ name: 'CrackEmberSeam',    prim: 'box',      bone: 'chest',      pos: [0, 0.06, 0.27],  rot: [0, 0, 12], radius: 0.024, height: 0.36, depth: 0.04, color: '#FFC76B', emissive: 1.1 }),
         mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.15, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
         mkObj({ name: 'LanternPauldron_L', prim: 'bell',     bone: 'clavicle_L', pos: [0.20, 0.05, 0],  rot: [0, 0, -24], radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'LanternPauldron_R', prim: 'bell',     bone: 'clavicle_R', pos: [-0.20, 0.05, 0], rot: [0, 0, 24],  radius: 0.13, height: 0.20, color: '#4A5570' }),
-        mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.14, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'BossForearm_L',     prim: 'capsule',  bone: 'forearm_L',  pos: [0.13, 0, 0],     rot: [0, 0, 90], radius: 0.065, height: 0.28, color: '#4A5570' }),
-        mkObj({ name: 'BossArm_R',         prim: 'capsule',  bone: 'arm_R',      pos: [-0.14, 0, 0],    rot: [0, 0, 90], radius: 0.068, height: 0.30, color: '#1B2540' }),
-        mkObj({ name: 'BossForearm_R',     prim: 'capsule',  bone: 'forearm_R',  pos: [-0.13, 0, 0],    rot: [0, 0, 90], radius: 0.065, height: 0.28, color: '#4A5570' }),
-        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.56, 0.08],  rot: [16, 0, 0], radius: 0.036, height: 1.12, color: '#5A3B2A' }),
+        mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'BossForearm_L',     prim: 'capsule',  bone: 'forearm_L',  pos: [0.132, 0, 0],     rot: [0, 0, 90], radius: 0.065, height: 0.304, color: '#4A5570' }),
+        mkObj({ name: 'BossArm_R',         prim: 'capsule',  bone: 'arm_R',      pos: [-0.169, 0, 0],    rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),
+        mkObj({ name: 'BossForearm_R',     prim: 'capsule',  bone: 'forearm_R',  pos: [-0.132, 0, 0],    rot: [0, 0, 90], radius: 0.065, height: 0.304, color: '#4A5570' }),
+        mkObj({ name: 'BossHand_L',        prim: 'sphere',   bone: 'hand_L',     pos: [0.05, 0, 0],     radius: 0.066, height: 0.13, color: '#4A5570' }),
+        mkObj({ name: 'BossHand_R',        prim: 'sphere',   bone: 'hand_R',     pos: [-0.05, 0, 0.01], radius: 0.066, height: 0.13, color: '#4A5570' }),
+        mkObj({ name: 'MaulHaft',          prim: 'cylinder', bone: 'weapon_R',   pos: [0, 0.42, 0.12],  rot: [16, 0, 0], radius: 0.036, height: 1.30, color: '#5A3B2A' }),
         mkObj({ name: 'TariffBellMaul',    prim: 'bell',     bone: 'weapon_R',   pos: [0, 1.06, 0.22],  rot: [106, 0, 0],radius: 0.20,  height: 0.32, color: '#9B8648', metallic: 0.84, texSlot: 1 }),
         mkObj({ name: 'BossThigh_L',       prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],    radius: 0.095, height: 0.44, color: '#1B2540' }),
-        mkObj({ name: 'BossPillarShin_L',  prim: 'pillar',   bone: 'shin_L',     pos: [0, -0.19, 0],    radius: 0.095, height: 0.40, color: '#4A5570' }),
+        mkObj({ name: 'BossPillarShin_L',  prim: 'pillar',   bone: 'shin_L',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_L',        prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' }),
         mkObj({ name: 'BossThigh_R',       prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],    radius: 0.095, height: 0.44, color: '#1B2540' }),
-        mkObj({ name: 'BossPillarShin_R',  prim: 'pillar',   bone: 'shin_R',     pos: [0, -0.19, 0],    radius: 0.095, height: 0.40, color: '#4A5570' }),
+        mkObj({ name: 'BossPillarShin_R',  prim: 'pillar',   bone: 'shin_R',     pos: [0, -0.16, 0],    radius: 0.095, height: 0.34, color: '#4A5570' }),
         mkObj({ name: 'BossBoot_R',        prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.03], radius: 0.08,  height: 0.09, depth: 0.12, color: '#4A5570' })
       ];
       animKind = 'combo5'; sfxKind = 'slam';
@@ -3595,9 +3624,10 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       const rows = kind === 'combo5' ? [[0,8,12,0],[14,18,24,-8],[26,46,34,18],[40,54,42,12],[48,66,48,-24],[68,22,20,4],[84,8,12,0]] : [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]];
       for (const [fr,curl,thumb,toe] of rows) for (const side of ['L','R']) {
         for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) for (let segment=1;segment<=count;segment++) {
-          const flex=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
-          const spread=(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0;
-          put(fr,`${digit}_${segment}_${side}`,flex,0,spread+flex*(side==='L'?0.45:-0.45));
+          // A finger lies along x, so it closes on y; x would only spin it. A hand that holds something stays closed.
+          const hold=has(side==='R'?'weapon_R':'offhand_L')?58+curl*0.1:curl, in_=side==='L'?-1:1;
+          const flex=digit==='thumb'?(segment===1?50+thumb*0.5:-thumb*0.8):hold*(segment===1?1:segment===2?0.82:0.64);
+          put(fr,`${digit}_${segment}_${side}`,0,in_*flex,digit==='little'&&segment===1?-in_*6:0);
         }
         put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]]) for (let segment=1;segment<=count;segment++)
@@ -3654,8 +3684,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       if (has('eq_chest')) {
         put(0, 'pelvis', 0,0,0, 0,0); put(0, 'human_waist', 0,-10,0); put(0, 'arm_R', -20,10,-26); put(0, 'arm_L', 16,22,28); put(0, 'weapon_R', 18,0,22);
         put(12,'pelvis', -3,0,0, -0.04,-0.04); put(12,'human_waist', -6,-22,0); put(12,'arm_R', -48,-12,-24); put(12,'uleg_fl_R', -22,0,0); put(12,'fetlock_fl_R', 28,0,0);
-        put(26,'pelvis', 5,0,0, -0.03,0.18); put(26,'human_waist', 12,20,0); put(26,'arm_R', 36,18,-14); put(26,'weapon_R', 28,0,18); put(26,'uleg_fl_L', -24,0,0); put(26,'uleg_fl_R', 16,0,0); put(26,'uleg_hl_L', 18,0,0); put(26,'uleg_hl_R', -16,0,0); put(26,'tail_1', 22,0,0);
-        put(40,'pelvis', -24,0,0, 0.14,-0.06); put(40,'eq_chest', -10,0,0); put(40,'human_waist', 14,-24,0); put(40,'clavicle_R', -8,-10,18); put(40,'arm_R', -72,-14,-24); put(40,'uleg_fl_L', -38,0,0); put(40,'cannon_fl_L', 42,0,0); put(40,'uleg_fl_R', -46,0,0); put(40,'cannon_fl_R', 48,0,0); put(40,'uleg_hl_L', 20,0,0); put(40,'uleg_hl_R', 20,0,0);
+        put(26,'pelvis', 5,0,0, -0.03,0.18); put(26,'human_waist', 12,20,0); put(26,'arm_R', 36,18,-14); put(26,'weapon_R', 28,0,18); put(26,'uleg_fl_L', -24,0,0); put(26,'uleg_fl_R', 8,0,0); put(26,'uleg_hl_L', 18,0,0); put(26,'uleg_hl_R', -16,0,0); put(26,'tail_1', 22,0,0);
+        put(36,'pelvis', -24,0,0, 0.14,-0.06); put(36,'eq_chest', -10,0,0); put(36,'human_waist', 14,-24,0); put(36,'clavicle_R', -8,-10,18); put(36,'arm_R', -72,-14,-24); put(36,'uleg_fl_L', -54,0,0); put(36,'cannon_fl_L', 46,0,0); put(36,'uleg_fl_R', -46,0,0); put(36,'cannon_fl_R', 48,0,0); put(36,'uleg_hl_L', 20,0,0); put(36,'uleg_hl_R', 20,0,0);
         put(48,'pelvis', 10,0,0, -0.06,0.22); put(48,'eq_chest', 6,0,0); put(48,'human_waist', 14,24,0); put(48,'clavicle_R', 8,14,-10); put(48,'arm_R', 42,16,-14); put(48,'weapon_R', 44,0,16); put(48,'uleg_fl_L', 14,0,0); put(48,'cannon_fl_L', 0,0,0); put(48,'uleg_fl_R', -18,0,0); put(48,'cannon_fl_R', 0,0,0); put(48,'uleg_hl_L', -14,0,0); put(48,'uleg_hl_R', 14,0,0); put(48,'tail_1', 30,0,0);
         put(62,'pelvis', 3,0,0, -0.03,0.10); put(62,'human_waist', 4,8,0); put(62,'arm_R', 14,12,-20); put(62,'weapon_R', 18,0,22); put(62,'uleg_fl_L', 0,0,0); put(62,'uleg_fl_R', 0,0,0); put(62,'uleg_hl_L', 0,0,0); put(62,'uleg_hl_R', 0,0,0);
         put(84,'pelvis', 0,0,0, 0,0); put(84,'human_waist', 0,-10,0); put(84,'arm_R', -20,10,-26); put(84,'arm_L', 16,22,28); put(84,'weapon_R', 18,0,22);
@@ -3686,7 +3716,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
         put(14,'pelvis', -8,0,0, -0.08,-0.06); put(14,'neck', 10,0,0); put(14,'ear_L', -16,0,0); put(14,'ear_R', -16,0,0); put(14,'tail_1', 20,0,0);
         put(26,'pelvis', 6,6,0, -0.02,0.10); put(26,'arm_R', -42,0,-8); put(26,'jaw', 20,0,0); put(26,'tail_1', -10,12,0);
         put(39,'pelvis', -12,0,0, -0.11,-0.09); put(39,'neck', 16,0,0); put(39,'jaw', 16,0,0); put(39,'arm_R', 16,0,0); put(39,'arm_L', 14,0,0); put(39,'tail_1', 26,0,0); put(39,'tail_2', -18,0,0);
-        put(48,'pelvis', 14,0,0, 0.06,0.16); put(48,'neck', -14,0,0); put(48,'jaw', 30,0,0); put(48,'arm_R', -48,0,-8); put(48,'arm_L', -34,0,8); put(48,'tail_1', -20,0,0); put(48,'tail_2', -14,0,0); put(48,'tail_3', -10,0,0);
+        put(48,'pelvis', 14,0,0, 0.06,0.16); put(48,'neck', -14,0,0); put(48,'jaw', 30,0,0); put(48,'arm_R', -56,0,-8); put(48,'arm_L', -6,0,4); put(48,'tail_1', -20,0,0); put(48,'tail_2', -14,0,0); put(48,'tail_3', -10,0,0);
         put(64,'pelvis', 4,0,0, -0.05,0.06); put(64,'jaw', 6,0,0); put(64,'arm_R', 10,0,0); put(64,'arm_L', 8,0,0); put(64,'tail_1', 4,0,0);
         put(84,'pelvis', 0,0,0, -0.02,0); put(84,'arm_R', -8,0,0); put(84,'arm_L', 0,0,0); put(84,'ear_L', 0,0,0); put(84,'ear_R', 0,0,0); put(84,'tail_1', 12,0,0); put(84,'tail_2', -12,0,0);
         return withDigitMotion();
@@ -3695,7 +3725,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       put(0, 'pelvis', 0,-10,0, -0.03,0); put(0, 'clavicle_R', 0,0,-8); put(0, 'arm_R', -22,12,-26); put(0, 'forearm_R', -24,0,0); put(0, 'weapon_R', 12,0,0); put(0, 'arm_L', 18,22,26); put(0, 'scarf_1', 12,0,0); put(0, 'skirt_F', -12,0,0); put(0, 'skirt_B', 12,0,0); put(0, 'censer_1', -10,0,0);
       put(14,'pelvis', -4,-22,0, -0.06,-0.05); put(14,'spine_1', -4,-10,0); put(14,'clavicle_R', -4,-10,12); put(14,'arm_R', -48,-18,-28); put(14,'forearm_R', -32,0,0); put(14,'weapon_R', -8,0,8); put(14,'arm_L', 26,30,28); put(14,'scarf_1', 18,8,0); put(14,'tasset_F', -16,0,0); put(14,'skirt_F', -18,0,0); put(14,'censer_1', 20,0,0);
       put(26,'pelvis', 7,18,0, -0.09,0.11); put(26,'spine_1', 6,12,0); put(26,'clavicle_R', 6,14,-8); put(26,'arm_R', 26,22,-18); put(26,'forearm_R', -14,0,0); put(26,'weapon_R', 30,8,-8); put(26,'arm_L', -16,-14,34); put(26,'scarf_1', 24,-12,0); put(26,'scarf_2', 18,-8,0); put(26,'tasset_F', -24,0,0); put(26,'skirt_F', -24,0,0); put(26,'skirt_B', 16,0,0); put(26,'censer_1', -28,0,0); put(26,'jaw', 22,0,0);
-      put(40,'pelvis', -6,-26,0, -0.07,-0.06); put(40,'spine_1', -6,-12,0); put(40,'clavicle_R', -8,-10,18); put(40,'arm_R', -68,-14,-24); put(40,'forearm_R', -28,0,0); put(40,'weapon_R', -16,0,6); put(40,'arm_L', 30,34,30); put(40,'scarf_1', 22,12,0); put(40,'scarf_2', 18,10,0); put(40,'tasset_F', -18,0,0); put(40,'skirt_F', -20,0,0); put(40,'censer_1', 26,0,0); put(40,'hock_L', 14,0,0); put(40,'hock_R', 14,0,0); put(40,'fetlock_L', -12,0,0); put(40,'fetlock_R', -12,0,0);
+      put(36,'pelvis', -6,-26,0, -0.07,-0.06); put(36,'spine_1', -6,-12,0); put(36,'clavicle_R', -8,-10,18); put(36,'arm_R', -68,-14,-24); put(36,'forearm_R', -28,0,0); put(36,'weapon_R', -16,0,6); put(36,'arm_L', 30,34,30); put(36,'scarf_1', 22,12,0); put(36,'scarf_2', 18,10,0); put(36,'tasset_F', -18,0,0); put(36,'skirt_F', -20,0,0); put(36,'censer_1', 26,0,0); put(36,'hock_L', 14,0,0); put(36,'hock_R', 14,0,0); put(36,'fetlock_L', -12,0,0); put(36,'fetlock_R', -12,0,0);
       put(48,'pelvis', 10,20,0, -0.12,0.14); put(48,'spine_1', 8,12,0); put(48,'clavicle_R', 8,14,-10); put(48,'arm_R', 34,18,-16); put(48,'forearm_R', -12,0,0); put(48,'weapon_R', 38,4,-6); put(48,'arm_L', -22,-18,36); put(48,'scarf_1', 30,-14,0); put(48,'scarf_2', 24,-10,0); put(48,'tasset_F', -30,0,0); put(48,'skirt_F', -38,0,0); put(48,'skirt_B', 18,0,0); put(48,'sash_1', 8,0,22); put(48,'censer_1', -34,0,0); put(48,'jaw', 28,0,0); put(48,'hock_L', -10,0,0); put(48,'fetlock_L', 14,0,0);
       put(54,'pelvis', 9,18,0, -0.11,0.13); put(54,'spine_1', 7,10,0); put(54,'clavicle_R', 6,12,-10); put(54,'arm_R', 30,16,-16); put(54,'forearm_R', -14,0,0); put(54,'weapon_R', 34,3,-5); put(54,'scarf_1', 24,-10,0); put(54,'tasset_F', -26,0,0); put(54,'skirt_F', -34,0,0); put(54,'censer_1', 14,0,0);
       put(68,'pelvis', 3,2,0, -0.05,0.04); put(68,'spine_1', 2,0,0); put(68,'clavicle_R', 2,4,-8); put(68,'arm_R', 4,12,-22); put(68,'forearm_R', -20,0,0); put(68,'weapon_R', 18,0,0); put(68,'arm_L', 6,8,28); put(68,'scarf_1', 14,-2,0); put(68,'tasset_F', -10,0,0); put(68,'skirt_F', -14,0,0); put(68,'censer_1', -6,0,0); put(68,'jaw', 0,0,0); put(68,'hock_L', 0,0,0); put(68,'hock_R', 0,0,0); put(68,'fetlock_L', 0,0,0); put(68,'fetlock_R', 0,0,0);
@@ -3756,12 +3786,6 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
     }
     for (const [fr,curl,thumb,toe] of [[0,8,12,0],[4,18,24,-8],[9,46,34,18],[14,54,42,12],[24,8,12,0]]) {
       for (const side of ['L','R']) {
-        for (const [digit,count] of [['thumb',2],['index',3],['middle',3],['ring',3],['little',3]]) {
-          for (let segment=1; segment<=count; segment++) {
-            const angle=digit==='thumb'?thumb:curl*(segment===1?1:segment===2?0.82:0.64);
-            put(fr,`${digit}_${segment}_${side}`,angle,0,(digit==='thumb'||digit==='little')?(side==='L'?6:-6):0);
-          }
-        }
         put(fr,`foot_${side}`,-toe*0.35,0,0); put(fr,`toe_${side}`,-toe*0.35,0,0);
         for (const [digit,count] of [['big',2],['second',3],['middle',3],['fourth',3],['little',2]])
           for(let segment=1;segment<=count;segment++) put(fr,`toe_${digit}_${segment}_${side}`,toe*(segment===1?1:0.7),0,0);
@@ -3846,6 +3870,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
     // Starter clips already lead from the hips and let loose parts trail, so they set a sound example.
     if (!appendChain && typeof GDKMotionFeel !== 'undefined') {
       if (kind !== 'walk' && kind !== 'idle') STATE.keyframes = GDKMotionFeel.lead(feelScene(), 0.08).keyframes;
+      if (kind !== 'walk' && (hasNonPlantigradeLegs() || STATE.bones.some(b => b.id === 'scapula_L' || b.id === 'wing_sh_L'))) plantFeet();
       dragLoose(0.8);
     }
     const rd = document.getElementById('seqChainReadout');
@@ -3974,6 +3999,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
     };
     const solveLegIK = (thighId, shinId, footId, zBias) => {
       if (!byId[thighId] || !byId[shinId] || !byId[footId]) return;
+      if ([shinId, footId].some(id => Math.hypot(byId[id].rest[0], byId[id].rest[2]) > Math.abs(byId[id].rest[1]) * 0.2)) return; // bent animal legs use Plant feet
       const parId = byId[thighId].parent;
       const Rpar = (parId && worldM[parId]) ? m4ToMat3(worldM[parId]) : [[1,0,0],[0,1,0],[0,0,1]];
       const hip = [worldM[thighId][12], worldM[thighId][13], worldM[thighId][14]];
@@ -6090,8 +6116,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       const tipPt = m4TransformPoint(wpn, [0, 0.72, 0.05]);
 
       const feet = {};
-      if (fL) feet.L = { at: toZUp([fL[12], Math.max(0, fL[13] - 0.06), fL[14]]), planted: Boolean(STATE.ikFootL) };
-      if (fR) feet.R = { at: toZUp([fR[12], Math.max(0, fR[13] - 0.06), fR[14]]), planted: Boolean(STATE.ikFootR) };
+      if (fL) feet.L = { at: toZUp([fL[12], Math.max(0, fL[13] - 0.06), fL[14]]), planted: STATE.ikFootL || fL[13] < restWorldOf('foot_L')[1] + 0.015 };
+      if (fR) feet.R = { at: toZUp([fR[12], Math.max(0, fR[13] - 0.06), fR[14]]), planted: STATE.ikFootR || fR[13] < restWorldOf('foot_R')[1] + 0.015 };
 
       frames.push({
         frame: f,
@@ -6863,6 +6889,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
       loadTemplate('fighter');
       appendTemplateToScene('centaur', true);
       appendTemplateToScene('serpentine', true);
+      STATE.events.strength = 2;
       if (typeof seedDefaultVfxAndCues === 'function') seedDefaultVfxAndCues();
       syncAllUI();
       document.getElementById('btnFrameView').click();
@@ -6899,12 +6926,13 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
     const p = buildScenePreset(kind);
     STATE.bones = p.bones;
     STATE.objects = p.objects;
-    geoCache.clear(); attachLooseParts(STATE.objects);
+    geoCache.clear();
     STATE.selMeshId = STATE.objects[0] ? STATE.objects[0].id : null;
     STATE.selBoneId = STATE.bones.find(b => b.id === 'pelvis') ? 'pelvis' : STATE.bones[0].id;
     STATE.curFrame = 0;
     geoCache.clear();
     generateMotionClip(p.animKind);
+    if (kind === 'boss' || kind === 'centaur') STATE.events.strength = 2; // stone giant, and a man with a horse's body behind the blow
     const tsEl = document.getElementById('topologyStyleSelect');
     if (tsEl && tsEl.value !== 'modular') applyTopologyBuildStyle(tsEl.value);
     applySfxPreset(p.sfxKind, true);
@@ -9427,6 +9455,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_cwpmebhf","engine":"custom 1.
   }
 
   // --- Shared scene access: the gate, the Studio rooms and headless checks all read the scene here ---
+const STARTER_MATERIALS = [["Ember|Lantern(?!Paul)|Optic|CrackEmber|MintS|Seam$","energy",1],["Sash|Scarf|Skirt|Tabard|Plume|Hood$|NeckWrap|Sleeve|Cape|Saddle|Wing(Fore|Membrane)","wool",0.5],["^(Spider|Mandible|Arbalest|Coxa|Femur|Tibia|Knee|PelvisAxle|Turret|Armored|Radar|Vent|Cannon(Pod|_)|Recoil|Mech|Piston|Walker|ToeClamp)","steel",0.25],["Blade|HeadHelm|HumanHelm|TollCrown","steel",0.08],["Maul$","bronze",0.025],["Bell|Tasset|Pauldron|Buckler|Shield$|HumanCuirass|Rattle|Shackle","bronze",0.05],["Haft|Hilt|Shaft|Staff|ShieldGrip","wood",1],["ChestCuirass|Belt|Glove|Boot|Leather|Collar|Wrap","leather",0.8],["Horn|Hoof|Fang|Talon|Pinion|ClawHand|Skull","bone",0.7],["Tail","hair",1],["Boss(Pillar|Boot|Thigh)","stone",0.9],["Boss","stone",0.25],[".","flesh",1]];
 /* Real-world properties for Creator Studio: one material per part sets its mass, swing, sound and look,
    and the checks say when those disagree. Also balance, falling, foot contact, loops and mesh health.
    Density: engineeringtoolbox.com/density-solids-d_1265.html (wool, wood and flesh rounded from common tables).
@@ -9677,9 +9706,9 @@ const GDKMotionFeel = (() => {
   /* Keys of a loose bone as they were before the last bake, so a second press starts from the same motion.
      Keys that were edited since then count as new motion. */
   const mark = (kf, id) => { let h = 7; const t = JSON.stringify(keysOf(kf, id).map(k => [k, kf[k][id]])); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-  function unbake(bones, keyframes) {
-    const out = copy(keyframes); for (const b of bones) if (b.looseBase && b.looseBase.mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b.looseBase.keys) put(out, k, b.id, p); } return prune(out); }
-  function remember(bones, before, after, ids) { for (const b of bones) if (ids.includes(b.id)) b.looseBase = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
+  function unbake(bones, keyframes, slot = 'looseBase') {
+    const out = copy(keyframes); for (const b of bones) if (b[slot] && b[slot].mark === mark(out, b.id)) { for (const k of keysOf(out, b.id)) delete out[k][b.id]; for (const [k, p] of b[slot].keys) put(out, k, b.id, p); } return prune(out); }
+  function remember(bones, before, after, ids, slot = 'looseBase') { for (const b of bones) if (ids.includes(b.id)) b[slot] = { mark: mark(after, b.id), keys: keysOf(before, b.id).map(k => [k, before[k][b.id]]) }; }
 
   /* Blend: carries the pose and speed from before the cut into the next clip and lets the difference fade out. */
   function blend(scene, cut, frames) {
@@ -9695,9 +9724,93 @@ const GDKMotionFeel = (() => {
       moved.push(b.id); }
     return { keyframes: prune(out), moved, jump };
   }
-  return { isLoose, action, check, lead, drag, blend, unbake, remember };
+  return { isLoose, euler, action, check, lead, drag, blend, unbake, remember };
 })();
 if (typeof module !== 'undefined') module.exports = GDKMotionFeel;
+/* Plants the feet of any walking thing: two legs, four, six, paws, hooves, claws or machine pads.
+   Each leg is solved from its own bones, so nothing here knows a wolf from a walker. Feet on the ground stay
+   where they stand, legs the clip lifts on purpose follow the clip, and the body moves only as far as the legs
+   reach and the balance allows. The result is ordinary keys. */
+const GDKLegPlant = (() => {
+  'use strict';
+  const Feel = typeof GDKMotionFeel !== 'undefined' ? GDKMotionFeel : require('./motion_feel.js'), Real = typeof GDKRealWorld !== 'undefined' ? GDKRealWorld : require('./real_world.js');
+  const DEG = 180 / Math.PI, ID = [[1,0,0],[0,1,0],[0,0,1]], FINE = /(^|_)(thumb|index|middle|ring|little|toe|ball|big|second|fourth|claw|talon|dewclaw|paw|inner|outer|clamp)(_|\d|$)/i;
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], mul = (a, s) => a.map(v => v * s), len = a => Math.hypot(...a), dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], unit = (a, d) => len(a) > 1e-9 ? mul(a, 1 / len(a)) : d;
+  const mm = (A, B) => A.map(r => [0,1,2].map(c => r[0]*B[0][c]+r[1]*B[1][c]+r[2]*B[2][c])), mv = (A, v) => A.map(r => dot(r, v)), tr = A => [0,1,2].map(r => [A[0][r], A[1][r], A[2][r]]);
+  const rot = m => [0,1,2].map(r => [m[r], m[r+4], m[r+8]]), at = m => [m[12], m[13], m[14]], smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  const turn = (a, w) => { const [x, y, z] = a, C = Math.cos(w), S = Math.sin(w), t = 1 - C; return [[t*x*x+C, t*x*y-S*z, t*x*z+S*y], [t*x*y+S*z, t*y*y+C, t*y*z-S*x], [t*x*z-S*y, t*y*z+S*x, t*z*z+C]]; };
+  const spin = v => { const w = len(v); return w < 1e-9 ? ID : turn(mul(v, 1 / w), w); };
+  const mixRot = (A, B, t) => { if (t <= 0) return A; if (t >= 1) return B; const D = mm(tr(A), B), c = Math.max(-1, Math.min(1, (D[0][0]+D[1][1]+D[2][2]-1)/2)), w = Math.acos(c); if (w < 1e-6) return A; return mm(A, turn(unit([D[2][1]-D[1][2], D[0][2]-D[2][0], D[1][0]-D[0][1]], [1,0,0]), w * t)); };
+
+  /* Legs: every chain from the body down to something that stands on the ground at rest. */
+  function legs(scene) {
+    const by = {}, kids = {}, rest = scene.rest(), P = id => at(rest[id]); scene.bones.forEach(b => { by[b.id] = b; (kids[b.parent] = kids[b.parent] || []).push(b.id); });
+    const under = id => [id, ...(kids[id] || []).flatMap(under)], low = {}, solid = scene.parts.filter(p => p.bone && !p.skinned && !p.free);
+    for (const p of solid) { const m = rest[p.bone]; for (let i = 0; i < p.pos.length; i += 3) { const v = add(mv(rot(m), [p.pos[i], p.pos[i+1], p.pos[i+2]]), at(m)); if (!low[p.bone] || v[1] < low[p.bone][1]) low[p.bone] = v; } }
+    const ys = scene.bones.map(b => P(b.id)[1]), size = Math.max(0.05, Math.max(...ys)), out = [];
+    for (const b of scene.bones) { if (FINE.test(b.id) || Feel.isLoose(b) || !low[b.id] || (kids[b.id] || []).some(k => !FINE.test(k) && low[k] && !Feel.isLoose(by[k]))) continue;
+      const all = under(b.id), floor = Math.min(...all.map(i => low[i] ? low[i][1] : Infinity)); if (floor > size * 0.07) continue;
+      const chain = [b.id]; let t = by[b.id].parent; while (by[t] && (kids[t] || []).filter(k => under(k).some(i => low[i]) && !FINE.test(k) && !Feel.isLoose(by[k])).length < 2 && by[by[t].parent]) { chain.unshift(t); t = by[t].parent; }
+      if (chain.length < 2 || !by[t] || /weapon|offhand|hand_[LR]$/i.test(chain[0]) || P(chain[0])[1] - floor < size * 0.15) continue;
+      // A joint far above the ground ends in a spike: its tip stands, and it may tilt. A real foot stays flat.
+      const flat = P(b.id)[1] - floor < (P(chain[0])[1] - floor) * 0.3 && chain.length > 2, tip = flat ? [0,0,0] : sub(low[b.id], P(b.id));
+      const js = chain.map(P), end = add(js.at(-1), tip), pts = flat ? js : js.concat([end]), segs = pts.slice(1).map((q, i) => sub(q, pts[i]));
+      const line = unit(sub(end, js[0]), [0,-1,0]), side = [line[1] ? -line[1] : 1, 0, 0]; let n = [0,0,0]; segs.slice(1).forEach((s, i) => { const c = cross(segs[i], s); if (dot(c, n) < 0) n = sub(n, c); else n = add(n, c); });
+      const plane = len(n) > 0.02 * len(segs[0]) * len(segs.at(-1)) ? unit(n) : [1,0,0];
+      out.push({ body: t, chain, flat, tip, segs, plane, bent: segs.slice(1).map((s, i) => Math.atan2(dot(cross(segs[i], s), plane), dot(segs[i], s))), spot: [end[0], end[1] - floor, end[2]], floor, reach: segs.reduce((s, v) => s + len(v), 0), below: under(b.id).slice(1), restAt: js, side }); }
+    return out; }
+
+  // Joint angles that put the end of a leg on a point. Starts from the last frame, so the leg never flips.
+  function solve(leg, hip, R0, goal, last) {
+    const J = leg.segs.length - 1, n = 3 + J, q = last ? last.slice() : [0,0,0, ...leg.bent.map(b => Math.abs(b) < 0.05 ? 0.15 : 0)];
+    const fk = q => { const Rs = [mm(R0, spin(q.slice(0, 3)))], o = [hip]; for (let i = 0; i < leg.segs.length; i++) { if (i) Rs.push(mm(Rs[i-1], turn(leg.plane, q[2+i]))); o.push(add(o[i], mv(Rs[i], leg.segs[i]))); } return { Rs, o }; };
+    for (let it = 0; it < 34; it++) { const a = fk(q), e = sub(goal, a.o.at(-1)), JT = []; if (len(e) < 1e-5 && it > 18) break;
+      for (let k = 0; k < n; k++) { const d = q.slice(); d[k] += 1e-4; JT.push(mul(sub(fk(d).o.at(-1), a.o.at(-1)), 1e4)); }
+      // Pull back to the rest shape without moving the foot, then close the gap.
+      const pull = q.map((v, k) => -0.12 * Math.max(0, 1 - it / 18) * v * (k === 1 ? 3 : 1)), slide = [0,1,2].map(r => JT.reduce((s, c, k) => s + c[r] * pull[k], 0)), want = sub(e, slide), lam = 1e-6 * leg.reach * leg.reach;
+      const A = [0,1,2].map(r => [0,1,2].map(c => JT.reduce((s, v) => s + v[r] * v[c], 0) + (r === c ? lam + 1e-9 : 0))), det = dot(A[0], cross(A[1], A[2])), x = [dot(want, cross(A[1], A[2])) / det, dot(A[0], cross(want, A[2])) / det, dot(A[0], cross(A[1], want)) / det];
+      for (let k = 0; k < n; k++) q[k] += Math.max(-0.35, Math.min(0.35, pull[k] + dot(JT[k], x)));
+      for (let i = 0; i < J; i++) { const b = leg.bent[i], way = Math.abs(b) < 0.05 ? 1 : Math.sign(b), w = Math.max(0.01, Math.min(2.6, (b + q[3+i]) * way)); q[3+i] = w * way - b; } }
+    return { q, ...fk(q) }; }
+
+  function plant(scene) {
+    const F = scene.totalFrames, out = JSON.parse(JSON.stringify(scene.keyframes)), by = {}, all = legs(scene), notes = []; scene.bones.forEach(b => by[b.id] = b); if (!all.length) return { keyframes: out, moved: [], legs: 0, notes };
+    const rest = scene.rest(), poses = [], worlds = []; for (let f = 0; f <= F; f++) { poses.push(scene.pose(f)); worlds.push(scene.world(f)); }
+    const euler = Feel.euler, moved = new Set(), bodies = {}; for (const l of all) { let t = l.body, top = t; while (by[top].parent && by[by[top].parent].parent) top = by[top].parent; (bodies[top] = bodies[top] || []).push(l); }
+    for (const [top, set] of Object.entries(bodies)) { const R = Math.max(...set.map(l => l.reach)), pad = Math.max(2, Math.round(scene.fps * 0.2));
+      for (const l of set) { // how high the clip lifts this leg by its own joints, whatever the body does
+        const up = poses.map((_, f) => { let M = ID, p = l.restAt[0]; l.chain.forEach((id, i) => { const w = worlds[f], par = by[id].parent; M = mm(M, mm(tr(rot(w[par])), rot(w[id]))); if (l.segs[i]) p = add(p, mv(M, l.segs[i])); }); return p[1] - (l.restAt[0][1] + l.segs.reduce((s, v) => s + v[1], 0)); });
+        const on = up.map(u => u > l.reach * 0.08); l.w = up.map((_, f) => { let best = 0; for (let g = Math.max(0, f - pad); g <= Math.min(F, f + pad); g++) if (on[g]) best = Math.max(best, 1 - Math.abs(g - f) / (pad + 1)); return best; });
+        l.aim = (f, d) => { let p = add(at(worlds[f][l.chain.at(-1)]), d); if (!l.flat) p = add(p, mv(rot(worlds[f][l.chain.at(-1)]), l.tip)); const t = l.w[f], go = smooth((t - 0.3) / 0.7), rise = smooth(t / 0.5), x = (p[0]-l.spot[0]) * go, z = (p[2]-l.spot[2]) * go;
+          return [l.spot[0] + x, l.spot[1] + Math.max(Math.max(p[1] - l.spot[1], up[f] * 0.9, 0) * rise, Math.min(Math.hypot(x, z) * 0.6, l.reach * 0.15)), l.spot[2] + z]; }; // up first, then across
+        l.goal = worlds.map((_, f) => l.aim(f, [0,0,0])); }
+      // The body: first inside the reach of the standing legs, then over the feet.
+      const hipAt = (l, f) => at(worlds[f][l.chain[0]]), own = scene.parts.filter(p => { for (let b = by[p.bone]; b; b = by[b.parent]) if (b.id === top) return true; return false; }), H = Math.max(...own.flatMap(p => [at(rest[p.bone])[1]]), 0.1);
+      const base = set.flatMap(l => { const z = own.filter(p => l.chain.at(-1) === p.bone || l.below.includes(p.bone)).flatMap(p => { const m = rest[p.bone], a = []; for (let i = 0; i < p.pos.length; i += 3) { const v = add(mv(rot(m), [p.pos[i], p.pos[i+1], p.pos[i+2]]), at(m)); if (v[1] < l.floor + H * 0.03) a.push(v[2]); } return a; }); return [{ l, lo: Math.min(...z), hi: Math.max(...z) }]; });
+      const pullIn = (d, f) => { let most = 0; for (const l of set) { if (l.w[f] > 0.4) continue; const v = sub(l.goal[f], add(hipAt(l, f), d)), x = len(v) - l.reach * 0.985; if (x > 0) { most = Math.max(most, x); d = add(d, [0, v[1] / len(v) * x * 0.8, v[2] / len(v) * x * 0.5]); } } return [d, most]; };
+      let shift = worlds.map((w, f) => { let d = [0,0,0]; const st = Real.stance(own, w, H);
+        for (let it = 0; it < 30; it++) { let most = 0; const stand = base.filter(b => b.l.w[f] < 0.4); if (stand.length && it < 12) { const lo = Math.min(...stand.map(b => b.lo)), hi = Math.max(...stand.map(b => b.hi)), in_ = Math.min((hi - lo) * 0.2, H * 0.04), z = st.com[2] + d[2], off = z < lo + in_ ? lo + in_ - z : z > hi - in_ ? hi - in_ - z : 0; d[2] += off * 0.7; }
+          [d, most] = pullIn(d, f); if (!most && it > 11) break; } return d; });
+      const soft = Math.max(1, Math.round(scene.fps * 0.06)); for (let run = 0; run < 2; run++) shift = shift.map((_, f) => { let s = [0,0,0], n = 0; for (let g = -soft; g <= soft; g++) { const h = Math.max(0, Math.min(F, f + g)), k = soft + 1 - Math.abs(g); s = add(s, mul(shift[h], k)); n += k; } return mul(s, 1 / n); }).map((d, f) => { for (let it = 0, m = 1; it < 20 && m > 1e-4; it++) [d, m] = pullIn(d, f); return d; });
+      if (shift.some(s => len(s) > 1e-4)) { const PR = f => by[top].parent ? tr(rot(worlds[f][by[top].parent])) : ID; for (const k of Object.keys(out)) delete out[k][top];
+        for (let f = 0; f <= F; f++) { const d = mv(PR(f), [0, shift[f][1], shift[f][2]]), p = poses[f][top]; (out[f] = out[f] || {})[top] = { rx: p.rx, ry: p.ry, rz: p.rz, ty: +(p.ty + d[1]).toFixed(5), tz: +(p.tz + d[2]).toFixed(5) }; } moved.add(top); }
+      for (const l of set) l.goal = l.goal.map((_, f) => l.aim(f, shift[f])); // a lifted leg travels with the body
+      for (const l of set) { let q = null; const was = {}, tail = l.chain.at(-1); let miss = 0, when = 0; for (const id of l.chain.concat(l.below)) { for (const k of Object.keys(out)) delete out[k][id]; moved.add(id); }
+        const write = (f, id, M, src) => { const e = euler(M, was[id]); was[id] = e; (out[f] = out[f] || {})[id] = { rx: +e[0].toFixed(3) || 0, ry: +e[1].toFixed(3) || 0, rz: +e[2].toFixed(3) || 0, ty: 0, tz: 0 }; };
+        for (let run = 0; run < 2; run++) for (let f = 0; f <= F; f++) { const w = worlds[f], R0 = rot(w[by[l.chain[0]].parent]), s = solve(l, add(hipAt(l, f), shift[f]), R0, l.goal[f], q); q = s.q; if (!run) { if (f) continue; f = F; continue; }
+          const d = len(sub(s.o.at(-1), l.goal[f])); if (l.w[f] < 0.05 && d > miss) { miss = d; when = f; }
+          s.Rs.forEach((M, i) => write(f, l.chain[i], mm(tr(i ? s.Rs[i-1] : R0), M))); if (l.flat) write(f, tail, mm(tr(s.Rs.at(-1)), mixRot(ID, rot(w[tail]), smooth(l.w[f]) * 0.6)));
+          for (const id of l.below) write(f, id, mixRot(ID, mm(tr(rot(w[by[id].parent])), rot(w[id])), smooth(l.w[f]))); }
+        if (miss > 0.01) notes.push(`${tail} cannot reach its spot at F${when} (${(miss * 100).toFixed(1)} cm). Bring the body closer, or lift that leg to take a step.`); } }
+    // A joint that never moves needs two keys, not one on every frame.
+    for (const id of moved) { const first = JSON.stringify(out[0]?.[id]); if (first && Object.keys(out).every(k => !out[k][id] || JSON.stringify(out[k][id]) === first)) for (const k of Object.keys(out)) if (+k && +k !== F) delete out[k][id]; }
+    for (const k of Object.keys(out)) if (!Object.keys(out[k]).length) delete out[k];
+    return { keyframes: out, moved: [...moved], legs: all.length, notes };
+  }
+  return { legs, solve, plant };
+})();
+if (typeof module !== 'undefined') module.exports = GDKLegPlant;
 /* Scene checks for Creator Studio: loose parts, clipping, joints, motion, contact and cues.
    Pure geometry on any rig or prop; nothing here is tuned to one character.
    scene = { fps, totalFrames, interp, bones, events, keyframes, parts, audioCues, vfx, hasCustomAudio,
@@ -9997,6 +10110,8 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
+    legs: () => GDKLegPlant.legs(feelScene()),
+    plant: () => plantFeet(),
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
     glb: () => buildBinaryGlbArrayBuffer(),
@@ -10072,12 +10187,20 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     STATE.keyframes = GDKMotionFeel.unbake(STATE.bones, STATE.keyframes); const before = STATE.keyframes, d = GDKMotionFeel.drag(feelScene(), amount); if (!d.moved.length) return [];
     GDKMotionFeel.remember(STATE.bones, before, d.keyframes, d.moved); STATE.keyframes = d.keyframes; return d.moved;
   }
+  // Feet: any number of legs (maths in tools/studio_ui/leg_plant.js). Solved on the clip without hit-stop, which then holds feet and body alike.
+  function plantFeet() {
+    const e = STATE.events, hold = e.hitStop; e.hitStop = 0; let r;
+    try { STATE.keyframes = GDKMotionFeel.unbake(STATE.bones, STATE.keyframes, 'plantBase'); STATE.ikFootL = STATE.ikFootR = false; const before = STATE.keyframes; r = GDKLegPlant.plant(feelScene()); GDKMotionFeel.remember(STATE.bones, before, r.keyframes, r.moved, 'plantBase'); STATE.keyframes = r.keyframes; }
+    finally { e.hitStop = hold; } return r;
+  }
   function applyBlend(frame, frames) { snapshotUndo(); const r = GDKMotionFeel.blend(feelScene(), frame, frames); if (r.moved.length) STATE.keyframes = r.keyframes; syncAllUI(); return r; }
   document.getElementById('feelLead').addEventListener('input', e => { document.getElementById('valFeelLead').textContent = Number(e.target.value).toFixed(2) + 's'; });
   document.getElementById('feelDrag').addEventListener('input', e => { document.getElementById('valFeelDrag').textContent = Math.round(e.target.value * 100) + '%'; });
   document.getElementById('chkBoneLoose').addEventListener('change', e => { const b = STATE.bones.find(x => x.id === STATE.selBoneId); if (b) { snapshotUndo(); b.loose = e.target.checked; } });
   document.getElementById('btnFeelApply').addEventListener('click', () => { const r = applyFeel(Number(document.getElementById('feelLead').value), Number(document.getElementById('feelDrag').value));
     document.getElementById('feelReadout').textContent = `${r.led.length} joint(s) now lead, ${r.dragged.length} loose bone(s) now swing. ${feelOrder()}. Undo takes it back.`; });
+  document.getElementById('btnPlantFeet').addEventListener('click', () => { const read = document.getElementById('feelReadout'); if (STATE.events.inPlace) { read.textContent = 'This clip runs on the spot, so its feet must slide. Untick On the spot first.'; return; }
+    snapshotUndo(); const r = plantFeet(); syncAllUI(); read.textContent = r.legs ? `${r.legs} leg(s) now stand still while they carry weight. ${r.notes.join(' ') || 'Every foot reaches its spot.'}` : 'No legs found. A leg needs at least two bones and a part that touches the ground.'; });
   document.getElementById('btnFeelBlend').addEventListener('click', () => { const r = applyBlend(STATE.curFrame, Number(document.getElementById('feelBlend').value) || 8);
     document.getElementById('feelReadout').textContent = r.moved.length ? `Blended ${r.moved.length} bone(s) from F${Math.round(STATE.curFrame)}. The largest jump was ${r.jump.toFixed(0)}°.` : 'There is no jump at this frame. Go to the first frame of the next move.'; });
 
@@ -15693,7 +15816,7 @@ if (typeof document !== "undefined" && document.querySelectorAll) {
 
 </script>
 </div></main></div>
-<script>window.CREATOR_TABS={"creator:model": {"point": "Build the character, prop or scene from parts, say what each is made of, and attach it to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."}, "studio:model": {"point": "Look at the scene part by part, resize or nudge one part, and send the change back.", "limit": "Shows plain colours, not painted textures."}, "creator:scan": {"point": "Turn a picture or video into a mesh, texture or rough motion.", "limit": "Video gives an estimated pose. Review it before use."}, "studio:exchange": {"point": "Find free assets, check their licence and keep a record of every source.", "limit": "Opens source pages. It does not download for you."}, "studio:designer": {"point": "Lay out menus, HUD and inventory screens.", "limit": "Layout only. Buttons are wired up in the game engine."}, "creator:export": {"point": "Check the whole scene for loose parts, clipping, joint and motion faults, then export it.", "limit": "Finds mechanical faults. It cannot judge style, weight or appeal."}, "creator:rig": {"point": "Pose bones, set keys, then add momentum, drag on loose parts and blends with Weight & Flow.", "limit": "Joint limits are checked in Validate & Export, not enforced while posing."}, "studio:anim": {"point": "Step through the scene's motion, see speed and contact, and retime the hit and sound.", "limit": "Side view by bone. Change poses in Skeleton Rig."}, "studio:motion": {"point": "Load tracked motion, repair bad joints and foot contact, and export it.", "limit": "Does not track video itself. Use the command shown or Image & Capture."}, "creator:vfx": {"point": "Tie trails, sparks, dust and shockwaves to a bone and a frame range.", "limit": "Preview effects. Rebuild them in the engine's own effect system."}, "studio:lighting": {"point": "Test key light, fill and outline on the current scene.", "limit": "No cast shadows and no textures. The values are a guide for the engine."}, "creator:paint": {"point": "Paint colour, normal and roughness textures and bake sprite strips.", "limit": "Small tiling textures in four slots."}, "studio:sprite": {"point": "Check the baked sprite or a loaded image: silhouette, outline and palette.", "limit": "Checks only. Bake or paint in Texture Painter."}, "creator:audio": {"point": "Make or load a sound and tie it to a bone and a frame.", "limit": "Built-in sounds are synthetic. Prefer real recordings for a final."}, "studio:audio": {"point": "Hear every cue mixed in time, from a distance and on repeat, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."}, "studio:level": {"point": "Place actors, check spacing and camera view, and save the layout.", "limit": "Top-down plan only. It does not know walls or walkable ground."}, "studio:narrative": {"point": "Write branching scenes and test that every ending can be reached.", "limit": "Text and choices only."}};window.CREATOR_WORDS=[{"word": "Silhouette", "means": "The outline alone. If you can't tell who it is or what they do in black, details won't save it.", "where": "Scene Builder, view: Silhouette", "tabs": ["creator:model", "studio:model", "studio:lighting", "studio:sprite"]}, {"word": "Proportion", "means": "How long each limb is compared with body height.", "where": "Validate & Export: arm_proportion note", "tabs": ["creator:model", "studio:model"]}, {"word": "Topology", "means": "How the triangles are laid out. Joints need rings of them to bend cleanly.", "where": "Scene Builder, view: Wireframe", "tabs": ["creator:model", "studio:model"]}, {"word": "Normals", "means": "Which way each surface faces. Flipped ones look black or see-through.", "where": "View: Normals; check: mesh_faces", "tabs": ["creator:model", "studio:model"]}, {"word": "Closed mesh", "means": "A surface with no holes, so it has an inside and a weight.", "where": "Check: mesh_open", "tabs": ["creator:model", "studio:model"]}, {"word": "UV map", "means": "The model's surface laid flat so a picture can be painted on it.", "where": "View: UV Checker; check: uv_stretch", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "Texel density", "means": "How many texture pixels cover one metre. Keep it equal across parts.", "where": "View: UV Checker, squares the same size", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "PBR", "means": "Colour, roughness and metal settings that react to light like real surfaces.", "where": "Scene Builder, Material", "tabs": ["creator:model", "studio:model", "creator:paint", "studio:lighting"]}, {"word": "Clipping", "means": "Two parts cutting through each other.", "where": "Check: clipping", "tabs": ["creator:model", "studio:model", "creator:export"]}, {"word": "Pivot", "means": "The point a part turns around. A wrong one makes joints and lids swing oddly.", "where": "Scene Builder: bone it is attached to", "tabs": ["creator:model", "studio:model", "creator:rig"]}, {"word": "Mass", "means": "How much a thing weighs: size times material. It decides how fast it can start and stop.", "where": "Scene Builder, Made of; check: weightless", "tabs": ["creator:model", "studio:model", "creator:rig", "creator:export"]}, {"word": "Made of", "means": "One material that weight, swing, impact sound and metal look all share.", "where": "Scene Builder, Material; checks: look_mismatch, sound_mismatch", "tabs": ["creator:model", "studio:model", "creator:audio", "studio:audio", "creator:export"]}, {"word": "Rig", "means": "The skeleton inside a model that moves it.", "where": "Skeleton Rig", "tabs": ["creator:rig"]}, {"word": "Skinning", "means": "Tying a surface to bones so it bends.", "where": "View: Skin Weights", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Weight painting", "means": "Setting how strongly each bone pulls each point of the surface.", "where": "View: Skin Weights", "tabs": ["creator:rig"]}, {"word": "FK", "means": "Forward kinematics. You turn shoulder, elbow, then hand, one after another.", "where": "Skeleton Rig sliders", "tabs": ["creator:rig"]}, {"word": "IK", "means": "Inverse kinematics. You place the foot and the knee solves itself.", "where": "Skeleton Rig: Pin foot", "tabs": ["creator:rig"]}, {"word": "Joint limit", "means": "How far a real joint can go. Elbows and knees bend one way.", "where": "Checks: joint_backward, joint_sideways, joint_overfold", "tabs": ["creator:rig", "creator:export"]}, {"word": "Socket", "means": "The spot on a hand or body where a held thing is attached.", "where": "Scene Builder: attach to bone", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Key pose", "means": "One of the few poses that tell the action: wind-up, hit, recovery.", "where": "Skeleton Rig timeline", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Anticipation", "means": "The move the other way before the action, so players see it coming.", "where": "Skeleton Rig, phases", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Contact", "means": "The frame a hit lands or a foot touches down.", "where": "Combat Timing: Active Hitbox", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Follow-through", "means": "What keeps moving after the main action stops.", "where": "Weight & Flow; check: no_settle", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Overlap", "means": "Parts of the body start and stop at different times.", "where": "Weight & Flow; check: no_momentum", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Momentum", "means": "Speed that is passed on. Hips start, then shoulder, arm, hand and weapon.", "where": "Weight & Flow: Body leads; check: no_momentum", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Inertia", "means": "A thing wants to keep doing what it was doing, so cloth, hair and heavy objects lag.", "where": "Weight & Flow: Loose drag; check: no_inertia", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Blending", "means": "Running one move into the next without a jump.", "where": "Weight & Flow: Blend here; check: no_blend", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Easing", "means": "Speeding up and slowing down instead of moving at one speed.", "where": "Curves view: slope of the line", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Curves", "means": "Lines that show how a bone turns over time. Kinks are jerks, flat parts are stops.", "where": "Skeleton Rig timeline: Curves", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Arc", "means": "The curved path a hand or foot makes. Straight paths look like a machine.", "where": "Overlays: Trail of Selected Bone", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Spacing", "means": "How far something moves each frame. Wide gaps are fast.", "where": "Overlays: Trail of Selected Bone, dots", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Centre of mass", "means": "The point where all the weight balances.", "where": "Overlays: Balance Point; check: off_balance", "tabs": ["creator:rig", "creator:export"]}, {"word": "Foot sliding", "means": "A planted foot that skates.", "where": "Checks: foot_slides, pinned_foot_slides", "tabs": ["creator:rig", "studio:motion", "creator:export"]}, {"word": "Gravity", "means": "Free things fall 9.8 metres per second faster every second.", "where": "Checks: wrong_fall, hangs_in_air", "tabs": ["creator:rig", "creator:export"]}, {"word": "Loop", "means": "A clip whose end runs into its start, in pose and in speed.", "where": "Combat Timing: Loops; check: loop_jump", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Root motion", "means": "The clip itself moves the character, instead of the game sliding it along.", "where": "Keep steps in the clip; untick On the spot", "tabs": ["creator:rig", "creator:export"]}, {"word": "In-place", "means": "A walk made on the spot. The game moves the character.", "where": "Combat Timing: On the spot", "tabs": ["creator:rig"]}, {"word": "Retargeting", "means": "Putting one skeleton's motion on another.", "where": "Motion Capture; finish in Unreal", "tabs": ["studio:motion"]}, {"word": "Motion capture cleanup", "means": "Fixing shakes, swapped joints and sliding feet in tracked motion.", "where": "Motion Capture: repair", "tabs": ["studio:motion"]}, {"word": "Hitbox", "means": "The invisible shape that deals the hit.", "where": "Overlays: Active Hitbox Volume", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Hit-stop", "means": "A short freeze on contact that sells the force.", "where": "Combat Timing: Hit-Stop", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Cancel window", "means": "When a player may start the next move.", "where": "Combat Timing: Cancel", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Emitter", "means": "The thing that spawns sparks, dust or smoke.", "where": "Effects", "tabs": ["creator:vfx"]}, {"word": "Lifetime", "means": "How long each spark lives.", "where": "Effects; fine control in Unreal Niagara", "tabs": ["creator:vfx"]}, {"word": "Overdraw", "means": "See-through layers stacked on one pixel. It slows any engine.", "where": "Check: effects_heavy", "tabs": ["creator:vfx"]}, {"word": "Key, fill and rim light", "means": "Main light, soft light for the shadows, and edge light to lift a figure off the background.", "where": "Lighting", "tabs": ["studio:lighting"]}, {"word": "Value", "means": "How light or dark something is. It guides the eye before colour does.", "where": "Lighting and Silhouette view", "tabs": ["studio:lighting", "studio:sprite"]}, {"word": "Palette", "means": "The small set of colours everything shares.", "where": "Sprite & Palette", "tabs": ["studio:sprite", "creator:paint"]}, {"word": "Baking", "means": "Saving detail or motion into a simpler form, such as a texture or sprite strip.", "where": "Texture Painter: Bake Strip", "tabs": ["creator:paint", "studio:sprite"]}, {"word": "Normal map", "means": "A picture that fakes small bumps with light.", "where": "Texture Painter: normal slot", "tabs": ["creator:paint"]}, {"word": "Transient", "means": "The sharp start of a sound that tells you something hit.", "where": "Audio Mixer: onset time", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ring", "means": "How long a sound keeps going. Bronze rings, wool and wood do not.", "where": "Cue sound: Material of the part; check: sound_mismatch", "tabs": ["creator:audio", "studio:audio", "creator:export"]}, {"word": "Layering", "means": "Building one sound from a low body, a texture and a sharp start.", "where": "SFX Builder", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Loudness (LUFS)", "means": "How loud a sound feels overall, not only at its peak.", "where": "Audio Mixer", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ducking", "means": "Turning other sounds down so the important one is heard.", "where": "Audio Mixer: crowded warning; set up in Unreal", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Attenuation", "means": "Sounds get quieter and duller with distance.", "where": "Audio Mixer: Hear from", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Variation", "means": "Small changes in pitch and level, so a repeated sound doesn't feel like a machine.", "where": "Audio Mixer: Repeat test", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Blockout", "means": "A rough level from plain shapes, to test distance and flow before art.", "where": "Level & Arena", "tabs": ["studio:level"]}, {"word": "Readability", "means": "A player can tell at a glance what matters and what will hurt.", "where": "Level & Arena camera; Silhouette view", "tabs": ["studio:level", "studio:lighting", "creator:vfx", "studio:sprite"]}, {"word": "LOD", "means": "Simpler versions of a model for when it is far away.", "where": "Made in Unreal or Blender", "tabs": ["creator:export"]}, {"word": "Draw call", "means": "One order to the graphics card. Fewer materials mean fewer orders.", "where": "Unreal; keep material count low here", "tabs": ["creator:export"]}, {"word": "Collision", "means": "The simple shape the game uses for bumping and standing.", "where": "Made in Unreal", "tabs": ["creator:export", "studio:level"]}, {"word": "Licence", "means": "What you may do with someone else's asset.", "where": "Asset Exchange", "tabs": ["studio:exchange"]}, {"word": "Safe area", "means": "The part of the screen no TV or phone cuts off.", "where": "GUI Designer", "tabs": ["studio:designer"]}, {"word": "State", "means": "What the story remembers about the player's choices.", "where": "Narrative Studio", "tabs": ["studio:narrative"]}, {"word": "Reference", "means": "Real footage, photos or measurements you compare the work with.", "where": "Image & Capture", "tabs": ["creator:scan"]}];
+<script>window.CREATOR_TABS={"creator:model": {"point": "Build the character, prop or scene from parts, say what each is made of, and attach it to a bone.", "limit": "One solid part per bone looks like a doll. Use one skinned mesh for arms, legs and cloth."}, "studio:model": {"point": "Look at the scene part by part, resize or nudge one part, and send the change back.", "limit": "Shows plain colours, not painted textures."}, "creator:scan": {"point": "Turn a picture or video into a mesh, texture or rough motion.", "limit": "Video gives an estimated pose. Review it before use."}, "studio:exchange": {"point": "Find free assets, check their licence and keep a record of every source.", "limit": "Opens source pages. It does not download for you."}, "studio:designer": {"point": "Lay out menus, HUD and inventory screens.", "limit": "Layout only. Buttons are wired up in the game engine."}, "creator:export": {"point": "Check the whole scene for loose parts, clipping, joint and motion faults, then export it.", "limit": "Finds mechanical faults. It cannot judge style, weight or appeal."}, "creator:rig": {"point": "Pose bones, set keys, then add momentum, drag on loose parts and blends with Weight & Flow.", "limit": "Joint limits are checked in Validate & Export, not enforced while posing."}, "studio:anim": {"point": "Step through the scene's motion, see speed and contact, and retime the hit and sound.", "limit": "Side view by bone. Change poses in Skeleton Rig."}, "studio:motion": {"point": "Load tracked motion, repair bad joints and foot contact, and export it.", "limit": "Does not track video itself. Use the command shown or Image & Capture."}, "creator:vfx": {"point": "Tie trails, sparks, dust and shockwaves to a bone and a frame range.", "limit": "Preview effects. Rebuild them in the engine's own effect system."}, "studio:lighting": {"point": "Test key light, fill and outline on the current scene.", "limit": "No cast shadows and no textures. The values are a guide for the engine."}, "creator:paint": {"point": "Paint colour, normal and roughness textures and bake sprite strips.", "limit": "Small tiling textures in four slots."}, "studio:sprite": {"point": "Check the baked sprite or a loaded image: silhouette, outline and palette.", "limit": "Checks only. Bake or paint in Texture Painter."}, "creator:audio": {"point": "Make or load a sound and tie it to a bone and a frame.", "limit": "Built-in sounds are synthetic. Prefer real recordings for a final."}, "studio:audio": {"point": "Hear every cue mixed in time, from a distance and on repeat, and see overlapping sounds.", "limit": "Loudness is an estimate. Trust your ears and the engine meter."}, "studio:level": {"point": "Place actors, check spacing and camera view, and save the layout.", "limit": "Top-down plan only. It does not know walls or walkable ground."}, "studio:narrative": {"point": "Write branching scenes and test that every ending can be reached.", "limit": "Text and choices only."}};window.CREATOR_WORDS=[{"word": "Silhouette", "means": "The outline alone. If you can't tell who it is or what they do in black, details won't save it.", "where": "Scene Builder, view: Silhouette", "tabs": ["creator:model", "studio:model", "studio:lighting", "studio:sprite"]}, {"word": "Proportion", "means": "How long each limb is compared with body height.", "where": "Validate & Export: arm_proportion note", "tabs": ["creator:model", "studio:model"]}, {"word": "Topology", "means": "How the triangles are laid out. Joints need rings of them to bend cleanly.", "where": "Scene Builder, view: Wireframe", "tabs": ["creator:model", "studio:model"]}, {"word": "Normals", "means": "Which way each surface faces. Flipped ones look black or see-through.", "where": "View: Normals; check: mesh_faces", "tabs": ["creator:model", "studio:model"]}, {"word": "Closed mesh", "means": "A surface with no holes, so it has an inside and a weight.", "where": "Check: mesh_open", "tabs": ["creator:model", "studio:model"]}, {"word": "UV map", "means": "The model's surface laid flat so a picture can be painted on it.", "where": "View: UV Checker; check: uv_stretch", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "Texel density", "means": "How many texture pixels cover one metre. Keep it equal across parts.", "where": "View: UV Checker, squares the same size", "tabs": ["creator:model", "studio:model", "creator:paint"]}, {"word": "PBR", "means": "Colour, roughness and metal settings that react to light like real surfaces.", "where": "Scene Builder, Material", "tabs": ["creator:model", "studio:model", "creator:paint", "studio:lighting"]}, {"word": "Clipping", "means": "Two parts cutting through each other.", "where": "Check: clipping", "tabs": ["creator:model", "studio:model", "creator:export"]}, {"word": "Pivot", "means": "The point a part turns around. A wrong one makes joints and lids swing oddly.", "where": "Scene Builder: bone it is attached to", "tabs": ["creator:model", "studio:model", "creator:rig"]}, {"word": "Mass", "means": "How much a thing weighs: size times material. It decides how fast it can start and stop.", "where": "Scene Builder, Made of; check: weightless", "tabs": ["creator:model", "studio:model", "creator:rig", "creator:export"]}, {"word": "Made of", "means": "One material that weight, swing, impact sound and metal look all share.", "where": "Scene Builder, Material; checks: look_mismatch, sound_mismatch", "tabs": ["creator:model", "studio:model", "creator:audio", "studio:audio", "creator:export"]}, {"word": "Rig", "means": "The skeleton inside a model that moves it.", "where": "Skeleton Rig", "tabs": ["creator:rig"]}, {"word": "Skinning", "means": "Tying a surface to bones so it bends.", "where": "View: Skin Weights", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Weight painting", "means": "Setting how strongly each bone pulls each point of the surface.", "where": "View: Skin Weights", "tabs": ["creator:rig"]}, {"word": "FK", "means": "Forward kinematics. You turn shoulder, elbow, then hand, one after another.", "where": "Skeleton Rig sliders", "tabs": ["creator:rig"]}, {"word": "IK", "means": "Inverse kinematics. You place the foot and the knee solves itself.", "where": "Skeleton Rig: Pin foot", "tabs": ["creator:rig"]}, {"word": "Joint limit", "means": "How far a real joint can go. Elbows and knees bend one way.", "where": "Checks: joint_backward, joint_sideways, joint_overfold", "tabs": ["creator:rig", "creator:export"]}, {"word": "Socket", "means": "The spot on a hand or body where a held thing is attached.", "where": "Scene Builder: attach to bone", "tabs": ["creator:rig", "creator:model", "studio:model"]}, {"word": "Key pose", "means": "One of the few poses that tell the action: wind-up, hit, recovery.", "where": "Skeleton Rig timeline", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Anticipation", "means": "The move the other way before the action, so players see it coming.", "where": "Skeleton Rig, phases", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Contact", "means": "The frame a hit lands or a foot touches down.", "where": "Combat Timing: Active Hitbox", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Follow-through", "means": "What keeps moving after the main action stops.", "where": "Weight & Flow; check: no_settle", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Overlap", "means": "Parts of the body start and stop at different times.", "where": "Weight & Flow; check: no_momentum", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Momentum", "means": "Speed that is passed on. Hips start, then shoulder, arm, hand and weapon.", "where": "Weight & Flow: Body leads; check: no_momentum", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Inertia", "means": "A thing wants to keep doing what it was doing, so cloth, hair and heavy objects lag.", "where": "Weight & Flow: Loose drag; check: no_inertia", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Blending", "means": "Running one move into the next without a jump.", "where": "Weight & Flow: Blend here; check: no_blend", "tabs": ["creator:rig", "studio:anim", "creator:export"]}, {"word": "Easing", "means": "Speeding up and slowing down instead of moving at one speed.", "where": "Curves view: slope of the line", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Curves", "means": "Lines that show how a bone turns over time. Kinks are jerks, flat parts are stops.", "where": "Skeleton Rig timeline: Curves", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Arc", "means": "The curved path a hand or foot makes. Straight paths look like a machine.", "where": "Overlays: Trail of Selected Bone", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Spacing", "means": "How far something moves each frame. Wide gaps are fast.", "where": "Overlays: Trail of Selected Bone, dots", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Centre of mass", "means": "The point where all the weight balances.", "where": "Overlays: Balance Point; check: off_balance", "tabs": ["creator:rig", "creator:export"]}, {"word": "Foot sliding", "means": "A planted foot that skates.", "where": "Weight & Flow: Plant feet; checks: foot_slides, pinned_foot_slides", "tabs": ["creator:rig", "studio:motion", "creator:export"]}, {"word": "Gravity", "means": "Free things fall 9.8 metres per second faster every second.", "where": "Checks: wrong_fall, hangs_in_air", "tabs": ["creator:rig", "creator:export"]}, {"word": "Loop", "means": "A clip whose end runs into its start, in pose and in speed.", "where": "Combat Timing: Loops; check: loop_jump", "tabs": ["creator:rig", "studio:anim"]}, {"word": "Root motion", "means": "The clip itself moves the character, instead of the game sliding it along.", "where": "Keep steps in the clip; untick On the spot", "tabs": ["creator:rig", "creator:export"]}, {"word": "In-place", "means": "A walk made on the spot. The game moves the character.", "where": "Combat Timing: On the spot", "tabs": ["creator:rig"]}, {"word": "Retargeting", "means": "Putting one skeleton's motion on another.", "where": "Motion Capture; finish in Unreal", "tabs": ["studio:motion"]}, {"word": "Motion capture cleanup", "means": "Fixing shakes, swapped joints and sliding feet in tracked motion.", "where": "Motion Capture: repair", "tabs": ["studio:motion"]}, {"word": "Hitbox", "means": "The invisible shape that deals the hit.", "where": "Overlays: Active Hitbox Volume", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Hit-stop", "means": "A short freeze on contact that sells the force.", "where": "Combat Timing: Hit-Stop", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Cancel window", "means": "When a player may start the next move.", "where": "Combat Timing: Cancel", "tabs": ["studio:anim", "creator:rig"]}, {"word": "Emitter", "means": "The thing that spawns sparks, dust or smoke.", "where": "Effects", "tabs": ["creator:vfx"]}, {"word": "Lifetime", "means": "How long each spark lives.", "where": "Effects; fine control in Unreal Niagara", "tabs": ["creator:vfx"]}, {"word": "Overdraw", "means": "See-through layers stacked on one pixel. It slows any engine.", "where": "Check: effects_heavy", "tabs": ["creator:vfx"]}, {"word": "Key, fill and rim light", "means": "Main light, soft light for the shadows, and edge light to lift a figure off the background.", "where": "Lighting", "tabs": ["studio:lighting"]}, {"word": "Value", "means": "How light or dark something is. It guides the eye before colour does.", "where": "Lighting and Silhouette view", "tabs": ["studio:lighting", "studio:sprite"]}, {"word": "Palette", "means": "The small set of colours everything shares.", "where": "Sprite & Palette", "tabs": ["studio:sprite", "creator:paint"]}, {"word": "Baking", "means": "Saving detail or motion into a simpler form, such as a texture or sprite strip.", "where": "Texture Painter: Bake Strip", "tabs": ["creator:paint", "studio:sprite"]}, {"word": "Normal map", "means": "A picture that fakes small bumps with light.", "where": "Texture Painter: normal slot", "tabs": ["creator:paint"]}, {"word": "Transient", "means": "The sharp start of a sound that tells you something hit.", "where": "Audio Mixer: onset time", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ring", "means": "How long a sound keeps going. Bronze rings, wool and wood do not.", "where": "Cue sound: Material of the part; check: sound_mismatch", "tabs": ["creator:audio", "studio:audio", "creator:export"]}, {"word": "Layering", "means": "Building one sound from a low body, a texture and a sharp start.", "where": "SFX Builder", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Loudness (LUFS)", "means": "How loud a sound feels overall, not only at its peak.", "where": "Audio Mixer", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Ducking", "means": "Turning other sounds down so the important one is heard.", "where": "Audio Mixer: crowded warning; set up in Unreal", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Attenuation", "means": "Sounds get quieter and duller with distance.", "where": "Audio Mixer: Hear from", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Variation", "means": "Small changes in pitch and level, so a repeated sound doesn't feel like a machine.", "where": "Audio Mixer: Repeat test", "tabs": ["creator:audio", "studio:audio"]}, {"word": "Blockout", "means": "A rough level from plain shapes, to test distance and flow before art.", "where": "Level & Arena", "tabs": ["studio:level"]}, {"word": "Readability", "means": "A player can tell at a glance what matters and what will hurt.", "where": "Level & Arena camera; Silhouette view", "tabs": ["studio:level", "studio:lighting", "creator:vfx", "studio:sprite"]}, {"word": "LOD", "means": "Simpler versions of a model for when it is far away.", "where": "Made in Unreal or Blender", "tabs": ["creator:export"]}, {"word": "Draw call", "means": "One order to the graphics card. Fewer materials mean fewer orders.", "where": "Unreal; keep material count low here", "tabs": ["creator:export"]}, {"word": "Collision", "means": "The simple shape the game uses for bumping and standing.", "where": "Made in Unreal", "tabs": ["creator:export", "studio:level"]}, {"word": "Licence", "means": "What you may do with someone else's asset.", "where": "Asset Exchange", "tabs": ["studio:exchange"]}, {"word": "Safe area", "means": "The part of the screen no TV or phone cuts off.", "where": "GUI Designer", "tabs": ["studio:designer"]}, {"word": "State", "means": "What the story remembers about the player's choices.", "where": "Narrative Studio", "tabs": ["studio:narrative"]}, {"word": "Reference", "means": "Real footage, photos or measurements you compare the work with.", "where": "Image & Capture", "tabs": ["creator:scan"]}];
 /* Scene bridge: every Studio room works on the scene that is open in Scene Builder, or on a file loaded here. */
 (() => {
   'use strict';

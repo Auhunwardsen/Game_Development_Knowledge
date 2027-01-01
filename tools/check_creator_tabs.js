@@ -1,5 +1,5 @@
 /* Proves that each Creator Studio tab does its job, in a real browser (needs the playwright package).
-   Usage: node tools/check_creator_tabs.js [Creator_Studio.html] [--json] [--only=studio:level]
+   Usage: node tools/check_creator_tabs.js [Creator_Studio.html] [--json] [--only=studio:level] [--write-starters]
    Every tab in tools/studio_ui/tab_contract.json must have a test below, so a new tab cannot ship unchecked. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -43,6 +43,17 @@ const jobs = {
   'studio:narrative': async () => { document.getElementById('studio_narSample').click(); await wait(100); document.getElementById('studio_narAudit').click(); await wait(100); return /reach|ending|state/i.test(document.getElementById('studio_room-narrative').innerText) && document.querySelectorAll('#studio_room-narrative button').length > 15 ? '' : 'the story check gave no answer'; }
 };
 
+/* The command line uses the same starters as the page. This saves them, or says which saved copy is out of date. */
+const STARTERS = ['fighter', 'mage', 'wolf', 'drake', 'hexapod', 'boss', 'digitigrade_biped', 'unguligrade_biped', 'serpentine', 'centaur', 'mech_walker'];
+const starterFile = k => path.join(__dirname, 'studio_ui', 'starters', k + '.json');
+const starterOf = k => { creatorScene.template(k); const S = creatorScene.state, tracks = {}, r = (v, n) => +(+v || 0).toFixed(n) || 0;
+  for (const f of Object.keys(S.keyframes).map(Number).sort((a, b) => a - b)) for (const [b, p] of Object.entries(S.keyframes[f])) { const t = tracks[b] = tracks[b] || { f: [], rx: [], ry: [], rz: [], ty: [], tz: [] }; t.f.push(f); for (const c of ['rx', 'ry', 'rz']) t[c].push(r(p[c], 2)); for (const c of ['ty', 'tz']) t[c].push(r(p[c], 4)); }
+  for (const t of Object.values(tracks)) for (const c of ['rx', 'ry', 'rz', 'ty', 'tz']) if (t[c].every(v => !v)) delete t[c];
+  const plain = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+  return { gdk_creator_version: '2.0', name: 'GDK_' + k, fps: S.fps, totalFrames: S.totalFrames, interp: S.interp, ikFootL: S.ikFootL, ikFootR: S.ikFootR, coupleWeapon: S.coupleWeapon, phases: S.phases.map(p => ({ name: p.name, start: p.start, end: p.end, color: p.col })),
+    events: S.events, sfx: S.sfx, bones: S.bones.map(({ looseBase, plantBase, ...b }) => b), objects: S.objects.map(plain), audioCues: S.audioCues, vfxEmitters: S.vfxEmitters, tracks }; };
+const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audioCues|vfxEmitters|tracks)":/g, ',\n"$1":').replace(/\},\{"id"/g, '},\n{"id"').replace(/\},"(\w+)":\{"f"/g, '},\n"$1":{"f"') + '\n';
+
 (async () => {
   const gap = Object.keys(tabs).filter(t => !jobs[t]).concat(Object.keys(jobs).filter(t => !tabs[t]));
   const results = gap.map(t => ({ tab: t, ok: false, why: 'tab list and tests disagree' }));
@@ -64,10 +75,15 @@ const jobs = {
     } catch (e) { why = e.message.split('\n')[0]; }
     if (!why && errors.length) why = 'page error: ' + errors[0];
     results.push({ tab, ok: !why, why }); await page.close(); } }));
+  if (!only) { const write = args.includes('--write-starters'), old = []; if (write) fs.mkdirSync(path.dirname(starterFile('x')), { recursive: true });
+    const left = STARTERS.slice(); await Promise.all([0, 1, 2].map(async () => { while (left.length) { const k = left.shift(), page = await browser.newPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
+      const text = starterText(await page.evaluate(starterOf, k)); if (write) fs.writeFileSync(starterFile(k), text); else if (!fs.existsSync(starterFile(k)) || fs.readFileSync(starterFile(k), 'utf8') !== text) old.push(k);
+      const found = await page.evaluate(async () => (await creatorScene.checks()).issues.filter(i => !['mesh_open', 'uv_stretch'].includes(i.code)).map(i => i.code)); if (found.length) results.push({ tab: 'starter:' + k, ok: false, why: 'the full check reports ' + found.join(', ') }); await page.close(); } }));
+    results.push({ tab: 'starters', ok: !old.length, why: old.length ? `saved copies differ from the page (${old.join(', ')}). Run with --write-starters.` : '' }); }
   await browser.close();
   results.sort((a, b) => Object.keys(tabs).indexOf(a.tab) - Object.keys(tabs).indexOf(b.tab));
   const bad = results.filter(r => !r.ok);
   if (args.includes('--json')) console.log(JSON.stringify({ ok: !bad.length, results }, null, 2));
-  else { for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.tab}${r.why ? ': ' + r.why : ''}`); console.log(`${results.length - bad.length} of ${results.length} tabs do their job.`); }
+  else { for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.tab}${r.why ? ': ' + r.why : ''}`); console.log(`${results.length - bad.length} of ${results.length} checks pass.`); }
   process.exitCode = bad.length ? 1 : 0;
 })();
