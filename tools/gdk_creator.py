@@ -453,10 +453,10 @@ def generate_mesh_arrays(obj: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, n
                     b = a + 1
                     c = (k + 1) * 7 + i
                     dd = c + 1
-                    if k < rows - 1:
-                        i_l.append([a, b, dd])
                     if k > 0:
-                        i_l.append([a, dd, c])
+                        i_l.append([a, dd, b])
+                    if k < rows - 1:
+                        i_l.append([a, c, dd])
             pos, uv, idx = np.asarray(p_l, float), np.asarray(u_l, float), np.asarray(i_l, np.int32)
         elif prim == 'bell':
             prof = [
@@ -2993,6 +2993,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <option value="sil">Silhouette</option>
               <option value="uv">UV Checker</option>
               <option value="weight">Skin Weights</option>
+              <option value="parts">Part Colors</option>
             </select>
 
             <!-- Clean Overlays Popover instead of 4 permanent checkboxes -->
@@ -3408,6 +3409,20 @@ body.left-hidden #pipWrap { left: 16px; }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
             <span id="sceneCheckLine" role="status" style="font-size:11px;color:var(--muted)">Not checked yet.</span>
             <button id="btnCheckEveryFrame" title="Look for loose and clipping parts on every frame">Check every frame</button>
+          </div>
+          <div class="card" id="turnCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <b style="font-size:12px">Turnaround check</b>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
+                <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
+                <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
+              </div>
+            </div>
+            <div id="turnNote" role="status" style="font-size:11px;color:var(--muted);margin-top:6px">Every part gets its own bright color, seen from a full circle. Look for gaps, parts poking through, striped insides and wrong shapes. Your materials stay as they are.</div>
+            <div id="turnView" style="overflow:auto;max-height:360px;margin-top:6px"></div>
           </div>
           <div class="card" id="gateReportList"></div>
 
@@ -4022,8 +4037,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let k = 0; k < rows; k++) {
           for (let i = 0; i < 6; i++) {
             const a = k*row + i, b = a + 1, c = (k+1)*row + i, dd = c + 1;
-            if (k < rows - 1) idx.push(a, b, dd);
-            if (k > 0) idx.push(a, dd, c);
+            if (k > 0) idx.push(a, dd, b);
+            if (k < rows - 1) idx.push(a, c, dd);
           }
         }
         geo = { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
@@ -4841,8 +4856,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.34, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
         mkObj({ name: 'BellTurret',    prim: 'bell',     bone: 'turret',     pos: [0, 0.16, 0],     radius: 0.26, height: 0.36, color: '#9B8648', metallic: 0.82, texSlot: 1 }),
         mkObj({ name: 'CoreLantern',   prim: 'sphere',   bone: 'clapper',    pos: [0, 0.02, 0],     radius: 0.10, height: 0.18, color: '#FFC76B', emissive: 1.0 }),
-        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -18, 0], radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 18, 0],  radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -8, 0], radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 8, 0],  radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
         mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, -0.05, 0.14],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
@@ -5697,9 +5712,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       void main() {
         vec4 wp = uModel * vec4(aPos, 1.0);
         vWorldPos = wp.xyz;
+        vFlip = uFlipN;
         vNrm = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNrm * uFlipN);
         vUv = aUv;
         gl_Position = uMVP * vec4(aPos, 1.0);
@@ -5710,6 +5727,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       uniform vec3 uColor;
       uniform vec3 uCamPos;
       uniform float uRough;
@@ -5739,6 +5757,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           float w = clamp(vUv.x, 0.0, 1.0);
           vec3 q = mix(mix(vec3(0.08, 0.13, 0.45), vec3(0.10, 0.75, 0.55), min(1.0, w * 2.0)), vec3(0.98, 0.35, 0.15), max(0.0, w * 2.0 - 1.0));
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
+          return;
+        }
+        if (uMode == 8) {
+          // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
+          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
+          vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
+          gl_FragColor = vec4(q, uAlpha);
           return;
         }
         vec3 base = uColor;
@@ -5943,7 +5969,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       tgt[2] + Math.cos(yaw) * cp * dist
     ];
     const view = m4LookAt(eye, tgt, [0, 1, 0]);
-    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, 0.05, 45.0);
+    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * 4));
     return { eye, view, proj, vp: m4Mul(proj, view), ortho };
   }
 
@@ -5978,10 +6004,49 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
   let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
 
+  // --- Part colors and the turnaround sheet (color choice in tools/studio_ui/turnaround.js) ---
+  let partColorCache = { key: '', value: null }, turnShot = null; // turnShot: {size, only} while a sheet is being taken
+  function partColors() {
+    const key = STATE.totalFrames + '|' + STATE.objects.filter(o => o.visible).map(o => o.id + (o.mirrorX ? 'm' : '')).join();
+    if (partColorCache.key !== key) { const at = [0, 0.2, 0.4, 0.6, 0.8].map(t => evaluateArmatureWorld(sampleBonePoseAtFrame(Math.round(t * STATE.totalFrames)))); partColorCache = { key, value: GDKTurnaround.colors(sceneParts(), at, STATE.bones) }; }
+    return partColorCache.value;
+  }
+  // Pictures in a full circle, one row per frame, one column per angle. focus: a bone, part or actor name, for a close look.
+  function turnaroundSheet({ angles = 8, frames = null, size = 420, focus = '', pitch = 8, real = false } = {}) {
+    const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
+    if (!parts.length) throw Error('there is nothing to look at');
+    angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
+    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
+    const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
+    const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
+      let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
+      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
+      return { f, c, r: Math.max(r, 0.02), all }; });
+    const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
+    const close = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) < radius) return true; return false; };
+    const within = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) > radius) return false; return true; };
+    // Scenery is left out of a picture of the model. A close look shows what is near, and things wholly in reach, such as an arrow, always show.
+    for (const s of shots) s.only = everything || (!low && subject.length === parts.length) ? null : new Set(parts.filter(p => (own.length || !low) && subject.includes(p) || (whole ? p.free && close(p, s) || within(p, s) : close(p, s))).map(p => p.id));
+    const keep = ['curFrame', 'camYaw', 'camPitch', 'camDist', 'camTarget', 'camMode', 'shadeMode', 'selMeshId', 'playing'], was = Object.fromEntries(keep.map(k => [k, STATE[k]])), ticks = ['chkOnion', 'chkTrail', 'chkBalance', 'chkShowBones', 'chkConflicts'].map(id => document.getElementById(id)).filter(Boolean), wasTick = ticks.map(t => t.checked);
+    const bar = 22, sheet = document.createElement('canvas'), x = sheet.getContext('2d'); sheet.width = angles * size; sheet.height = list.length * (size + bar);
+    x.fillStyle = '#0c0e12'; x.fillRect(0, 0, sheet.width, sheet.height); x.textBaseline = 'middle'; x.font = '600 13px system-ui, sans-serif';
+    try {
+      Object.assign(STATE, { shadeMode: real ? 'pbr' : 'parts', camMode: 'persp', camPitch: pitch * DEG, camDist: dist, selMeshId: null, playing: false }); ticks.forEach(t => { t.checked = false; });
+      shots.forEach((s, row) => { for (let a = 0; a < angles; a++) {
+        turnShot = { size: size * 2, only: s.only }; STATE.curFrame = s.f; STATE.camTarget = s.c; STATE.camYaw = a / angles * Math.PI * 2; renderViewport();
+        const y = row * (size + bar); x.drawImage(glCanvas, a * size, y + bar, size, size); x.fillStyle = '#eef2ff'; x.fillText(`frame ${s.f}, ${Math.round(a / angles * 360)}°${a === 0 ? ' (front)' : ''}`, a * size + 8, y + bar / 2 + 1);
+      } });
+    } finally { turnShot = null; Object.assign(STATE, was); ticks.forEach((t, i) => { t.checked = wasTick[i]; }); renderViewport(); }
+    const c = partColors(); return { canvas: sheet, framed: subject.length, of: parts.length, frames: list, angles, colors: c.named, touching: c.touching, weakest: c.weakest, weak: c.weak };
+  }
+
   // --- Main 3D Scene Render Loop ---
   function renderViewport() {
     const wrap = document.getElementById('viewportWrap');
-    const W = Math.max(64, wrap.clientWidth), H = Math.max(64, wrap.clientHeight);
+    const W = turnShot ? turnShot.size : Math.max(64, wrap.clientWidth), H = turnShot ? turnShot.size : Math.max(64, wrap.clientHeight);
     if (glCanvas.width !== W || glCanvas.height !== H) {
       glCanvas.width = W; glCanvas.height = H;
       ovCanvas.width = W; ovCanvas.height = H;
@@ -5989,13 +6054,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7 }[STATE.shadeMode] || 0;
+    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
       else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
+      else if (partColor) gl.clearColor(0.38, 0.39, 0.41, 1.0);
       else gl.clearColor(0.055, 0.08, 0.14, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -6019,7 +6085,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       gl.uniformMatrix4fv(glLocs.uModel, false, idM);
       gl.uniformMatrix4fv(glLocs.uMVP, false, cam.vp);
       gl.uniform1f(glLocs.uFlipN, 1.0);
-      gl.uniform3f(glLocs.uColor, 0.16, 0.23, 0.36);
+      gl.uniform3fv(glLocs.uColor, partColor ? [0.17, 0.17, 0.18] : [0.16, 0.23, 0.36]);
       gl.uniform1f(glLocs.uRough, 1.0);
       gl.uniform1f(glLocs.uMetal, 0.0);
       gl.uniform1f(glLocs.uEmissive, 0.45);
@@ -6038,7 +6104,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         }
         for (const obj of STATE.objects) {
           if (!obj.visible) continue;
-          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id) continue;
+          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) continue;
+          if (turnShot && turnShot.only && !turnShot.only.has(obj.id)) continue;
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
           const skinned = isSkinned(obj, g);
@@ -6052,7 +6119,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             gl.uniformMatrix4fv(glLocs.uMVP, false, mvp);
             gl.uniform1f(glLocs.uFlipN, sgn < 0 ? -1.0 : 1.0);
             const isConflict = (alphaOverride === 1.0 && document.getElementById('chkConflicts') && document.getElementById('chkConflicts').checked && STATE.conflictIds.has(obj.id));
-            const rgb = tintOverride || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
+            const rgb = tintOverride || (partColor ? hexToRgb01(partColor[obj.id + (skinned || sgn > 0 ? '|1' : '|-1')] || '#ffffff') : null) || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
             const isSel = (obj.id === STATE.selMeshId && alphaOverride === 1.0);
             gl.uniform3f(glLocs.uColor, rgb[0], rgb[1], rgb[2]);
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
@@ -6115,7 +6182,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       }
 
       drawScenePass(boneW, 1.0, null);
-      if (typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
+      if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
     }
 
     // --- 2D Vector HUD, HD-2D Pixel Outline Preview, X-Ray Bones, Motion Arcs, Hitbox & 3D Transform Gizmos ---
@@ -8785,6 +8852,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       STATE.camDist = clamp(radius * 1.16 / (0.44 * Math.min(1, aspect)), 2.2, 16.0);
     }
   });
+  let turnSheet = null;
+  document.getElementById('btnTurnaround').addEventListener('click', () => {
+    const note = document.getElementById('turnNote'), typed = document.getElementById('turnFrames').value.match(/\d+/g);
+    try {
+      turnSheet = turnaroundSheet({ angles: +document.getElementById('turnAngles').value, frames: typed && typed.map(Number), focus: document.getElementById('turnFocus').value.trim() });
+      const im = turnSheet.canvas; im.style.cssText = 'width:100%;height:auto;display:block;cursor:zoom-in'; im.title = 'Click for full size'; im.onclick = () => { im.style.width = im.style.width === '100%' ? im.width + 'px' : '100%'; };
+      document.getElementById('turnView').replaceChildren(im); document.getElementById('btnTurnSave').disabled = false;
+      note.textContent = `${turnSheet.angles} angles, frames ${turnSheet.frames.join(', ')}. Look for gaps, parts poking through, striped insides and wrong shapes. Click the sheet for full size.`;
+    } catch (e) { note.textContent = 'No pictures taken: ' + e.message + '.'; }
+  });
+  document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
     STATE.shadeMode = e.target.value;
   });
@@ -11098,6 +11176,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
     legs: () => GDKLegPlant.legs(feelScene()),
@@ -11334,7 +11413,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

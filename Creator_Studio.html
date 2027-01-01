@@ -1413,6 +1413,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <option value="sil">Silhouette</option>
               <option value="uv">UV Checker</option>
               <option value="weight">Skin Weights</option>
+              <option value="parts">Part Colors</option>
             </select>
 
             <!-- Clean Overlays Popover instead of 4 permanent checkboxes -->
@@ -1829,6 +1830,20 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
             <span id="sceneCheckLine" role="status" style="font-size:11px;color:var(--muted)">Not checked yet.</span>
             <button id="btnCheckEveryFrame" title="Look for loose and clipping parts on every frame">Check every frame</button>
           </div>
+          <div class="card" id="turnCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <b style="font-size:12px">Turnaround check</b>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
+                <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
+                <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
+              </div>
+            </div>
+            <div id="turnNote" role="status" style="font-size:11px;color:var(--muted);margin-top:6px">Every part gets its own bright color, seen from a full circle. Look for gaps, parts poking through, striped insides and wrong shapes. Your materials stay as they are.</div>
+            <div id="turnView" style="overflow:auto;max-height:360px;margin-top:6px"></div>
+          </div>
           <div class="card" id="gateReportList"></div>
 
           <div class="sec-hdr">
@@ -2119,7 +2134,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_tx4ksuxu","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -2443,8 +2458,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
         for (let k = 0; k < rows; k++) {
           for (let i = 0; i < 6; i++) {
             const a = k*row + i, b = a + 1, c = (k+1)*row + i, dd = c + 1;
-            if (k < rows - 1) idx.push(a, b, dd);
-            if (k > 0) idx.push(a, dd, c);
+            if (k > 0) idx.push(a, dd, b);
+            if (k < rows - 1) idx.push(a, c, dd);
           }
         }
         geo = { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
@@ -3262,8 +3277,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
         mkObj({ name: 'SpiderChassis', prim: 'cylinder', bone: 'pelvis',     pos: [0, 0.04, 0],     radius: 0.34, height: 0.22, depth: 0.34, color: '#4A5570', metallic: 0.65, texSlot: 0 }),
         mkObj({ name: 'BellTurret',    prim: 'bell',     bone: 'turret',     pos: [0, 0.16, 0],     radius: 0.26, height: 0.36, color: '#9B8648', metallic: 0.82, texSlot: 1 }),
         mkObj({ name: 'CoreLantern',   prim: 'sphere',   bone: 'clapper',    pos: [0, 0.02, 0],     radius: 0.10, height: 0.18, color: '#FFC76B', emissive: 1.0 }),
-        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -18, 0], radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
-        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 18, 0],  radius: 0.05, height: 0.28, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_L',    prim: 'blade',    bone: 'mandible_L', pos: [0.02, 0, 0.05],  rot: [90, -8, 0], radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
+        mkObj({ name: 'Mandible_R',    prim: 'blade',    bone: 'mandible_R', pos: [-0.02, 0, 0.05], rot: [90, 8, 0],  radius: 0.045, height: 0.25, depth: 0.08, color: '#B9BCC6', metallic: 0.85 }),
         mkObj({ name: 'ArbalestLance', prim: 'blade',    bone: 'weapon_R',   pos: [0, -0.05, 0.14],  rot: [90, 0, 0],   radius: 0.07, height: 0.52, depth: 0.12, color: '#B9BCC6', metallic: 0.88 })
       ];
       for (const [side, sgn] of [['L', 1], ['R', -1]]) {
@@ -4118,9 +4133,11 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       void main() {
         vec4 wp = uModel * vec4(aPos, 1.0);
         vWorldPos = wp.xyz;
+        vFlip = uFlipN;
         vNrm = normalize(mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNrm * uFlipN);
         vUv = aUv;
         gl_Position = uMVP * vec4(aPos, 1.0);
@@ -4131,6 +4148,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       varying vec3 vNrm;
       varying vec3 vWorldPos;
       varying vec2 vUv;
+      varying float vFlip;
       uniform vec3 uColor;
       uniform vec3 uCamPos;
       uniform float uRough;
@@ -4160,6 +4178,14 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
           float w = clamp(vUv.x, 0.0, 1.0);
           vec3 q = mix(mix(vec3(0.08, 0.13, 0.45), vec3(0.10, 0.75, 0.55), min(1.0, w * 2.0)), vec3(0.98, 0.35, 0.15), max(0.0, w * 2.0 - 1.0));
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
+          return;
+        }
+        if (uMode == 8) {
+          // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
+          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
+          vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
+          gl_FragColor = vec4(q, uAlpha);
           return;
         }
         vec3 base = uColor;
@@ -4364,7 +4390,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       tgt[2] + Math.cos(yaw) * cp * dist
     ];
     const view = m4LookAt(eye, tgt, [0, 1, 0]);
-    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, 0.05, 45.0);
+    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * 4));
     return { eye, view, proj, vp: m4Mul(proj, view), ortho };
   }
 
@@ -4399,10 +4425,49 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
   }
   let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
 
+  // --- Part colors and the turnaround sheet (color choice in tools/studio_ui/turnaround.js) ---
+  let partColorCache = { key: '', value: null }, turnShot = null; // turnShot: {size, only} while a sheet is being taken
+  function partColors() {
+    const key = STATE.totalFrames + '|' + STATE.objects.filter(o => o.visible).map(o => o.id + (o.mirrorX ? 'm' : '')).join();
+    if (partColorCache.key !== key) { const at = [0, 0.2, 0.4, 0.6, 0.8].map(t => evaluateArmatureWorld(sampleBonePoseAtFrame(Math.round(t * STATE.totalFrames)))); partColorCache = { key, value: GDKTurnaround.colors(sceneParts(), at, STATE.bones) }; }
+    return partColorCache.value;
+  }
+  // Pictures in a full circle, one row per frame, one column per angle. focus: a bone, part or actor name, for a close look.
+  function turnaroundSheet({ angles = 8, frames = null, size = 420, focus = '', pitch = 8, real = false } = {}) {
+    const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
+    if (!parts.length) throw Error('there is nothing to look at');
+    angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
+    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
+    const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
+    const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
+      let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
+      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
+      return { f, c, r: Math.max(r, 0.02), all }; });
+    const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
+    const close = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) < radius) return true; return false; };
+    const within = (p, s) => { const v = s.all.get(p); for (let i = 0; i < v.length; i += 3) if (Math.hypot(v[i] - s.c[0], v[i+1] - s.c[1], v[i+2] - s.c[2]) > radius) return false; return true; };
+    // Scenery is left out of a picture of the model. A close look shows what is near, and things wholly in reach, such as an arrow, always show.
+    for (const s of shots) s.only = everything || (!low && subject.length === parts.length) ? null : new Set(parts.filter(p => (own.length || !low) && subject.includes(p) || (whole ? p.free && close(p, s) || within(p, s) : close(p, s))).map(p => p.id));
+    const keep = ['curFrame', 'camYaw', 'camPitch', 'camDist', 'camTarget', 'camMode', 'shadeMode', 'selMeshId', 'playing'], was = Object.fromEntries(keep.map(k => [k, STATE[k]])), ticks = ['chkOnion', 'chkTrail', 'chkBalance', 'chkShowBones', 'chkConflicts'].map(id => document.getElementById(id)).filter(Boolean), wasTick = ticks.map(t => t.checked);
+    const bar = 22, sheet = document.createElement('canvas'), x = sheet.getContext('2d'); sheet.width = angles * size; sheet.height = list.length * (size + bar);
+    x.fillStyle = '#0c0e12'; x.fillRect(0, 0, sheet.width, sheet.height); x.textBaseline = 'middle'; x.font = '600 13px system-ui, sans-serif';
+    try {
+      Object.assign(STATE, { shadeMode: real ? 'pbr' : 'parts', camMode: 'persp', camPitch: pitch * DEG, camDist: dist, selMeshId: null, playing: false }); ticks.forEach(t => { t.checked = false; });
+      shots.forEach((s, row) => { for (let a = 0; a < angles; a++) {
+        turnShot = { size: size * 2, only: s.only }; STATE.curFrame = s.f; STATE.camTarget = s.c; STATE.camYaw = a / angles * Math.PI * 2; renderViewport();
+        const y = row * (size + bar); x.drawImage(glCanvas, a * size, y + bar, size, size); x.fillStyle = '#eef2ff'; x.fillText(`frame ${s.f}, ${Math.round(a / angles * 360)}°${a === 0 ? ' (front)' : ''}`, a * size + 8, y + bar / 2 + 1);
+      } });
+    } finally { turnShot = null; Object.assign(STATE, was); ticks.forEach((t, i) => { t.checked = wasTick[i]; }); renderViewport(); }
+    const c = partColors(); return { canvas: sheet, framed: subject.length, of: parts.length, frames: list, angles, colors: c.named, touching: c.touching, weakest: c.weakest, weak: c.weak };
+  }
+
   // --- Main 3D Scene Render Loop ---
   function renderViewport() {
     const wrap = document.getElementById('viewportWrap');
-    const W = Math.max(64, wrap.clientWidth), H = Math.max(64, wrap.clientHeight);
+    const W = turnShot ? turnShot.size : Math.max(64, wrap.clientWidth), H = turnShot ? turnShot.size : Math.max(64, wrap.clientHeight);
     if (glCanvas.width !== W || glCanvas.height !== H) {
       glCanvas.width = W; glCanvas.height = H;
       ovCanvas.width = W; ovCanvas.height = H;
@@ -4410,13 +4475,14 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7 }[STATE.shadeMode] || 0;
+    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
       else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
+      else if (partColor) gl.clearColor(0.38, 0.39, 0.41, 1.0);
       else gl.clearColor(0.055, 0.08, 0.14, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -4440,7 +4506,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       gl.uniformMatrix4fv(glLocs.uModel, false, idM);
       gl.uniformMatrix4fv(glLocs.uMVP, false, cam.vp);
       gl.uniform1f(glLocs.uFlipN, 1.0);
-      gl.uniform3f(glLocs.uColor, 0.16, 0.23, 0.36);
+      gl.uniform3fv(glLocs.uColor, partColor ? [0.17, 0.17, 0.18] : [0.16, 0.23, 0.36]);
       gl.uniform1f(glLocs.uRough, 1.0);
       gl.uniform1f(glLocs.uMetal, 0.0);
       gl.uniform1f(glLocs.uEmissive, 0.45);
@@ -4459,7 +4525,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
         }
         for (const obj of STATE.objects) {
           if (!obj.visible) continue;
-          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id) continue;
+          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) continue;
+          if (turnShot && turnShot.only && !turnShot.only.has(obj.id)) continue;
           const g = getCachedGeo(obj);
           bindInterleaved(g.vbo);
           const skinned = isSkinned(obj, g);
@@ -4473,7 +4540,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
             gl.uniformMatrix4fv(glLocs.uMVP, false, mvp);
             gl.uniform1f(glLocs.uFlipN, sgn < 0 ? -1.0 : 1.0);
             const isConflict = (alphaOverride === 1.0 && document.getElementById('chkConflicts') && document.getElementById('chkConflicts').checked && STATE.conflictIds.has(obj.id));
-            const rgb = tintOverride || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
+            const rgb = tintOverride || (partColor ? hexToRgb01(partColor[obj.id + (skinned || sgn > 0 ? '|1' : '|-1')] || '#ffffff') : null) || (isConflict ? [1.0, 0.18, 0.62] : hexToRgb01(obj.color));
             const isSel = (obj.id === STATE.selMeshId && alphaOverride === 1.0);
             gl.uniform3f(glLocs.uColor, rgb[0], rgb[1], rgb[2]);
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
@@ -4536,7 +4603,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       }
 
       drawScenePass(boneW, 1.0, null);
-      if (typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
+      if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
     }
 
     // --- 2D Vector HUD, HD-2D Pixel Outline Preview, X-Ray Bones, Motion Arcs, Hitbox & 3D Transform Gizmos ---
@@ -7206,6 +7273,17 @@ const GDK_CONFIG = {"project_name":"creator_studio_t1bds1kh","engine":"custom 1.
       STATE.camDist = clamp(radius * 1.16 / (0.44 * Math.min(1, aspect)), 2.2, 16.0);
     }
   });
+  let turnSheet = null;
+  document.getElementById('btnTurnaround').addEventListener('click', () => {
+    const note = document.getElementById('turnNote'), typed = document.getElementById('turnFrames').value.match(/\d+/g);
+    try {
+      turnSheet = turnaroundSheet({ angles: +document.getElementById('turnAngles').value, frames: typed && typed.map(Number), focus: document.getElementById('turnFocus').value.trim() });
+      const im = turnSheet.canvas; im.style.cssText = 'width:100%;height:auto;display:block;cursor:zoom-in'; im.title = 'Click for full size'; im.onclick = () => { im.style.width = im.style.width === '100%' ? im.width + 'px' : '100%'; };
+      document.getElementById('turnView').replaceChildren(im); document.getElementById('btnTurnSave').disabled = false;
+      note.textContent = `${turnSheet.angles} angles, frames ${turnSheet.frames.join(', ')}. Look for gaps, parts poking through, striped insides and wrong shapes. Click the sheet for full size.`;
+    } catch (e) { note.textContent = 'No pictures taken: ' + e.message + '.'; }
+  });
+  document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
     STATE.shadeMode = e.target.value;
   });
@@ -9550,7 +9628,7 @@ const GDKRealWorld = (() => {
       const [A, B, D] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])); V += A[0]*(B[1]*D[2]-B[2]*D[1]) + A[1]*(B[2]*D[0]-B[0]*D[2]) + A[2]*(B[0]*D[1]-B[1]*D[0]);
       for (const [x, y] of [[a, b], [b, c], [c, a]]) { const k = x < y ? x + '_' + y : y + '_' + x, r = e.get(k) || [0, 0]; r[x < y ? 0 : 1]++; e.set(k, r); } }
     let open = 0, mixed = 0, many = 0; for (const [a, b] of e.values()) { if (a + b === 1) open++; else if (a + b > 2) many++; else if (a !== b) mixed++; }
-    return { open, mixed, many, flat, inside: !open && !mixed && V < 0 }; }
+    return { open, mixed, many, flat, inside: open < e.size * 0.1 && !mixed && V < 0 }; }
 
   function stretch(p) { if (!p.uv || p.uv.length < p.pos.length / 3 * 2) return null; let all = 0, bad = 0, du = 0; const q = p.pos, t = p.uv;
     for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [p.idx[i], p.idx[i+1], p.idx[i+2]], E = [0,1,2].map(k => q[b*3+k] - q[a*3+k]), H = [0,1,2].map(k => q[c*3+k] - q[a*3+k]), u1 = t[b*2]-t[a*2], v1 = t[b*2+1]-t[a*2+1], u2 = t[c*2]-t[a*2], v2 = t[c*2+1]-t[a*2+1], r = u1*v2 - u2*v1;
@@ -9993,6 +10071,75 @@ const GDKShape = (() => {
   return { lumps, sleeve, sizes, check, LIMIT };
 })();
 if (typeof module !== 'undefined') module.exports = GDKShape;
+/* Turnaround check: every part gets its own bright flat color, and the model is seen from a full circle.
+   Colors are picked so parts that touch look nothing alike. They are only for looking; materials are never changed.
+   colors(parts, worlds, bones) -> {color: {'id|side': '#hex'}, touching, weakest, pair}. pos/posed come from creatorScene.parts(). */
+const GDKTurnaround = (() => {
+  const PALETTE = { red: '#ff1f36', green: '#00c83c', yellow: '#ffe600', blue: '#1f4dff', orange: '#ff8a00', violet: '#8a20e0', cyan: '#00e5ff', magenta: '#ff2bd6', lime: '#b4ff00', pink: '#ffb3c6', teal: '#008577', white: '#ffffff', brown: '#964800', mint: '#8dffc4', lilac: '#c69cff', navy: '#101080' };
+  const STRONG = 45; // color difference (CIE76, brightness at 0.6 because shading changes it) that reads at a glance
+  const lab = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+    return [(116 * y - 16) * 0.6, 500 * (x - y), 200 * (y - z)];
+  };
+  const names = Object.keys(PALETTE), LAB = names.map(n => lab(PALETTE[n]));
+  const DIFF = LAB.map(a => LAB.map(b => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])));
+
+  // Where a part is when the bones stand as in `world`. Rigid points are stored from their bone.
+  function posed(p, world) {
+    if (p.skinned) return p.worldPos(world);
+    const m = world[p.bone]; if (!m) return p.pos;
+    const q = new Float32Array(p.pos.length);
+    for (let i = 0; i < q.length; i += 3) { const x = p.pos[i], y = p.pos[i+1], z = p.pos[i+2];
+      q[i] = m[0]*x + m[4]*y + m[8]*z + m[12]; q[i+1] = m[1]*x + m[5]*y + m[9]*z + m[13]; q[i+2] = m[2]*x + m[6]*y + m[10]*z + m[14]; }
+    return q;
+  }
+  function box(v) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < v.length; i++) { const k = i % 3; if (v[i] < lo[k]) lo[k] = v[i]; if (v[i] > hi[k]) hi[k] = v[i]; } return { lo, hi }; }
+  const apart = (a, b) => Math.hypot(...[0, 1, 2].map(k => Math.max(0, a.lo[k] - b.hi[k], b.lo[k] - a.hi[k])));
+  // In a scene with a floor and scenery, the model is the group of close parts that hangs on the most bones,
+  // or the largest branch of the skeleton when scenery stands close to it.
+  function main(parts, world, bones = []) {
+    const b = parts.map(p => box(posed(p, world))), lo = Math.min(...b.map(x => x.lo[1])), tall = Math.max(...b.map(x => x.hi[1])) - lo, own = parts.map((_, i) => i), root = i => { while (own[i] !== i) i = own[i]; return i; };
+    const floor = b.map(x => { const h = x.hi[1] - x.lo[1], w = Math.min(x.hi[0] - x.lo[0], x.hi[2] - x.lo[2]); return w > tall * 0.8 && h < w * 0.1; }), use = own.filter(i => !floor[i] && !parts[i].free);
+    for (const i of use) for (const j of use) if (i < j && apart(b[i], b[j]) < tall * 0.02) own[root(i)] = root(j);
+    const sets = new Map(); for (const i of use) { const k = root(i); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(parts[i]); }
+    const count = l => new Set(l.flatMap(p => p.skinBones || [p.bone])).size, close = [...sets.values()].sort((a, c) => count(c) - count(a) || c.length - a.length)[0] || parts;
+    const up = Object.fromEntries(bones.map(x => [x.id, x.parent])), limbs = {}, branch = id => { let q = id; for (let i = 0; i < 200 && up[q] && up[up[q]]; i++) q = up[q]; return up[q] ? q : ''; };
+    for (const x of bones) { const k = branch(x.id); if (k) limbs[k] = (limbs[k] || 0) + 1; }
+    const top = Object.keys(limbs).sort((a, c) => limbs[c] - limbs[a])[0], limb = parts.filter(p => top && !p.free && branch(p.bone) === top);
+    const span = l => Math.max(...[0, 1, 2].map(k => Math.max(...l.map(p => b[parts.indexOf(p)].hi[k])) - Math.min(...l.map(p => b[parts.indexOf(p)].lo[k]))));
+    return limb.length > 1 && span(limb) * 3 < span(close) ? limb : close;
+  }
+  // Which parts have surfaces in the same small cell of space. Boxes would call everything near a long part a neighbor.
+  function touches(parts, verts, cell, area, mark) {
+    const cells = new Map(), put = (x, y, z, i) => { const k = `${Math.round(x / cell)},${Math.round(y / cell)},${Math.round(z / cell)}`; let s = cells.get(k); if (!s) cells.set(k, s = new Set()); s.add(i); };
+    parts.forEach((p, i) => { const v = verts[i], t = p.idx; for (let q = 0; q < t.length; q += 3) { const a = t[q] * 3, b = t[q+1] * 3, c = t[q+2] * 3;
+      if ([0, 1, 2].some(k => Math.max(v[a+k], v[b+k], v[c+k]) < area.lo[k] || Math.min(v[a+k], v[b+k], v[c+k]) > area.hi[k])) continue;
+      const len = (m, n) => Math.hypot(v[m] - v[n], v[m+1] - v[n+1], v[m+2] - v[n+2]), n = Math.min(60, Math.max(1, Math.ceil(Math.max(len(a, b), len(b, c), len(c, a)) / cell)));
+      for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { const e = u / n, f = w / n, g = 1 - e - f; put(v[a]*g + v[b]*e + v[c]*f, v[a+1]*g + v[b+1]*e + v[c+1]*f, v[a+2]*g + v[b+2]*e + v[c+2]*f, i); } } });
+    for (const s of cells.values()) if (s.size > 1) { const l = [...s].sort((a, b) => a - b); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) mark(l[i], l[j]); }
+  }
+
+  function colors(parts, worlds, bones) {
+    const n = parts.length, keyOf = p => p.id + (/\(mirrored\)$/.test(p.name) ? '|-1' : '|1'), near = Array.from({ length: n }, () => new Float32Array(n).fill(1e9));
+    let size = 0.01; const mine = new Set(main(parts, worlds[0], bones)), pick = new Array(n).fill(-1), share = Array.from({ length: n }, () => new Float32Array(n));
+    for (const w of worlds) { const v = parts.map(p => posed(p, w)), b = v.map(box), use = b.filter((_, i) => mine.has(parts[i]));
+      size = Math.max(size, Math.max(...use.map(x => x.hi[1])) - Math.min(...use.map(x => x.lo[1])));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) near[i][j] = near[j][i] = Math.min(near[i][j], apart(b[i], b[j]));
+      touches(parts, v, size * 0.008, { lo: [0, 1, 2].map(k => Math.min(...use.map(x => x.lo[k]))), hi: [0, 1, 2].map(k => Math.max(...use.map(x => x.hi[k]))) }, (i, j) => { share[i][j]++; share[j][i]++; }); }
+    // How much two parts are seen side by side: shared surface first, then closeness. Small parts count too, so one cell already weighs 1.
+    const weight = (i, j) => share[i][j] ? 1 + Math.log2(share[i][j]) : 0.25 * Math.exp(-near[i][j] / (size * 0.05));
+    const links = parts.map((_, i) => parts.map((_, j) => j).filter(j => j !== i).map(j => [j, weight(i, j)]).filter(l => l[1] > 0.002)), load = links.map(l => l.reduce((s, x) => s + x[1], 0)), order = parts.map((_, i) => i).sort((a, b) => load[b] - load[a] || a - b);
+    const used = new Array(names.length).fill(0), cost = (i, c) => { let s = used[c] * 0.002; for (const [j, w] of links[i]) if (pick[j] >= 0) s += w * Math.max(0, 1 - DIFF[c][pick[j]] / 85) ** 2; return s; };
+    for (let round = 0; round < 8; round++) for (const i of order) { if (pick[i] >= 0) used[pick[i]]--; let top = 1e9, at = 0; for (let c = 0; c < names.length; c++) { const s = cost(i, c); if (s < top - 1e-9) { top = s; at = c; } } pick[i] = at; used[at]++; }
+    let weakest = 999, touching = 0, pair = null; const weak = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (share[i][j]) { touching++; const d = DIFF[pick[i]][pick[j]]; if (d < STRONG) weak.push([parts[i].name, parts[j].name]); if (d < weakest) { weakest = d; pair = [parts[i].name, parts[j].name]; } }
+    return { color: Object.fromEntries(parts.map((p, i) => [keyOf(p), PALETTE[names[pick[i]]]])), named: Object.fromEntries(parts.map((p, i) => [p.name, names[pick[i]]])), touching, weakest: Math.round(weakest), pair, weak };
+  }
+  return { PALETTE, STRONG, colors, posed, box, main };
+})();
+if (typeof module !== 'undefined') module.exports = GDKTurnaround;
 /* Scene checks for Creator Studio: loose parts, clipping, joints, motion, contact and cues.
    Pure geometry on any rig or prop; nothing here is tuned to one character.
    scene = { fps, totalFrames, interp, bones, events, keyframes, parts, audioCues, vfx, hasCustomAudio,
@@ -10288,6 +10435,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
     legs: () => GDKLegPlant.legs(feelScene()),
