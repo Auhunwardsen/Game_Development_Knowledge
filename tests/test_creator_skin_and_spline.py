@@ -74,5 +74,18 @@ console.log(JSON.stringify({on:isSkinned(o,g),mirror:isSkinned({...o,mirrorX:tru
                 self.assertAlmostEqual(a, b, places=5)
 
 
+class GameFileExport(unittest.TestCase):
+    def test_exported_weights_and_normals_are_valid(self):
+        """Weights add up to 1, a zero weight names bone 0, and no normal has length zero."""
+        start = SOURCE.index("    const unitNormals = nrm =>")
+        code = SOURCE[start:SOURCE.index("    const getMatIdx = (obj) =>", start)]
+        out = run_js(code + "const s = cleanSkin({ j: [3,2,5,7, 4,4,4,4], w: [0.5,0.499,0,0, 0,0,0,0] });"
+                     "console.log(JSON.stringify({ j: [...s.j], w: [...s.w], n: [...unitNormals([0,0,0, 1,0,0])] }))")
+        self.assertEqual(out["j"], [3, 2, 0, 0, 4, 0, 0, 0])
+        self.assertAlmostEqual(sum(out["w"][:4]), 1, places=6)
+        self.assertEqual(out["w"][4:], [1, 0, 0, 0])
+        self.assertEqual(out["n"], [0, 1, 0, 1, 0, 0])
+
+
 if __name__ == "__main__":
     unittest.main()

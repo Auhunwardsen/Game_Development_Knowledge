@@ -7545,10 +7545,41 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
 
     // 2. Materials & Mesh Nodes (scale baked into POSITION, winding flipped when mirrorSign < 0!)
     const matMap = new Map();
+    // Pictures: an object's own painted or scanned one, or a paint slot already mixed with the part's color, as the viewport shows it.
+    const images = [], textures = [], samplers = [], paints = new Map();
+    const usesSlot = obj => !(obj.uvDirect && obj.scanRgba) && obj.texSlot >= 0 && obj.texSlot < 4;
+    const exportUv = (obj, uv) => usesSlot(obj) ? Float32Array.from(uv, v => v * 2) : uv; // a slot repeats twice across a part
+    const paintOf = (obj) => {
+      const own = !!(obj.uvDirect && obj.scanRgba);
+      if (typeof document === 'undefined' || (!own && !usesSlot(obj))) return null;
+      const key = own ? `own|${obj.id}` : `slot|${obj.texSlot}|${obj.color}`;
+      if (paints.has(key)) return paints.get(key);
+      const w = own ? obj.scanW || 128 : TEX_SIZE, h = own ? obj.scanH || 128 : TEX_SIZE, px = new Uint8ClampedArray(own ? obj.scanRgba : texSlots[obj.texSlot].pixels);
+      let cut = false;
+      if (own) { for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { cut = true; break; } }
+      else { const c = hexToRgb01(obj.color); for (let i = 0; i < px.length; i += 4) { for (let k = 0; k < 3; k++) px[i+k] = px[i+k] * (c[k] * 1.45 * 0.35 + 0.65); px[i+3] = 255; } }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+      const png = Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
+      images.push({ name: own ? obj.name : `Slot${obj.texSlot}_${obj.color}`, mimeType: 'image/png', bufferView: pushChunk(png) });
+      samplers.push({ magFilter: 9728, minFilter: 9729, wrapS: own ? 33071 : 10497, wrapT: own ? 33071 : 10497 });
+      textures.push({ source: images.length - 1, sampler: samplers.length - 1 });
+      const paint = { key, index: textures.length - 1, cut }; paints.set(key, paint); return paint;
+    };
+    // Engines reject normals of length zero, weights that do not add up to 1, and a bone number beside a zero weight.
+    const unitNormals = nrm => { const o = Float32Array.from(nrm); for (let i = 0; i < o.length; i += 3) if (!(Math.hypot(o[i], o[i+1], o[i+2]) > 0.5)) { o[i] = 0; o[i+1] = 1; o[i+2] = 0; } return o; };
+    const cleanSkin = skin => {
+      const j = Uint16Array.from(skin.j), w = Float32Array.from(skin.w);
+      for (let i = 0; i < w.length; i += 4) {
+        let sum = 0; for (let k = 0; k < 4; k++) { if (!(w[i+k] > 1e-6)) w[i+k] = 0; sum += w[i+k]; }
+        if (!sum) { w[i] = 1; sum = 1; }
+        for (let k = 0; k < 4; k++) { w[i+k] /= sum; if (!w[i+k]) j[i+k] = 0; }
+      }
+      return { j, w };
+    };
     const getMatIdx = (obj) => {
-      const key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}`;
+      const paint = paintOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}`;
       if (matMap.has(key)) return matMap.get(key);
-      const rgb = hexToRgb01(obj.color);
+      const rgb = paint ? [1, 1, 1] : hexToRgb01(obj.color);
       // sRGB -> linear
       const lin = rgb.map(c => Math.pow(c, 2.2));
       const m = {
@@ -7562,6 +7593,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       };
       if ((obj.emissive || 0) > 0.01) {
         m.emissiveFactor = lin.map(v => Math.min(1.0, v * obj.emissive));
+      }
+      if (paint) {
+        m.pbrMetallicRoughness.baseColorTexture = { index: paint.index };
+        if (m.emissiveFactor) m.emissiveTexture = { index: paint.index };
+        if (paint.cut) { m.alphaMode = 'MASK'; m.alphaCutoff = 0.12; m.doubleSided = true; }
       }
       materials.push(m);
       matMap.set(key, materials.length - 1);
@@ -7582,11 +7618,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
         skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
-        const idx = makeIndexArray(g.idx.length, n); idx.set(g.idx);
+        const idx = makeIndexArray(g.idx.length, n), skin = cleanSkin(obj.skin); idx.set(g.idx);
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
-            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(computeMeshNormals(pos, idx), 34962, 5126, n, 'VEC3'),
-            TEXCOORD_0: acc(g.uv, 34962, 5126, n, 'VEC2'), JOINTS_0: acc(Uint16Array.from(obj.skin.j), 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(Float32Array.from(obj.skin.w), 34962, 5126, n, 'VEC4')
+            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(unitNormals(computeMeshNormals(pos, idx)), 34962, 5126, n, 'VEC3'),
+            TEXCOORD_0: acc(exportUv(obj, g.uv), 34962, 5126, n, 'VEC2'), JOINTS_0: acc(skin.j, 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(skin.w, 34962, 5126, n, 'VEC4')
           },
           indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
         rootIndices.push(nodes.length);
@@ -7613,11 +7649,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           idx[i+1] = flip ? g.idx[i+2] : g.idx[i+1];
           idx[i+2] = flip ? g.idx[i+1] : g.idx[i+2];
         }
-        const nrm = computeMeshNormals(pos, idx);
+        const nrm = unitNormals(computeMeshNormals(pos, idx));
 
         const posBv = pushChunk(pos, 34962);
         const nrmBv = pushChunk(nrm, 34962);
-        const uvBv  = pushChunk(g.uv, 34962);
+        const uvBv  = pushChunk(exportUv(obj, g.uv), 34962);
         const idxBv = pushChunk(idx, 34963);
 
         const posAcc = accessors.length;
@@ -7723,6 +7759,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       accessors,
       buffers: [{ byteLength: byteLen }]
     };
+    if (images.length) Object.assign(gltf, { images, textures, samplers });
     if (skins.length) gltf.skins = skins;
     if (animations.length) gltf.animations = animations;
 
