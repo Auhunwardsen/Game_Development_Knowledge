@@ -2134,7 +2134,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_p9o0rtr5","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -3969,7 +3969,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
 
     const keys = Object.keys(STATE.keyframes).map(Number).sort((a,b) => a - b);
     const out = {};
-    for (const b of STATE.bones) out[b.id] = { rx: 0, ry: 0, rz: 0, ty: 0, tz: 0 };
+    for (const b of STATE.bones) out[b.id] = { rx: 0, ry: 0, rz: 0, tx: 0, ty: 0, tz: 0 };
     if (!keys.length) return out;
 
     for (const b of STATE.bones) {
@@ -3993,13 +3993,14 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       const p0 = STATE.keyframes[k0][bid], p1 = STATE.keyframes[k1][bid];
       if (STATE.interp === 'spline') {
         const i = bKeys.indexOf(k0);
-        for (const ch of ['rx', 'ry', 'rz', 'ty', 'tz']) out[bid][ch] = splineChannel(bKeys, i, bid, ch, rawT);
+        for (const ch of ['rx', 'ry', 'rz', 'tx', 'ty', 'tz']) out[bid][ch] = splineChannel(bKeys, i, bid, ch, rawT);
         continue;
       }
       out[bid] = {
         rx: lerp(p0.rx||0, p1.rx||0, t),
         ry: lerp(p0.ry||0, p1.ry||0, t),
         rz: lerp(p0.rz||0, p1.rz||0, t),
+        tx: lerp(p0.tx||0, p1.tx||0, t),
         ty: lerp(p0.ty||0, p1.ty||0, t),
         tz: lerp(p0.tz||0, p1.tz||0, t)
       };
@@ -4018,7 +4019,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       const b = byId[bid];
       if (!b) return m4Identity();
       const p = poseMap[bid] || { rx:0, ry:0, rz:0, ty:0, tz:0 };
-      const tr = [b.rest[0], b.rest[1] + (p.ty||0), b.rest[2] + (p.tz||0)];
+      const tr = [b.rest[0] + (p.tx||0), b.rest[1] + (p.ty||0), b.rest[2] + (p.tz||0)];
       const q = eulerDegToQuat(p.rx||0, p.ry||0, p.rz||0);
       const loc = m4FromTRS(tr, q, [1,1,1]);
       worldM[bid] = b.parent && byId[b.parent] ? m4Mul(evalNode(b.parent), loc) : loc;
@@ -4189,12 +4190,19 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
           gl_FragColor = vec4(q, uAlpha);
           return;
         }
+        if (uMode == 9) {
+          // Effects: soft round puffs and sparks, or a band (uUseTex 1) with soft edges. vNrm.x carries the fade, uEmissive how hot the middle is.
+          vec2 d = vUv * 2.0 - 1.0;
+          float k = uUseTex == 1 ? 1.0 - d.y * d.y : max(0.0, 1.0 - dot(d, d));
+          gl_FragColor = vec4(mix(uColor, vec3(1.0, 0.97, 0.90), uEmissive * k * k * k), uAlpha * vNrm.x * k * (uEmissive > 0.0 ? 1.0 : k));
+          return;
+        }
         vec3 base = uColor;
         if (uUseTex == 1) {
           vec3 tc = texture2D(uTex, fract(vUv * 2.0)).rgb;
           base = mix(base * tc * 1.45, tc, 0.65);
-        } else if (uUseTex == 2) {
-          vec4 tc4 = texture2D(uTex, clamp(vUv, 0.0, 1.0));
+        } else if (uUseTex >= 2) {
+          vec4 tc4 = texture2D(uTex, uUseTex == 3 ? vUv : clamp(vUv, 0.0, 1.0));
           if (tc4.a < 0.12) discard;
           base = tc4.rgb;
         }
@@ -4564,13 +4572,12 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, obj.scanW || 128, obj.scanH || 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(obj.scanRgba));
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, obj.scanWrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
               }
               gl.activeTexture(gl.TEXTURE0);
               gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
               gl.uniform1i(glLocs.uTex, 0);
-              gl.uniform1i(glLocs.uUseTex, 2);
+              gl.uniform1i(glLocs.uUseTex, obj.scanWrap ? 3 : 2);
             } else if (alphaOverride === 1.0 && ts >= 0 && ts < 4 && texSlots[ts].glTex) {
               gl.activeTexture(gl.TEXTURE0);
               gl.bindTexture(gl.TEXTURE_2D, texSlots[ts].glTex);
@@ -5982,7 +5989,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
       const png = Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
       images.push({ name: own ? obj.name : `Slot${obj.texSlot}_${obj.color}`, mimeType: 'image/png', bufferView: pushChunk(png) });
-      samplers.push({ magFilter: 9728, minFilter: 9729, wrapS: own ? 33071 : 10497, wrapT: own ? 33071 : 10497 });
+      samplers.push({ magFilter: 9728, minFilter: 9729, wrapS: own && !obj.scanWrap ? 33071 : 10497, wrapT: own && !obj.scanWrap ? 33071 : 10497 });
       textures.push({ source: images.length - 1, sampler: samplers.length - 1 });
       const paint = { key, index: textures.length - 1, cut }; paints.set(key, paint); return paint;
     };
@@ -6148,7 +6155,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
           const bp = framesPose[f][b.id] || { rx:0, ry:0, rz:0, ty:0, tz:0 };
           const q = eulerDegToQuat(bp.rx||0, bp.ry||0, bp.rz||0);
           quats.set(q, f * 4);
-          trans.set([b.rest[0], b.rest[1] + (bp.ty||0), b.rest[2] + (bp.tz||0)], f * 3);
+          trans.set([b.rest[0] + (bp.tx||0), b.rest[1] + (bp.ty||0), b.rest[2] + (bp.tz||0)], f * 3);
         }
         const qBv = pushChunk(quats);
         const qAcc = accessors.length;
@@ -6511,8 +6518,14 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       const a = gltf.accessors[accIdx];
       const bv = gltf.bufferViews[a.bufferView];
       const off = binOff + (bv.byteOffset || 0) + (a.byteOffset || 0);
-      const nComp = { SCALAR:1, VEC2:2, VEC3:3, VEC4:4 }[a.type] || 1;
+      const nComp = { SCALAR:1, VEC2:2, VEC3:3, VEC4:4, MAT4:16 }[a.type] || 1;
       const cnt = a.count * nComp;
+      const kind = { 5120:['getInt8',1,127], 5121:['getUint8',1,255], 5122:['getInt16',2,32767], 5123:['getUint16',2,65535], 5125:['getUint32',4,1], 5126:['getFloat32',4,1] }[a.componentType];
+      if (kind && ((bv.byteStride && bv.byteStride !== nComp * kind[1]) || a.normalized || a.componentType < 5123)) { // interleaved, small or scaled numbers
+        const out = new Float32Array(cnt), step = bv.byteStride || nComp * kind[1];
+        for (let i = 0; i < a.count; i++) for (let k = 0; k < nComp; k++) { const v = dv[kind[0]](off + i * step + k * kind[1], true); out[i * nComp + k] = a.normalized ? Math.max(-1, v / kind[2]) : v; }
+        return out;
+      }
       if (a.componentType === 5126) return new Float32Array(arrayBuf.slice(off, off + cnt * 4));
       if (a.componentType === 5123) return new Uint16Array(arrayBuf.slice(off, off + cnt * 2));
       if (a.componentType === 5125) return new Uint32Array(arrayBuf.slice(off, off + cnt * 4));
@@ -6520,7 +6533,14 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
     };
     snapshotUndo();
     let imported = 0, lastImpShiftX = 0;
-    const impGrp = 'glb_' + (nextActorNum++);
+    const impGrp = 'glb_' + (nextActorNum++), alone = STATE.objects.length === 0, pictures = [];
+    // Into an empty scene the file brings its own clip: its skeleton, its frame rate and its length.
+    const keyTimes = new Set(); let clipFps = 0;
+    if (animation) { for (const q of animation.samplers || []) for (const t of readAcc(q.input)) keyTimes.add(Math.round(t * 1e4) / 1e4);
+      const ts = [...keyTimes].sort((a, b) => a - b), dt = Math.min(...ts.slice(1).map((t, i) => t - ts[i]).filter(d => d > 0.004)); // the lowest usual rate at which every key falls on a whole frame
+      clipFps = [24, 25, 30, 48, 50, 60, 120].find(n => ts.every(t => Math.abs(t * n - Math.round(t * n)) < 0.02)) || (Number.isFinite(dt) ? clamp(Math.round(1 / dt), 24, 120) : 0); }
+    if (alone) { STATE.bones = []; STATE.keyframes = {}; STATE.audioCues = []; STATE.vfxEmitters = []; STATE.curFrame = 0;
+      if (clipFps) { STATE.fps = clipFps; STATE.totalFrames = 1; STATE.events = Object.assign({}, STATE.events, { hitStart: -1, hitEnd: -1, hitStop: 0, multiHits: [], multiSfx: [], loop: false, inPlace: false, groundSpeed: 0 }); STATE.phases = []; } }
     const rigNodeSet = new Set();
     if (animation) for (const channel of animation.channels || []) {
       let idx = channel.target && channel.target.node;
@@ -6530,6 +6550,9 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
         idx = parentIdx[idx];
       }
     }
+    // Skin: every joint and what it hangs from becomes a bone. Studio bones rest without a turn of their own, so each pose is measured from the rest pose.
+    const skinned = (gltf.skins || []).length > 0 && gltfNodes.some((n, i) => sceneNodeSet.has(i) && n.mesh !== undefined && n.skin !== undefined);
+    if (skinned) for (const sk of gltf.skins) for (let idx of sk.joints || []) while (idx >= 0 && sceneNodeSet.has(idx) && !rigNodeSet.has(idx)) { if (gltfNodes[idx].mesh === undefined) rigNodeSet.add(idx); idx = parentIdx[idx]; }
     const rigNodeIds = new Map();
     for (const idx of Array.from(rigNodeSet).sort((a,b)=>a-b)) {
       const raw = (gltfNodes[idx].name || `joint_${idx}`).replace(/[^A-Za-z0-9_]/g, '_');
@@ -6538,7 +6561,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
     // Matrix-authored animated joints may carry rest rotation/scale, which the
     // editor's bone model cannot represent. Reject those files rather than
     // silently importing a structurally different rig.
-    for (const idx of rigNodeSet) {
+    if (!skinned) for (const idx of rigNodeSet) {
       const node = gltfNodes[idx];
       if (!Array.isArray(node.matrix)) continue;
       const m = node.matrix;
@@ -6549,8 +6572,14 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
         return;
       }
     }
-    const importShift = computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85;
-    for (const idx of Array.from(rigNodeSet).sort((a,b)=>a-b)) {
+    const importShift = alone ? 0 : computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85;
+    const upBone = idx => { let p = parentIdx[idx]; while (p >= 0 && !rigNodeIds.has(p)) p = parentIdx[p]; return p; };
+    const depthOf = idx => { let n = 0; for (let p = parentIdx[idx]; p >= 0; p = parentIdx[p]) n++; return n; }, rigOrder = Array.from(rigNodeSet).sort((a, b) => depthOf(a) - depthOf(b) || a - b);
+    if (skinned) for (const idx of rigOrder) {
+      const w = nodeWorld(idx), p = upBone(idx), o = p >= 0 ? nodeWorld(p) : null, rest = [w[12] - (o ? o[12] : -importShift), w[13] - (o ? o[13] : 0), w[14] - (o ? o[14] : 0)];
+      STATE.bones.push({ id: rigNodeIds.get(idx), parent: p >= 0 ? rigNodeIds.get(p) : null, rest, len: Math.max(0.01, Math.hypot(...rest) || 0.1), assetGroup: impGrp });
+    }
+    else for (const idx of Array.from(rigNodeSet).sort((a,b)=>a-b)) {
       const node = gltfNodes[idx];
       const localPos = Array.isArray(node.translation) ? node.translation.slice(0,3) : Array.isArray(node.matrix) ? [node.matrix[12],node.matrix[13],node.matrix[14]] : [0,0,0];
       let p = parentIdx[idx]; while (p >= 0 && !rigNodeIds.has(p)) p = parentIdx[p];
@@ -6558,7 +6587,21 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       STATE.bones.push({ id: rigNodeIds.get(idx), parent: p >= 0 ? rigNodeIds.get(p) : null, rest: localPos, len: Math.max(0.01, Math.hypot(...localPos) || 0.1), assetGroup: impGrp });
     }
     let importedAnimationFrames = 0;
-    if (animation && rigNodeIds.size) {
+    if (animation && skinned) {
+      const tracks = (animation.channels || []).filter(c => c.target && ['rotation', 'translation', 'scale'].includes(c.target.path)).map(c => { const q = animation.samplers[c.sampler]; return { node: c.target.node, path: c.target.path, mode: q.interpolation || 'LINEAR', t: readAcc(q.input), v: readAcc(q.output) }; });
+      const valueAt = (k, time) => { const n = k.path === 'rotation' ? 4 : 3, cubic = k.mode === 'CUBICSPLINE', get = i => Array.from(k.v.slice((cubic ? i * 3 + 1 : i) * n, (cubic ? i * 3 + 1 : i) * n + n)); let i = 0; while (i < k.t.length - 1 && k.t[i+1] <= time + 1e-5) i++;
+        if (i >= k.t.length - 1 || time <= k.t[i] || k.mode === 'STEP') return get(i); const u = (time - k.t[i]) / (k.t[i+1] - k.t[i]), a = get(i), b = get(i + 1), sign = n === 4 && a.reduce((m, x, j) => m + x * b[j], 0) < 0 ? -1 : 1, o = a.map((x, j) => x + (sign * b[j] - x) * u), l = n === 4 ? Math.hypot(...o) : 1; return o.map(x => x / l); };
+      const turnOf = m => { const c = [0, 4, 8].map(i => Math.hypot(m[i], m[i+1], m[i+2]) || 1); return [m[0]/c[0], m[1]/c[0], m[2]/c[0], 0, m[4]/c[1], m[5]/c[1], m[6]/c[1], 0, m[8]/c[2], m[9]/c[2], m[10]/c[2], 0, 0, 0, 0, 1]; }, flip = m => [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1];
+      const restTurn = new Map(rigOrder.map(i => [i, flip(turnOf(nodeWorld(i)))]));
+      for (const frame of [...new Set([...keyTimes].map(t => Math.max(0, Math.round(t * STATE.fps))))].sort((a, b) => a - b)) { if (frame > 10000) break; const moved = {}, done = new Map(), time = frame / STATE.fps;
+        for (const k of tracks) (moved[k.node] = moved[k.node] || {})[k.path] = valueAt(k, time);
+        const world = i => { if (done.has(i)) return done.get(i); const n = gltfNodes[i], c = moved[i] || {}, l = Array.isArray(n.matrix) && !moved[i] ? n.matrix : m4FromTRS(c.translation || n.translation || [0,0,0], c.rotation || n.rotation || [0,0,0,1], c.scale || n.scale || [1,1,1]), w = parentIdx[i] >= 0 ? m4Mul(world(parentIdx[i]), l) : l; done.set(i, w); return w; };
+        const pose = STATE.keyframes[frame] || (STATE.keyframes[frame] = {}); importedAnimationFrames = Math.max(importedAnimationFrames, frame);
+        for (const i of rigOrder) { const p = upBone(i), W = world(i), D = m4Mul(turnOf(W), restTurn.get(i)), up = p >= 0 ? flip(m4Mul(turnOf(world(p)), restTurn.get(p))) : m4Identity(), m = m4Mul(up, D), o = p >= 0 ? world(p) : [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1], at = m4TransformPoint(up, [W[12] - o[12], W[13] - o[13], W[14] - o[14]]), b = STATE.bones.find(x => x.id === rigNodeIds.get(i));
+          pose[b.id] = { rx: Math.asin(clamp(-m[9], -1, 1)) / DEG, ry: Math.atan2(m[8], m[10]) / DEG, rz: Math.atan2(m[1], m[5]) / DEG, tx: at[0] - b.rest[0], ty: at[1] - b.rest[1], tz: at[2] - b.rest[2] }; } }
+      STATE.totalFrames = Math.max(STATE.totalFrames, importedAnimationFrames);
+    }
+    else if (animation && rigNodeIds.size) {
       for (const channel of animation.channels || []) {
         const boneId = rigNodeIds.get(channel.target && channel.target.node);
         if (!boneId) continue;
@@ -6581,6 +6624,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
             bp.ry = Math.atan2(m[8],m[10]) / DEG;
             bp.rz = Math.atan2(m[1],m[5]) / DEG;
           } else {
+            bp.tx = Number(values[i*3]) - importedBone.rest[0];
             bp.ty = Number(values[i*3+1]) - importedBone.rest[1];
             bp.tz = Number(values[i*3+2]) - importedBone.rest[2];
           }
@@ -6603,8 +6647,13 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       for (const prim of (mesh.primitives || [])) {
         if (prim.attributes.POSITION === undefined) continue;
         const srcPos = readAcc(prim.attributes.POSITION);
-        const pos = new Array(srcPos.length);
-        for (let i=0;i<srcPos.length;i+=3) {
+        const pos = new Array(srcPos.length), sk = skinned && node.skin !== undefined && prim.attributes.JOINTS_0 !== undefined && prim.attributes.WEIGHTS_0 !== undefined ? gltf.skins[node.skin] : null, holder = attachedToRig && rigNodeIds.has(parentBoneNode) ? nodeWorld(parentBoneNode) : null;
+        let skin = null;
+        if (sk) { const j = readAcc(prim.attributes.JOINTS_0), w = readAcc(prim.attributes.WEIGHTS_0), ibm = sk.inverseBindMatrices !== undefined ? readAcc(sk.inverseBindMatrices) : null, M = sk.joints.map((n, i) => ibm ? m4Mul(nodeWorld(n), Array.from(ibm.slice(i * 16, i * 16 + 16))) : nodeWorld(n));
+          for (let i = 0; i < srcPos.length / 3; i++) { const o = [0,0,0]; let all = 0; for (let k = 0; k < 4; k++) { const v = w[i*4+k]; if (!v) continue; all += v; const q = m4TransformPoint(M[j[i*4+k]], [srcPos[i*3], srcPos[i*3+1], srcPos[i*3+2]]); for (let a = 0; a < 3; a++) o[a] += q[a] * v; } for (let a = 0; a < 3; a++) pos[i*3+a] = o[a] / (all || 1); }
+          skin = { bones: sk.joints.map(n => rigNodeIds.get(n)), j: Array.from(j), w: Array.from(w) }; }
+        else if (skinned && holder) for (let i = 0; i < srcPos.length; i += 3) { const q = m4TransformPoint(world, [srcPos[i], srcPos[i+1], srcPos[i+2]]); pos[i] = q[0] - holder[12]; pos[i+1] = q[1] - holder[13]; pos[i+2] = q[2] - holder[14]; } // bones have no turn at rest, so the part carries it
+        else for (let i=0;i<srcPos.length;i+=3) {
           const p = attachedToRig ? [srcPos[i],srcPos[i+1],srcPos[i+2]] : m4TransformPoint(world,[srcPos[i],srcPos[i+1],srcPos[i+2]]);
           pos[i]=p[0]; pos[i+1]=p[1]; pos[i+2]=p[2];
         }
@@ -6616,25 +6665,28 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
           - world[4] * (world[1] * world[10] - world[9] * world[2])
           + world[8] * (world[1] * world[6] - world[5] * world[2]);
         if (det3 < 0) for (let i = 0; i + 2 < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
-        let col = '#B9BCC6';
+        let col = '#B9BCC6'; const look = {};
         if (prim.material !== undefined && gltf.materials && gltf.materials[prim.material]) {
-          const bf = (gltf.materials[prim.material].pbrMetallicRoughness || {}).baseColorFactor;
+          const mt = gltf.materials[prim.material], pbr = mt.pbrMetallicRoughness || {}, bf = pbr.baseColorFactor; look.roughness = pbr.roughnessFactor ?? 1; look.metallic = pbr.metallicFactor ?? 1;
+          if (mt.emissiveFactor && Math.max(...mt.emissiveFactor) > 0) look.emissive = Math.min(1, Math.max(...mt.emissiveFactor) / Math.max(0.01, ...(bf || [1,1,1]).slice(0, 3)));
+          if (pbr.baseColorTexture) look.picture = { at: pbr.baseColorTexture.index, tint: bf || [1,1,1,1] };
           if (bf) {
             col = '#' + [bf[0],bf[1],bf[2]].map(v => clamp(Math.round(Math.pow(v, 1/2.2)*255),0,255).toString(16).padStart(2,'0')).join('');
           }
         }
-        const impShiftX = imported === 0 ? (computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85) : lastImpShiftX;
+        const impShiftX = alone ? 0 : imported === 0 ? (computeObjectsXRange(STATE.objects, STATE.bones, STATE.keyframes)[1] + 0.85) : lastImpShiftX;
         lastImpShiftX = impShiftX;
         const o = mkObj({
           assetGroup: impGrp,
           name: node.name || mesh.name || name.replace(/\.glb$/i,''),
           prim: 'custom',
-          bone: attachedToRig ? rigNodeIds.get(parentBoneNode) : '',
-          pos: attachedToRig ? meshNodePos : [impShiftX, 0, 0],
-          rot: attachedToRig ? meshEuler : [0,0,0],
-          color: col,
-          bakedMesh: { pos, uv, idx }
+          bone: skin ? '' : attachedToRig ? rigNodeIds.get(parentBoneNode) : '',
+          pos: skin ? [importShift, 0, 0] : skinned && attachedToRig ? [0, 0, 0] : attachedToRig ? meshNodePos : [impShiftX, 0, 0],
+          rot: attachedToRig && !skinned ? meshEuler : [0,0,0],
+          color: col, roughness: look.roughness ?? 0.55, metallic: look.metallic ?? 0.2, emissive: look.emissive || 0,
+          bakedMesh: { pos, uv, idx }, ...(skin ? { skin } : {})
         });
+        if (look.picture) pictures.push([o, look.picture]);
         STATE.objects.push(o);
         STATE.selMeshId = o.id;
         imported++;
@@ -6642,7 +6694,20 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
     }
     if (imported) focusObjectInViewport(STATE.objects.filter(o => o.assetGroup === impGrp && o.visible));
     syncAllUI();
-    toast(`Imported ${imported} sub-mesh(es) from ${name}`, '#5fe3b5');
+    toast(`Imported ${imported} sub-mesh(es) from ${name}` + (clipFps && !alone && clipFps !== STATE.fps ? `. Its clip has ${clipFps} frames a second and this scene ${STATE.fps}; open it in an empty scene to keep every key.` : ''), '#5fe3b5');
+    return loadGlbPictures(gltf, arrayBuf, binOff, pictures);
+  }
+  // Pictures open after the shapes, one decode per picture, at most 1024 px wide.
+  async function loadGlbPictures(gltf, arrayBuf, binOff, list) {
+    const open = new Map(), pow2 = v => { let n = 1; while (n * 2 <= Math.min(1024, v * 1.01)) n *= 2; return n; };
+    for (const [o, want] of list) { const tex = (gltf.textures || [])[want.at], im = tex && (gltf.images || [])[tex.source]; if (!im || im.bufferView === undefined) { toast(`${o.name}: its picture is outside the file or in a format this page cannot read.`, '#e9a45c'); continue; }
+      const smp = (gltf.samplers || [])[tex.sampler] || {}, wrap = (smp.wrapS ?? 10497) !== 33071, key = tex.source + '|' + wrap + '|' + want.tint.join();
+      try {
+        if (!open.has(key)) { const v = gltf.bufferViews[im.bufferView], bmp = await createImageBitmap(new Blob([new Uint8Array(arrayBuf, binOff + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = pow2(bmp.width); c.height = pow2(bmp.height);
+          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, c.width, c.height); const px = x.getImageData(0, 0, c.width, c.height).data, tint = want.tint.slice(0, 3).map(f => Math.pow(f, 1 / 2.2)); if (tint.some(f => f < 0.999)) for (let i = 0; i < px.length; i += 4) for (let k = 0; k < 3; k++) px[i+k] *= tint[k]; open.set(key, { px: new Uint8Array(px), w: c.width, h: c.height }); }
+        const p = open.get(key); Object.assign(o, { uvDirect: true, scanRgba: p.px, scanW: p.w, scanH: p.h, scanWrap: wrap, scanGlTex: null, texSlot: -1 });
+      } catch { toast(`${o.name}: its picture could not be opened.`, '#e9a45c'); } }
+    renderViewport(); return list.length;
   }
 
   // --- UI Synchronization & Event Wiring ---
@@ -7448,7 +7513,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
   ['boneRx','boneRy','boneRz','boneTy','boneTz'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
       if (!STATE.selBoneId) return;
-      const bp = {
+      const bp = { tx: sampleBonePoseAtFrame(STATE.curFrame)[STATE.selBoneId]?.tx || 0,
         rx: parseFloat(document.getElementById('boneRx').value) || 0,
         ry: parseFloat(document.getElementById('boneRy').value) || 0,
         rz: parseFloat(document.getElementById('boneRz').value) || 0,
@@ -7508,7 +7573,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
       if (bid.endsWith('_L')) dst = bid.slice(0,-2) + '_R';
       else if (bid.endsWith('_R')) dst = bid.slice(0,-2) + '_L';
       const p = src[bid];
-      mir[dst] = { rx: p.rx, ry: -p.ry, rz: -p.rz, ty: p.ty, tz: p.tz };
+      mir[dst] = { rx: p.rx, ry: -p.ry, rz: -p.rz, ...(p.tx ? { tx: -p.tx } : {}), ty: p.ty, tz: p.tz };
     }
     STATE.keyframes[Math.round(STATE.curFrame)] = mir;
     syncAllUI();
@@ -7867,25 +7932,21 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
     const idM = m4Identity();
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); // adding light up would turn every crowded spot white
     gl.depthMask(false);
     gl.uniformMatrix4fv(glLocs.uModel, false, idM);
     gl.uniformMatrix4fv(glLocs.uMVP, false, cam.vp);
     gl.uniform1f(glLocs.uFlipN, 1.0);
     gl.uniform1f(glLocs.uRough, 0.3);
     gl.uniform1f(glLocs.uMetal, 0.0);
-    gl.uniform1f(glLocs.uEmissive, 1.45);
-    gl.uniform1i(glLocs.uMode, 0);
+    gl.uniform1i(glLocs.uMode, 9);
     gl.uniform1i(glLocs.uUseTex, 0);
 
-    const pushQuad = (arr, c, rVec, uVec, halfSz) => {
-      const p0 = [c[0] - rVec[0]*halfSz - uVec[0]*halfSz, c[1] - rVec[1]*halfSz - uVec[1]*halfSz, c[2] - rVec[2]*halfSz - uVec[2]*halfSz];
-      const p1 = [c[0] + rVec[0]*halfSz - uVec[0]*halfSz, c[1] + rVec[1]*halfSz - uVec[1]*halfSz, c[2] + rVec[2]*halfSz - uVec[2]*halfSz];
-      const p2 = [c[0] + rVec[0]*halfSz + uVec[0]*halfSz, c[1] + rVec[1]*halfSz + uVec[1]*halfSz, c[2] + rVec[2]*halfSz + uVec[2]*halfSz];
-      const p3 = [c[0] - rVec[0]*halfSz + uVec[0]*halfSz, c[1] - rVec[1]*halfSz + uVec[1]*halfSz, c[2] - rVec[2]*halfSz + uVec[2]*halfSz];
-      const pushV = (p, u, v) => { arr.push(p[0], p[1], p[2], 0, 1, 0, u, v); };
-      pushV(p0,0,0); pushV(p1,1,0); pushV(p2,1,1);
-      pushV(p0,0,0); pushV(p2,1,1); pushV(p3,0,1);
+    const nrm = fade => { const f = clamp(fade, 0, 1); return [f, Math.sqrt(1 - f * f), 0]; };
+    const pushV = (arr, p, u, v, fade) => arr.push(p[0], p[1], p[2], ...nrm(fade), u, v);
+    const pushQuad = (arr, c, rVec, uVec, wide, tall, fade) => {
+      const at = (x, y) => [0, 1, 2].map(k => c[k] + rVec[k] * wide * x + uVec[k] * tall * y);
+      for (const [x, y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]) pushV(arr, at(x, y), (x + 1) / 2, (y + 1) / 2, fade);
     };
 
     for (const em of STATE.vfxEmitters) {
@@ -7909,16 +7970,15 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
           const pBase = m4TransformPoint(bm, [0, 0.14, 0]);
           const pTip  = m4TransformPoint(bm, [0, 0.14 + bLen, 0.04]);
           if (prevBase && prevTip) {
-            const pushV = (p) => { verts.push(p[0], p[1], p[2], 0, 1, 0, 0.5, 0.5); };
-            pushV(prevBase); pushV(prevTip); pushV(pTip);
-            pushV(prevBase); pushV(pTip); pushV(pBase);
+            const f0 = ((sIdx - 1) / trailSteps) ** 1.5, f1 = (sIdx / trailSteps) ** 1.5; // the old end of the trail thins out
+            for (const [p, v, f] of [[prevBase,0,f0],[prevTip,1,f0],[pTip,1,f1],[prevBase,0,f0],[pTip,1,f1],[pBase,0,f1]]) pushV(verts, p, 0.5, v, f);
           }
           prevBase = pBase; prevTip = pTip;
         }
         if (verts.length) {
           const fade = alwaysOn ? 0.62 : clamp(1.0 - Math.max(0, curF - ef) / 6.0, 0.08, 0.72);
           gl.uniform3f(glLocs.uColor, rgb[0], rgb[1], rgb[2]);
-          gl.uniform1f(glLocs.uAlpha, fade);
+          gl.uniform1f(glLocs.uAlpha, fade); gl.uniform1f(glLocs.uEmissive, 0.5); gl.uniform1i(glLocs.uUseTex, 1);
           const f32 = new Float32Array(verts);
           gl.bindBuffer(gl.ARRAY_BUFFER, vfxGlBuf);
           gl.bufferData(gl.ARRAY_BUFFER, f32, gl.STREAM_DRAW);
@@ -7950,8 +8010,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
             const o0 = [origin[0] + Math.cos(a0)*(rad+thk), yGround, origin[2] + Math.sin(a0)*(rad+thk)];
             const i1 = [origin[0] + Math.cos(a1)*rad, yGround, origin[2] + Math.sin(a1)*rad];
             const o1 = [origin[0] + Math.cos(a1)*(rad+thk), yGround, origin[2] + Math.sin(a1)*(rad+thk)];
-            const pv = p => verts.push(p[0], p[1], p[2], 0, 1, 0, 0.5, 0.5);
-            pv(i0); pv(o0); pv(o1); pv(i0); pv(o1); pv(i1);
+            for (const [p, v] of [[i0,0],[o0,1],[o1,1],[i0,0],[o1,1],[i1,0]]) pushV(verts, p, 0.5, v, 1 - age / 1.2);
           }
         }
       } else {
@@ -7959,7 +8018,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
           const h1 = hash2(i * 3.1, 1.7, 11), h2 = hash2(i * 7.3, 5.1, 23), h3 = hash2(i * 11.9, 2.3, 37);
           let life = alwaysOn ? ((localT * 1.4 + h1) % 1.0) : clamp(localT * 2.2 - h1 * 0.35, 0, 1.2);
           if (life <= 0 || life > 1.0) continue;
-          let px = origin[0], py = origin[1], pz = origin[2];
+          let px = origin[0], py = origin[1], pz = origin[2], right = camRight, up = camUp, stretch = 1;
           const spd = (em.speed || 1.8);
           if (em.kind === 'sparks') {
             const ang = h1 * Math.PI * 2, elev = (h2 - 0.25) * 2.2;
@@ -7968,6 +8027,9 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
             py = tipOff[1] + elev * spd * life - 0.5 * (em.gravity ?? 2.5) * life * life;
             pz = tipOff[2] + Math.sin(ang) * spd * life * (0.4 + h3);
             if (py < 0.02) py = 0.02 + Math.abs(py) * 0.25;
+            // A spark is a short streak along its own path, as the camera sees it.
+            const go = [Math.cos(ang) * (0.4 + h3), elev - (em.gravity ?? 2.5) * life / Math.max(0.1, spd), Math.sin(ang) * (0.4 + h3)], gx = vDot(go, camRight), gy = vDot(go, camUp), gl2 = Math.hypot(gx, gy);
+            if (gl2 > 0.05) { up = [0, 1, 2].map(k => (camRight[k] * gx + camUp[k] * gy) / gl2); right = [0, 1, 2].map(k => (camRight[k] * gy - camUp[k] * gx) / gl2); stretch = 1 + 3 * Math.min(1, gl2); }
           } else if (em.kind === 'aura') {
             const ang = h1 * Math.PI * 2 + curF * 0.14 * spd;
             const orbitR = 0.16 + 0.22 * h2;
@@ -7988,14 +8050,15 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
             py = 0.03 + life * 0.22 * (1 - life * 0.5);
             pz = origin[2] + Math.sin(ang) * rad;
           }
-          const sz = Math.max(0.015, (em.size || 0.10) * (1.0 - life * 0.55) * 0.5);
-          pushQuad(verts, [px, py, pz], camRight, camUp, sz);
+          // Dust and breath spread as they thin out; sparks and embers shrink as they cool.
+          const puff = em.kind === 'dust' || em.kind === 'breath', sz = Math.max(0.003, (em.size || 0.10) * (puff ? 0.6 + life * 1.1 : (1.0 - life * 0.55) * (em.kind === 'sparks' ? 0.22 : 0.5)));
+          pushQuad(verts, [px, py, pz], right, up, sz, sz * stretch, Math.min(1, life * 8) * (puff ? (1 - life) * 0.55 : 1 - life * life));
         }
       }
 
       if (verts.length) {
         gl.uniform3f(glLocs.uColor, rgb[0], rgb[1], rgb[2]);
-        gl.uniform1f(glLocs.uAlpha, 0.78);
+        gl.uniform1f(glLocs.uAlpha, 0.95); gl.uniform1f(glLocs.uEmissive, em.kind === 'sparks' ? 0.9 : em.kind === 'dust' ? 0 : 0.35); gl.uniform1i(glLocs.uUseTex, em.kind === 'shockwave' ? 1 : 0);
         const f32 = new Float32Array(verts);
         gl.bindBuffer(gl.ARRAY_BUFFER, vfxGlBuf);
         gl.bufferData(gl.ARRAY_BUFFER, f32, gl.STREAM_DRAW);
@@ -9039,7 +9102,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
     const firstPose = kf[0] || {}, lastPose = kf[totalF] || {};
     for (const id of new Set([...Object.keys(firstPose), ...Object.keys(lastPose)])) {
       const a = firstPose[id] || {}, b = lastPose[id] || {};
-      for (const field of ['rx','ry','rz','ty','tz']) loopClosureError = Math.max(loopClosureError, Math.abs((a[field]||0)-(b[field]||0)));
+      for (const field of ['rx','ry','rz','tx','ty','tz']) loopClosureError = Math.max(loopClosureError, Math.abs((a[field]||0)-(b[field]||0)));
     }
     STATE.motionReviewApproved = false;
     STATE.motionQuality = {
@@ -9287,7 +9350,7 @@ const GDK_CONFIG = {"project_name":"creator_studio__ifaqlre","engine":"custom 1.
 
   function applyPostImportHygiene(beforeIdx) {
     const newSlice = STATE.objects.slice(beforeIdx);
-    if (!newSlice.length) return;
+    if (!newSlice.length || newSlice.some(o => o.skin || o.bone)) return; // a part that hangs on a skeleton would leave it
     const autoMeters = document.getElementById('chkImpAutoMeters')?.checked ?? true;
     const autoFloor = document.getElementById('chkImpAutoFloor')?.checked ?? true;
     const autoSpace = document.getElementById('chkImpAutoSpace')?.checked ?? true;
@@ -9716,7 +9779,10 @@ const GDKRealWorld = (() => {
       for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
         if (e.loop && e.inPlace && e.groundSpeed ** 2 > G * b[1]) continue; // above this speed (Froude number 1) no body can walk: it bounds from foot to foot and its momentum carries it
         // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
-        const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
+        const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { const from = f - run + 1, h = st[from].com[1];
+          // A fall on purpose: the body drops, and hands, knees or a back land under it in the time a fall takes. That is caught, not floating.
+          const land = Math.min(F, from + Math.ceil(Math.sqrt(2 * h / G) * 1.3 * fps)); let caught = 0; for (let n = f; n <= land && !caught; n++) if (st[n].com[1] < h * 0.9 && st[n].feet.length && outside(st[n].feet, st[n].com[0], st[n].com[2]) <= unit * 0.06) caught = n; if (caught) { run = 0; f = caught; continue; }
+          tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
 
     // Feet that touch the ground may roll but not skate. On the spot, a standing foot must move back exactly as fast as
     // the character will travel; without that speed the clip cannot be judged, so it is excused.
@@ -9744,7 +9810,7 @@ if (typeof module !== 'undefined') module.exports = GDKRealWorld;
    blend: one clip runs into the next without a cut. */
 const GDKMotionFeel = (() => {
   'use strict';
-  const DEG = 180 / Math.PI, CH = ['rx', 'ry', 'rz', 'ty', 'tz'], ID = [[1,0,0],[0,1,0],[0,0,1]];
+  const DEG = 180 / Math.PI, CH = ['rx', 'ry', 'rz', 'tx', 'ty', 'tz'], ID = [[1,0,0],[0,1,0],[0,0,1]];
   const LOOSE = /(^|_)(scarf|cape|cloak|skirt|tasset|sash|braid|hair|pony|ponytail|lock|plume|feather|ribbon|cloth|robe|tail|ear|ears|chain|rope|strap|tassel|censer|antenna|whip|beard|mane)(_|\d|$)/i;
   const isLoose = b => b.loose === undefined ? LOOSE.test(b.id) : !!b.loose;
   const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), mulS = (a, s) => a.map(v => v * s), dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len = a => Math.hypot(...a);
@@ -9824,8 +9890,11 @@ const GDKMotionFeel = (() => {
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
+    // A chain or rope with a weight on it hangs straight, so its links may keep still against each other while the top link swings.
+    const own0 = b => { const a = localRot(worlds[0], b); let m = 0; for (let f = 1; f <= F; f++) m = Math.max(m, angle(a, localRot(worlds[f], b))); return m; }, byId = Object.fromEntries(scene.bones.map(b => [b.id, b]));
+    const taut = b => { let t = b; while (byId[t.parent] && isLoose(byId[t.parent])) t = byId[t.parent]; if (t === b || own0(t) < 5) return false; const under = x => { for (let y = x; y; y = byId[y.parent]) if (y.id === b.id) return true; return false; }; return scene.bones.some(x => !isLoose(x) && under(x) && scene.parts.some(p => p.bone === x.id)); };
     const stiff = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
-      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1) stiff.push(b.id); }
+      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1 && !taut(b)) stiff.push(b.id); }
     if (stiff.length) report('WARN', 'no_inertia', `${list(stiff)} ${stiff.length > 1 ? 'are' : 'is'} stuck rigid to a body that turns. Loose parts should drag behind and settle. Use Weight & Flow.`, 0);
     return acts;
   }
@@ -9972,7 +10041,7 @@ const GDKLegPlant = (() => {
           [d, most] = pullIn(d, f); if (!most && it > 11) break; } return d; });
       const soft = Math.max(1, Math.round(scene.fps * 0.06)); for (let run = 0; run < 2; run++) shift = shift.map((_, f) => { let s = [0,0,0], n = 0; for (let g = -soft; g <= soft; g++) { const h = Math.max(0, Math.min(F, f + g)), k = soft + 1 - Math.abs(g); s = add(s, mul(shift[h], k)); n += k; } return mul(s, 1 / n); }).map((d, f) => { for (let it = 0, m = 1; it < 20 && m > 1e-4; it++) [d, m] = pullIn(d, f); return d; });
       if (shift.some(s => len(s) > 1e-4)) { const PR = f => by[top].parent ? tr(rot(worlds[f][by[top].parent])) : ID; for (const k of Object.keys(out)) delete out[k][top];
-        for (let f = 0; f <= F; f++) { const d = mv(PR(f), [0, shift[f][1], shift[f][2]]), p = poses[f][top]; (out[f] = out[f] || {})[top] = { rx: p.rx, ry: p.ry, rz: p.rz, ty: +(p.ty + d[1]).toFixed(5), tz: +(p.tz + d[2]).toFixed(5) }; } moved.add(top); }
+        for (let f = 0; f <= F; f++) { const d = mv(PR(f), [0, shift[f][1], shift[f][2]]), p = poses[f][top]; (out[f] = out[f] || {})[top] = { rx: p.rx, ry: p.ry, rz: p.rz, ...(p.tx ? { tx: p.tx } : {}), ty: +(p.ty + d[1]).toFixed(5), tz: +(p.tz + d[2]).toFixed(5) }; } moved.add(top); }
       for (const l of set) l.goal = l.goal.map((_, f) => l.aim(f, shift[f])); // a lifted leg travels with the body
       for (const l of set) { let q = null; const was = {}, tail = l.chain.at(-1); let miss = 0, when = 0; for (const id of l.chain.concat(l.below)) { for (const k of Object.keys(out)) delete out[k][id]; moved.add(id); }
         const write = (f, id, M, src) => { const e = euler(M, was[id]); was[id] = e; (out[f] = out[f] || {})[id] = { rx: +e[0].toFixed(3) || 0, ry: +e[1].toFixed(3) || 0, rz: +e[2].toFixed(3) || 0, ty: 0, tz: 0 }; };
@@ -10065,7 +10134,7 @@ const GDKGait = (() => {
         const d = len(sub(s.o.at(-1), q.ankle)); if (q.down && d > miss[0]) { miss[0] = d; miss[1] = g.l.chain.at(-1); }
         s.Rs.forEach((M, k) => put(f, g.l.chain[k], mm(tr(k ? s.Rs[k-1] : R0), M))); if (g.l.flat) put(f, g.l.chain.at(-1), mm(tr(s.Rs.at(-1)), q.M)); }); }
     for (const b of scene.bones) { if (own.has(b.id) || !held[b.id]) continue; // tail hangs, arms and weapons keep their carry pose
-      const h = held[b.id]; out[0][b.id] = { rx: h.rx || 0, ry: h.ry || 0, rz: h.rz || 0, ty: h.ty || 0, tz: h.tz || 0 }; }
+      const h = held[b.id]; out[0][b.id] = { rx: h.rx || 0, ry: h.ry || 0, rz: h.rz || 0, ...(h.tx ? { tx: h.tx } : {}), ty: h.ty || 0, tz: h.tz || 0 }; }
     for (const b of scene.bones) { const m = /^tail_(\d)$/.exec(b.id); if (!m) continue; for (let f = 0; f < F; f++) put(f, b.id, mm(rx((m[1] === '1' ? -34 : m[1] === '2' ? -12 : 4) * RAD), ry((3 + 2 * m[1]) * RAD * c(f / F, 0.12 * m[1])))); }
     for (const id of Object.keys(out[0])) { const k = out[0][id]; (out[F] = out[F] || {})[id] = { ...k }; }
     const steps = legs.map(g => ({ bone: g.l.chain.at(-1), frame: Math.round(g.ph * F) % F })).sort((a, b) => a.frame - b.frame);
@@ -10091,10 +10160,12 @@ const GDKShape = (() => {
         for (let i = lo; i <= hi; i++) { const o = add(a, mul(u, L * (t0 + i * span))), g = sub(o, p), x = dot(g, h) / det; if (x < -1e-6 || x > 1 + 1e-6) continue; const c = cross(g, e1), y = dot(d, c) / det; if (y < -1e-6 || x + y > 1 + 1e-6) continue; const z = dot(e2, c) / det; if (z > 0 && (!grid[i][k] || z < grid[i][k])) grid[i][k] = z; } } }
     return { grid, L, N, u, v, w, t0, span }; }
 
+  // A neck widens into the head and the shoulders, and a braid or a strap is bumpy by design.
+  const FLARE = /(^|_)(neck|head|skull)(_|\d|$)/i, LOOSE = b => b.loose === undefined ? /hair|braid|tail|cloth|cape|skirt|chain|strap|rope/i.test(b.id) : !!b.loose;
   function lumps(scene, rest) {
     const by = {}, out = []; scene.bones.forEach(b => by[b.id] = b); const segs = scene.bones.filter(b => b.parent && by[b.parent].parent && len(b.rest) > 1e-4).map(b => ({ id: b.parent, to: b.id, a: at(rest[b.parent]), b: at(rest[b.id]) }));
     const kids = {}; scene.bones.forEach(b => (kids[b.parent] = kids[b.parent] || []).push(b.id)); const near = (p, s) => { const d = sub(s.b, s.a), t = Math.max(0, Math.min(1, dot(sub(p, s.a), d) / dot(d, d))); return len(sub(p, add(s.a, mul(d, t)))); };
-    for (const p of scene.parts.filter(p => p.skinned && !p.free)) { const inSkin = new Set(p.skinBones || scene.bones.map(b => b.id)), mine = segs.filter(s => inSkin.has(s.id) && inSkin.has(s.to) && !PROP.test(s.id) && !PROP.test(s.to));
+    for (const p of scene.parts.filter(p => p.skinned && !p.free)) { const inSkin = new Set(p.skinBones || scene.bones.map(b => b.id)), mine = segs.filter(s => inSkin.has(s.id) && inSkin.has(s.to) && !PROP.test(s.id) && !PROP.test(s.to) && !FLARE.test(s.to) && !LOOSE(by[s.to]));
       // Helper bones (a twist, a biceps) lie beside the real limb: measure along the child that carries on, or the first of equals.
       const run = mine.filter(s => { const sib = mine.filter(x => x.id === s.id); return (kids[s.to] || !sib.some(x => kids[x.to])) && sib.find(x => len(sub(x.b, s.b)) < 1e-4 && !!kids[x.to] === !!kids[s.to]) === s; });
  const P = pointsOf(p, rest);
@@ -10120,8 +10191,9 @@ const GDKShape = (() => {
   function sizes(scene, rest) {
     const by = {}; scene.bones.forEach(b => by[b.id] = b); const H = rest.head[13] + (by.head.len || 0), kid = (id, top) => { for (let b = by[id]; b && !PROP.test(b.id); b = by[b.parent]) if (b.id === top) return true; return false; }; // what the hand holds is not the hand
     const reach = (top, axis) => { let lo = Infinity, hi = -Infinity; for (const p of scene.parts) { if (p.free || !kid(p.bone, top)) continue; const P = pointsOf(p, rest); for (let i = 0; i < p.pos.length / 3; i++) { const v = dot(sub(P(i), at(rest[top])), axis); lo = Math.min(lo, v); hi = Math.max(hi, v); } } return [lo, hi]; };
+    const gap = (a, b) => len(sub(at(rest[b]), at(rest[a]))); // joint to joint, whatever helper bones lie between
     const out = (a, b) => { const d = sub(at(rest[b]), at(rest[a])); return mul(d, 1 / len(d)); }, foot = reach('foot_L', [0,0,1]);
-    return [['upper arm', len(by.forearm_L.rest), 0.186, 0.15], ['forearm', len(by.hand_L.rest), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', len(by.shin_L.rest), 0.244, 0.15], ['shin', len(by.foot_L.rest), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
+    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
       .filter(x => Number.isFinite(x[1]) && x[1] > 0 && H > 0).map(([name, v, norm, slack]) => ({ name, share: v / H, norm, off: Math.abs(v / H / norm - 1) > slack })); }
 
   function check(scene, rest, add, human) {
@@ -10372,7 +10444,7 @@ const GDKSceneChecks = (() => {
           for (const i of c) { const r = loose.get(i) || { first: f, n: 0 }; r.n++; loose.set(i, r); } }
       }
       for (let i=0;i<parts.length;i++) for (let j=i+1;j<parts.length;j++) {
-        const a = parts[i], b = parts[j]; if (apart(pl[i], pl[j], 0) || a.bone === b.bone || (a.group === b.group && hops(a.bone, b.bone) <= 1)) continue;
+        const a = parts[i], b = parts[j]; if (parked[i] || parked[j] || apart(pl[i], pl[j], 0) || a.bone === b.bone || (a.group === b.group && hops(a.bone, b.bone) <= 1)) continue;
         const key = i + ':' + j, d = remember(deep, key, pl[i], pl[j], a.skinned || b.skinned, depth); if (d < unit * 0.012) continue;
         if (!baseDepth.has(key)) baseDepth.set(key, a.group === b.group ? depth(restPlaced[i], restPlaced[j]) : 0);
         const grow = d - baseDepth.get(key); if (grow < unit * 0.012) continue;
@@ -10418,7 +10490,7 @@ const GDKSceneChecks = (() => {
     if (twist.length) add('WARN', 'twist_not_bend', say(twist, 'only spin(s) around its own length, so the joint never bends. Rotate it on another axis.'), twist[0][2]);
 
     // Speed through keys, and pops between two frames.
-    const keys = Object.keys(scene.keyframes || {}).map(Number).sort((a, b) => a - b), stops = new Map(), pops = [];
+    const keys = Object.keys(scene.keyframes || {}).map(Number).sort((a, b) => a - b), stops = new Map(), pops = []; const ys = Object.values(rest).map(m => m[13]), tall = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0));
     const e = scene.events || {}, held = k => e.hitStop > 0 && k >= e.hitStart - 1 && k <= e.hitStart + e.hitStop + 1;
     if (scene.interp !== 'stepped') {
       const at = new Map(), w = f => { if (!at.has(f)) at.set(f, scene.world(f)); return at.get(f); };
@@ -10428,7 +10500,7 @@ const GDKSceneChecks = (() => {
           const a1 = rotVec(A, K), a2 = rotVec(K, B); if (dot(a1, a2) < 0.5 * len(a1) * len(a2)) continue; // a real turn-round may rest
           const v = Math.min(rotAngle(local(w(k - 0.2), b), K), rotAngle(K, local(w(k + 0.2), b))) / 0.2, mean = Math.min(d1 / (k - p), d2 / (q - k));
           if (v < mean * 0.25) { const s = stops.get(b.id) || []; s.push(k); stops.set(b.id, s); } } }
-      for (const b of bones) for (let f = 1; f <= F; f++) { const a = rotAngle(local(worlds[f-1], b), local(worlds[f], b)); if (a > 45 && a * scene.fps > 3000) { pops.push([b.id, a, f]); break; } }
+      for (const b of bones) for (let f = 1; f <= F; f++) { const a = rotAngle(local(worlds[f-1], b), local(worlds[f], b)); if (a > 45 && a * scene.fps > 3000 && Math.min(worlds[f-1][b.id][13], worlds[f][b.id][13]) > -tall * 0.25) { /* parts waiting out of sight below the ground may jump */ pops.push([b.id, a, f]); break; } }
     }
     if (stops.size) { const ids = [...stops.keys()], f = stops.get(ids[0])[0]; add('WARN', 'stops_at_keys', `${stops.size} joint(s) stop dead in the middle of a movement: ${list(ids)}. First at F${f}. Set the curve to Flowing.`, f); }
     if (pops.length) add('WARN', 'motion_pop', say(pops, 'jump(s) in a single frame.'), pops[0][2]);
@@ -10497,6 +10569,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
   window.creatorScene = {
     get state() { return STATE; },
     parts: sceneParts,
+    posed: (part, world) => GDKTurnaround.posed(part, world),
     rest: restWorld,
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
@@ -10541,7 +10614,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     },
     async importFile(file) {
       const low = file.name.toLowerCase(), before = STATE.objects.length;
-      if (low.endsWith('.glb')) importBinaryGlb(file.name, await file.arrayBuffer()); else if (low.endsWith('.obj')) importObjText(file.name, await file.text());
+      if (low.endsWith('.glb')) await importBinaryGlb(file.name, await file.arrayBuffer()); else if (low.endsWith('.obj')) importObjText(file.name, await file.text());
       else if (low.endsWith('.json')) { const d = JSON.parse(await file.text()); if (!Array.isArray(d.objects) || !Array.isArray(d.bones)) throw Error('this is not a Creator Studio scene'); applyCreatorProject(d); syncAllUI(); return; } else throw Error('use a .glb, .obj or scene .json file');
       if (STATE.objects.length <= before) throw Error('no mesh was found in it');
       syncAllUI();

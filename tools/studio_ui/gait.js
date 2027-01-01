@@ -74,7 +74,7 @@ const GDKGait = (() => {
         const d = len(sub(s.o.at(-1), q.ankle)); if (q.down && d > miss[0]) { miss[0] = d; miss[1] = g.l.chain.at(-1); }
         s.Rs.forEach((M, k) => put(f, g.l.chain[k], mm(tr(k ? s.Rs[k-1] : R0), M))); if (g.l.flat) put(f, g.l.chain.at(-1), mm(tr(s.Rs.at(-1)), q.M)); }); }
     for (const b of scene.bones) { if (own.has(b.id) || !held[b.id]) continue; // tail hangs, arms and weapons keep their carry pose
-      const h = held[b.id]; out[0][b.id] = { rx: h.rx || 0, ry: h.ry || 0, rz: h.rz || 0, ty: h.ty || 0, tz: h.tz || 0 }; }
+      const h = held[b.id]; out[0][b.id] = { rx: h.rx || 0, ry: h.ry || 0, rz: h.rz || 0, ...(h.tx ? { tx: h.tx } : {}), ty: h.ty || 0, tz: h.tz || 0 }; }
     for (const b of scene.bones) { const m = /^tail_(\d)$/.exec(b.id); if (!m) continue; for (let f = 0; f < F; f++) put(f, b.id, mm(rx((m[1] === '1' ? -34 : m[1] === '2' ? -12 : 4) * RAD), ry((3 + 2 * m[1]) * RAD * c(f / F, 0.12 * m[1])))); }
     for (const id of Object.keys(out[0])) { const k = out[0][id]; (out[F] = out[F] || {})[id] = { ...k }; }
     const steps = legs.map(g => ({ bone: g.l.chain.at(-1), frame: Math.round(g.ph * F) % F })).sort((a, b) => a.frame - b.frame);
