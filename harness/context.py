@@ -122,6 +122,13 @@ def choices(query,nodes,refs):
 def references(q,n=4):
  return ReferenceIndex().rank(q,n) if n else []
 
+BASICS={'geometry-and-asset-modeling':['model'],'rigging-and-animation':['animate'],'materials-and-rendering':['look'],'audio-and-music':['audio'],
+ 'worlds-and-level-development':['world'],'single-player-narrative':['world'],'interfaces-and-accessibility':['ship'],'tools-and-content-pipeline':['ship'],'physics-and-vehicles':['props'],
+ 'skeletal-rigging':['rig'],'fictional-game-combat-animation':['animate','props'],'object-manipulation':['animate','props']}
+def basics(skill):
+ """Short Creator Studio cards for a skill; the deepest matching part of its path decides."""
+ return next((BASICS[p] for p in reversed(skill.split('/')) if p in BASICS),[])
+
 def dossiers(skill):
  branch=skill.split('/')[1]
  module,guide='game-development-systems','integration'
@@ -132,6 +139,7 @@ def dossiers(skill):
   module,guide='multimodal-modeling','mechanics'
  if skill=='game-dev/rigging-and-animation/skeletal-rigging/fk-and-ik':guide='pull-push-ik'
  paths=[f'skills/{module}/SKILL.md',f'skills/{module}/references/{guide}.md']
+ paths+=[f'skills/creator-studio/references/{card}.md' for card in basics(skill)]
  for slug in skill.split('/')[2:]:
   if (R/'docs/domains'/f'{slug}.md').is_file():paths.append(f'docs/domains/{slug}.md')
  return paths
@@ -256,6 +264,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
  header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md. Get mockup approval before production.','']
+ cards=[p.rsplit('/',1)[1][:-3] for p in paths if p.startswith('skills/creator-studio/')][:3]
+ if cards:header+=['## Basics, read first',f"skills/creator-studio/references/: {', '.join(cards)}",'']
  header+=['## Detailed guides',*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))

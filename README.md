@@ -53,7 +53,7 @@ The nine-room Studio includes a shared Project workspace with bounded metadata r
 Needs Python 3.11 or later with NumPy, SciPy and Pillow, plus FFmpeg. Blender, Godot, Unreal and the other tools are optional: `lab/run_lab.sh APPS_DIR` and `lab/install_tools.sh APPS_DIR` install most of them.
 
 ## Global Cross-Agent Setup
-Installs the four skills and a short pointer to this repository for every AI coding agent on your computer, once. Needs Git and Python 3.11 or later.
+Installs the five skills and a short pointer to this repository for every AI coding agent on your computer, once. Needs Git and Python 3.11 or later.
 
 **macOS or Linux**
 ```bash

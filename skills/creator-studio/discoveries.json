@@ -1,0 +1,23 @@
+{
+ "about": "Why each card says what it says. Written only by scripts/cards.py record.",
+ "entries": [
+  {
+   "date": "2027-01-01",
+   "discovery": "First version: the basic steps of each Creator Studio area, including proportions, joint limits, body-led motion and how held things behave",
+   "fault": "An archer passed contact and clipping checks while the arms, the bow and the body motion were visibly wrong",
+   "seen_on": [],
+   "user_words": "anatomy is off on arms and like functionality of how physics and bows work the the mechanics of human motion is lacking and not clean",
+   "cards": {
+    "index": "191e54735f932ef79c0232c411a58cb8acf33731fce78a9b870fdc29adf87134",
+    "model": "449889bfbf338b28ef13fb6f7f6cd0e72c74209f3bc67856d96c9555d6eb4cda",
+    "rig": "6236a1a7e046938fa9889e3e22c45f1da9702aaea919bfed27514403b7feee1e",
+    "animate": "9d2bcb34fd1e6e16d005ca78e60b00b7744029f11d591cd06cd3e252d3a92767",
+    "props": "56f5b9d88145481a1f956702702d27530da363db4a462dbc80acac2d1a76342d",
+    "look": "567ced248e2e3c1a068cc51c246c56accfa4acd7a229546ea7691f453d442dfa",
+    "audio": "8bb08e4de87400ee3bb6d8d924b9382b53a268521649643e1eee7708385faaf1",
+    "world": "2ad10675d21a52c7cf5faf4f6ca24710a09c4533bfeab9cc406866e1ec354280",
+    "ship": "cdf842bd0033118d3f6a45d383318e51073ed2008c90fd038f7d3a6b8040cd87"
+   }
+  }
+ ]
+}
