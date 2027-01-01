@@ -53,12 +53,13 @@ const GDKMotionFeel = (() => {
 
   // Each character or machine in the scene is judged by its own swing.
   function actors(scene) { const by = {}, sets = {}; scene.bones.forEach(b => by[b.id] = b); for (const b of scene.bones) { let t = b; while (by[t.parent]) t = by[t.parent]; (sets[t.id] = sets[t.id] || []).push(b); } return Object.values(sets).filter(x => x.length > 2).map(bones => ({ ...scene, bones })); }
+  const steady = s => { const e = s.events || {}; return !!(e.loop && e.inPlace && e.groundSpeed); }; // a gait has no one strike for the hips to lead
   const stiffSwing = a => a && a.joints.length >= 3 && a.speed > 1.2 && a.lead < 0.012;
 
   function check(scene, worlds, report) {
     const F = scene.totalFrames, fps = scene.fps, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''); if (F < 3) return null;
     const solid = new Set(scene.parts.filter(p => p.free).map(p => p.bone)), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
-    if (act) { // spread of the peaks, measured and not guessed from the keys
+    if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
     if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
       for (const b of scene.bones) { if (solid.has(b.id)) continue; const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);

@@ -305,7 +305,7 @@ python tools/build_creator_studio.py --project-dir PATH_TO_GAME --out PATH_TO_GA
 python -m unittest tests.test_creator_dashboard tests.test_studio_v25
 node tools/check_studio_wiring.js studio/modules/regular_workspace.html
 node tools/validate_rig_export.js
-node tools/check_creator_tabs.js Creator_Studio.html   # one real job per tab and a full check of every starter, about 25 s, needs the playwright package
+node tools/check_creator_tabs.js Creator_Studio.html   # one real job per tab and a full check of every starter and the four-legged walk, about 35 s, needs the playwright package
 node tools/check_creator_tabs.js --write-starters       # after a starter changes: saves the page's starters for --scaffold
 node tools/browser_smoke.js studio/modules/regular_workspace.html --interact
 ```

@@ -79,7 +79,14 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
     const left = STARTERS.slice(); await Promise.all([0, 1, 2].map(async () => { while (left.length) { const k = left.shift(), page = await browser.newPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
       const text = starterText(await page.evaluate(starterOf, k)); if (write) fs.writeFileSync(starterFile(k), text); else if (!fs.existsSync(starterFile(k)) || fs.readFileSync(starterFile(k), 'utf8') !== text) old.push(k);
       const found = await page.evaluate(async () => (await creatorScene.checks()).issues.filter(i => !['mesh_open', 'uv_stretch'].includes(i.code)).map(i => i.code)); if (found.length) results.push({ tab: 'starter:' + k, ok: false, why: 'the full check reports ' + found.join(', ') }); await page.close(); } }));
-    results.push({ tab: 'starters', ok: !old.length, why: old.length ? `saved copies differ from the page (${old.join(', ')}). Run with --write-starters.` : '' }); }
+    results.push({ tab: 'starters', ok: !old.length, why: old.length ? `saved copies differ from the page (${old.join(', ')}). Run with --write-starters.` : '' });
+    // The four-legged walk: clean at every pace, still clean on a body it has not seen, and a wrong travel speed must be caught.
+    const page = await browser.newPage(); await page.goto('file://' + page0); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
+    for (const [k, size] of [['wolf', 1], ['centaur', 1], ['wolf', 1.3]]) { const bad = await page.evaluate(async ([k, size]) => { creatorScene.template(k); const S = creatorScene.state, out = []; if (size !== 1) for (const b of S.bones) if (/^(shin|forearm|foot|hand)_[LR]$/.test(b.id)) b.rest[1] *= size;
+        if (size !== 1) S.bones.find(b => b.id === 'pelvis').rest[1] += 0.06; creatorScene.refresh();
+        for (const pace of [0.5, 1, 1.4]) { const r = creatorScene.walk(pace); if (!r || r.miss > 0.005) { out.push('no walk at pace ' + pace); continue; } for (const i of (await creatorScene.checks()).issues) if (!['mesh_open', 'uv_stretch', ...(size === 1 ? [] : ['loose_part', 'clipping'])].includes(i.code)) out.push(i.code + ' at pace ' + pace); }
+        S.events.groundSpeed *= 1.5; creatorScene.refresh(); if (!(await creatorScene.checks()).issues.some(i => i.code === 'foot_slides')) out.push('a wrong travel speed was not noticed'); return out; }, [k, size]);
+      results.push({ tab: `walk:${k}${size === 1 ? '' : ' with longer legs'}`, ok: !bad.length, why: bad.join(', ') }); } }
   await browser.close();
   results.sort((a, b) => Object.keys(tabs).indexOf(a.tab) - Object.keys(tabs).indexOf(b.tab));
   const bad = results.filter(r => !r.ok);

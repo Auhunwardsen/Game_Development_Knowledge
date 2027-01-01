@@ -2937,12 +2937,13 @@ body.left-hidden #pipWrap { left: 16px; }
             <button class="anim-gen-btn primary" data-anim="combo5" style="width:100%">★ 5-Step Tactical Combo (84f · 5 Phases)</button>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
               <button class="anim-gen-btn" data-anim="idle">Idle Breathe</button>
-              <button class="anim-gen-btn" data-anim="walk">Stride Cycle</button>
+              <button class="anim-gen-btn" data-anim="walk" title="Four legs get a walk worked out from their own length. Two legs get a human stride.">Walk</button>
               <button class="anim-gen-btn" data-anim="slash">Cleaver Slash</button>
               <button class="anim-gen-btn" data-anim="thrust">Pike Lunge</button>
               <button class="anim-gen-btn" data-anim="cast">Bell Cast</button>
               <button class="anim-gen-btn" data-anim="pounce">Wolf Pounce</button>
             </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11px" title="Slow stalk to brisk walk, for four-legged bodies. Faster than this an animal trots.">Walk pace <input type="range" id="walkPace" min="0.5" max="1.4" step="0.05" value="1" style="flex:1"><span id="valWalkPace">100%</span></label>
             <div id="seqChainReadout" style="font-size:10px;color:var(--muted);line-height:1.35">Active: 5-Phase Multi-Step Sequence (84f)</div>
           </div>
         </div>
@@ -4375,7 +4376,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function makeQuadruped27Bones() {
     const bones = [
       { id: 'root',      parent: null,        rest: [0, 0, 0],          len: 0.12 },
-      { id: 'pelvis',    parent: 'root',      rest: [0, 0.68, -0.36],   len: 0.20 },
+      { id: 'pelvis',    parent: 'root',      rest: [0, 0.665, -0.36],  len: 0.20 },
       { id: 'spine_1',   parent: 'pelvis',    rest: [0, 0.02, 0.24],    len: 0.22 },
       { id: 'spine_2',   parent: 'spine_1',   rest: [0, 0.02, 0.22],    len: 0.22 },
       { id: 'chest',     parent: 'spine_2',   rest: [0, 0.03, 0.22],    len: 0.22 },
@@ -4388,19 +4389,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       { id: 'tail_2',    parent: 'tail_1',    rest: [0, -0.04, -0.20],  len: 0.22 },
       { id: 'tail_3',    parent: 'tail_2',    rest: [0, -0.02, -0.20],  len: 0.18 },
       { id: 'scapula_L', parent: 'chest',     rest: [0.14, 0.02, 0.04], len: 0.14 },
-      { id: 'arm_L',     parent: 'scapula_L', rest: [0.02, -0.12, 0],   len: 0.28 },
-      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.27, -0.06],  len: 0.28 },
-      { id: 'hand_L',    parent: 'forearm_L', rest: [0, -0.32, 0.08],   len: 0.10 },
+      { id: 'arm_L',     parent: 'scapula_L', rest: [0.04, -0.14, 0.08], len: 0.21 },
+      { id: 'forearm_L', parent: 'arm_L',     rest: [0, -0.18, -0.11],  len: 0.28 },
+      { id: 'carpus_L',  parent: 'forearm_L', rest: [0, -0.28, 0.04],   len: 0.11 },
+      { id: 'hand_L',    parent: 'carpus_L',  rest: [0, -0.115, 0.01],  len: 0.10 },
       { id: 'scapula_R', parent: 'chest',     rest: [-0.14, 0.02, 0.04],len: 0.14 },
-      { id: 'arm_R',     parent: 'scapula_R', rest: [-0.02, -0.12, 0],  len: 0.28 },
-      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.27, -0.06],  len: 0.28 },
-      { id: 'hand_R',    parent: 'forearm_R', rest: [0, -0.32, 0.08],   len: 0.10 },
+      { id: 'arm_R',     parent: 'scapula_R', rest: [-0.04, -0.14, 0.08], len: 0.21 },
+      { id: 'forearm_R', parent: 'arm_R',     rest: [0, -0.18, -0.11],  len: 0.28 },
+      { id: 'carpus_R',  parent: 'forearm_R', rest: [0, -0.28, 0.04],   len: 0.11 },
+      { id: 'hand_R',    parent: 'carpus_R',  rest: [0, -0.115, 0.01],  len: 0.10 },
       { id: 'thigh_L',   parent: 'pelvis',    rest: [0.14, -0.04, 0],   len: 0.30 },
-      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.27, 0.13],   len: 0.34 },
-      { id: 'foot_L',    parent: 'shin_L',    rest: [0, -0.31, -0.15],  len: 0.14 },
+      { id: 'shin_L',    parent: 'thigh_L',   rest: [0, -0.22, 0.10],   len: 0.26 },
+      { id: 'hock_L',    parent: 'shin_L',    rest: [0, -0.20, -0.16],  len: 0.17 },
+      { id: 'foot_L',    parent: 'hock_L',    rest: [0, -0.16, 0.04],   len: 0.14 },
       { id: 'thigh_R',   parent: 'pelvis',    rest: [-0.14, -0.04, 0],  len: 0.30 },
-      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.27, 0.13],   len: 0.34 },
-      { id: 'foot_R',    parent: 'shin_R',    rest: [0, -0.31, -0.15],  len: 0.14 }
+      { id: 'shin_R',    parent: 'thigh_R',   rest: [0, -0.22, 0.10],   len: 0.26 },
+      { id: 'hock_R',    parent: 'shin_R',    rest: [0, -0.20, -0.16],  len: 0.17 },
+      { id: 'foot_R',    parent: 'hock_R',    rest: [0, -0.16, 0.04],   len: 0.14 }
     ];
     for (const [limb,sign] of [['hand_L',1],['hand_R',-1],['foot_L',1],['foot_R',-1]]) {
       for (let digit=1;digit<=4;digit++) {
@@ -4555,8 +4560,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const t = `${pfx}_${side}`;
         bones.push(
           { id: `uleg_${t}`,    parent: par,            rest: [0.16*sgn, pfx === 'fl' ? -0.12 : -0.06, zb], len: 0.32 },
-          { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, -0.04],     len: 0.30 },
-          { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, 0.04],      len: 0.12 },
+          { id: `cannon_${t}`,  parent: `uleg_${t}`,    rest: [0, -0.34, pfx === 'fl' ? 0.02 : -0.04], len: 0.30 },
+          { id: `fetlock_${t}`, parent: `cannon_${t}`,  rest: [0, -0.32, pfx === 'fl' ? -0.02 : 0.04], len: 0.12 },
           { id: `hoof_${t}`,    parent: `fetlock_${t}`, rest: [0, -0.14, 0.03],      len: 0.08 },
           { id: `hoof_inner_${t}`, parent: `hoof_${t}`, rest: [0.025*sgn, -0.015, 0.01], len: 0.045 },
           { id: `hoof_outer_${t}`, parent: `hoof_${t}`, rest: [-0.025*sgn, -0.015, 0.01], len: 0.045 }
@@ -4766,20 +4771,24 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'TailBase',        prim: 'capsule',  bone: 'tail_1',    pos: [0, -0.02, -0.10],   rot: [-78, 0, 0], radius: 0.068, height: 0.26, color: '#B9BCC6' }),
         mkObj({ name: 'TailMid',         prim: 'capsule',  bone: 'tail_2',    pos: [0, -0.01, -0.10],   rot: [-84, 0, 0], radius: 0.058, height: 0.30, color: '#B9BCC6' }),
         mkObj({ name: 'TailTip',         prim: 'cone',     bone: 'tail_3',    pos: [0, 0, -0.08],       rot: [-90, 0, 0], radius: 0.05,  height: 0.26, color: '#B9BCC6' }),
-        mkObj({ name: 'Shoulder_L',      prim: 'sphere',   bone: 'scapula_L', pos: [0, -0.06, 0],     radius: 0.085, height: 0.19, color: '#1B2540' }),
-        mkObj({ name: 'Shoulder_R',      prim: 'sphere',   bone: 'scapula_R', pos: [0, -0.06, 0],     radius: 0.085, height: 0.19, color: '#1B2540' }),
-        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.135, -0.03], rot: [12.5, 0, 0], radius: 0.058, height: 0.33, color: '#1B2540' }),
-        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.16, 0.04], rot: [-14, 0, 0], radius: 0.048, height: 0.36, color: '#B9BCC6' }),
+        mkObj({ name: 'Shoulder_L',      prim: 'capsule',  bone: 'scapula_L', pos: [0.02, -0.07, 0.04], rot: [-29.7, 0, 0], radius: 0.075, height: 0.25, color: '#1B2540' }),
+        mkObj({ name: 'Shoulder_R',      prim: 'capsule',  bone: 'scapula_R', pos: [-0.02, -0.07, 0.04], rot: [-29.7, 0, 0], radius: 0.075, height: 0.25, color: '#1B2540' }),
+        mkObj({ name: 'ForeUpper_L',     prim: 'capsule',  bone: 'arm_L',     pos: [0, -0.09, -0.055], rot: [31.4, 0, 0], radius: 0.06, height: 0.30, color: '#1B2540' }),
+        mkObj({ name: 'ForeLower_L',     prim: 'capsule',  bone: 'forearm_L', pos: [0, -0.14, 0.02], rot: [-8.1, 0, 0], radius: 0.046, height: 0.35, color: '#B9BCC6' }),
+        mkObj({ name: 'ForeWrist_L',     prim: 'capsule',  bone: 'carpus_L',  pos: [0, -0.055, 0.005], rot: [-5.2, 0, 0], radius: 0.04, height: 0.17, color: '#B9BCC6' }),
         mkObj({ name: 'ForePaw_L',       prim: 'box',      bone: 'hand_L',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.135, -0.03], rot: [12.5, 0, 0], radius: 0.058, height: 0.33, color: '#1B2540' }),
-        mkObj({ name: 'BandagedFore_R',  prim: 'cylinder', bone: 'forearm_R', pos: [0, -0.16, 0.04], rot: [-14, 0, 0], radius: 0.054, height: 0.34, color: '#E6EDF7' }),
-        mkObj({ name: 'SeamShackleBell', prim: 'bell',     bone: 'forearm_R', pos: [-0.06, -0.16, 0.03],radius: 0.052, height: 0.08, color: '#9B8648', metallic: 0.78 }),
+        mkObj({ name: 'ForeUpper_R',     prim: 'capsule',  bone: 'arm_R',     pos: [0, -0.09, -0.055], rot: [31.4, 0, 0], radius: 0.06, height: 0.30, color: '#1B2540' }),
+        mkObj({ name: 'BandagedFore_R',  prim: 'capsule',  bone: 'forearm_R', pos: [0, -0.14, 0.02], rot: [-8.1, 0, 0], radius: 0.05, height: 0.36, color: '#E6EDF7' }),
+        mkObj({ name: 'ForeWrist_R',     prim: 'capsule',  bone: 'carpus_R',  pos: [0, -0.055, 0.005], rot: [-5.2, 0, 0], radius: 0.04, height: 0.17, color: '#B9BCC6' }),
+        mkObj({ name: 'SeamShackleBell', prim: 'bell',     bone: 'forearm_R', pos: [-0.06, -0.20, 0.03],radius: 0.052, height: 0.08, color: '#9B8648', metallic: 0.78 }),
         mkObj({ name: 'ForePaw_R',       prim: 'box',      bone: 'hand_R',    pos: [0, -0.01, 0.03],    radius: 0.05,  height: 0.06, depth: 0.07, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.135, 0.065], rot: [-25.7, 0, 0], radius: 0.068, height: 0.35, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.155, -0.075], rot: [25.8, 0, 0], radius: 0.052, height: 0.38, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_L',     prim: 'capsule',  bone: 'thigh_L',   pos: [0, -0.11, 0.05], rot: [-24.4, 0, 0], radius: 0.075, height: 0.34, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_L',      prim: 'capsule',  bone: 'shin_L',    pos: [0, -0.10, -0.08], rot: [38.7, 0, 0], radius: 0.05, height: 0.33, color: '#B9BCC6' }),
+        mkObj({ name: 'HindHock_L',      prim: 'capsule',  bone: 'hock_L',    pos: [0, -0.08, 0.02], rot: [-14, 0, 0], radius: 0.038, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_L',       prim: 'box',      bone: 'foot_L',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' }),
-        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.135, 0.065], rot: [-25.7, 0, 0], radius: 0.068, height: 0.35, color: '#B9BCC6' }),
-        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.155, -0.075], rot: [25.8, 0, 0], radius: 0.052, height: 0.38, color: '#B9BCC6' }),
+        mkObj({ name: 'HindThigh_R',     prim: 'capsule',  bone: 'thigh_R',   pos: [0, -0.11, 0.05], rot: [-24.4, 0, 0], radius: 0.075, height: 0.34, color: '#B9BCC6' }),
+        mkObj({ name: 'HindShin_R',      prim: 'capsule',  bone: 'shin_R',    pos: [0, -0.10, -0.08], rot: [38.7, 0, 0], radius: 0.05, height: 0.33, color: '#B9BCC6' }),
+        mkObj({ name: 'HindHock_R',      prim: 'capsule',  bone: 'hock_R',    pos: [0, -0.08, 0.02], rot: [-14, 0, 0], radius: 0.038, height: 0.22, color: '#B9BCC6' }),
         mkObj({ name: 'HindPaw_R',       prim: 'box',      bone: 'foot_R',    pos: [0, -0.01, 0.03],    radius: 0.052, height: 0.07, depth: 0.08, color: '#4A5570' })
       ];
       animKind = 'combo5'; sfxKind = 'wolf';
@@ -4956,8 +4965,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (const side of ['L', 'R']) {
           const t = `${pfx}_${side}`;
           objects.push(
-            mkObj({ name: `EqUpper_${t}`,   prim: 'capsule',  bone: `uleg_${t}`,    pos: [0, -0.16, 0],    radius: 0.072, height: 0.36, color: '#5A3B2A' }),
-            mkObj({ name: `EqCannon_${t}`,  prim: 'cylinder', bone: `cannon_${t}`,  pos: [0, -0.15, 0.01], radius: 0.046, height: 0.32, color: '#4A5570' }),
+            mkObj({ name: `EqUpper_${t}`,   prim: 'capsule',  bone: `uleg_${t}`,    pos: [0, -0.14, pfx === 'fl' ? 0.01 : -0.02], rot: [pfx === 'fl' ? -3.4 : 6.7, 0, 0], radius: 0.082, height: 0.46, color: '#5A3B2A' }),
+            mkObj({ name: `EqCannon_${t}`,  prim: 'cylinder', bone: `cannon_${t}`,  pos: [0, -0.16, pfx === 'fl' ? -0.01 : 0.02], rot: [pfx === 'fl' ? 3.6 : -7.1, 0, 0], radius: 0.046, height: 0.32, color: '#4A5570' }),
             mkObj({ name: `EqFetlock_${t}`, prim: 'sphere',   bone: `fetlock_${t}`, pos: [0, -0.05, 0.01], radius: 0.048, height: 0.10, color: '#5A3B2A' }),
             mkObj({ name: `EqHoof_${t}`,    prim: 'cone',     bone: `hoof_${t}`,    pos: [0, 0.04, 0.02],  radius: 0.062, height: 0.09, color: '#9B8648', metallic: 0.65 })
           );
@@ -5379,7 +5388,21 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return STATE.bones.some(b => /^(coxa_L1|hock_L|fetlock_L|uleg_fl_L|seg_6|turret_pitch)$/.test(b.id));
   }
 
+  // A four-legged walk is solved from the legs (maths in tools/studio_ui/gait.js), not played from stored poses.
+  function walkOnFours(pace) {
+    const r = GDKGait.walk(feelScene(), { pace }); if (!r) return null;
+    STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
+    STATE.phases = [{ name: '1. WALK', start: 0, end: r.totalFrames, col: '#58a6ff' }];
+    STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: true, inPlace: true, groundSpeed: r.speed, strength: STATE.events.strength };
+    STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 }));
+    STATE.vfxEmitters = (STATE.vfxEmitters || []).filter(v => (v.startFrame ?? 0) < r.totalFrames); // effects of the move this clip replaces
+    for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
+    const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Four-legged walk: ${r.seconds.toFixed(2)} s a stride, ${r.stride.toFixed(2)} m long. Move the character at ${r.speed.toFixed(2)} m/s in the engine. ${r.notes.join(' ')}`;
+    return r;
+  }
+
   function generateMotionClip(kind, appendChain) {
+    if (kind === 'walk' && !appendChain && walkOnFours(Number(document.getElementById('walkPace').value) || 1)) return;
     const subKf = buildClipKeyframesForBones(STATE.bones, kind, '');
     // Also include any appended multi-actor prefixes!
     const prefixes = Array.from(new Set(STATE.bones.map(b => (b.id.match(/^(a\d+)_/) || [])[1]).filter(Boolean)));
@@ -8687,6 +8710,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     toast(`Reset frame ${f} to rest T-pose`);
   });
 
+  document.getElementById('walkPace').addEventListener('input', e => { document.getElementById('valWalkPace').textContent = Math.round(e.target.value * 100) + '%'; });
+  document.getElementById('walkPace').addEventListener('change', () => { if (STATE.events.inPlace && STATE.events.groundSpeed) document.querySelector('.anim-gen-btn[data-anim=walk]').click(); });
   document.querySelectorAll('.anim-gen-btn').forEach(b => {
     b.addEventListener('click', () => {
       snapshotUndo();
@@ -11066,6 +11091,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
     legs: () => GDKLegPlant.legs(feelScene()),
+    walk: pace => { snapshotUndo(); const r = walkOnFours(pace); syncAllUI(); return r; },
     plant: () => plantFeet(),
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
@@ -11298,7 +11324,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'scene_checks.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

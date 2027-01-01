@@ -79,6 +79,6 @@ const GDKLegPlant = (() => {
     for (const k of Object.keys(out)) if (!Object.keys(out[k]).length) delete out[k];
     return { keyframes: out, moved: [...moved], legs: all.length, notes };
   }
-  return { legs, solve, plant };
+  return { legs, solve, plant, math: { add, sub, mul, len, mm, mv, tr, at, turn, smooth } };
 })();
 if (typeof module !== 'undefined') module.exports = GDKLegPlant;
