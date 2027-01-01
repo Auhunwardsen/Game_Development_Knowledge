@@ -18,6 +18,16 @@
     "world": "2ad10675d21a52c7cf5faf4f6ca24710a09c4533bfeab9cc406866e1ec354280",
     "ship": "cdf842bd0033118d3f6a45d383318e51073ed2008c90fd038f7d3a6b8040cd87"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Momentum, inertia and blending are named steps with their own fail checks",
+   "fault": "Animations look stiff and do not flow",
+   "seen_on": [],
+   "user_words": "its because you lack momentum, inertia and animation blending. those 3 things will smooth out your animations too",
+   "cards": {
+    "animate": "ccc0bba5c843e5dcc987aed79b938de11071dc96aff2638ec50887b65656ffbe"
+   }
   }
  ]
 }
