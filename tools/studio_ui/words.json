@@ -67,5 +67,7 @@
   {"word": "Licence", "means": "What you may do with someone else's asset.", "where": "Asset Exchange", "tabs": ["studio:exchange"]},
   {"word": "Safe area", "means": "The part of the screen no TV or phone cuts off.", "where": "GUI Designer", "tabs": ["studio:designer"]},
   {"word": "State", "means": "What the story remembers about the player's choices.", "where": "Narrative Studio", "tabs": ["studio:narrative"]},
+  {"word": "Speed curve", "means": "A line of how fast the hips move. A real stop drains speed over several steps.", "where": "Overlays: Speed and Knee Curves", "tabs": ["creator:rig", "studio:anim"]},
+  {"word": "Support", "means": "What holds the body up: the floor, a step, or a seat it touches.", "where": "Overlays: Balance Point; checks: off_balance, hangs_in_air", "tabs": ["creator:rig", "creator:export"]},
   {"word": "Reference", "means": "Real footage, photos or measurements you compare the work with.", "where": "Image & Capture", "tabs": ["creator:scan"]}
 ]
