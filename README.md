@@ -107,7 +107,7 @@ Select-String "Game_Development_Knowledge:START" "$HOME\.claude\CLAUDE.md", "$HO
 | [human-animation](agents/roles/human-animation.md) | motion, rigs, BVH |
 | [qa-grader](agents/roles/qa-grader.md) | read-only checking |
 
-Workers never push or change the learning record. They end with `Retrain candidates`, which the curator uses.
+Workers never change the learning record, and push only their own branch for a pull request the user asked for. They end with `Retrain candidates`, which the curator uses.
 
 ## Retraining loop (curator only)
 [retrain-curator](agents/roles/retrain-curator.md) runs it: pull, learn from failures and new sources, test, record, push. Its numbers and limits are in that file. Background: [training suite](training/suite/README.md), [harness](harness/README.md), [exams](exams/README.md), [maintenance](docs/MAINTENANCE.md).

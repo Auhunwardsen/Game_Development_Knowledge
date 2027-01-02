@@ -29,10 +29,10 @@ Names describe ability, not a product. Map them to whatever models you have.
 
 ## Permissions
 - `read-only`: changes no tracked file. Scratch files go outside the repository.
-- `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and never push.
+- `scoped-write`: only the files named in the task. Never `training/`, `harness/`, `tree.json` or `ledger.json`, and no push, except your own branch for a pull request in hub work the user asked for (AGENTS.md, root rule 3).
 - `retrain-write`: may change the learning record, through `harness/sync.py` only.
 
-Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>` and `python3 harness/doctor.py --recommend "<task>"` (read-only tool availability and free-toolchain suggestions from `harness/toolbox.json`; zero auto-installs). Omit unavailable optional arguments. Use `--deep` to locate the full guides for matched skills, [integration contract](../docs/INTEGRATION_CONTRACT.md) for coordinate/unit/normal/ORM rules, and [10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md) for Tier 1 `engine_gate` vs Tier 2 `craft_advisory` baselines.
+Before work run `python3 harness/context.py "<task>" --profile <profile> --project-dir <path>` once. That is the whole briefing: rules, tests, cards, research and tools with their state. `python3 harness/doctor.py --recommend "<task>"` adds how to get a tool (nothing is installed). Omit unavailable optional arguments. Use `--deep` to locate the full guides for matched skills, [integration contract](../docs/INTEGRATION_CONTRACT.md) for coordinate/unit/normal/ORM rules, and [10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md) for Tier 1 `engine_gate` vs Tier 2 `craft_advisory` baselines.
 
 Set `AGENT_ROLE` to the role name. `harness/gate.py` then checks the files you changed, and `harness/sync.py` refuses any role but the curator.
 

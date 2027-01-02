@@ -18,7 +18,7 @@ const GDKRealWorld = (() => {
     clay:    { label: 'Clay, brick', density: 1900, ring: 0.06, tone: 300, air: 0.2, bounce: 0.2, metallic: 0, roughness: 0.9 },
     glass:   { label: 'Glass, crystal', density: 2500, ring: 0.5, tone: 900, air: 0.12, bounce: 0.5, metallic: 0, roughness: 0.08 },
     ice:     { label: 'Ice', density: 917, ring: 0.2, tone: 700, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.15 },
-    steel:   { label: 'Steel, iron', density: 7820, ring: 0.7, tone: 520, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.35 },
+    steel:   { label: 'Steel, iron', density: 7850, ring: 0.7, tone: 520, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.35 },
     bronze:  { label: 'Bronze, brass', density: 8800, ring: 0.9, tone: 380, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.4 },
     gold:    { label: 'Gold', density: 19290, ring: 0.3, tone: 300, air: 0.12, bounce: 0.2, metallic: 1, roughness: 0.25 },
     energy:  { label: 'Fire, light, magic', density: 0, ring: 0, tone: 0, air: 0.5, bounce: 0, metallic: 0, roughness: 1 }

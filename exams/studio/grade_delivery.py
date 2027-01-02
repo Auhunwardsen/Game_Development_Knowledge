@@ -52,7 +52,11 @@ def grade(root):
         require(data['atlas_padding_px'] in (1,2),'atlas padding')
     if link['style'] in ('3d','hd2d','voxel'):
         require(data['material_slots'] in (1,2) and data['orm_srgb'] is False,'material packing')
-        require(data['alpha'] in ('opaque','masked') or
+        painted = link['style']=='hd2d' and data['alpha']=='translucent' and data['surface']=='painted_sprite'
+        if painted: # allowed by section 4 of the standard only after a look in motion at sorting, shadows and depth of field
+            require(isinstance(data.get('soft_edge_proof'),str),'painted sprite without a soft_edge_proof file')
+            assets.append(file(data['soft_edge_proof']))
+        require(painted or data['alpha'] in ('opaque','masked') or
                 (data['alpha']=='translucent' and data['surface'] in ('glass','water','soft_vfx')),
                 'unjustified translucency')
     if studio.needs_cpp(link):

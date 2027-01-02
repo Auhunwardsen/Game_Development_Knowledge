@@ -195,11 +195,12 @@ def section(query, deep, limit=None):
             if 'skill_path' in item:
                 guides.add(skill(item))
         else:
-            lines.append('- ' + item['id'] + ' — ' + desc)
+            state = 'installed' if present(item) else 'optional, ' + item.get('license', 'license unknown')
+            lines.append('- ' + item['id'] + ' — ' + desc + f' [{state}]')
     if len(lines) == 1:
         lines.append('No matching verified tools.')
     else:
-        lines.append('Check availability: doctor.py --recommend "<task>".')
+        lines.append('How to get an optional one: harness/doctor.py --recommend "<task>".')
     for path in sorted(guides):
         lines.extend([path.relative_to(ROOT).as_posix(), path.read_text(encoding='utf8')])
     return lines + ['']

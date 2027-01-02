@@ -128,6 +128,7 @@ def _section_repository():
       E={x:v for x,v in os.environ.items() if not x.startswith('AGENT_GIT')}
       with k.patch.object(os,'environ',E),k.patch.object(sync,'g',lambda *a,ok=True:k.Mock(stdout='')):self.assertEqual(sync.identity(),['-c','user.name=GameDev-Agent','-c','user.email=agent@localhost'])
       with k.patch.object(os,'environ',dict(os.environ,AGENT_ROLE='game-specialist')),self.assertRaises(SystemExit):sync.main(['finish','x'])
+      with k.patch.object(os,'environ',{x:v for x,v in os.environ.items() if x!='AGENT_ROLE'}),k.patch.object(sync,'g',side_effect=AssertionError('git ran without a role')),self.assertRaisesRegex(SystemExit,'set AGENT_ROLE'):sync.main(['finish','x'])
      def test_write_limits(self):
       sys.path.insert(0,str(root/'harness'));import gate
       F=['exams/x.py','training/suite/tree.json','harness/playbook.json','docs/domains/vehicles.md','a/ledger.json']
