@@ -12,10 +12,17 @@ ASKS = {  # request: (first skill, others that must be shown, role)
     'her shirt puffs up like a balloon': ('clothing', ['skin-weights'], 'technical-art'),
     'make the cape sway in the wind': ('cloth-and-hair-secondary-motion', ['cloth'], 'animation'),
     'fix the glove wrist': ('anatomical-proportions', ['twist-volume-preservation', 'clothing'], 'technical-art'),
+    'Fix clipping': ('attack-obeys-the-body', ['clothing', 'skin-weights'], 'animation'),
+    'Stop the boots going through the floor': ('contact-detection', ['fk-and-ik'], 'animation'),
+    'the tail clips through the leg': ('attack-obeys-the-body', ['skin-weights'], 'animation'),
+    'Give the jump real weight on landing': ('cinematic-stunts', ['recovery'], 'animation'),
+    'his leap looks floaty': ('cinematic-stunts', ['recovery'], 'animation'),
     'draw the bow with a correct hand grip': ('grasp', ['hinges-and-grips', 'object-manipulation'], 'animation'),
 }
 OTHER = ['clear coat car paint', 'hand painted texture', 'tyre grip on a wet road', 'hand-drawn icons', 'hold a hand of cards',
-         'cloth rustle sound', 'dress the level with props', 'footsteps sound the same', 'save system', 'swing the sword']
+         'cloth rustle sound', 'dress the level with props', 'footsteps sound the same', 'save system', 'swing the sword',
+         'the audio is clipping', 'camera clipping through walls', 'jump buffering and coyote time', 'bullets go through the wall', 'button text clips through the label',
+         'the walk clip repeats', 'jump over the heavy crate in the level list']
 
 
 class LessonFinder(unittest.TestCase):
