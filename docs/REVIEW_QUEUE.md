@@ -29,7 +29,7 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 | ID | Problem and smallest fix | Where | Checked | State |
 |---|---|---|---|---|
 | R19 | "fix clipping skirt on the archer" finds text width, kits, Audacity and footsteps. "make a sweatshirt" finds nothing. Resolve the subject (garment, hand) before ranking; keep the sentences as tests | `harness/context.py` | run | fixed for clothes and hands; other subjects still use the word ranking |
-| R20 | The shown lessons and the audit scope come from two different rankings. Use one | `harness/context.py` `pack`, `gdk.py` `start` | read | fixed: the audit starts from the lessons shown |
+| R20 | The shown lessons and the audit scope come from two different rankings. Use one | `harness/context.py` `pack`, `gdk.py` `start` | read | fixed: the audit starts from the lessons shown, and takes one for each problem in the request |
 | R21 | Clothing and hand jobs are filed as gameplay and skip the visual approval. Decide "visual" from the asset skills too | `gdk.py` `HINTS`, `route`, `start` | run | fixed |
 
 ## 3. Git and rules that disagree

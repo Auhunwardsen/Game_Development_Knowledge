@@ -4,7 +4,7 @@ The Git remote is the only current copy. `learned/latest` holds the newest knowl
 - Before adding anything from outside, check paths, source rights, real files and evidence (`harness/training_guard.py` blocks MetaHuman, ActorCore, `UE-Only` and `NO-AI-TRAINING` sources from dataset ingestion). No restricted raw data, secrets or unrelated files.
 - Keep folder names stable by category and batch. Keep original reports, and never count the same item twice. Mark uncertain claims unverified.
 - Merge by fast-forward or reviewed merge. Never force-push, rewrite history or overwrite someone else's work. Stop on a conflict and report it.
-- The tree version only goes up. Its targets never shrink, and old versions stay in `training/suite/history/`.
+- The tree version only goes up. Its targets never shrink, and the last old version stays in `training/suite/history/`, with `tree-v3.json`, which a test uses. Git keeps the others.
 - The repository is public. Anything pushed is published, so check rights first (README, Scope and rights).
 - Report changed files, commit, test status and blockers. A run that changed nothing makes no copies, only a log entry.
 

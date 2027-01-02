@@ -15,7 +15,7 @@ These rules work the same for every model, vendor and tool.
 
 **Game dev terms, always.** Your briefing (`harness/context.py`) ends its guides with the few [game dev terms](docs/terms/README.md) that fit the task, each with its usual fault and check. Apply those checks to the work and say what failed; where a verified concept or an exam says otherwise, that wins. For more, run `python3 harness/game_terms.py "words"`; never read the sheets whole.
 
-**One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them. `Creator_Studio.html` is the one Studio. Do not read or use `archive/` unless the user asks; when a new version replaces something, move the old one there in the same change.
+**One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them. `Creator_Studio.html` is the one Studio. When a new version replaces something, delete the old one in the same change; Git keeps it.
 
 ## Instruction precedence
 > `Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md — except root safety, no-push, and sealed-benchmark rules, which ALWAYS win.`

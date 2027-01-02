@@ -36,10 +36,9 @@ def _section_gdk():
             self.assertEqual(gdk.tool_command('studio',['--apply-patch','p.json'])[0],'tools/gdk_studio.py')
             self.assertEqual(gdk.tool_command('creator',['--scaffold','wolf','--out','w.json'])[0],'tools/gdk_creator.py')
 
-        def test_old_studios_stay_in_the_archive(self):
+        def test_old_studios_stay_out(self):
             names=set(s.git(s.ROOT,'ls-files').splitlines())
-            self.assertEqual([n for n in names if re.match(r'_tmp_|tools/_|docs/STUDIO_V\d|v\d+_trial/|[^/]*\.bundle$',n)],[])
-            self.assertIn('archive/README.md',names)
+            self.assertEqual([n for n in names if re.match(r'_tmp_|tools/_|docs/STUDIO_V\d|v\d+_trial/|[^/]*\.bundle$|archive/',n)],[])
 
 
     class Game(unittest.TestCase):
@@ -122,6 +121,21 @@ def _section_gdk():
             self.assertEqual(gdk.route('anything else',['systems']),['systems'])
             with patch('subprocess.check_output',side_effect=FileNotFoundError):
                 self.assertIsNone(hardware()['gpu_vram_mib'])
+
+        def test_every_problem_in_a_request_reaches_the_audit(self):
+            setup(self.root,self.args)
+            output=self.cli('task','fix clipping between the skirt and legs, and add footstep sounds','--maker','Builder')
+            key=re.search(r'Task (\w+) \|',output)[1]
+            state=json.loads((gdk.storage(self.root)/key/'task.json').read_text(encoding='utf8'))
+            names=[k.split('/')[-1] for k in state['scope']]
+            self.assertIn('clothing',names)
+            self.assertIn('non-repeating-footsteps',names)
+
+        def test_a_request_is_split_only_where_a_new_problem_starts(self):
+            for text,count in (('make the door creak and add fog',2),('give her real hair, a fitted shirt and a better bow grip',3),
+                               ('fix clipping between the skirt and the legs',1),('make the black and white tiles',1),
+                               ('fix the jump and make it heavier',1),('fix sword trail',1)):
+                self.assertEqual(len(gdk.parts(text)),count,text)
 
         def test_gap(self):
             setup(self.root,self.args)
@@ -251,16 +265,15 @@ def _section_gdk():
                 all_out = run_gdk('sync-all', '--prune-missing')
                 self.assertIn('Synced 1 project(s)', all_out)
                 self.assertEqual(s.read(s.REGISTRY), [str(ue_game.resolve())])
-    return {'Game': Game}
+    return {'OneStudio': OneStudio, 'Game': Game}
 
-for _cls_name, _cls_obj in _section_gdk().items():
-    _export = {'Game': 'Game'}[_cls_name]
+for _export, _cls_obj in _section_gdk().items():
     if isinstance(_cls_obj, type) and issubclass(_cls_obj, unittest.TestCase):
         _cls_obj.__name__ = _export
         _cls_obj.__qualname__ = _export
         _cls_obj.__module__ = __name__
     globals()[_export] = _cls_obj
-del _cls_name, _cls_obj, _export
+del _cls_obj, _export
 
 def _section_portable_game():
     from pathlib import Path

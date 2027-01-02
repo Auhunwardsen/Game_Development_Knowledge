@@ -67,7 +67,7 @@ Add a leaf only for a worker failure that no skill covers, or a rule from an ins
 | `test` or `verification_check` | how to measure it, and what must fail |
 | `source_ref` | an inspected source ID, a drill, an exam check, or a batch report |
 
-Then raise the version, copy the old tree to `training/suite/history/` (never delete one), add the new node's full targets to `target_sessions_minimum`, and run `--sync` in the same commit. `suite_gate.py` refuses hollow leaves. Never add near-duplicates to raise the count. If a run finds no new skill, the log says where it looked.
+Then raise the version, copy the old tree to `training/suite/history/` and delete the copy before it (`tree-v3.json` stays, a test uses it; Git keeps the rest), add the new node's full targets to `target_sessions_minimum`, and run `--sync` in the same commit. `suite_gate.py` refuses hollow leaves. Never add near-duplicates to raise the count. If a run finds no new skill, the log says where it looked.
 
 ## Changing what agents rely on
 - If a drill fails in even one case, correct the concept or the drill's measurement, say which, and repeat. A drill that cannot fail does not count.

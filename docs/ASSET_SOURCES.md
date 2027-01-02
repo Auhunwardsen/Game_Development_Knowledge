@@ -132,5 +132,6 @@ See [MetaHuman and digital humans](METAHUMAN_AND_DIGITAL_HUMANS.md) for full plu
 4. **No generated art.** Use verified free human-made assets and native visual tools for production art; synthetic fixtures are isolated QA data only.
 5. **Learn, don't copy.** Study proportions, topology and material habits from a reference; build original work. Do not redistribute a source's files as your own.
 6. **Attribution.** When a license is BY or BY-SA, credit the author and keep the license text with the asset.
+7. **Online tools.** Keep keys and account details out of pages and Git. If a game allows output from a generator, its record also holds the tool and version, its terms, a hash of the prompt and of the output, and who owns the inputs. A tool's own terms do not prove that the output is free to use.
 
 This list is a reading list for people and agents. It is not `harness/datasets/sources.json`, which holds only pinned repositories that `build.py` turns into training data. Counts and licenses change; re-check before relying on a link.

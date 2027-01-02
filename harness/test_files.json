@@ -1,8 +1,6 @@
 {
  "about": "The only game-like files allowed here: small test files that the checks and tools need. A game's own assets never go on this list.",
  "files": {
-  "archive/trials/v20_trial/Crate_PBR_Preview.png": "61a1444a9534949dc9df1b752d9448cf6ae1ece5dfd0f5376930a03860a64ce8",
-  "archive/trials/v20_trial/native/rotation.gltf": "1f37342c5af2c3c6120fb43167ea8005db499c4227218dad3203c3d14b39e2b6",
   "assets/batches/human-0001/clips/HAN-20261225-B0001-0001_brace_crouch_recover.bvh": "a019beb22d79c9d05d4e8f7c26f0b8193f352f6d3bee1cdc915517bea6f0711e",
   "assets/batches/human-0001/clips/HAN-20261225-B0001-0002_dramatic_recoil_recover.bvh": "df326e0451465cd2f9525cca8eb388895d7198924e278be4f019039dde8f649f",
   "assets/batches/human-0001/clips/HAN-20261225-B0001-0003_stage_duel_salute_bow.bvh": "2c49773c60b6126527738e6274d3047745841e527f5f3f7527e10fcfe4de66b8",
@@ -46,7 +44,6 @@
   "lab/previews/character.png": "13fcae7386fb853f3c5a914d1d40366b31049e46b96ee8ff797387b32948bae7",
   "lab/previews/godot_showcase.png": "8de4e0976e7bc29f8a2e8d33346a1f762aa8cfcf07820d547d92d1af2bf8df91",
   "lab/previews/rover.png": "0727456ce0c81baafa7d7d93d2884434c16e0143681645b795a2159e0de05381",
-  "lab/unreal/GdkLab.uproject": "e36813e86cf19c8dd5fbb56119148ac8febfccb0a23ddeb027337e31da61c49f",
-  "studio/examples/Aligned_Skeleton_Demo.gltf": "d398cbcc6bd57f54b6fb8ded5c1a0c6d64db60f15126eede1eba47ac7db16cab"
+  "lab/unreal/GdkLab.uproject": "e36813e86cf19c8dd5fbb56119148ac8febfccb0a23ddeb027337e31da61c49f"
  }
 }
