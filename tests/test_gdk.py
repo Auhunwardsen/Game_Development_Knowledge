@@ -122,6 +122,21 @@ def _section_gdk():
             with patch('subprocess.check_output',side_effect=FileNotFoundError):
                 self.assertIsNone(hardware()['gpu_vram_mib'])
 
+        def test_every_problem_in_a_request_reaches_the_audit(self):
+            setup(self.root,self.args)
+            output=self.cli('task','fix clipping between the skirt and legs, and add footstep sounds','--maker','Builder')
+            key=re.search(r'Task (\w+) \|',output)[1]
+            state=json.loads((gdk.storage(self.root)/key/'task.json').read_text(encoding='utf8'))
+            names=[k.split('/')[-1] for k in state['scope']]
+            self.assertIn('clothing',names)
+            self.assertIn('non-repeating-footsteps',names)
+
+        def test_a_request_is_split_only_where_a_new_problem_starts(self):
+            for text,count in (('make the door creak and add fog',2),('give her real hair, a fitted shirt and a better bow grip',3),
+                               ('fix clipping between the skirt and the legs',1),('make the black and white tiles',1),
+                               ('fix the jump and make it heavier',1),('fix sword trail',1)):
+                self.assertEqual(len(gdk.parts(text)),count,text)
+
         def test_gap(self):
             setup(self.root,self.args)
             output=self.cli('task','Build a zxqqxywzz','--maker','Builder')

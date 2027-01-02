@@ -47,6 +47,39 @@ def route(task,defaults):
     return sorted((k for k in scores if scores[k]),key=lambda k:-scores[k])[:2] or defaults
 
 
+PARTS=4 # lessons one request can put in its audit before an attack or rig adds its own
+VERBS='add|build|change|create|fix|give|improve|let|make|remove|replace|stop|tune'
+JOINT=re.compile(r'(?i)\s*(?:[,;]\s*(?:(?:and|then|also)\s+)*|\b(?:and|then|plus|also)\s+)(?=(?:'+VERBS+r'|an?|the)\s)')
+SMALL=re.compile(r'(?i)\b(?:'+VERBS+r'|an?|the|and|then|also|it|its|his|her|their|my|our|to|of|in|on|for|with)\b')
+
+
+def parts(task):
+    """Split a request with several problems; "the skirt and the legs" and "make it heavier" stay with what they belong to."""
+    found=[]
+    for piece in JOINT.split(task):
+        words=re.findall(r'[a-z0-9]+',SMALL.sub(' ',piece.lower()))
+        about_last=re.search(r'(?i)\b(?:it|its|them|they|their)\b',piece)
+        if found and (about_last or not (len(words)>1 or words and re.match('(?i)(?:'+VERBS+r')\b',piece))):
+            found[-1]+=' and '+piece
+        else:
+            found.append(piece)
+    return found
+
+
+def lessons_to_check(task,matches):
+    """The best lesson of every problem in the request, best overall match first."""
+    from harness import context
+    chosen=matches[:1]
+    pieces=parts(task)
+    for piece in pieces if len(pieces)>1 else []:
+        data={}
+        context.pack(piece,refs=0,retrieval=data)
+        found=data['matches']
+        # A lesson that fits the part and the whole request beats one that fits the part alone.
+        chosen+=([key for key in matches if key in found] or found)[:1]
+    return list(dict.fromkeys(chosen))[:PARTS]
+
+
 def budget(root,args):
     path=root/'gdk-budget.json'
     limits=s.performance_budget(root)
@@ -80,8 +113,7 @@ def start(root,link,args):
     version,known=skill_gate.skills()
     limits=budget(root,args)
     matches=data['matches']
-    picks=[key.removeprefix('game-dev/') for key in matches]
-    scope=[x.removeprefix('game-dev/') for x in (args.only or picks[:1])]
+    scope=[x.removeprefix('game-dev/') for x in (args.only or lessons_to_check(task,matches))]
     if rigging.applies(task):
         required=[k.removeprefix('game-dev/') for k in (rigging.SKILL,rigging.CONTACT,rigging.TWIST)]
         scope=list(dict.fromkeys(required+(scope if args.only else [])))
