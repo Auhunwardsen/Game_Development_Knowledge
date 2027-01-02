@@ -13,8 +13,8 @@ irm https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/ma
 Mac or Linux: `curl -fsSLO https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/main/brain.py && python3 brain.py`. After that it is always `python brain.py`, or tell any agent in the game "run brain.py". It needs Python 3.11 or newer; the finish check also needs Git.
 
 - **Into the game:** the newest skills, rules, checks and tools go into `.brain/`, about 9 MB of text. `AGENTS.md` gets one marked part that tells every agent how to use them, and `CLAUDE.md` and `GEMINI.md` point to it. Commit these files, so that an agent that only has the game's repository has everything.
-- **The game's own files:** `GAME.md` (engine, style, characters, decisions), `HANDOFF.md` and `LESSONS.md` are made once and never overwritten. Old versions of edited files in `.brain/` are kept in `brain_edits/`.
-- **Back to the brain:** agents write general lessons in `LESSONS.md`. Each run shows the new ones and asks. After a yes, only those lines go into a pull request here, as `lessons/inbox/<id>.md`, or into a filled-in GitHub page when the `gh` tool is missing. Names listed in `GAME.md`, paths, links and story words are refused. This repository is public, so read the text before the yes.
+- **The game's own files:** `GAME.md` (engine, style, characters, decisions), `HANDOFF.md` and `LESSONS.md` are made once and never overwritten. Old versions of edited files in `.brain/`, and of an edited `brain.py`, are kept in `brain_edits/`.
+- **Back to the brain:** agents write general lessons in `LESSONS.md`. Each run shows the new ones and asks. After a yes, only those lines go into a pull request here, as `lessons/inbox/<id>.md`, or into a filled-in GitHub page when the `gh` tool is missing. An agent shows you `python brain.py lessons` and, after your yes, sends exactly that text with the code printed under it; if anything changed since, nothing is sent. Names listed in `GAME.md`, file paths and links are refused, but no filter understands a story, so read the text before the yes: this repository is public.
 - **No link:** no submodule, remote, shared folder or list of games. `harness/game_copy.json` is the list of what gets copied.
 - **Inside the game** run tools from the copy, such as `python .brain/harness/context.py "task" --project-dir .` and `python .brain/gdk.py task "request" --maker NAME`. Where a guide says `git gdk`, use `python .brain/gdk.py`.
 
@@ -22,7 +22,7 @@ In this repository a lesson that arrived is an untested draft. `harvest_lessons.
 
 ### Leave the old link
 
-A game that was set up with `gdk.py setup` points to a folder on one PC. First run `python brain.py` in it. Then remove the link: `git config --local --unset gameknowledge.hub`, `git config --local --unset alias.gdk`, delete the line with `milestone_hook.py` from `.git/hooks/post-commit`, and delete the `gdk-*` files in `.agents`, `.claude`, `.codex`, `.gemini` and `.github`. Look through the old `GDK_INBOX.md` and move good lessons to `LESSONS.md`.
+A game that was set up with `gdk.py setup` points to a folder on one PC. First run `python brain.py` in it. Then remove the link: `git config --local --remove-section gameknowledge`, `git config --local --unset alias.gdk`, delete the line with `milestone_hook.py` from `.git/hooks/post-commit`, and delete `.gdk_link.json` (its settings are now in `GAME.md`) and the `gdk-*` files in `.agents`, `.claude`, `.codex`, `.gemini` and `.github`. In `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md`, delete the text that says "Use the trusted hub". In the old folder on the PC, take the game's line out of `projects.json`; that folder no longer reads or changes a game that has `.brain/`. Look through the old `GDK_INBOX.md` and move good lessons to `LESSONS.md`.
 
 ## The old linked setup
 

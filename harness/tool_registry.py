@@ -137,6 +137,8 @@ def _score_items(query, engine=None):
     q_full = f'{query} {engine}' if engine else query
     raw_words = set(re.findall(r'\w+', q_full.lower()))
     words = raw_words - TOOL_STOPWORDS
+    if engine and engine.lower() not in query.lower():
+        words -= {engine.lower()}  # the game's engine alone does not make a tool fit the task
     engines = raw_words & {'blender', 'unity', 'unreal', 'godot'}
     if 'ue' in raw_words or 'ue5' in raw_words:
         engines.add('unreal')
@@ -152,6 +154,8 @@ def _score_items(query, engine=None):
         haystack = set(re.findall(r'\w+', id_words + ' ' + item['when_to_use'].lower())) - TOOL_STOPWORDS
         overlap = len(words.intersection(haystack))
         engine_hit = bool(targets & engines)
+        if engine and not direct and not overlap and engine.lower() not in id_words and engine.lower() not in query.lower():
+            continue
         if not direct and not (engine_hit or overlap):
             continue
         scored.append((int(direct), overlap, int(engine_hit), -index, item))
