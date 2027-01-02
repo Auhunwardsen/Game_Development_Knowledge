@@ -2146,7 +2146,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_zpffs7q6","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_dp2liw6y","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -10757,7 +10757,7 @@ const GDKLookAround = (() => {
     const kids = {}, by = Object.fromEntries(bones.map(b => [b.id, b])), made = {}, out = []; for (const b of bones) if (b.parent) (kids[b.parent] = kids[b.parent] || []).push(b.id);
     for (const p of parts) for (const b of p.skinned ? p.skinBones : [p.bone]) (made[b] = made[b] || []).push(p);
     const soft = b => made[b] && made[b].every(p => p.strands || p.material === 'hair' || CLOTH.has(p.material));
-    for (const b of bones) { if (!soft(b.id) || (b.parent && soft(b.parent) && kids[b.parent].length === 1)) continue; const chain = [b.id]; while ((kids[chain[chain.length - 1]] || []).length === 1) chain.push(kids[chain[chain.length - 1]][0]); if (chain.length < 3 || !chain.every(soft)) continue;
+    for (const b of bones) { if (!soft(b.id) || (b.parent && soft(b.parent) && kids[b.parent].length === 1)) continue; const chain = [b.id]; while ((kids[chain[chain.length - 1]] || []).length === 1) chain.push(kids[chain[chain.length - 1]][0]); if (chain.length < 3 || !chain.every(soft)) continue; let up = b, limb = false; while (up && !limb) { limb = /hand|finger|thumb|wrist/i.test(up.id); up = by[up.parent]; } if (limb) continue; // a gloved finger points where the hand points
       const end = chain[chain.length - 1], drop = w => w[b.id][13] - w[end][13], rest = chain.slice(1).reduce((y, id) => y + by[id].rest[1], 0), long = chain.slice(1).reduce((l, id) => l + Math.hypot(...by[id].rest), 0); if (rest > -long * .7) continue;
       let run = 0, best = 0, at = 0; worlds.forEach((w, f) => { run = drop(w) < 0 ? run + 1 : 0; if (run > best) { best = run; at = f - (run >> 1); } });
       if (best > fps * .15) out.push({ bone: b.id, ids: [made[b.id][0].id], name: made[b.id][0].name, frame: at, time: best / fps }); }
