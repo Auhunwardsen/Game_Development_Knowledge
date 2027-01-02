@@ -35,7 +35,7 @@ git gdk setup --style 3d
 git gdk hardware --vram-mib 8192
 ```
 
-These values are examples. See [project setup](../COMMANDS.md#use-the-harness-in-a-game) for custom projects, other budgets and complete review commands.
+These values are examples. See [work in a game](../COMMANDS.md#work-in-a-game) for custom projects, other budgets and complete review commands.
 
 ## Supply character context
 

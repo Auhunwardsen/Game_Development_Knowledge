@@ -37,11 +37,11 @@ class Report:
 
 def roles(report, root=ROOT):
     routing = root/'agents/ROUTING.md'
-    files = [*root.glob('agents/roles/*.md'),*root.glob('roles/*.md')]
+    files = [*root.glob('agents/roles/*.md'),*root.glob('agents/specialists/*.md')]
     actual = {p.stem for p in files if p.name not in ('ROLE_TEMPLATE.md','unreal-cpp-multiplayer.md')}
     if not (root/'agents/roles/unreal-cpp-multiplayer.md').is_file():
         report.flag('MISSING_OVERLAY','UE5 C++')
-    routes = set(re.findall(r'\]\((?:\.\./)?roles/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
+    routes = set(re.findall(r'\]\((?:roles|specialists)/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
     expected = set(gate.WORKERS)|{'retrain-curator','qa-grader'}
     for name in sorted((routes ^ actual)|(expected ^ routes)):
         report.flag('ROLE_MISMATCH',name)
@@ -200,7 +200,7 @@ def profiles(report):
 
 def project_files(root):
     import os
-    skip = {'.git','.godot','library','temp','obj','archive','archived','history','deriveddatacache',
+    skip = {'.git','.brain','brain_edits','.godot','library','temp','obj','archive','archived','history','deriveddatacache',
             'saved','intermediate','binaries','node_modules','__pycache__'}
     for parent,dirs,names in os.walk(root):
         base = Path(parent)
@@ -252,7 +252,7 @@ def project_checks(report,root,profile,incremental=False,final=False):
     style = root/'STYLE_GUIDE.md'
     text = style.read_text(encoding='utf8') if style.exists() else ''
     if not text:
-        report.flag('MISSING_STYLE',style.name)
+        report.flag('MISSING_STYLE',style.name,'WARN' if studio.IN_GAME else 'FAIL')
     engine = spec.get('engine','')
     if link and not engine:
         engine = ('UE' if link['engine']=='ue5' else link['engine'])+' '+link['version']
@@ -289,7 +289,7 @@ def project_checks(report,root,profile,incremental=False,final=False):
             if sep and key.strip().lower().endswith(('path','file','directory')) and value and not value.startswith(('/Game/','/Script/','/Engine/','$','(')):
                 if not (root/value).exists():
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
-    if link:
+    if link and not studio.IN_GAME:
         # A teammate's clone has the link file but no local hub until reattachment.
         config_hub = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.hub'],
                                     capture_output=True,text=True,encoding='utf8')

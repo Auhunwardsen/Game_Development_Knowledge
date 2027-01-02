@@ -6,11 +6,11 @@ import gdk_studio as g
 class Guard(unittest.TestCase):
  def setUp(self):
   self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.base=Path(self.t.name);self.root=self.base/'project';self.root.mkdir()
-  self.model=self.root/'prop.glb';shutil.copy2(ROOT/'assets/batches/toolchain-0001/utility_case.glb',self.model)
+  self.model=self.root/'prop.glb';shutil.copy2(ROOT/'lab/batches/toolchain-0001/utility_case.glb',self.model)
   self.clip=self.root/'trace.json';self.clip.write_text(json.dumps({'fps':12,'frames':[{} for _ in range(8)],'events':{'active_start':2,'active_end':6}}))
   self.external=self.base/'external.json';self.external.write_bytes(self.clip.read_bytes())
   self.level=self.root/'stage.json';self.level.write_text(json.dumps({'camera':{'fov':45},'layout':[['prop',0,0,0,0,1]]}))
-  self.audio=self.root/'audio.wav';shutil.copy2(ROOT/'assets/batches/toolchain-0001/test_transient.wav',self.audio)
+  self.audio=self.root/'audio.wav';shutil.copy2(ROOT/'lab/batches/toolchain-0001/test_transient.wav',self.audio)
   self.part=g._extract_glb_preview(self.model)['parts'][0]['name']
  def bad(self,p):
   paths=[self.model,self.clip,self.external,self.level,self.audio];before=[x.read_bytes() for x in paths];patch=self.root/'patch.json';patch.write_text(json.dumps(p))

@@ -7,11 +7,15 @@ These rules work the same for every model, vendor and tool.
 
 **Game work or hub work.** Game work changes only the game and its own inbox, Git metadata and evidence, never hub files: what it learns goes in the game's `GDK_INBOX.md`. Hub work changes this repository. Before game work read [the production cycle](docs/STUDIO_CHARTER.md).
 
+**Two projects, one command.** A game gets this knowledge by running `python brain.py` in its own folder, and runs it again for what is new ([how](COMMANDS.md#give-a-game-the-brain)). Nothing stays linked. A game's assets, story, names and choices never come here, only lessons as text; `harness/gate.py` refuses the rest. Practice pieces here exist to test the tools: fix the tool, the check or the skill, not the piece.
+
 **Skill cards, always.** Before you build or change a model, body, rig, motion, creature, prop, weapon, ability, look, sound, camera, place or export, read its one-page cards in [Creator Studio basics](skills/creator-studio/SKILL.md) and pass their checks. When the work proves a card wrong, hub work updates it the way its page says, in the same change; game work writes it in the inbox.
 
 **Research first, always.** Before you build or change how something looks, moves or sounds, follow [research first](skills/research-first/SKILL.md). Reuse a saved sheet, research only what is new, and skip it for fixes with a known cause. The sheet passes its check before building, and again with `--built` before the user sees the result. One plain sentence from the user is enough to start.
 
-**One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them. `Creator_Studio.html` is the one Studio. Do not read or use `archive/` unless the user asks; when a new version replaces something, move the old one there in the same change.
+**Game dev terms, always.** Your briefing (`harness/context.py`) ends its guides with the few [game dev terms](docs/terms/README.md) that fit the task, each with its usual fault and check. Apply those checks to the work and say what failed; where a verified concept or an exam says otherwise, that wins. For more, run `python3 harness/game_terms.py "words"`; never read the sheets whole.
+
+**One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them. `Creator_Studio.html` is the one Studio. When a new version replaces something, delete the old one in the same change; Git keeps it.
 
 ## Instruction precedence
 > `Current task > Role file (agents/roles/*.md) > Scoped AGENTS.md > Root AGENTS.md — except root safety, no-push, and sealed-benchmark rules, which ALWAYS win.`
@@ -48,7 +52,7 @@ These rules work the same for every model, vendor and tool.
 1. **Premade first.** Production art comes from verified free human-made assets or native visual tools; check [asset sources](docs/ASSET_SOURCES.md) before building from scratch. Read the license on the file page and record it with the game.
 2. **One asset at a time**, only the one the scene needs (`harness/datasets/fetch_cc0.py --asset NAME --out DIR`). Never download or commit whole packs. Delete raw downloads once imported, and only what you downloaded, never the user's own files.
 3. **Tools first.** Before custom boilerplate look at the tools in your briefing; `python3 harness/doctor.py --recommend "<task>"` says how to get one. Name a missing tool with its license and a way without it. Never download or install external tools without the user's explicit yes.
-4. Genre, style, camera and plugin choices live only in `harness/profiles/<project_name>.json`, never here or in a global grader ([profiles and rule layers](docs/AGENT_GUIDE.md#profiles-and-rule-layers)). Story and unannounced details stay in the game's own project.
+4. Genre, style, camera and plugin choices live only in the game's own `GAME.md` (or, for a game on the old link, `harness/profiles/<project_name>.json`), never here or in a global grader ([profiles and rule layers](docs/AGENT_GUIDE.md#profiles-and-rule-layers)). Story and unannounced details stay in the game's own project.
 
 ## Concepts apply to every agent and sub-agent
 1. Before a task, read its concepts through `context.py` above, or `python3 tools/concepts.py --brief "vehicles"` for one subject. Apply verified concepts and run their tests on the work. Test drafts or call them unchecked.
@@ -60,7 +64,8 @@ These rules work the same for every model, vendor and tool.
 ## Only when the task is this
 | Task | Read |
 |---|---|
-| Attach a game, finish a milestone or release | [milestones](docs/AGENT_GUIDE.md#game-setup-and-milestones) |
+| Give a game the brain, take in its lessons | [the one command](COMMANDS.md#give-a-game-the-brain) |
+| Finish a milestone or release | [milestones](docs/AGENT_GUIDE.md#game-setup-and-milestones) |
 | Add a record, role, skill or tool | [adding things](docs/AGENT_GUIDE.md#adding-things) |
 | Study assets for statistics | [studies](docs/AGENT_GUIDE.md#studies) |
 | Research or train a model | [docs/RESEARCH_AND_TRAINING.md](docs/RESEARCH_AND_TRAINING.md) |

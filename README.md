@@ -3,25 +3,21 @@ A portable game development harness for people and AI agents working on 2D and 3
 
 For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification, and [MetaHuman and digital humans](docs/METAHUMAN_AND_DIGITAL_HUMANS.md) for UE 5.6–5.9 digital humans, Mutable anti-clipping, licensing guardrails and CC0 cross-engine alternatives.
 
-See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review, the [10-discipline AAA baseline pipelines](docs/AAA_DISCIPLINE_PIPELINES.md) for free-toolchain production workflows and non-restrictive Tier 1/Tier 2 gates, and the [integration contract](docs/INTEGRATION_CONTRACT.md) for single-source-of-truth coordinates, units, normal maps and ORM packing.
+See the [studio charter](docs/STUDIO_CHARTER.md) for the production cycle, department handoffs and independent review, the [10-discipline AAA baseline pipelines](docs/AAA_DISCIPLINE_PIPELINES.md) for free-toolchain production workflows and non-restrictive Tier 1/Tier 2 gates, and the [integration contract](docs/INTEGRATION_CONTRACT.md) for single-source-of-truth coordinates, units, normal maps and ORM packing.
 
 ## Start in your game
 
-Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed, run these commands from your game repository if the harness is in a sibling folder.
+Each game is its own project in its own repository. Open the game's folder and run one command. In PowerShell:
 
-```sh
-python "../Game_Development_Knowledge/gdk.py" setup
-git gdk catalog
-git gdk recommend "Implement a buffered jump"
-git gdk doctor
-git gdk task "Implement a buffered jump" --maker gameplay-builder
+```powershell
+irm https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/main/brain.py -OutFile brain.py; python brain.py
 ```
 
-For a brand-new folder outside Git, add `--init-git --scaffold` (`python "../Game_Development_Knowledge/gdk.py" setup --init-git --scaffold`) to auto-initialize Git, engine `.gitignore` rules, and a starter `STYLE_GUIDE.md`. Later, run `git gdk sync` inside any game (or `python gdk.py sync-all` from the hub) to refresh managed `gdk-*` agent and skill pointers whenever the hub updates. Setup detects the engine (including local Unreal GUIDs mapped in `harness/local-private/engine_versions.json`) and installs project-local instructions. Use [the project guide](COMMANDS.md#use-the-harness-in-a-game) for engine overrides, target budgets, missing skills and independent QA. Only report a task complete when `git gdk finish ID` succeeds.
+It copies the newest skills, rules, checks and tools into the game and tells every agent there how to use them. Later, `python brain.py` brings in what is new and offers the game's own general lessons back, after a yes. The two projects are never linked, and no game files come here. See [give a game the brain](COMMANDS.md#give-a-game-the-brain) for Mac, Linux and details. Only report a task complete when `python .brain/gdk.py finish ID` succeeds.
 
 For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 
-Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to attach a game, protect its local inbox and verify delivery.
+Use the [command reference](COMMANDS.md) to give a game the brain and verify delivery.
 
 ## For people
 | You want | Go to |
@@ -40,6 +36,26 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 `main` is the reviewed version. `learned/latest` tracks curator promotions and can lag behind reviewed changes.
 
 **What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model, and tool discovery never auto-downloads or auto-installs programs. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
+
+## What is where
+| Folder | Holds | Copied into games |
+|---|---|---|
+| `agents/` | Roles, and who does what | Yes |
+| `skills/` | Short cards and how-to guides | Yes |
+| `docs/` | Standards, guides and game terms | Most |
+| `exams/` | Graders, with good and broken test samples | Without the samples |
+| `harness/` | Task briefing, project settings, record forms | Most |
+| `tools/` | Commands and the parts of Creator Studio | Yes |
+| `studio/` | One finished page that Creator Studio is built from | Yes |
+| `research/` | Research sheets and source lists | Yes |
+| `training/` | How the skills were learned | Three files |
+| `lab/` | Trials in Blender, Godot and Unreal | No |
+| `examples/` | Creator Studio practice work | No |
+| `lessons/` | Lessons that games sent back | No |
+| `tests/` | Tests of this repository | No |
+| `local_pc/`, `skills-combined/` | PC setup, and the one-file skill package | No |
+
+A game's own assets never belong here. What a game gets is listed in `harness/game_copy.json`.
 
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
@@ -143,4 +159,4 @@ tools/run_auto_loop.sh --agent codex --runs 25          # or claude, gemini
 - Never commit secrets, personal data, or recordings of people without consent.
 
 ### Creator Studio
-This is the only current Studio. Open [Creator_Studio.html](Creator_Studio.html) offline. One shared dashboard groups model creation, image capture, rigs, animation, VFX, sprites, audio, validation/export, asset exchange, GUI, motion capture, narrative and level workspaces. The GDK Creator and regular Studio engines are packaged as workspace modules under `studio/modules/` and use one shared navigation bar. See [Creator Studio build instructions](COMMANDS.md#creator-studio), [asset exchange](docs/STUDIO_EXCHANGE.md) and [skeletal alignment](docs/SKELETAL_ALIGNMENT.md). Older Studios are in the [archive](archive/README.md).
+This is the only current Studio. Open [Creator_Studio.html](Creator_Studio.html) offline. One shared dashboard groups model creation, image capture, rigs, animation, VFX, sprites, audio, validation/export, asset exchange, GUI, motion capture, narrative and level workspaces. The GDK Creator and regular Studio engines are packaged as workspace modules under `studio/modules/` and use one shared navigation bar. See [Creator Studio build instructions](COMMANDS.md#creator-studio), [asset exchange](docs/STUDIO_EXCHANGE.md) and [skeletal alignment](docs/SKELETAL_ALIGNMENT.md).

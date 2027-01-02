@@ -29,7 +29,7 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 | ID | Problem and smallest fix | Where | Checked | State |
 |---|---|---|---|---|
 | R19 | "fix clipping skirt on the archer" finds text width, kits, Audacity and footsteps. "make a sweatshirt" finds nothing. Resolve the subject (garment, hand) before ranking; keep the sentences as tests | `harness/context.py` | run | fixed for clothes and hands; other subjects still use the word ranking |
-| R20 | The shown lessons and the audit scope come from two different rankings. Use one | `harness/context.py` `pack`, `gdk.py` `start` | read | fixed: the audit starts from the lessons shown |
+| R20 | The shown lessons and the audit scope come from two different rankings. Use one | `harness/context.py` `pack`, `gdk.py` `start` | read | fixed: the audit starts from the lessons shown, and takes one for each problem in the request |
 | R21 | Clothing and hand jobs are filed as gameplay and skip the visual approval. Decide "visual" from the asset skills too | `gdk.py` `HINTS`, `route`, `start` | run | fixed |
 
 ## 3. Git and rules that disagree
@@ -37,7 +37,7 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 |---|---|---|---|---|
 | R22 | Nothing proves that an approved last commit reached `main`. Add a read-only check: intended commit, branch commit, stacked parents, real check results, then look again after the merge. Squash merges need a content check | `harness/sync.py`, this queue | read; how the two missed merges happened is not proven | fixed: `tools/merge_check.py COMMIT` after a merge |
 | R23 | Two branches both take the next free row number (A40 and A41 collided), and a duplicate silently overwrites. Refuse duplicates in `standard()`; take numbers after looking at open branches | `tools/skill_gate.py`, `docs/TECHNICAL_STANDARD_ADDITIONS.md` | read | fixed in PR 54 |
-| R24 | Game workers are told never to change hub files and also to update a card in the same change. Two modes: game work writes only `GDK_INBOX.md`, hub work changes cards and rows | `AGENTS.md`, `roles/technical-artist.md`, `skills/creator-studio/SKILL.md` | read | fixed: game work writes to its inbox, hub work changes cards and rows |
+| R24 | Game workers are told never to change hub files and also to update a card in the same change. Two modes: game work writes only `GDK_INBOX.md`, hub work changes cards and rows | `AGENTS.md`, `agents/specialists/technical-artist.md`, `skills/creator-studio/SKILL.md` | read | fixed: game work writes to its inbox, hub work changes cards and rows |
 | R25 | Only the curator may push, yet every hub thread pushes a branch and opens a pull request. Say what is really allowed (found while checking, not by the reviewer) | `AGENTS.md` root rule 3 | read | fixed: the owner allowed an own branch for a pull request |
 | R26 | A missing role counts as curator, the one role that may push | `harness/sync.py`, `harness/gate.py` | read | fixed: `sync.py` refuses without `AGENT_ROLE` |
 | R27 | The warning that `sync.py --help` starts a run is out of date | `HANDOFF.md` | read | fixed with this file |
@@ -66,7 +66,7 @@ Sizes at 4 bytes per token. The reviewer counted 191,334 bytes, about 47,800 tok
 | R44 | Numbers used by both graders and guides live in one small file that both read | fewer conflicts | run | fixed: `docs/shared_numbers.json`, and a test fails when a check and a guide disagree. Found on the way: one check allowed 2 cm of foot slide where the others allow 1 |
 | R45 | Longer goal: about 7,000 tokens before work starts (rules 800, handoff 400, role 350, routing 800, cards 1,800, standards 1,500, workflow and research 1,000, commands 350) | goal only | not checked | open |
 
-Also open: R46, settled: a search for sentences that stand in two guides found almost only links and one old report, so there is now a rule in `docs/AGENT_GUIDE.md` and nothing was rewritten. R47, fixed: the toolchain skill now names the registry in both places. R48, GitHub's own checks have not started since 2026-12-29, so no pull request since then was tested there (run; needs the owner). For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
+Also open: R46, settled: a search for sentences that stand in two guides found almost only links and one old report, so there is now a rule in `docs/AGENT_GUIDE.md` and nothing was rewritten. R47, fixed: the toolchain skill now names the registry in both places. R48, fixed: GitHub's own checks did not start from 2026-12-29 on, because the repository's settings refused the outside actions they used. The workflow now uses none. For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
 
 ## Marked down
 - R33 and R32 are true but change nothing a person would see.
