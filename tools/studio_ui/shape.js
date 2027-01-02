@@ -49,7 +49,7 @@ const GDKShape = (() => {
     const reach = (top, axis) => { let lo = Infinity, hi = -Infinity; for (const p of scene.parts) { if (p.free || !kid(p.bone, top)) continue; const P = pointsOf(p, rest); for (let i = 0; i < p.pos.length / 3; i++) { const v = dot(sub(P(i), at(rest[top])), axis); lo = Math.min(lo, v); hi = Math.max(hi, v); } } return [lo, hi]; };
     const gap = (a, b) => len(sub(at(rest[b]), at(rest[a]))); // joint to joint, whatever helper bones lie between
     const out = (a, b) => { const d = sub(at(rest[b]), at(rest[a])); return mul(d, 1 / len(d)); }, foot = reach('foot_L', [0,0,1]);
-    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
+    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ...['L', 'R'].filter(k => by['hand_' + k] && by['forearm_' + k]).map(k => [k === 'L' ? 'left hand' : 'right hand', reach('hand_' + k, out('forearm_' + k, 'hand_' + k))[1], 0.108, 0.14]), ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
       .filter(x => Number.isFinite(x[1]) && x[1] > 0 && H > 0).map(([name, v, norm, slack]) => ({ name, share: v / H, norm, off: Math.abs(v / H / norm - 1) > slack })); }
 
   function check(scene, rest, add, human) {

@@ -11,10 +11,9 @@ For any skinned model run `python3 tools/inspect_rig.py FILE.glb` and check the 
 For procedural rigs, independently run all five stress tests. Record the worst frame, lock error, bone lengths, mesh intersections and evaluation cost. See `skills/human-animation/references/pull-push-ik.md`.
 
 ## Run, quietly
-- `python3 exams/run.py --tier a`, and `--tier b` where tools exist
-- `python3 -m unittest discover -s tests`
+- `python3 exams/run.py --tier b` where tools exist
+- `python3 tools/run_test_group.py full` (every test, audit, verify and gate; includes the Tier A exams)
 - `lab/run_lab.sh APPS_DIR` if Blender and Godot are there; run it on a copy, because it rewrites its reports
-- `python3 tools/audit_repository.py`
 - For a game: `python3 tools/skill_gate.py check AUDIT.json`. Report the verdicts you can support as `pass`; the builder writes them into the audit with your role in `checked_by`
 
 ## Rules

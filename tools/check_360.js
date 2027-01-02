@@ -13,10 +13,10 @@ if (!scene) { console.error('Usage: node tools/check_360.js SCENE [OUT_FOLDER] [
     await page.goto('file://' + path.resolve(__dirname, '..', 'Creator_Studio.html')); await page.waitForFunction(() => window.creatorScene && creatorScene.state.objects.length);
     if (fs.existsSync(scene)) await page.evaluate(t => creatorScene.load(JSON.parse(t)), fs.readFileSync(scene, 'utf8')); else await page.evaluate(k => creatorScene.template(k), scene);
     const o = {}; for (const k of ['angles', 'poses', 'size']) if (opt(k)) o[k] = +opt(k); if (opt('frames')) o.frames = opt('frames').split(',').map(Number);
-    const r = await page.evaluate(async x => { const r = await creatorScene.lookAround(x); return { lines: r.lines, sunk: r.sunk.map(c => `${c.a} and ${c.b}`), frames: r.frames, pictures: r.pictures }; }, o);
+    const r = await page.evaluate(async x => { const r = await creatorScene.lookAround(x); return { lines: r.lines, frames: r.frames, pictures: r.pictures }; }, o);
     console.log(`Looked at ${r.pictures} pictures, frames ${r.frames.join(', ')}.`);
     if (!r.pictures) console.log('SKIPPED clipping and cloth: no part is bending wool or leather. Look at the pictures instead.');
-    for (const l of r.lines) console.log('FAULT ' + l.text); if (r.sunk.length) console.log('NOTE always joined, look once: ' + r.sunk.join('; '));
+    for (const l of r.lines) console.log('FAULT ' + l.text);
     if (out) { fs.mkdirSync(out, { recursive: true }); const shot = async (name, x) => { const q = await page.evaluate(x => creatorScene.turnaround(x), x); fs.writeFileSync(path.join(out, name), Buffer.from(q.png.split(',')[1], 'base64')); };
       await shot('all_around.png', { angles: 8, size: 360, frames: r.frames.filter((_, i) => !(i % Math.ceil(r.frames.length / 4))) });
       const ids = await page.evaluate(() => Object.fromEntries(creatorScene.state.objects.map(o => [o.id, o.name]))); let n = 0; for (const l of r.lines.slice(0, 6)) await shot(`fault_${++n}.png`, { angles: 8, size: 360, frames: [l.frame], focus: ids[l.ids[l.ids.length - 1]] }); }

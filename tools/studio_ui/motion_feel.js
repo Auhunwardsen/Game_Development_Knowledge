@@ -76,13 +76,19 @@ const GDKMotionFeel = (() => {
     const solid = freeBones(scene), off = releases(scene, worlds), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
     if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
-    if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
+    if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map(), lone = new Map(), slid = new Map();
+      const ys = Object.values(scene.rest()).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), main = b => !isLoose(b) && /(^|_)(root|hips?|pelvis|spine|chest|torso|neck|head|(upper|fore)?arm|shoulder|clavicle|hand|thigh|shin|calf|leg|foot)(_|\d|$)/i.test(b.id);
       for (const b of scene.bones) { if (solid.has(b.id) || /(^|_)(eye|eyeball|pupil)(_|\d|$)/i.test(b.id)) continue; /* eyes do jump and stop dead */ const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
         for (let f = 2; f < F; f++) if (s[f] > 8 * fps && s[f] > 300 && s[f] > 4 * Math.max(s[f-1], s[f+1]) && !held(scene, f, 1)) cut.set(f, [...(cut.get(f) || []), b.id]);
+        // One main joint is enough when it jumps far in one frame with calm on both sides. A joint that slides out of place is a cut as well.
+        if (main(b)) { const at0 = f => { const w = worlds[f], q = b.parent && w[b.parent], d = q ? sub(at(w[b.id]), at(q)) : at(w[b.id]); return q ? mv(tr(rot(q)), d) : d; }, g = [0, 0]; for (let f = 1; f <= F; f++) g[f] = len(sub(at0(f), at0(f-1)));
+          for (let f = 2; f < F; f++) { if (held(scene, f, 1) || off.some(x => Math.abs(f - x) <= 1)) continue; if (s[f] > 20 * fps && s[f] > 600 && s[f] > 8 * Math.max(s[f-1], s[f+1])) lone.set(f, b.id); if (g[f] > size * 0.05 && g[f] > 6 * Math.max(g[f-1], g[f+1])) slid.set(f, b.id); } }
         // Slow at one moment is also the turning point of an overshoot, so a dead stop has to stay still for a fifth of a second.
         const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && Math.max(...s.slice(f + soon, f + soon + Math.ceil(fps * 0.2))) < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05)) && !off.some(x => f >= x && f <= x + fps * 0.08)) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
+      else if (lone.size) { const [f, id] = [...lone][0]; report('WARN', 'no_blend', `${id} cuts from one turn to another at F${f}. Go to that frame and press Blend here.`, f); }
+      if (slid.size) { const [f, id] = [...slid][0]; report('WARN', 'no_blend', `${id} jumps to another place at F${f}. Unless it is a teleport, press Blend here at that frame.`, f); }
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
     // A chain or rope with a weight on it hangs straight, so its links may keep still against each other while the top link swings.
     const own0 = b => { const a = localRot(worlds[0], b); let m = 0; for (let f = 1; f <= F; f++) m = Math.max(m, angle(a, localRot(worlds[f], b))); return m; }, byId = Object.fromEntries(scene.bones.map(b => [b.id, b]));
@@ -155,13 +161,16 @@ const GDKMotionFeel = (() => {
   function blend(scene, cut, frames) {
     const S = Math.round(cut), F = scene.totalFrames, N = Math.min(Math.round(frames), F - S), out = copy(scene.keyframes); if (S < 2 || N < 2) return { keyframes: out, moved: [], jump: 0 };
     const p = {}; for (let f = 0; f <= F; f++) p[f] = scene.pose(f); const moved = []; let jump = 0;
-    for (const b of scene.bones) { const ks = keysOf(out, b.id); if (!ks.length) continue; const off = {};
-      for (const c of CH) { const v = f => p[f][b.id][c] || 0, was = v(S-1) - v(S-2); let d = v(S-1) + was - v(S); if (c[0] === 'r') d -= 360 * Math.round(d / 360); const dv = was - (v(S+1) - v(S)); off[c] = [d, dv]; if (c[0] === 'r') jump = Math.max(jump, Math.abs(d)); }
-      if (CH.every(c => Math.abs(off[c][0]) < (c[0] === 'r' ? 0.5 : 0.002) && Math.abs(off[c][1]) < (c[0] === 'r' ? 0.5 : 0.002))) continue;
+    for (const b of scene.bones) { const ks = keysOf(out, b.id); if (!ks.length) continue; const off = {}, turned = {};
       // Written out from the key before to the key after, so the untouched motion on both sides keeps its curve.
       const from = ks.filter(k => k <= S - 2).at(-1) ?? S - 2, to = ks.find(k => k >= S + N) ?? S + N;
+      // 179 and -179 degrees are 2 apart, so a turn is followed along its shortest way and never spins back through zero.
+      const run = Object.fromEntries(CH.map(c => { const r = { [from]: p[from][b.id][c] || 0 }; for (let f = from + 1; f <= to; f++) { const step = (p[f][b.id][c] || 0) - (p[f-1][b.id][c] || 0); r[f] = r[f-1] + step - (c[0] === 'r' ? 360 * Math.round(step / 360) : 0); } turned[c] = Math.round((r[to] - (p[to][b.id][c] || 0)) / 360) * 360; return [c, r]; }));
+      for (const c of CH) { const v = f => run[c][f], was = v(S-1) - v(S-2); let d = v(S-1) + was - v(S); if (c[0] === 'r') d -= 360 * Math.round(d / 360); const dv = was - (v(S+1) - v(S)); off[c] = [d, dv]; if (c[0] === 'r') jump = Math.max(jump, Math.abs(d)); }
+      if (CH.every(c => Math.abs(off[c][0]) < (c[0] === 'r' ? 0.5 : 0.002) && Math.abs(off[c][1]) < (c[0] === 'r' ? 0.5 : 0.002))) continue;
+      for (const c of CH) if (c[0] === 'r' && turned[c]) for (const k of ks) if (k > to) out[k][b.id][c] = (out[k][b.id][c] || 0) + turned[c]; // whole turns only: the same pose
       for (const k of ks) if (k >= from && k <= to) delete out[k][b.id];
-      for (let f = from; f <= to; f++) { const q = { ...p[f][b.id] }; if (f >= S && f <= S + N) { const u = (f - S) / N, h = 1 - u*u*u*(10 - 15*u + 6*u*u), g = N * u * (1-u)*(1-u)*(1-u) * (1 + 3*u); for (const c of CH) q[c] = +((q[c] || 0) + off[c][0] * h + off[c][1] * g).toFixed(4); } put(out, f, b.id, q); }
+      for (let f = from; f <= to; f++) { const q = { ...p[f][b.id] }; for (const c of CH) if (c[0] === 'r' && (q[c] || run[c][f])) q[c] = +run[c][f].toFixed(4); if (f >= S && f <= S + N) { const u = (f - S) / N, h = 1 - u*u*u*(10 - 15*u + 6*u*u), g = N * u * (1-u)*(1-u)*(1-u) * (1 + 3*u); for (const c of CH) q[c] = +((q[c] || 0) + off[c][0] * h + off[c][1] * g).toFixed(4); } put(out, f, b.id, q); }
       moved.push(b.id); }
     return { keyframes: prune(out), moved, jump };
   }

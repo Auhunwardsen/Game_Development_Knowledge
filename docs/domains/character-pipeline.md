@@ -34,7 +34,7 @@ Units, handedness, axes and the Blender `0.01` FBX scale rule live in the [integ
 - Clothes stay still while the body moves -> cloth weights not copied from the body -> copy body weights, offset outward.
 
 ## Checks
-- Tier A: `python3 exams/run.py --file mesh3d MODEL.glb brief.json` for the mesh; deformation topology and character rig areas for weights; `python3 exams/run.py --tier a` for the suite.
+- Tier A: `python3 exams/run.py --file shape_craft MODEL.glb brief.json` for the mesh; kinds `skin_loop` and `bend_limb` for weights, `face_cloth`, `hair_cards` and `cloak` for the character; `python3 exams/run.py --tier a` for the suite.
 - Look at a rendered picture of the posed character; numbers alone do not show a broken deform. Watch it from the front, the side and three-quarter view.
 
 ## Workflow and links

@@ -59,12 +59,13 @@ const GDKLookAround = (() => {
           p.patch = Math.max(p.patch || 0, h.patch * (pic.px * 100) ** 2);
           p.by[f] = Math.max(p.by[f] || 0, h.deep); if (cm * h.deep > p.cm * p.deep) Object.assign(p, { deep: h.deep, cm, frame: f, angle: Math.round(yaw / Math.PI * 180) }); pairs.set(id, p); } }
       opts.onProgress?.(frames.indexOf(f) + 1, frames.length); await new Promise(r => setTimeout(r, 0)); }
-    const fine = new Set((opts.fine || []).map(p => [...p].sort().join('|'))), cuts = [], sunk = []; for (const p of pairs.values()) { if (p.cm < unit * .6 || fine.has([p.a.name, p.b.name].sort().join('|'))) continue; const d = frames.map(f => p.by[f] || 0), still = Math.max(...d) - Math.min(...d) < near * 1.6, r = { a: p.a.name, b: p.b.name, ids: [p.a.id, p.b.id], deep: p.deep, cm: p.cm, patch: p.patch || 0, frame: p.frame, angle: p.angle, frames: d.filter(Boolean).length }; (still ? sunk : cuts).push(r); }
+    const fine = new Set((opts.fine || []).map(p => [...p].sort().join('|'))), cuts = [], sunk = []; for (const p of pairs.values()) { if (p.cm < unit * .6 || fine.has([p.a.name, p.b.name].sort().join('|'))) continue; const d = frames.map(f => p.by[f] || 0), still = Math.max(...d) - Math.min(...d) < near * 1.6, r = { a: p.a.name, b: p.b.name, ids: [p.a.id, p.b.id], deep: p.deep, cm: p.cm, patch: p.patch || 0, frame: p.frame, angle: p.angle, frames: d.filter(Boolean).length, always: still }; cuts.push(r); if (still) sunk.push(r); } // the same overlap in every pose is a fault too, unless the scene lists the pair under meantToTouch
     cuts.sort((a, b) => b.deep * b.cm - a.deep * a.cm); return { cuts, sunk, balloons: balloons(use.filter(sheet), worlds, bones, by, frames, unit, opts), raised: raised(parts, worlds, bones, opts.fps || 30), frames, angles, pictures: seen };
   }
 
   /* Cloth lies around each bone at a usual distance. Cloth far beyond that from every bone at once holds air, such as a shirt that hangs like a wing under a raised arm.
-     Some parts of a cut always stand off, so only air that comes and goes with the pose counts, as area in cm2. */
+     Some parts of a cut always stand off, so mostly air that comes and goes with the pose counts, as area in cm2.
+     Air that never leaves counts from four times that area. A garment puffed evenly all over has no usual distance to compare with: look at its picture. */
   function balloons(list, worlds, bones, by, frames, unit, opts) {
     const out = []; for (const p of list) { const own = new Set(p.skinBones || [p.bone]), segs = bones.filter(b => b.parent && by[b.parent] && (own.has(b.id) || own.has(b.parent))).map(b => [b.parent, b.id]).filter(([a, b]) => { const A = worlds[0][a], B = worlds[0][b]; return Math.hypot(A[12]-B[12], A[13]-B[13], A[14]-B[14]) > unit * .03; }); if (segs.length < 2) continue;
       const count = p.pos.length / 3, share = new Float32Array(count), far = unit * (opts.air || .022), rows = [];
@@ -72,8 +73,8 @@ const GDKLookAround = (() => {
         for (let t = 0; t < p.idx.length; t += 3) { const a = p.idx[t]*3, b = p.idx[t+1]*3, c = p.idx[t+2]*3, ux = v[b]-v[a], uy = v[b+1]-v[a+1], uz = v[b+2]-v[a+2], sx = v[c]-v[a], sy = v[c+1]-v[a+1], sz = v[c+2]-v[a+2], l = Math.hypot(uy*sz - uz*sy, uz*sx - ux*sz, ux*sy - uy*sx) / 6e-4; share[a/3] += l; share[b/3] += l; share[c/3] += l; }
         for (let i = 0; i < count; i += step) { const d = segs.map(([a, b]) => { const A = w[a], B = w[b], ex = B[12]-A[12], ey = B[13]-A[13], ez = B[14]-A[14], qx = v[i*3]-A[12], qy = v[i*3+1]-A[13], qz = v[i*3+2]-A[14], l = ex*ex + ey*ey + ez*ez, t = Math.max(0, Math.min(1, (qx*ex + qy*ey + qz*ez) / l)); return Math.hypot(qx - ex*t, qy - ey*t, qz - ez*t); }); let k = 0; for (let s = 1; s < d.length; s++) if (d[s] < d[k]) k = s; near[k].push(d[k]); all.push([d, share[i] * step]); }
         const usual = near.map(a => a.length < 8 ? 0 : a.sort((x, y) => x - y)[Math.floor(a.length * .5)]); let area = 0; for (const [d, cm] of all) if (Math.min(...d.map((x, s) => usual[s] ? x - usual[s] : 1e9)) > far) area += cm; rows.push({ area, frame: f }); }
-      out.push({ name: p.name, id: p.id, area: Math.max(...rows.map(r => r.area)) - Math.min(...rows.map(r => r.area)), frame: rows.reduce((m, r) => r.area > m.area ? r : m).frame, limit: unit * unit * (opts.bag || 45) * (1 + 2 * (p.loose || 0)) }); }
-    return out.map(b => ({ ...b, bad: b.area > b.limit })).sort((a, b) => b.area / b.limit - a.area / a.limit); }
+      out.push({ name: p.name, id: p.id, area: Math.max(...rows.map(r => r.area)) - Math.min(...rows.map(r => r.area)), always: Math.min(...rows.map(r => r.area)), frame: rows.reduce((m, r) => r.area > m.area ? r : m).frame, limit: unit * unit * (opts.bag || 45) * (1 + 2 * (p.loose || 0)) }); }
+    return out.map(b => ({ ...b, puffed: b.always > b.limit * 4, bad: b.area > b.limit || b.always > b.limit * 4 })).sort((a, b) => b.area / b.limit - a.area / a.limit); }
 
   /* A braid, scarf or tassel hangs down at rest. When its end stays above its root for a while, the motion that drives it has gone wrong. */
   function raised(parts, worlds, bones, fps) {
@@ -86,8 +87,8 @@ const GDKLookAround = (() => {
       if (best > fps * .15) out.push({ bone: b.id, ids: [made[b.id][0].id], name: made[b.id][0].name, frame: at, time: best / fps }); }
     return out; }
 
-  const lines = r => [...(r.raised || []).map(h => ({ frame: h.frame, angle: 0, ids: h.ids, text: `${h.name} should hang down but points up for ${h.time.toFixed(1)} s, around F${h.frame}.` })), ...r.cuts.map(c => ({ frame: c.frame, angle: c.angle, ids: c.ids, pair: [c.a, c.b], text: `${c.a} and ${c.b} cut through each other where it shows: ${(c.deep * 100).toFixed(1)} cm deep, seen at ${c.angle}° on F${c.frame}.` })),
-    ...r.balloons.filter(b => b.bad).map(b => ({ frame: b.frame, angle: 0, ids: [b.id], text: `${b.name} holds air like a balloon: ${Math.round(b.area)} cm² of cloth swings away from the body, most on F${b.frame}.` }))];
+  const lines = r => [...(r.raised || []).map(h => ({ frame: h.frame, angle: 0, ids: h.ids, text: `${h.name} should hang down but points up for ${h.time.toFixed(1)} s, around F${h.frame}.` })), ...r.cuts.map(c => ({ frame: c.frame, angle: c.angle, ids: c.ids, pair: [c.a, c.b], text: `${c.a} and ${c.b} cut through each other where it shows: ${(c.deep * 100).toFixed(1)} cm deep, seen at ${c.angle}° on F${c.frame}${c.always ? ', and the same in every pose. If they belong together, list the pair under meantToTouch' : ''}.` })),
+    ...r.balloons.filter(b => b.bad).map(b => ({ frame: b.frame, angle: 0, ids: [b.id], text: b.area > b.limit ? `${b.name} holds air like a balloon: ${Math.round(b.area)} cm² of cloth swings away from the body, most on F${b.frame}.` : `${b.name} is puffed in every pose: ${Math.round(b.always)} cm² of cloth stands off the body, most on F${b.frame}.` }))];
 
   return { run, poses, paint, cutsIn, raised, lines };
 })();

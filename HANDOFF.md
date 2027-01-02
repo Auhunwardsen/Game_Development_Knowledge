@@ -1,44 +1,36 @@
 # Handoff
-Updated: 2027-01-02 00:35 UTC
+Updated: 2027-01-02 02:20 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
-- After a usage limit, resume only when the owner asks. New work starts with `skills/research-first/`.
+- New work starts with `skills/research-first/`.
 - `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old Studios, version notes, trials and one-time scripts moved to `archive/`.
-- PRs 37 to 53 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
+- PRs 37 to 56 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. New: Real Surfaces and `Grow hair here` (`tools/studio_ui/surface_*.js`), also in the `.glb`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
 - Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
 - Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`.
 
 ## Next
-Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.
+Work only when the owner asks. Take the top free item and remove it when it is in `main`.
 
-Practice archer (v3.6; scripts in `examples/creator_studio/archer/`):
-1. Build a clothing tool for any model once an outfit is approved. Long skirts still touch the bow. The `.glb` needs one shared root before Unreal.
-2. Open fails: no detail levels, collision or corrective shapes, Unreal import; one sound take.
+`Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm at a landing. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
-Variations (`examples/creator_studio/variations/`): thirteen moving mock-ups of clothes, weapons, men, a bear and a car wait for the owner's pick. Build in full only what gets a yes. Open faults are in the README there.
+In order:
+1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. Next the lesson finder (R19-R21), then a shorter AGENTS.md (R24-R45). The owner approved this.
+2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
+3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
+4. Creator Studio: not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
+5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
 
-Creator Studio:
-1. Moving things: list the parts under `mechanics` and run `node tools/check_mechanics.js SCENE`. After every change run `node tools/check_360.js SCENE OUT_FOLDER` and look at its pictures. `tools/turnaround.js ... --focus=hand_R` looks close. Stripes are the inside of a surface.
-2. An opened `.glb` now keeps skin, pictures, frame rate and joint slides (`tx`). Cubic spline curves and pictures outside the file are only lightly covered.
-3. `Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm. Not built: six legs.
-
-Asset tests: seven rough pieces built from the cards, scripts in `examples/creator_studio/card_tests/`. Open faults are in the README.
-
-Last of all: the rest of the repository tidy-up (shorter AGENTS.md and COMMANDS.md, duplicate files), once the owner has approved the plan.
-
-Everyone: pull `main` in the local checkout before opening new scenes.
-
-- Flesh, wood, stone and steel hits are tuned to real recordings; other materials are not yet.
+Two branches that rebuild `Creator_Studio.html`: the second rebuilds it from `main`. Handoff checks: `skills/gamedev-contracts/`.
 
 ## Blocked
-- GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. Probably a repository or account setting. The owner has to open a failed run to see the reason. Run tests locally.
+- GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. Probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.
 
 ## Watch out
 - Not tested: Creator Studio in Chrome on Windows, the speed of Real Surfaces on a real graphics card, Unreal import. Exported .glb files open in three.js without errors.
 - `node tools/check_creator_tabs.js` needs a browser and is not in CI. Run it after changing the Studio.
 - `Creator_Studio.html` is generated by `tools/build_creator_studio.py`. Never edit it or merge a conflict in it by hand; rebuild with `--generate-creator --out Creator_Studio.html`.
 - Several agents share one local checkout. Work on your own branch or worktree and never switch someone else's branch.
-- `harness/sync.py` starts a real commit, push and promotion even with an unknown argument such as `--help`.
+- `harness/sync.py finish` commits, pushes and promotes. Never run it unless the owner asked.

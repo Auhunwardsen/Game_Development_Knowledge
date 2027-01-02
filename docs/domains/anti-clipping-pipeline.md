@@ -64,7 +64,7 @@ Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](
 - Camera clips through walls -> probe radius too small or wrong channel -> enlarge and re-channel.
 
 ## Checks
-- `python3 exams/run.py --file character_rig CHAR.glb brief.json` for the rig; `deformation_topology` for weights; `locomotion_camera` for foot/camera probes.
+- `python3 exams/run.py --file cloak CHAR.glb brief.json` for hanging cloth; kind `face_cloth` for a face with cloth, `bend_limb` for bending weights, `locomotion` and `camera_rig` for foot and camera probes. None of them proves how cloth moves.
 - Watch in motion from three-quarter view with camera and light variation: numbers alone do not show a poke-through.
 
 ## Workflow and links
