@@ -21,6 +21,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -160,6 +161,16 @@ def from_folder(folder):
     return files, commit+('+local changes' if git(folder, 'status', '--porcelain') else '')
 
 
+def curl(target):
+    tool = Path(os.environ.get('SystemRoot', r'C:\Windows'))/'System32/curl.exe' if os.name == 'nt' else shutil.which('curl')
+    try:
+        run = subprocess.run([str(tool), '-q', '-fsSL', '--proto', '=https', '--max-time', '300', '--max-filesize', str(MAX_DOWNLOAD), '-o', str(target), URL],
+                             capture_output=True, timeout=330)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return run.returncode == 0 and target.is_file() and target.stat().st_size <= MAX_DOWNLOAD
+
+
 def download(folder):
     target = Path(folder)/'brain.zip'
     try:
@@ -171,6 +182,9 @@ def download(folder):
                     raise Stop('The download is far bigger than the brain should be. Nothing was changed.')
                 out.write(block)
     except OSError as exc:
+        # Windows can keep an expired certificate that Python trips over. The system's own curl checks certificates too, and copes.
+        if isinstance(getattr(exc, 'reason', exc), ssl.SSLCertVerificationError) and curl(target):
+            return target
         raise Stop(f'Could not download the brain ({exc}). Nothing was changed. Try again later, or use --from with a local copy.') from exc
     return target
 
