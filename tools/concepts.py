@@ -7,7 +7,7 @@ Count verified and hollow leaves: python3 tools/concepts.py --density
 Prints coverage per branch and the next skills due; --write also refreshes docs/CONCEPTS.md."""
 import collections,json,pathlib,re,sys
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'training/suite'
-def load():return json.loads((S/'tree.json').read_text(encoding='utf-8')),json.loads((S/'concepts.json').read_text(encoding='utf-8')),json.loads((S/'ledger.json').read_text(encoding='utf-8'))
+def load():return json.loads((S/'tree.json').read_text(encoding='utf-8')),json.loads((S/'concepts.json').read_text(encoding='utf-8')),json.loads((S/'ledger.json').read_text(encoding='utf-8')) if (S/'ledger.json').exists() else {'references':[]} # a game's copy has no ledger
 def validate(t,c,l):
  ids={n['id'] for n in t['nodes'] if n['parent']};ref={r['canonical_source_id']:r for r in l['references'] if r['status']=='inspected'};src=set(ref);talk={k for k,r in ref.items() if 'conference' in r['source_type'] or 'forum' in r['uri'] or r['source_type']=='industry article'};e=[]
  for n in t['nodes']:

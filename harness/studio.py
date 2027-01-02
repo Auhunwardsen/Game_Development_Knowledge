@@ -10,7 +10,11 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 H = ROOT/'harness'
 LINK = '.gdk_link.json'
-INBOX = 'GDK_INBOX.md'
+LESSONS = 'LESSONS.md'
+IN_GAME = ROOT.name == '.brain' # this is the copy that brain.py put into a game
+INBOX = LESSONS if IN_GAME else 'GDK_INBOX.md'
+GAME = 'GAME.md'
+ARRIVED = ROOT/'lessons/inbox'
 REGISTRY = ROOT/'projects.json'
 QUEUE = ROOT/'HARVEST_QUEUE.md'
 RULES = H/'verified_rules.json'
@@ -42,12 +46,14 @@ def git(root,*args):
 
 def project(root):
     root = Path(root).resolve()
-    if root.is_relative_to(ROOT) or ROOT.is_relative_to(root):
+    if IN_GAME and root != ROOT.parent:
+        raise ValueError('this copy of the brain belongs to the game around it')
+    if not IN_GAME and (root.is_relative_to(ROOT) or ROOT.is_relative_to(root)):
         raise ValueError('the game and hub must be separate')
     if Path(git(root,'rev-parse','--show-toplevel')).resolve() != root:
         raise ValueError('expected a game repository root')
     args = ('rev-parse','--path-format=absolute','--git-common-dir')
-    if git(root,*args) == git(ROOT,*args):
+    if not IN_GAME and git(root,*args) == git(ROOT,*args):
         raise ValueError('a hub worktree is not an independent game')
     for name in (LINK,INBOX):
         if (root/name).is_symlink():
@@ -91,7 +97,38 @@ def validate(link):
     return link
 
 
+def settings(root):
+    """The choices a game keeps in the first lines of its own GAME.md, or None while the engine is open."""
+    path = Path(root)/GAME
+    if path.is_symlink():
+        raise ValueError('redirected GAME.md')
+    if not path.is_file():
+        return None
+    text = re.sub(r'<!--.*?-->','',path.read_text(encoding='utf-8-sig'),flags=re.S).split('\n## ')[0]
+    found = {k.lower():v.strip() for k,v in re.findall(r'^(Engine|Version|Style|Genre|Perspective|Implementation|Roles):[ \t]*(.*)$',text,re.M|re.I)}
+    engine = found.get('engine','').lower()
+    if engine in ('','unspecified'):
+        return None
+    link = {k:found.get(k) or 'unspecified' for k in ('version','style','genre','perspective','implementation')}
+    link.update(schema=1,engine=engine,style=link['style'].lower(),roles=found.get('roles','gameplay').replace(',',' ').split())
+    try:
+        return validate(link)
+    except ValueError as exc:
+        raise ValueError('GAME.md: '+str(exc)) from exc
+
+
+def private_names(root):
+    """Words that must not leave the game: its folder name and the names listed in GAME.md."""
+    path = Path(root)/GAME
+    text = path.read_text(encoding='utf-8-sig') if path.is_file() else ''
+    title = re.search(r'^# (.+)$',text,re.M)
+    listed = ','.join(re.findall(r'^Private names:(.*)$',text,re.M|re.I))
+    return {n.strip().casefold() for n in [Path(root).resolve().name,title[1] if title else '',*listed.split(',')] if len(n.strip())>2}
+
+
 def linked(root):
+    if IN_GAME:
+        return settings(root)
     path = Path(root)/LINK
     if path.is_symlink():
         raise ValueError('redirected game link')
@@ -126,8 +163,10 @@ def applicable(link, task):
         out.extend(role+' — '+spec['roles'][role] for role in link['roles'])
         if link['engine']=='ue5' and needs_cpp(link,task):
             out.append(OVERLAY.read_text(encoding='utf8'))
+    if IN_GAME:
+        out = [line.replace('GDK_INBOX.md',INBOX) for line in out]
     for row in read(RULES):
-        if row['scope'] in scopes(link) and row.get('status')=='verified':
+        if row['scope'] in scopes(link) and row.get('status')=='verified' and not (IN_GAME and row.get('only_here')):
             if not valid_proof(row):
                 raise ValueError('stale rule evidence '+row['id'])
             out.append('['+row['scope']+'] '+row['rule'])
@@ -137,7 +176,50 @@ def applicable(link, task):
 UNSAFE = re.compile(r'(?i)\b(stale|rejected|password|secret|token=|api.key|lore|storyline|plot)\b|[a-z]:[\\/]|/home/|/Users/|https?://|@|[<>\x60]')
 
 
+LESSON = re.compile(r'- \[([a-zA-Z0-9_:-]+)\] (.{1,240}?) -> (.{1,300})')
+
+
+def lesson(line):
+    m = LESSON.fullmatch(line)
+    if not m or not m[2].strip() or not m[3].strip():
+        return None
+    scope,summary,rule = (x.strip() for x in m.groups())
+    return dict(key=digest(scope+' '+' '.join(rule.casefold().split())),scope=scope,summary=summary,rule=rule)
+
+
+def unsafe(line):
+    return not line.isprintable() or bool(UNSAFE.search(line.replace(' -> ',' ')))
+
+
+def known_scopes():
+    spec = read(H/'studio.json')
+    return {'universal',*('engine:'+e for e in spec['engines']),*('style:'+e for e in spec['styles'])}
+
+
+def lessons(text,allowed,names=()):
+    """(rows that are fit to leave a game, [(line, why not)]). Headings and comments are skipped."""
+    rows,wrong = {},[]
+    for line in re.sub(r'<!--.*?-->','',text,flags=re.S).splitlines():
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        row = lesson(line)
+        if not row:
+            wrong.append((line,'write it as - [universal] what went wrong -> what to do'))
+        elif row['scope'] not in allowed:
+            wrong.append((line,'['+row['scope']+'] does not fit this game\'s engine or style in GAME.md'))
+        elif unsafe(line):
+            wrong.append((line,'holds a path, a link, a secret or a story word'))
+        elif any(re.search(r'(?<!\w)'+re.escape(n)+r'(?!\w)',line.casefold()) for n in names):
+            wrong.append((line,'names something that belongs to this game'))
+        else:
+            rows.setdefault(row['key'],row)
+    return list(rows.values()),wrong
+
+
 def inbox_private(root):
+    if IN_GAME: # LESSONS.md travels with the game; brain.py checks every line before one leaves
+        return True
     return (not git(root,'ls-files','--',INBOX) and
             subprocess.run(['git','-C',str(root),'check-ignore','-q','--',INBOX]).returncode == 0)
 
@@ -148,25 +230,43 @@ def candidates(root,link):
     path = root/INBOX
     if path.is_symlink() or path.stat().st_size>1_000_000:
         raise ValueError('unsafe inbox')
+    if IN_GAME:
+        rows,_ = lessons(path.read_text(encoding='utf-8-sig'),scopes(link),private_names(root))
+        yield from ((x['key'],{k:x[k] for k in ('scope','summary','rule')}) for x in rows)
+        return
     for n,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
         if not line.strip() or line.startswith('#'):
             continue
-        m = re.fullmatch(r'- \[([a-zA-Z0-9_:-]+)\] (.{1,240}?) -> (.{1,300})',line)
-        if not m or m[1] not in scopes(link) or not m[2].strip() or not m[3].strip():
+        row = lesson(line)
+        if not row or row['scope'] not in scopes(link):
             raise ValueError(f'invalid or mismatched inbox scope on line {n}')
-        if not line.isprintable() or UNSAFE.search(line.replace(' -> ',' ')):
+        if unsafe(line):
             raise ValueError(f'private, unsafe or inactive entry on line {n}')
-        scope,summary,rule = (x.strip() for x in m.groups())
-        key = digest(scope+' '+' '.join(rule.casefold().split()))
-        yield key,dict(scope=scope,summary=summary,rule=rule)
+        yield row.pop('key'),row
+
+
+def arrived():
+    """Lessons that games sent, and every reason a file in lessons/ is not plain lesson text."""
+    rows,errors = {},[]
+    for path in sorted((ROOT/'lessons').rglob('*')):
+        name = path.relative_to(ROOT).as_posix()
+        if path.is_dir() and not path.is_symlink() or name=='lessons/README.md':
+            continue
+        if path.is_symlink() or path.parent!=ARRIVED or not re.fullmatch(r'[0-9a-f]{16}\.md',path.name) or path.stat().st_size>20_000:
+            errors.append(name+': only small lessons/inbox/<16 hex digits>.md files belong here')
+            continue
+        good,wrong = lessons(path.read_text(encoding='utf-8-sig',errors='replace'),known_scopes())
+        errors += [f'{name}: {why}' for _,why in wrong]
+        rows.update({x['key']:{k:x[k] for k in ('scope','summary','rule')} for x in good})
+    return rows,errors
 
 
 def harvest():
     if os.getenv('AGENT_ROLE')!='retrain-curator':
         raise ValueError('harvest requires retrain-curator')
     known = {x['id'] for x in read(RULES)}
-    pending = {}
-    errors = []
+    sent,errors = arrived()
+    pending = {key:row for key,row in sent.items() if key not in known}
     for i,name in enumerate(read(REGISTRY,[]),1):
         try:
             root = project(name)
@@ -198,6 +298,8 @@ def proof_hash(row):
 
 
 def valid_proof(row):
+    if IN_GAME: # the tests stay in the brain, which proved the rule before it was copied
+        return True
     return row.get('proof')==proof_hash(row)
 
 
@@ -234,22 +336,30 @@ def verify_pair(row):
         raise ValueError('both verification cases must actually pass')
 
 
-def prohibited(name):
-    # Legacy QA fixtures only. New game assets belong in their independent repos.
-    fixtures = {'lab/unreal/GdkLab.uproject','assets/batches/toolchain-0001/utility_case.glb',
-                'exams/golden/fps_slice/SK_FragGrenade.glb','exams/golden/fps_slice/SK_Rifle_Carbine.glb',
-                'exams/golden/fps_slice/SK_TacticalTruck.glb','lab/godot/assets/character.glb',
-                'lab/godot/assets/rover.glb','lab/godot/assets/terrain.glb'}
-    if name in fixtures:
+ASSETS = {'.uasset','.umap','.uproject','.upk','.pak','.dna','.glb','.gltf','.fbx','.obj','.blend','.blend1','.usd','.usda','.usdc','.usdz',
+          '.abc','.stl','.ply','.vdb','.ztl','.zpr','.spp','.sbs','.sbsar','.ma','.mb','.max','.bvh','.unitypackage','.prefab','.unity',
+          '.tscn','.tres','.pck','.png','.jpg','.jpeg','.webp','.gif','.tga','.tif','.tiff','.bmp','.exr','.hdr','.dds','.ktx','.ktx2','.psd',
+          '.kra','.ase','.aseprite','.wav','.mp3','.ogg','.flac','.aif','.aiff','.m4a','.bank','.mp4','.mov','.webm','.mkv','.avi','.zip',
+          '.7z','.rar','.tgz','.gz','.ttf','.otf','.woff','.woff2'}
+
+
+def prohibited(name,fixtures=None):
+    """Game files belong in the game. Only the test files listed in harness/test_files.json may be here."""
+    if name in (read(H/'test_files.json')['files'] if fixtures is None else fixtures):
         return False
     path = Path(name.lower())
-    return (path.suffix in {'.uasset','.umap','.glb','.uproject','.dna'} or
-            bool(set(path.parts) & {'saved','intermediate','deriveddatacache','local-private'}) or
-            path.name in {'projects.json','harvest_queue.md','.gdk_link.json','gdk_inbox.md','trial_log.md','style_guide.md'})
+    return (path.suffix in ASSETS or path.name.endswith('.gdk_creator.json') or
+            bool(set(path.parts) & {'saved','intermediate','deriveddatacache','local-private','.brain'}) or
+            path.name in {'projects.json','harvest_queue.md','.gdk_link.json','gdk_inbox.md','trial_log.md','style_guide.md','game.md','lessons.md'})
 
 
 def checks():
-    errors = [name for name in git(ROOT,'ls-files','-z').split('\0') if prohibited(name)]
+    fixtures = set(read(H/'test_files.json')['files'])
+    errors = [name+': game files belong in the game' for name in git(ROOT,'ls-files','-z').split('\0') if prohibited(name,fixtures)]
+    for name,sha in read(H/'test_files.json')['files'].items(): # the same name with other content is a new file
+        if (ROOT/name).is_file() and hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=sha:
+            errors.append(name+': differs from the test file that was allowed')
+    errors += arrived()[1]
     spec = read(H/'studio.json')
     if (set(spec['engines'])!={'ue5','godot','unity','custom'} or
             set(spec['styles'])!={'2d','hd2d','3d','voxel','unspecified'} or len(spec['roles'])<14):

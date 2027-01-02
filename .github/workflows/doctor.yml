@@ -44,7 +44,7 @@ jobs:
           if "$RUNNER_TEMP/blender/bin/python3" -m pip install -q bpy; then echo "BLENDER_PYTHON=$RUNNER_TEMP/blender/bin/python3" >> "$GITHUB_ENV"; else echo "SKIPPED (bpy not available)"; fi
           if npm install --silent --prefix . @gltf-transform/cli; then echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"; else echo "SKIPPED (gltf-transform not available)"; fi
       - name: Handoff updated on this branch
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'lessons/')  # lessons that brain.py sends
         run: python3 tools/handoff.py check --base "origin/$BASE"
       - name: All tests and gate scripts
         if: '!cancelled()'
