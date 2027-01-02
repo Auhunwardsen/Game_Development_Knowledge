@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-02 02:40 UTC
+Updated: 2027-01-02 02:51 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -20,7 +20,7 @@ In order:
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. AGENTS.md is half as long; details are in `docs/AGENT_GUIDE.md`. Next: one briefing instead of four commands (R40), standards by title (R41), then R05, R06, R18, R20. R25 needs the owner.
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
 3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
-4. Creator Studio: not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
+4. Creator Studio: what to build next is ranked in `docs/terms/studio-gaps.md`; light, lens and weather wait for the owner's yes. Also not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
 5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
 
 Two branches that rebuild `Creator_Studio.html`: the second rebuilds it from `main`. Handoff checks: `skills/gamedev-contracts/`.
