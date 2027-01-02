@@ -1,0 +1,99 @@
+{
+ "item": "male face",
+ "words": [
+  "face",
+  "head",
+  "man",
+  "men",
+  "beard",
+  "jaw",
+  "eyebrow"
+ ],
+ "request": "",
+ "moves": false,
+ "sources": [
+  {
+   "id": "measured",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6714104/",
+   "took": "Averages in mm for men and women: cheek width 114.4 and 110.7, jaw width 113.5 and 107.6, face height 120.4 and 119.7, nose width 36.6 and 31.2, mouth width 51.1 and 47.3"
+  },
+  {
+   "id": "age",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6771603/",
+   "took": "With age ears grow about 0.22 mm a year, the nose gets longer, lips thinner and brows lower"
+  },
+  {
+   "id": "archer",
+   "kind": [
+    "made"
+   ],
+   "where": "examples/creator_studio/archer/face.py",
+   "took": "The head these men grow from, with a moving mouth and strand hair; it was built for a young woman"
+  },
+  {
+   "id": "trouble",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://www.oreilly.com/library/view/lifelike-heads/9781610598576/xhtml/ch06.html",
+   "took": "Opening of the chapter only: people go wrong at the brow, the forehead and the head's width when they never look from above"
+  }
+ ],
+ "facts": [
+  {
+   "about": "nose",
+   "fact": "A man's nose is about .72 of the mouth width; a woman's .66",
+   "check": "On a front picture divide nose width by mouth width: .68 to .76 for an average man",
+   "source": "measured"
+  },
+  {
+   "about": "face height",
+   "fact": "From between the eyes to the chin is about 2.36 mouth widths",
+   "check": "On the same picture: 2.2 to 2.5",
+   "source": "measured"
+  },
+  {
+   "about": "jaw",
+   "fact": "The man's jaw is about 6 percent wider than the woman's, the cheeks only 3 percent",
+   "check": "Measure the head at mouth height and at the cheeks: the jaw must gain more than the cheeks against the woman's head",
+   "source": "measured"
+  },
+  {
+   "about": "old face",
+   "fact": "Longer ears and nose, thinner lips, lower brows",
+   "check": "Put the old and the average man side by side: ears, nose, lips and brows must differ",
+   "source": "age"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "All men look like one man with other hair",
+   "cause": "Only size or color was changed",
+   "check": "Cover the hair: five people must still be told apart from the front and the side",
+   "source": "archer"
+  },
+  {
+   "looks_like": "Brow hairs stand up in tufts",
+   "cause": "Hair strips placed taller than the brow after the brow was made wider",
+   "check": "Front view at half a meter: no brow hair rises above the outline of the brow",
+   "source": "archer"
+  },
+  {
+   "looks_like": "A dark line or step between head and body",
+   "cause": "Neck built as a separate piece",
+   "check": "Look at the neck from the front, side and back, with the head turned",
+   "source": "archer"
+  }
+ ],
+ "unknown": [
+  "No photos could be looked at for this sheet: the picture site refused requests. Compare with photos before calling the faces realistic",
+  "The averages come from one study group; take other sources for other groups"
+ ],
+ "results": {}
+}
