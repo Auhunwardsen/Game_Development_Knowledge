@@ -4747,11 +4747,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'Thigh_L',         prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_L',          prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_L',      prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.01, 0.04],    radius: 0.056, height: 0.05, depth: 0.06, color: '#5A3B2A' }),
+        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.005, 0.045],  radius: 0.056, height: 0.04, depth: 0.055, color: '#5A3B2A' }),
         mkObj({ name: 'Thigh_R',         prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_R',          prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.01, 0.04],    radius: 0.056, height: 0.05, depth: 0.06, color: '#5A3B2A' })
+        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.005, 0.045],  radius: 0.056, height: 0.04, depth: 0.055, color: '#5A3B2A' })
       ];
       addDigits(bones, objects, { toes: true });
       animKind = 'combo5'; sfxKind = 'cleaver';
@@ -5448,7 +5448,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.gait = 'runturn'; STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
     STATE.phases = r.phases.map(([name, start, end], i) => ({ name: `${i + 1}. ${name}`, start, end, col: PHASE_PALETTE[i] }));
     STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: false, inPlace: false, groundSpeed: 0, strength: STATE.events.strength };
-    STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 })); STATE.vfxEmitters = [];
+    STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: [1, 0.94, 1.05, 0.97, 1.08, 0.91][i % 6], gainDb: -14 - [0, 1.5, 0.5, 2, 1][i % 5] /* no step sounds the same twice in a row */ })); STATE.vfxEmitters = [];
     for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
     for (const [id, keys] of Object.entries(r.pushed)) for (const f in keys) if (STATE.keyframes[f]) STATE.keyframes[f][id] = { ...keys[f] }; // flaps the legs push do not sway as well
     const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Runs in at ${r.speed.toFixed(1)} m/s, turns ${r.travel.toFixed(1)} m ahead at F${r.turnFrame} and runs back. The movement is in the clip: use it as root motion. ${r.notes.join(' ')}`;
