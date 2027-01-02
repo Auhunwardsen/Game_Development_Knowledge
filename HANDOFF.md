@@ -1,11 +1,12 @@
 # Handoff
-Updated: 2027-01-02 08:10 UTC
+Updated: 2027-01-02 10:00 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
 - Games get this knowledge with `python brain.py` in their own folder (COMMANDS.md). When you move a folder, change `harness/game_copy.json`, the list of what is copied. Lessons arrive in `lessons/inbox/`. Game files are refused, except `harness/test_files.json`. Lessons leave a game only with the code of the text its owner approved.
-- Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. Real Surfaces and hair: `tools/studio_ui/surface_*.js`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
+- Creator Studio: all 17 tabs work on the open scene. Real Surfaces and hair: `tools/studio_ui/surface_*.js`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
+- Game-ready export (Export tab, `tools/game_ready.js`): detail levels, collision, bend helpers, one root joint. Not tried in an engine; clips made there must drive the helpers.
 - Skills: `skills/creator-studio/` has 16 short cards. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
 
 ## Next
@@ -16,7 +17,7 @@ Work only when the owner asks. Take the top free item and remove it when it is i
 The owner paused items 2 to 5 until the repository is tidy. In order:
 0. Tidy-up of this repository. Old files are out. Next, one pull request each: retire `gdk.py setup` and `attach_game.py` once the owner says yes (steps for old games: `docs/OLD_GAME_LINK.md`). `tools/gdk_creator.py` waits for the paused work.
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. Standards: `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R45 (a goal).
-2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
+2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, Unreal import, one sound take.
 3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
 4. Creator Studio: next steps in `docs/terms/studio-gaps.md`. Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
 5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
