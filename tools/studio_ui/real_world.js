@@ -43,12 +43,35 @@ const GDKRealWorld = (() => {
     let inn = h.length > 2, best = Infinity; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (turn(a, b, [x, z]) < 0) inn = false; const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))); best = Math.min(best, len(x - a[0] - t*dx, z - a[1] - t*dz)); }
     return inn ? 0 : best; }
 
-  /* Centre of mass and ground contact of one actor on one frame. */
-  function stance(parts, world, unit) { let M = 0; const c = [0,0,0], feet = [];
+  /* What an actor can stand or sit on besides the floor at zero: upward faces of parts that are not its own body.
+     Returns a function of the world: (x, y, z, tol) -> how far the point is above the highest surface at or under it, and whose it is.
+     Loose things, light and bending cloth hold nobody. */
+  const SIDE = 24, mine = (ps, g) => { const own = ps.filter(p => p.group === g), body = own.filter(p => p.bone || p.skinned); return body.length ? body : own; };
+  function supports(parts, g) {
+    const own = new Set(mine(parts, g)), list = own.size && (new Set([...own].map(p => p.bone)).size > 1 || [...own].some(p => p.skinned)) ? parts.filter(p => !own.has(p) && !p.skinned && !p.free && p.material !== 'energy' && p.idx.length >= 3) : [], saved = new Map();
+    const lay = (p, m) => { const T = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [0,1,2].map(j => pt(m, [p.pos[p.idx[i+j]*3], p.pos[p.idx[i+j]*3+1], p.pos[p.idx[i+j]*3+2]])), u = [0,1,2].map(k => b[k]-a[k]), v = [0,1,2].map(k => c[k]-a[k]), nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0], n = len(nx, ny, nz);
+        if (!(n > 1e-12) || ny < 0.7 * n || Math.max(a[1], b[1], c[1]) < 1e-4) continue; T.push([a, b, c, ny]); for (const q of [a, b, c]) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); } }
+      const w = Math.max((x1 - x0) / SIDE, 1e-6), d = Math.max((z1 - z0) / SIDE, 1e-6), at = (v, o, s) => Math.max(0, Math.min(SIDE - 1, Math.floor((v - o) / s))), cell = new Map();
+      for (const t of T) { const X = [t[0][0], t[1][0], t[2][0]], Z = [t[0][2], t[1][2], t[2][2]]; for (let i = at(Math.min(...X), x0, w); i <= at(Math.max(...X), x0, w); i++) for (let j = at(Math.min(...Z), z0, d); j <= at(Math.max(...Z), z0, d); j++) { const k = i * SIDE + j; if (!cell.has(k)) cell.set(k, []); cell.get(k).push(t); } }
+      return { p, x0, x1, z0, z1, some: T.length, over: (x, z) => { if (x < x0 || x > x1 || z < z0 || z > z1) return []; const out = []; for (const [a, b, c, ny] of cell.get(at(x, x0, w) * SIDE + at(z, z0, d)) || []) { const e1 = ((c[2]-b[2])*(x-b[0]) - (c[0]-b[0])*(z-b[2])) / ny, e2 = ((a[2]-c[2])*(x-c[0]) - (a[0]-c[0])*(z-c[2])) / ny, e0 = 1 - e1 - e2; if (e0 >= -1e-6 && e1 >= -1e-6 && e2 >= -1e-6) out.push(a[1]*e1 + b[1]*e2 + c[1]*e0); } return out; } }; };
+    return world => { const now = list.map(p => { const m = p.bone ? world[p.bone] : null, key = m ? m.join() : ''; let s = saved.get(p); if (!s || s.key !== key) { s = { key, ...lay(p, m), moved: !!s }; saved.set(p, s); } else s.moved = false; return s; }).filter(s => s.some);
+      const gap = (x, y, z, tol) => { let best = y, on = null; for (const s of now) for (const h of s.over(x, z)) if (h <= y + tol && y - h < best) { best = y - h; on = s; } return { gap: best, on: on && on.p, moved: !!on && on.moved }; }; gap.any = now.length > 0; return gap; }; }
+
+  /* The points of one skin that belong to each foot, about 120 a foot. Feet are told apart by the side in the bone name. */
+  function skinFeet(p, foot, pins) { const all = new Map(), n = p.pos.length / 3; for (let i = 0; i < n; i++) { const b = p.lead(i); if (!b || !foot.test(b) || pins.has(b)) continue; const k = (/_((?:(?:f|h|fl|hl|fr|hr|front|fore|hind|rear)_)?[LR]\d?)$/.exec(b) || [0, b])[1]; if (!all.has(k)) all.set(k, []); all.get(k).push(i); }
+    for (const [k, v] of all) { const st = Math.max(1, Math.floor(v.length / 120)); all.set(k, v.filter((_, i) => i % st === 0)); } return all; }
+
+  /* Centre of mass and contact of one actor on one frame. floor: what supports() gave for this world, if anything.
+     over: the nearest thing under the actor that it does not quite touch. */
+  function stance(parts, world, unit, floor) { let M = 0, over = null; const c = [0,0,0], feet = [], more = floor && floor.any, near = unit * 0.025;
     for (const p of parts) { if (p.free || p.material === 'energy') continue; const b = body(p), w = p.skinned ? null : world[p.bone], v = p.skinned && p.worldPos ? p.worldPos(world) : p.pos, mid = p.skinned ? [0,1,2].map(k => { let s = 0; for (let i = k; i < v.length; i += 3) s += v[i]; return s / (v.length / 3); }) : pt(w, b.mid);
-      M += b.mass; for (let k = 0; k < 3; k++) c[k] += mid[k] * b.mass; if (mid[1] - b.size > unit * 0.03) continue;
-      const st = Math.max(1, Math.floor(v.length / 3 / 60)); for (let i = 0; i < v.length; i += 3 * st) { const q = pt(w, [v[i], v[i+1], v[i+2]]); if (q[1] < unit * 0.025) feet.push([q[0], q[2]]); } }
-    return { mass: M, com: c.map(v => v / (M || 1)), feet }; }
+      M += b.mass; for (let k = 0; k < 3; k++) c[k] += mid[k] * b.mass;
+      const touch = q => { if (q[1] < near) { feet.push([q[0], q[2]]); return; } if (!more) return; const g = floor(q[0], q[1], q[2], unit * 0.04); if (!g.on) return; if (g.gap < near) feet.push([q[0], q[2]]); else if (g.gap < unit * 0.2 && (!over || g.gap < over.gap)) over = { gap: g.gap, name: g.on.name }; };
+      if (!more && mid[1] - b.size > unit * 0.03) continue;
+      // One skin for a whole body needs many more points than a single shoe.
+      const st = Math.max(1, Math.floor(v.length / 3 / (p.skinned ? 3000 : 60))); for (let i = 0; i < v.length; i += 3 * st) touch(pt(w, [v[i], v[i+1], v[i+2]]));
+      if (more) { const n = p.idx.length / 3, jump = Math.max(1, Math.floor(n / 60)); for (let t = 0; t < n; t += jump) { const q = [0,1,2].map(k => (v[p.idx[t*3]*3+k] + v[p.idx[t*3+1]*3+k] + v[p.idx[t*3+2]*3+k]) / 3), a = pt(w, q); if (a[1] >= near) touch(a); } } }
+    return { mass: M, com: c.map(v => v / (M || 1)), feet, over }; }
 
   function health(p) { // welded by position, because a seam splits points that belong together
     const at = new Map(), id = [], q = p.pos, e = new Map(); let lo = 1e9, hi = -1e9; for (const v of q) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const s = Math.max(hi - lo, 1e-6) * 2e-5;
@@ -96,21 +119,33 @@ const GDKRealWorld = (() => {
     for (const p of solid) { if (!p.free || p.skinned || !of(p) || p.material === 'energy') continue; const y = worlds.map(w => pt(w[p.bone], body(p).mid)), k = Math.max(1, Math.round(fps * 0.05)), a = []; for (let f = k; f <= F - k; f++) { const v = len(y[f+k][0]-y[f-k][0], y[f+k][1]-y[f-k][1], y[f+k][2]-y[f-k][2]) / (2*k) * fps; if (v > 0.6 && y[f][1] > body(p).size) a.push([(y[f+k][1] - 2*y[f][1] + y[f-k][1]) / (k*k) * fps * fps, f]); }
       if (a.length < fps * 0.1) continue; const m = a.map(x => x[0]).sort((x, z) => x - z)[Math.floor(a.length / 2)]; if (Math.abs(m + G) > 5) { add('WARN', 'wrong_fall', `${p.name} falls at ${(-m).toFixed(1)} m/s² from F${a[0][1]}; real gravity is 9.8. Check the scale and timing of the flight.`, a[0][1], [p.id]); break; } }
 
+    // A body made as one skin: its soles are noted while the balance is measured, so the skin is bent once per frame, not twice.
+    const soles = new Map(), FEET = /foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i; for (let n = 0; n < solid.length; n++) { const p = solid[n]; if (!p.skinned || !p.lead || p.free || !p.worldPos) continue; const ids = [...skinFeet(p, FEET, new Set()).values()].flat(); if (!ids.length) continue;
+      const kept = Array(F + 1), frame = new Map(worlds.map((w, f) => [w, f])), note = v => new Map(ids.map(i => [i, [v[i*3], v[i*3+1], v[i*3+2]]])), q = { ...p, worldPos: w => { const v = p.worldPos(w), f = frame.get(w); if (f !== undefined) kept[f] = note(v); return v; } }; solid[n] = q;
+      soles.set(q, f => kept[f] || (kept[f] = note(p.worldPos(worlds[f])))); }
+
     // Balance: the weight must stay over the feet. Ignores short moments, which are steps and leaps.
     const fly = scene.bones.some(b => /wing/i.test(b.id)), tell = new Set();
-    for (const g of new Set(solid.map(p => p.group))) { const own = solid.filter(p => p.group === g), st = worlds.map(w => stance(own, w, unit)), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
+    for (const g of new Set(solid.map(p => p.group))) { const own = mine(solid, g), under = supports(solid, g), st = worlds.map(w => stance(own, w, unit, under(w))), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
       for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
         if (e.loop && e.inPlace && e.groundSpeed ** 2 > G * b[1]) continue; // above this speed (Froude number 1) no body can walk: it bounds from foot to foot and its momentum carries it
         // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
         const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { const from = f - run + 1, h = st[from].com[1];
           // A fall on purpose: the body drops, and hands, knees or a back land under it in the time a fall takes. That is caught, not floating.
           const land = Math.min(F, from + Math.ceil(Math.sqrt(2 * h / G) * 1.3 * fps)); let caught = 0; for (let n = f; n <= land && !caught; n++) if (st[n].com[1] < h * 0.9 && st[n].feet.length && outside(st[n].feet, st[n].com[0], st[n].com[2]) <= unit * 0.06) caught = n; if (caught) { run = 0; f = caught; continue; }
-          tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
+          tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside what it stands or sits on. ${st[f].over ? `It hovers ${cm(st[f].over.gap)} above ${st[f].over.name} without touching it. ` : ''}Move the hips over the feet or the seat, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
 
     // Feet that touch the ground may roll but not skate. On the spot, a standing foot must move back exactly as fast as
     // the character will travel; without that speed the clip cannot be judged, so it is excused.
-    const go = (e.inPlace ? e.groundSpeed || 0 : 0) / fps; if (!e.inPlace || go) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
-      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]+go) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
+    const go = (e.inPlace ? e.groundSpeed || 0 : 0) / fps; if (!e.inPlace || go) { const slip = [], pins = new Set(scene.pinned || []), FOOT = /foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i, unders = new Map();
+      const under = (g, f) => { if (!unders.has(g)) { const s = supports(solid, g); unders.set(g, worlds.map(w => s(w))); } return unders.get(g)[f]; };
+      for (const p of solid) { if (p.free || (!p.skinned && (pins.has(p.bone) || !FOOT.test(p.bone + p.name)))) continue; const tracks = [];
+        if (!p.skinned) { const q = [], s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); tracks.push({ name: p.name, at: f => q.map(v => pt(worlds[f][p.bone], v)) }); }
+        else if (p.lead) for (const [side, ids] of skinFeet(p, FOOT, pins)) tracks.push({ name: `${p.name} (${side})`, at: f => { const v = soles.get(p)(f); return ids.map(i => v.get(i)); } });
+        for (const t of tracks) { let run = 0, most = 0, when = 0, was = t.at(0);
+          for (let f = 1; f <= F; f++) { const now = t.at(f), up = under(p.group, f), old = under(p.group, f - 1), gap = (u, a) => u.any ? u(a[0], a[1], a[2], unit * 0.04) : { gap: a[1] }; let low = null; now.forEach((a, i) => { const g = gap(up, a); if (!low || g.gap < low.g.gap) low = { g, i }; });
+            const a = now[low.i], b = was[low.i]; run = low.g.gap < unit * 0.012 && !low.g.moved && gap(old, b).gap < unit * 0.012 ? run + len(a[0]-b[0], a[2]-b[2]+go) : 0; if (run > most) { most = run; when = f; } was = now; }
+          if (most > unit * 0.04) slip.push([{ id: p.id, name: t.name }, most, when]); } }
       slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. ${go ? `Each standing foot must move back at ${e.groundSpeed.toFixed(2)} m/s, the speed the character travels.` : 'Lift the foot, plant it, or mark the clip as On the spot.'}`, slip[0][2], slip.map(s => s[0].id)); }
 
     // A loop needs the same pose and the same speed on both sides of the join. A limb that also snaps elsewhere, such as
@@ -170,6 +205,6 @@ const GDKRealWorld = (() => {
     const k = 0.85 / (peak || 1) * Math.min(1, amp(gainDb + 3)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
   }
 
-  return { MATERIALS, body, stance, outside, health, stretch, check, hit, of };
+  return { MATERIALS, body, stance, supports, mine, outside, health, stretch, check, hit, of };
 })();
 if (typeof module !== 'undefined') module.exports = GDKRealWorld;

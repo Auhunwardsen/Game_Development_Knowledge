@@ -116,7 +116,10 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
         if (size !== 1) S.bones.find(b => b.id === 'pelvis').rest[1] += 0.06; creatorScene.refresh();
         for (const [gait, pace] of [['walk', 0.5], ['walk', 1], ['walk', 1.4], ['trot', 0.7], ['trot', 1], ['trot', 1.4], ['run', 0.7], ['run', 1], ['run', 1.2]]) { const r = creatorScene.gait(gait, pace); if (!r || r.miss > 0.005) { out.push(`no ${gait} at pace ${pace}`); continue; } for (const i of (await creatorScene.checks()).issues) if (!['mesh_open', 'uv_stretch', ...(size === 1 ? [] : ['loose_part', 'clipping'])].includes(i.code)) out.push(`${i.code} in ${gait} at pace ${pace}`); }
         S.events.groundSpeed *= 1.5; creatorScene.refresh(); if (!(await creatorScene.checks()).issues.some(i => i.code === 'foot_slides')) out.push('a wrong travel speed was not noticed'); return out; }, [k, size]);
-      results.push({ tab: `gaits:${k}${size === 1 ? '' : ' with longer legs'}`, ok: !bad.length, why: bad.join(', ') }); } }
+      results.push({ tab: `gaits:${k}${size === 1 ? '' : ' with longer legs'}`, ok: !bad.length, why: bad.join(', ') }); }
+    // Two legs run, brake, turn and run back: every step is reached, the body ends facing back, and the curve shows a stop over time.
+    for (const [k, side] of [['digitigrade_biped', 'left'], ['mech_walker', 'right'], ['fighter', 'right']]) { const why = await page.evaluate(([k, side]) => { creatorScene.template(k); const r = creatorScene.runTurn({ side }); if (!r) return 'no clip was made'; if (r.miss > 0.005) return 'a step is missed'; const c = creatorScene.curves(), end = creatorScene.world(r.totalFrames).pelvis, mid = creatorScene.world(r.turnFrame).pelvis;
+        if (end[10] > -0.9) return 'the body does not end facing back'; if ((mid[8] > 0) !== (side === 'left')) return 'it turns to the wrong side'; if (c.top < 3 || c.low > 0.3 || c.speed.at(-1) < 3) return 'it does not run, stop and run again'; return c.brake < -14 ? 'it stops dead' : ''; }, [k, side]); results.push({ tab: `run and turn:${k}`, ok: !why, why }); } }
   await browser.close();
   results.sort((a, b) => Object.keys(tabs).indexOf(a.tab) - Object.keys(tabs).indexOf(b.tab));
   const bad = results.filter(r => !r.ok);
