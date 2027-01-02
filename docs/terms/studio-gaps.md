@@ -1,5 +1,5 @@
 # What Creator Studio should learn next
-Ranked from the 125 terms marked `no` and 112 marked `part` on 2027-01-02. First come gaps that make work look wrong in the Studio, or hide a fault until the game engine. Nothing here is approved: show a mock-up, get a yes, then build one at a time. Mark an item done here and in the sheet's Studio column.
+Ranked from the 127 terms marked `no` and 110 marked `part` on 2027-01-02. First come gaps that make work look wrong in the Studio, or hide a fault until the game engine. Nothing here is approved: show a mock-up, get a yes, then build one at a time. Mark an item done here and in the sheet's Studio column.
 
 | # | Add | Why it ranks here | Done when | State |
 |---|---|---|---|---|
