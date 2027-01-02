@@ -5,7 +5,7 @@ The entry pages, training records, datasets, experiments, logs, binaries and gen
 For the rule and test of a skill use tools/concepts.py --brief."""
 import argparse,collections,json,math,os,pathlib,re
 root=pathlib.Path(__file__).resolve().parent.parent
-SKIP=('README.md','AGENTS.md','agents','training','harness/datasets','harness/experiments','lab/batches','lab/previews','docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/SCIENTIFIC_EVIDENCE.md','docs/RUN_LOG.md')
+SKIP=('README.md','AGENTS.md','agents/DEPARTMENTS.md','agents/ROUTING.md','agents/roles','training','harness/datasets','harness/experiments','lab/batches','lab/previews','docs/FULL_SKILL_TREE.md','docs/CONCEPTS.md','docs/SCIENTIFIC_EVIDENCE.md','docs/RUN_LOG.md')
 NEVER={'.git','.godot','__pycache__','node_modules','.venv','recordings','rerun','local-private'}
 def files(archives=False):
  """Markdown everywhere allowed; with archives also the JSON, JSONL and CSV records."""

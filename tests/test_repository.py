@@ -21,7 +21,7 @@ def _section_repository():
       for q,want in (('multiplayer networking authority','docs/domains/multiplayer-networking.md'),('physics timestep','docs/domains/physics-destruction.md'),('navmesh agent radius','docs/domains/npc-ai-navigation.md')):
        r=search(q);self.assertIn(want,[x['path'] for x in r][:3],q);self.assertLessEqual(len(r),6)
        for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
-      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','lab/batches/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
+      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','lab/batches/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual([n for n in K.files() if n.startswith('agents/')],['agents/specialists/ROLE_TEMPLATE.md','agents/specialists/technical-artist.md']);self.assertEqual(search('zzqqxx'),[])
      def test_mirror_sync_is_atomic(self):
       """--sync repairs the tree page, and changes nothing if the tree is broken."""
       import json,shutil,tempfile,package_skills as P,audit_repository as A
