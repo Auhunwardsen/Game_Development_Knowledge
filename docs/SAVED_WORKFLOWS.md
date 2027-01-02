@@ -71,4 +71,4 @@ Ways of working that gave a good result, kept so the next agent can repeat them.
 
 **Proof:** nine garments on six bodies, seen from eight sides. It found a skirt thrown over the waist, trouser legs grown together, hips pushed out like a shelf, and a weave that repeated as a visible check.
 
-**Limits:** two-legged figures only. Only skirts and the hem of a shirt swing; hands do not push cloth.
+**Limits:** two-legged figures only. Only skirts and the hem of a shirt swing. Put all clothes on first, then press `Hold hands clear of the clothes`.
