@@ -24,3 +24,5 @@ examples/creator_studio/card_tests/t7_src.json
 examples/creator_studio/**/*.wav
 examples/creator_studio/**/*.glb
 examples/creator_studio/**/*.mp4
+examples/creator_studio/variations/*.json
+examples/creator_studio/variations/mocap/
