@@ -12,35 +12,39 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import run_test_group as R
 
 
-class Plain(unittest.TestCase):
-    def runTest(self):
-        pass
+def samples():
+    """Made in a function, so that the normal run does not collect them."""
+    class Plain(unittest.TestCase):
+        def runTest(self):
+            pass
 
+    class Shared(Plain):
+        @classmethod
+        def setUpClass(cls):
+            pass
 
-class Shared(Plain):
-    @classmethod
-    def setUpClass(cls):
-        pass
+    class Broken(unittest.TestCase):
+        def runTest(self):
+            self.fail('broken on purpose')
 
+    class NeverStarts(unittest.TestCase):
+        def run(self, result=None):
+            return result
 
-class Broken(unittest.TestCase):
-    def runTest(self):
-        self.fail('broken on purpose')
-
-
-class NeverStarts(unittest.TestCase):
-    def run(self, result=None):
-        return result
+    return Plain, Shared, Broken, NeverStarts
 
 
 def one(case):
-    with mock.patch.object(R, '_TESTS', {'a': case}):
-        return R._run_unit([case.id()] if case.id() in R._TESTS else ['a'])
+    with mock.patch.object(R, '_TESTS', {case.id(): case}):
+        return R._run_unit([case.id()])
 
 
 class Runner(unittest.TestCase):
+    def setUp(self):
+        self.plain, self.shared, self.broken, self.never = samples()
+
     def test_every_test_is_in_exactly_one_group(self):
-        found = {'m.A.a': Plain(), 'm.A.b': Plain(), 'm.B.a': Shared(), 'm.B.b': Shared(), R.APPS[0] + '.C.a': Plain(), R.APPS[1] + '.a': Plain()}
+        found = {'m.A.a': self.plain(), 'm.A.b': self.plain(), 'm.B.a': self.shared(), 'm.B.b': self.shared(), R.APPS[0] + '.C.a': self.plain(), R.APPS[1] + '.a': self.plain()}
         groups = R.units(found, list(found))
         self.assertEqual(sorted(i for g in groups for i in g), sorted(found))
         self.assertIn(['m.B.a', 'm.B.b'], groups)  # one setup, one worker
@@ -48,9 +52,9 @@ class Runner(unittest.TestCase):
         self.assertEqual(len(groups), 4)
 
     def test_failures_and_lost_tests_are_reported(self):
-        self.assertEqual(one(Plain())[1], [])
-        self.assertIn('broken on purpose', one(Broken())[1][0][1])
-        self.assertIn('never started', one(NeverStarts())[1][0][1])
+        self.assertEqual(one(self.plain())[1], [])
+        self.assertIn('broken on purpose', one(self.broken())[1][0][1])
+        self.assertIn('never started', one(self.never())[1][0][1])
 
     def test_a_change_picks_the_tests_that_use_it(self):
         found = dict.fromkeys(('test_a.A.x', 'test_a.A.y', 'test_b.B.x', 'test_new.N.x'))
