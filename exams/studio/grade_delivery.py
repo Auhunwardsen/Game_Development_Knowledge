@@ -31,7 +31,7 @@ def grade(root):
     data = studio.read(manifest)
     catalog = file('asset_catalog.json')
     rows = studio.read(catalog)
-    assets = [manifest,catalog,file(studio.LINK)]
+    assets = [manifest,catalog,file(studio.GAME if studio.IN_GAME else studio.LINK)]
     require(isinstance(data['assets'],list) and data['assets'],'empty inventory')
     for key in data['assets']:
         item = rows[key]

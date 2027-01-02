@@ -1,11 +1,11 @@
 # Handoff
-Updated: 2027-01-02 04:01 UTC
+Updated: 2027-01-02 04:14 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
 - New work starts with `skills/research-first/`.
-- Games get this knowledge with `python brain.py` in their own folder (COMMANDS.md). When you move a folder, change `harness/game_copy.json`, the list of what is copied. Lessons arrive in `lessons/inbox/`. Game files are refused, except `harness/test_files.json`. An outside review of `brain.py` is running; fixes come in a later pull request. The old `gdk.py setup` link can go in the tidy-up.
+- Games get this knowledge with `python brain.py` in their own folder (COMMANDS.md). When you move a folder, change `harness/game_copy.json`, the list of what is copied. Lessons arrive in `lessons/inbox/`. Game files are refused, except `harness/test_files.json`. Lessons leave a game only with the code of the text its owner approved. The old `gdk.py setup` link can go in the tidy-up.
 - `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it.
 - To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. Real Surfaces and hair: `tools/studio_ui/surface_*.js`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.

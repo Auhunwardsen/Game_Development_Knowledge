@@ -36,7 +36,7 @@ for _folder in ('exams', 'tools', 'harness'):
         sys.path.insert(0, _p)
 
 SKIP_DIRS = frozenset({
-    '.git', '.godot', '.import', 'Intermediate', 'Saved', 'Binaries',
+    '.git', '.brain', 'brain_edits', '.godot', '.import', 'Intermediate', 'Saved', 'Binaries',
     'DerivedDataCache', 'Library', 'Temp', 'Obj', 'node_modules', '__pycache__',
 })
 

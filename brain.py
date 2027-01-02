@@ -2,8 +2,8 @@
 """Give a game the brain. Run this one file in the game's folder, the first time and every time after:
 
     python brain.py                  get the newest brain, then offer the game's new lessons back
-    python brain.py lessons          only show the lessons that are ready to go back
-    python brain.py send --yes       send them after the owner has read and approved that exact text
+    python brain.py lessons          only show the lessons that are ready to go back, with a code for that exact text
+    python brain.py send             show them and ask; for an agent, after the owner's yes: send --yes CODE
     python brain.py --from PATH      use a local copy of the brain (a folder or a .zip) instead of the download
 
 It copies skills, rules, checks and tools into .brain/ and keeps one marked block in AGENTS.md.
@@ -46,7 +46,7 @@ Your knowledge about making games is in `.brain/`, copied here from a separate p
 4. Always: research first, show a quick mock-up and wait for a yes before full production, look at the result from all sides and in motion, and let someone other than the maker check it. Never say "finished" before the skill check in `.brain/AGENTS.md` passes. If a check cannot run, say so.
 5. Never edit `.brain/`; the next update replaces it. Game choices go in `GAME.md`. A lesson that would help any game goes in `LESSONS.md` under `## New`, as `- [universal] what went wrong -> what to do`, without names, story or paths.
 6. Before the final review, and before you stop, rewrite `HANDOFF.md`: now, next, blocked, watch out.
-7. `python brain.py` brings in what the brain has learned since. Run it when the owner asks. Send lessons only after the owner has read them and said yes: they become public.'''
+7. `python brain.py` brings in what the brain has learned since. Run it when the owner asks. Show the owner the exact text of `python brain.py lessons` and send it only after a yes: it becomes public.'''
 
 IN_A_GAME = '''> **You are in a game, in its copy of the brain.** Do game work only. The game's own `AGENTS.md`, one folder up, comes first. Everything below about hub work, pull requests to this repository, its `HANDOFF.md`, retraining or training does not apply here.
 
@@ -87,6 +87,10 @@ Use [engine:ue5] or [style:hd2d] when it only holds there. No names, story, path
 
 ## New
 '''
+
+# Git must not glue two versions of a file in the copy together; the next update settles which one is right.
+ATTRIBUTES = b'* -text -merge linguist-vendored\nVERSION.json merge\n'
+IGNORE = b'# The game\'s own rules, such as Saved/ or *.json, must not hide parts of the brain.\n!*\n__pycache__/\n*.pyc\nlocal-private/\n'
 
 HANDOFF = '# Handoff\nUpdated: {now} UTC\n\n## Now\n- The brain was just added. Nothing is built yet.\n\n## Next\n- Fill in GAME.md with the owner.\n\n## Blocked\n- None.\n\n## Watch out\n- None.\n'
 
@@ -182,7 +186,9 @@ def chosen(files):
     if missing:
         raise Stop('The brain is incomplete: '+', '.join(missing)+'. Nothing was changed.')
     new = {n: files[n]() for n in names}
+    new = {n: d if b'\0' in d else d.replace(b'\r\n', b'\n') for n, d in new.items()}
     new['AGENTS.md'] = IN_A_GAME.encode()+new['AGENTS.md']
+    new.update({'.gitattributes': ATTRIBUTES, '.gitignore': IGNORE})
     return new
 
 
@@ -208,7 +214,7 @@ def version(root):
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
         if all(isinstance(k, str) and safe(k) for k in data['files']):
-            return dict(commit=data['commit'], files={k: {v} for k, v in data['files'].items()})
+            return dict(commit=data['commit'], files={k: {v} if isinstance(v, str) else set(v) for k, v in data['files'].items()})
     except (ValueError, KeyError, TypeError):
         # Two branches were updated and then merged: take the files of both lists; the update settles the rest.
         both = {}
@@ -227,7 +233,15 @@ def no_links(root, name):
             raise Stop(f'{name} goes through a link to another place. Replace the link with a normal file or folder first.')
 
 
-def update_copy(root, new, commit):
+def kept_aside(root):
+    return root/'brain_edits'/datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
+
+
+def save_version(root, commit, files):
+    write(root/VERSION, (json.dumps(dict(commit=commit, files=files), indent=1, sort_keys=True)+'\n').encode())
+
+
+def update_copy(root, new, commit, keep):
     old = version(root)
     had = old.get('files', {})
     want = {n: digest(d) for n, d in new.items()}
@@ -237,14 +251,21 @@ def update_copy(root, new, commit):
     changed = [n for n in want if n in had and had[n] != {want[n]}]
     dropped = [n for n in had if n not in want]
     saved = []
-    keep = root/'brain_edits'/datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
-    for name in sorted({*want, *had}):
+    done = {n: {d} for n, d in want.items()}
+    if had != done:  # both lists first: after a break, the next run still knows every file that came from the brain
+        save_version(root, None, {n: sorted(had.get(n, set())|done.get(n, set())) for n in {*had, *want}})
+    for name in sorted({*want, *had}, key=lambda n: (n in want, n)):  # old files first, one may be in the way of a new folder
         path = root/COPY/name
         now = digest(path.read_bytes()) if path.is_file() else None
         if now and now not in {*had.get(name, ()), want.get(name)}:  # someone worked in the copy; keep their version
             write(keep/name, path.read_bytes())
             saved.append(name)
         if name in want and now != want[name]:
+            for block in [*reversed([p for p in path.parents if p.is_relative_to(root/COPY)]), path]:
+                if block.is_dir() if block == path else block.is_file():  # a file where a folder belongs, or the other way round
+                    (keep/block.relative_to(root/COPY)).parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(block, keep/block.relative_to(root/COPY))
+                    saved.append(block.relative_to(root/COPY).as_posix())
             write(path, new[name])
         elif name not in want and now:
             path.unlink()
@@ -252,12 +273,32 @@ def update_copy(root, new, commit):
                 if folder == root/COPY or any(folder.iterdir()):
                     break
                 folder.rmdir()
-    write(root/COPY/'.gitattributes', b'* -text linguist-vendored\n')
-    write(root/COPY/'.gitignore', b'# The game\'s own rules, such as Saved/ or *.json, must not hide parts of the brain.\n!*\n__pycache__/\n*.pyc\nlocal-private/\n')
-    # Written last: after a break, the next run sees the old list and finishes the job.
-    if had != {n: {d} for n, d in want.items()} or old.get('commit') != commit:
-        write(root/VERSION, (json.dumps(dict(commit=commit, files=want), indent=1, sort_keys=True)+'\n').encode())
-    return added, changed, dropped, saved, keep
+    if had != done or old.get('commit') != commit:
+        save_version(root, commit, want)
+    return added, changed, dropped, saved
+
+
+def update_command(root, data, keep):
+    """Put the newest brain.py into the game. Someone else's file of that name stops the update; edits to ours are kept aside."""
+    no_links(root, 'brain.py')
+    mine = root/'brain.py'
+    now = mine.read_bytes() if mine.exists() else None
+    if now is not None and digest(now) != digest(data):
+        if b'Give a game the brain' not in now:
+            raise Stop('This game already has its own file named brain.py. Nothing was changed. Rename that file first.')
+        known = version(root).get('files', {}).get('brain.py')
+        if known and digest(now) not in known:
+            write(keep/'command'/'brain.py', now)
+            print(f'brain.py had been edited. That version is kept in {keep.relative_to(root).as_posix()}/command/.')
+    if now is None or digest(now) != digest(data):
+        compile(data, 'brain.py', 'exec')
+        write(mine, data)
+    # Without this, Git can write conflict marks into the command itself, and then it cannot start.
+    path, line = root/'.gitattributes', b'/brain.py -merge'
+    no_links(root, '.gitattributes')
+    raw = path.read_bytes() if path.exists() else b''
+    if line not in raw.splitlines():
+        write(path, raw+(b'' if not raw or raw.endswith(b'\n') else b'\n')+line+b'\n')
 
 
 def update_block(path, body):
@@ -327,6 +368,16 @@ def game_files(root):
 
 # ---- lessons back to the brain
 
+def sections(text):
+    """(before, the lines under the one "## New", after it up to the end)"""
+    marks = list(re.finditer(r'^## New[ \t]*\r?$\n?', text, re.M))
+    if len(marks) != 1:
+        raise Stop(f'LESSONS.md needs exactly one line "## New" and has {len(marks)}. Nothing was sent.')
+    end = re.compile(r'^#{1,2} ', re.M).search(text, marks[0].end())
+    end = end.start() if end else len(text)
+    return text[:marks[0].end()], text[marks[0].end():end], text[end:]
+
+
 def ready(root):
     """(lines that may be sent, problems). The brain runs the same check when they arrive."""
     studio, _ = library(root)
@@ -335,8 +386,14 @@ def ready(root):
         return [], []
     text = path.read_text(encoding='utf-8-sig')
     link = studio.linked(root)
-    rows, wrong = studio.lessons(text.rpartition('## New')[2], studio.scopes(link), studio.private_names(root))
-    return rows, wrong
+    before, new, after = sections(text)
+    rows, wrong = studio.lessons(new, studio.scopes(link), studio.private_names(root))
+    sent = {row['key'] for line in (before+after).splitlines() if (row := studio.lesson(line.strip()))}
+    wrong += [(r['summary']+' -> '+r['rule'], 'this rule is already in another part of LESSONS.md') for r in rows if r['key'] in sent]
+    keys = {r['key'] for r in rows}
+    wrong += [(line, 'another line under New has the same rule') for line in map(str.strip, new.splitlines())
+              if (row := studio.lesson(line)) and row['key'] in keys and row not in rows]
+    return [r for r in rows if r['key'] not in sent], wrong
 
 
 def message(rows):
@@ -355,20 +412,20 @@ def batch(rows):
 def mark_sent(root, rows):
     path = root/'LESSONS.md'
     raw = path.read_bytes().decode('utf-8')
-    head, mark, new = raw.rpartition('## New')
-    keys = {r['key'] for r in rows}
+    head, new, after = sections(raw)
+    head, mark, rest = head.rpartition('## New')
     studio, _ = library(root)
     gone, left = [], []
     for line in new.splitlines(keepends=True):
         row = studio.lesson(line.strip())
-        (gone if row and row['key'] in keys else left).append(line)
+        (gone if row in rows else left).append(line)
     gone = ''.join(x if x.endswith('\n') else x+'\n' for x in gone)
     if '## Sent' in head:
         before, title, sent = head.rpartition('## Sent')
         head = before+title+sent.rstrip()+('\n' if sent.strip() else '\n\n')+gone+'\n'
     else:
         head += '## Sent\n\n'+gone+'\n'
-    write(path, (head+mark+''.join(left)).encode())
+    write(path, (head+mark+rest+''.join(left)+after).encode())
 
 
 def pull_request(text, key):
@@ -381,12 +438,23 @@ def pull_request(text, key):
             raise RuntimeError
         return json.loads(run.stdout)
     import base64
-    branch = 'lessons/'+key
+    branch, file = 'lessons/'+key, f'repos/{REPO}/contents/lessons/inbox/{key}.md'
+    def there(path):
+        try:
+            return api(path)
+        except RuntimeError:
+            return None
     try:
-        base = api(f'repos/{REPO}/git/ref/heads/main')['object']['sha']
-        api(f'repos/{REPO}/git/refs', '-f', 'ref=refs/heads/'+branch, '-f', 'sha='+base)
-        api('-X', 'PUT', f'repos/{REPO}/contents/lessons/inbox/{key}.md', '-f', 'message=Add lessons from a game',
-            '-f', 'branch='+branch, '-f', 'content='+base64.b64encode(text.encode()).decode())
+        # The same text may have been sent before, from another game or by a run that broke off.
+        before = api(f'repos/{REPO}/pulls?state=all&head={REPO.split("/")[0]}:{branch}')
+        if before:
+            return before[0]['html_url']
+        if there(f'repos/{REPO}/git/ref/heads/{branch}') is None:
+            base = api(f'repos/{REPO}/git/ref/heads/main')['object']['sha']
+            api(f'repos/{REPO}/git/refs', '-f', 'ref=refs/heads/'+branch, '-f', 'sha='+base)
+        if there(f'{file}?ref={branch}') is None:
+            api('-X', 'PUT', file, '-f', 'message=Add lessons from a game',
+                '-f', 'branch='+branch, '-f', 'content='+base64.b64encode(text.encode()).decode())
         return api(f'repos/{REPO}/pulls', '-f', 'title=Lessons from a game', '-f', 'head='+branch, '-f', 'base=main',
                    '-f', 'body=Untested lessons from work on a game. Text only. Each needs a paired test before it becomes a rule.')['html_url']
     except (RuntimeError, ValueError, KeyError, OSError, subprocess.SubprocessError):
@@ -399,7 +467,8 @@ def yes(question):
     return input(question+' [y/N] ').strip().lower() in ('y', 'yes')
 
 
-def offer(root, send=False, approved=False):
+def offer(root, ask=True, approved=None):
+    """Show the exact text. It leaves only after a yes at the question, or with the code of the text that the owner read."""
     rows, wrong = ready(root)
     for line, why in wrong[:5]:
         print(f'  Not ready: {line[:90]} ({why})')
@@ -411,10 +480,12 @@ def offer(root, send=False, approved=False):
     print(f'Lessons for the brain: {len(rows)} ready. This exact text would become public:\n')
     print(text)
     print('To keep a line in the game, move it above "## New".')
-    if not (approved or yes('Send it to the brain?')):
-        print('Not sent. After the owner has read it and said yes: python brain.py send --yes')
-        return
     key = digest(text.encode())[:16]
+    if approved not in (None, key[:8]):
+        raise Stop(f'The lessons are not the text that was approved, so nothing was sent. Show the owner the text above and ask again. Its code is {key[:8]}.')
+    if not (approved or ask and yes('Send it to the brain?')):
+        print(f'Not sent. After the owner has read this text and said yes: python brain.py send --yes {key[:8]}')
+        return
     link = pull_request(text, key)
     if link:
         mark_sent(root, rows)
@@ -440,18 +511,15 @@ def update(root, source):
             raise Stop(f'{source} does not exist.')
         files, commit = from_folder(source) if source.is_dir() else from_zip(source)
         new = chosen(files)
-        no_links(root, 'brain.py')
-        mine = root/'brain.py'
+        mine, keep = root/'brain.py', kept_aside(root)
         running = digest(Path(__file__).read_bytes())  # before it may be replaced
-        if not mine.exists() or digest(mine.read_bytes()) != digest(new['brain.py']):
-            compile(new['brain.py'], 'brain.py', 'exec')
-            write(mine, new['brain.py'])
+        update_command(root, new['brain.py'], keep)
         if running != digest(new['brain.py']) and not os.environ.get('BRAIN_RESTARTED'):
             # The command itself was updated: let the new one do the rest.
             return subprocess.run([sys.executable, '-B', str(mine), '--from', str(source)], cwd=root,
                                   env=dict(os.environ, BRAIN_RESTARTED='1')).returncode
         first = not (root/VERSION).exists()
-        added, changed, dropped, saved, keep = update_copy(root, new, commit)
+        added, changed, dropped, saved = update_copy(root, new, commit, keep)
     made = game_files(root)
     if first:
         print(f'This game now has the brain: {len(new)} files in {COPY}/ (version {commit[:12]}).')
@@ -466,11 +534,12 @@ def update(root, source):
     if git(root, 'rev-parse', '--git-dir') is None:
         print('This folder has no Git yet. Run "git init", so that the work is kept and the finish check can run.')
     else:
-        sample = '\n'.join([VERSION, *(f'{COPY}/{n}' for n in new), 'GAME.md', 'LESSONS.md', 'HANDOFF.md', 'AGENTS.md', 'brain.py'])
+        sample = '\n'.join([VERSION, *(f'{COPY}/{n}' for n in new), 'GAME.md', 'LESSONS.md', 'HANDOFF.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'brain.py'])
         run = subprocess.run(['git', '-C', str(root), 'check-ignore', '--no-index', '--stdin'], input=sample, capture_output=True, text=True, encoding='utf-8')
         hidden = run.stdout.splitlines()
         if hidden:
-            print(f'Warning: this game\'s .gitignore hides {len(hidden)} of these files, such as {hidden[0]}. Take that rule out, or agents elsewhere will miss them.')
+            print(f'Warning: this game\'s .gitignore hides {len(hidden)} of these files, such as {hidden[0]}.')
+            print('Agents elsewhere will miss them. Add to the end of .gitignore:', *sorted({'!/'+n.split('/')[0]+('/' if '/' in n else '') for n in hidden}))
         if first or added or changed or dropped or made:
             print('Next: commit these files, then any agent that opens this game has the brain.')
     old = git(root, 'config', '--local', '--get', 'gameknowledge.hub')
@@ -480,7 +549,10 @@ def update(root, source):
     if absent:
         print(f'Some checks need free Python packages that are missing here: python -m pip install {" ".join(absent)}')
     print()
-    offer(root)
+    try:
+        offer(root)
+    except Stop as exc:  # the update itself is done
+        print('Lessons for the brain:', exc)
     return 0
 
 
@@ -491,7 +563,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('do', nargs='?', choices=('update', 'lessons', 'send'), default='update')
     parser.add_argument('--from', dest='source', metavar='PATH')
-    parser.add_argument('--yes', action='store_true', help='with send: the owner has read this exact text and said yes')
+    parser.add_argument('--yes', metavar='CODE', help='with send: the code of the text that the owner has read and approved')
     args = parser.parse_args(argv)
     try:
         root = game_root('.')
@@ -499,7 +571,7 @@ def main(argv=None):
             return update(root, args.source)
         if not (root/VERSION).is_file():
             raise Stop('This game does not have the brain yet. Run: python brain.py')
-        offer(root, approved=args.do == 'send' and args.yes)
+        offer(root, ask=args.do == 'send', approved=args.yes if args.do == 'send' else None)
         return 0
     except (Stop, ValueError) as exc:
         print('STOPPED:', exc, file=sys.stderr)
