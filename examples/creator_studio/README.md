@@ -33,4 +33,4 @@ Then `node sword.js`, `node shield.js`, `node tidebreaker.js`, `node bear.js`, `
 
 `cloth.js` cuts a garment from the body with a rolled edge and simulates hems and skirts; `mocap.js` puts a recording on the body; `people.js` holds the body types.
 
-Open: the man's face is still the archer's face reshaped, shirts and coats are still reported as loose cloth, the shield arm and blade brush the coat in two poses, and one hind foot of the bear slides at 8 cm/s in the first steps. No interior or opening doors in the car.
+Open: the man's face is still the archer's face reshaped, shirts and coats are still reported as loose cloth, cloth shows 2 to 4 cm through the armor plates at the thighs, elbows and knees, the armored hand passes through the hip plate, the dress shows skin at the armhole with the arms up, the shield arm and blade brush the coat in two poses, and one hind foot of the bear slides at 8 cm/s in the first steps. No interior or opening doors in the car.
