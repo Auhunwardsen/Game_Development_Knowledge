@@ -3623,6 +3623,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <div class="prop-row"><span>Neckline</span><input type="range" id="wearNeck" min="0.006" max="0.08" step="0.002" value="0.014" title="How far the opening stands off the neck"><span class="val" id="valWearNeck">1.4 cm</span></div>
               <div class="prop-row"><span>Flare</span><input type="range" id="wearFlare" min="0" max="2" step="0.1" value="1.2" title="Skirts only: how wide the hem is"><span class="val" id="valWearFlare">1.2</span></div>
               <div style="display:flex;gap:6px;margin-bottom:6px"><button id="btnWearOff" style="flex:1" title="Takes off the picked garment and brings the skin back">Take it off</button><button id="btnWearSwing" style="flex:1" title="Skirts and shirt hems: let the cloth fall and swing again after you changed the motion">Swing again</button></div>
+              <button id="btnWearHands" style="width:100%;margin-bottom:6px" title="Clothes take room. This turns the arms out at the shoulder, only as far as needed, so hands and wrists pass outside the cloth">Hold hands clear of the clothes</button>
 
               <div class="sec-hdr"><span>Project Style Palette</span></div>
               <div class="swatch-grid" id="styleSwatches"></div>
@@ -11486,7 +11487,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
-    growHair, wear: wearGarment, takeOff: removeGarment, swing: () => swingGarments(false),
+    growHair, wear: wearGarment, takeOff: removeGarment, swing: () => swingGarments(false), clearHands: () => holdHandsClear(false),
     surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
@@ -11521,6 +11522,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     for (const [k, v] of Object.entries(GDKWardrobe.KINDS)) ks.add(new Option(v.label, k)); ks.addEventListener('change', pick); for (const id of Object.keys(F)) el(id).addEventListener('input', say); pick();
     el('btnWear').addEventListener('click', () => { const o = { kind: ks.value }; for (const [id, [f]] of Object.entries(F)) if (!el(id).disabled) o[f] = Number(el(id).value); const r = wearGarment(o); if (r.error) toast(r.error, '#e9a45c'); else toast(`${r.name} on. ${r.notes.join(' ') || 'Undo takes it back.'}`); });
     el('btnWearOff').addEventListener('click', () => { const r = removeGarment(STATE.selMeshId); toast(r ? `${r} is off.` : 'Pick a garment first.', r ? undefined : '#e9a45c'); });
+    el('btnWearHands').addEventListener('click', () => { const r = holdHandsClear(true); toast(!r ? 'Put a garment on first.' : r.holding.length === 2 ? 'Both hands hold something, so the arms stay as they are.' : r.degrees ? `Arms turned out by up to ${r.degrees} degrees.` : 'The hands were already clear.', r ? undefined : '#e9a45c'); });
     el('btnWearSwing').addEventListener('click', () => { const n = swingGarments(true); toast(n ? `${n} garment(s) swing with the new motion.` : 'No garment on the stage has loose cloth.', n ? undefined : '#e9a45c'); }); }
 
   const figureParts = (group, skip) => STATE.objects.filter(o => o.assetGroup === group && !o.strands && !o.free && (o.visible !== false || STATE.objects.some(x => x.garment && x.garment.hid.some(h => h.all && h.id === o.id))) && o.id !== skip && !/(^|_)(weapon|offhand|bow|sword|shield|staff|arrow|prop)(_|\d|$)/i.test(o.bone || '')).map(o => {
@@ -11543,12 +11545,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.objects.push(o); STATE.selMeshId = o.id; if (made.strips) swingOne(o); syncAllUI(); return { id: o.id, name: o.name, triangles: made.mesh.idx.length / 3, notes: made.notes };
   }
   function swingOne(o) { // the cloth is worked out over the whole clip and kept as keys
-    const s = o.garment.strips, rest = restWorld(), body = { parts: bodyOnly(figureParts(o.assetGroup, o.id)).parts.map(p => ({ ...p, o: null })), bones: STATE.bones, rest }, J = GDKWardrobe.joints(STATE.bones, rest), own = id => id.startsWith(s.prefix + '_');
+    const s = o.garment.strips, rest = restWorld(), body = { parts: bodyOnly(figureParts(o.assetGroup, o.id)).parts.filter(p => !p.o.garment || STATE.objects.indexOf(p.o) < STATE.objects.indexOf(o)).map(p => ({ ...p, o: null })), bones: STATE.bones, rest }, J = GDKWardrobe.joints(STATE.bones, rest), own = id => id.startsWith(s.prefix + '_');
     for (const f in STATE.keyframes) for (const id in STATE.keyframes[f]) if (own(id)) delete STATE.keyframes[f][id]; const W = []; for (let f = 0; f <= STATE.totalFrames; f++) W.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f)));
     const R = f => { const m = W[f][s.root]; return [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]]; }, pts = GDKWardrobe.drape(s, body, J, f => W[f], STATE.totalFrames, STATE.fps, o.material), T = GDKWardrobe.turns(s, pts, R), rise = GDKWardrobe.lifts(s, body), last = {};
     for (let f = 0; f < T.length; f++) { const K = STATE.keyframes[f] = STATE.keyframes[f] || {}, up = rise(W[f]); for (let i = 0; i < s.N; i++) for (let j = 0; j < s.M; j++) { const id = `${s.prefix}_${i}_${j}`, e = GDKMotionFeel.euler(T[f][i][j], last[id]); last[id] = e; K[id] = { rx: round5(e[0]), ry: round5(e[1]), rz: round5(e[2]), ...(j || !s.lift ? {} : { ty: round5(up[i]) }) }; } }
   }
   function swingGarments(undo) { const L = STATE.objects.filter(o => o.garment && o.garment.strips); if (L.length && undo) snapshotUndo(); L.forEach(swingOne); if (L.length) syncAllUI(); return L.length; }
+  // Clothes take room: the arms are turned out at the shoulder just enough for hands and wrists to pass outside them.
+  function holdHandsClear(undo) {
+    const o = STATE.objects.find(x => x.garment); if (!o) return null; if (undo) snapshotUndo(); const rest = restWorld(), body = { parts: bodyOnly(figureParts(o.assetGroup)).parts.map(p => ({ ...p, o: null })), bones: STATE.bones, rest }, J = GDKWardrobe.joints(STATE.bones, rest), W = []; for (let f = 0; f <= STATE.totalFrames; f++) W.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f)));
+    const under = (b, top) => { for (let x = STATE.bones.find(y => y.id === b); x; x = STATE.bones.find(y => y.id === x.parent)) if (x.id === top) return true; return false; }, holds = ['L', 'R'].filter(S => STATE.objects.some(x => x.bone && x.bone !== J.id[S].hand && /(weapon|offhand|bow|sword|shield|staff|arrow|prop|grip)/i.test(x.bone) && under(x.bone, J.id[S].hand)));
+    const r = GDKWardrobe.clear(body, J, f => W[f], STATE.totalFrames, STATE.fps, holds); let moved = 0; for (const S of ['L', 'R']) { const T = r.turns[S], most = Math.max(...T.map(v => Math.hypot(...v))); if (most < 0.003) continue; moved = Math.max(moved, most); const id = J.id[S].arm, up = STATE.bones.find(b => b.id === id).parent, pose = T.map((_, f) => sampleBonePoseAtFrame(f)[id] || {}); let last;
+      for (let f = 0; f < T.length; f++) { const ch = W[f][J.id.chest], a = W[f][id], p = W[f][up], w = [0, 1, 2].map(i => ch[i] * T[f][0] + ch[4+i] * T[f][1] + ch[8+i] * T[f][2]), C = [0, 4, 8].map(k => r.spin([a[k], a[k+1], a[k+2]], w)), L = [0, 4, 8].map(k => C.map(c => p[k] * c[0] + p[k+1] * c[1] + p[k+2] * c[2])), e = GDKMotionFeel.euler(L, last); last = e; const K = STATE.keyframes[f] = STATE.keyframes[f] || {}; K[id] = { ...pose[f], ...(K[id] || {}), rx: round5(e[0]), ry: round5(e[1]), rz: round5(e[2]) }; } }
+    if (moved) swingGarments(false); syncAllUI(); return { degrees: Math.round(moved * 573) / 10, before: round5(r.before), after: round5(r.after), holding: holds };
+  }
   function removeGarment(id) {
     const o = STATE.objects.find(x => x.id === id); if (!o || !o.garment) return null; snapshotUndo(); for (const h of o.garment.hid) { const b = STATE.objects.find(x => x.id === h.id); if (b && h.all) b.visible = true; else if (b && b.bakedMesh) { b.bakedMesh = { ...b.bakedMesh, idx: b.bakedMesh.idx.concat(h.idx) }; markGeoDirty(b.id); } }
     const s = o.garment.strips; if (s) { const own = b => b.startsWith(s.prefix + '_'); STATE.bones = STATE.bones.filter(b => !own(b.id)); for (const f in STATE.keyframes) for (const k in STATE.keyframes[f]) if (own(k)) delete STATE.keyframes[f][k]; }

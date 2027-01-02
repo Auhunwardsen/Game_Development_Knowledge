@@ -32,7 +32,8 @@ const GDKLookAround = (() => {
 
   /* Where two parts change places in the picture and both go on under the other, they pass through each other. */
   function cutsIn(pic, size, list, near, watch) {
-    const { i1, i2, z1, z2, px } = pic, found = new Map(), run = (q, d, a, b) => { let deep = 0; for (let n = 0; n < 24; n++, q += d) { if (i1[q] !== a || i2[q] !== b) break; deep = Math.max(deep, z1[q] - z2[q]); if (deep > near * 8) break; } return deep; };
+    const { i1, i2, z1, z2, px } = pic, found = new Map(), run = (q, d, a, b) => { let deep = 0, last = z1[q] - z2[q]; for (let n = 0; n < 24; n++, q += d) { if (i1[q] !== a || i2[q] !== b) break; const gap = z1[q] - z2[q]; if (gap - last > px * 6) break; last = gap; deep = Math.max(deep, gap); // a sudden step means the far side of a hollow garment, not a deeper cut
+      if (deep > near * 8) break; } return deep; };
     for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) { const q = y * size + x, a = i1[q]; if (a < 0) continue;
       for (const d of [1, size]) { const r = q + d, b = i1[r]; if (b < 0 || b === a || i2[q] !== b || i2[r] !== a || !watch(list[a].part, list[b].part)) continue;
         if (z1[q] - z2[q] > px * 2.5 || z1[r] - z2[r] > px * 2.5) continue; // one simply stands in front of the other
