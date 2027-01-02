@@ -21,7 +21,7 @@ const GDKMotionCurves = (() => {
     const F = c.speed.length - 1, n = c.knees.length, bar = Math.min(6, 24 / Math.max(1, n)), y0 = y + 16, hh = h - 20 - n * (bar + 1), X = f => x + w * f / F, top = Math.max(0.5, c.top) * 1.08, f0 = Math.max(0, Math.min(F, Math.round(frame)));
     const path = (v, max, col, wide) => { ctx.strokeStyle = col; ctx.lineWidth = wide; ctx.beginPath(); v.forEach((s, f) => { const yy = y0 + hh * (1 - Math.min(1, s / max)); f ? ctx.lineTo(X(f), yy) : ctx.moveTo(X(f), yy); }); ctx.stroke(); };
     ctx.save(); ctx.fillStyle = 'rgba(8,12,22,.82)'; ctx.fillRect(x - 8, y - 4, w + 16, h + 8); ctx.font = '11px sans-serif';
-    c.knees.forEach((k, i) => { const col = COLORS[i % COLORS.length], yy = y0 + hh + 3 + i * (bar + 1); path(k.bend, 160, col, 1.2); ctx.fillStyle = col; k.down.forEach((d, f) => { if (d) ctx.fillRect(X(f), yy, Math.max(1, w / F), bar); }); });
+    c.knees.forEach((k, i) => { const col = COLORS[i % COLORS.length], yy = y0 + hh + 3 + i * (bar + 1); path(k.bend, 160, col, 1.2); ctx.fillStyle = col; k.down.forEach((d, f) => { if (d) ctx.fillRect(X(f), yy, w / F + 0.6, bar); }); });
     path(c.speed, top, '#58a6ff', 2.2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(f0), y0); ctx.lineTo(X(f0), y + h); ctx.stroke();
     let tx = x; const word = (t, col) => { ctx.fillStyle = col; ctx.fillText(t, tx, y + 9); tx += ctx.measureText(t).width + 14; };
     word(`Hips ${c.speed[f0].toFixed(1)} m/s (top ${c.top.toFixed(1)})`, '#58a6ff'); c.knees.slice(0, 4).forEach((k, i) => word(`${k.knee} bend ${k.bend[f0].toFixed(0)}°`, COLORS[i])); if (tx < x + w - 90) word('bars: foot down', '#9fb0cc'); ctx.restore(); }

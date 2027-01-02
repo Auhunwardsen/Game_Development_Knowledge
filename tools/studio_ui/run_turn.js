@@ -45,30 +45,30 @@ const GDKRunTurn = (() => {
 
     // ---- which way things face, in degrees of the half turn. The head goes first, then the chest, then the hips ----
     const sign = left ? 1 : -1, yaw = track([[C[4].a, 0], [tp, 28], [to, 84], [end - 0.06 * q, 146], [last + 0.10 * q, 180]]), yw = (x, ahead) => sign * yaw(x + ahead * q) * RAD, wide = track([[C[4].a, 0], [to, 1], [end, 0.75], [last + 0.3 * q, 0]]);
-    const facing = { run: c => c.a < tp ? [0, 0] : [180, 180], under: () => [82, 108], outer: () => [104, 108] };
+    const facing = { run: c => c.a < tp ? [0, 0] : [180, 180], under: () => [92, 92], outer: () => [106, 106] };
     const turnAt = cz(low + 0.06 * q), legs = { L: set.L, R: set.R }, shape = {};
     for (const s of ['L', 'R']) { const l = legs[s], ids = [l.chain.at(-1), ...l.below], ankle = l.restAt.at(-1), pts = set.parts.filter(x => ids.includes(x.bone) && !x.skinned).flatMap(x => { const m = rest[x.bone], a = []; for (let i = 0; i < x.pos.length; i += 3) a.push([m[0]*x.pos[i]+m[4]*x.pos[i+1]+m[8]*x.pos[i+2]+m[12], m[1]*x.pos[i]+m[5]*x.pos[i+1]+m[9]*x.pos[i+2]+m[13], m[2]*x.pos[i]+m[6]*x.pos[i+1]+m[10]*x.pos[i+2]+m[14]]); return a; }).filter(v => v[1] < l.floor + 0.03 * H), zs = pts.map(v => v[2] - ankle[2]), hinge = l.below.find(id => /ball|toe/.test(id) && by[id].parent === l.chain.at(-1)), up = ankle[1] - l.floor;
       // A boot in one piece cannot bend at the ball: it rolls over its tip.
       const own = set.parts.filter(x => x.bone === l.chain.at(-1) && !x.free && !x.skinned).flatMap(x => { const a = []; for (let i = 2; i < x.pos.length; i += 3) a.push(x.pos[i]); return a; }), ball = hinge && Math.max(0, ...own) < P(hinge)[2] - ankle[2] + 0.07 * H ? hinge : null;
       const front = zs.length ? Math.max(...zs) : 0, back = zs.length ? Math.min(...zs) : 0; shape[s] = { l, up, ball, heel: [0, -up, back], front: [0, -up, front], toe: [0, -up, ball ? clamp(P(ball)[2] - ankle[2] + 0.35 * (front - P(ball)[2] + ankle[2]), 0, front) : front] }; }
     for (const c of C) { const mid = (c.a + c.b) / 2, side = (c.foot === 'L' ? 1 : -1) * (c.a < tp ? 1 : -1); c.turn = facing[c.kind](c).map(v => v * sign * RAD); const reach = 0.62 * H, off = 0.66 * H; let f;
-      if (c.kind === 'under') f = [0, Math.min(turnAt + 0.10 * H, cz(c.a) + 0.66 * H)]; else if (c.kind === 'outer') f = [0, turnAt + 0.66 * H]; else { f = [side * 0.045 * H, cz(mid) - Math.tan(lean(mid)) * 0.35 * H]; for (let i = 0; i < 4; i++) { f[1] = clamp(f[1], cz(c.a) - reach, cz(c.a) + reach); f[1] = clamp(f[1], cz(c.b) - off, cz(c.b) + off); } } c.spot = f; }
+      if (c.kind === 'under') f = [0, Math.min(turnAt + 0.10 * H, cz(c.a) + 0.54 * H)]; else if (c.kind === 'outer') f = [0, turnAt + 0.66 * H]; else { f = [side * 0.045 * H, cz(mid) - Math.tan(lean(mid)) * 0.35 * H]; for (let i = 0; i < 4; i++) { f[1] = clamp(f[1], cz(c.a) - reach, cz(c.a) + reach); f[1] = clamp(f[1], cz(c.b) - off, cz(c.b) + off); } } c.spot = f; }
 
     // ---- one foot at one time ----
     const foot = (s, x) => { const mine = C.filter(c => c.foot === s), g = shape[s]; let c = mine.find(c => x >= c.a && x <= c.b); if (!c) return null; const u = (x - c.a) / (c.b - c.a), braking = c.kind !== 'run' ? 1 : clamp(-force(c.a + 0.3 * (c.b - c.a)) * (c.a < tp ? 1 : -1) / 6, 0, 1);
-      const land = c.kind === 'under' ? 14 : c.kind === 'outer' ? 4 : 3 + 12 * braking, leave = c.kind === 'outer' ? 38 : 48, tip = (u < 0.22 ? -land * (1 - smooth(u / 0.22)) : leave * smooth((u - (c.kind === 'under' ? 0.58 : 0.5)) / 0.5)) * RAD, face = lerp(c.turn[0], c.turn[1], smooth((u - 0.7) / 0.3)), piv = tip < 0 ? g.heel : g.toe;
+      const land = c.kind === 'under' ? 14 : c.kind === 'outer' ? 4 : 3 + 12 * braking, leave = c.kind === 'outer' ? 38 : 48, tip = (u < 0.22 ? -land * (1 - smooth(u / 0.22)) : leave * smooth((u - (c.kind === 'under' ? 0.58 : 0.5)) / 0.5)) * RAD, face = lerp(c.turn[0], c.turn[1], smooth((tip / RAD - 22) / 20)), piv = tip < 0 ? g.heel : g.toe;
       // The ball of the foot stays where it is while the heel lifts and swings round.
       const hold = add([c.spot[0], g.up, c.spot[1]], mv(ry(c.turn[0]), piv)), R = mm(ry(face), rx(tip)); return { R, tip, bend: 1, at: sub(hold, mv(R, piv)), down: true }; };
     const pelvis = x => { const a = lean(x), W = yw(x, 0), run = 7 * RAD * (1 - wide(x)) + 16 * RAD * wide(x), R = mm(rx(a * 0.55), mm(ry(W), rx(run * 0.45))); return { R, at: [0, height(x) + P(body)[1] - set.L.restAt[0][1] , cz(x) - Math.sin(a) * 0.10 * H], a, W, run }; };
     const hip = (s, B) => add(B.at, mv(B.R, sub(legs[s].restAt[0], P(body))));
     const swing = (s, x, B) => { const mine = C.filter(c => c.foot === s), i = mine.findIndex(c => c.a > x), n = mine[i], w = i < 0 ? mine.at(-1) : mine[i-1], a = w ? w.b : n.a - (cad(v0) * 2 - down(v0)), b = n ? n.a : a + cad(v0) * 2 - down(v0), T = b - a, u = (x - a) / T; 
       const g = shape[s], A = w ? foot(s, w.b) : null, Z = n ? foot(s, n.a) : null, Ba = pelvis(a), Bb = pelvis(b), ha = hip(s, Ba), hb = hip(s, Bb), dir = a < tp ? 1 : -1;
-      const ra = A ? sub(A.at, ha) : [0, 0.2 * H - ha[1], -0.6 * H], rb = Z ? sub(Z.at, hb) : [0, g.up - hb[1], dir * 0.45 * H], va = -velocity(a) * 0.8, vb = -velocity(b) * 0.7, h = hip(s, B);
+      const ra = A ? sub(A.at, ha) : [0, 0.2 * H - ha[1], -0.6 * H], rb = Z ? sub(Z.at, hb) : [0, g.up - hb[1], dir * 0.45 * H], va = -velocity(a), vb = -velocity(b), h = hip(s, B);
       const pace = Math.abs(velocity((a + b) / 2)) / q, rise = H * clamp(0.13 + 0.075 * (pace - 2), 0.10, 0.36), bump = Math.sin(Math.PI * Math.pow(u, 0.72)) ** 1.3;
-      const r = [herm(ra[0], 0, rb[0], 0, T, x - a), herm(ra[1], 0.8 * H, rb[1], -0.5 * H, T, x - a) + rise * bump, herm(ra[2], va, rb[2], vb, T, x - a)];
+      const r = [herm(ra[0], 0, rb[0], 0, T, x - a), herm(ra[1], 1.3 * H, rb[1], -1.0 * H, T, x - a) + rise * bump, herm(ra[2], va, rb[2], vb, T, x - a)];
       // The leg passes outside the standing one while the body is side on.
       const ta = A ? A.tip : 48 * RAD, tz = Z ? Z.tip : -3 * RAD, fa = w ? w.turn[1] : 0, fz = n ? n.turn[0] : sign * Math.PI, tip = u < 0.3 ? lerp(ta, 62 * RAD, smooth(u / 0.3)) : lerp(62 * RAD, tz, smooth((u - 0.3) / 0.62));
-      let goal = add(h, r); const d = sub(goal, h), far = legs[s].reach * 0.985; if (len(d) > far) goal = add(h, mul(d, far / len(d))); // Toes never drag: the lowest point of the tilted foot stays clear of the ground.
+      let goal = add(h, r); const d = sub(goal, h), far = legs[s].reach * lerp(0.975, 0.999, Math.abs(2 * u - 1) ** 4); if (len(d) > far) goal = add(h, mul(d, far / len(d))); // Toes never drag: the lowest point of the tilted foot stays clear of the ground.
       const bend = u < 0.3 ? lerp(1, 0.35, smooth(u / 0.3)) : 0.35, R = mm(ry(lerp(fa, fz, smooth(u))), rx(tip)), y = v => mv(R, v)[1], front = y(g.toe) - Math.sin(Math.max(0, tip * (1 - bend))) * (g.front[2] - g.toe[2]), under = Math.min(y(g.heel), y(g.toe), front, tip < 0 ? y(g.front) : 0);
       goal[1] = Math.max(goal[1], -under + 0.035 * H * Math.sqrt(Math.max(0, Math.sin(Math.PI * u)))); return { R, tip, bend, at: goal, down: false }; };
 

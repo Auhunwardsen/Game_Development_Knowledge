@@ -21,7 +21,7 @@ Practice archer (v3.6; scripts in `examples/creator_studio/archer/`):
 Creator Studio:
 1. After every change run `node tools/check_360.js SCENE OUT_FOLDER` and look at its pictures. `tools/turnaround.js ... --focus=hand_R` looks close. Stripes are the inside of a surface.
 2. An opened `.glb` now keeps skin, pictures, frame rate and joint slides (`tx`). Cubic spline curves and pictures outside the file are only lightly covered.
-3. Not built: six-legged and winged motion, a run that turns.
+3. `Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm on two starters. Not built: six legs, wings.
 
 Asset tests: seven rough pieces built from the cards, scripts in `examples/creator_studio/card_tests/`. Left: inward faces on the right glove and on many stages of the wolf change, and a shirt that cuts 3 cm into the trousers.
 
