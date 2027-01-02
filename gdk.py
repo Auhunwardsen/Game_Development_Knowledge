@@ -27,6 +27,9 @@ HINTS = {
     'gameplay':'gameplay controls camera jump movement player input'
 }
 ART = {'technical-art','environment','animation'}
+# Work that is seen on screen needs pictures or motion as proof, whatever role the words of the request point to.
+SEEN = ('rigging-and-animation/','geometry-and-asset-modeling/','materials-and-rendering/','worlds-and-level-development/')
+SEEN_WORDS = re.compile(r'(?i)\b(clipping|clips? through|feet|foot|boots?|hands?|landing|poses?|cape|skirt|hair|real weight|weightless)\b')
 GUIDES = {'technical-art':'technical-artist','environment':'technical-artist',
           'animation':'human-animation','audio':'asset-toolchain','qa':'qa-grader'}
 
@@ -86,7 +89,8 @@ def start(root,link,args):
         scope=list(dict.fromkeys(scope+coordinator.ATTACK_SKILLS))
     if any(k not in known and k!='standard' for k in scope):
         raise ValueError('Unknown skill scope')
-    visual=bool(plan["attack"] or ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
+    visual=bool(plan["attack"] or ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope
+                or any(k.startswith(SEEN) for k in scope) or SEEN_WORDS.search(task))
     if visual and 'standard' not in scope:
         scope.append('standard')
     if args.milestone:
@@ -422,6 +426,8 @@ def main():
             group.add_argument('--rule')
             group.add_argument('--dismiss')
     args=p.parse_args()
+    if s.IN_GAME and args.action in ('setup','sync','sync-all'):
+        raise ValueError('This game has its own copy of the brain. Run: python brain.py')
     if args.action=='catalog':
         from harness.context import catalog
         print(catalog())
@@ -463,7 +469,9 @@ def main():
         )
         return setup(root,ns)
     link=s.linked(root)
-    if not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT:
+    if s.IN_GAME and not link:
+        raise ValueError('Fill in Engine, Version and Style at the top of GAME.md first')
+    if not s.IN_GAME and (not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT):
         raise ValueError('Run setup from the intended hub')
     if args.action=='doctor':
         cmd=[sys.executable,'-B',str(s.ROOT/'harness/doctor.py'),'--project-dir',str(root)]
