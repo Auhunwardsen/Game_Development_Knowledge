@@ -37,11 +37,11 @@ class Report:
 
 def roles(report, root=ROOT):
     routing = root/'agents/ROUTING.md'
-    files = [*root.glob('agents/roles/*.md'),*root.glob('roles/*.md')]
+    files = [*root.glob('agents/roles/*.md'),*root.glob('agents/specialists/*.md')]
     actual = {p.stem for p in files if p.name not in ('ROLE_TEMPLATE.md','unreal-cpp-multiplayer.md')}
     if not (root/'agents/roles/unreal-cpp-multiplayer.md').is_file():
         report.flag('MISSING_OVERLAY','UE5 C++')
-    routes = set(re.findall(r'\]\((?:\.\./)?roles/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
+    routes = set(re.findall(r'\]\((?:roles|specialists)/([\w-]+)\.md\)',routing.read_text(encoding='utf8')))
     expected = set(gate.WORKERS)|{'retrain-curator','qa-grader'}
     for name in sorted((routes ^ actual)|(expected ^ routes)):
         report.flag('ROLE_MISMATCH',name)

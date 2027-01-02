@@ -44,7 +44,7 @@ If a floor cannot be met, write the shortfall and its reason in the batch folder
 ## Sources
 - A source counts only if its text was read and gave a usable finding. Record `finding`, `applied`, `evidence_tier` and rights. A video counts only when a transcript, slides or article was read. Otherwise it is a lead.
 - Prefer peer-reviewed or university research, then official standards and documentation, then preprints. Talks and forum posts can suggest a rule; something stronger must confirm it.
-- New batches also hold `reference-records.json`, one entry per source in the form of `schemas/reference-record.schema.json`.
+- New batches also hold `reference-records.json`, one entry per source in the form of `harness/schemas/reference-record.schema.json`.
 - Examples come only from openly licensed official sources or published datasets, with credit in `harness/datasets/NOTICE.md`. No example is written by a model or repeated to raise a count.
 - Benchmarks in `harness/benchmarks.json` stay sealed. Nothing from `harness/experiments/` goes into a context pack.
 

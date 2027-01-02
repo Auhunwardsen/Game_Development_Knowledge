@@ -32,7 +32,7 @@ class Sheets(unittest.TestCase):
    for l in re.findall(r'`(?:python3 )?((?:skills|docs|tools)/[\w./-]+\.(?:md|py))',t):self.assertTrue((ROOT/l).is_file(),(p.name,l))
   for p in self.sheets()[1:]:self.assertIn(f'references/{p.name}',self.sheets()[0].read_text(encoding='utf-8'))
  def test_every_entry_point_names_it(self):
-  for p in ('AGENTS.md','agents/ROUTING.md','docs/INDEX.md','docs/RIG_TAXONOMY.md','docs/RIG_PIPELINE.md','roles/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader')),
+  for p in ('AGENTS.md','agents/ROUTING.md','docs/INDEX.md','docs/RIG_TAXONOMY.md','docs/RIG_PIPELINE.md','agents/specialists/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader')),
             *(f'skills/{s}/SKILL.md' for s in ('human-animation','game-development-systems','game-creation-toolchain','multimodal-modeling')),*(f'docs/domains/{d}.md' for d in ('creatures-character-rigs','character-pipeline','anti-clipping-pipeline','locomotion-traversal','cinematic-stunts','fictional-game-combat-animation'))):
    self.assertIn('skills/skeletal-rigging/SKILL.md',(ROOT/p).read_text(encoding='utf-8'),p)
   self.assertIn('modules/skeletal-rigging/GUIDE.md',(ROOT/'skills-combined/SKILL.md').read_text(encoding='utf-8'))
@@ -47,7 +47,7 @@ class Contracts(Sheets):
  """The handoff sheets keep the same format and links; parked ones stay short and off by default."""
  def sheets(self):return [CONTRACTS/'SKILL.md',*(p for p in sorted((CONTRACTS/'references').glob('*.md')) if not p.name.startswith('later'))]
  def test_every_entry_point_names_it(self):
-  for p in ('AGENTS.md','agents/ROUTING.md','docs/INDEX.md','roles/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader'))):self.assertIn('skills/gamedev-contracts/SKILL.md',(ROOT/p).read_text(encoding='utf-8'),p)
+  for p in ('AGENTS.md','agents/ROUTING.md','docs/INDEX.md','agents/specialists/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader'))):self.assertIn('skills/gamedev-contracts/SKILL.md',(ROOT/p).read_text(encoding='utf-8'),p)
   self.assertIn('modules/gamedev-contracts/GUIDE.md',(ROOT/'skills-combined/SKILL.md').read_text(encoding='utf-8'))
  def test_harness_opens_the_right_sheet(self):
   for q,want in {'sword swing sound':'sound','HD-2D fighter':'hd2d','new outfit for the archer':'physics','boss explosion':'effects','bronze material':'materials','multiplayer lobby':'later','racing game':'later-genres'}.items():self.assertIn(want,re.split('[{,}]',context.contract_line(q)[0]),q)
