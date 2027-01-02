@@ -139,6 +139,19 @@
    "cards": {
     "index": "09ba5ba5ca4fe59faa9fc0d86592aeff5c413d256fcece58447a3cc78d47a21b"
    }
+  },
+  {
+   "date": "2027-01-02",
+   "discovery": "Only the waistband moves with the belt; a long skirt on the belt's bone swings as one stiff bell and clips the legs",
+   "fault": "Skirt clips through legs and gear",
+   "seen_on": [
+    "archer skirt",
+    "dress mock-up"
+   ],
+   "user_words": "",
+   "cards": {
+    "loose-parts": "4fdc04ef941067fb68c20d31ef857a939b2ae34e3a685fc4f14de5dcd528d135"
+   }
   }
  ]
 }
