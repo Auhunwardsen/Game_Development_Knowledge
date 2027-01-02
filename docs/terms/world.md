@@ -8,7 +8,7 @@ How to read the columns: [README](README.md). Source for waves: [GPU Gems, chapt
 | Aerial Perspective; Height Fog; Exponential Height Fog; Dust / Haze | Far things fade toward the sky color. Gives depth and parts figure from ground | Gray veil over the hero. Check: near contrast is unchanged | part: Haze slider, even at all heights |
 | Volumetric Fog; Froxel Fog; God Rays / Light Shafts; Crepuscular Rays | Light made visible in air, stored in view-shaped cells | Every scene is smoky; trails behind moving lamps. Check: a shaft starts at a real gap | no |
 | Volumetric Clouds; Sky Dome; Star Field / Night Sky; Moonlight | The large shape of the sky. At night keep one soft cool light so play stays readable | Night is black, or is day tinted blue. Check: find the enemy in a gray picture | part: stars, moon and flat clouds |
-| Weather System; Rain / Snow Particles; Wind System | One set of values drives sky, wetness, sound, plants and cloth | Rain falls indoors; flags and grass disagree. Check: change the wind once, everything turns | no |
+| Weather System; Rain / Snow Particles; Wind System | One set of values drives sky, wetness, sound, plants and cloth | Rain falls indoors; flags and grass disagree. Check: change the wind once, everything turns | part: rain and snow drive sky, surfaces and plants; no wind, cloth or sound |
 | Heat Shimmer | Bends the picture above fire and hot ground | Bends the hero or the interface. Check: hide it; is the heat still clear? | no |
 
 ## Water
@@ -24,7 +24,7 @@ How to read the columns: [README](README.md). Source for waves: [GPU Gems, chapt
 | Terms | For | Goes wrong, and the check | Studio |
 |---|---|---|---|
 | Foliage Wind Animation; Vertex Wind; Pivot Painter | Trunk sways slowly, branches later, leaves flutter. Stored pivots let each branch turn at its own joint | All trees in step; roots slide. Check: trunk foot stays still, neighbors differ | no |
-| Grass Instancing; Ground Cover; Grass Interaction | Mass from few meshes; grass bends away from feet and rises slowly | Grass through boots. Check: walk, stop, look back | no |
+| Grass Instancing; Ground Cover; Grass Interaction | Mass from few meshes; grass bends away from feet and rises slowly | Grass through boots. Check: walk, stop, look back | part: real blades, they do not bend |
 | Foliage Translucency; Leaf Backlighting | Leaves glow yellow-green with the sun behind | Dark cardboard leaves. Check: look toward the sun | no |
 | Tree Impostors; Dithered LOD Transition; Alpha-to-Coverage | Far trees as pictures; a dotted fade hides the switch; smooth cutout edges with MSAA | Trees get thinner with distance, or shimmer. Check: walk back 100 m | part: smooth cutout for hair only |
 | Procedural Scattering; Biome Rules; Rocks & Debris Scattering | Rules for slope, height, damp and distance to paths. Big stones first, then rubble at their feet | Even sprinkling. Check: groups and bare spots are visible from above | no |

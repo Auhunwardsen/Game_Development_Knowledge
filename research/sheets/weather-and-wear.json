@@ -1,19 +1,133 @@
-{"item":"weather and wear","words":["weather","wear","wet","rain","snow","mud","dust","moss","weathering","puddle","dirty","worn","aged","grime"],
-"request":"also this should help more fill in the gaps too","moves":true,
-"sources":[
-{"id":"wetmeasure","kind":["real"],"where":"https://www.wgtn.ac.nz/scps/staff/pdf/darkerwhenwet.pdf","took":"Measured brightness of sand and black mold, dry and wet, and why wet rough things are darker"},
-{"id":"photos","kind":["real","motion"],"where":"https://commons.wikimedia.org/w/index.php?search=muddy+boots+hiking","took":"Photos of muddy boots and trousers and of snow on branches and statues: where it starts, where it stops"},
-{"id":"painter","kind":["made"],"where":"https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/effects/generators/metal-edge-wear","took":"What a standard tool uses to find worn edges: curvature, with hollows kept out by occlusion"},
-{"id":"story","kind":["made","trouble"],"where":"https://www.strayspark.studio/blog/visual-storytelling-through-surface-wear-game-design","took":"Why random wear reads as noise, and why all things in a place need the same rules"},
-{"id":"coh","kind":["made","trouble","motion"],"where":"https://www.slideshare.net/proyZ/daniel-barrero-coh2renderingtech","took":"How a shipped winter game lays snow on things and keeps it off covered spots"}],
-"facts":[
-{"about":"wet and dark","fact":"Sand falls from .182 to .091 when wet and black mold from .141 to .084, so rough soaking things lose about half; metal does not soak","check":"Same light, dry against wet: cloth loses 35 to 55 percent of its flat brightness, metal under 10","source":"wetmeasure"},
-{"about":"snow","fact":"Snow lies on what faces up and is open to the sky, and is thin or missing on steep sides and under cover","check":"Top of a box white, sides and the floor under a roof not","source":"photos"},
-{"about":"mud","fact":"Mud is solid on the sole and foot and breaks up into splashes toward the knee","check":"Share of mud falls with height: foot more than shin more than thigh, none on the chest","source":"photos"},
-{"about":"wear","fact":"Worn spots sit on edges that stick out, never in hollows","check":"On a box the band along the edges is worn and the middle of each face is not","source":"painter"}],
-"faults":[
-{"looks_like":"Snow or a dry patch swims over the body while it moves","cause":"The pattern is fixed to the world and not to the model","check":"Bend the model: noise and mud height keep their place on the surface","source":"coh"},
-{"looks_like":"Wet all over under a roof or a thick tree","cause":"Only the slope is asked, not what is above","check":"Floor under a roof stays as it was when rain and snow are on full","source":"coh"},
-{"looks_like":"Everything equally scratched","cause":"Random noise with no cause","check":"Each mark has one cause: an edge, a hollow, the ground or the sky","source":"story"},
-{"looks_like":"Everything turns to shiny plastic when wet","cause":"One wet value for all materials","check":"Skin, cloth, wood, stone and metal side by side keep different looks","source":"wetmeasure"}],
-"unknown":["Snow does not fall off when an arm swings; it follows what faces up at each moment","Amount of mud per step is set by eye","Speed on a real graphics card is not measured"],"results":{}}
+{
+ "item": "weather and wear",
+ "words": [
+  "weather",
+  "wear",
+  "wet",
+  "rain",
+  "snow",
+  "mud",
+  "dust",
+  "moss",
+  "weathering",
+  "puddle",
+  "dirty",
+  "worn",
+  "aged",
+  "grime"
+ ],
+ "request": "also this should help more fill in the gaps too",
+ "moves": true,
+ "sources": [
+  {
+   "id": "wetmeasure",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.wgtn.ac.nz/scps/staff/pdf/darkerwhenwet.pdf",
+   "took": "Measured brightness of sand and black mold, dry and wet, and why wet rough things are darker"
+  },
+  {
+   "id": "roofs",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://web.mit.edu/parmstr/Public/NRCan/CanBldgDigests/cbd228_e.html",
+   "took": "When snow lets go of a slope: steeper sheds sooner, melting underneath lets it slide even at 10 degrees, and anything that sticks out holds it back"
+  },
+  {
+   "id": "soil",
+   "kind": [
+    "real"
+   ],
+   "where": "https://eprints.whiterose.ac.uk/152737/1/Procter_2019_WhiteRose.pdf",
+   "took": "Wet soil rubbed on fabrics: how wet the soil is matters more than the fabric, and even smooth leather-like cloth keeps it"
+  },
+  {
+   "id": "painter",
+   "kind": [
+    "made"
+   ],
+   "where": "https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/effects/generators/metal-edge-wear",
+   "took": "What a standard tool uses to find worn edges: curvature, with hollows kept out by occlusion"
+  },
+  {
+   "id": "story",
+   "kind": [
+    "made",
+    "trouble"
+   ],
+   "where": "https://www.strayspark.studio/blog/visual-storytelling-through-surface-wear-game-design",
+   "took": "Why random wear reads as noise, and why all things in a place need the same rules"
+  },
+  {
+   "id": "coh",
+   "kind": [
+    "made",
+    "trouble",
+    "motion"
+   ],
+   "where": "https://www.slideshare.net/proyZ/daniel-barrero-coh2renderingtech",
+   "took": "How a shipped winter game lays snow on things and keeps it off covered spots"
+  }
+ ],
+ "facts": [
+  {
+   "about": "wet and dark",
+   "fact": "Sand falls from .182 to .091 when wet and black mold from .141 to .084, so rough soaking things lose about half; metal does not soak",
+   "check": "Same light, dry against wet: cloth loses 35 to 55 percent of its flat brightness, metal under 10",
+   "source": "wetmeasure"
+  },
+  {
+   "about": "snow",
+   "fact": "Snow lies on what faces up under open sky and sheds from steep and from warm, melting surfaces",
+   "check": "Top of a box white, sides and the floor under a roof not",
+   "source": "roofs"
+  },
+  {
+   "about": "mud",
+   "fact": "Wet soil sticks to every cloth and to leather, so mud hides the material under it",
+   "check": "Mud looks the same on boot, trousers and trim, and thins out with height",
+   "source": "soil"
+  },
+  {
+   "about": "wear",
+   "fact": "Worn spots sit on edges that stick out, never in hollows",
+   "check": "On a box the band along the edges is worn and the middle of each face is not",
+   "source": "painter"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "Snow or a dry patch swims over the body while it moves",
+   "cause": "The pattern is fixed to the world and not to the model",
+   "check": "Bend the model: noise and mud height keep their place on the surface",
+   "source": "coh"
+  },
+  {
+   "looks_like": "Wet all over under a roof or a thick tree",
+   "cause": "Only the slope is asked, not what is above",
+   "check": "Floor under a roof stays as it was when rain and snow are on full",
+   "source": "coh"
+  },
+  {
+   "looks_like": "Everything equally scratched",
+   "cause": "Random noise with no cause",
+   "check": "Each mark has one cause: an edge, a hollow, the ground or the sky",
+   "source": "story"
+  },
+  {
+   "looks_like": "Everything turns to shiny plastic when wet",
+   "cause": "One wet value for all materials",
+   "check": "Skin, cloth, wood, stone and metal side by side keep different looks",
+   "source": "wetmeasure"
+  }
+ ],
+ "unknown": [
+  "Photos of muddy legs could not be opened this time: how high mud climbs is set by eye",
+  "Snow does not slide off when an arm swings; it follows what faces up at each moment",
+  "Speed on a real graphics card is not measured"
+ ],
+ "results": {}
+}
