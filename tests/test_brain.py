@@ -296,6 +296,23 @@ class Download(Base):
             self.assertIn('Nothing was changed', err.getvalue())
             self.assertEqual(snapshot(self.game), before)
 
+    def test_a_certificate_python_rejects_is_checked_by_curl(self):
+        refused = brain.urllib.error.URLError(brain.ssl.SSLCertVerificationError('certificate has expired'))
+        calls = []
+        def system(args, **kw):
+            calls.append(args)
+            Path(args[args.index('-o')+1]).write_bytes(b'zip')
+            return subprocess.CompletedProcess(args, self.code)
+        with patch.object(brain.urllib.request, 'urlopen', side_effect=refused) as web, patch.object(brain.subprocess, 'run', system):
+            self.code = 0
+            self.assertEqual(brain.download(self.base).read_bytes(), b'zip')
+            self.assertFalse({'-k', '--insecure'} & set(calls[0]))
+            self.code = 60  # curl does not trust it either
+            self.assertRaises(brain.Stop, brain.download, self.base)
+            web.side_effect = OSError('offline')
+            self.assertRaises(brain.Stop, brain.download, self.base)
+        self.assertEqual(len(calls), 2)
+
     def test_a_break_half_way_is_finished_by_the_next_run(self):
         self.update('--from', str(self.pack()))
         newer = self.pack({'docs/INDEX.md': b'changed', 'docs/PRACTICE.md': b'also changed'}, 'b'*40)
