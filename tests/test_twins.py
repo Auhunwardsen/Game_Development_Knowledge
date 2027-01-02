@@ -86,22 +86,24 @@ def _section_tracks():
     import run,toolbox
     NEW=('unreal','interchange','audiotech','audio_realism','shaders','systems','game_feel','ai_contracts','economy_save','netcode_contracts','story_ops','performance','pipeline','mesh3d','deformation_topology','depth','uv_forensics','lod_chain','bake_fidelity','vram_compression','runtime_budgets','character_rig','environment_kit','scene_budget','2d_ui','locomotion_camera','audio_systems','unity','lookdev','reference_pack')
     class Tracks(unittest.TestCase):
-     def test_tier_a_on_a_fresh_brief(self):
-      R=run.tier_a(random.randrange(10**6,10**9));M=json.loads((root/'exams/map.json').read_text());self.assertEqual(len(R),6);has_ff=bool(toolbox.find('ffmpeg'))
-      for n,(rows,caught,planted) in R.items():
-       unexpected=[r for r in rows if r[1]!='PASS' and not (not has_ff and r[0] in ('audio','video') and r==(r[0],'SKIPPED','SKIPPED (ffmpeg not available)'))]
-       self.assertEqual(unexpected,[]);self.assertGreaterEqual(len(rows),2);self.assertGreaterEqual(caught,1);self.assertEqual(caught,planted)
-      for n,_,areas in run.TRACKS:
-       for k,_,_ in R[n][0]:
-        G=[__import__(run.AREAS[a][0]) for a in areas if a in NEW]
-        if any(k.split('/')[0] in g.GRADE and k not in dict(getattr(g,'OFFLINE',[])) for g in G):self.assertTrue(k in M,k)
+     def test_six_tracks_cover_every_area(self):
+      self.assertEqual([t[0] for t in run.TRACKS],[1,2,3,4,5,6])
+     def tier_a(self,track):
+      """One track on a fresh brief; the others are left out so that each track is its own test and can run next to them."""
+      with mock.patch.object(run,'TRACKS',(track,)):R=run.tier_a(random.randrange(10**6,10**9))
+      M=json.loads((root/'exams/map.json').read_text());n,_,areas=track;self.assertEqual(set(R),{n});has_ff=bool(toolbox.find('ffmpeg'));rows,caught,planted=R[n]
+      unexpected=[r for r in rows if r[1]!='PASS' and not (not has_ff and r[0] in ('audio','video') and r==(r[0],'SKIPPED','SKIPPED (ffmpeg not available)'))]
+      self.assertEqual(unexpected,[]);self.assertGreaterEqual(len(rows),2);self.assertGreaterEqual(caught,1);self.assertEqual(caught,planted)
+      G=[__import__(run.AREAS[a][0]) for a in areas if a in NEW]
+      for k,_,_ in rows:
+       if any(k.split('/')[0] in g.GRADE and k not in dict(getattr(g,'OFFLINE',[])) for g in G):self.assertTrue(k in M,k)
      def test_missing_programs_are_skipped_not_passed(self):
       with mock.patch.object(toolbox,'find',lambda n:None):R=run.tier_b()
       rows=[r for t in R.values() for r in t[0]];self.assertGreaterEqual(len(rows),12);self.assertTrue(all(len(t[0])>=1 for t in R.values()))
       for i,s,d in rows:self.assertEqual(s,'SKIPPED');self.assertRegex(d,r'^SKIPPED \(.+ not available\)$')
       self.assertIn('SKIPPED (UE_ROOT not available)',[r[2] for r in rows])
      def test_no_ffmpeg_skips_only_what_needs_it(self):
-      with mock.patch.object(toolbox,'find',lambda n:None):rows,caught,planted=run.tier_a(11)[2]
+      with mock.patch.object(toolbox,'find',lambda n:None),mock.patch.object(run,'TRACKS',run.TRACKS[1:2]):rows,caught,planted=run.tier_a(11)[2] # only the audio track is looked at
       self.assertIn(('audio','SKIPPED','SKIPPED (ffmpeg not available)'),rows);self.assertGreaterEqual(sum(r[1]=='PASS' for r in rows),2);self.assertGreaterEqual(caught,1);self.assertFalse([r for r in rows if r[1]=='FAIL'])
      def test_a_crash_or_bad_file_is_a_fail(self):
       import grade_systems as G
@@ -128,6 +130,7 @@ def _section_tracks():
       with contextlib.redirect_stdout(io.StringIO()) as o,mock.patch.object(toolbox,'find',lambda n:None):self.assertFalse(run.main(['--tier','b']));self.assertEqual(run.main(['--tools']),0)
       self.assertIn('SKIPPED',o.getvalue())
       with self.assertRaises(SystemExit):run.main(['--tier','c'])
+    for t in run.TRACKS:setattr(Tracks,f'test_tier_a_track_{t[0]}',lambda self,t=t:self.tier_a(t))
     return {'Tracks': Tracks}
 
 for _cls_name, _cls_obj in _section_tracks().items():
