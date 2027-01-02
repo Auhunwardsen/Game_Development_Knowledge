@@ -190,7 +190,8 @@ def record_map(found, workers):
             subprocess.run(['strace', '-f', '-qq', '-s', '4096', '-e', 'trace=open,openat,execve', '-o', str(log), sys.executable, '-B',
                             '-m', 'unittest', 'tests.' + key], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             paths = {m.removeprefix(base) for m in re.findall(rb'"([^"]+)"', log.read_bytes())}
-        return sorted({os.fsdecode(m) for m in paths} & tracked)
+        # Python may read its compiled copy and never open the source
+        return sorted({re.sub(r'__pycache__/([^/]+?)\.[^/]*\.pyc$', r'\1.py', os.fsdecode(m)) for m in paths} & tracked)
 
     files = {}
     with ThreadPoolExecutor(workers) as pool:

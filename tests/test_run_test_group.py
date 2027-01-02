@@ -70,7 +70,8 @@ class Runner(unittest.TestCase):
         table = json.loads(R.MAP.read_text(encoding='utf-8'))
         self.assertGreater(len(table['tests']), 100)
         self.assertTrue(all(0 <= k < len(table['tests']) for v in table['files'].values() for k in v))
-        self.assertIn('exams/run.py', table['files'])
+        users = {table['tests'][k] for k in table['files']['exams/grade_depth.py']}
+        self.assertLessEqual({'test_geometry_and_baking.Depth', 'test_twins.Tracks.test_tier_a_track_3'}, users)
 
     def test_unknown_group_is_refused(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
