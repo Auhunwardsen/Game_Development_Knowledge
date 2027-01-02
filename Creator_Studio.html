@@ -2029,6 +2029,11 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <div class="prop-row"><span>Glow</span><input type="range" id="lensGlow" min="0" max="1" step="0.05" title="Light spills around flames and the sun"><span class="val" id="valLensGlow"></span></div>
               <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lensGray">Gray view, to judge light and dark</label>
 
+              <div class="sec-hdr"><span>Grass</span></div>
+              <button id="btnGrowGrass" class="mint" style="width:100%;margin-bottom:6px" title="Adds real blades on the selected ground, around the middle of the view">Grow grass here</button>
+              <div class="prop-row"><span>Height</span><input type="range" id="grassHeight" min="0.04" max="1" step="0.01" value="0.22"><span class="val" id="valGrassHeight">22 cm</span></div>
+              <div class="prop-row"><span>Density</span><input type="range" id="grassAmount" min="0.05" max="1" step="0.05" value="0.5"><span class="val" id="valGrassAmount">50%</span></div>
+
               <div class="sec-hdr"><span>Hair</span></div>
               <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
               <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
@@ -2162,7 +2167,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_5yon_5tn","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_qrb_1k1d","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -4554,6 +4559,39 @@ const GDKStrands = (() => {
   return { STYLES, grow, boxUv };
 })();
 if (typeof module !== 'undefined') module.exports = GDKStrands;
+/* Grass from real blades on any ground. Blades stand in clumps, lean away from the middle of their clump, get narrow to a point and are darker at the root.
+   One mesh and one small picture for the whole field, so it costs one draw. */
+const GDKGrass = (() => {
+  'use strict';
+  const PICTURE = { w: 32, h: 64 }, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const rng = seed => { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  /* Each column is one kind of blade: fresh, older, and a few dry ones. Root at the bottom row. */
+  function picture(hex) { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), px = new Uint8Array(PICTURE.w * PICTURE.h * 4), R = rng(7);
+    for (let x = 0; x < PICTURE.w; x++) { const dry = x >= PICTURE.w * .9, old = R(), warm = dry ? [1.75, 1.35, .95] : [.86 + old * .42, .90 + old * .22, .80 + R() * .25];
+      for (let y = 0; y < PICTURE.h; y++) { const v = y / (PICTURE.h - 1), k = .42 + .78 * Math.pow(v, .7), tip = Math.max(0, v - .8) * (dry ? 1 : .9); for (let j = 0; j < 3; j++) px[(y * PICTURE.w + x) * 4 + j] = clamp(c[j] * warm[j] * k * (1 + tip * [.9, .45, -.1][j]), 0, 255); px[(y * PICTURE.w + x) * 4 + 3] = 255; } }
+    return { ...PICTURE, rgba: px }; }
+  /* ground: { pos, idx } in metres, y up; with uv and picture { w, h, rgba } grass keeps to the green parts and leaves paths bare. opts: height (m), amount (0 to 1), most (blades), around [x, y, z] and reach (m), seed. */
+  function grow(ground, opts = {}) {
+    const { pos, idx } = ground, H = clamp(Number(opts.height) || .22, .03, 1.5), amount = clamp(opts.amount ?? .5, .02, 1), most = opts.most || 12000, C = opts.around, far = opts.reach || 9, R = rng(opts.seed || 11), T = []; let sum = 0;
+    for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i] * 3, idx[i+1] * 3, idx[i+2] * 3], u = [0, 1, 2].map(k => pos[b+k] - pos[a+k]), v = [0, 1, 2].map(k => pos[c+k] - pos[a+k]), n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]], L = Math.hypot(...n); if (L < 1e-9 || Math.abs(n[1]) / L < .6) continue; // too steep
+      const flat = Math.abs(n[1]) / 2; sum += flat; T.push({ a, b, c, sum, n: n.map(q => q / L * Math.sign(n[1])) }); }
+    if (!T.length) return null;
+    // Only the part of the ground that is in reach counts, so the blades are not spread over land nobody sees.
+    const pic = ground.picture, uv = ground.uv, green = f => { if (!pic || !uv) return 1; const at = (r, s, j) => uv[f.a/3*2+j] + r * (uv[f.b/3*2+j] - uv[f.a/3*2+j]) + s * (uv[f.c/3*2+j] - uv[f.a/3*2+j]); return (r, s) => { const x = clamp(Math.floor(at(r, s, 0) * pic.w), 0, pic.w - 1), y = clamp(Math.floor(at(r, s, 1) * pic.h), 0, pic.h - 1), q = (y * pic.w + x) * 4; return clamp((pic.rgba[q+1] / Math.max(1, pic.rgba[q], pic.rgba[q+2]) - .93) * 8, .03, 1); }; };
+    const spots = [], tries = 60000, seen = C ? Math.min(sum, Math.PI * far * far) : sum, blades = Math.round(Math.min(most, seen * 160 * amount / Math.sqrt(H / .22))), per = 11, clumps = Math.max(1, Math.round(blades / per));
+    for (let t = 0; t < tries && spots.length < clumps; t++) { const q = R() * sum; let lo = 0, hi = T.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (T[m].sum < q) lo = m + 1; else hi = m; } const f = T[lo]; let r = R(), s = R(); if (r + s > 1) { r = 1 - r; s = 1 - s; }
+      const p = [0, 1, 2].map(k => pos[f.a+k] + r * (pos[f.b+k] - pos[f.a+k]) + s * (pos[f.c+k] - pos[f.a+k])); if (C) { const d = Math.hypot(p[0] - C[0], p[2] - C[2]) / far; if (d > 1 || R() < d * d * .7) continue; } const keep = green(f); if (keep !== 1 && R() > keep(r, s)) continue; spots.push({ p, n: f.n }); }
+    const P = [], U = [], I = [];
+    for (const { p, n } of spots) { const own = .65 + R() * .6, lean = R() * 6.283, hue = R(), many = Math.round(per * (.5 + R()));
+      for (let i = 0; i < many && P.length / 21 < most; i++) { const q = R() * 6.283, far1 = Math.sqrt(R()) * .055 * (H / .22), x = Math.cos(q) * far1, z = Math.sin(q) * far1, h = H * own * (.55 + R() * .6), out = q * .6 + lean * .4 + (R() - .5) * 1.4, bend = h * (.18 + R() * .55), w = (.0035 + R() * .0035) * Math.sqrt(H / .22), dx = Math.cos(out), dz = Math.sin(out), turn = out + 1.57 + (R() - .5) * 1.2, wx = Math.cos(turn) * w, wz = Math.sin(turn) * w;
+        const base = [p[0] + x, p[1] - (n[0] * x + n[2] * z) / n[1] - .006, p[2] + z], u = clamp(hue * .55 + R() * .45, .01, .99), at = P.length / 3;
+        for (const [v, k] of [[0, 1], [.38, .92], [.72, .62]]) { const y = h * v * (1 - .12 * v * v), b = bend * v * v; for (const s of [-1, 1]) { P.push(base[0] + dx * b + s * wx * k, base[1] + y, base[2] + dz * b + s * wz * k); U.push(u, v); } }
+        P.push(base[0] + dx * bend, base[1] + h * .88, base[2] + dz * bend); U.push(u, 1); I.push(at, at+1, at+2, at+1, at+3, at+2, at+2, at+3, at+4, at+3, at+5, at+4, at+4, at+5, at+6); } }
+    return P.length ? { pos: P, uv: U, idx: I, blades: P.length / 21 } : null;
+  }
+  return { grow, picture };
+})();
+if (typeof module !== 'undefined') module.exports = GDKGrass;
 /* Draws real surfaces in the Creator Studio viewport (WebGL 1): maps laid on by real size from three sides, so any model works without unwrapping,
    measured-style shine (GGX, Smith, Schlick), a photo studio in the reflections, soft shadows, skin that glows a little red at the shadow edge, woven cloth sheen, and hair strands.
    Hair follows the three light paths of Marschner 2003 in the short form of Karis 2016 (off the strand, through it, back out of it). */
@@ -4563,7 +4601,7 @@ const GDKSurfaceView = (() => {
 precision highp float; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
 uniform vec3 uCam,uKey,uFill,uRim; uniform mat4 uShadowM; uniform sampler2D uShadow; uniform float uWide,uDeep,uAlpha,uGlow; uniform vec2 uTurn;
 // uPlace 0: the photo studio. 1: a place under an open sky (tools/studio_ui/light_mood.js)
-uniform vec3 KEYC,FILLC,uTop,uHor,uGnd,uSunG,uDisc,uDiscC; uniform float uPlace,uAmb,uFogK,uExpo,uSoft; uniform vec4 uLamp[4]; uniform vec3 uLampC[4]; const float PI=3.14159265; vec3 LAMP=vec3(0.);
+uniform vec3 KEYC,FILLC,uTop,uHor,uGnd,uSunG,uDisc,uDiscC; uniform float uPlace,uAmb,uFogK,uExpo,uSoft; uniform vec4 uLamp[4]; uniform vec3 uLampC[4]; uniform sampler2D uLampS; uniform float uLampN; const float PI=3.14159265; vec3 LAMP=vec3(0.);
 float unpackD(vec4 c){ return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.)); }
 float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float inside2(vec2 p){ vec2 e=smoothstep(vec2(.5),vec2(.46),abs(p-.5)); return e.x*e.y; }
@@ -4578,6 +4616,11 @@ vec3 room(vec3 w,float r){ if(uPlace>.5) return heaven(w,r); vec3 d=turn(w); flo
 vec3 around(vec3 w){ if(uPlace>.5) return uAmb*mix(uGnd,mix(uHor,uTop,.55),smoothstep(-1.,1.,w.y))+uSunG*.35*max(0.,dot(w,uDisc)); vec3 n=turn(w); return mix(vec3(.15,.125,.11),vec3(.26,.30,.38),n.y*.5+.5)+vec3(.30,.27,.24)*max(0.,dot(n,normalize(vec3(-.5,.5,.7)))); }
 vec3 squeeze(vec3 c){ return (c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); }
 vec3 fogged(vec3 c){ vec3 v=vP-uCam; float d=length(v); v/=max(d,1e-4); return mix(c,mix(uHor,uTop,.12)+uSunG*.8*pow(max(0.,dot(v,uDisc)),6.),1.-exp(-uFogK*max(0.,d-1.))); }
+// What stands between a lamp and a point. Each lamp looks out of the six sides of a cube; the pictures lie in one sheet, three across.
+float lampSee(vec3 d,float row){ vec3 a=abs(d); vec2 uv; float m,col,neg; if(a.x>=a.y&&a.x>=a.z){ m=a.x; uv=d.zy; col=0.; neg=step(d.x,0.); } else if(a.y>=a.z){ m=a.y; uv=d.xz; col=1.; neg=step(d.y,0.); } else { m=a.z; uv=d.xy; col=2.; neg=step(d.z,0.); }
+ uv=clamp(uv/m*.5+.5,.002,.998); return dot(texture2D(uLampS,(vec2(col,neg+row*2.)+uv)/vec2(3.,4.)),vec4(1.,1./255.,1./65025.,1./16581375.))*12.; }
+float lampLit(vec3 p,vec3 n,vec4 lamp,float row){ if(row>=uLampN-.5) return 1.; vec3 d=p+n*.008-lamp.xyz; float r=length(d); if(r<lamp.w*1.2||r>11.) return 1.; vec3 f=d/r,t=normalize(abs(f.y)<.9?cross(f,vec3(0.,1.,0.)):cross(f,vec3(1.,0.,0.))),b=cross(f,t); float s=0.,turn=rnd(gl_FragCoord.xy+row*17.)*6.283,wide=min(lamp.w*.55,r*.2)+r*.003;
+ for(int i=0;i<12;i++){ float k=sqrt((float(i)+.5)/12.)*wide,a=turn+float(i)*2.39996; s+=step(r-.012-r*.012-k*.5,lampSee(d+t*cos(a)*k+b*sin(a)*k,row)); } return s/12.; }
 // Under a sky, strong color keeps its hue: squeezing each channel alone turns firelight yellow.
 vec3 hued(vec3 c){ float p=max(c.r,max(c.g,max(c.b,1e-4))),q=squeeze(vec3(p)).r; return pow(clamp(mix(squeeze(c),mix(c/p*q,vec3(q),.3*smoothstep(2.5,14.,p)),.75),0.,1.),vec3(1./2.2)); }
 // The camera does not open so far that what is next to a lamp burns out.
@@ -4605,7 +4648,7 @@ void main(){ vec4 pt=texture2D(uPaint,uPainted>2.5?fract(vUv*2.):vUv); if(uPaint
   float spec=D(nh,a)*Vis(l,nv,a); if(uSkin>.5) spec=mix(spec,D(nh,a*.35)*Vis(l,nv,a*.35),.18); o+=C*sh*l*spec*F*PI*.32;
   vec3 dd=vec3(l*sh); if(uSkin>.5){ vec3 wr=vec3(.17,.08,.05),nn=vec3(mix(gl,nl,.25),mix(gl,nl,.7),mix(gl,nl,.9)); dd=clamp((nn+wr)/((1.+wr)*(1.+wr)),0.,1.)*pow(vec3(max(sh,.0001)),vec3(.86,.98,1.02)); }
   o+=C*dd*dif*(1.-F); float s=sqrt(max(0.,1.-nh*nh)); o+=C*sh*l*uSheen*4.222*pow(s+1e-4,2.222)/(2.*PI)/(4.*(l+nv-l*nv)+.02)*sqrt(col)*2.2; }
- if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q),fall=1./(d2+uLamp[i].w*uLamp[i].w+.006); vec3 L=q*inversesqrt(d2+1e-6),H=normalize(L+V); float nl=dot(N,L),l=max(nl,0.),vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.),wr=uSkin>.5?vec3(.25,.10,.05):vec3(0.); LAMP+=uLampC[i]*fall*(dif*(1.-F)*max(vec3(0.),(vec3(nl)+wr)/((1.+wr)*(1.+wr)))+l*min(D(max(dot(N,H),0.),max(a,.05))*Vis(l,nv,max(a,.05)),6.)*F*PI*.32+l*uSheen*dif*.4); }
+ if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q),fall=1./(d2+uLamp[i].w*uLamp[i].w+.006); if(fall*max(uLampC[i].r,uLampC[i].b)*uExpo<.004) continue; fall*=lampLit(vP,G,uLamp[i],float(i)); vec3 L=q*inversesqrt(d2+1e-6),H=normalize(L+V); float nl=dot(N,L),l=max(nl,0.),vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.),wr=uSkin>.5?vec3(.25,.10,.05):vec3(0.); LAMP+=uLampC[i]*fall*(dif*(1.-F)*max(vec3(0.),(vec3(nl)+wr)/((1.+wr)*(1.+wr)))+l*min(D(max(dot(N,H),0.),max(a,.05))*Vis(l,nv,max(a,.05)),6.)*F*PI*.32+l*uSheen*dif*.4); }
  vec3 R=reflect(-V,N); float hz=min(1.,1.+dot(R,G)); o+=dif*around(N)*ao*(uSkin>.5?vec3(1.10,.98,.95):vec3(1.))+room(R,r)*envF(f0,r,nv)*mix(ao,1.,m*.5)*hz*hz+uSheen*sqrt(col)*pow(1.-nv,3.)*.5*around(N)*ao+col*uEmit;
  gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha); }`;
   const HAIR = HEAD + `uniform sampler2D uC; uniform vec3 uTint; uniform float uRoughK,uCards;
@@ -4620,7 +4663,7 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
  vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.43,.41),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
  float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK,.16,.6);
  for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,K=i==0?KEYC:FILLC; float nl=dot(N,L),sh=i==0?exp(-thickness(vP+N*.0012)*73.):.8; sh*=smoothstep(-.55,.60,nl); o+=K*PI*(strand(T,L,V,C,rough,sh*.8)*sh*1.7+scatter(T,N,L,V,C,sh)*mix(.20,1.,sh))*occ; }
- if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q); vec3 L=q*inversesqrt(d2+1e-6); float sh=smoothstep(-.45,.7,dot(N,L)); LAMP+=uLampC[i]/(d2+uLamp[i].w*uLamp[i].w+.02)*PI*(strand(T,L,V,C,max(rough,.3),sh*.5)*.5+scatter(T,N,L,V,C,sh))*occ*sh; }
+ if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q); vec3 L=q*inversesqrt(d2+1e-6); float sh=smoothstep(-.45,.7,dot(N,L)); LAMP+=lampLit(vP,N,uLamp[i],float(i))*uLampC[i]/(d2+uLamp[i].w*uLamp[i].w+.02)*PI*(strand(T,L,V,C,max(rough,.3),sh*.5)*.5+scatter(T,N,L,V,C,sh))*occ*sh; }
  vec3 R=reflect(-V,N),Re=normalize(R-T*dot(R,T)*.75); o+=room(Re,.55)*(.022+.16*C)*occ*occ+around(N)*sqrt(C)*C*1.5*occ; gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha*al); }`;
   const SKY = HEAD.replace('#extension GL_OES_standard_derivatives : enable\n', '') + `uniform vec3 uRight,uUp,uFwd; uniform float uStars,uCloud; varying vec2 vQ;
 float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y); }
@@ -4632,6 +4675,10 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
   const SKYV = `attribute vec3 aPos; varying vec2 vQ; uniform vec2 uTan; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip; void main(){ vQ=aPos.xy*uTan; vP=vN=vR=vRN=vT=vec3(0.); vUv=vec2(0.); vFlip=1.; gl_Position=vec4(aPos.xy,.99999,1.); }`;
   const DEPTH = `precision highp float; varying vec2 vUv; uniform sampler2D uC; uniform float uCut; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; vec4 e=fract(min(gl_FragCoord.z,.99999)*vec4(1.,255.,65025.,16581375.)); gl_FragColor=e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }`;
   const DEPTHV = `attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; uniform mat4 uMVP; void main(){ vUv=aUv; gl_Position=uMVP*vec4(aPos,1.); }`;
+  // Distance from a lamp, one side of its cube at a time. What sits inside the flame itself throws no shadow.
+  const LAMPV = `attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; varying vec3 vD; uniform mat4 uModel; uniform vec3 uAt,uU,uV,uM; void main(){ vUv=aUv; vD=(uModel*vec4(aPos,1.)).xyz-uAt; float m=dot(vD,uM); gl_Position=vec4(dot(vD,uU),dot(vD,uV),(m*12.02-.48)/11.98,m); }`;
+  const LAMPF = `precision highp float; varying vec2 vUv; varying vec3 vD; uniform sampler2D uC; uniform float uCut,uSkip; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; float r=length(vD); if(r<uSkip) discard; vec4 e=fract(min(r/12.,.99999)*vec4(1.,255.,65025.,16581375.)); gl_FragColor=e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }`;
+  const SIDES = [[[1,0,0],[0,0,1],[0,1,0]], [[-1,0,0],[0,0,1],[0,1,0]], [[0,1,0],[1,0,0],[0,0,1]], [[0,-1,0],[1,0,0],[0,0,1]], [[0,0,1],[1,0,0],[0,1,0]], [[0,0,-1],[1,0,0],[0,1,0]]], TILE = 512;
   const KEY = [-0.5751, 0.6864, 0.4452], FILL = [0.9514, 0.2643, -0.1586], SHADOW = 2048;
 
   /* Direction of the strand at every point: where v grows along the surface. verts has 8 numbers per point (place, normal, uv). */
@@ -4643,17 +4690,28 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision || !gl.getExtension('OES_standard_derivatives')) return null;
     const AT = ['aPos', 'aNrm', 'aUv', 'aRest', 'aRestN', 'aT'], aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = new Map(); let error = '';
     const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) error = gl.getShaderInfoLog(o) || 'shader'; gl.attachShader(p, o); } AT.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) error = error || gl.getProgramInfoLog(p) || 'link'; const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH), sky: program(SKYV, SKY) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
+    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH), sky: program(SKYV, SKY), lamp: program(LAMPV, LAMPF) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
     const texture = (key, w, h, px) => { if (texs.has(key)) return texs.get(key); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); texs.set(key, t); return t; };
     const atlas = () => { const s = maps.strands(); return texture('strands', s.width, s.height, s.pixels); };
     const fbo = gl.createFramebuffer(), sh = gl.createTexture(), rb = gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D, sh); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW, SHADOW, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW, SHADOW); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sh, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); const whole = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!whole) return null;
+    let lampRoom = null; // made the first time a lamp is lit
+    const lampTarget = () => { if (lampRoom) return lampRoom; const w = TILE * 3, h = TILE * 4, tx = gl.createTexture(), r = gl.createRenderbuffer(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); return lampRoom = { tx, f, w, h }; };
+    /* Where a part is in the world, as a box; a few points are enough, with a little room added. */
+    const boxOf = d => { const v = d.verts, M = d.model, n = v.length / 8, step = Math.max(1, Math.floor(n / 300)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i += step) for (let k = 0; k < 3; k++) { const q = M[k] * v[i*8] + M[4+k] * v[i*8+1] + M[8+k] * v[i*8+2] + M[12+k]; if (q < lo[k]) lo[k] = q; if (q > hi[k]) hi[k] = q; } const pad = step > 1 ? .05 * Math.hypot(...hi.map((q, k) => q - lo[k])) : 0; return { lo: lo.map(q => q - pad), hi: hi.map(q => q + pad) }; };
+    function lampShadows(draws) { const list = F.lamps.slice(0, 2); if (!list.length) return; const T = lampTarget(), { p, u } = P.lamp; gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, T.w, T.h); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(p); gl.uniform1i(u.uC, 0); const all = draws.filter(d => api.takes(d.obj)).map(d => ({ d, b: boxOf(d) }));
+      list.forEach((l, row) => { const reach = Math.min(11, Math.sqrt(Math.max(...l.light) * F.place.exposure / .004)), near = all.filter(({ b }) => Math.hypot(...l.at.map((v, k) => Math.max(b.lo[k] - v, 0, v - b.hi[k]))) < reach); gl.uniform3fv(u.uAt, l.at.map((v, k) => v + [.0013, .0017, .0019][k])); /* a corner exactly level with the lamp is cut wrongly by some drivers */ gl.uniform1f(u.uSkip, l.size * 1.1);
+        SIDES.forEach(([m, U, V], s) => { const axis = m.findIndex(Boolean), neg = s % 2; gl.viewport(axis * TILE, (neg + row * 2) * TILE, TILE, TILE); gl.uniform3fv(u.uM, m); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uV, V);
+          for (const { d, b } of near) { const deep = neg ? l.at[axis] - b.lo[axis] : b.hi[axis] - l.at[axis]; if (deep <= 0 || [0, 1, 2].some(k => k !== axis && (b.lo[k] - l.at[k] > deep || l.at[k] - b.hi[k] > deep))) continue; const c = api.cut(d); gl.uniform1f(u.uCut, c ? c.at : 0); if (c) gl.bindTexture(gl.TEXTURE_2D, c.tex);
+            attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); } }); }); }
     const waiting = new Set(); let F = null, skyBuf = null;
     // A map takes up to a second to make, so while someone is working it is made between frames and the part shows plain until then.
     const mapOf = (name, now) => { if (now || maps.has(name)) return maps.get(name); if (!waiting.has(name)) { waiting.add(name); setTimeout(() => { maps.get(name); waiting.delete(name); later(); }, 30); } return maps.get('plain'); };
     const attrib = (i, buf, n, stride, off) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, off); };
     const isHair = o => o.material === 'hair';
-    return {
+    const api = {
       takes: o => o.material !== 'energy' && !((o.emissive || 0) >= 0.5),
       dir: turn => { const c = Math.cos(turn || 0), s = Math.sin(turn || 0), r = d => [d[0]*c + d[2]*s, d[1], -d[0]*s + d[2]*c]; return { key: r(KEY), fill: r(FILL) }; },
       /* draws: [{ obj, g, model, flip, skinned, paint }], one per drawn part and mirror side. */
@@ -4663,7 +4721,7 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
         for (const unit of [5, 0]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, null); } // never read the shadow picture while drawing it
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SHADOW, SHADOW); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.depth.p); gl.uniform1i(P.depth.u.uC, 0); gl.activeTexture(gl.TEXTURE0); for (const i of [1, 3, 4, 5]) gl.disableVertexAttribArray(i);
         for (const d of draws) { if (!this.takes(d.obj)) continue; const cut = d.obj.strands ? 0.4 : d.paint && d.paint.own ? 0.12 : 0; gl.uniform1f(P.depth.u.uCut, cut); if (cut) gl.bindTexture(gl.TEXTURE_2D, d.obj.strands ? atlas() : d.paint.tex); attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(P.depth.u.uMVP, false, math.mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        lampShadows(draws); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       },
       /* Light and air of the place, or the photo studio. */
       air(u) { const p = F.place, S = GDKLightMood.STUDIO, v = (n, a) => { if (u[n]) gl.uniform3fv(u[n], a); }, f = (n, a) => { if (u[n]) gl.uniform1f(u[n], a); }, no = [0, 0, 0];
@@ -4680,7 +4738,7 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
         if (d.skinned) { if (!g.restBuf || g.restKey !== g.bindKey) { g.restBuf = g.restBuf || gl.createBuffer(); g.restKey = g.bindKey; const n = g.bindPos.length / 3, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { a[i*6+k] = g.bindPos[i*3+k]; a[i*6+3+k] = g.bindNrm[i*3+k]; } gl.bindBuffer(gl.ARRAY_BUFFER, g.restBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); } attrib(3, g.restBuf, 3, 24, 0); attrib(4, g.restBuf, 3, 24, 12); } else { attrib(3, g.vbo, 3, 32, 0); attrib(4, g.vbo, 3, 32, 12); }
         if (hair) { if (!g.dirBuf || g.dirFor !== d.verts) { g.dirBuf = g.dirBuf || gl.createBuffer(); g.dirFor = d.verts; g.dirs = strandDirection(d.verts, g.idx, g.dirs); gl.bindBuffer(gl.ARRAY_BUFFER, g.dirBuf); gl.bufferData(gl.ARRAY_BUFFER, g.dirs, gl.DYNAMIC_DRAW); } attrib(5, g.dirBuf, 3, 12, 0); } else { gl.disableVertexAttribArray(5); gl.vertexAttrib3f(5, 0, 1, 0); }
         const t = (unit, name, tx) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u[name], unit); }, f = (n, v) => { if (u[n]) gl.uniform1f(u[n], v); }, v3 = (n, v) => { if (u[n]) gl.uniform3fv(u[n], v); };
-        this.air(u); gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
+        this.air(u); gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uLampN', Math.min(2, F.lamps.length)); t(6, 'uLampS', F.lamps.length ? lampTarget().tx : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255]))); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
         const rgb = tint.map(maps.lin); v3('uTint', rgb);
         if (hair) { f('uGrain', 0); f('uCards', o.strands ? 1 : 0); f('uRoughK', (o.roughness ?? 0.55) / 0.55); t(1, 'uC', atlas()); if (o.strands) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
         else { const m = mapOf(o.material, F.now), L = m.look, plain = m.name === 'plain'; t(1, 'uC', texture(m.name + 'c', m.size, m.size, m.color)); t(2, 'uNm', texture(m.name + 'n', m.size, m.size, m.normal)); t(3, 'uO', texture(m.name + 'o', m.size, m.size, m.orm)); t(4, 'uPaint', d.paint ? d.paint.tex : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255])));
@@ -4693,6 +4751,7 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
       },
       ready: names => { for (const n of names) maps.get(n); }
     };
+    return api;
   }
   /* Grain runs along the longest side of the part: 0 = up, 1 = across, 2 = front to back. */
   function grainAxis(g, size) { const q = g.bindPos || g.pos; if (g.boxFor !== q) { const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let i = 0; i < q.length; i++) { lo[i%3] = Math.min(lo[i%3], q[i]); hi[i%3] = Math.max(hi[i%3], q[i]); } g.boxFor = q; g.box = hi.map((v, k) => v - lo[k]); } const [x, y, z] = g.box.map((v, k) => v * size[k]); return z > y * 1.5 && z >= x ? 2 : x > y * 1.5 ? 1 : 0; }
@@ -4948,7 +5007,17 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
     }
     return obj.scanGlTex;
   };
-  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
+  /* Leaves and grass painted on many small cards: the tiny picture is redrawn larger with a smooth edge, so leaves are not made of blocks. HD-2D keeps its pixels. */
+  function leafTexture(obj) {
+    const w = obj.scanW || 128, h = obj.scanH || 128, a = obj.scanRgba; if (Math.max(w, h) > 128 || !obj.bakedMesh || obj.bakedMesh.idx.length < 600) return null;
+    if (obj.scanLeaf && obj.scanLeaf.from === a) return obj.scanLeaf.tex;
+    let holes = 0; for (let i = 3; i < a.length; i += 4) if (a[i] < 30) holes++; if (holes < w * h * 0.05) return null;
+    const S = 8, W = 2 ** Math.round(Math.log2(w * S)), H = 2 ** Math.round(Math.log2(h * S)), px = new Uint8Array(W * H * 4), at = (x, y, k) => x < 0 || y < 0 || x >= w || y >= h ? 0 : a[(y * w + x) * 4 + k], B = t => [(1-t)**3/6, (3*t**3-6*t*t+4)/6, (-3*t**3+3*t*t+3*t+1)/6, t**3/6];
+    for (let y = 0; y < H; y++) { const v = (y + 0.5) / H * h - 0.5, y0 = Math.floor(v), by = B(v - y0); for (let x = 0; x < W; x++) { const u = (x + 0.5) / W * w - 0.5, x0 = Math.floor(u), bx = B(u - x0); let A = 0, c = [0, 0, 0]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const k = by[j] * bx[i], al = at(x0-1+i, y0-1+j, 3) / 255 * k; A += al; for (let q = 0; q < 3; q++) c[q] += at(x0-1+i, y0-1+j, q) * al; } const o = (y * W + x) * 4; for (let q = 0; q < 3; q++) px[o+q] = A > 0.001 ? c[q] / A : 0; px[o+3] = clamp((A - 0.40) * 6 + 0.12, 0, 1) * 255; } }
+    const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    Object.defineProperty(obj, 'scanLeaf', { value: { from: a, tex }, enumerable: false, configurable: true, writable: true }); return tex;
+  }
+  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: leafTexture(obj) || scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
   const isShown = obj => obj.visible && !(STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) && !(turnShot && turnShot.only && !turnShot.only.has(obj.id));
 
   function syncGlTexture(slotIdx) {
@@ -11559,7 +11628,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
-    growHair,
+    growHair, growGrass,
     surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
@@ -11593,7 +11662,18 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
+    el('grassHeight').addEventListener('input', e => val('valGrassHeight', Math.round(e.target.value * 100) + ' cm')); el('grassAmount').addEventListener('input', e => val('valGrassAmount', Math.round(e.target.value * 100) + '%'));
+    el('btnGrowGrass').addEventListener('click', () => { const r = growGrass(STATE.selMeshId, { height: Number(el('grassHeight').value), amount: Number(el('grassAmount').value) }); if (!r) toast('Pick the ground first. Grass grows on level parts of it, around the middle of the view.', '#e9a45c'); else toast(`${r.name}: ${r.blades.toLocaleString()} blades, ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); });
     el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // Real blades on any ground part, around the middle of the view. They follow the part's bone.
+  function growGrass(id, opts) {
+    const host = STATE.objects.find(o => o.id === id); if (!host) return null; const g = getCachedGeo(host), pos = bindSpacePositions(host, g), o = opts || {}, color = o.color || '#5f8a3c';
+    const h = GDKGrass.grow({ pos, idx: g.idx, uv: g.uv, picture: host.uvDirect && host.scanRgba ? { w: host.scanW || 128, h: host.scanH || 128, rgba: host.scanRgba } : null }, { around: STATE.camTarget, ...o }); if (!h) return null;
+    snapshotUndo(); const o0 = restWorldOf(host.bone), round = v => Math.round(v * 1e4) / 1e4, pic = GDKGrass.picture(color);
+    const n = mkObj({ name: host.name + ' Grass', prim: 'custom', bone: host.bone, assetGroup: host.assetGroup, pos: [0, 0, 0], color, roughness: 0.62, metallic: 0, uvDirect: true, scanRgba: Array.from(pic.rgba), scanW: pic.w, scanH: pic.h, bakedMesh: { pos: h.pos.map((v, i) => round(v - o0[i % 3])), uv: h.uv.map(round), idx: h.idx } });
+    STATE.objects.push(n); STATE.selMeshId = n.id; syncAllUI(); return { id: n.id, name: n.name, blades: h.blades, triangles: h.idx.length / 3 };
+  }
 
   // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
   function growHair(id, opts) {

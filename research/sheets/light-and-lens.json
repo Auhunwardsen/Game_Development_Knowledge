@@ -135,7 +135,7 @@
  ],
  "unknown": [
   "Strength of a flame for its size is set by eye, not measured",
-  "Light from a flame casts no shadow in the Studio",
+  "Only the two strongest flames throw shadows in the Studio",
   "Speed on a real graphics card is not measured; only a slow software renderer was used"
  ],
  "results": {}

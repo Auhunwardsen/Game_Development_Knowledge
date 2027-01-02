@@ -112,6 +112,17 @@ console.log(JSON.stringify(out));
 """
 
 
+GRASS = r"""
+const G = require(process.argv[1] + '/surface_grass.js'), out = [], say = (name, ok) => out.push([name, !!ok]);
+const flat = { pos: [-2,1,-2, 2,1,-2, 2,1,2, -2,1,2], idx: [0,2,1, 0,3,2], uv: [0,0, 1,0, 1,1, 0,1] }, h = G.grow(flat, { height: .2 }), n = h.pos.length / 3, roots = []; for (let i = 0; i < n; i += 7) roots.push(h.pos[i*3], h.pos[i*3+1]);
+say('grass grows and is whole', h.blades > 500 && h.pos.every(Number.isFinite) && h.uv.length === n * 2 && h.idx.every(i => i < n)); say('roots stand in the ground', roots.filter((v, i) => i % 2).every(y => Math.abs(y - .994) < 1e-6)); say('blades are about as tall as asked', (t => t > 1.15 && t < 1.36)(Math.max(...h.pos.filter((v, i) => i % 3 === 1))));
+say('the same seed gives the same field', JSON.stringify(G.grow(flat, { height: .2 }).pos) === JSON.stringify(h.pos)); say('never more blades than allowed', G.grow(flat, { amount: 1, most: 300 }).blades <= 300); say('none on a wall', G.grow({ pos: [0,0,0, 0,2,0, 0,2,2], idx: [0,1,2] }, {}) === null);
+const rgba = []; for (let x = 0; x < 64; x++) rgba.push(...(x % 8 < 4 ? [150, 110, 70, 255] : [70, 120, 60, 255])); const p = G.grow({ ...flat, picture: { w: 8, h: 8, rgba } }, { height: .2 }); let path = 0, all = 0; for (let i = 0; i < p.pos.length; i += 21) { all++; if (p.pos[i] < -.1) path++; } say('a path stays nearly bare', path / all < .12);
+say('grass stays around the view', (q => { const g = G.grow({ pos: q.pos.map(v => v * 20), idx: q.idx }, { around: [0, 0, 0], reach: 5 }); return g.pos.every((v, i) => i % 3 === 1 || Math.abs(v) < 5.6); })(flat)); const pic = G.picture('#5f8a3c'); say('roots are darker than tips', pic.rgba[1] < pic.rgba[(pic.h - 1) * pic.w * 4 + 1] * .7);
+console.log(JSON.stringify(out));
+"""
+
+
 @unittest.skipUnless(NODE, "node is not available")
 class SurfaceTests(unittest.TestCase):
     def test_maps_and_strands(self):
@@ -139,6 +150,15 @@ class SurfaceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(ok)
 
+    def test_grass(self):
+        r = subprocess.run([NODE, "-e", GRASS, str(UI)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        cases = json.loads(r.stdout)
+        self.assertEqual(len(cases), 9)
+        for name, ok in cases:
+            with self.subTest(name):
+                self.assertTrue(ok)
+
     def test_light_and_lens(self):
         r = subprocess.run([NODE, "-e", LIGHT, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
@@ -152,7 +172,7 @@ class SurfaceTests(unittest.TestCase):
         page = (ROOT / "Creator_Studio.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__SURFACES__*/", page)
         self.assertNotIn("/*__LIGHT__*/", page)
-        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLightMood", "GDKLensView", "GDKLookAround"):
+        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLightMood", "GDKGrass", "GDKLensView", "GDKLookAround"):
             self.assertIn(f"const {name} =", page)
 
 

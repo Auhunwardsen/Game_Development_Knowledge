@@ -14,5 +14,5 @@
 - Two surfaces flicker where they meet.
 
 ## In the Studio
-- Real Surfaces casts sun and moon shadows; flames light but cast none. Look under Noon, Sunset and Night in Light and lens, and in its Gray view.
+- Real Surfaces casts sun and moon shadows; so do the two strongest flames. Look under Noon, Sunset and Night in Light and lens, and in its Gray view.
 - Look at 100% game size, not only zoomed in.

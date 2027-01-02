@@ -3622,6 +3622,11 @@ body.left-hidden #pipWrap { left: 16px; }
               <div class="prop-row"><span>Glow</span><input type="range" id="lensGlow" min="0" max="1" step="0.05" title="Light spills around flames and the sun"><span class="val" id="valLensGlow"></span></div>
               <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lensGray">Gray view, to judge light and dark</label>
 
+              <div class="sec-hdr"><span>Grass</span></div>
+              <button id="btnGrowGrass" class="mint" style="width:100%;margin-bottom:6px" title="Adds real blades on the selected ground, around the middle of the view">Grow grass here</button>
+              <div class="prop-row"><span>Height</span><input type="range" id="grassHeight" min="0.04" max="1" step="0.01" value="0.22"><span class="val" id="valGrassHeight">22 cm</span></div>
+              <div class="prop-row"><span>Density</span><input type="range" id="grassAmount" min="0.05" max="1" step="0.05" value="0.5"><span class="val" id="valGrassAmount">50%</span></div>
+
               <div class="sec-hdr"><span>Hair</span></div>
               <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
               <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
@@ -5951,7 +5956,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     }
     return obj.scanGlTex;
   };
-  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
+  /* Leaves and grass painted on many small cards: the tiny picture is redrawn larger with a smooth edge, so leaves are not made of blocks. HD-2D keeps its pixels. */
+  function leafTexture(obj) {
+    const w = obj.scanW || 128, h = obj.scanH || 128, a = obj.scanRgba; if (Math.max(w, h) > 128 || !obj.bakedMesh || obj.bakedMesh.idx.length < 600) return null;
+    if (obj.scanLeaf && obj.scanLeaf.from === a) return obj.scanLeaf.tex;
+    let holes = 0; for (let i = 3; i < a.length; i += 4) if (a[i] < 30) holes++; if (holes < w * h * 0.05) return null;
+    const S = 8, W = 2 ** Math.round(Math.log2(w * S)), H = 2 ** Math.round(Math.log2(h * S)), px = new Uint8Array(W * H * 4), at = (x, y, k) => x < 0 || y < 0 || x >= w || y >= h ? 0 : a[(y * w + x) * 4 + k], B = t => [(1-t)**3/6, (3*t**3-6*t*t+4)/6, (-3*t**3+3*t*t+3*t+1)/6, t**3/6];
+    for (let y = 0; y < H; y++) { const v = (y + 0.5) / H * h - 0.5, y0 = Math.floor(v), by = B(v - y0); for (let x = 0; x < W; x++) { const u = (x + 0.5) / W * w - 0.5, x0 = Math.floor(u), bx = B(u - x0); let A = 0, c = [0, 0, 0]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const k = by[j] * bx[i], al = at(x0-1+i, y0-1+j, 3) / 255 * k; A += al; for (let q = 0; q < 3; q++) c[q] += at(x0-1+i, y0-1+j, q) * al; } const o = (y * W + x) * 4; for (let q = 0; q < 3; q++) px[o+q] = A > 0.001 ? c[q] / A : 0; px[o+3] = clamp((A - 0.40) * 6 + 0.12, 0, 1) * 255; } }
+    const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    Object.defineProperty(obj, 'scanLeaf', { value: { from: a, tex }, enumerable: false, configurable: true, writable: true }); return tex;
+  }
+  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: leafTexture(obj) || scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
   const isShown = obj => obj.visible && !(STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) && !(turnShot && turnShot.only && !turnShot.only.has(obj.id));
 
   function syncGlTexture(slotIdx) {
@@ -11528,7 +11543,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
-    growHair,
+    growHair, growGrass,
     surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
@@ -11562,7 +11577,18 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
+    el('grassHeight').addEventListener('input', e => val('valGrassHeight', Math.round(e.target.value * 100) + ' cm')); el('grassAmount').addEventListener('input', e => val('valGrassAmount', Math.round(e.target.value * 100) + '%'));
+    el('btnGrowGrass').addEventListener('click', () => { const r = growGrass(STATE.selMeshId, { height: Number(el('grassHeight').value), amount: Number(el('grassAmount').value) }); if (!r) toast('Pick the ground first. Grass grows on level parts of it, around the middle of the view.', '#e9a45c'); else toast(`${r.name}: ${r.blades.toLocaleString()} blades, ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); });
     el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // Real blades on any ground part, around the middle of the view. They follow the part's bone.
+  function growGrass(id, opts) {
+    const host = STATE.objects.find(o => o.id === id); if (!host) return null; const g = getCachedGeo(host), pos = bindSpacePositions(host, g), o = opts || {}, color = o.color || '#5f8a3c';
+    const h = GDKGrass.grow({ pos, idx: g.idx, uv: g.uv, picture: host.uvDirect && host.scanRgba ? { w: host.scanW || 128, h: host.scanH || 128, rgba: host.scanRgba } : null }, { around: STATE.camTarget, ...o }); if (!h) return null;
+    snapshotUndo(); const o0 = restWorldOf(host.bone), round = v => Math.round(v * 1e4) / 1e4, pic = GDKGrass.picture(color);
+    const n = mkObj({ name: host.name + ' Grass', prim: 'custom', bone: host.bone, assetGroup: host.assetGroup, pos: [0, 0, 0], color, roughness: 0.62, metallic: 0, uvDirect: true, scanRgba: Array.from(pic.rgba), scanW: pic.w, scanH: pic.h, bakedMesh: { pos: h.pos.map((v, i) => round(v - o0[i % 3])), uv: h.uv.map(round), idx: h.idx } });
+    STATE.objects.push(n); STATE.selMeshId = n.id; syncAllUI(); return { id: n.id, name: n.name, blades: h.blades, triangles: h.idx.length / 3 };
+  }
 
   // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
   function growHair(id, opts) {
@@ -11752,7 +11778,7 @@ def build_creator_html(
         .replace('__STUDIO_TITLE__', page_title)
         .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
         .replace('/*__LIGHT__*/', (Path(__file__).resolve().parent / 'studio_ui/light_mood.js').read_text(encoding='utf-8'))
-        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js', 'lens_view.js')))
+        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_grass.js', 'surface_view.js', 'lens_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)
