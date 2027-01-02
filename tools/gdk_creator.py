@@ -2940,6 +2940,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <button class="anim-gen-btn" data-anim="walk" title="Four legs get a walk worked out from their own length. Two legs get a human stride.">Walk</button>
               <button class="anim-gen-btn" data-anim="trot" title="Four legs: opposite feet land together.">Trot</button>
               <button class="anim-gen-btn" data-anim="run" title="Four legs: a wolf's gallop, with the back folding and opening.">Run</button>
+              <button class="anim-gen-btn" data-anim="runturn" title="Two legs: run, brake over three steps, turn half around and run back. Turns to the left; hold Shift for the right.">Run, Brake, Turn</button>
               <button class="anim-gen-btn" data-anim="slash">Cleaver Slash</button>
               <button class="anim-gen-btn" data-anim="thrust">Pike Lunge</button>
               <button class="anim-gen-btn" data-anim="cast">Bell Cast</button>
@@ -3007,6 +3008,7 @@ body.left-hidden #pipWrap { left: 16px; }
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkArc"> Weapon Motion Arc</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="One dot per frame. Dots far apart are fast, dots close together are slow."><input type="checkbox" id="chkTrail"> Trail of Selected Bone</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="Green: stands. Red: would fall."><input type="checkbox" id="chkBalance"> Balance Point</label>
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer" title="Hip speed, knee bend and feet on the ground over the whole clip. A real stop drains speed over several steps."><input type="checkbox" id="chkCurves"> Speed and Knee Curves</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkHitbox" checked> Active Hitbox Volume</label>
                 <label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="chkConflicts" checked> Highlight Mesh Conflicts</label>
               </div>
@@ -5439,7 +5441,21 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return r;
   }
 
-  function generateMotionClip(kind, appendChain) {
+  // Two legs: run, brake, turn, run back (maths in tools/studio_ui/run_turn.js). The steps stay in the clip.
+  function runAndTurn(opts) {
+    const was = STATE.fps, base = STATE.gaitFps && STATE.gaitFps[1] === was ? STATE.gaitFps[0] : was; STATE.fps = Math.max(60, base); STATE.gaitFps = [base, STATE.fps];
+    const r = GDKRunTurn.go(feelScene(), opts || {}); if (!r) { STATE.fps = was; return null; }
+    STATE.gait = 'runturn'; STATE.keyframes = r.keyframes; STATE.totalFrames = r.totalFrames; STATE.interp = 'spline'; STATE.ikFootL = STATE.ikFootR = false;
+    STATE.phases = r.phases.map(([name, start, end], i) => ({ name: `${i + 1}. ${name}`, start, end, col: PHASE_PALETTE[i] }));
+    STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: false, inPlace: false, groundSpeed: 0, strength: STATE.events.strength };
+    STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 })); STATE.vfxEmitters = [];
+    for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
+    const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Runs in at ${r.speed.toFixed(1)} m/s, turns ${r.travel.toFixed(1)} m ahead at F${r.turnFrame} and runs back. The movement is in the clip: use it as root motion. ${r.notes.join(' ')}`;
+    return r;
+  }
+
+  function generateMotionClip(kind, appendChain, mirrored) {
+    if (kind === 'runturn') { if (appendChain || !runAndTurn({ speed: 4.5 * (Number(document.getElementById('walkPace').value) || 1), side: mirrored ? 'right' : 'left' })) toast('Run, Brake, Turn needs two legs, and a clip of its own.'); return; }
     if (/^(walk|trot|run)$/.test(kind) && !appendChain && goOnFours(kind, Number(document.getElementById('walkPace').value) || 1)) return;
     if (/^(trot|run)$/.test(kind)) { toast('Trot and Run need four legs, and a clip of their own.'); return; }
     const subKf = buildClipKeyframesForBones(STATE.bones, kind, '');
@@ -6040,7 +6056,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function paintWeights(obj, v) { const k = obj.skin.bones.indexOf(STATE.selBoneId), J = obj.skin.j, W = obj.skin.w; for (let i = 0; i < v.length / 8; i++) { let w = 0; for (let q = i * 4; q < i * 4 + 4; q++) if (J[q] === k) w += W[q]; v[i*8+6] = w; v[i*8+7] = 0; } }
 
   // Trail of the selected bone and the balance point. Worked out once per change, not on every drawn frame.
-  let trailCache = { key: '', pts: [] }, balanceCache = { key: '', list: [] };
+  let curveCache = { key: '', value: null }, trailCache = { key: '', pts: [] }, balanceCache = { key: '', list: [] };
   function drawMotionGuides(boneW, cam, W, H) {
     const line = (a, b, col, w) => { if (!a || !b) return; ovCtx.strokeStyle = col; ovCtx.lineWidth = w; ovCtx.beginPath(); ovCtx.moveTo(a[0], a[1]); ovCtx.lineTo(b[0], b[1]); ovCtx.stroke(); }, at = p => projectToScreen(p, cam.vp, W, H);
     if (document.getElementById('chkTrail').checked) {
@@ -6050,13 +6066,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       for (let i = 1; i < P.length; i++) { const a = at(P[i-1]), b = at(P[i]), h = Math.round(200 - 190 * step[i] / top), col = `hsl(${h},85%,62%)`; line(a, b, col, 1.4); if (b) { ovCtx.fillStyle = i === now ? '#fff' : col; ovCtx.beginPath(); ovCtx.arc(b[0], b[1], i === now ? 5 : STATE.keyframes[i]?.[STATE.selBoneId] ? 3.6 : 2, 0, 7); ovCtx.fill(); } }
       ovCtx.fillStyle = '#dbe6ff'; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${STATE.selBoneId}: ${((step[now] || 0) * STATE.fps).toFixed(1)} m/s now, ${(top * STATE.fps).toFixed(1)} at the fastest (red)`, 330, H - 58);
     }
+    if (document.getElementById('chkCurves').checked) {
+      const key = [STATE.totalFrames, STATE.fps, STATE.interp, JSON.stringify(STATE.events), trailRev].join('|'); if (curveCache.key !== key) curveCache = { key, value: GDKMotionCurves.curves(feelScene()) };
+      if (curveCache.value) { const w = Math.min(560, W - 40); GDKMotionCurves.draw(ovCtx, curveCache.value, STATE.curFrame, (W - w) / 2, H - 230, w, 130); }
+    }
     if (document.getElementById('chkBalance').checked) {
-      const f = Math.round(STATE.curFrame), key = f + '|' + trailRev + STATE.objects.length; if (balanceCache.key !== key) { const ps = sceneParts(), ys = Object.values(restWorld()).map(m => m[13]), unit = Math.max(0.02, Math.max(...ys) - Math.min(0, ...ys)), w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)); balanceCache = { key, list: [...new Set(ps.map(p => p.group))].map(g => { const s = GDKRealWorld.stance(ps.filter(p => p.group === g), w, unit); return { ...s, out: GDKRealWorld.outside(s.feet, s.com[0], s.com[2]), unit }; }) }; }
+      const f = Math.round(STATE.curFrame), key = f + '|' + trailRev + STATE.objects.length; if (balanceCache.key !== key) { const ps = sceneParts(), ys = Object.values(restWorld()).map(m => m[13]), unit = Math.max(0.02, Math.max(...ys) - Math.min(0, ...ys)), w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)); balanceCache = { key, list: [...new Set(ps.map(p => p.group))].map(g => { const s = GDKRealWorld.stance(GDKRealWorld.mine(ps, g), w, unit, GDKRealWorld.supports(ps, g)(w)); return { ...s, out: GDKRealWorld.outside(s.feet, s.com[0], s.com[2]), unit }; }) }; }
       for (const s of balanceCache.list) { const c = at(s.com), g = at([s.com[0], 0, s.com[2]]), ok = s.out < s.unit * 0.02, col = ok ? '#5fe3b5' : '#ff5c77'; line(c, g, col, 1.5); for (const [q, r] of [[c, 6], [g, 4]]) if (q) { ovCtx.fillStyle = col; ovCtx.beginPath(); ovCtx.arc(q[0], q[1], r, 0, 7); ovCtx.fill(); }
         for (const p of s.feet) { const q = at([p[0], 0, p[1]]); if (q) { ovCtx.fillStyle = '#ffc76b99'; ovCtx.fillRect(q[0] - 1, q[1] - 1, 2, 2); } } if (c) { ovCtx.fillStyle = col; ovCtx.font = '11px sans-serif'; ovCtx.fillText(`${s.mass.toFixed(0)} kg, ${ok ? 'over its feet' : s.feet.length ? (s.out * 100).toFixed(0) + ' cm outside its feet' : 'off the ground'}`, c[0] + 10, c[1]); } }
     }
   }
-  let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
+  let trailRev = 0; setInterval(() => { if (!STATE.playing && (document.getElementById('chkTrail').checked || document.getElementById('chkCurves').checked || document.getElementById('chkBalance').checked)) trailRev++; }, 400);
 
   // --- Part colors and the turnaround sheet (color choice in tools/studio_ui/turnaround.js) ---
   let partColorCache = { key: '', value: null }, turnShot = null; // turnShot: {size, only} while a sheet is being taken
@@ -9007,10 +9027,10 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   document.getElementById('walkPace').addEventListener('input', e => { document.getElementById('valWalkPace').textContent = Math.round(e.target.value * 100) + '%'; });
   document.getElementById('walkPace').addEventListener('change', () => { if (STATE.events.inPlace && STATE.events.groundSpeed) document.querySelector(`.anim-gen-btn[data-anim=${STATE.gait || 'walk'}]`).click(); });
   document.querySelectorAll('.anim-gen-btn').forEach(b => {
-    b.addEventListener('click', () => {
+    b.addEventListener('click', e => {
       snapshotUndo();
       const chainOn = document.getElementById('chkAppendStep') && document.getElementById('chkAppendStep').checked && b.dataset.anim !== 'combo5';
-      generateMotionClip(b.dataset.anim, chainOn);
+      generateMotionClip(b.dataset.anim, chainOn, e.shiftKey);
       STATE.curFrame = 0;
       STATE.playing = true;
       document.getElementById('btnPlayAnim').textContent = 'Pause';
@@ -11376,7 +11396,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, strands: !!o.strands, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, strands: !!o.strands, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, lead: skinned ? i => { let q = i * 4; for (let k = i * 4 + 1; k < i * 4 + 4; k++) if (o.skin.w[k] > o.skin.w[q]) q = k; return o.skin.bones[o.skin.j[q]]; } : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11398,6 +11418,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     signature: () => sceneSignature(),
     legs: () => GDKLegPlant.legs(feelScene()),
     gait: (gait, pace) => { snapshotUndo(); const r = goOnFours(gait, pace); syncAllUI(); return r; },
+    runTurn: opts => { snapshotUndo(); const r = runAndTurn(opts); syncAllUI(); return r; },
+    curves: () => GDKMotionCurves.curves(feelScene()),
     plant: () => plantFeet(),
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
@@ -11654,7 +11676,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
         .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )

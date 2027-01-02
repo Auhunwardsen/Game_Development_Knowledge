@@ -1,0 +1,109 @@
+{
+ "item": "run, brake and turn",
+ "words": [
+  "run",
+  "sprint",
+  "turn",
+  "brake",
+  "stop",
+  "pivot",
+  "locomotion",
+  "cut"
+ ],
+ "request": "A two-legged run that brakes and turns",
+ "moves": true,
+ "sources": [
+  {
+   "id": "film",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=kzNP0NZIiuk",
+   "took": "One athlete from the side: jog, half turn, run back. 24 frames of 2.3 to 5.3 s and 24 of the slow repeat, 14.2 to 20.6 s"
+  },
+  {
+   "id": "speed",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7595692",
+   "took": "Steps per second and time on the ground against speed, 3 to 10 m/s"
+  },
+  {
+   "id": "braking",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9474351/table/Tab2",
+   "took": "Review of half-turn tests: braking, contact times, speed lost per step"
+  },
+  {
+   "id": "ajian",
+   "kind": [
+    "made"
+   ],
+   "where": "https://github.com/Ajian-Motion/ajian-motion",
+   "took": "An open motion tool that shows hip speed and knee angle beside the clip"
+  },
+  {
+   "id": "blending",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://www.gamedeveloper.com/programming/common-mistakes-in-game-animation",
+   "took": "How stops and half turns go wrong in shipped games"
+  }
+ ],
+ "facts": [
+  {
+   "about": "steps",
+   "fact": "Steps per second are 0.31 v + 1.58 and a foot is down about 0.78 v^-0.89 s: at 4.5 m/s three steps a second, 0.2 s down, then a short flight",
+   "check": "Count foot-down frames in Speed and Knee Curves: about 0.2 s each with a gap between them",
+   "source": "speed"
+  },
+  {
+   "about": "braking",
+   "fact": "Speed drains over several steps, hardest near 10 m/s2, and the last foot but one stands 0.35 to 0.44 s",
+   "check": "The blue curve falls over at least three foot bars and never faster than about 12 m/s2",
+   "source": "braking"
+  },
+  {
+   "about": "feet",
+   "fact": "The last foot but one lands under the body and stays; the outer foot reaches past it; the outer foot leaves first and takes the first step back",
+   "check": "Both bars overlap at the turn, and the outer bar ends first",
+   "source": "film"
+  },
+  {
+   "about": "body",
+   "fact": "Hips already face sideways when the outer foot lands, sink clearly, and the trunk leans toward the new direction; the head looks back before the hips arrive",
+   "check": "Side view at the lowest frame: knees well bent, trunk leaning away from the outer foot, face ahead of the hips",
+   "source": "film"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "The feet skate while the body swings round",
+   "cause": "The turn is added to the root, not stepped",
+   "check": "The full scene check reports no foot_slides",
+   "source": "blending"
+  },
+  {
+   "looks_like": "The stop is a cut: full speed, then nothing",
+   "cause": "The stop clip is shorter than the blend, so speed reads as zero",
+   "check": "No sudden drop in the blue curve",
+   "source": "blending"
+  },
+  {
+   "looks_like": "The foot jumps the last centimetres as it lands",
+   "cause": "The leg cannot reach the planned step, so the foot snaps there on contact",
+   "check": "The lowest foot point moves under 2 cm on the landing frame",
+   "source": "film"
+  }
+ ],
+ "unknown": [
+  "The film shows a jog, slower than 4.5 m/s, so hip drop and arm swing at a full run are judged by eye",
+  "The test reviews measure athletes, not a person in armor or with a weapon"
+ ],
+ "results": {}
+}
