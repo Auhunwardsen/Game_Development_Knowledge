@@ -3602,6 +3602,15 @@ body.left-hidden #pipWrap { left: 16px; }
               <div class="prop-row"><span>Messy</span><input type="range" id="hairMessy" min="0" max="1" step="0.05" value="0.3"><span class="val" id="valHairMessy">0.30</span></div>
               <div class="prop-row"><span>Covers</span><input type="range" id="hairCover" min="0.1" max="1" step="0.02" value="0.62" title="How far down from the top of the part it grows"><span class="val" id="valHairCover">62%</span></div>
 
+              <div class="sec-hdr"><span>Clothes</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:6px"><select id="wearKind" style="flex:1" title="What to cut. It goes over everything the figure already wears"></select><button id="btnWear" class="mint" title="Measures the figure on the stage, cuts this garment to fit it and hides the skin underneath">Put it on</button></div>
+              <div class="prop-row"><span>Fit</span><input type="range" id="wearFit" min="0.004" max="0.05" step="0.001" value="0.016" title="Air between cloth and body"><span class="val" id="valWearFit">1.6 cm</span></div>
+              <div class="prop-row"><span>Length</span><input type="range" id="wearLength" min="0.02" max="0.98" step="0.01" value="0.24" title="From the waist to the ankle"><span class="val" id="valWearLength">24%</span></div>
+              <div class="prop-row"><span>Sleeve</span><input type="range" id="wearSleeve" min="0" max="0.98" step="0.02" value="0.34" title="0 is no sleeve, 98% reaches the wrist"><span class="val" id="valWearSleeve">34%</span></div>
+              <div class="prop-row"><span>Neckline</span><input type="range" id="wearNeck" min="0.006" max="0.08" step="0.002" value="0.014" title="How far the opening stands off the neck"><span class="val" id="valWearNeck">1.4 cm</span></div>
+              <div class="prop-row"><span>Flare</span><input type="range" id="wearFlare" min="0" max="2" step="0.1" value="1.2" title="Skirts only: how wide the hem is"><span class="val" id="valWearFlare">1.2</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:6px"><button id="btnWearOff" style="flex:1" title="Takes off the picked garment and brings the skin back">Take it off</button><button id="btnWearSwing" style="flex:1" title="Skirts: let the cloth fall and swing again after you changed the motion">Swing again</button></div>
+
               <div class="sec-hdr"><span>Project Style Palette</span></div>
               <div class="swatch-grid" id="styleSwatches"></div>
             </div>
@@ -7288,7 +7297,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           if (w[2]<mn[2]) mn[2]=w[2]; if (w[2]>mx[2]) mx[2]=w[2];
         }
         const grp = o.assetGroup || 'actor_1';
-        partsW.push({ o, grp, pts, mn, mx, m, lo, hi });
+        partsW.push({ o, grp, pts, mn, mx, m, lo, hi, soft: isSkinned(o, g) });
         if (!grpBounds[grp]) grpBounds[grp] = [mn.slice(), mx.slice()];
         else {
           for (let k = 0; k < 3; k++) {
@@ -7327,6 +7336,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             STATE.conflictIds.add(A.o.id); STATE.conflictIds.add(B.o.id);
             continue;
           }
+          if (A.soft || B.soft) continue; // a part that bends is not where its box is; the full check measures its real surface
           if (boneHops(A.o.bone, B.o.bone) <= 2) continue;
           const ox = Math.min(A.mx[0], B.mx[0]) - Math.max(A.mn[0], B.mn[0]);
           const oy = Math.min(A.mx[1], B.mx[1]) - Math.max(A.mn[1], B.mn[1]);
@@ -11433,6 +11443,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     template: kind => loadTemplate(kind),
     clipPreset: kind => generateMotionClip(kind),
     load: d => { applyCreatorProject(d); syncAllUI(); },
+    project: () => buildCreatorProjectJson(),
     sfx: () => synthesizeSfxSamples(48000),
     cueSamples: cue => cueSamples(cue, 48000),
     setTiming(t) { snapshotUndo(); if (t.fps) STATE.fps = t.fps; for (const k of ['hitStart', 'hitEnd', 'sfxFrame']) if (Number.isFinite(t[k])) STATE.events[k] = t[k]; document.getElementById('fpsSelect').value = String(STATE.fps); syncAllUI(); },
@@ -11461,7 +11472,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
-    growHair,
+    growHair, wear: wearGarment, takeOff: removeGarment, swing: () => swingGarments(false),
     surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
     surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
@@ -11489,6 +11500,46 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
     el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // Clothes cut to the figure on the stage (maths in tools/studio_ui/wardrobe.js).
+  { const el = id => document.getElementById(id), ks = el('wearKind'), F = { wearFit: ['fit', v => (v * 100).toFixed(1) + ' cm'], wearLength: ['length', v => Math.round(v * 100) + '%'], wearSleeve: ['sleeve', v => Math.round(v * 100) + '%'], wearNeck: ['neck', v => (v * 100).toFixed(1) + ' cm'], wearFlare: ['flare', v => v.toFixed(1)] };
+    const say = () => { for (const [id, [, t]] of Object.entries(F)) el('val' + id[0].toUpperCase() + id.slice(1)).textContent = t(Number(el(id).value)); }, pick = () => { const k = GDKWardrobe.KINDS[ks.value], part = k.part; for (const [id, [f]] of Object.entries(F)) { el(id).value = k[f] ?? 0; el(id).disabled = f === 'flare' ? part === 'top' || part === 'legs' : f === 'sleeve' || f === 'neck' ? part === 'legs' || part === 'skirt' : false; } say(); };
+    for (const [k, v] of Object.entries(GDKWardrobe.KINDS)) ks.add(new Option(v.label, k)); ks.addEventListener('change', pick); for (const id of Object.keys(F)) el(id).addEventListener('input', say); pick();
+    el('btnWear').addEventListener('click', () => { const o = { kind: ks.value }; for (const [id, [f]] of Object.entries(F)) if (!el(id).disabled) o[f] = Number(el(id).value); const r = wearGarment(o); if (r.error) toast(r.error, '#e9a45c'); else toast(`${r.name} on. ${r.notes.join(' ') || 'Undo takes it back.'}`); });
+    el('btnWearOff').addEventListener('click', () => { const r = removeGarment(STATE.selMeshId); toast(r ? `${r} is off.` : 'Pick a garment first.', r ? undefined : '#e9a45c'); });
+    el('btnWearSwing').addEventListener('click', () => { const n = swingGarments(true); toast(n ? `${n} skirt(s) swing with the new motion.` : 'There is no skirt on the stage.', n ? undefined : '#e9a45c'); }); }
+
+  const figureParts = (group, skip) => STATE.objects.filter(o => o.assetGroup === group && !o.strands && !o.free && (o.visible !== false || STATE.objects.some(x => x.garment && x.garment.hid.some(h => h.all && h.id === o.id))) && o.id !== skip && !/(^|_)(weapon|offhand|bow|sword|shield|staff|arrow|prop)(_|\d|$)/i.test(o.bone || '')).map(o => {
+    const g = getCachedGeo(o), pos = bindSpacePositions(o, g), n = pos.length / 3, soft = isSkinned(o, g); const idx = o.bakedMesh ? o.bakedMesh.idx : g.idx, hid = STATE.objects.flatMap(x => x.garment ? x.garment.hid.filter(h => h.id === o.id).flatMap(h => h.idx) : []);
+    return { o, pos, idx, full: hid.length ? Array.from(idx).concat(hid) : idx, bones: soft ? o.skin.bones : [o.bone], j: soft ? o.skin.j : new Uint8Array(n * 4), w: soft ? o.skin.w : Float32Array.from({ length: n * 4 }, (_, i) => i % 4 ? 0 : 1) }; });
+  // Scarves, tassets, capes and tails hang off the body; cloth is cut to the body itself, so they are left out and named.
+  function bodyOnly(parts) { const id = GDKWardrobe.joints(STATE.bones, restWorld()).id, up = b => { const L = []; for (let x = STATE.bones.find(y => y.id === b); x; x = STATE.bones.find(y => y.id === x.parent)) L.push(x.id); return L; };
+    const ends = [id.head, id.L.hand, id.R.hand, id.L.foot, id.R.foot].filter(Boolean), limb = new Set(ends.flatMap(up)), ok = new Map(), is = b => { if (!ok.has(b)) { const u = up(b); ok.set(b, limb.has(b) || ends.some(e => u.includes(e)) || (/twist|roll|breast|belly|glute|muscle/i.test(b))); } return ok.get(b); };
+    const loose = []; return { parts: parts.filter(p => { if (p.o.garment || p.bones.some(is)) return true; loose.push(p.o.name); return false; }), loose }; }
+  const round5 = v => Math.round(v * 1e5) / 1e5;
+  function wearGarment(opts) {
+    const sel = STATE.objects.find(o => o.id === STATE.selMeshId), group = opts.group || (sel && sel.assetGroup) || (STATE.objects[0] || {}).assetGroup, rest = restWorld(), { parts, loose } = bodyOnly(figureParts(group));
+    let k = 1; while (STATE.bones.some(b => b.id === `cloth${k}_0_0`)) k++; const made = GDKWardrobe.make({ parts, bones: STATE.bones, rest }, { ...opts, prefix: 'cloth' + k }); if (made.error) return made; if (loose.length) made.notes.push(`Left out because they hang loose: ${loose.slice(0, 4).join(', ')}${loose.length > 4 ? ' and ' + (loose.length - 4) + ' more' : ''}. Hide them if they show through.`);
+    snapshotUndo(); const J = made.joints, root = J.id.pelvis, o0 = restWorldOf(root);
+    if (made.strips) { const s = made.strips, r0 = restWorldOf(s.root); for (let i = 0; i < s.N; i++) for (let j = 0; j < s.M; j++) { const p = s.rest[i][j], a = j ? s.rest[i][j-1] : r0; STATE.bones.push({ id: `${s.prefix}_${i}_${j}`, parent: j ? `${s.prefix}_${i}_${j-1}` : s.root, rest: p.map((v, c) => round5(v - a[c])), len: round5(Math.hypot(...s.rest[i][j+1].map((v, c) => v - p[c]))) }); } }
+    const o = mkObj({ name: opts.name || made.label, prim: 'custom', bone: root, assetGroup: group, pos: [0, 0, 0], color: opts.color || made.color, roughness: made.material === 'leather' ? 0.6 : 0.85, metallic: 0, material: made.material, solid: 0.5, bakedMesh: { pos: made.mesh.pos.map((v, i) => round5(v - o0[i % 3])), uv: new Array(made.mesh.pos.length / 3 * 2).fill(0), idx: made.mesh.idx }, skin: made.skin });
+    o.garment = { kind: opts.kind, strips: made.strips && { ...made.strips, rest: made.strips.rest.map(c => c.map(p => p.map(round5))) }, hid: [] };
+    // The hidden triangles stay with the garment, so taking it off brings the skin back.
+    parts.forEach((p, i) => { const h = made.hide[i]; if (!h.gone) return; if (!h.idx.length) { o.garment.hid.push({ id: p.o.id, all: true, idx: [] }); p.o.visible = false; return; } if (!p.o.bakedMesh) return; const keep = new Set(); for (let t = 0; t < h.idx.length; t += 3) keep.add(h.idx[t] + ',' + h.idx[t+1] + ',' + h.idx[t+2]); const gone = []; for (let t = 0; t < p.idx.length; t += 3) if (!keep.has(p.idx[t] + ',' + p.idx[t+1] + ',' + p.idx[t+2])) gone.push(p.idx[t], p.idx[t+1], p.idx[t+2]); o.garment.hid.push({ id: p.o.id, idx: gone }); p.o.bakedMesh = { ...p.o.bakedMesh, idx: h.idx }; markGeoDirty(p.o.id); });
+    STATE.objects.push(o); STATE.selMeshId = o.id; if (made.strips) swingOne(o); syncAllUI(); return { id: o.id, name: o.name, triangles: made.mesh.idx.length / 3, notes: made.notes };
+  }
+  function swingOne(o) { // the cloth is worked out over the whole clip and kept as keys
+    const s = o.garment.strips, rest = restWorld(), body = { parts: bodyOnly(figureParts(o.assetGroup, o.id)).parts.map(p => ({ ...p, o: null })), bones: STATE.bones, rest }, J = GDKWardrobe.joints(STATE.bones, rest), own = id => id.startsWith(s.prefix + '_');
+    for (const f in STATE.keyframes) for (const id in STATE.keyframes[f]) if (own(id)) delete STATE.keyframes[f][id]; const W = []; for (let f = 0; f <= STATE.totalFrames; f++) W.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f)));
+    const R = f => { const m = W[f][s.root]; return [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]]; }, pts = GDKWardrobe.drape(s, body, J, f => W[f], STATE.totalFrames, STATE.fps, o.material), T = GDKWardrobe.turns(s, pts, R), last = {};
+    for (let f = 0; f < T.length; f++) { const K = STATE.keyframes[f] = STATE.keyframes[f] || {}; for (let i = 0; i < s.N; i++) for (let j = 0; j < s.M; j++) { const id = `${s.prefix}_${i}_${j}`, e = GDKMotionFeel.euler(T[f][i][j], last[id]); last[id] = e; K[id] = { rx: round5(e[0]), ry: round5(e[1]), rz: round5(e[2]) }; } }
+  }
+  function swingGarments(undo) { const L = STATE.objects.filter(o => o.garment && o.garment.strips); if (L.length && undo) snapshotUndo(); L.forEach(swingOne); if (L.length) syncAllUI(); return L.length; }
+  function removeGarment(id) {
+    const o = STATE.objects.find(x => x.id === id); if (!o || !o.garment) return null; snapshotUndo(); for (const h of o.garment.hid) { const b = STATE.objects.find(x => x.id === h.id); if (b && h.all) b.visible = true; else if (b && b.bakedMesh) { b.bakedMesh = { ...b.bakedMesh, idx: b.bakedMesh.idx.concat(h.idx) }; markGeoDirty(b.id); } }
+    const s = o.garment.strips; if (s) { const own = b => b.startsWith(s.prefix + '_'); STATE.bones = STATE.bones.filter(b => !own(b.id)); for (const f in STATE.keyframes) for (const k in STATE.keyframes[f]) if (own(k)) delete STATE.keyframes[f][k]; }
+    STATE.objects = STATE.objects.filter(x => x !== o); STATE.selMeshId = null; syncAllUI(); return o.name;
+  }
 
   // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
   function growHair(id, opts) {
@@ -11677,7 +11728,7 @@ def build_creator_html(
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
         .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
-        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
+        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js', 'wardrobe.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)
