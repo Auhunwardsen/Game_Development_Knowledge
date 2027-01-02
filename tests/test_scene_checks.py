@@ -145,6 +145,42 @@ class Shape(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(said, ["skin_lump"] if name.startswith(("mid", "on")) else [])
 
+GROUND = r"""
+const ui = process.argv[1] + '/', R = require(ui + 'real_world.js'), V = require(ui + 'motion_curves.js'), out = {}, T = (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+const box = (w, h, d, x = 0, y = 0, z = 0) => { const p = []; for (const c of [-.5, .5]) for (const b of [-.5, .5]) for (const a of [-.5, .5]) p.push(a*w + x, b*h + y, c*d + z); return { pos: Float32Array.from(p), idx: [0,2,1, 1,2,3, 4,5,6, 5,7,6, 0,1,4, 1,5,4, 2,6,3, 3,6,7, 0,4,2, 2,4,6, 1,3,5, 3,7,5] }; };
+// A torso and one foot that move as told. skin: both are one bending surface. things: what stands around.
+function go(k, hips, foot, { skin = false, things = [] } = {}) { const F = 60, S = v => T(...v.map(x => x * k)), world = f => ({ hips: S(hips(f)), foot_L: S(foot(f)) }), bones = [{ id: 'hips' }, { id: 'foot_L' }], said = [];
+  const mk = (id, bone, b) => { const p = { id, name: id, bone, group: 'body', material: 'flesh', solid: 1, ...b }; p.pos = p.pos.map(v => v * k); if (skin) { p.skinned = true; p.lead = () => bone; p.worldPos = w => p.pos.map((v, i) => v + w[bone][12 + i % 3]); } return p; };
+  const parts = [mk('torso', 'hips', box(.3, .5, .2)), mk('foot', 'foot_L', box(.3, .1, .3)), ...things.map(([id, b]) => ({ id, name: id, bone: '', group: id, material: 'wood', solid: 1, ...b, pos: b.pos.map(v => v * k) }))];
+  const sc = { fps: 30, totalFrames: F, bones, events: {}, keyframes: {}, audioCues: [], vfx: [], pinned: [], world, rest: () => world(0), parts }; R.check(sc, Array.from({ length: F + 1 }, (_, f) => world(f)), (t, code, text) => { if (/foot_slides|hangs_in_air|off_balance/.test(code)) said.push(code + (/hovers/.test(text) ? ' hovers' : '')); }, 1.7 * k); return said; }
+const up = (a, b) => f => [0, a + b * Math.min(1, f / 10), 0], back = y => f => [-.5 * Math.min(1, f / 20), y, 0], still = f => [0, .05, 0], chair = ['chair', box(.5, .3, .5, -.5, .2, 0)], far = ['chair', box(.5, .3, .5, -.5, .2, 3)], step = ['step', box(4, .4, 2, 0, .2, 0)];
+for (const k of [0.1, 1, 20]) { const put = (n, v) => out[n + ' x' + k] = v;
+  for (const skin of [false, true]) { put('skates ' + skin, go(k, f => [f * .01, 1, 0], f => [f * .01, .05, 0], { skin })); put('stands ' + skin, go(k, f => [0, 1, 0], still, { skin })); put('sits ' + skin, go(k, back(.6), still, { skin, things: [chair] })); }
+  put('sits on air', go(k, back(.6), still)); put('chair moved away', go(k, back(.6), still, { things: [far] })); put('hovers over chair', go(k, back(.66), still, { things: [chair] }));
+  put('steps up on a step', go(k, up(1, .4), up(.05, .4), { things: [step] })); put('steps up on nothing', go(k, up(1, .4), up(.05, .4))); put('skates on a step', go(k, f => [f * .01, 1.4, 0], f => [f * .01, .45, 0], { things: [step] })); }
+// Curves: hips that brake from 4 to 0 m/s in a second, a knee held at a right angle, and a clip on the spot.
+const bones = [['pelvis', null], ['thigh_L', 'pelvis'], ['shin_L', 'thigh_L'], ['foot_L', 'shin_L']].map(([id, parent]) => ({ id, parent })), run = (z, events) => V.curves({ fps: 60, totalFrames: 60, bones, events, rest: () => w(0, 0), world: f => w(z(f / 60), f) }), w = z => ({ pelvis: T(0, 1, z), thigh_L: T(0, 1, z), shin_L: T(0, .5, z), foot_L: T(0, .5, z - .5) });
+const stop = run(t => 4 * t - 2 * t * t, {}), spot = run(() => 0, { inPlace: true, groundSpeed: 3 }); out.curves = [stop.speed[30], stop.brake, stop.knees[0].bend[10], spot.speed[20]].map(v => Math.round(v * 10) / 10);
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class Ground(unittest.TestCase):
+    """Floors, steps and seats hold a body up; a skin that skates is seen; the speed curve reads true."""
+    WANT = {"skates": ["foot_slides"], "stands": [], "sits": [], "sits on air": ["off_balance"], "chair moved away": ["off_balance"],
+            "hovers over chair": ["off_balance hovers"], "steps up on a step": [], "steps up on nothing": ["hangs_in_air"], "skates on a step": ["foot_slides"]}
+
+    def test_support_sliding_and_curves_at_any_size(self):
+        run = subprocess.run([NODE, "-e", GROUND, str(ROOT / "tools/studio_ui")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(run.returncode, 0, run.stderr[-800:])
+        got = json.loads(run.stdout)
+        self.assertEqual(got.pop("curves"), [2, -4, 90, 3])
+        for name, said in got.items():
+            with self.subTest(name):
+                self.assertEqual(said, self.WANT[re.sub(r"( true| false)? x[\d.]+$", "", name)])
+
+
 
 if __name__ == "__main__":
     unittest.main()
