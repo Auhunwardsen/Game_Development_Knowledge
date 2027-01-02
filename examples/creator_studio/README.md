@@ -21,3 +21,16 @@ Rough pieces built from the skill cards: 1 hammer blow, 2 swinging bell, 3 giant
 Run inside `card_tests/`: `node t2_bell.js` writes `t2.json`. Piece 4 takes about three minutes, the others less than one. `node run.js t2.json SHOTS 960x720 film2.json check` takes pictures and runs the Studio check. `bash film.sh t2.json film2.json t2.mp4` makes a video. Piece 7 exports the hammer scene, after `run.js` has run once: `node t7.js t1.json`.
 
 Open: lumpy glove wrists, inward faces on the right glove and on many stages of the wolf change, and a shirt that cuts 3 cm into the trousers.
+
+## variations
+Thirteen moving mock-ups on one shared body: T-shirt, sweatshirt, dress and plate armor; a two-handed sword, a sword with round shield and Tidebreaker, a war pick made from a ship's anchor; heavy, strong, lean and old men; a walking grizzly; a small car on four springs. Each scene carries a `mechanics` list for [the mechanics check](../../tools/check_mechanics.js).
+
+Before the first run:
+1. Recorded motion: put these clips of the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) (free for all uses) in `mocap/` or in the folder named by `MOCAP`: 02_07, 02_09, 05_02, 07_12, 09_01, 17_05, 17_08, 20_06. BVH copies: `https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/002/02_07.bvh` and so on.
+2. Heads: build the archer above, then `python3 head_kit.py ARCHER.gdk_creator.json` writes `headkit.json`. Do not commit either.
+
+Then `node sword.js`, `node shield.js`, `node tidebreaker.js`, `node bear.js`, `node car.js` (about a minute, the body is a fine grid), or `node clothes.js tee OUT.json heavy 17_08 250 600 '#5b7a4a'`. Pictures and video: `run.js` and `film.sh` in `card_tests/`; `follow` in a shot list moves the camera with the body.
+
+`cloth.js` cuts a garment from the body with a rolled edge and simulates hems and skirts; `mocap.js` puts a recording on the body; `people.js` holds the body types.
+
+Open: the man's face is still the archer's face reshaped, shirts and coats are still reported as loose cloth, cloth shows 2 to 4 cm through the armor plates at the thighs, elbows and knees, the armored hand passes through the hip plate, the dress shows skin at the armhole with the arms up, the shield arm and blade brush the coat in two poses, and one hind foot of the bear slides at 8 cm/s in the first steps. No interior or opening doors in the car.

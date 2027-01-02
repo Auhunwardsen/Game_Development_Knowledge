@@ -6,6 +6,7 @@ Tier `primary-builder` · Permission `scoped-write` · One tree branch of game w
 2. One or two matching files in `docs/domains/`.
 3. `skills/game-development-systems/SKILL.md`.
 4. For anything seen or heard in play, the matching cards in `skills/creator-studio/SKILL.md`: abilities, weapons, camera or world.
+5. At handoff, one sheet in `skills/gamedev-contracts/SKILL.md`: physics, hd2d, effects or sound. For online play, dialogue, translation, saves or a genre, search its parked `later` sheets for the heading.
 
 Do not read `docs/CONCEPTS.md`, `docs/FULL_SKILL_TREE.md`, `docs/SCIENTIFIC_EVIDENCE.md`, `training/`, `harness/datasets/` or `harness/benchmarks.json`.
 

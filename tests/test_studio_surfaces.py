@@ -49,10 +49,44 @@ const go = (parts, opts) => L.run(parts, worlds, bones, { angles: 6, size: 300, 
   const hang = [{ id: 'head', parent: null, rest: [0, 0, 0] }, ...[1, 2, 3].map(i => ({ id: 'b' + i, parent: i > 1 ? 'b' + (i - 1) : 'head', rest: [0, -.1, 0] }))], hair = [1, 2, 3].map(i => ({ id: 'h' + i, name: 'Braid ' + i, material: 'hair', bone: 'b' + i }));
   const pose = d => Object.fromEntries(hang.map((b, i) => [b.id, at(0, d * i * .1, 0)])), film = up => Array.from({ length: 30 }, (_, f) => pose(f >= 10 && f < 10 + up ? 1 : -1));
   say('a braid that stands up is found', L.raised(hair, film(12), hang, 30).length === 1); say('a braid that flicks up for a moment is fine', L.raised(hair, film(3), hang, 30).length === 0);
+  say('gloved fingers may point up', L.raised(hair, film(12), [{ id: 'hand_X', parent: null, rest: [0, 0, 0] }, ...hang.map((b, i) => i ? b : { ...b, parent: 'hand_X' })], 30).length === 0);
   say('an arm may be raised', L.raised(hair.map(p => ({ ...p, material: 'flesh' })), film(12), hang, 30).length === 0);
   const film2 = Array.from({ length: 50 }, (_, f) => ({ a: at(0, 0, 0), b: at(0, 1, 0) })); film2[37].b[0] = film2[37].b[5] = -1; say('the most different pose is looked at', L.poses(film2, [{ id: 'a' }, { id: 'b' }], 2).includes(37));
   console.log(JSON.stringify(out));
 })();
+"""
+
+
+MECHANICS = r"""
+const C = require(process.argv[1] + '/../check_mechanics.js'), out = [], say = (n, ok) => out.push([n, !!ok]), fps = 60, D = 180 / Math.PI;
+const bone = (id, parent, rest) => ({ id, parent, rest, len: .1 }), scene = (bones, n, pose, mechanics) => ({ fps, totalFrames: n, bones, mechanics, keyframes: Object.fromEntries(Array.from({ length: n + 1 }, (_, f) => [f, pose(f / fps, f)])) });
+const faults = s => C.check(s)[0].faults.map(f => f.text).join(' | ');
+// A wheel that rolls 1 m/s, then one that spins too fast and one that floats.
+const wheels = Object.fromEntries(['FL', 'FR', 'RL', 'RR'].map(k => [k, { hub: 'h' + k, spin: 'w' + k }])), car = (gain, up) => scene([bone('car', null, [0, .3, 0]), ...Object.keys(wheels).flatMap((k, i) => [bone('h' + k, null, [i % 2 ? -.7 : .7, .3, i < 2 ? 1.2 : -1.2]), bone('w' + k, 'h' + k, [0, 0, 0])])], 60, t => Object.fromEntries([['car', { tz: t }], ...Object.keys(wheels).flatMap(k => [['h' + k, { tz: t, ty: up }], ['w' + k, { rx: t / .3 * D * gain }]])]), [{ kind: 'car', body: 'car', cg: [0, .5, 0], radius: .3, wheelbase: 2.4, track: 1.4, wheels, rollPerG: [2, 8] }]);
+say('a rolling wheel passes', !faults(car(1, 0))); say('a wheel that spins too fast is found', /too much or too little/.test(faults(car(1.2, 0)))); say('a floating wheel is found', /off the road/.test(faults(car(1, .05))));
+// Two hands on a staff; then one hand drifts away.
+const grip = drift => scene([bone('staff', null, [0, 1, 0]), bone('hand', 'staff', [0, 0, .3])], 30, t => ({ staff: { rx: 90 * t }, hand: { ty: drift * t } }), [{ kind: 'grip', weapon: 'staff', hand: 'hand' }]);
+say('a held grip passes', !faults(grip(0))); say('a hand that leaves the grip is found', /leaves the handle/.test(faults(grip(.2))));
+// A swing; the same swing at a crawl; and a tip that only slides along with the hand.
+const swing = (k, turnIt) => scene([bone('hand', null, [0, 1, 0]), bone('sword', 'hand', [0, 0, 0])], 60, t => { const u = Math.min(1, Math.max(0, (t - .2) / .5)), a = u * u * (3 - 2 * u); return { hand: turnIt ? { rx: a * 170 * k } : { tz: a * 4 * k } } }, [{ kind: 'swing', weapon: 'sword', tip: [0, 2, 0], hand: 'hand', tipSpeed: [5, 20] }]);
+say('a real swing passes', !faults(swing(1, true))); say('a swing that is too slow is found', /filmed range/.test(faults(swing(.3, true)))); say('a push is not a swing', /pushed and not swung/.test(faults(swing(1, false))));
+// Four feet, one stride a second: right order, wrong order, sliding feet.
+const gait = (ph, slip = 0) => scene(Object.keys(ph).map((k, i) => bone(k, null, [i, .05, 0])), 180, t => Object.fromEntries(Object.entries(ph).map(([k, p]) => { const c = t - p + 4, n = Math.floor(c), u = c - n, q = Math.max(0, (u - .65) / .35), m = q * q * (3 - 2 * q); return [k, { tz: n + m + (u < .65 ? slip * u : slip * .65 * (1 - m)), ty: .1 * Math.sin(Math.PI * q) }] })), [{ kind: 'gait', feet: { hl: 'hl', fl: 'fl', hr: 'hr', fr: 'fr' }, order: ['hl', 'fl', 'hr', 'fr'], duty: [.5, .8] }]);
+say('a lateral walk passes', !faults(gait({ hl: 0, fl: .25, hr: .5, fr: .75 }))); say('the wrong order is found', /wrong order/.test(faults(gait({ hl: 0, fr: .25, hr: .5, fl: .75 })))); say('sliding feet are found', /slides at/.test(faults(gait({ hl: 0, fl: .25, hr: .5, fr: .75 }, .3))));
+// A chain of two links, whole and stretched.
+const chain = s => scene([bone('hook', null, [0, 2, 0]), bone('a', null, [0, 2, 0]), bone('b', null, [0, 1.9, 0])], 30, t => ({ b: { ty: -s * t } }), [{ kind: 'chain', links: ['a', 'b'], length: .1, anchor: { bone: 'hook', at: [0, 2, 0] } }]);
+say('a chain passes', !faults(chain(0))); say('a stretched link is found', /stretches/.test(faults(chain(.1))));
+// A shield in front of the chest, then turned away.
+const shield = a => scene([bone('chest', null, [0, 1.3, 0]), bone('hand', null, [0, 1.3, .5]), bone('shield', 'hand', [0, 0, 0])], 10, () => ({ hand: { ry: a } }), [{ kind: 'shield', shield: 'shield', center: [0, 1.3, .5], face: [0, 0, 1], body: 'chest', hand: 'hand', radius: .4 }]);
+say('a shield toward the opponent passes', !faults(shield(10))); say('a shield turned away is found', /away from the opponent/.test(faults(shield(70))));
+// A ring of cloth under turning hips: as one board, then a tenth of a second late.
+const skirt = lag => { const ids = Array.from({ length: 8 }, (_, i) => ['r' + i, 'e' + i]), pos = i => [Math.sin(i * Math.PI / 4), 0, Math.cos(i * Math.PI / 4)], yaw = t => { const u = Math.min(1, Math.max(0, t / 1.2)); return 360 * u * u * (3 - 2 * u) }; return scene([bone('hips', null, [0, 1, 0]), bone('late', null, [0, 1, 0]), ...ids.flatMap(([r, e], i) => [bone(r, 'late', pos(i)), bone(e, r, [0, -.5, 0])])], 100, t => ({ hips: { ry: yaw(t) }, late: { ry: yaw(t - lag) } }), [{ kind: 'skirt', columns: ids, body: 'hips' }]) };
+say('a hem that trails passes', !faults(skirt(.1))); say('a skirt like a board is found', /as if it were a board/.test(faults(skirt(0))));
+say('an unknown kind is a fault, not a pass', /unknown kind/.test(faults(scene([bone('a', null, [0, 0, 0])], 1, () => ({}), [{ kind: 'nonsense' }]))));
+say('no rules means nothing was checked', C.check(scene([bone('a', null, [0, 0, 0])], 1, () => ({}), undefined)).length === 0);
+// The same turns as the Studio: yaw, then pitch, then roll.
+const E = C.read(scene([bone('a', null, [0, 0, 0])], 0, () => ({ a: { rx: 30, ry: 50 } }))).frames[0].a.R; say('turns are read in the order the Studio uses', Math.abs(E[1][2] + Math.sin(30 / D)) < 1e-9 && Math.abs(E[0][2] - Math.sin(50 / D) * Math.cos(30 / D)) < 1e-9);
+console.log(JSON.stringify(out));
 """
 
 
@@ -69,8 +103,17 @@ class SurfaceTests(unittest.TestCase):
         r = subprocess.run([NODE, "-e", AROUND, str(UI)], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         results = json.loads(r.stdout)
-        self.assertEqual(len(results), 10)
+        self.assertEqual(len(results), 11)
         for name, ok in results:
+            with self.subTest(name):
+                self.assertTrue(ok)
+
+    def test_mechanics_check_tells_working_things_from_broken_ones(self):
+        r = subprocess.run([NODE, "-e", MECHANICS, str(UI)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        cases = json.loads(r.stdout)
+        self.assertGreater(len(cases), 18)
+        for name, ok in cases:
             with self.subTest(name):
                 self.assertTrue(ok)
 

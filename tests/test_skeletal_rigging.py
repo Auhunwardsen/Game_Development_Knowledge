@@ -1,7 +1,7 @@
 """Skeletal rigging: sheets keep the user's format, every entry point reaches them, and the inspector catches planted faults."""
 import json,pathlib,re,struct,sys,tempfile,unittest
 import numpy as np
-ROOT=pathlib.Path(__file__).resolve().parents[1];SKILL=ROOT/'skills/skeletal-rigging'
+ROOT=pathlib.Path(__file__).resolve().parents[1];SKILL=ROOT/'skills/skeletal-rigging';CONTRACTS=ROOT/'skills/gamedev-contracts'
 sys.path[:0]=[str(ROOT/'harness'),str(ROOT/'tools')]
 import context,inspect_rig
 
@@ -42,6 +42,18 @@ class Sheets(unittest.TestCase):
    for q in asks:self.assertEqual(context.rig_sheets(q)[:1],[sheet],q)
   for q in ('sword swing sound','menu font weights','bone china cup','lift weights animation','server tick rate'):self.assertEqual(context.rig_sheets(q),[],q)
   self.assertIn('skills/skeletal-rigging/SKILL.md, then references/{skinning}.md',context.pack('fix hero skin weights'))
+
+class Contracts(Sheets):
+ """The handoff sheets keep the same format and links; parked ones stay short and off by default."""
+ def sheets(self):return [CONTRACTS/'SKILL.md',*(p for p in sorted((CONTRACTS/'references').glob('*.md')) if not p.name.startswith('later'))]
+ def test_every_entry_point_names_it(self):
+  for p in ('AGENTS.md','agents/ROUTING.md','docs/INDEX.md','roles/technical-artist.md',*(f'agents/roles/{r}.md' for r in ('human-animation','game-specialist','asset-toolchain','qa-grader'))):self.assertIn('skills/gamedev-contracts/SKILL.md',(ROOT/p).read_text(encoding='utf-8'),p)
+  self.assertIn('modules/gamedev-contracts/GUIDE.md',(ROOT/'skills-combined/SKILL.md').read_text(encoding='utf-8'))
+ def test_harness_opens_the_right_sheet(self):
+  for q,want in {'sword swing sound':'sound','HD-2D fighter':'hd2d','new outfit for the archer':'physics','boss explosion':'effects','bronze material':'materials','multiplayer lobby':'later','racing game':'later-genres'}.items():self.assertIn(want,re.split('[{,}]',context.contract_line(q)[0]),q)
+  for q in ('sword swing sound','new outfit for the archer'):self.assertNotIn('later',context.contract_line(q)[0],q)
+  self.assertEqual(context.contract_line('rename a folder'),[])
+  for p in ('later.md','later-genres.md'):self.assertLess(len((CONTRACTS/'references'/p).read_text(encoding='utf-8').split()),700,p);self.assertIn(f'references/{p}',self.sheets()[0].read_text(encoding='utf-8'))
 
 class Inspector(unittest.TestCase):
  def found(self,**k):
