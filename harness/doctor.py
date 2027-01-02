@@ -252,7 +252,7 @@ def project_checks(report,root,profile,incremental=False,final=False):
     style = root/'STYLE_GUIDE.md'
     text = style.read_text(encoding='utf8') if style.exists() else ''
     if not text:
-        report.flag('MISSING_STYLE',style.name)
+        report.flag('MISSING_STYLE',style.name,'WARN' if studio.IN_GAME else 'FAIL')
     engine = spec.get('engine','')
     if link and not engine:
         engine = ('UE' if link['engine']=='ue5' else link['engine'])+' '+link['version']
@@ -289,7 +289,7 @@ def project_checks(report,root,profile,incremental=False,final=False):
             if sep and key.strip().lower().endswith(('path','file','directory')) and value and not value.startswith(('/Game/','/Script/','/Engine/','$','(')):
                 if not (root/value).exists():
                     report.flag('BROKEN_CONFIG_PATH',path.name+' '+key)
-    if link:
+    if link and not studio.IN_GAME:
         # A teammate's clone has the link file but no local hub until reattachment.
         config_hub = subprocess.run(['git','-C',str(root),'config','--local','--get','gameknowledge.hub'],
                                     capture_output=True,text=True,encoding='utf8')
