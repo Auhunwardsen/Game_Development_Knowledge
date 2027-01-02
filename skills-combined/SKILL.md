@@ -5,7 +5,7 @@ description: Use for any game development work - 3D models, animation, motion, s
 
 # Game Development Suite
 
-Six skills in one. Read only what the task needs.
+Several skills in one. Read only what the task needs.
 
 ## Locate the game development harness
 The files here are a snapshot. The reviewed harness lives on `main`. The curator branch `learned/latest` can lag behind it. For a game task:
@@ -25,6 +25,7 @@ For multi-department tasks consult `agents/DEPARTMENTS.md` and share one event s
 | Basic steps and checks before making anything: 16 one-page cards on real-world properties, models, bodies, rigs, motion, creatures, props, weapons, abilities, loose parts, look, sound, camera, worlds and export | `modules/creator-studio/GUIDE.md`, then the cards it names |
 | Game systems, architecture, physics, multiplayer, research and training rules | `modules/game-development-systems/GUIDE.md` |
 | Skeletons: FK, IK, capture, ragdoll, blending, retargeting, skinning, rig cleanup | `modules/skeletal-rigging/GUIDE.md`, then the one sheet it names |
+| Checks before handing over a model, motion, material, collision, sprite, effect or sound; parked checks for online play, platforms and genres | `modules/gamedev-contracts/GUIDE.md`, then the one sheet it names |
 | Human movement, mocap, retargeting, BVH | `modules/human-animation/GUIDE.md` |
 | MetaHuman 5.6–5.9, Animator, Mutable wardrobe, CC0 digital humans (`MPFB2`, `CharMorph`) | `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` |
 | 10-discipline AAA baselines, free toolchain matrix & Tier 1/Tier 2 gates | `docs/AAA_DISCIPLINE_PIPELINES.md` |

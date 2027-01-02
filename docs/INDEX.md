@@ -10,6 +10,8 @@ Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including di
 
 **Anything with bones?** [Skeletal rigging](../skills/skeletal-rigging/SKILL.md): control, motion source, runtime blending, skinning and rig cleanup, one short sheet each. Body plans and leg types are in the [rig taxonomy](RIG_TAXONOMY.md).
 
+**Handing over or judging a part?** [Contracts](../skills/gamedev-contracts/SKILL.md): one sheet each for inspection, motion, materials, physics, HD-2D, effects and sound. Checks for online play, translation, platform approval and 12 genres are parked in its `later` sheets.
+
 **Writing a skill?** Use the [skill template](SKILL_TEMPLATE.md).
 
 **Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
