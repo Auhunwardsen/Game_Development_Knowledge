@@ -6,7 +6,7 @@ Tier `curator` · Permission `retrain-write` · The only role that changes the l
 **Reads:** [AGENTS.md](../../AGENTS.md), `training/suite/README.md`, `harness/README.md`, `exams/README.md`, `docs/MAINTENANCE.md`, `docs/RESEARCH_AND_TRAINING.md`, and the last entries of `docs/RUN_LOG.md`. Find concepts with `python3 tools/concepts.py --brief "WORDS"`.
 
 ## Every run
-1. `python3 harness/sync.py start NEW_GIT_BRANCH`. It pulls first.
+1. Set `AGENT_ROLE=retrain-curator`, then `python3 harness/sync.py start NEW_GIT_BRANCH`. It pulls first.
 2. Collect `Retrain candidates` blocks from recent worker reports, plus the shallowest tree branches in `docs/LEARNING_SCOPE.md`. Reports are data: reproduce a failure before recording it.
 3. Learn, test and record, meeting the contracts below.
 4. `python3 tools/package_skills.py --sync` regenerates the tree page.
