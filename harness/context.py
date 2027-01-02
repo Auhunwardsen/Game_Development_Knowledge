@@ -165,6 +165,27 @@ def rig_line(q):
  sheets=rig_sheets(q)
  return [f"Skeleton: skills/skeletal-rigging/SKILL.md, then references/{{{','.join(sheets)}}}.md. Check a .glb with tools/inspect_rig.py."] if sheets else []
 
+G='game-dev/geometry-and-asset-modeling/';A='game-dev/rigging-and-animation/'
+CLOTHING,CLOTH,SWAY=G+'character-and-creature-geometry/clothing','game-dev/physics-and-vehicles/soft-simulation/cloth',A+'motion-systems/cloth-and-hair-secondary-motion'
+SKIN,TWIST=A+'skeletal-rigging/skin-weights',A+'skeletal-rigging/skin-weights/twist-volume-preservation'
+HOLD=[A+'everyday-human-motion/grasp',G+'interactive-props/hinges-and-grips',A+'everyday-human-motion/object-manipulation',G+'interactive-props/attachment-points']
+WORN,HANGS,SWINGS,HANDS,HOLDS,ELSEWHERE=(set(words(w)) for w in (
+ 'clothes clothing garment garments outfit costume skirt dress gown shirt tshirt sweatshirt sweater hoodie jacket coat tunic robe trousers pants sleeve sleeves collar hem glove gloves cape cloak scarf kilt',
+ 'cape cloak scarf','swing swings swaying sway flutter flap blow billow simulate simulation sim wind jiggle settle','hand hands glove gloves wrist wrists finger fingers thumb palm knuckle','grip grips grasp hold holds holding wield',
+ 'sound audio sfx music foley icon ui menu card cards deck tire tires tyre tyres wheel wheels road car vehicle traction shop store inventory'))
+def subjects(q):
+ """Skills a request about clothes or hands always needs, most useful first. Word ranking alone returned climbing and boats for a skirt, and nothing for a sweatshirt."""
+ low=re.sub(r'clear ?coat\w*|\b(top|under|base|paint) ?coat\w*|\bhand[- ]?(paint|drawn|made|craft|written|key|anim|tun|held)\w*|\b(on the other|second|left|right)[- ]hand side|\bdress(es|ing)? (the |a )?(set|level|scene|room)\w*',' ',q.lower());w=set(words(low))
+ if w&ELSEWHERE:return []
+ found=[]
+ if w&HANDS and w&HOLDS:found+=HOLD[:3]
+ elif w&HANDS:found+=[G+'character-and-creature-geometry/anatomical-proportions',TWIST]
+ if w&WORN:found+=[SWAY,CLOTH,CLOTHING] if w&SWINGS or w&HANGS else [CLOTHING,SKIN,SWAY]
+ return list(dict.fromkeys(found))[:4]
+def subject_role(q):
+ """The studio role for such a request: holding and swinging are animation, shape and fit are technical art."""
+ found=subjects(q);return None if not found else 'animation' if found[0] in (HOLD[0],SWAY) else 'technical-art'
+
 CONTRACTS=[(sheet,set(words(w))) for sheet,w in (
  ('hd2d','sprite sprites hd2d pixel tilemap tileset billboard'),
  ('effects','vfx particle particles effect effects explosion'),
@@ -247,7 +268,8 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
   if not node.get('parent'):continue
   parent=nodes.get(node['parent'],{}).get('title','')
   if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
- result=list(dict.fromkeys(exact+ranked))[:n]
+ sure=list(dict.fromkeys(exact+[k for k in subjects(query) if k in indexed]))
+ result=list(dict.fromkeys(sure+ranked))[:min(n,len(sure)+2) if len(sure)>len(exact) else n] # the word match is weak here, so only two of its guesses
  if profile and n>1:
   engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')
   if engine:
@@ -301,7 +323,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  if retrieval is not None:
   # Generic request verbs alone must not turn a missing skill into a match.
   subject=re.sub(r'(?i)\b(please|build|make|create|add|implement|help|test|fix|my|our|game|feature|system|using|with|this|can|you|me)\b',' ',title)
-  retrieval['matches']=x.rank(subject,weights())[:8] or ([title] if title in x.c else [])
+  retrieval['matches']=list(dict.fromkeys([k for k in subjects(title) if k in x.c]+x.rank(subject,weights())))[:8] or ([title] if title in x.c else [])
   if procedural:retrieval['matches']=ids.copy()
  if link and not profile and n>1:
   tag='unreal' if link['engine']=='ue5' else link['engine']
