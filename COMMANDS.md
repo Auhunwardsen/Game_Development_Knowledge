@@ -39,7 +39,7 @@ git gdk task "Implement a buffered jump" --maker gameplay-builder --compact
 
 ### Minimum-token progressive disclosure & fast asset/action preflight
 
-To keep context and token usage minimal across any model or coding client, start with `git gdk brief "<task>"` (`< 150 tokens`: project metadata, `STYLE_GUIDE.md` SHA-8 digest + palette swatches, top 3 skills, top 3 free tools, and verification command) and validate work in one pass using `--compact` delta output (full telemetry, 4-panel PNG proofs, and interactive HTML scrubbers are written to disk without flooding stdout):
+To keep context and token usage minimal across any model or coding client, use one briefing per task: `harness/context.py "<task>"` in full, or `git gdk brief "<task>"` as a short dispatch when the rules are already known (`< 150 tokens`: project metadata, `STYLE_GUIDE.md` SHA-8 digest + palette swatches, top 3 skills, top 3 free tools, and verification command) and validate work in one pass using `--compact` delta output (full telemetry, 4-panel PNG proofs, and interactive HTML scrubbers are written to disk without flooding stdout):
 
 ```sh
 git gdk locate "bell" --compact

@@ -35,6 +35,8 @@ Then `node sword.js`, `node shield.js`, `node tidebreaker.js`, `node bear.js`, `
 
 Open: the man's face is still the archer's face reshaped, shirts and coats are still reported as loose cloth, cloth shows 2 to 4 cm through the armor plates at the thighs, elbows and knees, the armored hand passes through the hip plate, the dress shows skin at the armhole with the arms up, the shield arm and blade brush the coat in two poses, and one hind foot of the bear slides at 8 cm/s in the first steps. No interior or opening doors in the car.
 
-### Draft: people and clothes in full
+### People and clothes
 
-`python3 face_kit.py average|heavy|strong|lean|old .` in `variations/` grows a man's head and writes `headkit_NAME.json`, which `heads.js` uses when it is there. No real person is copied. Open faults: shirt collars sit too high, and the leggings cut 3 cm through the skirt at frame 31. On the armor, padding and plate are listed as meant to touch, so judge those by eye.
+`python3 face_kit.py average|heavy|strong|lean|old .` in `variations/` grows a man's head and writes `headkit_NAME.json`, which `heads.js` uses when it is there. No real person is copied. `node clothes.js bare OUT.json heavy` builds a man in trousers and boots, ready to dress. In the Studio: Build, Clothes, pick a garment, set the sliders, `Put it on`. `node dress_in_studio.js OUT_FOLDER SCENE.json '[{"kind":"tunic"}]' '[{"n":"a","f":0,"yaw":0.5}]'` does the same and takes pictures; `SAVE=FILE` keeps the scene.
+
+Open: shirts do not lift at the hem when the arms go up. A thigh still pushes about 3 cm through a hem below the hips at a wide step; shorten the garment. A bulky sleeve brushes the side of a jerkin. Box-built starters keep showing corners at the shoulders. `check_360.js` reads far too much depth where thick cloth layers overlap, so look at its pictures. The strong man's foot slides in his first frames. On the armor, padding and plate are listed as meant to touch, so judge those by eye.

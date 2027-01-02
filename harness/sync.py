@@ -35,7 +35,8 @@ def checks():
 def main(a):
  if not a or len(a)!={'start':2,'review':1,'finish':2}.get(a[0]):
   raise SystemExit('usage: sync.py start NEW_BRANCH | review | finish "commit message"')
- role=os.environ.get('AGENT_ROLE','retrain-curator')
+ role=os.environ.get('AGENT_ROLE','')
+ if not role:raise SystemExit('set AGENT_ROLE=retrain-curator for a curator run; without a role nothing is started or pushed (agents/ROUTING.md)')
  if role!='retrain-curator':raise SystemExit(f'{role} may not start or push a run; only retrain-curator does (agents/ROUTING.md)')
  o=remote();latest=f'{o}/learned/latest'
  if a[0]=='start':

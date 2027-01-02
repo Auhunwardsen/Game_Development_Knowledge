@@ -12,6 +12,8 @@ Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including di
 
 **Handing over or judging a part?** [Contracts](../skills/gamedev-contracts/SKILL.md): one sheet each for inspection, motion, materials, physics, HD-2D, effects and sound. Checks for online play, translation, platform approval and 12 genres are parked in its `later` sheets.
 
+**Met a term, or wondering what is missing?** [Game terms](terms/README.md): 345 terms for light, surfaces, world, picture, motion and speed, each with its use, its usual fault and a check. [What Creator Studio should learn next](terms/studio-gaps.md).
+
 **Writing a skill?** Use the [skill template](SKILL_TEMPLATE.md).
 
 **Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
