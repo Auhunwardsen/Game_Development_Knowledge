@@ -100,6 +100,17 @@ def run_preflight(
     action_rep = None
     audio_rep = None
 
+    given = {'render': render_path, 'glb': glb_path, 'frames-dir': frames_dir, 'clip': clip_path, 'audio': audio_path}
+    for option, path in given.items():
+        if path is None:
+            continue
+        usable = any(path.glob('*.png')) if option == 'frames-dir' and path.is_dir() else path.is_file() and option != 'frames-dir'
+        if not usable:
+            wanted = 'a folder with .png frames' if option == 'frames-dir' else 'a file'
+            next_fixes.append({'priority': 'P0_TIER1_INPUT', 'code': f'missing_{option}', 'problem': f'--{option} {path.name} is not {wanted}, so nothing in it was checked', 'fix': 'Correct the path or export the file, then run again.'})
+    missing = {f['code'].removeprefix('missing_') for f in next_fixes}
+    render_path, glb_path, frames_dir, clip_path, audio_path = (None if o in missing else p for o, p in given.items())
+
     if render_path is not None:
         proof_png = out_dir / f'{name}_proof_4panel.png'
         visual_rep = silhouette_gate.analyze_visual(
@@ -196,6 +207,8 @@ def run_preflight(
             at = f" (@{it['at_ms']:.0f}ms)" if it.get('at_ms') is not None else ''
             next_fixes.append({'priority': 'P1_TIER2_AUDIO', 'code': it['code'], 'problem': it['message'] + at, 'fix': it['fix_recipe']})
 
+    if not any((visual_rep, model_rep, action_rep, audio_rep)) and not next_fixes:
+        next_fixes.append({'priority': 'P0_TIER1_INPUT', 'code': 'nothing_checked', 'problem': 'No check ran: pictures alone make a contact sheet, not a grade', 'fix': 'Add --render, --glb, --clip or --audio.'})
     tier1_blocking = [f for f in next_fixes if f['priority'].startswith('P0_')]
     ok = len(tier1_blocking) == 0
     report = {

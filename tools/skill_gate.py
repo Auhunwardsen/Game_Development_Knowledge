@@ -12,6 +12,8 @@ new_aspects closes a full audit: a list of {"aspect", "why", "check"} found miss
  open   it applies and nobody has checked it yet
  later  why = the reason and the stage it waits for; refused in shipping mode
  no     why = the reason it does not apply. Only this one also covers every skill below it that has no verdict of its own
+Marking everything 'no' is not a finished audit: at least one skill must pass. Only the points of the standard may all be 'no'.
+For a linked game 'git gdk finish ID' decides; it also asks for the reviewer, the evidence and the current Git revision.
 A skill or standard added later has no verdict, so an old audit stops passing until someone has judged it.
 It checks that the judging was done and written down. It cannot check that a reason is true or that a reviewer really looked."""
 import argparse,collections,json,pathlib,re,sys
@@ -29,7 +31,10 @@ def standard():
  for i,t in re.findall(r'^(\d+)\. (\*\*.+)$',deep.split('# REQUIRED OUTPUT FORMAT')[0],re.M):out['standard/deep-'+i]=dict(concept=t,verification_check='docs/TECHNICAL_STANDARD.md, deep check '+i)
  rows=''.join((R/'docs'/f).read_text(encoding='utf-8') for f in('TECHNICAL_STANDARD_ADDITIONS.md','PRODUCTION_STANDARD.md'))
  for l in rows.splitlines():
-  if re.match(r'\| [AP]\d+ \|',l):i,aspect,why,check,skill=(x.strip() for x in l.strip('|').split('|'));out['standard/'+i]=dict(concept=f'{aspect}. {why}.',verification_check=check,skill=skill)
+  if re.match(r'\| [AP]\d+ \|',l):
+   i,aspect,why,check,skill=(x.strip() for x in l.strip('|').split('|'))
+   if 'standard/'+i in out:raise ValueError(f'row {i} is used twice; give the newer one the next free number')
+   out['standard/'+i]=dict(concept=f'{aspect}. {why}.',verification_check=check,skill=skill)
  return out
 def grown(a):
  """Did the audit look for technical aspects that nobody had listed?"""
@@ -74,7 +79,7 @@ def judge(audit,known,only=(),mode='shipping'):
    out[p]=('advisory','tier 2 craft advisory (non-blocking in engine_gate)') if mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS else ('missing','nobody has judged it')
    continue
   e=wrong(v,maker,mode,p)
-  if not e and mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS and v['verdict']=='open':out[p]=('advisory','tier 2 craft advisory (open)')
+  if not e and mode=='engine_gate' and p in TIER_2_CRAFT_STANDARDS and v['verdict'] in('open','fail'):out[p]=('advisory',f"tier 2 craft advisory ({v['verdict']})"+(': '+v['why'] if v.get('why') else ''))
   else:out[p]=('invalid',e) if e else (v['verdict'],v.get('why',''))
  return out
 def main(argv=None):
@@ -90,6 +95,8 @@ def main(argv=None):
  try:A=json.loads(x.audit.read_text(encoding='utf-8'));J=judge(A,known,only,x.mode)
  except (OSError,ValueError,AttributeError) as e:print('not an audit:',e);return 2
  n=collections.Counter(s for s,_ in J.values());stop=[(p,*J[p]) for s in('invalid','fail','open','missing') for p in J if J[p][0]==s]
+ judged=[s for p,(s,_) in J.items() if not p.startswith('standard/')]
+ if judged and 'pass' not in judged:stop.insert(0,('skills','missing','nothing was passed, so nothing was checked; at least one skill must apply and pass'))
  if not only and not grown(A):stop.insert(0,('new_aspects','missing','name what the technical standard lacks, or say where you looked'))
  for p,s,why in stop[:x.n]:
   print(f'{s.upper()} {p}: {why}')

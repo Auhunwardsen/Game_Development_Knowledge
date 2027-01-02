@@ -46,7 +46,7 @@ def _section_skill_gate():
        f=pathlib.Path(d)/'audit.json';self.assertEqual(run('new',f,'--project','demo','--made-by','builder')[0],0);code,o=run('check',f);self.assertEqual(code,1);self.assertIn('NOT FINISHED',o)
        A=json.loads(f.read_text());A['verdicts']={p:dict(verdict='no',why='not part of this demo') for p in g.skills()[1] if '/' not in p};f.write_text(json.dumps(A));code,o=run('check',f,'-n','99');self.assertEqual(code,1);self.assertIn('standard/A01',o);self.assertIn('new_aspects',o)
        A['verdicts'].update({p:dict(verdict='no',why='not part of this demo') for p in g.standard()});f.write_text(json.dumps(A));self.assertEqual(run('check',f,'--only','standard')[0],0);self.assertEqual(run('check',f)[0],1)
-       A['new_aspects']='Looked at the packaged build and loading, nothing new found';f.write_text(json.dumps(A));self.assertEqual(run('check',f)[0],0)
+       A['new_aspects']='Looked at the packaged build and loading, nothing new found';f.write_text(json.dumps(A));self.assertEqual(run('check',f)[0],1);known=g.skills()[1];leaf=next(p for p in known if p.count('/')==1 and not any(q.startswith(p+'/') for q in known));A['verdicts'][leaf]=dict(verdict='pass',why='seen in the clip',check='play the clip again',checked_by='qa-grader');f.write_text(json.dumps(A));self.assertEqual(run('check',f)[0],0)
        self.assertEqual(run('check',f,'--only','no-such-branch')[0],2);f.write_text('{}');self.assertEqual(run('check',f)[0],2)
      def test_rule_is_in_the_entry_file(self):self.assertIn('tools/skill_gate.py',(root/'AGENTS.md').read_text(encoding='utf-8'))
      def test_new_skills_were_measured(self):

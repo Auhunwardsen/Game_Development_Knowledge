@@ -12,17 +12,17 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 | R04 | A cut in one joint alone is not reported (two are needed), nor is a jump in position | same file, `no_blend` | read | open |
 | R05 | The inertia check only asks whether a loose part moves. A skirt moving in step with its parent, at double the turn, passes. Measure lag, direction and settling | same file, `no_inertia` | read; the skirt case not checked | open |
 | R06 | The hips-lead check applies to any fast chain. Keep it to forceful actions; careful reaches may be led by the hand | same file, `stiffSwing` | read | open |
-| R07 | A hand 5 cm off the weapon passes, 7 cm fails; the props card says 2 cm. Use one limit | `tools/action_forensics.py` `melee_coupled` | run | open |
-| R08 | The automatic grip repair corrects the recorded numbers, not the model. Ask for a new measurement of the export | same file, `autofix_clip` | read | open |
-| R09 | Overlap depth is invented: 2 mm per touching triangle pair, so a denser mesh fails sooner. Measure depth, or say it is not measured | same file, `blender_bvh_probe` | read | open |
+| R07 | A hand 5 cm off the weapon passes, 7 cm fails; the props card says 2 cm. Use one limit | `tools/action_forensics.py` `melee_coupled` | run | fixed in PR 54 |
+| R08 | The automatic grip repair corrects the recorded numbers, not the model. Ask for a new measurement of the export | same file, `autofix_clip` | read | fixed in PR 54 |
+| R09 | Overlap depth is invented: 2 mm per touching triangle pair, so a denser mesh fails sooner. Measure depth, or say it is not measured | same file, `blender_bvh_probe` | read | fixed in PR 54 |
 | R10 | Hand size allows 16% either way, left hand only, never width, note only. The card says .10 to .11 of height. Check both hands, palm, wrist, fingers and thumb, open and gripping, against the asset's own spec so styles stay free | `tools/studio_ui/shape.js` `sizes` | read | open |
-| R11 | A sound file or frames folder that does not exist gives PASS. A missing model crashes | `tools/agent_preflight.py` | run | open |
-| R12 | The check command that `git gdk brief` prints lacks the file it needs | `gdk.py` `build_brief` | read | open |
-| R13 | An audit with all 917 items marked "no" says FINISHED. Need one real pass, and let `git gdk finish ID` alone decide for linked games | `tools/skill_gate.py`; its test expects this | run | open |
-| R14 | `creative_override` can waive `fixed_step_independent`, `hash_matches`, `no_tunneling` and `scale_applied` in shipping | `exams/modes.py` `grade` | run | open |
-| R15 | `save_round_trip` is not protected, because the list says `round_trip` | `exams/modes.py` | run | open |
-| R16 | In `engine_gate` an open Tier 2 point is advice but a failed one blocks, against AGENTS.md | `tools/skill_gate.py` | read | open |
-| R17 | Documented `--file` kinds do not exist: `character_rig`, `mesh3d`, `deformation_topology`, `locomotion_camera`. Name real kinds and test every documented command | `docs/domains/anti-clipping-pipeline.md`, `character-pipeline.md`, `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` | run | open |
+| R11 | A sound file or frames folder that does not exist gives PASS. A missing model crashes | `tools/agent_preflight.py` | run | fixed in PR 54 |
+| R12 | The check command that `git gdk brief` prints lacks the file it needs | `gdk.py` `build_brief` | read | fixed in PR 54 |
+| R13 | An audit with all 917 items marked "no" says FINISHED. Need one real pass, and let `git gdk finish ID` alone decide for linked games | `tools/skill_gate.py`; its test expects this | run | fixed in PR 54 |
+| R14 | `creative_override` can waive `fixed_step_independent`, `hash_matches`, `no_tunneling` and `scale_applied` in shipping | `exams/modes.py` `grade` | run | fixed in PR 54 |
+| R15 | `save_round_trip` is not protected, because the list says `round_trip` | `exams/modes.py` | run | fixed in PR 54 |
+| R16 | In `engine_gate` an open Tier 2 point is advice but a failed one blocks, against AGENTS.md | `tools/skill_gate.py` | read | fixed in PR 54 |
+| R17 | Documented `--file` kinds do not exist: `character_rig`, `mesh3d`, `deformation_topology`, `locomotion_camera`. Name real kinds and test every documented command | `docs/domains/anti-clipping-pipeline.md`, `character-pipeline.md`, `docs/METAHUMAN_AND_DIGITAL_HUMANS.md` | run | fixed in PR 54 |
 | R18 | Painted sprites with soft edges are allowed by the standard but refused by the delivery grader | `docs/TECHNICAL_STANDARD.md` section 4, `exams/studio/grade_delivery.py` | read | open |
 
 ## 2. Finding the right lesson
@@ -36,7 +36,7 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 | ID | Problem and smallest fix | Where | Checked | State |
 |---|---|---|---|---|
 | R22 | Nothing proves that an approved last commit reached `main`. Add a read-only check: intended commit, branch commit, stacked parents, real check results, then look again after the merge. Squash merges need a content check | `harness/sync.py`, this queue | read; how the two missed merges happened is not proven | open |
-| R23 | Two branches both take the next free row number (A40 and A41 collided), and a duplicate silently overwrites. Refuse duplicates in `standard()`; take numbers after looking at open branches | `tools/skill_gate.py`, `docs/TECHNICAL_STANDARD_ADDITIONS.md` | read | open |
+| R23 | Two branches both take the next free row number (A40 and A41 collided), and a duplicate silently overwrites. Refuse duplicates in `standard()`; take numbers after looking at open branches | `tools/skill_gate.py`, `docs/TECHNICAL_STANDARD_ADDITIONS.md` | read | fixed in PR 54 |
 | R24 | Game workers are told never to change hub files and also to update a card in the same change. Two modes: game work writes only `GDK_INBOX.md`, hub work changes cards and rows | `AGENTS.md`, `roles/technical-artist.md`, `skills/creator-studio/SKILL.md` | read | open |
 | R25 | Only the curator may push, yet every hub thread pushes a branch and opens a pull request. Say what is really allowed (found while checking, not by the reviewer) | `AGENTS.md` root rule 3 | read | open |
 | R26 | A missing role counts as curator, the one role that may push | `harness/sync.py`, `harness/gate.py` | read | open |

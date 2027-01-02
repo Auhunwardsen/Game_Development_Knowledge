@@ -229,6 +229,37 @@ def damped_recoil(t_since_event: float, amplitude: float, decay: float = 6.5, fr
     return float(amplitude) * math.exp(-float(decay) * t_since_event) * math.sin(2.0 * math.pi * float(freq_hz) * t_since_event)
 
 
+def overlap_depth(a: tuple, b: tuple, hits: list[tuple[int, int]]) -> float | None:
+    """Deepest point of either surface inside the other, in metres; None when no sampled point lies inside.
+
+    a and b are (verts, polys, tree) with outward faces. A closed mesh is tested against every corner of the
+    other one. An open mesh, such as a cloth sheet, has an inside only near its surface, so there only the
+    touching faces count and the answer is the least it can be."""
+    deep = None
+    for (verts, polys, _), (shell, skin, other), side in ((a, b, 0), (b, a, 1)):
+        points = set()
+        edges: dict[tuple[int, int], int] = {}
+        for face in skin:
+            for p, q in zip(face, [*face[1:], face[0]]):
+                edges[min(p, q), max(p, q)] = edges.get((min(p, q), max(p, q)), 0) + 1
+        if all(n == 2 for n in edges.values()):
+            low, high = ([pick(v[k] for v in shell) for k in range(3)] for pick in (min, max))
+            points.update(tuple(v) for v in verts if all(low[k] <= v[k] <= high[k] for k in range(3)))
+        for face in {h[side] for h in hits}:
+            corners = [verts[k] for k in polys[face]]
+            points.update(tuple(c) for c in corners)
+            points.update(tuple((p + q) / 2) for p, q in zip(corners, corners[1:] + corners[:1]))
+            points.add(tuple(sum(corners[1:], corners[0].copy()) / len(corners)))
+        for point in points:
+            at, normal, _, far = other.find_nearest(point)
+            if at is not None and sum((p - q) * n for p, q, n in zip(point, at, normal)) < 0:
+                deep = max(deep or 0.0, far)
+    return deep
+
+
+GRIP_TOL = 0.02 / 1.8  # share of body height: 2 cm on an adult, the limit of the props card and exams/grade_animations.py
+
+
 def blender_bvh_probe(
     mesh_objects: list[Any],
     depsgraph: Any = None,
@@ -243,7 +274,7 @@ def blender_bvh_probe(
 
     dg = depsgraph or bpy.context.evaluated_depsgraph_get()
     ignore = set(ignore_pairs)
-    trees: list[tuple[str, Any, float]] = []
+    trees: list[tuple[str, tuple]] = []
     overlaps: list[dict[str, Any]] = []
 
     for obj in mesh_objects:
@@ -258,7 +289,7 @@ def blender_bvh_probe(
             if not verts or not polys:
                 continue
             min_z = min(v.z for v in verts)
-            trees.append((obj.name, BVHTree.FromPolygons(verts, polys), min_z))
+            trees.append((obj.name, (verts, polys, BVHTree.FromPolygons(verts, polys))))
             if ground_z is not None and f'{obj.name}+floor' not in ignore and 'floor' not in ignore:
                 pen = float(ground_z) - float(min_z)
                 if pen > ground_tol:
@@ -267,15 +298,16 @@ def blender_bvh_probe(
             eval_obj.to_mesh_clear()
 
     for i in range(len(trees)):
-        name_a, tree_a, _ = trees[i]
+        name_a, mesh_a = trees[i]
         for j in range(i + 1, len(trees)):
-            name_b, tree_b, _ = trees[j]
+            name_b, mesh_b = trees[j]
             key1, key2 = f'{name_a}+{name_b}', f'{name_b}+{name_a}'
             if key1 in ignore or key2 in ignore:
                 continue
-            hits = tree_a.overlap(tree_b)
+            hits = mesh_a[2].overlap(mesh_b[2])
             if hits:
-                overlaps.append({'pair': key1, 'count': len(hits), 'depth_m': round(min(0.05, 0.002 * len(hits)), 4)})
+                depth = overlap_depth(mesh_a, mesh_b, hits)
+                overlaps.append({'pair': key1, 'count': len(hits), 'depth_m': None if depth is None else round(depth, 4)})
     return overlaps
 
 
@@ -506,19 +538,25 @@ def analyze_clip(
 
         # Deformed mesh BVH overlap records (from Blender `blender_bvh_probe`)
         bvh_worst: dict[str, tuple[int, float, int]] = {}
+        unmeasured: dict[str, int] = {}
         for i, f in enumerate(frames):
             for ov in f.get('bvh_overlaps') or []:
                 pair = str(ov.get('pair', 'mesh+mesh'))
                 if pair in skip_overlaps or ov.get('phase_through'):
                     continue
-                depth_m = float(ov.get('depth_m', 0.01))
+                if ov.get('depth_m') is None:
+                    unmeasured.setdefault(pair, i)
+                    continue
+                depth_m = float(ov['depth_m'])
                 cnt = int(ov.get('count', 1))
                 if depth_m > 0.008 * float(body['height_m']):
                     prev = bvh_worst.get(pair, (0, 0.0, i))
                     bvh_worst[pair] = (max(prev[0], cnt), max(prev[1], depth_m), i if depth_m > prev[1] else prev[2])
         for pair, (cnt, depth_m, f_idx) in sorted(bvh_worst.items()):
             flag('tier1', 'bvh_mesh_intersection', f_idx, f'Deformed mesh BVH overlap on {pair} ({cnt} triangle pairs, ~{depth_m * 100:.1f} cm at frame {f_idx})')
-        if any('bvh_overlaps' in f for f in frames) and not bvh_worst:
+        for pair, f_idx in sorted(unmeasured.items()):
+            flag('tier2', 'bvh_depth_not_measured', f_idx, f'{pair} touch at frame {f_idx}, but the depth could not be measured. Look at it')
+        if any('bvh_overlaps' in f for f in frames) and not bvh_worst and not unmeasured:
             passed_checks.append('bvh_mesh_clean')
 
         # 1-Frame IK Bend-Plane Pole Flip Check (Tier 1)
@@ -654,7 +692,7 @@ def analyze_clip(
 
     # 6. Archetype-Specific Forensics
     if 'melee_coupled' in archetypes:
-        tol = 0.04 * H
+        tol = GRIP_TOL * H
         rel_f = events.get('release')
         held_end = int(rel_f) if rel_f is not None else n
         slips = [
@@ -1269,14 +1307,15 @@ DEFAULT_FIX_RECIPES: dict[str, str] = {
     'damage_before_contact': 'Set cues.damage.frame >= events.contact (or events.active_start), or run --autofix.',
     'cancel_phantom_hit': 'Clear active_hitbox, damage_awarded, and loop_fx_playing on all cancel_trace frames > cancel_frame + 1, or run --autofix.',
     'solid_penetration': 'Widen swing plane clearance outside torso/hip capsules and keep weapon tip/hilt above body.ground + pen_tol.',
+    'bvh_depth_not_measured': 'Look at the pair up close at this frame. Close open meshes and turn inside-out faces, then run blender_bvh_probe() again.',
     'bvh_mesh_intersection': 'Adjust bone rotation / garment swing clearance at the flagged frame and re-run blender_bvh_probe().',
     'ik_pole_flip': 'Move the IK pole target outward in the limb bend plane (+Y/-Y knee/elbow offset >= 0.35m) so cross(upper, lower) stays stable.',
     'planted_foot_slip': 'Pin planted foot coordinates to the initial plant position across the planted run, or run --autofix.',
     'com_off_balance': 'Apply coupled_body_offset(body_mass_kg, weapon_mass_kg, weapon_com, support_xy) to counter-lean pelvis/CoM, or run --autofix.',
     'airborne_gravity_violation': 'Compute airborne CoM Z with ballistic_z(z_start, z_end, t, duration, g=9.81) or declare intentional air_stall_windows, or run --autofix.',
     'hover_teleport_pop': 'Interpolate floating CoM smoothly (< 25% height step per frame).',
-    'melee_grip_desync': 'Lock frame.object directly to the hand socket (frame.source) on all held frames, or run --autofix.',
-    'two_hand_grip_desync': 'Constrain off-hand IK target (frame.second) to frame.second_grip on two-handed frames, or run --autofix.',
+    'melee_grip_desync': 'Lock frame.object directly to the hand socket (frame.source) on all held frames. --autofix corrects the recorded numbers only: fix the rig too, then record the export again.',
+    'two_hand_grip_desync': 'Constrain off-hand IK target (frame.second) to frame.second_grip on two-handed frames. --autofix corrects the recorded numbers only: fix the rig too, then record the export again.',
     'melee_contact_miss': 'Extend reach or step root forward so segment(object, tip) passes within target_radius on events.contact.',
     'weapon_overspeed': 'Spread the strike arc over more frames (e.g. 4-6 frames at 24fps) to stay below the weapon inertia omega ceiling, or run --autofix.',
     'massless_impulse_spike': 'Ease angular velocity across 2-4 windup frames (cubic/sine torque ramp) instead of jumping in 1 frame, or run --autofix.',
@@ -1559,12 +1598,12 @@ def autofix_clip(
             _dist(frames[i]['tip'], frames[i]['object'])
             for i in range(held_end)
             if frames[i].get('tip') is not None and frames[i].get('object') is not None
-            and _dist(frames[i]['object'], frames[i]['source']) <= 0.03 * H
+            and _dist(frames[i]['object'], frames[i]['source']) <= GRIP_TOL * H
         ]
         expected_len = sorted(clean_lens)[len(clean_lens) // 2] if clean_lens else None
         grip_fixed = False
         for i in range(held_end):
-            if frames[i].get('object') is not None and _dist(frames[i]['object'], frames[i]['source']) > 0.03 * H:
+            if frames[i].get('object') is not None and _dist(frames[i]['object'], frames[i]['source']) > GRIP_TOL * H:
                 old_obj = list(frames[i]['object'])
                 frames[i]['object'] = list(frames[i]['source'])
                 if frames[i].get('tip') is not None:
@@ -1575,7 +1614,7 @@ def autofix_clip(
                         frames[i]['tip'] = [round(v, 4) for v in _add(frames[i]['tip'], delta)]
                 grip_fixed = True
             if frames[i].get('second') is not None and frames[i].get('second_grip') is not None:
-                if _dist(frames[i]['second'], frames[i]['second_grip']) > 0.03 * H:
+                if _dist(frames[i]['second'], frames[i]['second_grip']) > GRIP_TOL * H:
                     frames[i]['second'] = list(frames[i]['second_grip'])
                     grip_fixed = True
         if grip_fixed:
