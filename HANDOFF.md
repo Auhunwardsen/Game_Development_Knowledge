@@ -9,7 +9,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 - PRs 37 to 47 are in `main`. Start new branches from there. To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload.
 - Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
-- Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`, no Meshy rig checked yet.
+- Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`.
 
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.

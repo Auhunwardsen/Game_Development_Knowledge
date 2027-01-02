@@ -1,6 +1,6 @@
 ---
 name: rig-cleanup
-description: Inspect and repair an imported, generated or automatic rig, such as one from Meshy.
+description: Inspect and repair an imported, generated or automatic rig.
 ---
 
 # Rig cleanup
@@ -23,6 +23,5 @@ Finds and repairs faults in a rig someone or something else made, and learns fro
 Inspector result before and after, pictures, one lesson per real difference.
 
 ## Constraints
-- Meshy rigs only textured two-legged characters with clear limbs, facing +Z, at most 300,000 faces. [D] ([Meshy](https://docs.meshy.ai/en/api/rigging)) Rig creatures by hand.
-- Ask before spending credits. Never ship or train on generated models here: reference only.
+- Never ship or train on generated models here: reference only.
 - A clean inspector result is not a good rig. Look at the bends.

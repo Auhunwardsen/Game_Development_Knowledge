@@ -38,7 +38,7 @@ class Sheets(unittest.TestCase):
   self.assertIn('modules/skeletal-rigging/GUIDE.md',(ROOT/'skills-combined/SKILL.md').read_text(encoding='utf-8'))
  def test_harness_opens_the_right_sheet(self):
   for sheet,asks in {'control':('rig a wolf with IK','foot locking on stairs','robot bones'),'motion-source':('boss ragdoll on death','motion capture of a walk','active ragdoll stagger'),
-    'runtime-blending':('retarget a walk to my hero','upper body mask while running','motion matching locomotion','motion warping vault'),'skinning':('candy wrapper forearm','fix hero skin weights','dual quaternion skinning'),'cleanup':('clean up a Meshy rig','imported skeleton is broken')}.items():
+    'runtime-blending':('retarget a walk to my hero','upper body mask while running','motion matching locomotion','motion warping vault'),'skinning':('candy wrapper forearm','fix hero skin weights','dual quaternion skinning'),'cleanup':('clean up an imported rig','imported skeleton is broken')}.items():
    for q in asks:self.assertEqual(context.rig_sheets(q)[:1],[sheet],q)
   for q in ('sword swing sound','menu font weights','bone china cup','lift weights animation','server tick rate'):self.assertEqual(context.rig_sheets(q),[],q)
   self.assertIn('skills/skeletal-rigging/SKILL.md, then references/{skinning}.md',context.pack('fix hero skin weights'))

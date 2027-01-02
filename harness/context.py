@@ -152,7 +152,7 @@ SHEETS=[(sheet,set(words(w))) for sheet,w in (
  ('motion-source','mocap keyframe ragdoll ragdolls'),
  ('runtime-blending','retarget retargeting blendspace montage'),
  ('skinning','skinning skinned lbs dqs'),
- ('cleanup','meshy mixamo rigify autorig autorigged'))]
+ ('cleanup','mixamo rigify autorig autorigged'))]
 SHEET_PHRASES=(('motion-source',r'motion captur|active ragdoll|physical animation'),('runtime-blending',r'motion match|(motion|pose) warp|(animation|upper body|lower body) (layer|mask)|layered blend|bone mask|blend\w* (between )?(clips|animations)'),
  ('skinning',r'skin weight|(rig|bone|joint)\w* weight|weight paint|linear blend|dual quat|candy.?wrapper|corrective shape|twist bone'),('control',r'\bbones\b|control rig|foot (lock|plant)|feet (planted|lock)|inverse kinematic|forward kinematic'),
  ('cleanup',r'(import\w*|download\w*|generated|auto\w*|clean\w*)[ -](\w+ )?(rig|skeleton)|clean up\b.*\b(rig|skeleton|weights)'))
