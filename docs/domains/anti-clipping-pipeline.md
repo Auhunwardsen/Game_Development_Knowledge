@@ -5,6 +5,8 @@ Preventing mesh intersection and animation interference without touching what al
 ## Look up first
 `python3 tools/concepts.py --brief "clothing offset skin weights sockets"` and `--brief "retargeting sockets"`
 
+Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](../../skills/skeletal-rigging/SKILL.md).
+
 ## 1. Clothing and character mesh (non-destructive)
 
 **Compatibility check first:** does your base mesh already have the verified 4–8 mm outward offset on cloth that lies on skin, and a bend zone of at least 1.3 × limb radius × bend angle in radians (6 cm radius at 90°: 12 cm)? Check the existing character's material slots and whether the clothing mesh is skinned to the *same* skeleton or a copy. Confirm the skeleton is untouched: one bone axis mirrored left/right, root at the origin.

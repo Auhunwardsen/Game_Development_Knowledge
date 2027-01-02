@@ -1,5 +1,7 @@
 # Game development pipeline with full-body IK/FK
 
+Choosing FK, IK, capture, ragdoll or a skinning method: [Skeletal rigging](../skills/skeletal-rigging/SKILL.md).
+
 Use this page to set up the harness, assign responsibility and check a character change. The [technical guide](../skills/human-animation/references/pull-push-ik.md) contains the equations, tuning table, native graph choices and five stress tests. The repository includes a numerical example. No character skeleton, engine asset or production graph is bundled as a finished integration.
 
 ## What the harness offers

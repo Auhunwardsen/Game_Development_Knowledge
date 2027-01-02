@@ -45,6 +45,7 @@ To keep context and token usage minimal across any model or coding client, start
 git gdk locate "bell" --compact
 git gdk inspect ArtSource/Audio/S_Hit.wav --sync-clip trace.json --sync-event contact --autofix S_Hit_tuned.wav --plot S_Hit_card.png --compact
 git gdk inspect ArtSource/Models/hero.glb --compact
+git gdk rig ArtSource/Models/hero.glb
 git gdk inspect ArtSource/Textures/T_Hero_N.png --kind normal --compact
 git gdk studio --out Creator_Studio.html   # the one current Studio, with this game's models
 git gdk creator --classify humanoid_biped --leg-anatomy unguligrade --topology-style modular --software ue5 --compact

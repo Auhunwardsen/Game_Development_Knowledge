@@ -5,7 +5,7 @@ description: Design, build, integrate and validate original game assets and mech
 
 # Game Development Systems
 
-Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting.
+Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting. Ragdoll, animation layers, motion matching or warping: `skills/skeletal-rigging/SKILL.md`.
 
 Build original editable assets or working prototypes when asked. Study genre mechanics, never copy existing characters, levels, interfaces, music or distinctive assets. Keep user projects separate unless connected. Weapons are fictional, nonfunctional game props, not real weapon design or operation.
 

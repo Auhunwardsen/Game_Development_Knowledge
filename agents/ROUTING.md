@@ -13,6 +13,8 @@ Every role that makes or judges an asset, motion, sound or place first reads its
 
 On demand, next to the role above: [technical-artist](../roles/technical-artist.md) (`scoped-write`) for environments, assets, shaders and scenes.
 
+Any role that makes, imports, drives or checks a skeleton also reads [skeletal rigging](../skills/skeletal-rigging/SKILL.md) and opens only the sheet it names.
+
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
 
 For cross-department work use [Production Coordinator](DEPARTMENTS.md) and the shared action timeline. The active role still limits edits.

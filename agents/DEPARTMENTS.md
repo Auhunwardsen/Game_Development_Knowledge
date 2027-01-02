@@ -37,7 +37,7 @@ Read the game's constraints, task, target budgets and docs/INTEGRATION_CONTRACT.
 ## Character Director | human-animation | human-animation
 - Character Artist | character model,character art | Compare proportions and silhouette with the approved design.
 - Anatomy Specialist | anatomy,proportions | Identify joint centers and plausible ranges of motion.
-- Rigging Architect | rig,rigging,skeleton | Verify hierarchy, rest transforms and reversible control layers.
+- Rigging Architect | rig,rigging,skeleton | Verify hierarchy, rest transforms and reversible control layers with the skeletal-rigging skill.
 - Technical Animator | animation,animated,twist | Inspect evaluation order and twist volume in motion.
 - Gameplay Animator | attack animation,anticipation,recoil | Match action phases to authored poses and cancellation.
 - Facial Animator | facial,lip sync | Check phonemes, eye motion and expression blending.
