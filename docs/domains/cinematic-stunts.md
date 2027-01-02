@@ -4,6 +4,8 @@ Covers staged vaults, falls, impacts and recoveries for games and cinematics. Pr
 ## Look up first
 `python3 tools/concepts.py --brief "cinematic stunt takeoff landing"`
 
+Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](../../skills/skeletal-rigging/SKILL.md).
+
 ## Rules and budgets
 - Takeoff, flight and landing form one path of the body center; airborne height fits a parabola with 8.3 to 11.3 m/s2 downward. [T] (exam threshold)
 - Flight time matches height: about 0.45 s up and down for a 0.25 m rise, 0.64 s for 0.5 m (t = 2 x sqrt(2h/9.81)). [S]

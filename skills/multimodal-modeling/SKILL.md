@@ -5,7 +5,7 @@ description: Learn from authorized multimodal references and create, reconstruct
 
 # Multimodal Modeling
 
-Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting.
+Basics first: read the matching one-page cards named in `skills/creator-studio/SKILL.md` before starting. A model that will bend or move: `skills/skeletal-rigging/SKILL.md`.
 
 "References" means code, assets, datasets, research, documentation, images, video, audio and recordings. Separate metadata, inspected content, downloaded verified files and authorized training material: public availability is not a license. Use facts and techniques for original outputs, not protected expression. Personal recordings need authorization, consent and suitable retention.
 

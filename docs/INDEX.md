@@ -8,6 +8,10 @@ Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including di
 
 **Want a way that already worked?** [Saved workflows](SAVED_WORKFLOWS.md): steps, settings and proof.
 
+**Anything with bones?** [Skeletal rigging](../skills/skeletal-rigging/SKILL.md): control, motion source, runtime blending, skinning and rig cleanup, one short sheet each. Body plans and leg types are in the [rig taxonomy](RIG_TAXONOMY.md).
+
+**Writing a skill?** Use the [skill template](SKILL_TEMPLATE.md).
+
 **Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
 
 **Making an asset from a short request?** Run `python3 tools/resolve_spec.py REQUEST.json` first: it fills in every number (budgets, materials, clips, sound) and names the rule behind each. The numbers live in `harness/profiles/` and `harness/ontologies/`. Add `"reality": "real"`, `"toy"` or `"stylized"` to set materials, wear, motion, sound, effects, light, interface, level and dialogue together, and `"reference_brief"` for real dimensions and must-have traits (`harness/schemas/reference_brief.schema.json`; the file is public, so relative paths only).

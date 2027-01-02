@@ -4,6 +4,8 @@ Covers combat animation states, warnings, cancel windows, reactions, fictional p
 ## Look up first
 `python3 tools/concepts.py --brief "fictional game combat animation"`
 
+Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](../../skills/skeletal-rigging/SKILL.md).
+
 ## Rules and budgets
 - Fire effects from animation events, not separate timers: the event lands within 0.05 s of clip time from the marked pose at 0.5, 1 and 2 times speed. [T] (exam threshold)
 - After a fight ends or is interrupted, 0 effect emitters remain. [T] (exam threshold)

@@ -4,6 +4,8 @@ Covers walking, running, stopping, turning, jumping, stairs, slopes and climbing
 ## Look up first
 `python3 tools/concepts.py --brief "locomotion walk run foot planting"`
 
+Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](../../skills/skeletal-rigging/SKILL.md).
+
 ## Rules and budgets
 - A planted foot drifts under 1 cm at the authored ground speed: play the clip, add speed x time, measure after import. [T] (measured on the lab walk by [lab.gd](../../lab/godot/lab.gd))
 - In-place foot speed during contact stays within 6% of the travel speed. [T] (exam threshold)

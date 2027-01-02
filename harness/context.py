@@ -147,6 +147,24 @@ def first_cards(q,paths):
  w=set(words(q))|({'morph'} if re.search(r'\b(turn|chang)\w* into\b',q.lower()) else set())|({'finger'} if re.search(r'\bhands?\b',q.lower()) else set());named=[c for cards,hit in TRIGGERS if w&hit and (cards in (['body'],['real-world']) or not w&NOT_MOTION) for c in cards]
  return list(dict.fromkeys(named+[p.rsplit('/',1)[1][:-3] for p in paths if p.startswith('skills/creator-studio/')]))[:3]
 
+SHEETS=[(sheet,set(words(w))) for sheet,w in (
+ ('control','ik fk kinematic fbik pole rig rigging armature skeleton skeletal'),
+ ('motion-source','mocap keyframe ragdoll ragdolls'),
+ ('runtime-blending','retarget retargeting blendspace montage'),
+ ('skinning','skinning skinned lbs dqs'),
+ ('cleanup','mixamo rigify autorig autorigged'))]
+SHEET_PHRASES=(('motion-source',r'motion captur|active ragdoll|physical animation'),('runtime-blending',r'motion match|(motion|pose) warp|(animation|upper body|lower body) (layer|mask)|layered blend|bone mask|blend\w* (between )?(clips|animations)'),
+ ('skinning',r'skin weight|(rig|bone|joint)\w* weight|weight paint|linear blend|dual quat|candy.?wrapper|corrective shape|twist bone'),('control',r'\bbones\b|control rig|foot (lock|plant)|feet (planted|lock)|inverse kinematic|forward kinematic'),
+ ('cleanup',r'(import\w*|download\w*|generated|auto\w*|clean\w*)[ -](\w+ )?(rig|skeleton)|clean up\b.*\b(rig|skeleton|weights)'))
+def rig_sheets(q):
+ """Skeletal-rigging sheets a request needs, most specific first; empty when it is not about a skeleton."""
+ w=set(words(q));low=q.lower()
+ found=[s for s,p in SHEET_PHRASES if re.search(p,low)]+[s for s,hit in SHEETS if w&hit]
+ return list(dict.fromkeys(found))[:3]
+def rig_line(q):
+ sheets=rig_sheets(q)
+ return [f"Skeleton: skills/skeletal-rigging/SKILL.md, then references/{{{','.join(sheets)}}}.md. Check a .glb with tools/inspect_rig.py."] if sheets else []
+
 def dossiers(skill):
  branch=skill.split('/')[1]
  module,guide='game-development-systems','integration'
@@ -281,6 +299,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
+ header+=rig_line(title)
  header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md.','']
  cards=first_cards(q,paths)
  header+=['## Detailed guides',*([f"Basics first: skills/creator-studio/references/{{{','.join(cards)}}}.md"] if cards else []),*[p for p in paths if deep or p.endswith('/SKILL.md')],'']

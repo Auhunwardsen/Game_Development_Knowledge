@@ -260,6 +260,7 @@ PASSTHROUGH_TOOLS = {
     'contact-sheet': ('tools/contact_sheet.py', ()),
     'preflight': ('tools/agent_preflight.py', ()),
     'inspect': ('tools/asset_inspector.py', ('inspect',)),
+    'rig': ('tools/inspect_rig.py', ()),
     'locate': ('tools/asset_inspector.py', ('locate',)),
     'studio': ('tools/gdk_studio.py', ()),
     'creator': ('tools/gdk_creator.py', ()),
@@ -304,6 +305,7 @@ def build_brief(request, root=None, link=None, roles=None):
         'skills': [sid.removeprefix('game-dev/') for sid in top_ids],
         'guides': entry_guides,
         'cards': cards,
+        'rig': context.rig_line(request),
         'tools': [f"{t['id']}({'ready' if t['installed'] else 'opt'})" for t in tools],
         'verify': 'git gdk preflight --name <Asset> --out-dir <Dir> --compact',
     }
@@ -316,6 +318,7 @@ def format_brief(info):
         f"STYLE: sha8={info['style_sha8']} | palette={pal}",
         f"SKILLS: {' ; '.join(info['skills']) or 'none'} | guides={','.join(info['guides']) or 'AGENTS.md'}",
         *([f"BASICS: skills/creator-studio/references/{{{','.join(info['cards'])}}}.md"] if info.get('cards') else []),
+        *(f"RIG: {line}" for line in info.get('rig', ())),
         f"TOOLS: {', '.join(info['tools']) or 'none'}",
         f"VERIFY: {info['verify']}",
     ]
@@ -376,6 +379,7 @@ def main():
     commands.add_parser('creator',help='Headless Creator Studio tools: --scaffold, --compile, --classify and --ingest-*. Without them it builds the same Studio as studio')
     commands.add_parser('studio',help='Build the one current Creator Studio for this game, or --apply-patch studio_patch.json')
     commands.add_parser('locate',help='Fast low-token multi-modal project asset locator (models, audio, textures, animations, code)')
+    commands.add_parser('rig',help='List what to clean up in the skeleton and skin of a .glb')
     commands.add_parser('inspect',help='Fine-tuning inspector for .wav audio (+anim sync & --autofix), .glb 3D sub-mesh hotspots, .png/.jpg textures, and .json clips')
     commands.add_parser('forensics',help='Multi-archetype, multi-style action & animation forensics (--scaffold, --autofix, --compact, --html)')
     commands.add_parser('silhouette',help='Multi-style visual, silhouette, outline, accent, key-light & GLB gate (--compact, --proof-out)')

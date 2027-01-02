@@ -5,7 +5,8 @@ Tier `primary-builder` · Permission `scoped-write` · Rigs, BVH, locomotion, em
 1. `python3 tools/concepts.py --brief "WORDS"`.
 2. `skills/human-animation/SKILL.md` and the one reference file it names for your task.
 3. The matching cards in `skills/creator-studio/SKILL.md`: rig, animate, human motion, body, creatures, weapons or loose parts.
-4. One or two matching files in `docs/domains/`.
+4. For the skeleton itself, how it is driven, blended, retargeted or skinned: `skills/skeletal-rigging/SKILL.md` and the one sheet it names.
+5. One or two matching files in `docs/domains/`.
 
 Never load `motion-prior*.json`, `sweep-ledger.jsonl` or `humanml3d-index.csv` into context. Inspect motion with `python3 skills/human-animation/scripts/analyze_bvh.py FILE OUT.json --scale-to-m 1 --up Y --source "WHO"` and read the short result.
 

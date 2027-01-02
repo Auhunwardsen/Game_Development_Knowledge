@@ -7,6 +7,8 @@ Evidence tags: **[T]** = verified concept (tested, status in `training/suite/con
 ## Look up first
 `python3 tools/concepts.py --brief "skeleton rigging skin weights clothing quadruped"`
 
+Bones, IK, blending, retargeting, ragdoll or skinning: [skeletal rigging skill](../../skills/skeletal-rigging/SKILL.md).
+
 ## Rules and budgets
 1. **Mesh before skeleton.** Real scale, positive baked transforms, enough edge loops at every bending joint, no tris in deform regions. A skeleton cannot fix a bad mesh. [S]
 2. **One uniform skeleton pattern.** One consistent bone axis down every bone, mirrored left and right [T] (`joint-orientation`); a root bone at the origin, scale 1 [T] (`blender-to-unreal-root-scale`); names by side and part (`hand.L`, `hindarm.L`, `paw.L`) so retargeting stays possible [S]. Quadrupeds add a tail chain and a 2–3 bone neck chain for secondary motion. [S]

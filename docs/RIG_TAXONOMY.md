@@ -2,6 +2,8 @@
 
 In 3D modeling, rigging, and real-time game engines, character and creature rigs are classified by **limb count, posture, foot mechanics, and deformation topology** rather than species alone—so a stylized upright fox uses a humanoid biped rig, while a realistic dog uses a horizontal quadruped rig.
 
+This page names body plans. How to drive, blend and skin the skeleton: [Skeletal rigging](../skills/skeletal-rigging/SKILL.md).
+
 This reference defines the 3-axis classification built into `tools/gdk_creator.py` (`git gdk creator`) and **GDK Creator Studio**.
 
 ## 1. Axis 1 — Classification by Leg & Foot Anatomy (IK/FK & Retargeting)

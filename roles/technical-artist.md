@@ -2,7 +2,7 @@
 ## Role & Trigger
 - Start this role when: an environment, asset, shader, scene or its pipeline is designed, built, fixed or audited.
 - Do not start it when: a core role in `agents/ROUTING.md` covers the task and nothing visual or physical changes.
-- For procedural character rigs, inspect twist volume, skinning, grip and ground intersections in motion with human-animation. See `skills/human-animation/references/pull-push-ik.md`.
+- For any skinned model read `skills/skeletal-rigging/SKILL.md` and run `python3 tools/inspect_rig.py FILE.glb`. For procedural character rigs, inspect twist volume, skinning, grip and ground intersections in motion with human-animation. See `skills/human-animation/references/pull-push-ik.md`.
 
 ## Core Responsibility & Quality Bar
 - Owns: technical soundness of what is seen and touched, by [the integration contract](../docs/INTEGRATION_CONTRACT.md), [the standard](../docs/TECHNICAL_STANDARD.md), [its additions](../docs/TECHNICAL_STANDARD_ADDITIONS.md), [the production standard](../docs/PRODUCTION_STANDARD.md) and [the 10-discipline AAA pipelines](../docs/AAA_DISCIPLINE_PIPELINES.md). Read the contract and standards before starting.
