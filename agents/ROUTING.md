@@ -15,6 +15,8 @@ On demand, next to the role above: [technical-artist](../roles/technical-artist.
 
 Any role that makes, imports, drives or checks a skeleton also reads [skeletal rigging](../skills/skeletal-rigging/SKILL.md) and opens only the sheet it names.
 
+Before handing over or judging a part, open its one sheet in [contracts](../skills/gamedev-contracts/SKILL.md): inspection, motion, materials, physics, HD-2D, effects or sound. Online play, translation, platform approval and other genres are parked there; read them only when the task names them.
+
 If a task spans two roles, split it. If it cannot be split, use the role that owns the finished file.
 
 For cross-department work use [Production Coordinator](DEPARTMENTS.md) and the shared action timeline. The active role still limits edits.
