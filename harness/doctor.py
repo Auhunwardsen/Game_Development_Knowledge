@@ -200,7 +200,7 @@ def profiles(report):
 
 def project_files(root):
     import os
-    skip = {'.git','.godot','library','temp','obj','archive','archived','history','deriveddatacache',
+    skip = {'.git','.brain','brain_edits','.godot','library','temp','obj','archive','archived','history','deriveddatacache',
             'saved','intermediate','binaries','node_modules','__pycache__'}
     for parent,dirs,names in os.walk(root):
         base = Path(parent)

@@ -265,6 +265,9 @@ def project_context(directory):
    lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
  return lines
 
+PLAIN=((r'\b(health|stamina|mana|boss)[- ]?bars?\b','game-dev/interfaces-and-accessibility/ui-ux-accessibility/hud'), # "bar" alone is a word from music
+ (r'\b(enem(y|ies)|monsters?|zombies?|npcs?|guards?)\b.*\b(chas(e|es|ing)|follow(s|ing)?|hunt(s|ing)?)\b','game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes'))
+def plain_words(q):return [k for rx,k in PLAIN if re.search(rx,q.lower())]
 def select(ranker,query,settings,nodes,profile=None,n=8):
  """Preserve exact title lookups and reserve one slot for the requested engine."""
  terms=profile_terms(profile) if profile else ''
@@ -278,7 +281,7 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
   if not node.get('parent'):continue
   parent=nodes.get(node['parent'],{}).get('title','')
   if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
- sure=list(dict.fromkeys(exact+[k for k in subjects(query) if k in indexed]))
+ sure=list(dict.fromkeys(exact+[k for k in subjects(query)+plain_words(query) if k in indexed]))
  result=list(dict.fromkeys(sure+ranked))[:min(n,len(sure)+2) if len(sure)>len(exact) else n] # the word match is weak here, so only two of its guesses
  if profile and n>1:
   engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')
@@ -372,7 +375,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
  whole=ids if deep else ids[:4];rest=ids[len(whole):] # the first four hold the right skill for 136 of 150 stored requests, all eight for 145, so the others keep their names
- o+=['## Concepts',*concepts.outline(tree,x.c,whole),*(['Less likely, open one with `tools/concepts.py --brief "its name"`:',*(f'- {i}' for i in rest)] if rest else []),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. Unsure of a draft concept? Test it.']
+ o+=['## Concepts',*concepts.outline(tree,x.c,whole),*(['Less likely, open one with `tools/concepts.py --brief "its name"`:',*(f'- {i}' for i in rest)] if rest else []),'',*(['## Official references (check the version you use)'] if sources else []),*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. Unsure of a draft concept? Test it.']
  return '\n'.join(o) if deep else fit('\n'.join(o))
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]

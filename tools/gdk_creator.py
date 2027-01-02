@@ -2106,6 +2106,19 @@ def collect_project_config(project_dir: Path, include_glbs: bool = True, max_glb
         except Exception:
             pass
 
+    if (ROOT / 'harness/studio.py').is_file() and not link_p.is_file():  # a game with its own copy of the brain keeps its choices in GAME.md
+        if str(ROOT) not in sys.path:
+            sys.path.append(str(ROOT))
+        from harness import studio
+        try:
+            lk = studio.settings(project_dir)
+        except ValueError as exc:
+            raise SystemExit(f'STOPPED: {exc}')
+        if lk:
+            engine = f"{lk['engine']} {lk['version']}"
+            style = lk['style'] if lk['style'] != 'unspecified' else style
+            style_profile = 'pixel_hd2d' if style == 'hd2d' else 'stylized'
+
     palette = list(DEFAULT_PALETTE)
     forbid_black = (style == 'hd2d')
     outline_hex = '#1B2540'

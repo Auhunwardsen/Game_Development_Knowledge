@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 H = ROOT/'harness'
@@ -14,6 +15,7 @@ LESSONS = 'LESSONS.md'
 IN_GAME = ROOT.name == '.brain' # this is the copy that brain.py put into a game
 INBOX = LESSONS if IN_GAME else 'GDK_INBOX.md'
 GAME = 'GAME.md'
+GDK = 'python .brain/gdk.py' if IN_GAME else 'git gdk' # how an agent here calls the commands
 ARRIVED = ROOT/'lessons/inbox'
 REGISTRY = ROOT/'projects.json'
 QUEUE = ROOT/'HARVEST_QUEUE.md'
@@ -123,7 +125,19 @@ def private_names(root):
     text = path.read_text(encoding='utf-8-sig') if path.is_file() else ''
     title = re.search(r'^# (.+)$',text,re.M)
     listed = ','.join(re.findall(r'^Private names:(.*)$',text,re.M|re.I))
-    return {n.strip().casefold() for n in [Path(root).resolve().name,title[1] if title else '',*listed.split(',')] if len(n.strip())>2}
+    title = [n for n in (Path(root).resolve().name,title[1] if title else '') if len(n.strip())>2]
+    return {n.strip() for n in [*title,*listed.split(',')] if plain(n)}
+
+
+def plain(text):
+    """One spelling for BP_OldMaren, Old  Maren and old-maren, so that a name is found however it is written."""
+    text = re.sub(r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[^\W\d_])(?=\d)',' ',unicodedata.normalize('NFKC',text))
+    return ' '.join(re.sub(r'[\W_]+',' ',text).casefold().split())
+
+
+def named(line,names):
+    line = ' '+plain(line)+' '
+    return any(f' {n} ' in line or len(n)>5 and n.replace(' ','') in line.split() for n in map(plain,names))
 
 
 def linked(root):
@@ -173,7 +187,9 @@ def applicable(link, task):
     return out+['']
 
 
-UNSAFE = re.compile(r'(?i)\b(stale|rejected|password|secret|token=|api.key|lore|storyline|plot)\b|[a-z]:[\\/]|/home/|/Users/|https?://|@|[<>\x60]')
+UNSAFE = re.compile(r'(?i)\b(password|secret|token=|api.key|lore|storyline|(story|plot) (beat|arc|twist|point|hole|line)s?)\b|[a-z]:[\\/]|/home/|/Users/|https?://|@|[<>\x60]'
+                    r'|\b(content|assets|source|scenes|scripts|res:|saved|resources|prefabs|levels|maps)[\\/]+\w|\w\.(uasset|umap|uproject|tscn|tres|gd|cs|cpp|h|unity|prefab|mat|blend|fbx|glb|gltf|obj|png|jpe?g|tga|exr|psd|wav|ogg|mp3|flac)\b')
+INACTIVE = re.compile(r'(?i)\b(stale|rejected)\b') # marks that the old inbox puts on a line that was dealt with
 
 
 LESSON = re.compile(r'- \[([a-zA-Z0-9_:-]+)\] (.{1,240}?) -> (.{1,300})')
@@ -210,11 +226,15 @@ def lessons(text,allowed,names=()):
             wrong.append((line,'['+row['scope']+'] does not fit this game\'s engine or style in GAME.md'))
         elif unsafe(line):
             wrong.append((line,'holds a path, a link, a secret or a story word'))
-        elif any(re.search(r'(?<!\w)'+re.escape(n)+r'(?!\w)',line.casefold()) for n in names):
+        elif named(line,names):
             wrong.append((line,'names something that belongs to this game'))
         else:
             rows.setdefault(row['key'],row)
     return list(rows.values()),wrong
+
+
+def own_brain(root):
+    return (Path(root)/'.brain/VERSION.json').is_file()
 
 
 def inbox_private(root):
@@ -240,7 +260,7 @@ def candidates(root,link):
         row = lesson(line)
         if not row or row['scope'] not in scopes(link):
             raise ValueError(f'invalid or mismatched inbox scope on line {n}')
-        if unsafe(line):
+        if unsafe(line) or INACTIVE.search(line):
             raise ValueError(f'private, unsafe or inactive entry on line {n}')
         yield row.pop('key'),row
 
@@ -255,7 +275,10 @@ def arrived():
         if path.is_symlink() or path.parent!=ARRIVED or not re.fullmatch(r'[0-9a-f]{16}\.md',path.name) or path.stat().st_size>20_000:
             errors.append(name+': only small lessons/inbox/<16 hex digits>.md files belong here')
             continue
-        good,wrong = lessons(path.read_text(encoding='utf-8-sig',errors='replace'),known_scopes())
+        text = path.read_text(encoding='utf-8-sig',errors='replace')
+        good,wrong = lessons(text,known_scopes())
+        if any(line.strip() and line!='# Lessons from a game' and not lesson(line) for line in text.splitlines()): # a heading or comment could hide text
+            wrong.append((name,'only the heading and lesson lines are allowed'))
         errors += [f'{name}: {why}' for _,why in wrong]
         rows.update({x['key']:{k:x[k] for k in ('scope','summary','rule')} for x in good})
     return rows,errors
@@ -268,6 +291,8 @@ def harvest():
     sent,errors = arrived()
     pending = {key:row for key,row in sent.items() if key not in known}
     for i,name in enumerate(read(REGISTRY,[]),1):
+        if own_brain(name): # it left the old link: its lessons come only through brain.py, after the owner's yes
+            continue
         try:
             root = project(name)
             link = linked(root)
