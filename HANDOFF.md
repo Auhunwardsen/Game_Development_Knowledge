@@ -19,7 +19,7 @@ Work only when the owner asks. Take the top free item and remove it when it is i
 In order:
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Most are fixed. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. One briefing per task: `harness/context.py`; standards by `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R28 and R35 (owner's word), R45 (a goal), R48 (owner).
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): six outfit ideas wait for the owner. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
-3. Variations (`examples/creator_studio/variations/`): people and clothes are built. Weapons, creatures and the car wait for the owner's yes. Open faults are in the README.
+3. Variations (`examples/creator_studio/variations/`): people and clothes are built, paused by the owner in draft PR 65 (its text has the next steps). Weapons, creatures and the car wait for the owner's yes. Open faults are in the README.
 4. Creator Studio: new `Clothes` tool (`tools/studio_ui/wardrobe.js`, `creatorScene.wear`), nine garments for any two-legged figure. Next steps in `docs/terms/studio-gaps.md`. Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
 5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
 

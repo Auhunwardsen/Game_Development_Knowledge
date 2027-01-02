@@ -63,12 +63,12 @@ Ways of working that gave a good result, kept so the next agent can repeat them.
 1. Finish body and motion first. Arms in the rest pose stand away from the sides.
 2. Studio, Material, Clothes: inner layer first, then the next. Each is cut to what is already worn.
 3. Set fit, length, sleeve, neckline and flare by the kind of garment. Loose work clothes need more fit than a vest.
-4. After every change of the motion press `Swing again`, or skirts keep the old swing.
+4. After every change of the motion press `Swing again`, or skirts and hems keep the old swing.
 5. Test four poses: widest step, arms overhead, a full spin, deepest bend. Use the heaviest body too.
 6. Run the bright circle check and look at each fault picture.
 
-**Settings:** fit .8 cm for a vest, 1.6 for a shirt, 2 for leather. A hem that ends above the widest part of the thigh clips least.
+**Settings:** fit .8 cm for a vest, 1.6 for a shirt, 2 for leather.
 
 **Proof:** nine garments on six bodies, seen from eight sides. It found a skirt thrown over the waist, trouser legs grown together, hips pushed out like a shelf, and a weave that repeated as a visible check.
 
-**Limits:** two-legged figures only. Shirts bend with the body and do not swing.
+**Limits:** two-legged figures only. Only skirts and the hem of a shirt swing; hands do not push cloth.
