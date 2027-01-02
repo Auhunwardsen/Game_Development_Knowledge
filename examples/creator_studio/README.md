@@ -34,3 +34,7 @@ Then `node sword.js`, `node shield.js`, `node tidebreaker.js`, `node bear.js`, `
 `cloth.js` cuts a garment from the body with a rolled edge and simulates hems and skirts; `mocap.js` puts a recording on the body; `people.js` holds the body types.
 
 Open: the man's face is still the archer's face reshaped, shirts and coats are still reported as loose cloth, cloth shows 2 to 4 cm through the armor plates at the thighs, elbows and knees, the armored hand passes through the hip plate, the dress shows skin at the armhole with the arms up, the shield arm and blade brush the coat in two poses, and one hind foot of the bear slides at 8 cm/s in the first steps. No interior or opening doors in the car.
+
+### Draft: people and clothes in full
+
+`python3 face_kit.py average|heavy|strong|lean|old .` in `variations/` grows a man's head and writes `headkit_NAME.json`, which `heads.js` uses when it is there. No real person is copied. Open faults: shirt collars sit too high, and the leggings cut 3 cm through the skirt at frame 31. On the armor, padding and plate are listed as meant to touch, so judge those by eye.

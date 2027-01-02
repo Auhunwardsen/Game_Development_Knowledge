@@ -19,7 +19,7 @@ Open work: PR 56 (feet, stairs, seats, run and turn; a boot still slides 9 to 17
 In order:
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. Next the lesson finder (R19-R21), then a shorter AGENTS.md (R24-R45). The owner approved this.
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
-3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
+3. Variations (`examples/creator_studio/variations/`): full build approved for people and clothes only. Draft: `face_kit.py`, padding that follows its plate. Next: lower shirt collars, leggings through skirt (frame 31), tufty brows, re-check all with smaller hands, face research sheet, clothes tool. Wait for the owner.
 4. Creator Studio: not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
 5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
 
