@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-02 04:14 UTC
+Updated: 2027-01-02 04:33 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
