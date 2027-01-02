@@ -23,14 +23,14 @@ How to read the columns: [README](README.md). Sources: [glTF material extensions
 | Layered Materials; Material Blending; Vertex Color Blending; Height-Based Blending | Mix materials. By height, sand fills the gaps between stones first | A soft airbrush edge between stone and grass. Check: the border follows the stones | no |
 | Texture Atlases; Trim Sheets | Many parts share one picture, so fewer draw calls | Colors leak between neighbors far away. Check: smallest mip level | no |
 | Decals; Deferred Decals; Mesh Decals | Cracks, blood, signs, dirt without a new texture | Smeared over an edge or onto the player; flicker. Check: walk through each one | no |
-| Procedural Materials; Curvature Maps | Rules that build a surface. Curvature finds edges and dents | Every edge equally worn. Check: hands and boots touch where it is worn | part: materials are made by rules, no curvature |
+| Procedural Materials; Curvature Maps | Rules that build a surface. Curvature finds edges and dents | Every edge equally worn. Check: hands and boots touch where it is worn | yes |
 
 ## Age and weather
 | Terms | For | Goes wrong, and the check | Studio |
 |---|---|---|---|
-| Wear & Tear / Edge Wear; Weathering; Grime / Dirt Masks; Moss / Age Layers | History: polish where touched, dirt where nobody cleans, moss where damp and shaded | Random noise everywhere. Check: give a cause for each mark | no |
-| Wetness / Rain Puddles | Water darkens what soaks it up and smooths the surface; metal hardly darkens; puddles lie in hollows | Everything just gets shinier. Check: dry and wet side by side; under a roof stays dry | no |
-| Snow Accumulation | Lies on what faces up, thins on slopes, slides off moving parts | White on the underside. Check: turn the model; snow stays on top | no |
+| Wear & Tear / Edge Wear; Weathering; Grime / Dirt Masks; Moss / Age Layers | History: polish where touched, dirt where nobody cleans, moss where damp and shaded | Random noise everywhere. Check: give a cause for each mark | yes |
+| Wetness / Rain Puddles | Water darkens what soaks it up and smooths the surface; metal hardly darkens; puddles lie in hollows | Everything just gets shinier. Check: dry and wet side by side; under a roof stays dry | yes |
+| Snow Accumulation | Lies on what faces up, thins on slopes, slides off moving parts | White on the underside. Check: turn the model; snow stays on top | part: stays on top and off covered spots, does not slide off |
 
 ## Shape
 | Terms | For | Goes wrong, and the check | Studio |

@@ -2029,6 +2029,17 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <div class="prop-row"><span>Glow</span><input type="range" id="lensGlow" min="0" max="1" step="0.05" title="Light spills around flames and the sun"><span class="val" id="valLensGlow"></span></div>
               <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lensGray">Gray view, to judge light and dark</label>
 
+              <div class="sec-hdr"><span>Weather and wear</span></div>
+              <div class="prop-row"><span>Start from</span><select id="wearPreset" style="flex:1" title="Sets the sliders below. Shown in Real Surfaces"></select></div>
+              <div class="prop-row"><span>Falling</span><select id="wearFall" style="flex:1" title="Rain or snow in the air, with clouds and haze to match outdoors"><option value="none">Nothing</option><option value="rain">Rain</option><option value="snow">Snow</option></select></div>
+              <label style="display:flex;gap:6px;margin-bottom:6px" title="Gives the picked part its own sliders. Off, it follows the scene again"><input type="checkbox" id="wearOwn">Only the picked part</label>
+              <div class="prop-row"><span>Wet</span><input type="range" id="wearWet" min="0" max="1" step="0.05" title="Cloth and wood go dark, metal only shines. Dry under cover"><span class="val" id="valWearWet"></span></div>
+              <div class="prop-row"><span>Snow</span><input type="range" id="wearSnow" min="0" max="1" step="0.05" title="Lies on what faces up under open sky"><span class="val" id="valWearSnow"></span></div>
+              <div class="prop-row"><span>Mud</span><input type="range" id="wearMud" min="0" max="1" step="0.05" title="Climbs from the ground"><span class="val" id="valWearMud"></span></div>
+              <div class="prop-row"><span>Dust</span><input type="range" id="wearDust" min="0" max="1" step="0.05" title="Settles on top and in hollows. Rain washes it off"><span class="val" id="valWearDust"></span></div>
+              <div class="prop-row"><span>Worn edges</span><input type="range" id="wearWorn" min="0" max="1" step="0.05" title="Edges that stick out rub bare first"><span class="val" id="valWearWorn"></span></div>
+              <div class="prop-row"><span>Moss</span><input type="range" id="wearMoss" min="0" max="1" step="0.05" title="On stone, wood and bark, in damp and shaded places"><span class="val" id="valWearMoss"></span></div>
+
               <div class="sec-hdr"><span>Grass</span></div>
               <button id="btnGrowGrass" class="mint" style="width:100%;margin-bottom:6px" title="Adds real blades on the selected ground, around the middle of the view">Grow grass here</button>
               <div class="prop-row"><span>Height</span><input type="range" id="grassHeight" min="0.04" max="1" step="0.01" value="0.22"><span class="val" id="valGrassHeight">22 cm</span></div>
@@ -2167,7 +2178,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_qrb_1k1d","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_kuc6zeah","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -3609,6 +3620,87 @@ const GDKLightMood = (() => {
   return { MOODS, LIGHT, LENS, STOPS, STUDIO, clean, cleanLens, kelvin, sunHeight, place, lamps, glowColor, view, spot, lum };
 })();
 if (typeof module !== 'undefined') module.exports = GDKLightMood;
+/* Weather and wear: one set of sliders for the whole scene, or for one part. Every mark has one cause: the sky (wet, snow), the ground (mud), still air (dust),
+   use (worn edges) or damp (moss). Facts, faults and sources: research/sheets/weather-and-wear.json */
+const GDKWear = (() => {
+  'use strict';
+  const KEYS = ['wet', 'snow', 'mud', 'dust', 'worn', 'moss'], NONE = { wet: 0, snow: 0, mud: 0, dust: 0, worn: 0, moss: 0, fall: 'none' };
+  const PRESETS = { clean: { label: 'Clean and dry' }, rain: { label: 'Rain', wet: .9, fall: 'rain' }, after: { label: 'After the rain', wet: .55, mud: .2 }, snow: { label: 'Snowfall', snow: .7, fall: 'snow' }, road: { label: 'Long muddy road', mud: .65, worn: .35, dust: .1 }, old: { label: 'Old and left alone', dust: .55, worn: .6, moss: .55 } };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), num = v => Number.isFinite(Number(v)) ? clamp(Number(v), 0, 1) : 0;
+  /* Anything read from a file goes through here. part: keep only what this part has of its own. */
+  function clean(d, part) { d = d || {}; const o = {}; for (const k of KEYS) if (!part) o[k] = num(d[k]); else if (d[k] !== undefined && d[k] !== null && Number.isFinite(Number(d[k]))) o[k] = num(d[k]); if (!part) o.fall = d.fall === 'rain' || d.fall === 'snow' ? d.fall : 'none'; return o; }
+  const of = (scene, own) => ({ ...clean(scene), ...clean(own, true) }), any = s => KEYS.some(k => s[k] > 0);
+  /* How each material takes it. soak: share that drinks water and goes dark. shine: roughness when wet. melt: snow that does not stay.
+     moss: whether moss grows. to: color of a worn edge (linear) and how far it goes there. rub: how wear changes the shine. */
+  const LOOKS = { flesh: [.15, .26, .9, 0, [.5, .25, .2], 0, 1], bone: [.2, .25, .3, .3, [.6, .55, .45], .3, .8], hair: [.6, .3, .35, 0, [0, 0, 0], 0, 1], wool: [1, .62, .1, 0, [.50, .46, .40], .45, 1], leather: [.8, .30, .1, .2, [.40, .25, .14], .75, 1.15], wood: [.85, .34, 0, .9, [.46, .33, .20], .75, 1.1], bark: [.9, .45, 0, 1, [.30, .20, .12], .5, 1], stone: [.75, .28, 0, 1, [.55, .53, .50], .6, 1.05], clay: [.9, .32, 0, .9, [.55, .36, .24], .6, 1.05], glass: [0, .05, .5, 0, [.8, .8, .8], .3, 3], ice: [0, .06, 0, 0, [.8, .85, .9], .4, 2], steel: [0, .16, 0, 0, [.72, .71, .69], .85, .6], bronze: [0, .16, 0, .1, [.83, .55, .25], .85, .6], gold: [0, .14, 0, 0, [1, .78, .34], .7, .7], plain: [.7, .35, 0, .6, [.45, .42, .38], .5, 1] };
+  const rooted = b => /^(root|world|ground|scene)/i.test(b || ''); // such parts belong to the place; other wood is carried, and hands keep moss off
+  const look = o => { const v = LOOKS[o.material] || LOOKS.plain; return { soak: v[0], shine: v[1], melt: v[2], moss: o.bone && !rooted(o.bone) && o.material === 'wood' ? v[3] * .35 : v[3], to: v[4], share: v[5], rub: v[6] }; };
+  /* Falling rain or snow closes the sky and thickens the air. */
+  function sky(light, s) { if (!light || light.mood === 'studio' || !s || s.fall === 'none') return light; const k = Math.max(.4, s[s.fall === 'rain' ? 'wet' : 'snow']); return { ...light, cloud: Math.max(light.cloud, .6 + .35 * k), fog: Math.max(light.fog, .18 + .15 * k) }; }
+
+  /* Distance to the nearest edge that sticks out (first number) and the nearest hollow (second), in metres, on the resting model.
+     soft: cloth and skin, where a fold is no edge and only the rim counts. Fine meshes carry it at their points. Coarse ones, such as a box of twelve triangles, get a small block of distances around them, because their points all sit on edges. */
+  const N = 40, COLS = 8, ROWS = N / COLS;
+  function edges(pos, idx, soft) {
+    const n = pos.length / 3, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < pos.length; i++) { const k = i % 3; if (pos[i] < lo[k]) lo[k] = pos[i]; if (pos[i] > hi[k]) hi[k] = pos[i]; }
+    const sides = hi.map((v, k) => v - lo[k]).sort((a, b) => b - a), wide = clamp(.05 * Math.max(sides[1], sides[0] * .1), .0012, .014), reach = wide * 4;
+    const same = new Map(), id = new Int32Array(n), at = []; for (let i = 0; i < n; i++) { const key = `${Math.round(pos[i*3] * 2e4)},${Math.round(pos[i*3+1] * 2e4)},${Math.round(pos[i*3+2] * 2e4)}`; let v = same.get(key); if (v === undefined) { v = at.length; at.push([pos[i*3], pos[i*3+1], pos[i*3+2]]); same.set(key, v); } id[i] = v; }
+    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const seen = new Map(), faces = []; for (let i = 0; i < idx.length; i += 3) { const t = [id[idx[i]], id[idx[i+1]], id[idx[i+2]]]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; const c = cross(sub(at[t[1]], at[t[0]]), sub(at[t[2]], at[t[0]])), l = Math.hypot(...c); if (l < 1e-14) continue; const f = faces.length; faces.push({ n: c.map(v => v / l), area: l / 2, mid: [0, 1, 2].map(k => (at[t[0]][k] + at[t[1]][k] + at[t[2]][k]) / 3) }); for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k+1)%3], key = a < b ? a * at.length + b : b * at.length + a, e = seen.get(key); if (e) e.f.push(f); else seen.set(key, { a, b, f: [f] }); } }
+    const out = [[], []]; let sum = 0; for (const e of seen.values()) { const L = Math.hypot(...sub(at[e.a], at[e.b])); sum += L; if (e.f.length === 1) { out[0].push(e); continue; } if (soft) continue; const A = faces[e.f[0]], B = faces[e.f[1]], turn = Math.acos(clamp(dot(A.n, B.n), -1, 1)), h = (A.area + B.area) / Math.max(L, 1e-9); if (turn > .5 || (turn > .25 && h > L * .2 && turn / Math.max(h, 1e-9) > .8 / wide)) out[dot(A.n, sub(B.mid, A.mid)) < 0 ? 0 : 1].push(e); }
+    const fine = sum / Math.max(1, seen.size) < wide * 1.5;
+    if (fine) { const d = [new Float32Array(at.length).fill(reach), new Float32Array(at.length).fill(reach)], near = Array.from(at, () => []); for (const e of seen.values()) { const L = Math.hypot(...sub(at[e.a], at[e.b])); near[e.a].push([e.b, L]); near[e.b].push([e.a, L]); }
+      for (const k of [0, 1]) { let front = []; for (const e of out[k]) for (const v of [e.a, e.b]) if (d[k][v]) { d[k][v] = 0; front.push(v); } while (front.length) { const next = []; for (const v of front) for (const [w, L] of near[v]) if (d[k][v] + L < d[k][w] - 1e-6) { d[k][w] = d[k][v] + L; next.push(w); } front = next; } }
+      const points = new Float32Array(n * 3); for (let i = 0; i < n; i++) { points[i*3] = d[0][id[i]]; points[i*3+1] = d[1][id[i]]; } return { points, wide, reach, lo, hi, sharp: out[0].length, hollow: out[1].length }; }
+    const size = hi.map((v, k) => Math.max(v - lo[k], 1e-4)), cell = size.map(v => v / (N - 1)), far = Math.max(reach, 2 * Math.hypot(...cell.filter(c => c < wide * 4))), grid = [new Float32Array(N*N*N).fill(far), new Float32Array(N*N*N).fill(far)];
+    for (const k of [0, 1]) for (const e of out[k]) { const a = at[e.a], b = at[e.b], ab = sub(b, a), l2 = dot(ab, ab) || 1e-12, from = [0, 1, 2].map(i => clamp(Math.floor((Math.min(a[i], b[i]) - far - lo[i]) / cell[i]), 0, N - 1)), to = [0, 1, 2].map(i => clamp(Math.ceil((Math.max(a[i], b[i]) + far - lo[i]) / cell[i]), 0, N - 1));
+      for (let z = from[2]; z <= to[2]; z++) for (let y = from[1]; y <= to[1]; y++) for (let x = from[0]; x <= to[0]; x++) { const px = lo[0] + x * cell[0] - a[0], py = lo[1] + y * cell[1] - a[1], pz = lo[2] + z * cell[2] - a[2], t = clamp((px*ab[0] + py*ab[1] + pz*ab[2]) / l2, 0, 1), q = Math.hypot(px - ab[0]*t, py - ab[1]*t, pz - ab[2]*t), i = (z*N + y)*N + x; if (q < grid[k][i]) grid[k][i] = q; } }
+    const w = N * COLS, h = N * ROWS, px = new Uint8Array(w * h * 4); for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const o = ((Math.floor(z / COLS) * N + y) * w + (z % COLS) * N + x) * 4, i = (z*N + y)*N + x; px[o] = Math.round(grid[0][i] / far * 255); px[o+1] = Math.round(grid[1][i] / far * 255); px[o+3] = 255; }
+    return { grid: { w, h, px }, wide, reach: far, lo, hi, sharp: out[0].length, hollow: out[1].length };
+  }
+
+  const GLSL = `uniform float uWOn,uWet,uSnow,uMud,uDust,uWorn,uMoss,uRainOn,uTime,uSoak,uShine,uMelt,uMossy,uToK,uRub,uFlat,uEMode,uEWide,uEFar; uniform vec3 uTo,uELo,uESize; uniform sampler2D uEdge,uCover; uniform mat4 uCoverM; uniform vec2 uCoverS;
+float wh(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float wn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(wh(i),wh(i+e.yxx),f.x),mix(wh(i+e.xyx),wh(i+e.yyx),f.x),f.y),mix(mix(wh(i+e.xxy),wh(i+e.yxy),f.x),mix(wh(i+e.xyy),wh(i+e.yyy),f.x),f.y),f.z); }
+float wf(vec3 p){ return wn(p)*.53+wn(p*2.1+7.)*.27+wn(p*4.3+19.)*.20; }
+// 1 where the sky is open above, 0 under something; spread in metres
+float openSky(vec3 wp,float spread){ vec3 p=(uCoverM*vec4(wp,1.)).xyz*.5+.5; vec2 e=abs(p.xy-.5); if(max(e.x,e.y)>.495) return 1.; float s=0.,r0=max(spread,uCoverS.x/700.)/uCoverS.x,b=.02/uCoverS.y; /* same spots everywhere: a random turn would leave grain in the snow */ for(int i=0;i<20;i++){ float r=sqrt((float(i)+.5)/20.),t=float(i)*2.39996; s+=step(p.z-b,unpackD(texture2D(uCover,p.xy+vec2(cos(t),sin(t))*r*r0))); } return s/20.; }
+vec2 edgeTile(vec3 c,float z){ vec2 o=vec2(mod(z,${COLS}.),floor(z/${COLS}.)); return texture2D(uEdge,(o*${N}.+.5+c.xy*${N - 1}.)/vec2(${N * COLS}.,${N * ROWS}.)).xy; }
+vec2 edgeAt(vec3 q){ if(uEMode<.5) return vec2(1.); if(uEMode<1.5) return vT.xy; vec3 c=clamp((q-uELo)/uESize,0.,1.); float z=c.z*${N - 1}.,a=min(floor(z),${N - 2}.); return mix(edgeTile(c,a),edgeTile(c,a+1.),z-a)*uEFar; }
+void weather(vec3 G,inout vec3 N,inout vec3 col,inout float r,inout float m,inout float ao,inout float sheen,inout float f0){
+ vec3 q=vW.xyz; float n1=wf(q*(uFlat>.5?1.7:9.)),n2=wf(q*(uFlat>.5?11.:41.)+5.),soak=uSoak; vec2 e=edgeAt(q);
+ if(uWorn>0.&&uEMode>.5){ float band=uEWide*(.25+1.25*uWorn),px=length(fwidth(q)),k=smoothstep(band,band*.3,e.x+(n2-.45)*band*1.5)*smoothstep(0.,.2,uWorn)*smoothstep(.6,1.8,band/max(px,1e-7))*uToK; col=mix(col,uTo*(.75+.5*n2),k); r=clamp(mix(r,r*uRub,k),.05,1.);
+  float deep=uWorn*.5*smoothstep(uEWide*2.5,0.,e.y); col*=1.-deep; r=mix(r,.9,deep); }
+ float hollow=uEMode>.5?smoothstep(uEWide*3.,0.,e.y):0.,up=G.y;
+ if(uMoss>0.&&uMossy>0.){ float g=uMoss*uMossy*(uFlat>.5?.75:1.),k=smoothstep(.50,.60,n1*.62+n2*.38+(g*(.55+.35*up+.25*hollow+.15*max(0.,-G.z))-.38)*.62)*smoothstep(0.,.1,g); vec3 b=vec3(dFdx(n2),dFdy(n2),0.); col=mix(col,vec3(.045,.066,.018)*(.45+1.1*n2),k); r=mix(r,.95,k); m*=1.-k; soak=mix(soak,1.,k); }
+ if(uDust>0.){ float k=(uFlat>.5?.4:1.)*clamp(uDust*((.12+.88*smoothstep(.1,.95,up))*(.45+.9*n1)+hollow*.6),0.,1.)*(1.-.9*min(1.,uWet*1.5)); col=mix(col,vec3(.33,.275,.20),k*.82); r=mix(r,.95,k); m*=1.-k; sheen*=1.-k*.5; }
+ if(uMud>0.){ float k; if(uFlat>.5) k=smoothstep(.10,.22,wf(vec3(vP.x,0.,vP.z)*1.1+40.)-.60+.26*uMud)*.9; else { float h=max(0.,vW.w),top=.10+.62*uMud; k=max(smoothstep(top*.72,top*.28,h+(n1-.5)*top*.9),smoothstep(.60,.655,n2*.62+n1*.38+.13*uMud*(1.-h/top))*smoothstep(top*1.9,top*.9,h)*(1.-.8*max(up,0.))); k*=smoothstep(0.,.08,uMud); } col=mix(col,vec3(.058,.036,.021)*(.45+1.1*n2),k*.96); r=mix(r,mix(.50,.92,n1),k); m*=1.-k; sheen*=1.-k; soak=mix(soak,.8,k); N=normalize(mix(N,G,k*.5)); }
+ if(uWet>0.){ float E=openSky(vP+G*.10+vec3(0.,.12,0.),uFlat>.5?.05:.22),w=uWet*E,lum=dot(col,vec3(.25,.65,.10)); col=max(mix(vec3(lum),col,1.+.22*soak*w),0.)*mix(1.,.5,soak*w); r=mix(r,min(r,uShine),w); sheen*=1.-.8*w;
+  if(uFlat>.5){ float pd=smoothstep(.0,.05,wf(vec3(vP.x,0.,vP.z)*.8+11.)-.72+.30*uWet)*smoothstep(.93,.97,up)*smoothstep(.35,.9,E); vec3 P=vec3(0.,1.,0.);
+   if(uRainOn>.5&&uRainOn<1.5) for(int i=0;i<2;i++){ vec2 u=vP.xz/(.16+.09*float(i))+float(i)*3.7,c=floor(u); float s=wh(vec3(c,float(i))),t=fract(uTime*1.25+s),k=floor(uTime*1.25+s); vec2 d=fract(u)-.3-.4*vec2(wh(vec3(c,k)),wh(vec3(c,k+9.))); float l=length(d),wv=sin((l-t*.42)*55.)*smoothstep(.07,.0,abs(l-t*.42))*(1.-t); P.xz+=d/max(l,1e-3)*wv*.35; }
+   col=mix(col,col*.42,pd); r=mix(r,.045,pd); N=normalize(mix(N,normalize(P),pd)); m*=1.-pd; f0=mix(f0,.022,pd); } }
+ if(uSnow>0.){ float E=openSky(vP+G*.02+vec3(0.,.02,0.),uFlat>.5?.30:.07),k=smoothstep(.74-.42*uSnow,.86-.36*uSnow,up+(n1-.5)*.42+(n2-.5)*.30)*smoothstep(uFlat>.5?.12:.15,uFlat>.5?.45:.75,E+(n2-.5)*.3)*smoothstep(0.,.12,uSnow)*(1.-uMelt); vec3 dx=dFdx(vP),dy=dFdy(vP); vec3 g=dx*dFdx(k)/max(dot(dx,dx),1e-9)+dy*dFdy(k)/max(dot(dy,dy),1e-9); col=mix(col,vec3(.80,.84,.90),k); r=mix(r,.78,k); m*=1.-k; sheen*=1.-k; ao=mix(ao,1.,k); N=normalize(mix(N,G,k*.85)-g*.006/(1.+.006*length(g))); } }
+`;
+  /* The same rules in numbers, for the file that leaves the Studio: what lies on top of a point (color and cover) and how much darker it gets. */
+  const fr = v => v - Math.floor(v), wh = (x, y, z) => { x = fr(x * .1031); y = fr(y * .1031); z = fr(z * .1031); const d = x * (z + 31.32) + y * (y + 31.32) + z * (x + 31.32); x += d; y += d; z += d; return fr((x + y) * z); };
+  const mix = (a, b, t) => a + (b - a) * t, step = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function wn(x, y, z) { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let a = x - i, b = y - j, c = z - k; a = a*a*(3-2*a); b = b*b*(3-2*b); c = c*c*(3-2*c); const q = (u, v, w) => wh(i + u, j + v, k + w); return mix(mix(mix(q(0,0,0), q(1,0,0), a), mix(q(0,1,0), q(1,1,0), a), b), mix(mix(q(0,0,1), q(1,0,1), a), mix(q(0,1,1), q(1,1,1), a), b), c); }
+  const wf = (x, y, z) => wn(x, y, z) * .53 + wn(x*2.1+7, y*2.1+7, z*2.1+7) * .27 + wn(x*4.3+19, y*4.3+19, z*4.3+19) * .20;
+  /* p: place in the world, n: direction it faces, q: place on the resting model, h: height above the ground at rest, open: 1 under the sky, edge: [edge, hollow] in metres or null. */
+  function at({ p, n, q, h, open = 1, edge = null, wide = .01, flat = false }, s, L) {
+    const a = flat ? 1.7 : 9, b = flat ? 11 : 41, n1 = wf(q[0]*a, q[1]*a, q[2]*a), n2 = wf(q[0]*b+5, q[1]*b+5, q[2]*b+5), up = n[1], over = [0, 0, 0]; let cover = 0, dark = 1, soak = L.soak;
+    const put = (c, k) => { k = clamp(k, 0, 1); for (let i = 0; i < 3; i++) over[i] = mix(over[i] * cover, c[i], k); cover = cover * (1 - k) + k; if (cover > 1e-6) for (let i = 0; i < 3; i++) over[i] = over[i] / cover; }, hollow = edge ? step(wide * 3, 0, edge[1]) : 0, out = { worn: 0, moss: 0, dust: 0, mud: 0, wet: 0, snow: 0 };
+    if (s.worn > 0 && edge) { const band = wide * (.25 + 1.25 * s.worn); put(L.to, out.worn = step(band, band * .3, edge[0] + (n2 - .45) * band * 1.5) * step(0, .2, s.worn) * L.share); }
+    if (s.moss * L.moss > 0) { const g = s.moss * L.moss * (flat ? .75 : 1); put([.045, .066, .018], out.moss = step(.50, .60, n1 * .62 + n2 * .38 + (g * (.55 + .35 * up + .25 * hollow + .15 * Math.max(0, -n[2])) - .38) * .62) * step(0, .1, g)); soak = mix(soak, 1, out.moss); }
+    if (s.dust > 0) put([.33, .275, .20], .82 * (out.dust = (flat ? .4 : 1) * clamp(s.dust * ((.12 + .88 * step(.1, .95, up)) * (.45 + .9 * n1) + hollow * .6), 0, 1) * (1 - .9 * Math.min(1, s.wet * 1.5))));
+    if (s.mud > 0) { if (flat) out.mud = step(.10, .22, wf(p[0]*1.1+40, 40, p[2]*1.1+40) - .60 + .26 * s.mud) * .9; else { const y = Math.max(0, h), top = .10 + .62 * s.mud; out.mud = Math.max(step(top * .72, top * .28, y + (n1 - .5) * top * .9), step(.60, .655, n2 * .62 + n1 * .38 + .13 * s.mud * (1 - y / top)) * step(top * 1.9, top * .9, y) * (1 - .8 * Math.max(up, 0))) * step(0, .08, s.mud); } put([.058, .036, .021], out.mud * .96); soak = mix(soak, .8, out.mud); }
+    if (s.wet > 0) { out.wet = s.wet * open; dark = mix(1, .5, soak * out.wet); for (let i = 0; i < 3; i++) over[i] *= dark; }
+    if (s.snow > 0) put([.80, .84, .90], out.snow = step(.74 - .42 * s.snow, .86 - .36 * s.snow, up + (n1 - .5) * .42 + (n2 - .5) * .30) * step(.15, .75, open) * step(0, .12, s.snow) * (1 - L.melt));
+    return { over, cover, dark, ...out };
+  }
+  return { KEYS, NONE, PRESETS, LOOKS, clean, of, any, look, sky, edges, at, GLSL };
+})();
+if (typeof module !== 'undefined') module.exports = GDKWear;
 
   const STATE = {
     schemaVersion: 1,
@@ -3618,7 +3710,7 @@ if (typeof module !== 'undefined') module.exports = GDKLightMood;
     snap: false,
     camMode: 'persp',
     shadeMode: 'pbr',
-    lightTurn: 0, light: { ...GDKLightMood.LIGHT }, lens: { ...GDKLightMood.LENS },
+    lightTurn: 0, light: { ...GDKLightMood.LIGHT }, lens: { ...GDKLightMood.LENS }, wear: { ...GDKWear.NONE },
     camYaw: -0.62,
     camPitch: 0.36,
     camDist: 3.55,
@@ -4628,10 +4720,12 @@ vec3 tamed(vec3 c){ float p=max(c.r,max(c.g,c.b))*uExpo; return c/(1.+.55*p); }
 vec3 film(vec3 c){ if(uPlace>.5) return hued(fogged(c+tamed(LAMP))*uExpo); c*=.92; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
 vec3 toLin(vec3 c){ return c*(c*(c*.305306+.682171)+.012522878); }
 `;
+  // Surfaces also carry their place on the resting model (vW, with the height above the ground) and, in vT, how far edges and hollows are.
   const VERT = `attribute vec3 aPos,aNrm,aRest,aRestN,aT; attribute vec2 aUv; uniform mat4 uMVP,uModel; uniform vec3 uSize; uniform float uFlipN,uGrain; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
 vec3 lay(vec3 v){ return uGrain>1.5?v.xzy:(uGrain>.5?v.yxz:v); }
 void main(){ vec4 w=uModel*vec4(aPos,1.); mat3 M=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz); vP=w.xyz; vN=M*(aNrm/(uSize*uSize))*uFlipN; vT=M*aT; vR=lay(aRest*uSize); vRN=lay(aRestN/uSize); vUv=aUv; vFlip=uFlipN; gl_Position=uMVP*vec4(aPos,1.); }`;
-  const SURFACE = HEAD + `uniform sampler2D uC,uNm,uO,uPaint; uniform float uTile,uBump,uF0,uSheen,uSkin,uPainted,uRoughK,uMetalK,uEmit; uniform vec3 uTint,uMean;
+  const SVERT = VERT.replace('varying vec3 vP', 'uniform vec4 uRestY; varying vec4 vW; varying vec3 vP').replace('vT=M*aT;', 'vT=aT; vW=vec4(aRest*uSize,dot(uRestY,vec4(aRest,1.)));');
+  const SURFACE = HEAD + 'varying vec4 vW;\n' + GDKWear.GLSL + `uniform sampler2D uC,uNm,uO,uPaint; uniform float uTile,uBump,uF0,uSheen,uSkin,uPainted,uRoughK,uMetalK,uEmit; uniform vec3 uTint,uMean;
 float D(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
 float Vis(float nl,float nv,float a){ float a2=a*a; return .5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-5); }
 vec3 envF(vec3 f0,float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; vec2 ab=vec2(-1.04,1.04)*a+q.zw; return f0*ab.x+ab.y; }
@@ -4642,16 +4736,16 @@ void main(){ vec4 pt=texture2D(uPaint,uPainted>2.5?fract(vUv*2.):vUv); if(uPaint
  // relief found on the resting model is carried to the posed one, so the grain stays put while the body bends
  vec3 dp1=dFdx(vR),dp2=dFdy(vR),q1=dFdx(vP),q2=dFdy(vP); g-=rn*dot(g,rn); vec3 b1=cross(dp2,rn),b2=cross(rn,dp1); float det=dot(dp1,b1); vec3 N=G; if(abs(det)>1e-16){ vec3 gw=q1*(dot(g,b1)/det)+q2*(dot(g,b2)/det); float L=length(gw); if(L>1e-7) N=normalize(G+gw*(length(g)/L)); }
  vec3 tone=col/uMean,base=uTint; if(uPainted>2.5){ vec3 t=pt.rgb,u=pow(uTint,vec3(1./2.2)); base=toLin(clamp(mix(u*t*1.45,t,.65),0.,1.)); } else if(uPainted>.5) base=toLin(pt.rgb); col=min(base*mix(vec3(1.),tone,uPainted>.5?.55:1.),vec3(.97));
- float nv=max(dot(N,V),.02),r=clamp(orm.g*uRoughK,.045,1.),m=clamp(uMetalK>0.?orm.b*uMetalK:0.,0.,1.),ao=orm.r; vec3 nx=dFdx(N),ny=dFdy(N); r=sqrt(min(1.,r*r+min(.18,.35*(dot(nx,nx)+dot(ny,ny))))); float a=r*r; vec3 f0=mix(vec3(uF0),col,m),dif=col*(1.-m),o=vec3(0.);
+ float r=clamp(orm.g*uRoughK,.045,1.),m=clamp(uMetalK>0.?orm.b*uMetalK:0.,0.,1.),ao=orm.r,SH=uSheen,F0=uF0; if(uWOn>.5) weather(G,N,col,r,m,ao,SH,F0); float nv=max(dot(N,V),.02); vec3 nx=dFdx(N),ny=dFdy(N); r=sqrt(min(1.,r*r+min(.18,.35*(dot(nx,nx)+dot(ny,ny))))); float a=r*r; vec3 f0=mix(vec3(F0),col,m),dif=col*(1.-m),o=vec3(0.);
  float shade=shadowAt(vP,G,uSkin>.5?.0022:.0011);
  for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,C=i==0?KEYC:FILLC; float nl=dot(N,L),gl=dot(G,L),sh=i==0?shade:1.; vec3 H=normalize(L+V); float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.),l=max(nl,0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.);
   float spec=D(nh,a)*Vis(l,nv,a); if(uSkin>.5) spec=mix(spec,D(nh,a*.35)*Vis(l,nv,a*.35),.18); o+=C*sh*l*spec*F*PI*.32;
   vec3 dd=vec3(l*sh); if(uSkin>.5){ vec3 wr=vec3(.17,.08,.05),nn=vec3(mix(gl,nl,.25),mix(gl,nl,.7),mix(gl,nl,.9)); dd=clamp((nn+wr)/((1.+wr)*(1.+wr)),0.,1.)*pow(vec3(max(sh,.0001)),vec3(.86,.98,1.02)); }
-  o+=C*dd*dif*(1.-F); float s=sqrt(max(0.,1.-nh*nh)); o+=C*sh*l*uSheen*4.222*pow(s+1e-4,2.222)/(2.*PI)/(4.*(l+nv-l*nv)+.02)*sqrt(col)*2.2; }
- if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q),fall=1./(d2+uLamp[i].w*uLamp[i].w+.006); if(fall*max(uLampC[i].r,uLampC[i].b)*uExpo<.004) continue; fall*=lampLit(vP,G,uLamp[i],float(i)); vec3 L=q*inversesqrt(d2+1e-6),H=normalize(L+V); float nl=dot(N,L),l=max(nl,0.),vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.),wr=uSkin>.5?vec3(.25,.10,.05):vec3(0.); LAMP+=uLampC[i]*fall*(dif*(1.-F)*max(vec3(0.),(vec3(nl)+wr)/((1.+wr)*(1.+wr)))+l*min(D(max(dot(N,H),0.),max(a,.05))*Vis(l,nv,max(a,.05)),6.)*F*PI*.32+l*uSheen*dif*.4); }
- vec3 R=reflect(-V,N); float hz=min(1.,1.+dot(R,G)); o+=dif*around(N)*ao*(uSkin>.5?vec3(1.10,.98,.95):vec3(1.))+room(R,r)*envF(f0,r,nv)*mix(ao,1.,m*.5)*hz*hz+uSheen*sqrt(col)*pow(1.-nv,3.)*.5*around(N)*ao+col*uEmit;
+  o+=C*dd*dif*(1.-F); float s=sqrt(max(0.,1.-nh*nh)); o+=C*sh*l*SH*4.222*pow(s+1e-4,2.222)/(2.*PI)/(4.*(l+nv-l*nv)+.02)*sqrt(col)*2.2; }
+ if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q),fall=1./(d2+uLamp[i].w*uLamp[i].w+.006); if(fall*max(uLampC[i].r,uLampC[i].b)*uExpo<.004) continue; fall*=lampLit(vP,G,uLamp[i],float(i)); vec3 L=q*inversesqrt(d2+1e-6),H=normalize(L+V); float nl=dot(N,L),l=max(nl,0.),vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.),wr=uSkin>.5?vec3(.25,.10,.05):vec3(0.); LAMP+=uLampC[i]*fall*(dif*(1.-F)*max(vec3(0.),(vec3(nl)+wr)/((1.+wr)*(1.+wr)))+l*min(D(max(dot(N,H),0.),max(a,.05))*Vis(l,nv,max(a,.05)),6.)*F*PI*.32+l*SH*dif*.4); }
+ vec3 R=reflect(-V,N); float hz=min(1.,1.+dot(R,G)); o+=dif*around(N)*ao*(uSkin>.5?vec3(1.10,.98,.95):vec3(1.))+room(R,r)*envF(f0,r,nv)*mix(ao,1.,m*.5)*hz*hz+SH*sqrt(col)*pow(1.-nv,3.)*.5*around(N)*ao+col*uEmit;
  gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha); }`;
-  const HAIR = HEAD + `uniform sampler2D uC; uniform vec3 uTint; uniform float uRoughK,uCards;
+  const HAIR = HEAD + `uniform sampler2D uC; uniform vec3 uTint; uniform float uRoughK,uCards,uWet,uSnow,uDust;
 float g(float B,float t){ return exp(-.5*t*t/(B*B))/(2.5066*B); } float Fr(float c){ return .0465+.9535*pow(1.-clamp(c,0.,1.),5.); }
 vec3 strand(vec3 T,vec3 L,vec3 V,vec3 C,float rough,float back){ float VL=dot(V,L),sL=clamp(dot(T,L),-1.,1.),sV=clamp(dot(T,V),-1.,1.),cD=max(cos(.5*abs(asin(sV)-asin(sL))),.05); vec3 Lp=L-sL*T,Vp=V-sV*T; float cP=dot(Lp,Vp)*inversesqrt(dot(Lp,Lp)*dot(Vp,Vp)+1e-4),cH=sqrt(clamp(.5+.5*cP,0.,1.)),np=1.19/cD+.36*cD; vec3 B=rough*rough*vec3(1.,.5,2.)+.02,S=vec3(0.);
  float A=.035,sa=-.06994,ca=.99755,sh=2.*sa*(ca*cH*sqrt(1.-sV*sV)+sa*sV); S+=g(B.x*1.414*max(cH,.1),sL+sV-sh)*.25*cH*Fr(sqrt(clamp(.5+.5*VL,0.,1.)))*mix(1.,back,clamp(-VL,0.,1.));
@@ -4661,7 +4755,7 @@ vec3 scatter(vec3 T,vec3 N,vec3 L,vec3 V,vec3 C,float sh){ float k=1.-abs(dot(T,
 void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fract(vUv.x*6.)*.11+.0075,vUv.y); vec4 t=texture2D(uC,u); float al=1.; if(uCards>.5){ vec2 d=vec2(length(dFdx(vUv)*vec2(1024.)),length(dFdy(vUv)*vec2(1024.))); float a=t.a*(1.+.22*max(0.,log2(max(d.x,d.y)))); al=clamp((a-.33)/max(fwidth(a),.08)+.5,0.,1.); if(al<.06) discard; }
  vec3 V=normalize(uCam-vP),N=normalize(vN),T=normalize(vT+1e-6); if(dot(N,V)<0.) N=-N; N=normalize(N-T*dot(N,T)*.9); float id=t.r,rid=fract(floor(lay/4.)*.37+.13); vec3 bt=normalize(cross(N,T)); T=normalize(T+N*(id-.5)*.16+bt*(fract(id*7.3)-.5)*.10);
  vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.43,.41),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
- float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK,.16,.6);
+ float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK*(1.-.45*uWet),.12,.6); C*=1.-.45*uWet; float fl=clamp(uSnow*1.6*smoothstep(.25,.9,N.y)*step(.45,fract(id*9.1+floor(vUv.y*26.)*.37+rid)),0.,1.); C=mix(mix(C,vec3(.33,.275,.20),uDust*.4*smoothstep(0.,.9,N.y)),vec3(.80,.84,.90),fl);
  for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,K=i==0?KEYC:FILLC; float nl=dot(N,L),sh=i==0?exp(-thickness(vP+N*.0012)*73.):.8; sh*=smoothstep(-.55,.60,nl); o+=K*PI*(strand(T,L,V,C,rough,sh*.8)*sh*1.7+scatter(T,N,L,V,C,sh)*mix(.20,1.,sh))*occ; }
  if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q); vec3 L=q*inversesqrt(d2+1e-6); float sh=smoothstep(-.45,.7,dot(N,L)); LAMP+=lampLit(vP,N,uLamp[i],float(i))*uLampC[i]/(d2+uLamp[i].w*uLamp[i].w+.02)*PI*(strand(T,L,V,C,max(rough,.3),sh*.5)*.5+scatter(T,N,L,V,C,sh))*occ*sh; }
  vec3 R=reflect(-V,N),Re=normalize(R-T*dot(R,T)*.75); o+=room(Re,.55)*(.022+.16*C)*occ*occ+around(N)*sqrt(C)*C*1.5*occ; gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha*al); }`;
@@ -4678,6 +4772,10 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
   // Distance from a lamp, one side of its cube at a time. What sits inside the flame itself throws no shadow.
   const LAMPV = `attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; varying vec3 vD; uniform mat4 uModel; uniform vec3 uAt,uU,uV,uM; void main(){ vUv=aUv; vD=(uModel*vec4(aPos,1.)).xyz-uAt; float m=dot(vD,uM); gl_Position=vec4(dot(vD,uU),dot(vD,uV),(m*12.02-.48)/11.98,m); }`;
   const LAMPF = `precision highp float; varying vec2 vUv; varying vec3 vD; uniform sampler2D uC; uniform float uCut,uSkip; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; float r=length(vD); if(r<uSkip) discard; vec4 e=fract(min(r/12.,.99999)*vec4(1.,255.,65025.,16581375.)); gl_FragColor=e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }`;
+  // Falling rain or snow: strips in a box that follows the view. The place of each one comes from the time alone, so a frame always looks the same. Nothing falls under cover.
+  const FALLV = `attribute vec3 aPos,aNrm; uniform mat4 uMVP; uniform vec3 uCam,uMid; uniform float uTime,uKind,uBox; varying vec2 vQ; varying vec3 vP; varying float vA; void main(){ float snow=uKind-1.,sp=mix(8.2,1.05,snow)*(.85+.3*aNrm.x); vec3 B=vec3(uBox,uBox*.75,uBox),d=normalize(mix(vec3(.10,-1.,.04),vec3(.25,-1.,.1),snow));
+vec3 p=aNrm*B; p.y-=uTime*sp; p.xz+=d.xz*uTime*sp+snow*vec2(sin(uTime*1.3+aNrm.z*40.),cos(uTime*1.1+aNrm.x*40.))*.10; p=uMid+(fract((p-uMid)/B+.5)-.5)*B; vec3 see=normalize(p-uCam); float far=length(p-uCam); vec3 side=normalize(cross(d,see)),up=snow>.5?cross(see,side):d; float wide=mix(.0022,.011*(.6+.8*aNrm.z),snow)+far*mix(.0004,.0004,snow),tall=mix(.15,wide,snow); p+=side*aPos.x*wide+up*aPos.y*tall; vP=p; vQ=aPos.xy; vA=smoothstep(.5,1.3,far); gl_Position=uMVP*vec4(p,1.); }`;
+  const FALLF = `precision highp float; varying vec2 vQ; varying vec3 vP; varying float vA; uniform vec3 uTone; uniform float uKind; uniform sampler2D uCover; uniform mat4 uCoverM; void main(){ vec3 p=(uCoverM*vec4(vP,1.)).xyz*.5+.5; if(max(abs(p.x-.5),abs(p.y-.5))<.495&&p.z>dot(texture2D(uCover,p.xy),vec4(1.,1./255.,1./65025.,1./16581375.))+.0005) discard; float a=uKind>1.5?smoothstep(1.,.35,length(vQ)):.34*(1.-abs(vQ.x))*(1.-vQ.y*vQ.y); gl_FragColor=vec4(uTone,a*vA); }`;
   const SIDES = [[[1,0,0],[0,0,1],[0,1,0]], [[-1,0,0],[0,0,1],[0,1,0]], [[0,1,0],[1,0,0],[0,0,1]], [[0,-1,0],[1,0,0],[0,0,1]], [[0,0,1],[1,0,0],[0,1,0]], [[0,0,-1],[1,0,0],[0,1,0]]], TILE = 512;
   const KEY = [-0.5751, 0.6864, 0.4452], FILL = [0.9514, 0.2643, -0.1586], SHADOW = 2048;
 
@@ -4690,7 +4788,7 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision || !gl.getExtension('OES_standard_derivatives')) return null;
     const AT = ['aPos', 'aNrm', 'aUv', 'aRest', 'aRestN', 'aT'], aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = new Map(); let error = '';
     const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) error = gl.getShaderInfoLog(o) || 'shader'; gl.attachShader(p, o); } AT.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) error = error || gl.getProgramInfoLog(p) || 'link'; const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH), sky: program(SKYV, SKY), lamp: program(LAMPV, LAMPF) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
+    const P = { surface: program(SVERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH), sky: program(SKYV, SKY), lamp: program(LAMPV, LAMPF), fall: program(FALLV, FALLF) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
     const texture = (key, w, h, px) => { if (texs.has(key)) return texs.get(key); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); texs.set(key, t); return t; };
     const atlas = () => { const s = maps.strands(); return texture('strands', s.width, s.height, s.pixels); };
     const fbo = gl.createFramebuffer(), sh = gl.createTexture(), rb = gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D, sh); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW, SHADOW, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -4698,6 +4796,15 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
     let lampRoom = null; // made the first time a lamp is lit
     const lampTarget = () => { if (lampRoom) return lampRoom; const w = TILE * 3, h = TILE * 4, tx = gl.createTexture(), r = gl.createRenderbuffer(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); return lampRoom = { tx, f, w, h }; };
+    let coverRoom = null, fallBuf = null; const COVER = 1024, FALLS = 5200; // the view straight down from the sky: what is under something stays dry
+    const coverTarget = () => { if (coverRoom) return coverRoom; const tx = gl.createTexture(), r = gl.createRenderbuffer(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, COVER, COVER, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, COVER, COVER); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); return coverRoom = { tx, f }; };
+    function coverDraw(draws, center, dist, math) { const T = coverTarget(), half = Math.min(60, Math.max(3, dist * 1.3)), deep = 60, { p, u } = P.depth, vp = math.mul(math.ortho(half, 1, 0.01, deep), math.look([center[0], center[1] + deep * .6, center[2]], center, [0, 0, 1])); F.cover = { vp, size: [half * 2, deep] };
+      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.viewport(0, 0, COVER, COVER); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(p); gl.uniform1i(u.uC, 0);
+      for (const d of draws) { if (!api.takes(d.obj)) continue; const c = api.cut(d), b = d.box = boxOf(d); if (c && b.hi[1] - b.lo[1] < .9 && b.hi[0] - b.lo[0] > 2.5) continue; /* a meadow does not keep its own ground dry */ gl.uniform1f(u.uCut, c ? c.at : 0); if (c) gl.bindTexture(gl.TEXTURE_2D, c.tex); attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(u.uMVP, false, math.mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); } }
+    /* Edges and hollows of a part on its resting shape; worked out once per shape and size. */
+    function edgesOf(d, size) { const g = d.g, src = d.skinned ? g.bindPos : g.pos, key = size.map(v => v.toFixed(4)).join() + d.obj.material; if (g.edgeSrc === src && g.edgeKey === key) return g.edge; g.edgeSrc = src; g.edgeKey = key; if (src.length > 360000) return g.edge = null; const e = g.edge = GDKWear.edges(Float32Array.from(src, (v, i) => v * size[i % 3]), g.idx, d.obj.material === 'wool' || d.obj.material === 'flesh');
+      if (e.points) { e.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, e.buf); gl.bufferData(gl.ARRAY_BUFFER, e.points, gl.STATIC_DRAW); } else { e.tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, e.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, e.grid.w, e.grid.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, e.grid.px); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); } return e; }
     /* Where a part is in the world, as a box; a few points are enough, with a little room added. */
     const boxOf = d => { const v = d.verts, M = d.model, n = v.length / 8, step = Math.max(1, Math.floor(n / 300)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i += step) for (let k = 0; k < 3; k++) { const q = M[k] * v[i*8] + M[4+k] * v[i*8+1] + M[8+k] * v[i*8+2] + M[12+k]; if (q < lo[k]) lo[k] = q; if (q > hi[k]) hi[k] = q; } const pad = step > 1 ? .05 * Math.hypot(...hi.map((q, k) => q - lo[k])) : 0; return { lo: lo.map(q => q - pad), hi: hi.map(q => q + pad) }; };
     function lampShadows(draws) { const list = F.lamps.slice(0, 2); if (!list.length) return; const T = lampTarget(), { p, u } = P.lamp; gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
@@ -4715,13 +4822,13 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
       takes: o => o.material !== 'energy' && !((o.emissive || 0) >= 0.5),
       dir: turn => { const c = Math.cos(turn || 0), s = Math.sin(turn || 0), r = d => [d[0]*c + d[2]*s, d[1], -d[0]*s + d[2]*c]; return { key: r(KEY), fill: r(FILL) }; },
       /* draws: [{ obj, g, model, flip, skinned, paint }], one per drawn part and mirror side. */
-      frame({ eye, center, dist, turn, draws, now, math, place, lamps }) {
+      frame({ eye, center, dist, turn, draws, now, math, place, lamps, wear, time }) {
         const own = this.dir(turn), key = place ? place.keyDir : own.key, fill = own.fill, half = Math.min(60, Math.max(0.25, dist * 0.8)), deep = Math.max(half * 2.5, 8), from = center.map((v, k) => v + key[k] * deep), vp = math.mul(math.ortho(half, 1, 0.01, deep * 2), math.look(from, center, [0, 1, 0]));
-        F = { eye, key, fill, vp, wide: half * 2, deep: deep * 2 - 0.01, turn: [Math.cos(turn || 0), Math.sin(turn || 0)], now, place, lamps: place && lamps || [] };
+        F = { eye, center, key, fill, vp, wide: half * 2, deep: deep * 2 - 0.01, turn: [Math.cos(turn || 0), Math.sin(turn || 0)], now, place, lamps: place && lamps || [], wear: wear || GDKWear.NONE, time: time || 0, cover: null };
         for (const unit of [5, 0]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, null); } // never read the shadow picture while drawing it
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SHADOW, SHADOW); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.depth.p); gl.uniform1i(P.depth.u.uC, 0); gl.activeTexture(gl.TEXTURE0); for (const i of [1, 3, 4, 5]) gl.disableVertexAttribArray(i);
         for (const d of draws) { if (!this.takes(d.obj)) continue; const cut = d.obj.strands ? 0.4 : d.paint && d.paint.own ? 0.12 : 0; gl.uniform1f(P.depth.u.uCut, cut); if (cut) gl.bindTexture(gl.TEXTURE_2D, d.obj.strands ? atlas() : d.paint.tex); attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(P.depth.u.uMVP, false, math.mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
-        lampShadows(draws); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        lampShadows(draws); if (GDKWear.any(F.wear) || F.wear.fall !== 'none' || draws.some(d => d.obj.wear && GDKWear.any(d.obj.wear))) coverDraw(draws, center, dist, math); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       },
       /* Light and air of the place, or the photo studio. */
       air(u) { const p = F.place, S = GDKLightMood.STUDIO, v = (n, a) => { if (u[n]) gl.uniform3fv(u[n], a); }, f = (n, a) => { if (u[n]) gl.uniform1f(u[n], a); }, no = [0, 0, 0];
@@ -4730,6 +4837,15 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
       /* The sky behind everything. tan: half the width and height of the view at distance 1, or null for a flat projection. */
       sky({ right, up, fwd, tan }) { if (!F.place) return; const { p, u } = P.sky; if (!skyBuf) { skyBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW); }
         gl.useProgram(p); gl.disable(gl.DEPTH_TEST); attrib(0, skyBuf, 3, 0, 0); for (const i of [1, 2, 3, 4, 5]) gl.disableVertexAttribArray(i); this.air(u); gl.uniform3fv(u.uRight, right); gl.uniform3fv(u.uUp, up); gl.uniform3fv(u.uFwd, fwd); gl.uniform2fv(u.uTan, tan); gl.uniform1f(u.uStars, F.place.stars); gl.uniform1f(u.uCloud, F.place.cloud); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); for (const i of [0, 1, 2]) gl.enableVertexAttribArray(i); },
+      /* Rain or snow in the air, after everything solid is drawn. */
+      fall(mvp) { if (F.wear.fall === 'none' || !F.cover) return; const { p, u } = P.fall, snow = F.wear.fall === 'snow', k = Math.max(.3, F.wear[snow ? 'snow' : 'wet']); if (!fallBuf) { const a = new Float32Array(FALLS * 36); let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647; for (let i = 0; i < FALLS; i++) { const r = [rnd(), rnd(), rnd()]; [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach((c, j) => a.set([c[0], c[1], 0, ...r], (i * 6 + j) * 6)); } fallBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fallBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }
+        gl.useProgram(p); for (const i of [2, 3, 4, 5]) gl.disableVertexAttribArray(i); attrib(0, fallBuf, 3, 24, 0); attrib(1, fallBuf, 3, 24, 12); const box = 9, v = F.eye.map((e, i) => F.center[i] - e), l = Math.hypot(...v) || 1, mid = F.eye.map((e, i) => e + v[i] / l * Math.min(l, box * .45)); gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniform3fv(u.uCam, F.eye); gl.uniform3fv(u.uMid, mid); gl.uniform1f(u.uTime, F.time); gl.uniform1f(u.uKind, snow ? 2 : 1); gl.uniform1f(u.uBox, box);
+        const q = F.place, tone = (q ? q.horizon.map((c, i) => (c * .75 + q.top[i] * .35 + .25 * q.key[i]) * q.exposure * (snow ? 1.1 : 1.0)) : [.42, .45, .5]).map(c => Math.pow(Math.min(1, c / (1 + .25 * c)), 1 / 2.2)); gl.uniform3fv(u.uTone, tone); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, coverTarget().tx); gl.uniform1i(u.uCover, 7); gl.uniformMatrix4fv(u.uCoverM, false, F.cover.vp); gl.activeTexture(gl.TEXTURE0);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, Math.round(FALLS * k) * 6); gl.depthMask(true); gl.disable(gl.BLEND); gl.enableVertexAttribArray(2); },
+      /* How open the sky is above points of the last picture (numbers x, y, z), read back for the exported file. Spread in metres. */
+      open(points, spread = .1) { const n = points.length / 3, out = new Float32Array(n).fill(1); if (!F || !F.cover) return out; const px = new Uint8Array(COVER * COVER * 4), M = F.cover.vp; gl.bindFramebuffer(gl.FRAMEBUFFER, coverTarget().f); gl.readPixels(0, 0, COVER, COVER, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        for (let i = 0; i < n; i++) { const [x, y, z] = [0, 1, 2].map(k => (M[k] * points[i*3] + M[4+k] * points[i*3+1] + M[8+k] * points[i*3+2] + M[12+k]) * .5 + .5); let s = 0; for (let j = 0; j < 9; j++) { const r = Math.sqrt(j / 9) * spread / F.cover.size[0], a = j * 2.4, u = Math.floor((x + Math.cos(a) * r) * COVER), v = Math.floor((y + Math.sin(a) * r) * COVER); if (u < 0 || v < 0 || u >= COVER || v >= COVER) { s++; continue; } const o = (v * COVER + u) * 4, d = (px[o] + px[o+1] / 255 + px[o+2] / 65025) / 255; if (z - .02 / F.cover.size[1] <= d) s++; } out[i] = s / 9; } return out; },
+      edgesOf, boxOf,
       cut: d => d.obj.strands ? { tex: atlas(), at: .4 } : d.paint && d.paint.own ? { tex: d.paint.tex, at: .12 } : null,
       /* Draws one part. Leaves only points 0 to 2 switched on, as the plain shader expects. */
       draw(d, mvp, tint, glow) {
@@ -4739,6 +4855,12 @@ void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); f
         if (hair) { if (!g.dirBuf || g.dirFor !== d.verts) { g.dirBuf = g.dirBuf || gl.createBuffer(); g.dirFor = d.verts; g.dirs = strandDirection(d.verts, g.idx, g.dirs); gl.bindBuffer(gl.ARRAY_BUFFER, g.dirBuf); gl.bufferData(gl.ARRAY_BUFFER, g.dirs, gl.DYNAMIC_DRAW); } attrib(5, g.dirBuf, 3, 12, 0); } else { gl.disableVertexAttribArray(5); gl.vertexAttrib3f(5, 0, 1, 0); }
         const t = (unit, name, tx) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u[name], unit); }, f = (n, v) => { if (u[n]) gl.uniform1f(u[n], v); }, v3 = (n, v) => { if (u[n]) gl.uniform3fv(u[n], v); };
         this.air(u); gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uLampN', Math.min(2, F.lamps.length)); t(6, 'uLampS', F.lamps.length ? lampTarget().tx : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255]))); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
+        const S = F.cover ? GDKWear.of(F.wear, o.wear) : GDKWear.NONE, worn = GDKWear.any(S); f('uWOn', worn ? 1 : 0); f('uWet', S.wet); f('uSnow', S.snow); f('uDust', S.dust);
+        if (!hair) { const white = texture('white', 1, 1, new Uint8Array([255, 255, 255, 255])); t(7, 'uCover', F.cover ? coverTarget().tx : white); const R = d.rest, up = R ? d.model[13] - R[3] : 0; gl.uniform4fv(u.uRestY, R ? [R[0], R[1], R[2], R[3] + (up > .8 ? up : 0)] : [0, 1, 0, 0]); /* an arrow parked on the ground at rest is not muddy in the hand */ let e = null;
+          if (worn) { const W = GDKWear.look(o), b = d.box || boxOf(d), flat = b.hi[0] - b.lo[0] > 3 && b.hi[2] - b.lo[2] > 3 && b.hi[1] - b.lo[1] < .35 * (b.hi[0] - b.lo[0]) && b.lo[1] < .6 && !(d.paint && d.paint.cut); if (!o.bone) gl.uniform4fv(u.uRestY, [d.model[1], d.model[5], d.model[9], d.model[13] - (b.lo[1] < .6 ? b.lo[1] : 0)]);
+            if ((S.worn || S.dust || S.moss) && !flat && !(d.paint && d.paint.own && g.idx.length > 30000)) e = edgesOf(d, size); gl.uniformMatrix4fv(u.uCoverM, false, F.cover.vp); gl.uniform2fv(u.uCoverS, F.cover.size); f('uMud', S.mud); f('uWorn', S.worn); f('uMoss', S.moss); f('uRainOn', F.wear.fall === 'rain' ? 1 : F.wear.fall === 'snow' ? 2 : 0); f('uTime', F.time); f('uSoak', W.soak); f('uShine', W.shine); f('uMelt', W.melt); f('uMossy', W.moss); f('uToK', W.share); f('uRub', W.rub); f('uFlat', flat ? 1 : 0); v3('uTo', W.to);
+            if (e) { f('uEWide', e.wide); f('uEFar', e.reach); v3('uELo', e.lo); v3('uESize', e.hi.map((v, k) => Math.max(v - e.lo[k], 1e-4))); if (e.points) { attrib(5, e.buf, 3, 12, 0); } } }
+          f('uEMode', !e ? 0 : e.points ? 1 : 2); t(0, 'uEdge', e && e.tx ? e.tx : white); }
         const rgb = tint.map(maps.lin); v3('uTint', rgb);
         if (hair) { f('uGrain', 0); f('uCards', o.strands ? 1 : 0); f('uRoughK', (o.roughness ?? 0.55) / 0.55); t(1, 'uC', atlas()); if (o.strands) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
         else { const m = mapOf(o.material, F.now), L = m.look, plain = m.name === 'plain'; t(1, 'uC', texture(m.name + 'c', m.size, m.size, m.color)); t(2, 'uNm', texture(m.name + 'n', m.size, m.size, m.normal)); t(3, 'uO', texture(m.name + 'o', m.size, m.size, m.orm)); t(4, 'uPaint', d.paint ? d.paint.tex : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255])));
@@ -4985,6 +5107,18 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
   /* A new place brings its own hour, clouds and haze. Anything else changes only what is given. */
   function setLight(change) { const keep = change.mood && change.mood !== STATE.light.mood ? { exposure: STATE.light.exposure, lamps: STATE.light.lamps } : STATE.light; STATE.light = GDKLightMood.clean({ ...keep, ...change }); showLight(); renderViewport(); return STATE.light; }
   function setLens(change) { STATE.lens = GDKLightMood.cleanLens({ ...STATE.lens, ...change }); showLight(); renderViewport(); return STATE.lens; }
+  /* Weather and wear (tools/studio_ui/wear.js). With a part given, only that part gets its own values; null takes them away again. */
+  const wearPart = () => STATE.objects.find(o => o.id === STATE.selMeshId);
+  function showWear() {
+    const el = id => document.getElementById(id); if (!el('wearWet')) return; const o = wearPart(), own = !!(o && o.wear), S = GDKWear.of(STATE.wear, own ? o.wear : null);
+    for (const k of GDKWear.KEYS) { const id = k[0].toUpperCase() + k.slice(1); el('wear' + id).value = S[k]; el('valWear' + id).textContent = Math.round(S[k] * 100) + '%'; } el('wearFall').value = STATE.wear.fall; el('wearOwn').checked = own; el('wearOwn').disabled = !o;
+    const same = Object.entries(GDKWear.PRESETS).find(([, p]) => JSON.stringify(GDKWear.clean(p)) === JSON.stringify(GDKWear.clean(STATE.wear))); el('wearPreset').value = same && !own ? same[0] : '';
+  }
+  function setWear(change, partId) {
+    const o = partId ? STATE.objects.find(x => x.id === partId) : null; if (partId && !o) return null;
+    if (o) { if (change === null) delete o.wear; else o.wear = GDKWear.clean({ ...o.wear, ...change }, true); } else STATE.wear = GDKWear.clean(change === null ? {} : { ...STATE.wear, ...change });
+    showWear(); renderViewport(); return o ? o.wear || null : STATE.wear;
+  }
   const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
   const timeSurfaces = start => {
     if (surfacePace.forced || surfacePace.left <= 0) return;
@@ -5266,16 +5400,17 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
       if (surfacesOn()) {
-        realDraws = new Map(); const all = [];
+        realDraws = new Map(); const all = [], wears = (GDKWear.any(STATE.wear) || STATE.wear.fall !== 'none' || STATE.objects.some(o => o.wear)), restW = wears ? restWorld() : null;
         for (const obj of STATE.objects) {
           if (!isShown(obj)) continue;
           const g = getCachedGeo(obj), skinned = isSkinned(obj, g); let verts = g.inter;
           if (skinned) { verts = deformSkinned(obj, g, boneW); gl.bindBuffer(gl.ARRAY_BUFFER, g.vbo); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); }
-          const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
+          const restM = wears && obj.bone && !skinned ? flip => { const m = getObjectWorldMatrix(obj, restW, flip); return [m[1], m[5], m[9], m[13]]; } : () => null;
+          const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), rest: restM(flip), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
           realDraws.set(obj.id, own); all.push(...own);
         }
-        if (!turnShot && bakeBackdrop === null) place = GDKLightMood.place(STATE.light, (STATE.lightTurn || 0) * DEG);
-        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath, place, lamps: place && STATE.light.lamps !== false ? sceneLamps(all) : [] });
+        if (!turnShot && bakeBackdrop === null) place = GDKLightMood.place(GDKWear.sky(STATE.light, STATE.wear), (STATE.lightTurn || 0) * DEG);
+        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath, place, lamps: place && STATE.light.lamps !== false ? sceneLamps(all) : [], wear: !wears ? null : turnShot || bakeBackdrop !== null ? { ...STATE.wear, fall: 'none' } : STATE.wear, time: STATE.curFrame / STATE.fps });
         if (place && !STATE.soloMeshId) ground = spareGround(all);
       }
       gl.viewport(0, 0, W, H);
@@ -5406,6 +5541,7 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
 
       if (ground) { gl.disable(gl.BLEND); surfaceView.draw(ground, cam.vp, hexToRgb01(SPARE_GROUND.color), 0); gl.useProgram(glProg); }
       drawScenePass(boneW, 1.0, null);
+      if (realDraws && !partColor && !STATE.soloMeshId) { surfaceView.fall(cam.vp); gl.useProgram(glProg); }
       if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
       const L = STATE.lens;
       if (lensView && !turnShot && bakeBackdrop === null && !partColor && (L.stop || L.glow > 0 || L.gray)) {
@@ -6825,8 +6961,26 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
       for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.43, 0.41][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
       const index = addPicture(`T_hair_${obj.color.replace('#', '')}_D`, a.width, a.height, px, 'image/png'); paints.set(k, index); return index;
     };
-    const getMatIdx = (obj) => {
-      const paint = paintOf(obj), real = surfaceOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}|${real ? real.name + (obj.relief ?? 1) : ''}|${obj.strands ? 'strands' : ''}`;
+    /* Weather and wear in the file: the part itself carries how dark the wet makes it, and a thin second skin carries what lies on top, so any engine shows both. */
+    const wears = typeof document !== 'undefined' && !!surfaceView && surfacesOn() && (GDKWear.any(STATE.wear) || STATE.objects.some(o => o.wear)), wearW = wears ? evaluateArmatureWorld(sampleBonePoseAtFrame(STATE.curFrame)) : null, wearRest = wears ? restWorld() : null; if (wears) renderViewport(); let wearMat = -1;
+    const wearOf = (obj, g, skinned, flip, nrm) => {
+      const S = wears ? GDKWear.of(STATE.wear, obj.wear) : null; if (!S || !GDKWear.any(S) || !surfaceView.takes(obj) || obj.strands) return null; const n = g.pos.length / 3, L = GDKWear.look(obj), M = skinned ? m4Identity() : getObjectWorldMatrix(obj, wearW, flip), rest = skinned || !obj.bone ? M : getObjectWorldMatrix(obj, wearRest, flip), v = skinned ? deformSkinned(obj, g, wearW) : g.inter, size = skinned ? [1, 1, 1] : obj.scale.map(Math.abs), d = { obj, g, skinned, verts: v, model: M }, b = surfaceView.boxOf(d), own = paintOf(obj), up = M[13] - rest[13] > .8 ? M[13] - rest[13] : 0;
+      const flat = b.hi[0] - b.lo[0] > 3 && b.hi[2] - b.lo[2] > 3 && b.hi[1] - b.lo[1] < .35 * (b.hi[0] - b.lo[0]) && b.lo[1] < .6 && !(own && own.cut), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) P.set(m4TransformPoint(M, [v[i*8], v[i*8+1], v[i*8+2]]), i * 3);
+      const open = surfaceView.open(P, .1), e = flat ? null : surfaceView.edgesOf(d, size), tint = new Float32Array(n * 4), over = new Float32Array(n * 4); let most = 0, wet = 0;
+      for (let i = 0; i < n; i++) { const N = [0, 1, 2].map(k => M[k] * v[i*8+3] / size[0] ** 2 + M[4+k] * v[i*8+4] / size[1] ** 2 + M[8+k] * v[i*8+5] / size[2] ** 2), l = (Math.hypot(...N) || 1) * (flip || 1), q = skinned ? [0, 1, 2].map(k => g.bindPos[i*3+k]) : [0, 1, 2].map(k => g.pos[i*3+k] * size[k]), h = skinned ? q[1] : m4TransformPoint(rest, [g.pos[i*3], g.pos[i*3+1], g.pos[i*3+2]])[1] + up - (obj.bone || b.lo[1] >= .6 ? 0 : b.lo[1]);
+        const r = GDKWear.at({ p: [P[i*3], P[i*3+1], P[i*3+2]], n: N.map(x => x / l), q, h, open: open[i], edge: e && e.points ? [e.points[i*3], e.points[i*3+1]] : null, wide: e ? e.wide : .01, flat }, S, L); tint.set([r.dark, r.dark, r.dark, 1], i * 4); over.set([...r.over, r.cover], i * 4); most = Math.max(most, r.cover); wet += r.wet / n; }
+      return { tint, over: most > .03 ? over : null, wet, lift: (S.snow > .3 ? .006 : .002), shine: L.shine };
+    };
+    const wearSkin = (w, pos, nrm, idx, more) => { // only where something lies, a little above the part
+      const keep = []; for (let i = 0; i < idx.length; i += 3) if (w.over[idx[i]*4+3] + w.over[idx[i+1]*4+3] + w.over[idx[i+2]*4+3] > .06) keep.push(idx[i], idx[i+1], idx[i+2]); if (!keep.length) return null;
+      const to = new Map(), from = [], ix = keep.map(v => { if (!to.has(v)) { to.set(v, from.length); from.push(v); } return to.get(v); }), n = from.length, pick = (a, k, T) => { const o = new T(n * k); from.forEach((v, i) => { for (let j = 0; j < k; j++) o[i*k+j] = a[v*k+j]; }); return o; }, add = (a, t, type, x) => { accessors.push({ bufferView: pushChunk(a, 34962), componentType: t, count: n, type, ...x }); return accessors.length - 1; };
+      const nn = pick(nrm, 3, Float32Array), pp = pick(pos, 3, Float32Array).map((v, i) => v + nn[i] * w.lift * Math.sqrt(w.over[from[Math.floor(i / 3)]*4+3])), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; pp.forEach((v, i) => { lo[i%3] = Math.min(lo[i%3], v); hi[i%3] = Math.max(hi[i%3], v); });
+      const attributes = { POSITION: add(pp, 5126, 'VEC3', { min: lo, max: hi }), NORMAL: add(nn, 5126, 'VEC3'), COLOR_0: add(pick(w.over, 4, Float32Array), 5126, 'VEC4') }; if (more) { attributes.JOINTS_0 = add(pick(more.j, 4, Uint16Array), 5123, 'VEC4'); attributes.WEIGHTS_0 = add(pick(more.w, 4, Float32Array), 5126, 'VEC4'); }
+      const ia = makeIndexArray(ix.length, n); ia.set(ix); accessors.push({ bufferView: pushChunk(ia, 34963), componentType: ia.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: ix.length, type: 'SCALAR' }); const indices = accessors.length - 1;
+      if (wearMat < 0) { wearMat = materials.length; materials.push({ name: 'M_Weather_and_wear', pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: .85 }, alphaMode: 'BLEND' }); } return { attributes, indices, material: wearMat };
+    };
+    const getMatIdx = (obj, w) => {
+      const wetK = w && w.wet > .02 ? Math.round(w.wet * 10) / 10 : 0, paint = paintOf(obj), real = surfaceOf(obj), key = `${wetK}|${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}|${real ? real.name + (obj.relief ?? 1) : ''}|${obj.strands ? 'strands' : ''}`;
       if (matMap.has(key)) return matMap.get(key);
       const rgb = paint ? [1, 1, 1] : hexToRgb01(obj.color);
       // sRGB -> linear
@@ -6854,6 +7008,7 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
         m.normalTexture = { index: t.normal, ...at }; m.occlusionTexture = { index: t.orm, ...at }; q.metallicRoughnessTexture = { index: t.orm, ...at };
         q.roughnessFactor = Number(clamp((obj.roughness ?? k.roughness) / k.roughness, 0, 1).toFixed(3)); q.metallicFactor = k.metallic ? Number(clamp(obj.metallic ?? 1, 0, 1).toFixed(3)) : 0;
       }
+      if (wetK) { const q = m.pbrMetallicRoughness, r0 = obj.roughness ?? 0.55; q.roughnessFactor = Number((q.roughnessFactor * (1 - wetK + wetK * Math.min(1, w.shine / r0))).toFixed(3)); }
       if (obj.strands) { const q = m.pbrMetallicRoughness; q.baseColorTexture = { index: strandPicture(obj) }; q.baseColorFactor = [1, 1, 1, 1]; q.metallicFactor = 0; q.roughnessFactor = Number(clamp((obj.roughness ?? 0.55) * 0.8, 0.2, 1).toFixed(3)); m.alphaMode = 'MASK'; m.alphaCutoff = 0.33; m.doubleSided = true; }
       materials.push(m);
       matMap.set(key, materials.length - 1);
@@ -6880,13 +7035,13 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
         skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
-        const skin = cleanSkin(obj.skin), real = surfaceOf(obj), nrm0 = unitNormals(computeMeshNormals(pos, g.idx)), b = boxed(obj, real, pos, nrm0, g.idx, exportUv(obj, g.uv)), N = b.n, idx = b.idx;
+        const skin = cleanSkin(obj.skin), real = surfaceOf(obj), nrm0 = unitNormals(computeMeshNormals(pos, g.idx)), b = boxed(obj, real, pos, nrm0, g.idx, exportUv(obj, g.uv)), N = b.n, idx = b.idx, wear = wearOf(obj, g, true, 1), top = wear && wear.over ? wearSkin(wear, pos, nrm0, g.idx, skin) : null;
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
             POSITION: acc(b.take(pos, 3, Float32Array), 34962, 5126, N, 'VEC3', { min: lo, max: hi }), NORMAL: acc(b.take(nrm0, 3, Float32Array), 34962, 5126, N, 'VEC3'), ...(b.tan ? { TANGENT: acc(b.tan, 34962, 5126, N, 'VEC4') } : {}),
-            TEXCOORD_0: acc(b.uv0, 34962, 5126, N, 'VEC2'), ...(b.uv1 ? { TEXCOORD_1: acc(b.uv1, 34962, 5126, N, 'VEC2') } : {}), JOINTS_0: acc(b.take(skin.j, 4, Uint16Array), 34962, 5123, N, 'VEC4'), WEIGHTS_0: acc(b.take(skin.w, 4, Float32Array), 34962, 5126, N, 'VEC4')
+            TEXCOORD_0: acc(b.uv0, 34962, 5126, N, 'VEC2'), ...(b.uv1 ? { TEXCOORD_1: acc(b.uv1, 34962, 5126, N, 'VEC2') } : {}), JOINTS_0: acc(b.take(skin.j, 4, Uint16Array), 34962, 5123, N, 'VEC4'), WEIGHTS_0: acc(b.take(skin.w, 4, Float32Array), 34962, 5126, N, 'VEC4'), ...(wear && wear.wet > .02 ? { COLOR_0: acc(b.take(wear.tint, 4, Float32Array), 34962, 5126, N, 'VEC4') } : {})
           },
-          indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
+          indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj, wear) }, ...(top ? [top] : [])] });
         rootIndices.push(nodes.length);
         nodes.push({ name: obj.name, mesh: meshes.length - 1, skin: skins.length - 1 });
         continue;
@@ -6928,14 +7083,15 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
         { const idx = box.idx; accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' }); }
         const more = {}; for (const [name, arr, type] of [['TEXCOORD_1', box.uv1, 'VEC2'], ['TANGENT', box.tan, 'VEC4']]) if (arr) { accessors.push({ bufferView: pushChunk(arr, 34962), componentType: 5126, count: box.n, type }); more[name] = accessors.length - 1; }
 
+        const wear = wearOf(obj, g, false, sgn), top = wear && wear.over ? wearSkin(wear, pos, nrm, idx) : null; if (wear && wear.wet > .02) { accessors.push({ bufferView: pushChunk(box.take(wear.tint, 4, Float32Array), 34962), componentType: 5126, count: box.n, type: 'VEC4' }); more.COLOR_0 = accessors.length - 1; }
         const meshIdx = meshes.length;
         meshes.push({
           name: sgn < 0 ? `${obj.name}_MirR` : obj.name,
           primitives: [{
             attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc, ...more },
             indices: idxAcc,
-            material: getMatIdx(obj)
-          }]
+            material: getMatIdx(obj, wear)
+          }, ...(top ? [top] : [])]
         });
 
         const q = eulerDegToQuat(obj.rot[0], obj.rot[1] * sgn, obj.rot[2] * sgn);
@@ -7170,7 +7326,7 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
-      lightTurn: STATE.lightTurn || 0, light: GDKLightMood.clean(STATE.light), lens: GDKLightMood.cleanLens(STATE.lens), meantToTouch: STATE.meantToTouch || [],
+      lightTurn: STATE.lightTurn || 0, light: GDKLightMood.clean(STATE.light), lens: GDKLightMood.cleanLens(STATE.lens), wear: GDKWear.clean(STATE.wear), meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -7234,7 +7390,7 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
-    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.light = GDKLightMood.clean(d.light); STATE.lens = GDKLightMood.cleanLens(d.lens); showLight(); STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.light = GDKLightMood.clean(d.light); STATE.lens = GDKLightMood.cleanLens(d.lens); STATE.wear = GDKWear.clean(d.wear); showLight(); showWear(); STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -7627,7 +7783,7 @@ if (typeof module !== 'undefined') module.exports = GDKLensView;
     document.getElementById('matTexSlot').value = String(obj.texSlot ?? -1);
     setS('matRough', 'valMatRough', obj.roughness ?? 0.55, v => Number(v).toFixed(2));
     document.getElementById('matReal').value = obj.material || ''; setS('matSolid', 'valMatSolid', obj.solid ?? 1, v => Math.round(v * 100) + '%');
-    setS('matRelief', 'valMatRelief', obj.relief ?? 1, v => Number(v).toFixed(2)); setS('matGrain', 'valMatGrain', obj.grain ?? 1, v => Number(v).toFixed(2)); setS('lightTurn', 'valLightTurn', STATE.lightTurn || 0, v => v + '°');
+    showWear(); setS('matRelief', 'valMatRelief', obj.relief ?? 1, v => Number(v).toFixed(2)); setS('matGrain', 'valMatGrain', obj.grain ?? 1, v => Number(v).toFixed(2)); setS('lightTurn', 'valLightTurn', STATE.lightTurn || 0, v => v + '°');
     { const p = obj.material && sceneParts().find(x => x.id === obj.id); document.getElementById('matMass').textContent = p ? `Weighs ${GDKRealWorld.body(p).mass.toFixed(2)} kg${obj.mirrorX ? ' on each side' : ''}.` : 'Pick what it is made of, so weight, swing, sound and look agree.'; }
     setS('matMetal', 'valMatMetal', obj.metallic ?? 0.20, v => Number(v).toFixed(2));
     setS('matEmissive', 'valMatEmissive', obj.emissive ?? 0, v => Number(v).toFixed(2));
@@ -11578,7 +11734,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
-    light: change => setLight(change || {}), lens: change => setLens(change || {}), lamps: () => { const bw = evaluateArmatureWorld(sampleBonePoseAtFrame(STATE.curFrame)); return sceneLamps(STATE.objects.filter(isShown).map(obj => { const g = getCachedGeo(obj), skinned = isSkinned(obj, g); return { obj, verts: skinned ? deformSkinned(obj, g, bw) : g.inter, model: skinned ? m4Identity() : getObjectWorldMatrix(obj, bw, 1) }; })); },
+    light: change => setLight(change || {}), lens: change => setLens(change || {}), wear: (change, partId) => change === undefined ? STATE.wear : setWear(change, partId), lamps: () => { const bw = evaluateArmatureWorld(sampleBonePoseAtFrame(STATE.curFrame)); return sceneLamps(STATE.objects.filter(isShown).map(obj => { const g = getCachedGeo(obj), skinned = isSkinned(obj, g); return { obj, verts: skinned ? deformSkinned(obj, g, bw) : g.inter, model: skinned ? m4Identity() : getObjectWorldMatrix(obj, bw, 1) }; })); },
     turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
@@ -11659,6 +11815,11 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     el('lightLamps').addEventListener('change', e => setLight({ lamps: e.target.checked }));
     for (const [id, key] of [['lensMm', 'mm'], ['lensStop', 'stop'], ['lensGlow', 'glow']]) el(id).addEventListener('input', e => setLens({ [key]: Number(e.target.value) }));
     el('lensGray').addEventListener('change', e => setLens({ gray: e.target.checked })); showLight();
+    el('wearPreset').innerHTML = '<option value="" hidden>Own mix</option>' + Object.entries(GDKWear.PRESETS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+    const wearTo = change => { const o = wearPart(); return setWear(change, o && o.wear ? o.id : null); };
+    el('wearPreset').addEventListener('change', e => { const p = GDKWear.clean(GDKWear.PRESETS[e.target.value]); wearTo(p); }); el('wearFall').addEventListener('change', e => setWear({ fall: e.target.value }));
+    el('wearOwn').addEventListener('change', e => { const o = wearPart(); if (!o) return; snapshotUndo(); setWear(e.target.checked ? GDKWear.clean(STATE.wear) : null, o.id); });
+    for (const k of GDKWear.KEYS) el('wear' + k[0].toUpperCase() + k.slice(1)).addEventListener('input', e => wearTo({ [k]: Number(e.target.value) })); showWear();
     el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);

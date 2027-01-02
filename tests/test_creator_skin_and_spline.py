@@ -78,7 +78,7 @@ class GameFileExport(unittest.TestCase):
     def test_exported_weights_and_normals_are_valid(self):
         """Weights add up to 1, a zero weight names bone 0, and no normal has length zero."""
         start = SOURCE.index("    const unitNormals = nrm =>")
-        code = SOURCE[start:SOURCE.index("    const getMatIdx = (obj) =>", start)]
+        code = SOURCE[start:SOURCE.index("    /* Weather and wear in the file:", start)]
         out = run_js(code + "const s = cleanSkin({ j: [3,2,5,7, 4,4,4,4], w: [0.5,0.499,0,0, 0,0,0,0] });"
                      "console.log(JSON.stringify({ j: [...s.j], w: [...s.w], n: [...unitNormals([0,0,0, 1,0,0])] }))")
         self.assertEqual(out["j"], [3, 2, 0, 0, 4, 0, 0, 0])

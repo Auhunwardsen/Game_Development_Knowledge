@@ -112,6 +112,23 @@ console.log(JSON.stringify(out));
 """
 
 
+WEAR = r"""
+const W = require(process.argv[1] + '/wear.js'), out = [], say = (name, ok) => out.push([name, !!ok]), P = [], I = [], quad = (...c) => { const s = P.length / 3; c.forEach(v => P.push(...v)); I.push(s, s+1, s+2, s, s+2, s+3); };
+quad([0,0,1],[1,0,1],[1,1,1],[0,1,1]); quad([1,0,0],[0,0,0],[0,1,0],[1,1,0]); quad([1,0,1],[1,0,0],[1,1,0],[1,1,1]); quad([0,0,0],[0,0,1],[0,1,1],[0,1,0]); quad([0,1,1],[1,1,1],[1,1,0],[0,1,0]); quad([0,0,0],[1,0,0],[1,0,1],[0,0,1]);
+const e = W.edges(P, I), cell = (x, y, z) => e.grid.px[((Math.floor(z / 8) * 40 + y) * e.grid.w + (z % 8) * 40 + x) * 4] / 255 * e.reach;
+say('a box has twelve worn edges and no hollow', e.sharp === 12 && e.hollow === 0); say('on the edge the distance is nothing', cell(0, 0, 20) === 0); say('the middle of a face is far from any edge', cell(20, 20, 39) > e.wide * 4);
+say('turned inside out the edges are hollows', W.edges(P, I.slice().reverse()).hollow === 12);
+const fold = W.edges([0,0,0, 1,0,0, 0,0,1, 0,-1,0], [0,1,2, 0,2,3]), soft = W.edges([0,0,0, 1,0,0, 0,0,1, 0,-1,0], [0,1,2, 0,2,3], true); say('a fold in cloth is no edge, its rim is', soft.sharp === fold.sharp - (fold.sharp === 5 ? 1 : 0) && soft.sharp === 4);
+const set = (s, n, more, mat = 'wool') => { let c = { cover: 0, dark: 0, snow: 0, mud: 0, wet: 0, moss: 0, worn: 0, dust: 0 }; const N = 300; for (let i = 0; i < N; i++) { const q = [(i * .137) % 1, (i * .071) % 1, (i * .213) % 1], r = W.at({ p: q, n, q, h: 1, ...more }, W.clean(s), W.look({ material: mat })); for (const k in c) c[k] += r[k] / N; } return c; }, up = [0,1,0], side = [1,0,0], down = [0,-1,0];
+say('snow lies on top', set({ snow: .7 }, up).snow > .9); say('not on sides', set({ snow: .7 }, side).snow < .03); say('not below', set({ snow: 1 }, down).snow === 0); say('not under a roof', set({ snow: 1 }, up, { open: 0 }).snow === 0);
+const wool = set({ wet: 1 }, up).dark, steel = set({ wet: 1 }, up, {}, 'steel').dark; say('wet wool loses about half', wool > .45 && wool < .65); say('wet steel does not go dark', steel > .9); say('under a roof it stays dry', Math.abs(set({ wet: 1 }, up, { open: 0 }).dark - 1) < 1e-6);
+const mud = h => set({ mud: .65 }, side, { h }).mud; say('mud thins out with height', mud(.05) > mud(.3) && mud(.3) > mud(.6) && mud(.05) > .95); say('no mud on the chest', mud(1.2) === 0);
+const worn = d => set({ worn: .6 }, side, { edge: [d, 1] }, 'bronze').worn; say('worn only at the edge', worn(0) > .5 && worn(.05) === 0); say('rain washes dust off', set({ dust: 1, wet: 1 }, up).dust < set({ dust: 1 }, up).dust * .2); say('moss grows on stone, not on steel', set({ moss: 1 }, up, {}, 'stone').moss > .3 && set({ moss: 1 }, up, {}, 'steel').moss === 0);
+say('bad numbers are made safe', JSON.stringify(W.clean({ wet: 'x', snow: 9, mud: -2, fall: 'frogs' })) === JSON.stringify({ wet: 0, snow: 1, mud: 0, dust: 0, worn: 0, moss: 0, fall: 'none' })); const own = W.of({ mud: 1, wet: .5 }, { mud: 0 }); say('a part can differ from its scene', own.mud === 0 && own.wet === .5);
+say('falling rain brings clouds, the studio stays', W.sky({ mood: 'noon', cloud: 0, fog: 0 }, { ...W.NONE, wet: 1, fall: 'rain' }).cloud > .9 && W.sky({ mood: 'studio', cloud: 0 }, { ...W.NONE, fall: 'rain' }).cloud === 0);
+console.log(JSON.stringify(out));
+"""
+
 GRASS = r"""
 const G = require(process.argv[1] + '/surface_grass.js'), out = [], say = (name, ok) => out.push([name, !!ok]);
 const flat = { pos: [-2,1,-2, 2,1,-2, 2,1,2, -2,1,2], idx: [0,2,1, 0,3,2], uv: [0,0, 1,0, 1,1, 0,1] }, h = G.grow(flat, { height: .2 }), n = h.pos.length / 3, roots = []; for (let i = 0; i < n; i += 7) roots.push(h.pos[i*3], h.pos[i*3+1]);
@@ -150,6 +167,15 @@ class SurfaceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(ok)
 
+    def test_weather_and_wear(self):
+        r = subprocess.run([NODE, "-e", WEAR, str(UI)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        cases = json.loads(r.stdout)
+        self.assertEqual(len(cases), 20)
+        for name, ok in cases:
+            with self.subTest(name):
+                self.assertTrue(ok)
+
     def test_grass(self):
         r = subprocess.run([NODE, "-e", GRASS, str(UI)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
@@ -172,7 +198,7 @@ class SurfaceTests(unittest.TestCase):
         page = (ROOT / "Creator_Studio.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__SURFACES__*/", page)
         self.assertNotIn("/*__LIGHT__*/", page)
-        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLightMood", "GDKGrass", "GDKLensView", "GDKLookAround"):
+        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLightMood", "GDKWear", "GDKGrass", "GDKLensView", "GDKLookAround"):
             self.assertIn(f"const {name} =", page)
 
 
