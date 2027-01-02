@@ -1,0 +1,101 @@
+{
+ "item": "long skirt",
+ "words": [
+  "skirt",
+  "dress",
+  "gown",
+  "robe",
+  "kilt",
+  "cloak",
+  "cape"
+ ],
+ "request": "",
+ "moves": true,
+ "sources": [
+  {
+   "id": "turn",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=d-ic1xm9Wv4",
+   "took": "A long printed skirt in a slow-motion turn, 15 s, 12 frames"
+  },
+  {
+   "id": "games",
+   "kind": [
+    "made"
+   ],
+   "where": "https://80.lv/articles/cloth-simulation-for-games-difficulties-and-current-solutions",
+   "took": "Games simulate only large cloth, against a few simple shapes, and paint the small folds"
+  },
+  {
+   "id": "legs",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://forums.unrealengine.com/t/character-clothes-animation/128142",
+   "took": "Legs cutting through loose clothes: hide covered skin, copy weights, give the cloth a mesh as dense as the body"
+  },
+  {
+   "id": "tear",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://forum.reallusion.com/PrintTopic397740.aspx",
+   "took": "A skirt that tears between the legs with one leg forward and stretches with the other"
+  }
+ ],
+ "facts": [
+  {
+   "about": "start",
+   "fact": "The waistband turns with the hips; the hem trails behind it",
+   "check": "In a turn, compare the angle of waistband and hem: the hem is later",
+   "source": "turn"
+  },
+  {
+   "about": "folds",
+   "fact": "While it is being pulled round, folds run in a spiral from waist to hem",
+   "check": "Pause in the middle of the turn and follow one fold from the waist",
+   "source": "turn"
+  },
+  {
+   "about": "flare",
+   "fact": "At speed it opens into a cone: narrow at the waist, widest at the hem, with the panels pulled smooth",
+   "check": "Compare the width of the hem at rest and at top speed: it must grow",
+   "source": "turn"
+  },
+  {
+   "about": "stop",
+   "fact": "When the body stops, the skirt keeps turning and swings out to one side before it falls",
+   "check": "Stop the body: the hem keeps moving and dies out in smaller swings",
+   "source": "turn"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "A knee or boot comes through the front",
+   "cause": "The cloth does not know where the legs are, or has too few points",
+   "check": "Walk, run, kneel and take the widest stance with bright colors, seen from low front and back",
+   "source": "legs"
+  },
+  {
+   "looks_like": "It tears or stretches like a web between the legs",
+   "cause": "Left and right half follow one leg each",
+   "check": "Put the left, then the right leg forward: the back panel looks the same, mirrored",
+   "source": "tear"
+  },
+  {
+   "looks_like": "It moves like a stiff bell",
+   "cause": "The skirt is fixed to the hips only",
+   "check": "The start and stop checks above",
+   "source": "turn"
+  }
+ ],
+ "unknown": [
+  "Frame times are from slow motion, so they give the order, not the real speed",
+  "A walk in a narrow or heavy skirt was not filmed here",
+  "Wind was not studied"
+ ],
+ "results": {}
+}

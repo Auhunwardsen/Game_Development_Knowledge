@@ -1,0 +1,102 @@
+{
+ "item": "t shirt",
+ "words": [
+  "shirt",
+  "tshirt",
+  "tee",
+  "sweatshirt",
+  "sweater",
+  "tunic",
+  "top",
+  "sleeve",
+  "armpit",
+  "jersey"
+ ],
+ "request": "",
+ "moves": true,
+ "sources": [
+  {
+   "id": "fit",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.rushordertees.com/blog/how-a-t-shirt-should-fit",
+   "took": "Where the seams, sleeves and hem of a real shirt sit"
+  },
+  {
+   "id": "arms-up",
+   "kind": [
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=nniURKmRMJ8",
+   "took": "A man seen from behind raises both arms to the side, 12 frames"
+  },
+  {
+   "id": "hidden-body",
+   "kind": [
+    "made"
+   ],
+   "where": "https://ss3d.gitbook.io/art-guide/3d/rigging/rig-formatting/body-clipping",
+   "took": "A game art guide that removes the body under the clothes, cut where the clothes end"
+  },
+  {
+   "id": "guide",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://wiki.reallusion.com/Content_Dev:CC_Clothing_Modeling_Guidelines",
+   "took": "Sleeved clothes clip first at the armpit; layers need clearance; openings need a folded edge"
+  }
+ ],
+ "facts": [
+  {
+   "about": "seams",
+   "fact": "The shoulder seam ends near the end of the shoulder bone, the sleeve about the middle of the upper arm, the hem at the hips",
+   "check": "Turn the cloth half clear at rest and look at seam, sleeve end and hem from front and back",
+   "source": "fit"
+  },
+  {
+   "about": "fit",
+   "fact": "Chest closer than the lower half, with no bunching under the arm",
+   "check": "From the front at rest: the armpit is the narrow point of the sleeve, not a sack",
+   "source": "fit"
+  },
+  {
+   "about": "arms up",
+   "fact": "With arms level, the sleeve slides toward the shoulder and stays close to the arm; below the armpit the side still falls straight",
+   "check": "Raise both arms level and compare the outline from behind with the film",
+   "source": "arms-up"
+  },
+  {
+   "about": "hem",
+   "fact": "The shirt is pulled up by the arms, so the hem moves with them",
+   "check": "Mark the hem at rest and with arms up: it must move, and return",
+   "source": "arms-up"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "The shirt hangs under the arm like an air bubble or a wing",
+   "cause": "The side of the shirt follows only the chest, so cloth is stretched or left behind when the arm rises",
+   "check": "Raise the arm to shoulder height and overhead: from front and back the line from armpit to hem stays close to the ribs",
+   "source": "arms-up"
+  },
+  {
+   "looks_like": "Skin or a layer below shows through at the armpit, chest or shoulder",
+   "cause": "No clearance, or the two layers have different weights",
+   "check": "Color each layer brightly and circle the model in its most different poses",
+   "source": "guide"
+  },
+  {
+   "looks_like": "The edge of a sleeve or hem is paper thin, or the inside is missing",
+   "cause": "The opening was left as one open surface",
+   "check": "Look into each opening from below and the side: a folded edge is visible",
+   "source": "guide"
+  }
+ ],
+ "unknown": [
+  "How many centimetres a hem rises at each arm angle was not measured",
+  "A heavy sweatshirt was not filmed: it makes fewer, wider folds, so look at one before building it"
+ ],
+ "results": {}
+}

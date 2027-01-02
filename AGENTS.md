@@ -8,6 +8,8 @@
 
 **Skill cards, always.** Before you build or change anything in a game, read the matching one-page card in [Creator Studio basics](skills/creator-studio/SKILL.md). When the work proves a card wrong or finds something big that is missing, update that card the way its page says, in the same change.
 
+**Research first, always.** Before you build or change how something looks, moves or sounds, follow [research first](skills/research-first/SKILL.md): look at the real thing, film of it, how a good game made it, and what went wrong for others. The sheet passes `python3 tools/research_sheet.py check` before building, and `--built` before the user sees the result. One plain sentence from the user is enough to start.
+
 **Current versions only.** `Creator_Studio.html` is the one Studio. Old Studios, version notes and trials are in `archive/`: do not read or use them unless the user asks. When a new version replaces something, move the old one there in the same change.
 
 **One source.** Every rule lives in this file or in a file it links. `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.aider.conf.yml` only point here; never put a rule in them.

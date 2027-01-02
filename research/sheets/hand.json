@@ -1,0 +1,100 @@
+{
+ "item": "hand",
+ "words": [
+  "hand",
+  "fist",
+  "finger",
+  "thumb",
+  "palm",
+  "knuckle",
+  "grip",
+  "glove"
+ ],
+ "request": "",
+ "moves": true,
+ "sources": [
+  {
+   "id": "measured",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.ece.uvic.ca/~bctill/papers/mocap/Nag_etal_2003.pdf",
+   "took": "Means of 95 women: height 149.9 cm, hand length 17.0, hand breadth 6.8, middle finger 7.6, wrist breadth 4.6"
+  },
+  {
+   "id": "fist",
+   "kind": [
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=KmCK9HjbeR0",
+   "took": "Hand closing and opening, drawn over film: the order and the folds, not the exact outline"
+  },
+  {
+   "id": "saved",
+   "kind": [
+    "made"
+   ],
+   "where": "docs/SAVED_WORKFLOWS.md",
+   "took": "Workflow 2: build the part alone, then compare it with a photo from the same side"
+  },
+  {
+   "id": "thumb",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://manual.reallusion.com/Character-Creator-4/Content/ENU/4.1/09-AccuRIG/Correctly-Setting-Direction-of-Thumbs.htm",
+   "took": "Thumbs that twist instead of bend, because the bend axis was not set from the thumbnail"
+  }
+ ],
+ "facts": [
+  {
+   "about": "size",
+   "fact": "Hand length is about .11 of body height, breadth about .40 of hand length, for this group of women",
+   "check": "Measure all three on the open, flat hand and divide",
+   "source": "measured"
+  },
+  {
+   "about": "palm",
+   "fact": "The middle finger, from tip to web, is about .45 of the hand, so the palm is a little more than half",
+   "check": "Measure tip to web and web to wrist crease, then put the hand beside a photo from the same side at the same size",
+   "source": "measured"
+  },
+  {
+   "about": "wrist",
+   "fact": "The wrist is clearly narrower than the palm: .68 of its breadth",
+   "check": "Divide wrist breadth by breadth over the knuckles; near 1 is a fail",
+   "source": "measured"
+  },
+  {
+   "about": "closing",
+   "fact": "Fingers curl together, the thumb folds over them last, and the back of the hand stays smooth",
+   "check": "Play open to fist in 12 frames from the palm side and the back",
+   "source": "fist"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "A bump on a finger joint or on the back of the hand",
+   "cause": "Joints built as beads, or skin modeled for a bent pose",
+   "check": "Lay a straight line over each bone: the skin may not rise above it more than on the photo",
+   "source": "saved"
+  },
+  {
+   "looks_like": "The palm or the whole hand looks too long",
+   "cause": "Proportions judged in a grip, where they are hidden",
+   "check": "Look at the hand open and flat beside a photo, not only at numbers",
+   "source": "saved"
+  },
+  {
+   "looks_like": "The thumb bends sideways or backward",
+   "cause": "The bend axis was copied from the fingers",
+   "check": "Bend only the thumb: its tip must travel toward its own pad and across the palm, square to the nail",
+   "source": "thumb"
+  }
+ ],
+ "unknown": [
+  "Measured women only, from one region; take other averages for men, children and other groups",
+  "How far skin may rise over a bone has no published limit here"
+ ],
+ "results": {}
+}

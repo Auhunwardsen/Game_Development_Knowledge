@@ -4,6 +4,8 @@ Specialty extension: [Multimodal modeling](MULTIMODAL_MODELING.md), including di
 
 **Making or changing anything?** Read its one-page cards first: [Creator Studio basics](../skills/creator-studio/SKILL.md). Sixteen cards cover real-world properties, models, bodies, rigs, motion, creatures, props, weapons, abilities, loose parts, look, sound, camera, worlds and export.
 
+**Building something new?** [Research first](../skills/research-first/SKILL.md): real pictures, film, games and known problems become checks. Finished sheets are in `research/sheets/`.
+
 **Want a way that already worked?** [Saved workflows](SAVED_WORKFLOWS.md): steps, settings and proof.
 
 **Designing a place?** Fill in the [environment brief](ENVIRONMENT_BRIEF.md) first; [world, level and battle area design](WORLD_LEVEL_BATTLE_DESIGN.md) gives the reasons and [large terrain](LARGE_TERRAIN.md) the methods for far ground.
