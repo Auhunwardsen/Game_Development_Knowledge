@@ -1,4 +1,5 @@
 """brain.py: a game gets a full, separate copy of the knowledge, and only plain lessons come back."""
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import io
 import json
@@ -105,7 +106,7 @@ class CopyIntoGame(Base):
         self.assertFalse([n for n in copied if n.startswith(('examples/', 'archive/', 'tests/', 'assets/', 'lab/', 'lessons/')) or n == 'HANDOFF.md'])
         self.assertFalse([n for n in copied if 'sealed' in n or n.endswith('benchmarks.json') or n.startswith('exams/golden')])
         self.assertFalse([n for n in copied if Path(n).suffix in studio.ASSETS])
-        self.assertLess(sum(len(d) for d in files.values()), 9_000_000)
+        self.assertLess(sum(len(d) for d in files.values()), 10_000_000)
 
     def test_every_tool_an_agent_is_sent_to_is_there(self):
         self.update()
@@ -114,6 +115,34 @@ class CopyIntoGame(Base):
         for link in re.findall(r'\]\(([^)#:]+)', rules):
             if 'retrain-curator' not in link:
                 self.assertTrue((self.game/'.brain'/link).exists(), link)
+
+    def test_main_tools_answer_as_they_do_in_the_brain(self):
+        """A file left out of the copy by mistake shows up here as a different answer."""
+        self.update()
+        model = str(ROOT/'lab/godot/assets/character.glb')
+        asks = []
+        for n, ask in enumerate((dict(asset='wooden crate'), dict(asset='knight', genre='hd2d_rpg', kind='character'), dict(asset='rifle', genre='tactical_fps'))):
+            path = self.base/f'{n}.json'
+            path.write_text(json.dumps(ask))
+            asks.append(('tools/resolve_spec.py', str(path)))
+        asks += [('tools/standards.py', 'sword attack'), ('tools/concepts.py', '--brief', 'vehicles'), ('harness/game_terms.py', 'bloom'),
+                 ('tools/research_sheet.py', 'find', 'archer'), ('tools/inspect_rig.py', model), ('harness/doctor.py', '--recommend', 'terrain'),
+                 ('tools/asset_inspector.py', 'inspect', model, '--compact'), ('exams/app_guard.py',),
+                 ('-c', 'import importlib, pathlib, sys; E = pathlib.Path("ROOT/exams"); sys.path.insert(0, str(E)); '
+                        '[importlib.import_module(p.stem) for p in sorted(E.glob("grade_*.py"))]; print("graders load")')]
+
+        def answer(root, ask):
+            first = [ask[0], ask[1].replace('ROOT', root.as_posix())] if ask[0] == '-c' else [str(root/ask[0]), *ask[1:]]
+            got = subprocess.run([sys.executable, '-B', *first], cwd=self.game, capture_output=True, text=True, encoding='utf-8')
+            return got.returncode, (got.stdout+got.stderr).replace(str(root), 'ROOT')
+        with ThreadPoolExecutor(4) as pool:
+            here, there = (list(pool.map(lambda a: answer(r, a), asks)) for r in (ROOT, self.game/'.brain'))
+        for ask, a, b in zip(asks, here, there):
+            with self.subTest(ask[0]):
+                self.assertEqual(a[0], 0, a[1][-300:])
+                self.assertEqual(a, b)
+        for name in ('Creator_Studio.html', 'tools/check_360.js', 'tools/turnaround.js'):  # the picture checks open the Studio
+            self.assertTrue((self.game/'.brain'/name).is_file(), name)
 
     def test_second_run_changes_nothing(self):
         self.update()
@@ -148,6 +177,17 @@ class CopyIntoGame(Base):
         self.assertIn('brain_edits', self.update())
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual([p.read_text() for p in (self.game/'brain_edits').rglob('INDEX.md')], ['my note'])
+
+    def test_the_games_ignore_rules_do_not_hide_the_brain(self):
+        (self.game/'.gitignore').write_text('tools/\n*.json\nSaved/\n')
+        self.assertNotIn('Warning', self.update())
+        self.git('add', '-A')
+        names = self.git('ls-files').split('\n')
+        self.assertIn('.brain/tools/skill_gate.py', names)
+        self.assertIn('.brain/VERSION.json', names)
+        (self.game/'.gitignore').write_text('.brain\n')
+        self.git('rm', '-rq', '--cached', '.brain')
+        self.assertIn('Warning', self.update())
 
     def test_windows_line_ends_are_not_an_edit(self):
         self.update()
@@ -211,6 +251,24 @@ class Download(Base):
         out = self.update('--from', str(newer))
         self.assertNotIn('edited', out)
         self.assertEqual((self.game/'.brain/docs/PRACTICE.md').read_bytes(), b'also changed')
+
+    def test_two_branches_that_both_updated_can_be_merged(self):
+        self.update('--from', str(self.pack()))
+        save = lambda text: (self.git('add', '-A'), self.git('commit', '-qm', text))
+        save('start')
+        home = self.git('branch', '--show-current').strip()
+        self.git('checkout', '-qb', 'other')
+        self.update('--from', str(self.pack({'docs/INDEX.md': b'one', 'docs/ONE.md': b'1'}, 'b'*40)))
+        save('one')
+        self.git('checkout', '-q', home)
+        newest = {'docs/INDEX.md': b'two', 'docs/TWO.md': b'2'}
+        self.update('--from', str(self.pack(newest, 'c'*40)))
+        save('two')
+        self.assertNotEqual(subprocess.run(['git', '-C', str(self.game), 'merge', 'other'], capture_output=True).returncode, 0)
+        self.update('--from', str(self.pack(newest, 'c'*40)))
+        self.assertEqual((self.game/'.brain/docs/INDEX.md').read_bytes(), b'two')
+        self.assertFalse((self.game/'.brain/docs/ONE.md').exists())
+        self.assertEqual(json.loads((self.game/brain.VERSION).read_text())['commit'], 'c'*40)
 
     def test_the_command_updates_itself_first(self):
         self.update('--from', str(self.pack()))

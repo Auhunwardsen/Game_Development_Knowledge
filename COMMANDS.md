@@ -12,7 +12,7 @@ irm https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/ma
 
 Mac or Linux: `curl -fsSLO https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/main/brain.py && python3 brain.py`. After that it is always `python brain.py`, or tell any agent in the game "run brain.py". It needs Python 3.11 or newer; the finish check also needs Git.
 
-- **Into the game:** the newest skills, rules, checks and tools go into `.brain/`, about 8 MB of text. `AGENTS.md` gets one marked part that tells every agent how to use them, and `CLAUDE.md` and `GEMINI.md` point to it. Commit these files, so that an agent that only has the game's repository has everything.
+- **Into the game:** the newest skills, rules, checks and tools go into `.brain/`, about 9 MB of text. `AGENTS.md` gets one marked part that tells every agent how to use them, and `CLAUDE.md` and `GEMINI.md` point to it. Commit these files, so that an agent that only has the game's repository has everything.
 - **The game's own files:** `GAME.md` (engine, style, characters, decisions), `HANDOFF.md` and `LESSONS.md` are made once and never overwritten. Old versions of edited files in `.brain/` are kept in `brain_edits/`.
 - **Back to the brain:** agents write general lessons in `LESSONS.md`. Each run shows the new ones and asks. After a yes, only those lines go into a pull request here, as `lessons/inbox/<id>.md`, or into a filled-in GitHub page when the `gh` tool is missing. Names listed in `GAME.md`, paths, links and story words are refused. This repository is public, so read the text before the yes.
 - **No link:** no submodule, remote, shared folder or list of games. `harness/game_copy.json` is the list of what gets copied.

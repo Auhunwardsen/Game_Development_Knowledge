@@ -208,9 +208,14 @@ def version(root):
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
         if all(isinstance(k, str) and safe(k) for k in data['files']):
-            return data
+            return dict(commit=data['commit'], files={k: {v} for k, v in data['files'].items()})
     except (ValueError, KeyError, TypeError):
-        pass
+        # Two branches were updated and then merged: take the files of both lists; the update settles the rest.
+        both = {}
+        for name, value in re.findall(r'^\s*"([^"]+)": "([0-9a-f]{64})"', path.read_text(encoding='utf-8', errors='replace'), re.M):
+            both.setdefault(name, set()).add(value)
+        if both and all(map(safe, both)):
+            return dict(commit=None, files=both)
     raise Stop(f'{VERSION} is damaged. Restore it with Git, or delete the {COPY} folder and run the command again.')
 
 
@@ -229,14 +234,14 @@ def update_copy(root, new, commit):
     for name in {*want, *had}:
         no_links(root, f'{COPY}/{name}')
     added = [n for n in want if n not in had]
-    changed = [n for n in want if n in had and had[n] != want[n]]
+    changed = [n for n in want if n in had and had[n] != {want[n]}]
     dropped = [n for n in had if n not in want]
     saved = []
     keep = root/'brain_edits'/datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
     for name in sorted({*want, *had}):
         path = root/COPY/name
         now = digest(path.read_bytes()) if path.is_file() else None
-        if now and now not in (had.get(name), want.get(name)):  # someone worked in the copy; keep their version
+        if now and now not in {*had.get(name, ()), want.get(name)}:  # someone worked in the copy; keep their version
             write(keep/name, path.read_bytes())
             saved.append(name)
         if name in want and now != want[name]:
@@ -248,9 +253,9 @@ def update_copy(root, new, commit):
                     break
                 folder.rmdir()
     write(root/COPY/'.gitattributes', b'* -text linguist-vendored\n')
-    write(root/COPY/'.gitignore', b'__pycache__/\n*.pyc\nlocal-private/\n')
+    write(root/COPY/'.gitignore', b'# The game\'s own rules, such as Saved/ or *.json, must not hide parts of the brain.\n!*\n__pycache__/\n*.pyc\nlocal-private/\n')
     # Written last: after a break, the next run sees the old list and finishes the job.
-    if had != want or old.get('commit') != commit:
+    if had != {n: {d} for n, d in want.items()} or old.get('commit') != commit:
         write(root/VERSION, (json.dumps(dict(commit=commit, files=want), indent=1, sort_keys=True)+'\n').encode())
     return added, changed, dropped, saved, keep
 
@@ -465,7 +470,7 @@ def update(root, source):
         run = subprocess.run(['git', '-C', str(root), 'check-ignore', '--no-index', '--stdin'], input=sample, capture_output=True, text=True, encoding='utf-8')
         hidden = run.stdout.splitlines()
         if hidden:
-            print(f'Warning: this game\'s .gitignore hides {len(hidden)} of these files, such as {hidden[0]}. Add the line "!/.brain/**" to it, or agents elsewhere will miss them.')
+            print(f'Warning: this game\'s .gitignore hides {len(hidden)} of these files, such as {hidden[0]}. Take that rule out, or agents elsewhere will miss them.')
         if first or added or changed or dropped or made:
             print('Next: commit these files, then any agent that opens this game has the brain.')
     old = git(root, 'config', '--local', '--get', 'gameknowledge.hub')
