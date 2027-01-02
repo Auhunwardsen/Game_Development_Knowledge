@@ -173,6 +173,16 @@ WORN,HANGS,SWINGS,HANDS,HOLDS,ELSEWHERE=(set(words(w)) for w in (
  'clothes clothing garment garments outfit costume skirt dress gown shirt tshirt sweatshirt sweater hoodie jacket coat tunic robe trousers pants sleeve sleeves collar hem glove gloves cape cloak scarf kilt',
  'cape cloak scarf','swing swings swaying sway flutter flap blow billow simulate simulation sim wind jiggle settle','hand hands glove gloves wrist wrists finger fingers thumb palm knuckle','grip grips grasp hold holds holding wield',
  'sound audio sfx music foley icon ui menu card cards deck tire tires tyre tyres wheel wheels road car vehicle traction shop store inventory'))
+THROUGH=r'\bclipp(ing|s|ed)\b|\b(pok|stick|go|pass|cut|slic)\w* (right |straight )?through\b|\bsink\w* (in|into|through)\b|\bclips? (into|through)\b'
+FEET=r'\b(feet|foot|boots?|shoes?|hoof|hooves|paws?)\b'
+LANDS=r'\b(jump|jumps|jumping|leap\w*|land|lands|landing)\b';HEAVY=r'\b(weight|weighty|heavier|heavy(?= *($|[.,;!]|on|at|when|and|enough)\b|$)|floaty|floats?|light|impact|stiff|momentum|real|natural)\b'
+NOT_BODY=r'\b(audio|sound|speaker|volume|loud\w*|music|camera|near|far|plane|text|font|label|button|menu|ui|wall ?run|buffer\w*|coyote|landing page|land (mass|scape)|bullets?|projectiles?)\b'
+STUNT,FIGHT,CONTACT=A+'cinematic-stunts',A+'fictional-game-combat-animation/attack-obeys-the-body',A+'motion-systems/contact-detection'
+def body_subjects(low):
+ """Lessons for a body that goes through something, or a jump without weight. Word ranking gave text width for "fix clipping" and input timing for a landing."""
+ if re.search(NOT_BODY,low):return []
+ if re.search(THROUGH,low):return [CONTACT,A+'skeletal-rigging/fk-and-ik',FIGHT] if re.search(FEET,low) else [FIGHT,CLOTHING,SKIN]
+ return [STUNT,STUNT+'/recovery',FIGHT] if re.search(LANDS,low) and re.search(HEAVY,low) else []
 def subjects(q):
  """Skills a request about clothes or hands always needs, most useful first. Word ranking alone returned climbing and boats for a skirt, and nothing for a sweatshirt."""
  low=re.sub(r'clear ?coat\w*|\b(top|under|base|paint) ?coat\w*|\bhand[- ]?(paint|drawn|made|craft|written|key|anim|tun|held)\w*|\b(on the other|second|left|right)[- ]hand side|\bdress(es|ing)? (the |a )?(set|level|scene|room)\w*',' ',q.lower());w=set(words(low))
@@ -181,10 +191,10 @@ def subjects(q):
  if w&HANDS and w&HOLDS:found+=HOLD[:3]
  elif w&HANDS:found+=[G+'character-and-creature-geometry/anatomical-proportions',TWIST]
  if w&WORN:found+=[SWAY,CLOTH,CLOTHING] if w&SWINGS or w&HANGS else [CLOTHING,SKIN,SWAY]
- return list(dict.fromkeys(found))[:4]
+ return list(dict.fromkeys(found or body_subjects(low)))[:4]
 def subject_role(q):
  """The studio role for such a request: holding and swinging are animation, shape and fit are technical art."""
- found=subjects(q);return None if not found else 'animation' if found[0] in (HOLD[0],SWAY) else 'technical-art'
+ found=subjects(q);return None if not found else 'animation' if found[0] in (HOLD[0],SWAY,STUNT,FIGHT,CONTACT) else 'technical-art'
 
 CONTRACTS=[(sheet,set(words(w))) for sheet,w in (
  ('hd2d','sprite sprites hd2d pixel tilemap tileset billboard'),
