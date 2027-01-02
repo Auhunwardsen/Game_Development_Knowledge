@@ -173,6 +173,16 @@ WORN,HANGS,SWINGS,HANDS,HOLDS,ELSEWHERE=(set(words(w)) for w in (
  'clothes clothing garment garments outfit costume skirt dress gown shirt tshirt sweatshirt sweater hoodie jacket coat tunic robe trousers pants sleeve sleeves collar hem glove gloves cape cloak scarf kilt',
  'cape cloak scarf','swing swings swaying sway flutter flap blow billow simulate simulation sim wind jiggle settle','hand hands glove gloves wrist wrists finger fingers thumb palm knuckle','grip grips grasp hold holds holding wield',
  'sound audio sfx music foley icon ui menu card cards deck tire tires tyre tyres wheel wheels road car vehicle traction shop store inventory'))
+THROUGH=r'\bclipp(ing|s|ed)\b|\b(pok|stick|go|pass|cut|slic)\w* (right |straight )?through\b|\bsink\w* (in|into|through)\b|\bclips? (into|through)\b'
+FEET=r'\b(feet|foot|boots?|shoes?|hoof|hooves|paws?)\b'
+LANDS=r'\b(jump|jumps|jumping|leap\w*|land|lands|landing)\b';HEAVY=r'\b(weight|weighty|heavier|heavy(?= *($|[.,;!]|on|at|when|and|enough)\b|$)|floaty|floats?|light|impact|stiff|momentum|real|natural)\b'
+NOT_BODY=r'\b(audio|sound|speaker|volume|loud\w*|music|camera|near|far|plane|text|font|label|button|menu|ui|wall ?run|buffer\w*|coyote|landing page|land (mass|scape)|bullets?|projectiles?)\b'
+STUNT,FIGHT,CONTACT=A+'cinematic-stunts',A+'fictional-game-combat-animation/attack-obeys-the-body',A+'motion-systems/contact-detection'
+def body_subjects(low):
+ """Lessons for a body that goes through something, or a jump without weight. Word ranking gave text width for "fix clipping" and input timing for a landing."""
+ if re.search(NOT_BODY,low):return []
+ if re.search(THROUGH,low):return [CONTACT,A+'skeletal-rigging/fk-and-ik',FIGHT] if re.search(FEET,low) else [FIGHT,CLOTHING,SKIN]
+ return [STUNT,STUNT+'/recovery',FIGHT] if re.search(LANDS,low) and re.search(HEAVY,low) else []
 def subjects(q):
  """Skills a request about clothes or hands always needs, most useful first. Word ranking alone returned climbing and boats for a skirt, and nothing for a sweatshirt."""
  low=re.sub(r'clear ?coat\w*|\b(top|under|base|paint) ?coat\w*|\bhand[- ]?(paint|drawn|made|craft|written|key|anim|tun|held)\w*|\b(on the other|second|left|right)[- ]hand side|\bdress(es|ing)? (the |a )?(set|level|scene|room)\w*',' ',q.lower());w=set(words(low))
@@ -181,10 +191,10 @@ def subjects(q):
  if w&HANDS and w&HOLDS:found+=HOLD[:3]
  elif w&HANDS:found+=[G+'character-and-creature-geometry/anatomical-proportions',TWIST]
  if w&WORN:found+=[SWAY,CLOTH,CLOTHING] if w&SWINGS or w&HANGS else [CLOTHING,SKIN,SWAY]
- return list(dict.fromkeys(found))[:4]
+ return list(dict.fromkeys(found or body_subjects(low)))[:4]
 def subject_role(q):
  """The studio role for such a request: holding and swinging are animation, shape and fit are technical art."""
- found=subjects(q);return None if not found else 'animation' if found[0] in (HOLD[0],SWAY) else 'technical-art'
+ found=subjects(q);return None if not found else 'animation' if found[0] in (HOLD[0],SWAY,STUNT,FIGHT,CONTACT) else 'technical-art'
 
 CONTRACTS=[(sheet,set(words(w))) for sheet,w in (
  ('hd2d','sprite sprites hd2d pixel tilemap tileset billboard'),
@@ -255,6 +265,9 @@ def project_context(directory):
    lines.append(json.dumps({k:entry[k] for k in ('id','status','stage','approved','asset_hash','reviewer','prompt') if k in entry},ensure_ascii=False))
  return lines
 
+PLAIN=((r'\b(health|stamina|mana|boss)[- ]?bars?\b','game-dev/interfaces-and-accessibility/ui-ux-accessibility/hud'), # "bar" alone is a word from music
+ (r'\b(enem(y|ies)|monsters?|zombies?|npcs?|guards?)\b.*\b(chas(e|es|ing)|follow(s|ing)?|hunt(s|ing)?)\b','game-dev/npc-ai-and-behavior/npc-ai-navigation/navigation-meshes'))
+def plain_words(q):return [k for rx,k in PLAIN if re.search(rx,q.lower())]
 def select(ranker,query,settings,nodes,profile=None,n=8):
  """Preserve exact title lookups and reserve one slot for the requested engine."""
  terms=profile_terms(profile) if profile else ''
@@ -268,7 +281,7 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
   if not node.get('parent'):continue
   parent=nodes.get(node['parent'],{}).get('title','')
   if needle in (node['title'].casefold(),(parent+' '+node['title']).casefold()):exact.append(key)
- sure=list(dict.fromkeys(exact+[k for k in subjects(query) if k in indexed]))
+ sure=list(dict.fromkeys(exact+[k for k in subjects(query)+plain_words(query) if k in indexed]))
  result=list(dict.fromkeys(sure+ranked))[:min(n,len(sure)+2) if len(sure)>len(exact) else n] # the word match is weak here, so only two of its guesses
  if profile and n>1:
   engine=json.loads((H/'profiles'/(profile+'.json')).read_text(encoding='utf8')).get('project',{}).get('engine','')
@@ -283,7 +296,7 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
 def catalog():
  """List entry points relative to the hub without loading skill contents."""
  lines=['## Agent routing','agents/ROUTING.md']
- for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','roles/*.md'),
+ for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','agents/specialists/*.md'),
                          ('Agent definitions','.claude/agents/*.md'),('Skill packages','skills/*/SKILL.md'),
                          ('Combined package entry point','skills-combined/SKILL.md')):
   lines.append('## '+heading)
@@ -292,6 +305,16 @@ def catalog():
  lines.append('## Studio roles (choose one or two per task)')
  lines.extend(name+' — '+rule for name,rule in spec['roles'].items())
  return '\n'.join(lines)
+
+LIMIT=6999 # characters of one briefing
+def fit(text,limit=LIMIT):
+ """Shorten a briefing that is too long: first the excerpts of outside references (name and source stay), then unproven hints, then the names of less likely skills. Rules, tests, cards and project lines are never cut, and a briefing that is still too long says so."""
+ def excerpts(s):
+  head,mark,tail=s.partition('## Official references');return head+mark+re.sub(r'(?m)^(- .{3,}?): .*( \[[^\]\n]+\])$',r'\1\2',tail)
+ for cut in (excerpts,lambda s:re.sub(r'## Hints, not proven yet\n(- .*\n)*\n?','',s),lambda s:re.sub(r'Less likely, open one with [^\n]*\n(- .*\n)*','',s)):
+  if len(text)<=limit:return text
+  text=cut(text)
+ return text if len(text)<=limit else text+f'\nThis briefing is {len(text)} characters, over the limit of {limit}: split the task, or name fewer subjects.'
 
 def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrieval=None):
  import studio,rigging
@@ -343,6 +366,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  import research_sheet # facts, known faults and checks gathered for earlier work
  found=research_sheet.find(title)[:3]
  if found:header[-1:]=[f"Research: research/sheets/{{{','.join(found)}}}.json",'']
+ import game_terms # the list of game dev terms: only the few that fit
+ header+=[*game_terms.lines(title,covered=[nodes[i]['title'] for i in ids[:4] if i in nodes and x.c[i].get('status')=='verified']),'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]
@@ -350,8 +375,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
  whole=ids if deep else ids[:4];rest=ids[len(whole):] # the first four hold the right skill for 136 of 150 stored requests, all eight for 145, so the others keep their names
- o+=['## Concepts',*concepts.outline(tree,x.c,whole),*(['Less likely, open one with `tools/concepts.py --brief "its name"`:',*(f'- {i}' for i in rest)] if rest else []),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. Unsure of a draft concept? Test it.']
- return '\n'.join(o)
+ o+=['## Concepts',*concepts.outline(tree,x.c,whole),*(['Less likely, open one with `tools/concepts.py --brief "its name"`:',*(f'- {i}' for i in rest)] if rest else []),'',*(['## Official references (check the version you use)'] if sources else []),*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. Unsure of a draft concept? Test it.']
+ return '\n'.join(o) if deep else fit('\n'.join(o))
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
 def learn(output=None):

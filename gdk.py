@@ -12,27 +12,30 @@ from tools import skill_gate
 
 HINTS = {
     'combat':'combat attack melee dodge weapon damage hit parry',
-    'animation':'animation rig rigging retarget skeletal motion mocap footsteps',
+    'animation':'animation rig rigging retarget skeletal motion mocap sliding feet foot',
     'netcode':'multiplayer network replication rollback server matchmaking netcode',
     'physics':'physics collision gravity rigidbody traction ragdoll',
-    'ai':'ai npc pathfinding navigation behaviour behavior enemy',
-    'ui':'ui hud menu interface accessibility caption inventory',
-    'audio':'sound audio music mixer reverb dialogue voice',
+    'ai':'ai npc pathfinding navigation behaviour behavior enemy enemies chase patrol',
+    'ui':'ui hud menu interface accessibility caption inventory button healthbar widget',
+    'audio':'sound audio music mixer reverb dialogue voice footsteps',
     'environment':'environment level terrain foliage lighting world scene',
-    'technical-art':'shader material texture mesh model asset blender vfx rendering',
-    'performance':'performance optimize fps profiling vram memory latency',
+    'technical-art':'shader material texture mesh model asset blender vfx rendering crate barrel prop furniture',
+    'performance':'performance optimize fps profiling vram memory latency stutter stutters stuttering lag laggy hitch',
     'narrative':'narrative story quest dialogue branching lore',
     'systems':'systems save economy persistence migration progression',
     'qa':'qa regression audit verify test validation review',
     'gameplay':'gameplay controls camera jump movement player input'
 }
 ART = {'technical-art','environment','animation'}
+# Work that is seen on screen needs pictures or motion as proof, whatever role the words of the request point to.
+SEEN = ('rigging-and-animation/','geometry-and-asset-modeling/','materials-and-rendering/','worlds-and-level-development/')
+SEEN_WORDS = re.compile(r'(?i)\b(clipping|clips? through|feet|foot|boots?|hands?|landing|poses?|cape|skirt|hair|real weight|weightless|hud|menus?|buttons?|icons?|inventory|(health|stamina|mana|boss|progress|loading)[- ]?bars?|title screen|subtitles?|captions?|tooltips?|crosshair|minimap)\b')
 GUIDES = {'technical-art':'technical-artist','environment':'technical-artist',
           'animation':'human-animation','audio':'asset-toolchain','qa':'qa-grader'}
 
 
 def route(task,defaults):
-    tokens=set(re.findall('[a-z0-9]+',task.casefold()))
+    tokens=set(re.findall('[a-z0-9]+',re.sub(r'(?i)\b(health|stamina|mana|boss)[- ]bar','healthbar',task).casefold()))
     scores={role:sum(any(t==key or t==key+'s' for t in tokens) for key in words.split())
             for role,words in HINTS.items()}
     if rigging.applies(task):
@@ -42,6 +45,39 @@ def route(task,defaults):
     if role: # clothes and hands are seen on screen, so they are never filed as plain gameplay
         scores[role]=max(scores.values())+1
     return sorted((k for k in scores if scores[k]),key=lambda k:-scores[k])[:2] or defaults
+
+
+PARTS=4 # lessons one request can put in its audit before an attack or rig adds its own
+VERBS='add|build|change|create|fix|give|improve|let|make|remove|replace|stop|tune'
+JOINT=re.compile(r'(?i)\s*(?:[,;]\s*(?:(?:and|then|also)\s+)*|\b(?:and|then|plus|also)\s+)(?=(?:'+VERBS+r'|an?|the)\s)')
+SMALL=re.compile(r'(?i)\b(?:'+VERBS+r'|an?|the|and|then|also|it|its|his|her|their|my|our|to|of|in|on|for|with)\b')
+
+
+def parts(task):
+    """Split a request with several problems; "the skirt and the legs" and "make it heavier" stay with what they belong to."""
+    found=[]
+    for piece in JOINT.split(task):
+        words=re.findall(r'[a-z0-9]+',SMALL.sub(' ',piece.lower()))
+        about_last=re.search(r'(?i)\b(?:it|its|them|they|their)\b',piece)
+        if found and (about_last or not (len(words)>1 or words and re.match('(?i)(?:'+VERBS+r')\b',piece))):
+            found[-1]+=' and '+piece
+        else:
+            found.append(piece)
+    return found
+
+
+def lessons_to_check(task,matches):
+    """The best lesson of every problem in the request, best overall match first."""
+    from harness import context
+    chosen=matches[:1]
+    pieces=parts(task)
+    for piece in pieces if len(pieces)>1 else []:
+        data={}
+        context.pack(piece,refs=0,retrieval=data)
+        found=data['matches']
+        # A lesson that fits the part and the whole request beats one that fits the part alone.
+        chosen+=([key for key in matches if key in found] or found)[:1]
+    return list(dict.fromkeys(chosen))[:PARTS]
 
 
 def budget(root,args):
@@ -77,8 +113,7 @@ def start(root,link,args):
     version,known=skill_gate.skills()
     limits=budget(root,args)
     matches=data['matches']
-    picks=[key.removeprefix('game-dev/') for key in matches]
-    scope=[x.removeprefix('game-dev/') for x in (args.only or picks[:1])]
+    scope=[x.removeprefix('game-dev/') for x in (args.only or lessons_to_check(task,matches))]
     if rigging.applies(task):
         required=[k.removeprefix('game-dev/') for k in (rigging.SKILL,rigging.CONTACT,rigging.TWIST)]
         scope=list(dict.fromkeys(required+(scope if args.only else [])))
@@ -86,7 +121,8 @@ def start(root,link,args):
         scope=list(dict.fromkeys(scope+coordinator.ATTACK_SKILLS))
     if any(k not in known and k!='standard' for k in scope):
         raise ValueError('Unknown skill scope')
-    visual=bool(plan["attack"] or ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope)
+    visual=bool(plan["attack"] or ART.intersection(roles) or ART.intersection(route(task,[])) or 'standard' in scope
+                or any(k.startswith(SEEN) for k in scope) or SEEN_WORDS.search(task))
     if visual and 'standard' not in scope:
         scope.append('standard')
     if args.milestone:
@@ -117,7 +153,7 @@ def start(root,link,args):
                 print('Configure style and VRAM, then start a new task before production.')
     print('Audit:',audit,'| scope:',scope or ('all skills' if args.milestone else 'unresolved'))
     if gap:
-        print('Possible skill gap recorded privately. Review with git gdk gap',key)
+        print('Possible skill gap recorded privately. Review with '+s.GDK+' gap',key)
     print('NOT FINISHED. Independent QA required.')
 
 
@@ -183,7 +219,7 @@ def verify(root,link,args,folder,state):
     if not any(status=='pass' and not k.startswith('standard/') for k,(status,_) in verdicts.items()):
         raise ValueError('At least one applicable skill must pass')
     if any(status!='pass' and status!='no' for status,_ in verdicts.values()):
-        raise ValueError('Incomplete audit. Use git gdk show '+args.id)
+        raise ValueError('Incomplete audit. Use '+s.GDK+' show '+args.id)
     if state['milestone'] and not skill_gate.grown(record):
         raise ValueError('Full audit requires new_aspects')
     signature=dict(head=head,audit=s.digest(audit.read_text(encoding='utf8')),
@@ -218,7 +254,7 @@ def verify(root,link,args,folder,state):
     if coordinated and len(review.get('integration','').split())<5:
         raise ValueError('Independent integration review missing')
     if review.get('signature')!=signature:
-        raise ValueError('Missing or stale review. Run git gdk review.')
+        raise ValueError('Missing or stale review. Run '+s.GDK+' review.')
     if not review.get('reviewer','').strip() or review['reviewer'].strip().casefold()==state['maker'].strip().casefold():
         raise ValueError('Invalid reviewer')
     if any(len(review.get(k,'').split())<3 for k in ('check','evidence')):
@@ -234,6 +270,11 @@ def sync_all(prune_missing=False):
     skipped = []
     for raw in registry:
         target = Path(raw)
+        if s.own_brain(target):
+            skipped.append((raw, 'has its own copy of the brain'))
+            if not prune_missing:
+                kept.append(raw)
+            continue
         if not target.is_dir():
             skipped.append((raw, 'missing directory'))
             if not prune_missing:
@@ -311,7 +352,7 @@ def build_brief(request, root=None, link=None, roles=None):
         'cards': cards,
         'rig': context.rig_line(request),
         'tools': [f"{t['id']}({'ready' if t['installed'] else 'opt'})" for t in tools],
-        'verify': 'git gdk preflight --name <Asset> --glb|--render|--clip|--audio <File> --out-dir <Dir> --compact',
+        'verify': s.GDK+' preflight --name <Asset> --glb|--render|--clip|--audio <File> --out-dir <Dir> --compact',
     }
 
 
@@ -422,6 +463,8 @@ def main():
             group.add_argument('--rule')
             group.add_argument('--dismiss')
     args=p.parse_args()
+    if s.IN_GAME and args.action in ('setup','sync','sync-all'):
+        raise ValueError('This game has its own copy of the brain. Run: python brain.py')
     if args.action=='catalog':
         from harness.context import catalog
         print(catalog())
@@ -463,7 +506,9 @@ def main():
         )
         return setup(root,ns)
     link=s.linked(root)
-    if not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT:
+    if s.IN_GAME and not link:
+        raise ValueError('Fill in Engine, Version and Style at the top of GAME.md first')
+    if not s.IN_GAME and (not link or Path(s.git(root,'config','--local','--get','gameknowledge.hub')).resolve()!=s.ROOT):
         raise ValueError('Run setup from the intended hub')
     if args.action=='doctor':
         cmd=[sys.executable,'-B',str(s.ROOT/'harness/doctor.py'),'--project-dir',str(root)]
@@ -518,7 +563,7 @@ def main():
         pending=[k for k,(status,_) in verdicts.items() if status not in ('pass','no')]
         for key in pending[:10]:
             print(key,known.get(key,{}).get('verification_check','Check the skill guide'))
-        print(len(pending),'pending. Run git gdk finish',args.id,'to verify independent review.')
+        print(len(pending),'pending. Run',s.GDK,'finish',args.id,'to verify independent review.')
         return
     return verify(root,link,args,folder,state)
 

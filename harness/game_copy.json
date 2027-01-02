@@ -1,0 +1,6 @@
+{
+ "about": "What brain.py copies into a game. Everything else stays here. A name that ends in / is a whole folder.",
+ "copy": ["AGENTS.md", "COMMANDS.md", "brain.py", "gdk.py", "Creator_Studio.html", "agents/", "skills/", "docs/", "harness/", "exams/", "tools/", "research/", "training/suite/tree.json", "training/suite/concepts.json", "training/suite/drills.json", "studio/modules/"],
+ "leave_out": ["agents/roles/retrain-curator.md", "docs/CONCEPTS.md", "docs/SCIENTIFIC_EVIDENCE.md", "docs/FULL_SKILL_TREE.md", "docs/RUN_LOG.md", "docs/LEARNING_SCOPE.md", "docs/REVIEW_QUEUE.md", "docs/MAINTENANCE.md", "harness/datasets/items/", "harness/experiments/", "harness/benchmarks.json", "harness/evidence.jsonl", "harness/sync.py", "harness/retrieval_tasks.json", "exams/golden/", "skills/human-animation/assets/", "skills/human-animation/references/sweep-ledger.jsonl", "harness/sealed_*", "harness/learn_*", "harness/requests.json", "harness/messy_requests.json", "harness/quiz*", "harness/said_as.json", "harness/score_context.py", "harness/ablate.py", "*.glb", "*.png", "*.jpg", "*.wav", "*.bvh"],
+ "must_have": ["AGENTS.md", "brain.py", "gdk.py", "harness/game_copy.json", "harness/context.py", "harness/studio.py", "harness/project_setup.py", "tools/skill_gate.py", "training/suite/tree.json", "training/suite/concepts.json"]
+}

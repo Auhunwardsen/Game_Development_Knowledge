@@ -1,35 +1,33 @@
 # Handoff
-Updated: 2027-01-02 03:00 UTC
+Updated: 2027-01-02 08:10 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
-- New work starts with `skills/research-first/`.
-- `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old ones are in `archive/`.
-- PRs 37 to 58 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
-- Creator Studio: all 17 tabs work on the open scene. Scenes keep everything on reload. Real Surfaces and `Grow hair here` (`tools/studio_ui/surface_*.js`), also in the `.glb`. Without a graphics card the view uses simple shading; scripts use `creatorScene.surfaces('real')`.
-- Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
-- Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`.
+- Games get this knowledge with `python brain.py` in their own folder (COMMANDS.md). When you move a folder, change `harness/game_copy.json`, the list of what is copied. Lessons arrive in `lessons/inbox/`. Game files are refused, except `harness/test_files.json`. Lessons leave a game only with the code of the text its owner approved.
+- Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. Real Surfaces and hair: `tools/studio_ui/surface_*.js`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
+- Skills: `skills/creator-studio/` has 16 short cards. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
 
 ## Next
 Work only when the owner asks. Take the top free item and remove it when it is in `main`.
 
-`Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm at a landing. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
+`Run, Brake, Turn` is a draft: the owner has not given a final yes. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
-In order:
-1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. AGENTS.md is half as long; details are in `docs/AGENT_GUIDE.md`. One briefing per task: `harness/context.py`; standards by `tools/standards.py`. Next: read only the matching guide part (R42), shared role text (R43), shared numbers (R44). R28 and R35 need the owner's word.
+The owner paused items 2 to 5 until the repository is tidy. In order:
+0. Tidy-up of this repository. Old files are out. Next, one pull request each: retire `gdk.py setup` and `attach_game.py` once the owner says yes (steps for old games: `docs/OLD_GAME_LINK.md`). `tools/gdk_creator.py` waits for the paused work.
+1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. Standards: `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R45 (a goal).
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
 3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
-4. Creator Studio: next steps in `docs/terms/studio-gaps.md`. Light and lens is a draft (`light_mood.js`, `lens_view.js`); flames cast no shadow. Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
+4. Creator Studio: next steps in `docs/terms/studio-gaps.md`. Light and lens is a draft (`light_mood.js`, `lens_view.js`). Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
 5. Asset tests (`examples/creator_studio/card_tests/`): faults are in the README.
 
 Two branches that rebuild `Creator_Studio.html`: the second rebuilds it from `main`. Handoff checks: `skills/gamedev-contracts/`.
 
 ## Blocked
-- GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. Probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.
+- Nothing known. GitHub's check runs again with plain commands only, because the repository's settings refused outside actions. Never add a `uses:` line to `.github/workflows/doctor.yml`.
 
 ## Watch out
-- Not tested: Creator Studio in Chrome on Windows, the speed of Real Surfaces on a real graphics card, Unreal import. Exported .glb files open in three.js without errors.
+- Not tested: Creator Studio in Chrome on Windows, the speed of Real Surfaces on a real graphics card, Unreal import, `brain.py` on a real Windows PC. Exported .glb files open in three.js without errors.
 - `node tools/check_creator_tabs.js` needs a browser and is not in CI. Run it after changing the Studio.
 - `Creator_Studio.html` is generated by `tools/build_creator_studio.py`. Never edit it or merge a conflict in it by hand; rebuild with `--generate-creator --out Creator_Studio.html`.
 - Several agents share one local checkout. Work on your own branch or worktree and never switch someone else's branch.

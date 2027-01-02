@@ -155,6 +155,17 @@
   },
   {
    "date": "2027-01-02",
+   "discovery": "An archer's elbow bends to about 155 degrees at full draw. Cloth bends easily but hardly stretches; it is not without stiffness.",
+   "fault": "The rig card stopped the elbow at 150 while the props card needs about 155, and 'no stiffness' is wrong for stiff cloth.",
+   "seen_on": [],
+   "user_words": "Chose 'Correct both' on the question about the cloth and elbow lines, 2027-01-02",
+   "cards": {
+    "rig": "ce8dd920aff8c1545ce7938020078791a128e8ffd58d01d8894fab2563c2f0ad",
+    "real-world": "1bf846a04339bec9998cdec67a168b28c874e1dc5431279f3e7a329500cca9a2"
+   }
+  },
+  {
+   "date": "2027-01-02",
    "discovery": "The view casts shadows in Real Surfaces, and a model must be judged under more than the photo studio light",
    "fault": "The card said the view has no cast shadows, so grounding was left unchecked; at night the archer's dark skirt vanished into the ground",
    "seen_on": [

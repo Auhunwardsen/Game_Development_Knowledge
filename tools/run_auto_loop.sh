@@ -129,7 +129,7 @@ def counts(t):
 raw=g("diff","--raw","-z","--no-renames","--no-ext-diff",S,T).split("\0");C=[(raw[i].split()[1],raw[i].split()[4],raw[i+1]) for i in range(0,len(raw)-1,2)]
 dele=sum(int(l.split("\t")[1]) for l in g("diff","--numstat","-z","--no-renames","--no-ext-diff","--no-textconv",S,T).split("\0") if l and l.split("\t")[1]!="-")
 old=set(g("ls-tree","--name-only","-z",S).split("\0"))
-DIRS=("tests/","schemas/",".githooks/",".github/",".claude/",".codex/",".gemini/","agents/","local_pc/")
+DIRS=("tests/","harness/schemas/",".githooks/",".github/",".claude/",".codex/",".gemini/","agents/","local_pc/")
 FILES={"harness/benchmarks.json",".mcp.json","training/suite/suite_gate.py",*("tools/"+n for n in ("run_auto_loop.sh","pick_random_prompt.py","loop_dashboard.py","audit_repository.py","package_skills.py","concepts.py","scope.py")),*("harness/"+n for n in ("gate.py","verify.py","sync.py"))}
 def guarded(s,p):
  q=p.lower();n=q.rsplit("/",1)[-1];top=q.split("/")[0]

@@ -6,7 +6,9 @@ Most agents load `AGENTS.md` directly. One-line pointer files cover the tools th
 
 ## 2. Make it available from your game folders
 
-Prefer [project setup](COMMANDS.md#use-the-harness-in-a-game) for a shared or new game. Run `python "../Game_Development_Knowledge/gdk.py" setup` (add `--init-git --scaffold` for a brand-new folder outside Git) from the game. Later, `git gdk sync` inside any game (or `python gdk.py sync-all --prune-missing` from the hub) refreshes managed `gdk-*` pointers after hub updates. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
+**For a game, run one command in its folder: [give a game the brain](COMMANDS.md#give-a-game-the-brain).** It copies everything into the game, so any agent or cloud session that opens the game has it, and this folder does not need to be on that machine. Steps 3 and below are then optional.
+
+The older [linked setup](docs/OLD_GAME_LINK.md) still works for games that use it. Run `python "../Game_Development_Knowledge/gdk.py" setup` (add `--init-git --scaffold` for a brand-new folder outside Git) from the game. Later, `git gdk sync` inside any game (or `python gdk.py sync-all --prune-missing` from the hub) refreshes managed `gdk-*` pointers after hub updates. Skip to step 4 after attaching. For all projects on one machine use [the global installer](README.md#global-cross-agent-setup) or the manual alternative below.
 
 Open your agent's global instruction file: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or `~/.gemini/GEMINI.md`. If it has no `## Game Development Harness` section, add these five lines **at the bottom**. Never replace what is already there.
 ```markdown
@@ -26,7 +28,7 @@ Windows, in PowerShell (junctions, no administrator rights needed). Do not use t
 ```powershell
 $d="$HOME/.claude/skills"; New-Item -ItemType Directory -Force $d | Out-Null; Get-ChildItem "<PATH_TO_REPO>/skills" -Directory | Where-Object { -not (Test-Path "$d/$($_.Name)") } | ForEach-Object { New-Item -ItemType Junction -Path "$d/$($_.Name)" -Target $_.FullName }
 ```
-`skills/`, `roles/` and `agents/roles/` are plain Markdown. Any agent can use them, and they are loaded on demand, never all at once. New roles start from `roles/ROLE_TEMPLATE.md`.
+`skills/`, `agents/roles/` and `agents/specialists/` are plain Markdown. Any agent can use them, and they are loaded on demand, never all at once. New roles start from `agents/specialists/ROLE_TEMPLATE.md`.
 
 ## 4. Check the programs on this PC (and get zero-install task recommendations)
 ```

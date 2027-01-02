@@ -14,7 +14,7 @@ How to read the columns: [README](README.md). Source for waves: [GPU Gems, chapt
 ## Water
 | Terms | For | Goes wrong, and the check | Studio |
 |---|---|---|---|
-| Gerstner Waves | Points move in circles, so crests are sharp. Few waves, cheap, same on all machines | Crests loop over. Steepness x frequency x height, added for all waves, stays at or below 1 [D] | no |
+| Gerstner Waves | Points move in circles, so crests are sharp. Few waves, cheap, same on all machines | Crests loop over. Check: steepness x frequency x height, added for all waves, stays at or below 1 [D] | no |
 | FFT Ocean | Hundreds of waves from a wind spectrum for open sea | Visible repeat from above. Check: high camera; use two or three patch sizes | engine |
 | Depth-Based Water Color; Refraction; Underwater Fog; Water Caustics | Shallow is clear, deep takes the water's color; light ripples on the bed | Things above water bend as well. Check: a post standing in the water | no |
 | Foam; Shoreline Waves; Flow Maps; Ripples | Shows speed, edges and contact. A flow map steers water around rocks | Foam slides through the rocks; a wader leaves no ring. Check: follow one patch for 10 s | no |

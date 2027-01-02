@@ -9,7 +9,10 @@ How to read the columns: [README](README.md). Sources: [glTF material extensions
 | Multi-Scatter Energy Compensation | Gives rough metal back its lost light | Rough gold looks dull and dark. Check: white rough metal in an even white room does not darken | no |
 | Detail Normal Maps; Detail Textures | Fine pores and weave up close on large things | Detail of another scale, such as weave as wide as a finger. Check: measure the repeat in mm | part: real-size pattern per material |
 | Height Maps; Parallax Occlusion Mapping (POM); Displacement; Tessellation; Micro-Displacement | Relief. Parallax fakes depth inside the surface; displacement really moves the edge | Parallax gives itself away at the outline. Check: look along the surface | no |
-| Clear Coat; Anisotropy; Sheen; Thin-Film Iridescence | Varnish and car paint; brushed metal and hair; cloth fuzz; oil and beetle shells. All four have a glTF extension, so they can travel | Iridescence on everything. Check: the engine really imports the extension | part: sheen on cloth, hair shine |
+| Clear Coat | Varnish, car paint, glazed clay: a clear layer over the color | Looks like plain shiny plastic. Check: a second, sharper highlight sits on top of the softer one; the engine imports the extension | no |
+| Anisotropy | Brushed metal and hair: highlights stretched across the grain | The stretch runs along the grain, or stays while the light turns. Check: turn the light; the streak stays across the grain | part: hair only |
+| Sheen | Soft light edge of wool, velvet and felt | Dry cloth looks like plastic, or hard metal gets fuzz. Check: the edge of a fold is a little lighter than its middle | part: on cloth |
+| Thin-Film Iridescence | Oil, soap and beetle shells change color with the angle | Rainbow on everything. Check: the color moves when the view turns; only thin films have it | no |
 | Subsurface Scattering (SSS); Screen-Space Subsurface Scattering; Translucency; Transmission; Two-Sided Foliage Shading | Light passing through skin, wax, leaves, thin cloth and glass | Skin glows like wax. Check: light behind the ear reddens it, the forehead does not change | part: skin edge glow only |
 
 ## Large areas

@@ -9,7 +9,7 @@
 ## Human limits in degrees [D] ([ranges](https://clik.dva.gov.au/book/export/html/78034))
 | Joint | Range |
 |---|---|
-| Elbow, knee | 0 to 150, never backward |
+| Elbow, knee | 0 to 150, never backward; elbow 155 at full draw |
 | Forearm | 80 each way |
 | Wrist | 60 back, 70 forward, 20 thumb side, 30 little finger side |
 | Shoulder | 150 up, 40 back |

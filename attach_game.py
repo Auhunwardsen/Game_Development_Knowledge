@@ -22,7 +22,7 @@ def attach(root,settings,moved_from=None):
             raise ValueError('expected existing link and a missing, registered old game directory')
         registry = [x for x in registry if Path(x).resolve()!=previous]
     if s.git(root,'ls-files','--',s.INBOX):
-        raise ValueError('tracked inbox. Follow the inbox migration in COMMANDS.md before reattaching')
+        raise ValueError('tracked inbox. Follow the inbox migration in docs/OLD_GAME_LINK.md before reattaching')
     if not s.inbox_private(root):
         ignore = root/'.gitignore'
         if ignore.is_symlink() or ignore.resolve().parent != root:

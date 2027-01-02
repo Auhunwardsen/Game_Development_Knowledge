@@ -20,7 +20,7 @@ How to read the columns: [README](README.md). Sources: [light units](https://dev
 | Real-time GI; Lumen-style Hybrid GI; Radiance Cache; DDGI (Dynamic Diffuse Global Illumination); Surfel GI; Voxel GI (VXGI); Screen-Space GI (SSGI) | Bounce that follows moving lights. They differ in where light is stored: probes, patches, blocks or the screen | Lags after a sudden change; screen-only kinds lose light at the picture edge. Check: switch a lamp off and count frames until dark; turn the camera | engine |
 | Light Leaking Prevention | No light through walls and corners | Walls thinner than the engine's minimum; probes inside walls. Check: bright sun outside, dark closed room, look along each corner | engine |
 | Clustered Forward / Deferred Lighting; Tiled Lighting | Sorts lamps by screen block so many can be used. Deferred suits many lights; forward suits VR, glass and MSAA | Large lamp ranges overlap everywhere. Check: the light overlap view | engine |
-| Many-Light Sampling; ReSTIR; MegaLights-style Stochastic Lighting | Many shadowed lamps at a nearly fixed cost by picking samples and cleaning the noise | Grain and smear where many strong lamps meet one spot; lamps inside walls waste samples. In 5.9 it needs hardware ray tracing and water is not supported | engine |
+| Many-Light Sampling; ReSTIR; MegaLights-style Stochastic Lighting | Many shadowed lamps at a nearly fixed cost by picking samples and cleaning the noise | Grain and smear where many strong lamps meet one spot; lamps inside walls waste samples. In 5.9 it needs hardware ray tracing and water is not supported. Check: many lamps on one spot while the camera moves, no grain or trails | engine |
 
 ## Shadows
 | Terms | For | Goes wrong, and the check | Studio |

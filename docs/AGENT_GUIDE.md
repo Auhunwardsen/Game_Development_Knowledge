@@ -28,7 +28,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - Each skill needs evidence and a check that can be repeated, or a reason why it does not apply.
 - `python3 tools/standards.py "TASK"` prints the standard rows that fit and the titles of the rest, so nobody reads all three files. The audit still judges every row.
 - While building, `--mode engine_gate` reports Tier 2 creative standards as `advisory`. `shipping` requires all verdicts.
-- Environments, assets, shaders and scenes also load [the technical artist role](../roles/technical-artist.md) and add `--only standard`. All game work follows [the production standard](PRODUCTION_STANDARD.md). An attack or ability follows [its whole chain](ATTACK_COHESION.md).
+- Environments, assets, shaders and scenes also load [the technical artist role](../agents/specialists/technical-artist.md) and add `--only standard`. All game work follows [the production standard](PRODUCTION_STANDARD.md). An attack or ability follows [its whole chain](ATTACK_COHESION.md).
 - Every full audit ends by naming a technical aspect the standard lacks, or saying where it looked. Hub work adds it to the standard's additions; game work writes it in the inbox.
 
 ## Starting programs
@@ -55,6 +55,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - A read-only role reports its handoff lines to whoever started it.
 
 ## Game setup and milestones
+- Once per game, and again for updates: `python brain.py` in the game's folder ([give a game the brain](../COMMANDS.md#give-a-game-the-brain)). The next two lines are only for games on the old link.
 - Once per game: `python3 gdk.py setup --project-dir <path>`; add `--init-git --scaffold` for a brand-new project. `attach_game.py` does a minimal link. `python3 tools/handoff.py new DIR` starts the game's handoff.
 - After hub updates: `git gdk sync` in the game, or `python3 gdk.py sync-all --prune-missing` from the hub, refreshes the managed `gdk-*` pointers. `git gdk doctor` and `git gdk recommend "<task>"` work inside attached games.
 - When checking off a milestone or completing a final or release task, always run `python3 harness/milestone_hook.py --project-dir <path> --mode <milestone|final>` before reporting completion. Releases use `final`.
@@ -62,8 +63,9 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 
 ## Adding things
 - **Evidence.** Game workers write scoped, reusable findings only in `GDK_INBOX.md`. The curator harvests reviewed ones in a separate hub task. Keep logs and private paths out of shared evidence. Synthetic exam fixtures are isolated QA data, never game art.
-- **Records** go in files named `asset-records.json` or `reference-records.json` and must match `schemas/`. IDs stay stable: category ID from `research/category-registry.json`; asset ID = category + batch + unique name; reference ID = source + exact edition; experiment ID = area + hash of its settings. `python3 tools/package_skills.py --sync` regenerates the tree page.
-- **Roles and skills** load on demand, never all at once. The five core roles are in `agents/roles/`; extra specialists in `roles/*.md` follow the same precedence and permission rules. When a bottleneck, quality gap or multi-step workflow keeps coming back, propose a role or skill with a name and a one-line benefit. Create it from `roles/ROLE_TEMPLATE.md` or the [skill template](SKILL_TEMPLATE.md) only once the user approves. Keep them plain Markdown, so any agent can use them. New PC or agent: [SETUP_AGENT.md](../SETUP_AGENT.md).
+- **One entry per finding.** Write a finding once, in the file that uses it, with the check that proves it. Anywhere else, link to it. A number that a check and a guide both state goes in `shared_numbers.json`.
+- **Records** go in files named `asset-records.json` or `reference-records.json` and must match `harness/schemas/`. IDs stay stable: category ID from `research/category-registry.json`; asset ID = category + batch + unique name; reference ID = source + exact edition; experiment ID = area + hash of its settings. `python3 tools/package_skills.py --sync` regenerates the tree page.
+- **Roles and skills** load on demand, never all at once. The five core roles are in `agents/roles/`; extra specialists in `agents/specialists/*.md` follow the same precedence and permission rules. When a bottleneck, quality gap or multi-step workflow keeps coming back, propose a role or skill with a name and a one-line benefit. Create it from `agents/specialists/ROLE_TEMPLATE.md` or the [skill template](SKILL_TEMPLATE.md) only once the user approves. Keep them plain Markdown, so any agent can use them. New PC or agent: [SETUP_AGENT.md](../SETUP_AGENT.md).
 - **Tools** that solve a real problem go in the game inbox as scoped `toolbox_candidate` entries. Curators register reviewed ones with `tools/register_tool.py` and a JSON object. `doctor.py --recommend` splits tools already installed from optional free ones; add `--project-dir` when attached, and name the `license` and `install_hint`. Pipelines per discipline: [AAA pipelines](AAA_DISCIPLINE_PIPELINES.md).
 - **Pointers stay thin.** AGENTS.md and `.claude/agents/*.md` only say where to look. Craft knowledge lives in `harness/` and is read when needed.
 - **The record** is `training/suite/concepts.json`, readable as `docs/CONCEPTS.md`. Assistant memory holds a pointer to it, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.

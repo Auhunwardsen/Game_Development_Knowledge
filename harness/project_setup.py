@@ -115,7 +115,7 @@ def pointers():
         for folder in ('.agents','.claude','.gemini','.github'):
             yield f'{folder}/skills/{name}/SKILL.md',body
     # Curator work belongs in the hub, never in a game's worker definitions.
-    for path in sorted(s.ROOT.glob('agents/roles/*.md'))+[s.ROOT/'roles/technical-artist.md']:
+    for path in sorted(s.ROOT.glob('agents/roles/*.md'))+[s.ROOT/'agents/specialists/technical-artist.md']:
         if path.stem in ('retrain-curator','unreal-cpp-multiplayer'):
             continue
         name = 'gdk-'+path.stem
@@ -132,7 +132,7 @@ def pointers():
             continue
         name='gdk-'+lead.lower().replace(' ','-')
         role=team['role']
-        location='roles' if role=='technical-artist' else 'agents/roles'
+        location='agents/specialists' if role=='technical-artist' else 'agents/roles'
         body=(f'Read the {lead} section of agents/DEPARTMENTS.md and {location}/{role}.md. '
               f'Use skills/{team["skill"]}/SKILL.md and docs/INTEGRATION_CONTRACT.md. '
               'Coordinate only assigned checks. '+guide)

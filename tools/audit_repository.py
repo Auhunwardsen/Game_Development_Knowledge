@@ -11,7 +11,7 @@ def tree_page_check():
  if (R/'docs/FULL_SKILL_TREE.md').read_text(encoding='utf-8')!=P.tree_page(json.loads((R/'training/suite/tree.json').read_text(encoding='utf-8'))):e.append('docs/FULL_SKILL_TREE.md is out of date; run tools/package_skills.py --sync')
  return e
 def conform(v,s,at='record'):
- """The parts of JSON Schema that schemas/ uses, without a dependency."""
+ """The parts of JSON Schema that harness/schemas/ uses, without a dependency."""
  T={'object':dict,'array':list,'string':str,'boolean':bool};e=[]
  if s.get('type') in T and not isinstance(v,T[s['type']]):return [f"{at} is not {s['type']}"]
  if 'enum' in s and v not in s['enum']:e.append(f'{at}: {v!r} not allowed')
@@ -30,7 +30,7 @@ def schemas():
  """Every file named reference-records.json or asset-records.json must match its schema; new batches must have one."""
  e=[]
  for kind in ('reference','asset'):
-  S=json.loads((R/f'schemas/{kind}-record.schema.json').read_text(encoding='utf-8'))
+  S=json.loads((R/f'harness/schemas/{kind}-record.schema.json').read_text(encoding='utf-8'))
   for p in sorted(R.rglob(f'{kind}-records.json')):
    rows=json.loads(p.read_text(encoding='utf-8'));n=p.relative_to(R).as_posix()
    if not isinstance(rows,list) or not rows or not all(isinstance(x,dict) for x in rows):e.append(n+' is not a non-empty list of records');continue
@@ -68,7 +68,7 @@ def neutral():
 def checksums():
  """Finished batches are frozen: every file listed in their SHA256SUMS.txt must be unchanged."""
  e=[]
- for s in sorted(R.glob('assets/batches/*/SHA256SUMS.txt')):
+ for s in sorted(R.glob('lab/batches/*/SHA256SUMS.txt')):
   for l in s.read_text(encoding='utf-8').splitlines():
    d,n=l.split(maxsplit=1);f=s.parent/n.lstrip('*')
    if not f.is_file() or digest(f)!=d:e.append(f'{s.parent.name}/{n} differs from its checksum')
@@ -95,7 +95,7 @@ def audit():
   if '.git' in p.parts:continue
   try:json.loads(p.read_text(encoding='utf-8'))
   except Exception as e:errors.append(str(p)+': '+str(e))
- p=R/'assets/batches/human-0001';m=json.loads((p/'batch-manifest.json').read_text(encoding='utf-8'));ids=set();hashes=set()
+ p=R/'lab/batches/human-0001';m=json.loads((p/'batch-manifest.json').read_text(encoding='utf-8'));ids=set();hashes=set()
  for a in m['clips']:
   f=p/a['file'];assert_(f.is_file() and digest(f)==a['sha256'],'clip checksum '+a['id'])
   assert_(a['id'] not in ids and a['sha256'] not in hashes,'duplicate asset '+a['id']);ids.add(a['id']);hashes.add(a['sha256'])
