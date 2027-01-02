@@ -61,12 +61,12 @@ Sizes at 4 bytes per token. The reviewer counted 191,334 bytes, about 47,800 tok
 | R39 | Three fitting lessons instead of eight, references on demand | 1,080 a lookup | not checked | done another way: eight found, four shown in full, the rest by name |
 | R40 | One briefing in place of `context.py`, `concepts.py --brief`, `gdk brief` and the doctor call | 2,300 a task | not checked | fixed: `context.py` alone; measured saving about 825 tokens a task, not 2,300 |
 | R41 | List all standard titles, print only the rows that fit | 2,330 a visual task | not checked | fixed: `tools/standards.py "TASK"`; about 5.6 KB instead of 35 KB |
-| R42 | Only the matching part of: toolchain guide 1,700, 10-discipline guide 1,530, `INDEX.md` 1,340, rig taxonomy 860, charter 620, audio and capture 570, saved workflows 290 | as listed | not checked | open |
-| R43 | Roles inherit the shared permission and report text instead of repeating it | small | read | open |
-| R44 | Numbers used by both graders and guides live in one small file that both read | fewer conflicts | not checked | open |
+| R42 | Only the matching part of: toolchain guide 1,700, 10-discipline guide 1,530, `INDEX.md` 1,340, rig taxonomy 860, charter 620, audio and capture 570, saved workflows 290 | as listed | run | fixed: `search_knowledge.py "words" --in FILE` prints only the matching parts. A guide of 6 to 15 KB becomes 1 to 3 KB |
+| R43 | Roles inherit the shared permission and report text instead of repeating it | small | run | kept on purpose: the vendor-neutral check asks every role file to work alone, and sharing the text would save about 115 tokens |
+| R44 | Numbers used by both graders and guides live in one small file that both read | fewer conflicts | run | fixed: `docs/shared_numbers.json`, and a test fails when a check and a guide disagree. Found on the way: one check allowed 2 cm of foot slide where the others allow 1 |
 | R45 | Longer goal: about 7,000 tokens before work starts (rules 800, handoff 400, role 350, routing 800, cards 1,800, standards 1,500, workflow and research 1,000, commands 350) | goal only | not checked | open |
 
-Also open: R46, a finding copied into several documents should be one entry that links to its check and workflow (not checked). R47, fixed: the toolchain skill now names the registry in both places. R48, GitHub's own checks have not started since 2026-12-29, so no pull request since then was tested there (run; needs the owner). For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
+Also open: R46, settled: a search for sentences that stand in two guides found almost only links and one old report, so there is now a rule in `docs/AGENT_GUIDE.md` and nothing was rewritten. R47, fixed: the toolchain skill now names the registry in both places. R48, GitHub's own checks have not started since 2026-12-29, so no pull request since then was tested there (run; needs the owner). For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
 
 ## Marked down
 - R33 and R32 are true but change nothing a person would see.
