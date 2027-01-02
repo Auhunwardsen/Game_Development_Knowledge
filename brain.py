@@ -558,7 +558,7 @@ def update(root, source):
             print('Next: commit these files, then any agent that opens this game has the brain.')
     old = git(root, 'config', '--local', '--get', 'gameknowledge.hub')
     if old:
-        print('This game still has the old link to a folder on this PC. The steps to remove it: .brain/COMMANDS.md, "Leave the old link".')
+        print('This game still has the old link to a folder on this PC. The steps to remove it: .brain/docs/OLD_GAME_LINK.md, "Leave the old link".')
     absent = [pip for pip, name in (('numpy', 'numpy'), ('scipy', 'scipy'), ('pillow', 'PIL')) if importlib.util.find_spec(name) is None]
     if absent:
         print(f'Some checks need free Python packages that are missing here: python -m pip install {" ".join(absent)}')

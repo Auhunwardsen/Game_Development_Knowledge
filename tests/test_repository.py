@@ -184,7 +184,7 @@ def _section_repository():
       t,c,l=concepts.load();self.assertEqual([n['id'] for n in t['nodes'] if n['parent'] and (n['id'] not in c or not c[n['id']].get('test'))],[])
      def test_unfamiliar_work_is_recorded_before_it_changes(self):
       """An agent facing work no skill covers records a candidate first, without research, and never regresses verified work."""
-      a=(root/'AGENTS.md').read_text(encoding='utf-8');r=(root/'agents/ROUTING.md').read_text(encoding='utf-8');b=(root/'docs/MASTER_BLUEPRINT.md').read_text(encoding='utf-8')
+      a=(root/'AGENTS.md').read_text(encoding='utf-8');r=(root/'agents/ROUTING.md').read_text(encoding='utf-8');b=(root/'docs/STUDIO_CHARTER.md').read_text(encoding='utf-8')
       for t in (a,r):self.assertIn('observed only',t);self.assertIn('NEW under <parent path>',t)
       self.assertIn('No recorded skill means record one first',a);self.assertIn('Never regress verified work',a);self.assertIn('never loosens or downgrades',b)
       for p in sorted((root/'agents/roles').glob('*.md')):
@@ -500,7 +500,7 @@ def _section_blueprint():
 
     class Commands(unittest.TestCase):
         def test_examples(self):
-            doc = (studio.ROOT/'COMMANDS.md').read_text(encoding='utf8')
+            doc = ''.join((studio.ROOT/'docs'/n).read_text(encoding='utf8') for n in ('OLD_GAME_LINK.md','MAINTENANCE.md'))
             with tempfile.TemporaryDirectory() as tmp:
                 game = Path(tmp)/'game with spaces'
                 subprocess.run(['git','init','-q',game],check=True)
