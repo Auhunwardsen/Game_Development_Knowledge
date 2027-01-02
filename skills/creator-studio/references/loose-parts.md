@@ -10,7 +10,7 @@ For chains, ropes, straps, cloth, capes, hair, fur, bells and anything that hang
 ## By kind
 - **Chain, rope:** constant length, slack hangs in a curve, a pull makes it straight. Links turn against each other and never stretch. Wrapped turns lie on the surface, offset by their own thickness.
 - **Cloth:** light cloth trails and folds; heavy cloth swings late and stops soon. Tight clothes copy the body's weights, 4 to 8 mm outside the skin. [T]
-- **Clothes:** choose type, fit, length and sleeves first. Loose cloth gathers at belt and cuff, never bagging under the arm. Belt and skirt share a bone.
+- **Clothes:** choose type, fit, length and sleeves first. Loose cloth gathers at belt and cuff, never bagging under the arm. Belt and waistband share a bone.
 - **Hair, fur:** moves in clumps, stiff at the root, loose at the tip.
 - **Hanging weight:** swings as a pendulum. Longer is slower, whatever it weighs. A clapper lags inside its bell.
 

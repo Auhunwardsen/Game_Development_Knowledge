@@ -29,7 +29,7 @@ More than **10** failing tests, a headless engine run over **300 s**, or a missi
 ```
 VERDICT: APPROVE or REJECT
 PASS n / FAIL n / SKIPPED n
-FAIL <check>: <value> | needs <limit> | <file> | first 10 traceback lines
+FAIL <check>: <value> | needs <limit> | <file> | last 20 lines at most
 SKIPPED <check> (<name> not available)
 Not checked: <what and why>
 ```

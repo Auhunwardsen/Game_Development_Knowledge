@@ -37,28 +37,28 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 |---|---|---|---|---|
 | R22 | Nothing proves that an approved last commit reached `main`. Add a read-only check: intended commit, branch commit, stacked parents, real check results, then look again after the merge. Squash merges need a content check | `harness/sync.py`, this queue | read; how the two missed merges happened is not proven | open |
 | R23 | Two branches both take the next free row number (A40 and A41 collided), and a duplicate silently overwrites. Refuse duplicates in `standard()`; take numbers after looking at open branches | `tools/skill_gate.py`, `docs/TECHNICAL_STANDARD_ADDITIONS.md` | read | fixed in PR 54 |
-| R24 | Game workers are told never to change hub files and also to update a card in the same change. Two modes: game work writes only `GDK_INBOX.md`, hub work changes cards and rows | `AGENTS.md`, `roles/technical-artist.md`, `skills/creator-studio/SKILL.md` | read | open |
-| R25 | Only the curator may push, yet every hub thread pushes a branch and opens a pull request. Say what is really allowed (found while checking, not by the reviewer) | `AGENTS.md` root rule 3 | read | open |
+| R24 | Game workers are told never to change hub files and also to update a card in the same change. Two modes: game work writes only `GDK_INBOX.md`, hub work changes cards and rows | `AGENTS.md`, `roles/technical-artist.md`, `skills/creator-studio/SKILL.md` | read | fixed: game work writes to its inbox, hub work changes cards and rows |
+| R25 | Only the curator may push, yet every hub thread pushes a branch and opens a pull request. Say what is really allowed (found while checking, not by the reviewer) | `AGENTS.md` root rule 3 | read | open: changing a root rule is the owner's decision |
 | R26 | A missing role counts as curator, the one role that may push | `harness/sync.py`, `harness/gate.py` | read | open |
 | R27 | The warning that `sync.py --help` starts a run is out of date | `HANDOFF.md` | read | fixed with this file |
 | R28 | Elbow limit 150 in one card, about 155 at full draw in another. The 155 is a measured average, not a limit | `rig.md`, `props.md` | read | open |
-| R29 | Segment limit 3% in the model card, 15 to 25% in the code | `model.md`, `shape.js` | read | open |
-| R30 | At most 4 bones per point in one sheet, up to 8 where the engine keeps them in the contract | `skills/skeletal-rigging/references/skinning.md`, `docs/INTEGRATION_CONTRACT.md` | read | open |
-| R31 | "Research first, always" against "skip for fixes with a known cause". Say: reuse the saved sheet, research only what is new | `AGENTS.md`, `skills/research-first/SKILL.md` | read | open |
-| R32 | Show "first 10 lines" of a failure or "last 20". Pick one | `AGENTS.md` | read | open |
+| R29 | Segment limit 3% in the model card, 15 to 25% in the code | `model.md`, `shape.js` | read | no conflict: the card compares with the chosen design, the code with an average adult |
+| R30 | At most 4 bones per point in one sheet, up to 8 where the engine keeps them in the contract | `skills/skeletal-rigging/references/skinning.md`, `docs/INTEGRATION_CONTRACT.md` | read | fixed: both now say 4, and 8 only where shown to work |
+| R31 | "Research first, always" against "skip for fixes with a known cause". Say: reuse the saved sheet, research only what is new | `AGENTS.md`, `skills/research-first/SKILL.md` | read | fixed |
+| R32 | Show "first 10 lines" of a failure or "last 20". Pick one | `AGENTS.md` | read | fixed: 20 lines at most |
 | R33 | Steel is 7,850 in the card and 7,820 in the code. One material list should feed both | `real-world.md`, `real_world.js` | read | open |
-| R34 | "Belt and skirt share a bone" should say waistband. Three cases: tight (body weights), fitted (shared attachment, corrective shapes), loose (held at waist or shoulder, own panels, collision) | `loose-parts.md`, row A39 | read | open |
+| R34 | "Belt and skirt share a bone" should say waistband. Three cases: tight (body weights), fitted (shared attachment, corrective shapes), loose (held at waist or shoulder, own panels, collision) | `loose-parts.md`, row A39 | read | fixed in the card and row A39; the three cases are not written out |
 | R35 | "No stiffness" for cloth and rope is wrong for stiff cloth. Bending, stretching, squeezing and damping are separate | `real-world.md` | read | open |
-| R36 | Notes say 16 test suites; there are 42 files. Count them by program | `AGENTS.md`, `tools/run_test_group.py` | run | open |
-| R37 | Tiers repeat work: 0 and 1 run the same gates, 2 repeats four modules of 1, 3 runs all again. The listed alternative to tier 1 leaves out two gate scripts | same | read | open |
+| R36 | Notes say 16 test suites; there are 42 files. Count them by program | `AGENTS.md`, `tools/run_test_group.py` | run | fixed by the new test groups (PR 55) |
+| R37 | Tiers repeat work: 0 and 1 run the same gates, 2 repeats four modules of 1, 3 runs all again. The listed alternative to tier 1 leaves out two gate scripts | same | read | fixed by the new test groups (PR 55) |
 
 ## 4. Less reading
 Sizes at 4 bytes per token. The reviewer counted 191,334 bytes, about 47,800 tokens, for one clothing job; the sum is right. Its savings (13,300 in all) are estimates and overlap.
 
 | ID | Change | Tokens saved | Checked | State |
 |---|---|---|---|---|
-| R38 | `AGENTS.md` from 19 KB to about 9 KB; setup, curator and delegation parts move to linked files | 2,500 every session (reviewer: 727) | from file size | open |
-| R39 | Three fitting lessons instead of eight, references on demand | 1,080 a lookup | not checked | open |
+| R38 | `AGENTS.md` from 19 KB to about 9 KB; setup, curator and delegation parts move to linked files | 2,500 every session (reviewer: 727) | from file size | fixed: 10 KB, details in `docs/AGENT_GUIDE.md` |
+| R39 | Three fitting lessons instead of eight, references on demand | 1,080 a lookup | not checked | done another way: eight found, four shown in full, the rest by name |
 | R40 | One briefing in place of `context.py`, `concepts.py --brief`, `gdk brief` and the doctor call | 2,300 a task | not checked | open |
 | R41 | List all standard titles, print only the rows that fit | 2,330 a visual task | not checked | open |
 | R42 | Only the matching part of: toolchain guide 1,700, 10-discipline guide 1,530, `INDEX.md` 1,340, rig taxonomy 860, charter 620, audio and capture 570, saved workflows 290 | as listed | not checked | open |
