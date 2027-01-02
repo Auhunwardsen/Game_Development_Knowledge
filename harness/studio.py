@@ -246,7 +246,7 @@ def inbox_private(root):
 
 def candidates(root,link):
     if not inbox_private(root):
-        raise ValueError('inbox is tracked or exposed. Follow the inbox migration in COMMANDS.md')
+        raise ValueError('inbox is tracked or exposed. Follow the inbox migration in docs/OLD_GAME_LINK.md')
     path = root/INBOX
     if path.is_symlink() or path.stat().st_size>1_000_000:
         raise ValueError('unsafe inbox')

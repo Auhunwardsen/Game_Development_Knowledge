@@ -21,7 +21,7 @@ def _section_repository():
       for q,want in (('multiplayer networking authority','docs/domains/multiplayer-networking.md'),('physics timestep','docs/domains/physics-destruction.md'),('navmesh agent radius','docs/domains/npc-ai-navigation.md')):
        r=search(q);self.assertIn(want,[x['path'] for x in r][:3],q);self.assertLessEqual(len(r),6)
        for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
-      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','lab/batches/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
+      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','lab/batches/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual([n for n in K.files() if n.startswith('agents/')],['agents/specialists/ROLE_TEMPLATE.md','agents/specialists/technical-artist.md']);self.assertEqual(search('zzqqxx'),[])
      def test_mirror_sync_is_atomic(self):
       """--sync repairs the tree page, and changes nothing if the tree is broken."""
       import json,shutil,tempfile,package_skills as P,audit_repository as A
@@ -184,7 +184,7 @@ def _section_repository():
       t,c,l=concepts.load();self.assertEqual([n['id'] for n in t['nodes'] if n['parent'] and (n['id'] not in c or not c[n['id']].get('test'))],[])
      def test_unfamiliar_work_is_recorded_before_it_changes(self):
       """An agent facing work no skill covers records a candidate first, without research, and never regresses verified work."""
-      a=(root/'AGENTS.md').read_text(encoding='utf-8');r=(root/'agents/ROUTING.md').read_text(encoding='utf-8');b=(root/'docs/MASTER_BLUEPRINT.md').read_text(encoding='utf-8')
+      a=(root/'AGENTS.md').read_text(encoding='utf-8');r=(root/'agents/ROUTING.md').read_text(encoding='utf-8');b=(root/'docs/STUDIO_CHARTER.md').read_text(encoding='utf-8')
       for t in (a,r):self.assertIn('observed only',t);self.assertIn('NEW under <parent path>',t)
       self.assertIn('No recorded skill means record one first',a);self.assertIn('Never regress verified work',a);self.assertIn('never loosens or downgrades',b)
       for p in sorted((root/'agents/roles').glob('*.md')):
@@ -500,7 +500,7 @@ def _section_blueprint():
 
     class Commands(unittest.TestCase):
         def test_examples(self):
-            doc = (studio.ROOT/'COMMANDS.md').read_text(encoding='utf8')
+            doc = ''.join((studio.ROOT/'docs'/n).read_text(encoding='utf8') for n in ('OLD_GAME_LINK.md','MAINTENANCE.md'))
             with tempfile.TemporaryDirectory() as tmp:
                 game = Path(tmp)/'game with spaces'
                 subprocess.run(['git','init','-q',game],check=True)

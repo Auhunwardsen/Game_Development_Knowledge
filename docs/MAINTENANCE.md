@@ -20,3 +20,24 @@ Use `harness/sync.py start` for step 1 and `harness/sync.py finish` for step 7. 
 6. Update the domain document and skill that the finding affects. Refresh the generated tree page with `python3 tools/package_skills.py --sync`.
 7. Re-run step 2 and commit. Push the new branch. If all checks pass and something verified was learned, also fast-forward `learned/latest` to it. Never force push, push to `main`, delete branches or change visibility. Add an entry to docs/RUN_LOG.md and push on every rerun, even when little changed.
 8. If a skill, domain document, evidence file or example changed, run `python3 tools/package_skills.py OUTPUT_DIR` and deliver only `game-development-suite.skill`. An installed skill does not update from Git; the owner saves the new package.
+
+## Curator intake and review
+
+Use a dedicated curator shell in a clean hub. Choose a fresh branch name. Collection refreshes the private queue and preserves game inboxes. Review every candidate for scope and rights.
+
+```powershell
+$env:AGENT_ROLE = "retrain-curator"
+python harness/sync.py start curator/lesson-review
+python harvest_lessons.py
+```
+
+After writing and independently checking the paired tests described in the [studio charter](STUDIO_CHARTER.md#how-lessons-reach-the-next-game), supply the real candidate ID, reviewed rule and test class.
+
+```powershell
+python harvest_lessons.py --promote "$Id" --rule "$Rule" --suite "$Suite"
+git diff
+python tools/run_test_group.py full
+python harness/doctor.py
+```
+
+Commit only reviewed hub files. With explicit publishing authorization, the curator runs `python harness/sync.py review` to push the clean curator branch for a PR. The separate [retraining workflow](../agents/roles/retrain-curator.md) uses `finish "commit message"` and can advance learned/latest. Never push directly to main.

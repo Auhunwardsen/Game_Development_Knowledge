@@ -3,7 +3,7 @@ A portable game development harness for people and AI agents working on 2D and 3
 
 For procedural character work, see the [updated IK/FK pipeline](docs/RIG_PIPELINE.md) for role handoffs, rig intake and verification, and [MetaHuman and digital humans](docs/METAHUMAN_AND_DIGITAL_HUMANS.md) for UE 5.6–5.9 digital humans, Mutable anti-clipping, licensing guardrails and CC0 cross-engine alternatives.
 
-See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator planning, department handoffs and independent integration review, the [10-discipline AAA baseline pipelines](docs/AAA_DISCIPLINE_PIPELINES.md) for free-toolchain production workflows and non-restrictive Tier 1/Tier 2 gates, and the [integration contract](docs/INTEGRATION_CONTRACT.md) for single-source-of-truth coordinates, units, normal maps and ORM packing.
+See the [studio charter](docs/STUDIO_CHARTER.md) for the production cycle, department handoffs and independent review, the [10-discipline AAA baseline pipelines](docs/AAA_DISCIPLINE_PIPELINES.md) for free-toolchain production workflows and non-restrictive Tier 1/Tier 2 gates, and the [integration contract](docs/INTEGRATION_CONTRACT.md) for single-source-of-truth coordinates, units, normal maps and ORM packing.
 
 ## Start in your game
 
@@ -17,7 +17,7 @@ It copies the newest skills, rules, checks and tools into the game and tells eve
 
 For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 
-Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to give a game the brain and verify delivery.
+Use the [command reference](COMMANDS.md) to give a game the brain and verify delivery.
 
 ## For people
 | You want | Go to |
@@ -36,6 +36,26 @@ Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and lea
 `main` is the reviewed version. `learned/latest` tracks curator promotions and can lag behind reviewed changes.
 
 **What this is not.** The topic guides are engineering guidance, not finished game systems. "Verified" means a source was read or a check passed under stated conditions. "Draft" means nobody has checked it yet. Exams use small assets made by our own scripts. Nothing here changes the weights of any AI model, and tool discovery never auto-downloads or auto-installs programs. Engine checks run in Godot. Files are checked for Unreal conventions, but nothing has run in the Unreal editor.
+
+## What is where
+| Folder | Holds | Copied into games |
+|---|---|---|
+| `agents/` | Roles, and who does what | Yes |
+| `skills/` | Short cards and how-to guides | Yes |
+| `docs/` | Standards, guides and game terms | Most |
+| `exams/` | Graders, with good and broken test samples | Without the samples |
+| `harness/` | Task briefing, project settings, record forms | Most |
+| `tools/` | Commands and the parts of Creator Studio | Yes |
+| `studio/` | One finished page that Creator Studio is built from | Yes |
+| `research/` | Research sheets and source lists | Yes |
+| `training/` | How the skills were learned | Three files |
+| `lab/` | Trials in Blender, Godot and Unreal | No |
+| `examples/` | Creator Studio practice work | No |
+| `lessons/` | Lessons that games sent back | No |
+| `tests/` | Tests of this repository | No |
+| `local_pc/`, `skills-combined/` | PC setup, and the one-file skill package | No |
+
+A game's own assets never belong here. What a game gets is listed in `harness/game_copy.json`.
 
 ## For any AI agent
 1. Read [AGENTS.md](AGENTS.md), then pick one role in [agents/ROUTING.md](agents/ROUTING.md).
