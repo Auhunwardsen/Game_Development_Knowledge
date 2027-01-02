@@ -55,6 +55,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - A read-only role reports its handoff lines to whoever started it.
 
 ## Game setup and milestones
+- Once per game, and again for updates: `python brain.py` in the game's folder ([give a game the brain](../COMMANDS.md#give-a-game-the-brain)). The next two lines are only for games on the old link.
 - Once per game: `python3 gdk.py setup --project-dir <path>`; add `--init-git --scaffold` for a brand-new project. `attach_game.py` does a minimal link. `python3 tools/handoff.py new DIR` starts the game's handoff.
 - After hub updates: `git gdk sync` in the game, or `python3 gdk.py sync-all --prune-missing` from the hub, refreshes the managed `gdk-*` pointers. `git gdk doctor` and `git gdk recommend "<task>"` work inside attached games.
 - When checking off a milestone or completing a final or release task, always run `python3 harness/milestone_hook.py --project-dir <path> --mode <milestone|final>` before reporting completion. Releases use `final`.

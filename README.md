@@ -7,21 +7,17 @@ See the [production pipeline](docs/PRODUCTION_PIPELINE.md) for coordinator plann
 
 ## Start in your game
 
-Keep the harness in a separate Git checkout. With Git and Python 3.11+ installed, run these commands from your game repository if the harness is in a sibling folder.
+Each game is its own project in its own repository. Open the game's folder and run one command. In PowerShell:
 
-```sh
-python "../Game_Development_Knowledge/gdk.py" setup
-git gdk catalog
-git gdk recommend "Implement a buffered jump"
-git gdk doctor
-git gdk task "Implement a buffered jump" --maker gameplay-builder
+```powershell
+irm https://raw.githubusercontent.com/Auhunwardsen/Game_Development_Knowledge/main/brain.py -OutFile brain.py; python brain.py
 ```
 
-For a brand-new folder outside Git, add `--init-git --scaffold` (`python "../Game_Development_Knowledge/gdk.py" setup --init-git --scaffold`) to auto-initialize Git, engine `.gitignore` rules, and a starter `STYLE_GUIDE.md`. Later, run `git gdk sync` inside any game (or `python gdk.py sync-all` from the hub) to refresh managed `gdk-*` agent and skill pointers whenever the hub updates. Setup detects the engine (including local Unreal GUIDs mapped in `harness/local-private/engine_versions.json`) and installs project-local instructions. Use [the project guide](COMMANDS.md#use-the-harness-in-a-game) for engine overrides, target budgets, missing skills and independent QA. Only report a task complete when `git gdk finish ID` succeeds.
+It copies the newest skills, rules, checks and tools into the game and tells every agent there how to use them. Later, `python brain.py` brings in what is new and offers the game's own general lessons back, after a yes. The two projects are never linked, and no game files come here. See [give a game the brain](COMMANDS.md#give-a-game-the-brain) for Mac, Linux and details. Only report a task complete when `python .brain/gdk.py finish ID` succeeds.
 
 For optional machine-wide setup see [SETUP_AGENT.md](SETUP_AGENT.md).
 
-Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to attach a game, protect its local inbox and verify delivery.
+Read the [master blueprint](docs/MASTER_BLUEPRINT.md) for the production and learning workflow. Use the [command reference](COMMANDS.md) to give a game the brain and verify delivery.
 
 ## For people
 | You want | Go to |
