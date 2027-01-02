@@ -66,7 +66,7 @@ Sizes at 4 bytes per token. The reviewer counted 191,334 bytes, about 47,800 tok
 | R44 | Numbers used by both graders and guides live in one small file that both read | fewer conflicts | run | fixed: `docs/shared_numbers.json`, and a test fails when a check and a guide disagree. Found on the way: one check allowed 2 cm of foot slide where the others allow 1 |
 | R45 | Longer goal: about 7,000 tokens before work starts (rules 800, handoff 400, role 350, routing 800, cards 1,800, standards 1,500, workflow and research 1,000, commands 350) | goal only | not checked | open |
 
-Also open: R46, settled: a search for sentences that stand in two guides found almost only links and one old report, so there is now a rule in `docs/AGENT_GUIDE.md` and nothing was rewritten. R47, fixed: the toolchain skill now names the registry in both places. R48, GitHub's own checks have not started since 2026-12-29, so no pull request since then was tested there (run; needs the owner). For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
+Also open: R46, settled: a search for sentences that stand in two guides found almost only links and one old report, so there is now a rule in `docs/AGENT_GUIDE.md` and nothing was rewritten. R47, fixed: the toolchain skill now names the registry in both places. R48, fixed: GitHub's own checks did not start from 2026-12-29 on, because the repository's settings refused the outside actions they used. The workflow now uses none. For R07, the archer's finger-to-handle measurement in `examples/creator_studio/archer/check_archer_v3.py` can be reused.
 
 ## Marked down
 - R33 and R32 are true but change nothing a person would see.

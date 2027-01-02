@@ -1,5 +1,5 @@
 # Handoff
-Updated: 2027-01-02 03:41 UTC
+Updated: 2027-01-02 03:56 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
@@ -15,10 +15,10 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Work only when the owner asks. Take the top free item and remove it when it is in `main`.
 
-`Run, Brake, Turn` is a draft: Austin has not given a final yes. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
+`Run, Brake, Turn` is a draft: the owner has not given a final yes. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
 The owner paused items 2 to 5 until the repository is tidy. In order:
-1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. Standards: `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R45 (a goal), R48 (owner).
+1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. Standards: `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R45 (a goal).
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
 3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
 4. Creator Studio: next steps in `docs/terms/studio-gaps.md`. Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
@@ -27,7 +27,7 @@ The owner paused items 2 to 5 until the repository is tidy. In order:
 Two branches that rebuild `Creator_Studio.html`: the second rebuilds it from `main`. Handoff checks: `skills/gamedev-contracts/`.
 
 ## Blocked
-- GitHub Actions: every run since 2026-12-29 09:57 UTC ends in `startup_failure` with no jobs, on `main` too. Probably a repository or account setting. The owner has to open a failed run to see the reason. Until then, run the tests locally.
+- Nothing known. GitHub's check runs again with plain commands only, because the repository's settings refused outside actions. Never add a `uses:` line to `.github/workflows/doctor.yml`.
 
 ## Watch out
 - Not tested: Creator Studio in Chrome on Windows, the speed of Real Surfaces on a real graphics card, Unreal import, `brain.py` on a real Windows PC. Exported .glb files open in three.js without errors.
