@@ -3,11 +3,10 @@
  "words": [
   "face",
   "head",
-  "man",
-  "men",
   "beard",
   "jaw",
-  "eyebrow"
+  "eyebrow",
+  "portrait"
  ],
  "request": "",
  "moves": false,
@@ -95,34 +94,5 @@
   "No photos could be looked at for this sheet: the picture site refused requests. Compare with photos before calling the faces realistic",
   "The averages come from one study group; take other sources for other groups"
  ],
- "results": {
-  "facts/1": {
-   "verdict": "pass",
-   "evidence": "average man, front picture: 44 to 64 pixels, .69"
-  },
-  "facts/2": {
-   "verdict": "pass",
-   "evidence": "same picture: 153 to 64 pixels, 2.39"
-  },
-  "facts/3": {
-   "verdict": "pass",
-   "evidence": "head mesh: jaw 146.0 mm against 129.4 on the base head, 13 percent; cheeks 160.1 against 151.1, 6 percent"
-  },
-  "facts/4": {
-   "verdict": "pass",
-   "evidence": "ear 77.8 mm tall against 72.8; thinner lips and lower brows seen in the front and side pictures"
-  },
-  "faults/1": {
-   "verdict": "pass",
-   "evidence": "five heads seen from front and side: jaw, nose, brow and width differ without the hair"
-  },
-  "faults/2": {
-   "verdict": "pass",
-   "evidence": "front pictures at half a meter, all four men with hair"
-  },
-  "faults/3": {
-   "verdict": "pass",
-   "evidence": "neck and chest are one mesh; no line in the front and side pictures"
-  }
- }
+ "results": {}
 }

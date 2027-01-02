@@ -61,7 +61,7 @@ Ways of working that gave a good result, kept so the next agent can repeat them.
 
 **Steps**
 1. Finish body and motion first. Arms in the rest pose stand away from the sides.
-2. Studio, Build, Clothes: inner layer first, then the next. Each is cut to what is already worn.
+2. Studio, Material, Clothes: inner layer first, then the next. Each is cut to what is already worn.
 3. Set fit, length, sleeve, neckline and flare by the kind of garment. Loose work clothes need more fit than a vest.
 4. After every change of the motion press `Swing again`, or skirts keep the old swing.
 5. Test four poses: widest step, arms overhead, a full spin, deepest bend. Use the heaviest body too.
