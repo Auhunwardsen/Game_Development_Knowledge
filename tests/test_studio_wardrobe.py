@@ -39,6 +39,12 @@ say('a thigh does not come through a long hem', sunk < .012); say('a hem keeps n
 const arms = f => { const m = JSON.parse(JSON.stringify(body.rest)), a = Math.sin(Math.min(1, f / 20) * Math.PI / 2) * (f < 40 ? 1 : Math.max(0, 1 - (f - 40) / 15)); for (const [S, s] of [['L', 1], ['R', -1]]) { const p = body.rest['arm_' + S].slice(12, 15), e = body.rest['forearm_' + S].slice(12, 15).map((v, i) => v - p[i]), L = Math.hypot(...e), t = Math.atan2(e[1], Math.abs(e[0])) * (1 - a) + 1.4 * a; m['forearm_' + S].splice(12, 3, p[0] + s * L * Math.cos(t), p[1] + L * Math.sin(t), p[2]); } return m; };
 const tee = W.make(body, { kind: 'tshirt' }), tp = W.drape(tee.strips, body, J, arms, 80, 30, 'wool'), low = f => tp[f].reduce((a, c) => a + c[c.length - 1][1], 0) / tp[f].length;
 say('raised arms lift the hem', low(35) - low(0) > .025); say('the hem comes back down', Math.abs(low(80) - low(0)) < .01);
+// Arms that hang close sink into a jerkin: clear() turns them out until hands and wrists are outside, and leaves a hand alone that holds something.
+const worn = { pos: shirt.mesh.pos, idx: shirt.mesh.idx, full: shirt.mesh.idx, cloth: true, bones: shirt.skin.bones.map(b => /^skirt_/.test(b) ? 'pelvis' : b), j: shirt.skin.j, w: shirt.skin.w }, dressed = { ...body, parts: [...body.parts, worn] };
+const hang = () => { const m = JSON.parse(JSON.stringify(body.rest)); for (const [S, s] of [['L', 1], ['R', -1]]) { const a = -s * .78, c = Math.cos(a), n = Math.sin(a), p = body.rest['arm_' + S].slice(12, 15); for (const b of ['arm_', 'forearm_', 'hand_']) { const v = body.rest[b + S].slice(12, 15).map((x, i) => x - p[i]); m[b + S] = [c,n,0,0, -n,c,0,0, 0,0,1,0, p[0] + v[0]*c - v[1]*n, p[1] + v[0]*n + v[1]*c, p[2], 1]; } } return m; };
+const cl = W.clear(dressed, J, hang, 20, 30), held = W.clear(dressed, J, hang, 20, 30, ['L']); say('hanging hands start inside the cloth', cl.before > .01); say('hands end outside the cloth', cl.after < .006); say('the arms turn only a little', Math.hypot(...cl.turns.L[10]) > .02 && Math.hypot(...cl.turns.L[10]) < .5); say('a hand that holds something stays', held.turns.L.every(v => Math.hypot(...v) === 0) && Math.hypot(...held.turns.R[10]) > .02);
+const robe = W.make(body, { kind: 'tunic', prefix: 'cloth1' }), over = W.make({ ...body, parts: [...body.parts, { pos: robe.mesh.pos, idx: robe.mesh.idx, cloth: true, bones: robe.skin.bones, j: robe.skin.j, w: robe.skin.w }] }, { kind: 'jerkin', length: .2 }); say('a jerkin over a tunic moves with the tunic', !over.error && !over.strips && over.skin.bones.some(b => b.startsWith('cloth1_')));
+const sw = W.make(body, { kind: 'sweatshirt' }); let cuff = 0; for (let i = 0; i < sw.mesh.pos.length / 3; i++) if (Math.abs(sw.mesh.pos[i*3]) > .3) for (let k = 0; k < 4; k++) if (sw.skin.w[i*4+k] > .02 && sw.skin.bones[sw.skin.j[i*4+k]].startsWith('skirt_')) cuff++; say('a cuff as low as the hem is not tied to the hem', sw.strips && cuff === 0);
 const T = W.turns(skirt.strips, pts, () => [[1,0,0],[0,1,0],[0,0,1]]); say('turns are given for every strip bone', T.length === 61 && T[0].length === skirt.strips.N && T[0][0].length === skirt.strips.M);
 console.log(JSON.stringify(out));
 """
@@ -57,7 +63,7 @@ class WardrobeTest(unittest.TestCase):
 
     def test_studio_carries_the_tool(self):
         page = (ROOT / "Creator_Studio.html").read_text(encoding="utf-8")
-        for part in ("const GDKWardrobe =", 'id="btnWear"', 'id="btnWearOff"', 'id="btnWearSwing"'):
+        for part in ("const GDKWardrobe =", 'id="btnWear"', 'id="btnWearOff"', 'id="btnWearSwing"', 'id="btnWearHands"'):
             self.assertIn(part, page)
 
 
