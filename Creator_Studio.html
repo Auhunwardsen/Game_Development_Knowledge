@@ -2146,7 +2146,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_dp2liw6y","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_yai54xbr","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -10284,13 +10284,19 @@ const GDKMotionFeel = (() => {
     const solid = freeBones(scene), off = releases(scene, worlds), acts = actors(scene).map(s => action(s, worlds)), act = acts.find(stiffSwing);
     if (act && !steady(scene)) { // spread of the peaks, measured and not guessed from the keys
       report('WARN', 'no_momentum', `The whole chain from ${act.joints[0].id} to ${act.joints.at(-1).id} ${act.lead < -0.012 ? 'fires from the hand back to the body' : 'moves at the same moment'} near F${act.frame}, so nothing carries the weight. Let the hips lead with Weight & Flow.`, act.frame); }
-    if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map();
+    if (scene.interp !== 'stepped') { const cut = new Map(), stop = new Map(), lone = new Map(), slid = new Map();
+      const ys = Object.values(scene.rest()).map(m => m[13]), size = Math.max(0.02, Math.max(...ys) - Math.min(...ys, 0)), main = b => !isLoose(b) && /(^|_)(root|hips?|pelvis|spine|chest|torso|neck|head|(upper|fore)?arm|shoulder|clavicle|hand|thigh|shin|calf|leg|foot)(_|\d|$)/i.test(b.id);
       for (const b of scene.bones) { if (solid.has(b.id) || /(^|_)(eye|eyeball|pupil)(_|\d|$)/i.test(b.id)) continue; /* eyes do jump and stop dead */ const s = [0]; for (let f = 1; f <= F; f++) s.push(angle(localRot(worlds[f-1], b), localRot(worlds[f], b)) * fps); const top = Math.max(...s);
         for (let f = 2; f < F; f++) if (s[f] > 8 * fps && s[f] > 300 && s[f] > 4 * Math.max(s[f-1], s[f+1]) && !held(scene, f, 1)) cut.set(f, [...(cut.get(f) || []), b.id]);
+        // One main joint is enough when it jumps far in one frame with calm on both sides. A joint that slides out of place is a cut as well.
+        if (main(b)) { const at0 = f => { const w = worlds[f], q = b.parent && w[b.parent], d = q ? sub(at(w[b.id]), at(q)) : at(w[b.id]); return q ? mv(tr(rot(q)), d) : d; }, g = [0, 0]; for (let f = 1; f <= F; f++) g[f] = len(sub(at0(f), at0(f-1)));
+          for (let f = 2; f < F; f++) { if (held(scene, f, 1) || off.some(x => Math.abs(f - x) <= 1)) continue; if (s[f] > 20 * fps && s[f] > 600 && s[f] > 8 * Math.max(s[f-1], s[f+1])) lone.set(f, b.id); if (g[f] > size * 0.05 && g[f] > 6 * Math.max(g[f-1], g[f+1])) slid.set(f, b.id); } }
         // Slow at one moment is also the turning point of an overshoot, so a dead stop has to stay still for a fifth of a second.
         const soon = Math.max(1, Math.round(fps * 0.03)); if (top > 200) for (let f = 2; f + 2 <= F; f++) if (s[f] > top * 0.5 && s[f-1] > top * 0.25 && s[Math.min(F, f + soon)] < top * 0.04 && s[Math.min(F, f + soon + 1)] < top * 0.04 && Math.max(...s.slice(f + soon, f + soon + Math.ceil(fps * 0.2))) < top * 0.04 && !held(scene, f, Math.ceil(fps * 0.05)) && !off.some(x => f >= x && f <= x + fps * 0.08)) { stop.set(f, [...(stop.get(f) || []), b.id]); break; } }
       const c = [...cut].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0], d = [...stop].filter(x => x[1].length >= 2).sort((a, b) => b[1].length - a[1].length)[0];
       if (c) report('WARN', 'no_blend', `The pose cuts from one to another at F${c[0]} (${list(c[1])}). Go to that frame and press Blend here.`, c[0]);
+      else if (lone.size) { const [f, id] = [...lone][0]; report('WARN', 'no_blend', `${id} cuts from one turn to another at F${f}. Go to that frame and press Blend here.`, f); }
+      if (slid.size) { const [f, id] = [...slid][0]; report('WARN', 'no_blend', `${id} jumps to another place at F${f}. Unless it is a teleport, press Blend here at that frame.`, f); }
       if (d && !steady(scene)) report('WARN', 'no_settle', `${list(d[1])} stop dead at F${d[0]} with nothing to hit. Add a small overshoot and a settle.`, d[0]); }
     // A chain or rope with a weight on it hangs straight, so its links may keep still against each other while the top link swings.
     const own0 = b => { const a = localRot(worlds[0], b); let m = 0; for (let f = 1; f <= F; f++) m = Math.max(m, angle(a, localRot(worlds[f], b))); return m; }, byId = Object.fromEntries(scene.bones.map(b => [b.id, b]));
@@ -10363,13 +10369,16 @@ const GDKMotionFeel = (() => {
   function blend(scene, cut, frames) {
     const S = Math.round(cut), F = scene.totalFrames, N = Math.min(Math.round(frames), F - S), out = copy(scene.keyframes); if (S < 2 || N < 2) return { keyframes: out, moved: [], jump: 0 };
     const p = {}; for (let f = 0; f <= F; f++) p[f] = scene.pose(f); const moved = []; let jump = 0;
-    for (const b of scene.bones) { const ks = keysOf(out, b.id); if (!ks.length) continue; const off = {};
-      for (const c of CH) { const v = f => p[f][b.id][c] || 0, was = v(S-1) - v(S-2); let d = v(S-1) + was - v(S); if (c[0] === 'r') d -= 360 * Math.round(d / 360); const dv = was - (v(S+1) - v(S)); off[c] = [d, dv]; if (c[0] === 'r') jump = Math.max(jump, Math.abs(d)); }
-      if (CH.every(c => Math.abs(off[c][0]) < (c[0] === 'r' ? 0.5 : 0.002) && Math.abs(off[c][1]) < (c[0] === 'r' ? 0.5 : 0.002))) continue;
+    for (const b of scene.bones) { const ks = keysOf(out, b.id); if (!ks.length) continue; const off = {}, turned = {};
       // Written out from the key before to the key after, so the untouched motion on both sides keeps its curve.
       const from = ks.filter(k => k <= S - 2).at(-1) ?? S - 2, to = ks.find(k => k >= S + N) ?? S + N;
+      // 179 and -179 degrees are 2 apart, so a turn is followed along its shortest way and never spins back through zero.
+      const run = Object.fromEntries(CH.map(c => { const r = { [from]: p[from][b.id][c] || 0 }; for (let f = from + 1; f <= to; f++) { const step = (p[f][b.id][c] || 0) - (p[f-1][b.id][c] || 0); r[f] = r[f-1] + step - (c[0] === 'r' ? 360 * Math.round(step / 360) : 0); } turned[c] = Math.round((r[to] - (p[to][b.id][c] || 0)) / 360) * 360; return [c, r]; }));
+      for (const c of CH) { const v = f => run[c][f], was = v(S-1) - v(S-2); let d = v(S-1) + was - v(S); if (c[0] === 'r') d -= 360 * Math.round(d / 360); const dv = was - (v(S+1) - v(S)); off[c] = [d, dv]; if (c[0] === 'r') jump = Math.max(jump, Math.abs(d)); }
+      if (CH.every(c => Math.abs(off[c][0]) < (c[0] === 'r' ? 0.5 : 0.002) && Math.abs(off[c][1]) < (c[0] === 'r' ? 0.5 : 0.002))) continue;
+      for (const c of CH) if (c[0] === 'r' && turned[c]) for (const k of ks) if (k > to) out[k][b.id][c] = (out[k][b.id][c] || 0) + turned[c]; // whole turns only: the same pose
       for (const k of ks) if (k >= from && k <= to) delete out[k][b.id];
-      for (let f = from; f <= to; f++) { const q = { ...p[f][b.id] }; if (f >= S && f <= S + N) { const u = (f - S) / N, h = 1 - u*u*u*(10 - 15*u + 6*u*u), g = N * u * (1-u)*(1-u)*(1-u) * (1 + 3*u); for (const c of CH) q[c] = +((q[c] || 0) + off[c][0] * h + off[c][1] * g).toFixed(4); } put(out, f, b.id, q); }
+      for (let f = from; f <= to; f++) { const q = { ...p[f][b.id] }; for (const c of CH) if (c[0] === 'r' && (q[c] || run[c][f])) q[c] = +run[c][f].toFixed(4); if (f >= S && f <= S + N) { const u = (f - S) / N, h = 1 - u*u*u*(10 - 15*u + 6*u*u), g = N * u * (1-u)*(1-u)*(1-u) * (1 + 3*u); for (const c of CH) q[c] = +((q[c] || 0) + off[c][0] * h + off[c][1] * g).toFixed(4); } put(out, f, b.id, q); }
       moved.push(b.id); }
     return { keyframes: prune(out), moved, jump };
   }
@@ -10595,7 +10604,7 @@ const GDKShape = (() => {
     const reach = (top, axis) => { let lo = Infinity, hi = -Infinity; for (const p of scene.parts) { if (p.free || !kid(p.bone, top)) continue; const P = pointsOf(p, rest); for (let i = 0; i < p.pos.length / 3; i++) { const v = dot(sub(P(i), at(rest[top])), axis); lo = Math.min(lo, v); hi = Math.max(hi, v); } } return [lo, hi]; };
     const gap = (a, b) => len(sub(at(rest[b]), at(rest[a]))); // joint to joint, whatever helper bones lie between
     const out = (a, b) => { const d = sub(at(rest[b]), at(rest[a])); return mul(d, 1 / len(d)); }, foot = reach('foot_L', [0,0,1]);
-    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ['hand', reach('hand_L', out('forearm_L', 'hand_L'))[1], 0.108, 0.16], ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
+    return [['upper arm', gap('arm_L', 'forearm_L'), 0.186, 0.15], ['forearm', gap('forearm_L', 'hand_L'), 0.146, 0.15], ...['L', 'R'].filter(k => by['hand_' + k] && by['forearm_' + k]).map(k => [k === 'L' ? 'left hand' : 'right hand', reach('hand_' + k, out('forearm_' + k, 'hand_' + k))[1], 0.108, 0.14]), ['thigh', gap('thigh_L', 'shin_L'), 0.244, 0.15], ['shin', gap('shin_L', 'foot_L'), 0.246, 0.18], ['foot or shoe', foot[1] - foot[0], 0.16, 0.25]]
       .filter(x => Number.isFinite(x[1]) && x[1] > 0 && H > 0).map(([name, v, norm, slack]) => ({ name, share: v / H, norm, off: Math.abs(v / H / norm - 1) > slack })); }
 
   function check(scene, rest, add, human) {
@@ -10736,12 +10745,13 @@ const GDKLookAround = (() => {
           p.patch = Math.max(p.patch || 0, h.patch * (pic.px * 100) ** 2);
           p.by[f] = Math.max(p.by[f] || 0, h.deep); if (cm * h.deep > p.cm * p.deep) Object.assign(p, { deep: h.deep, cm, frame: f, angle: Math.round(yaw / Math.PI * 180) }); pairs.set(id, p); } }
       opts.onProgress?.(frames.indexOf(f) + 1, frames.length); await new Promise(r => setTimeout(r, 0)); }
-    const fine = new Set((opts.fine || []).map(p => [...p].sort().join('|'))), cuts = [], sunk = []; for (const p of pairs.values()) { if (p.cm < unit * .6 || fine.has([p.a.name, p.b.name].sort().join('|'))) continue; const d = frames.map(f => p.by[f] || 0), still = Math.max(...d) - Math.min(...d) < near * 1.6, r = { a: p.a.name, b: p.b.name, ids: [p.a.id, p.b.id], deep: p.deep, cm: p.cm, patch: p.patch || 0, frame: p.frame, angle: p.angle, frames: d.filter(Boolean).length }; (still ? sunk : cuts).push(r); }
+    const fine = new Set((opts.fine || []).map(p => [...p].sort().join('|'))), cuts = [], sunk = []; for (const p of pairs.values()) { if (p.cm < unit * .6 || fine.has([p.a.name, p.b.name].sort().join('|'))) continue; const d = frames.map(f => p.by[f] || 0), still = Math.max(...d) - Math.min(...d) < near * 1.6, r = { a: p.a.name, b: p.b.name, ids: [p.a.id, p.b.id], deep: p.deep, cm: p.cm, patch: p.patch || 0, frame: p.frame, angle: p.angle, frames: d.filter(Boolean).length, always: still }; cuts.push(r); if (still) sunk.push(r); } // the same overlap in every pose is a fault too, unless the scene lists the pair under meantToTouch
     cuts.sort((a, b) => b.deep * b.cm - a.deep * a.cm); return { cuts, sunk, balloons: balloons(use.filter(sheet), worlds, bones, by, frames, unit, opts), raised: raised(parts, worlds, bones, opts.fps || 30), frames, angles, pictures: seen };
   }
 
   /* Cloth lies around each bone at a usual distance. Cloth far beyond that from every bone at once holds air, such as a shirt that hangs like a wing under a raised arm.
-     Some parts of a cut always stand off, so only air that comes and goes with the pose counts, as area in cm2. */
+     Some parts of a cut always stand off, so mostly air that comes and goes with the pose counts, as area in cm2.
+     Air that never leaves counts from four times that area. A garment puffed evenly all over has no usual distance to compare with: look at its picture. */
   function balloons(list, worlds, bones, by, frames, unit, opts) {
     const out = []; for (const p of list) { const own = new Set(p.skinBones || [p.bone]), segs = bones.filter(b => b.parent && by[b.parent] && (own.has(b.id) || own.has(b.parent))).map(b => [b.parent, b.id]).filter(([a, b]) => { const A = worlds[0][a], B = worlds[0][b]; return Math.hypot(A[12]-B[12], A[13]-B[13], A[14]-B[14]) > unit * .03; }); if (segs.length < 2) continue;
       const count = p.pos.length / 3, share = new Float32Array(count), far = unit * (opts.air || .022), rows = [];
@@ -10749,8 +10759,8 @@ const GDKLookAround = (() => {
         for (let t = 0; t < p.idx.length; t += 3) { const a = p.idx[t]*3, b = p.idx[t+1]*3, c = p.idx[t+2]*3, ux = v[b]-v[a], uy = v[b+1]-v[a+1], uz = v[b+2]-v[a+2], sx = v[c]-v[a], sy = v[c+1]-v[a+1], sz = v[c+2]-v[a+2], l = Math.hypot(uy*sz - uz*sy, uz*sx - ux*sz, ux*sy - uy*sx) / 6e-4; share[a/3] += l; share[b/3] += l; share[c/3] += l; }
         for (let i = 0; i < count; i += step) { const d = segs.map(([a, b]) => { const A = w[a], B = w[b], ex = B[12]-A[12], ey = B[13]-A[13], ez = B[14]-A[14], qx = v[i*3]-A[12], qy = v[i*3+1]-A[13], qz = v[i*3+2]-A[14], l = ex*ex + ey*ey + ez*ez, t = Math.max(0, Math.min(1, (qx*ex + qy*ey + qz*ez) / l)); return Math.hypot(qx - ex*t, qy - ey*t, qz - ez*t); }); let k = 0; for (let s = 1; s < d.length; s++) if (d[s] < d[k]) k = s; near[k].push(d[k]); all.push([d, share[i] * step]); }
         const usual = near.map(a => a.length < 8 ? 0 : a.sort((x, y) => x - y)[Math.floor(a.length * .5)]); let area = 0; for (const [d, cm] of all) if (Math.min(...d.map((x, s) => usual[s] ? x - usual[s] : 1e9)) > far) area += cm; rows.push({ area, frame: f }); }
-      out.push({ name: p.name, id: p.id, area: Math.max(...rows.map(r => r.area)) - Math.min(...rows.map(r => r.area)), frame: rows.reduce((m, r) => r.area > m.area ? r : m).frame, limit: unit * unit * (opts.bag || 45) * (1 + 2 * (p.loose || 0)) }); }
-    return out.map(b => ({ ...b, bad: b.area > b.limit })).sort((a, b) => b.area / b.limit - a.area / a.limit); }
+      out.push({ name: p.name, id: p.id, area: Math.max(...rows.map(r => r.area)) - Math.min(...rows.map(r => r.area)), always: Math.min(...rows.map(r => r.area)), frame: rows.reduce((m, r) => r.area > m.area ? r : m).frame, limit: unit * unit * (opts.bag || 45) * (1 + 2 * (p.loose || 0)) }); }
+    return out.map(b => ({ ...b, puffed: b.always > b.limit * 4, bad: b.area > b.limit || b.always > b.limit * 4 })).sort((a, b) => b.area / b.limit - a.area / a.limit); }
 
   /* A braid, scarf or tassel hangs down at rest. When its end stays above its root for a while, the motion that drives it has gone wrong. */
   function raised(parts, worlds, bones, fps) {
@@ -10763,8 +10773,8 @@ const GDKLookAround = (() => {
       if (best > fps * .15) out.push({ bone: b.id, ids: [made[b.id][0].id], name: made[b.id][0].name, frame: at, time: best / fps }); }
     return out; }
 
-  const lines = r => [...(r.raised || []).map(h => ({ frame: h.frame, angle: 0, ids: h.ids, text: `${h.name} should hang down but points up for ${h.time.toFixed(1)} s, around F${h.frame}.` })), ...r.cuts.map(c => ({ frame: c.frame, angle: c.angle, ids: c.ids, pair: [c.a, c.b], text: `${c.a} and ${c.b} cut through each other where it shows: ${(c.deep * 100).toFixed(1)} cm deep, seen at ${c.angle}° on F${c.frame}.` })),
-    ...r.balloons.filter(b => b.bad).map(b => ({ frame: b.frame, angle: 0, ids: [b.id], text: `${b.name} holds air like a balloon: ${Math.round(b.area)} cm² of cloth swings away from the body, most on F${b.frame}.` }))];
+  const lines = r => [...(r.raised || []).map(h => ({ frame: h.frame, angle: 0, ids: h.ids, text: `${h.name} should hang down but points up for ${h.time.toFixed(1)} s, around F${h.frame}.` })), ...r.cuts.map(c => ({ frame: c.frame, angle: c.angle, ids: c.ids, pair: [c.a, c.b], text: `${c.a} and ${c.b} cut through each other where it shows: ${(c.deep * 100).toFixed(1)} cm deep, seen at ${c.angle}° on F${c.frame}${c.always ? ', and the same in every pose. If they belong together, list the pair under meantToTouch' : ''}.` })),
+    ...r.balloons.filter(b => b.bad).map(b => ({ frame: b.frame, angle: 0, ids: [b.id], text: b.area > b.limit ? `${b.name} holds air like a balloon: ${Math.round(b.area)} cm² of cloth swings away from the body, most on F${b.frame}.` : `${b.name} is puffed in every pose: ${Math.round(b.always)} cm² of cloth stands off the body, most on F${b.frame}.` }))];
 
   return { run, poses, paint, cutsIn, raised, lines };
 })();

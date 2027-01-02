@@ -43,6 +43,9 @@ const go = (parts, opts) => L.run(parts, worlds, bones, { angles: 6, size: 300, 
   const slipped = shirt('Coat', .17, (bag, i) => bag && i % 3 === 0 ? .06 : 0), cut = await go([inner, slipped]);
   say('a layer that slides through another is found', cut.cuts.length === 1 && cut.cuts[0].frame === 1 && cut.cuts[0].deep > .005);
   say('parts that are meant to touch are left out', (await go([inner, slipped], { fine: [['Coat', 'Shirt']] })).cuts.length === 0);
+  const stuck = shirt('Coat', .17, (bag, i) => i % 3 === 0 ? -.035 : 0), always = await go([inner, stuck]);
+  say('a layer that always sits inside another is found', always.cuts.length === 1 && always.cuts[0].always && /every pose/.test(L.lines(always)[0].text)); say('unless it is meant to', L.lines(await go([inner, stuck], { fine: [['Coat', 'Shirt']] })).length === 0);
+  const puffed = await go([shirt('Shirt', .15, (bag, i, p) => i % 3 === 0 && p[i] > .05 ? .15 : 0)]); say('cloth that is puffed in every pose is found', puffed.balloons[0].puffed && /puffed in every pose/.test(L.lines(puffed)[0].text));
   const wing = shirt('Shirt', .15, (bag, i, p) => bag && i % 3 === 0 && p[i] > .05 ? .15 : 0), air = await go([wing]);
   say('cloth that swings away from the body is found', air.balloons[0].bad && air.balloons[0].frame === 1); say('cloth that stays close holds no air', !clean.balloons.some(b => b.bad));
   say('no cloth, no pictures', (await go([{ ...belt, material: 'steel' }])).pictures === 0);
@@ -103,7 +106,7 @@ class SurfaceTests(unittest.TestCase):
         r = subprocess.run([NODE, "-e", AROUND, str(UI)], capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         results = json.loads(r.stdout)
-        self.assertEqual(len(results), 11)
+        self.assertEqual(len(results), 14)
         for name, ok in results:
             with self.subTest(name):
                 self.assertTrue(ok)

@@ -22,7 +22,7 @@ NEVER_WAIVE={ # shipping & engine_gate: not a matter of taste, so no creative_ov
  'does not compile':('syntax','uniforms_declared'),
  'photosensitivity safety':('no_strobing',),
  'privacy and consent':('no_personal_details','nothing_before_yes','quiet_after_opt_out','minors_send_only_crashes'),
- 'save data':('corruption_found','round_trip','migrates_forward'),
+ 'save data':('corruption_found','round_trip','save_round_trip','migrates_forward'),
  'cheating':('server_owns_state',)}
 RUNTIME_DETERMINISM={ # Tier 1 determinism & transform invariants enforced by engine_gate and protected from style_profile auto-waivers
  'frame-rate independence and determinism':('fixed_step_independent','hash_matches','no_tunneling'),
@@ -128,7 +128,7 @@ def grade(f,path,brief,mode='shipping'):
   if not c[3]:
    s='FAIL'
    if ship:
-    hard='unit mix-up' if mixed else KEEP.get(c[0]) or (None if c[0]=='not_clipped' and peak else why) # a square wave below full scale only looks clipped
+    hard='unit mix-up' if mixed else KEEP.get(c[0]) or (None if c[0]=='not_clipped' and peak else why) or RUNTIME.get(c[0]) # a square wave below full scale only looks clipped
     if c[0] in tag and not hard and not str(c[1]).startswith('unreadable'):s,note='OVERRIDE',tag[c[0]]
     elif c[0] in tag:note='creative_override refused: '+(hard or 'unreadable')
     elif prof in NON_PHOTOREAL_PROFILES and not mixed and not t1:

@@ -307,7 +307,7 @@ def build_brief(request, root=None, link=None, roles=None):
         'cards': cards,
         'rig': context.rig_line(request),
         'tools': [f"{t['id']}({'ready' if t['installed'] else 'opt'})" for t in tools],
-        'verify': 'git gdk preflight --name <Asset> --out-dir <Dir> --compact',
+        'verify': 'git gdk preflight --name <Asset> --glb|--render|--clip|--audio <File> --out-dir <Dir> --compact',
     }
 
 
