@@ -36,10 +36,9 @@ def _section_gdk():
             self.assertEqual(gdk.tool_command('studio',['--apply-patch','p.json'])[0],'tools/gdk_studio.py')
             self.assertEqual(gdk.tool_command('creator',['--scaffold','wolf','--out','w.json'])[0],'tools/gdk_creator.py')
 
-        def test_old_studios_stay_in_the_archive(self):
+        def test_old_studios_stay_out(self):
             names=set(s.git(s.ROOT,'ls-files').splitlines())
-            self.assertEqual([n for n in names if re.match(r'_tmp_|tools/_|docs/STUDIO_V\d|v\d+_trial/|[^/]*\.bundle$',n)],[])
-            self.assertIn('archive/README.md',names)
+            self.assertEqual([n for n in names if re.match(r'_tmp_|tools/_|docs/STUDIO_V\d|v\d+_trial/|[^/]*\.bundle$|archive/',n)],[])
 
 
     class Game(unittest.TestCase):

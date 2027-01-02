@@ -267,7 +267,7 @@ python tools/studio_native_render.py asset.glb preview.png --size 384
 python -m unittest discover -s tests -p 'test_studio*.py' -v
 ```
 
-The converter rejects existing destination files, unsupported/external buffer formats, alpha loss to JPEG, and invalid output. It returns a hash-linked REVIEW evidence object rather than shipping approval. Batch jobs: `{"schema":"gdk-batch/1","jobs":[{"source":"asset.glb","output":"converted.gltf"}]}`. Relative names only, sequential bounded work, no overwrite. For skeleton import, repair and audit see `docs/SKELETAL_ALIGNMENT.md`. Notes for older Studio versions are in the [archive](archive/README.md).
+The converter rejects existing destination files, unsupported/external buffer formats, alpha loss to JPEG, and invalid output. It returns a hash-linked REVIEW evidence object rather than shipping approval. Batch jobs: `{"schema":"gdk-batch/1","jobs":[{"source":"asset.glb","output":"converted.gltf"}]}`. Relative names only, sequential bounded work, no overwrite. For skeleton import, repair and audit see `docs/SKELETAL_ALIGNMENT.md`.
 
 ### Creator Studio
 ```sh
