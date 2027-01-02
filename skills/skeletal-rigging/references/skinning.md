@@ -23,6 +23,6 @@ Decides how the mesh follows the bones. Use when binding a mesh or when a limb p
 Method, helper bones, influences per point, pictures at full bend and full twist.
 
 ## Constraints
-- At most 4 joints per point, weights adding to 1, no unweighted points.
+- At most 4 joints per point (up to 8 only where the engine is shown to keep them), weights adding to 1, no unweighted points.
 - DQS cannot scale or shear bones. [D] ([Kavan](https://users.cs.utah.edu/~ladislav/kavan07skinning/kavan07skinning.pdf)) Keep LBS for squash and stretch.
 - Unreal: treat DQS as unavailable until tested in the project. Users report it only as a sample deformer, with faults. ([forum](https://forums.unrealengine.com/t/dual-quaternion-support/144831?page=2))
