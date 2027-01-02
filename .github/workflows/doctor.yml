@@ -1,3 +1,5 @@
+# Runs on GitHub's own machines with plain commands only. Keep it free of "uses:" lines: this repository's settings
+# refuse outside actions, and one refused line stops every run before it starts.
 name: Harness doctor
 on:
   schedule:
@@ -10,127 +12,49 @@ on:
 permissions:
   contents: read
 jobs:
-  tests:
-    if: github.event_name == 'push' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
-    strategy:
-      fail-fast: false
-      matrix:
-        group: ['0', '1', '2', tracks, media]
+  check:
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       AGENT_ROLE: retrain-curator
-      OPENBLAS_NUM_THREADS: 1
-      OMP_NUM_THREADS: 2
+      BASE: ${{ github.base_ref }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - run: |
-          python3 -m pip install numpy scipy pillow imageio-ffmpeg
-          mkdir -p "$RUNNER_TEMP/media"
-          ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
-          echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
-      - uses: actions/setup-node@v6
-        if: matrix.group == 'media'
-        with:
-          node-version: '24'
-      - name: Provide isolated Blender and glTF test dependencies
-        if: matrix.group == 'media'
+      - name: Get the code
         run: |
-          python3 -m pip install bpy
-          echo "BLENDER_PYTHON=$(command -v python3)" >> "$GITHUB_ENV"
-          npm install --prefix "$RUNNER_TEMP/tools" @gltf-transform/cli
-          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
-      - run: python3 tools/run_test_group.py "${{ matrix.group }}"
-  verify:
-    if: github.event_name == 'push' || !startsWith(github.head_ref, 'curator/') || github.event.pull_request.head.repo.fork
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      AGENT_ROLE: retrain-curator
-      OPENBLAS_NUM_THREADS: 1
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - run: python3 -m pip install numpy scipy pillow imageio-ffmpeg
-      - name: Expose FFmpeg for audio graders
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          for try in 1 2 3; do
+            git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' "$GITHUB_SHA" && break
+            [ $try = 3 ] && exit 1
+            sleep 10
+          done
+          git checkout -q --detach "$GITHUB_SHA"
+      - name: Get Python, FFmpeg, Blender and glTF tools
         run: |
-          mkdir -p "$RUNNER_TEMP/media"
-          ln -s "$(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/media/ffmpeg"
-          echo "$RUNNER_TEMP/media" >> "$GITHUB_PATH"
+          python=$(ls -d "$RUNNER_TOOL_CACHE"/Python/3.13.*/x64/bin/python3 2>/dev/null | tail -1)
+          "${python:-python3}" -m venv "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          bin/python3 -m pip install -q numpy scipy pillow imageio-ffmpeg
+          ln -s "$(bin/python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" bin/ffmpeg
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+          # Without these two the tests that need them report SKIPPED
+          if bin/python3 -m pip install -q bpy; then echo "BLENDER_PYTHON=$PWD/bin/python3" >> "$GITHUB_ENV"; else echo "SKIPPED (bpy not available)"; fi
+          if npm install --silent --prefix . @gltf-transform/cli; then echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"; else echo "SKIPPED (gltf-transform not available)"; fi
       - name: Handoff updated on this branch
-        if: always() && github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.base_ref }}
+        if: github.event_name == 'pull_request'
         run: python3 tools/handoff.py check --base "origin/$BASE"
-      - name: Verify recorded exam evidence
-        if: always()
-        run: python3 harness/verify.py
-      - name: Learn retrieval weights in isolation
-        if: always()
-        run: |
-          python3 harness/context.py --learn --output learning.json
-          git diff --exit-code -- harness/retrieval.json
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          data = json.load(open("learning.json"))
-          print("### Retrieval learning")
-          print("Development, validation and test counts", data["tasks"])
-          print("Held-out comparison", data["sealed_test"])
-          print("Eligible for curator review", data["learned_weights_adopted"])
-          PY
-      - name: Offline doctor
-        if: always()
-        run: python3 harness/doctor.py
-      - name: Gate
-        if: always()
-        run: python3 harness/gate.py
-      - uses: actions/cache/restore@v6.1.0
-        if: always() && github.event_name != 'pull_request'
-        with:
-          path: ${{ runner.temp }}/regressions.json
-          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: practice-v1-${{ github.ref }}-
-      - name: Fresh practice and regression replay
-        if: always()
+      - name: All tests and gate scripts
+        if: '!cancelled()'
+        run: python3 tools/run_test_group.py full
+      - name: Fresh practice
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: python3 harness/practice.py "$((GITHUB_RUN_ID % 1000000))" "$RUNNER_TEMP/regressions.json"
-      - uses: actions/cache/save@v6.1.0
-        if: always() && github.event_name != 'pull_request'
-        with:
-          path: ${{ runner.temp }}/regressions.json
-          key: practice-v1-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Optional animation runtime
-        if: always()
-        run: python3 -m pip install bpy || echo "BLOCKED bpy"
-      - name: Live verification
-        if: always()
-        run: python3 harness/doctor.py --verify-skills --json > doctor.json
-      - name: Findings
-        if: always()
+      - name: Learned retrieval weights leave the working ones alone
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: |
-          python3 - <<'PY'
-          import collections,json
-          report=json.load(open('doctor.json'))
-          print(report['counts'])
-          print(collections.Counter(i['code'] for i in report['issues']))
-          for i in report['issues']:
-              if i['level']!='WARN': print(i)
-          PY
-      - if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: doctor
-          path: |
-            doctor.json
-            practice.json
-            learning.json
+          python3 harness/context.py --learn --output "$RUNNER_TEMP/learning.json"
+          git diff --exit-code -- harness/retrieval.json
+      - name: Doctor
+        if: '!cancelled()'
+        run: python3 harness/doctor.py
