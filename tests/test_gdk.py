@@ -308,7 +308,7 @@ def _section_portable_game():
                 return subprocess.run(command+list(args),cwd=self.game,capture_output=True,encoding='utf8')
             result = run('--catalog')
             self.assertEqual(result.returncode,0,result.stderr)
-            for pattern in ('skills/*/SKILL.md','skills-combined/SKILL.md','agents/roles/*.md','.claude/agents/*.md','roles/technical-artist.md'):
+            for pattern in ('skills/*/SKILL.md','skills-combined/SKILL.md','agents/roles/*.md','.claude/agents/*.md','agents/specialists/technical-artist.md'):
                 for path in hub.glob(pattern):
                     self.assertIn(path.relative_to(hub).as_posix(),result.stdout.splitlines())
             for role in s.read(hub/'harness/studio.json')['roles']:
@@ -370,7 +370,7 @@ def _section_coordinator():
             for team in teams.values():
                 self.assertTrue((ROOT/'skills'/team['skill']/'SKILL.md').is_file())
                 role=team['role']+'.md'
-                self.assertTrue(any((ROOT/p/role).exists() for p in ['roles','agents/roles']))
+                self.assertTrue(any((ROOT/p/role).exists() for p in ['agents/specialists','agents/roles']))
 
         def test_attack(self):
             plan=c.plan('Create a two-handed sword attack',['combat'])

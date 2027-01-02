@@ -28,7 +28,7 @@ Windows, in PowerShell (junctions, no administrator rights needed). Do not use t
 ```powershell
 $d="$HOME/.claude/skills"; New-Item -ItemType Directory -Force $d | Out-Null; Get-ChildItem "<PATH_TO_REPO>/skills" -Directory | Where-Object { -not (Test-Path "$d/$($_.Name)") } | ForEach-Object { New-Item -ItemType Junction -Path "$d/$($_.Name)" -Target $_.FullName }
 ```
-`skills/`, `roles/` and `agents/roles/` are plain Markdown. Any agent can use them, and they are loaded on demand, never all at once. New roles start from `roles/ROLE_TEMPLATE.md`.
+`skills/`, `agents/roles/` and `agents/specialists/` are plain Markdown. Any agent can use them, and they are loaded on demand, never all at once. New roles start from `agents/specialists/ROLE_TEMPLATE.md`.
 
 ## 4. Check the programs on this PC (and get zero-install task recommendations)
 ```

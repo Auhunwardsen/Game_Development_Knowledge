@@ -62,7 +62,7 @@ def _section_skill_gate():
       for i in ids:
        with self.subTest(i):x=S['standard/'+i];self.assertIn(x['skill'],known);self.assertGreater(len(x['concept'].split()),5);self.assertGreater(len(x['verification_check'].split()),5)
      def test_role_points_to_every_file(self):
-      r=(root/'roles/technical-artist.md').read_text(encoding='utf-8');self.assertLess(len(r.splitlines()),25)
+      r=(root/'agents/specialists/technical-artist.md').read_text(encoding='utf-8');self.assertLess(len(r.splitlines()),25)
       for f in('TECHNICAL_STANDARD.md','TECHNICAL_STANDARD_ADDITIONS.md','PRODUCTION_STANDARD.md'):self.assertIn(f,r);self.assertTrue((root/'docs'/f).is_file())
     class AttackChain(unittest.TestCase):
      """A weapon thrown at frame 4 that lands at frame 8. scene_checks.py covers random moves."""

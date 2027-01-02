@@ -296,7 +296,7 @@ def select(ranker,query,settings,nodes,profile=None,n=8):
 def catalog():
  """List entry points relative to the hub without loading skill contents."""
  lines=['## Agent routing','agents/ROUTING.md']
- for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','roles/*.md'),
+ for heading,pattern in (('Role guides','agents/roles/*.md'),('Specialists','agents/specialists/*.md'),
                          ('Agent definitions','.claude/agents/*.md'),('Skill packages','skills/*/SKILL.md'),
                          ('Combined package entry point','skills-combined/SKILL.md')):
   lines.append('## '+heading)

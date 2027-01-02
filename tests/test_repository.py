@@ -21,7 +21,7 @@ def _section_repository():
       for q,want in (('multiplayer networking authority','docs/domains/multiplayer-networking.md'),('physics timestep','docs/domains/physics-destruction.md'),('navmesh agent radius','docs/domains/npc-ai-navigation.md')):
        r=search(q);self.assertIn(want,[x['path'] for x in r][:3],q);self.assertLessEqual(len(r),6)
        for x in r:self.assertFalse(x['path'].startswith(K.SKIP),x['path']);self.assertLess(len(x['excerpt']),260)
-      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','assets/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
+      self.assertFalse(any(n.startswith(('training/','harness/datasets/','harness/experiments/','lab/batches/')) for n in K.files()));self.assertTrue(any(n.startswith('training/') for n in K.files(True)));self.assertEqual(search('zzqqxx'),[])
      def test_mirror_sync_is_atomic(self):
       """--sync repairs the tree page, and changes nothing if the tree is broken."""
       import json,shutil,tempfile,package_skills as P,audit_repository as A
@@ -61,7 +61,7 @@ def _section_repository():
       self.assertEqual(plan['requested_additional_post_tuning_optimizer_updates_per_specialty'],10000)
      def test_toolchain_batch(self):
       import hashlib,json,struct,wave
-      batch=root/'assets/batches/toolchain-0001'
+      batch=root/'lab/batches/toolchain-0001'
       for line in (batch/'SHA256SUMS.txt').read_text().splitlines():
        digest,name=line.split(maxsplit=1)
        self.assertEqual(hashlib.sha256((batch/name).read_bytes()).hexdigest(),digest)
@@ -135,10 +135,10 @@ def _section_repository():
       self.assertEqual(gate.boundary('asset-toolchain',F),['a/ledger.json','harness/playbook.json','training/suite/tree.json']);self.assertEqual(len(gate.boundary('qa-grader',F)),5);self.assertEqual(gate.boundary('retrain-curator',F),[]);self.assertTrue(gate.boundary('nobody',[]))
      def test_record_schemas(self):
       import json,audit_repository as A
-      S=json.loads((root/'schemas/reference-record.schema.json').read_text());g=dict(id='a',url='https://x',title='t',type='paper',inspection='opened',training_rights='unverified',redistribution_rights='unverified')
+      S=json.loads((root/'harness/schemas/reference-record.schema.json').read_text());g=dict(id='a',url='https://x',title='t',type='paper',inspection='opened',training_rights='unverified',redistribution_rights='unverified')
       self.assertEqual(A.conform(g,S),[]);self.assertTrue(A.conform({**g,'type':'rumor'},S));self.assertTrue(A.conform({k:v for k,v in g.items() if k!='url'},S));self.assertTrue(A.conform({**g,'sha256':'zz'},S))
-      S=json.loads((root/'schemas/asset-record.schema.json').read_text());self.assertTrue(A.conform({'id':''},S))
-      f=root/'schemas/asset-records.json'
+      S=json.loads((root/'harness/schemas/asset-record.schema.json').read_text());self.assertTrue(A.conform({'id':''},S))
+      f=root/'harness/schemas/asset-records.json'
       try:
        for bad in ('{}','{"a":1}','[{"id":"x"}]'):f.write_text(bad);self.assertTrue(A.schemas(),bad)
       finally:f.unlink()
