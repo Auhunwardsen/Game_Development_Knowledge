@@ -188,10 +188,10 @@ python -B harness/context.py "describe the task" --project-dir "$Game"
 python -B harness/doctor.py --recommend "describe the task" --project-dir "$Game"
 python -B harness/doctor.py --project-dir "$Game"
 python -B gdk.py sync-all --prune-missing
-python -B tools/run_test_group.py tier0   # fast pre-commit smoke
-python -B tools/run_test_group.py tier1   # all 16 condensed suites + hard engine gate
-python -B tools/run_test_group.py tier2   # non-blocking Craft Lens advisories
-python -B tools/run_test_group.py tier3   # GDK_DEEP_FUZZ=1 deep soak + offline tracks
+python -B tools/run_test_group.py quick   # while working: only the tests that use your changed files
+python -B tools/run_test_group.py full    # once before a merge: every test in parallel + gate scripts (same as tier1)
+python -B tools/run_test_group.py tier3   # full with GDK_DEEP_FUZZ=1 (long)
+python -B tools/run_test_group.py map     # Linux with strace: record again which files each test uses
 python harness/milestone_hook.py --project-dir "$Game" --mode milestone
 python exams/studio/grade_delivery.py --project-dir "$Game"
 python harness/milestone_hook.py --project-dir "$Game" --mode final
@@ -224,11 +224,8 @@ After writing and independently checking the paired tests described in the chart
 ```powershell
 python harvest_lessons.py --promote "$Id" --rule "$Rule" --suite "$Suite"
 git diff
-python -m unittest discover -s tests
-python tools/audit_repository.py
-python harness/verify.py
+python tools/run_test_group.py full
 python harness/doctor.py
-python harness/gate.py
 ```
 
 Commit only reviewed hub files. With explicit publishing authorization, the curator runs `python harness/sync.py review` to push the clean curator branch for a PR. The separate [retraining workflow](agents/roles/retrain-curator.md) uses `finish "commit message"` and can advance learned/latest. Never push directly to main.
