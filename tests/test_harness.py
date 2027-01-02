@@ -67,7 +67,7 @@ def _section_harness():
        a=clone('a')
        for p in ('tests','tools','harness'):(a/p).mkdir()
        (a/'harness/sync.py').write_text((root/'harness/sync.py').read_text());(a/'tools/audit_repository.py').write_text('');(a/'harness/verify.py').write_text('');(a/'harness/gate.py').write_text('');ok='import unittest\nclass T(unittest.TestCase):\n def test(self):self.assertTrue(%s)\n';(a/'tests/test_x.py').write_text(ok%'True')
-       (a/'.gitignore').write_text('__pycache__/\n');g(a,'add','-A');g(a,'commit','-qm','x');g(a,'push','-q','origin','HEAD:refs/heads/learned/latest','HEAD:refs/heads/main');b=clone('b');s=lambda w,*q:subprocess.run([sys.executable,str(w/'harness/sync.py'),*q],capture_output=True,text=True)
+       (a/'.gitignore').write_text('__pycache__/\n');g(a,'add','-A');g(a,'commit','-qm','x');g(a,'push','-q','origin','HEAD:refs/heads/learned/latest','HEAD:refs/heads/main');b=clone('b');s=lambda w,*q:subprocess.run([sys.executable,str(w/'harness/sync.py'),*q],capture_output=True,text=True,env={**__import__('os').environ,'AGENT_ROLE':'retrain-curator'})
        (a/'reviewed.txt').write_text('merged');g(a,'add','reviewed.txt');g(a,'commit','-qm','review');g(a,'push','-q','origin','HEAD:refs/heads/main')
        for w,n in ((a,'run-a'),(b,'run-b')):
         if w==b:g(b,'checkout','-q','-B','learned/latest','origin/learned/latest')
