@@ -4747,11 +4747,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'Thigh_L',         prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_L',          prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_L',      prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.005, 0.045],  radius: 0.056, height: 0.04, depth: 0.055, color: '#5A3B2A' }),
+        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.01, 0.03],    radius: 0.056, height: 0.05, depth: 0.07, color: '#5A3B2A' }),
         mkObj({ name: 'Thigh_R',         prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_R',          prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.005, 0.045],  radius: 0.056, height: 0.04, depth: 0.055, color: '#5A3B2A' })
+        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.01, 0.03],    radius: 0.056, height: 0.05, depth: 0.07, color: '#5A3B2A' })
       ];
       addDigits(bones, objects, { toes: true });
       animKind = 'combo5'; sfxKind = 'cleaver';
