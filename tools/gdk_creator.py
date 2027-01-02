@@ -4747,11 +4747,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'Thigh_L',         prim: 'capsule',  bone: 'thigh_L',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_L',          prim: 'capsule',  bone: 'shin_L',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_L',      prim: 'box',      bone: 'foot_L',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.02, 0.03],    radius: 0.056, height: 0.07, depth: 0.07, color: '#5A3B2A' }),
+        mkObj({ name: 'BootToe_L',       prim: 'box',      bone: 'toe_L',      pos: [0, 0.01, 0.04],    radius: 0.056, height: 0.05, depth: 0.06, color: '#5A3B2A' }),
         mkObj({ name: 'Thigh_R',         prim: 'capsule',  bone: 'thigh_R',    pos: [0, -0.21, 0],      radius: 0.078, height: 0.46, color: '#1B2540' }),
         mkObj({ name: 'Shin_R',          prim: 'capsule',  bone: 'shin_R',     pos: [0, -0.19, 0],      radius: 0.066, height: 0.42, color: '#4A5570' }),
         mkObj({ name: 'BootHeel_R',      prim: 'box',      bone: 'foot_R',     pos: [0, -0.01, 0.02],   radius: 0.06,  height: 0.09, depth: 0.08, color: '#5A3B2A' }),
-        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.02, 0.03],    radius: 0.056, height: 0.07, depth: 0.07, color: '#5A3B2A' })
+        mkObj({ name: 'BootToe_R',       prim: 'box',      bone: 'toe_R',      pos: [0, 0.01, 0.04],    radius: 0.056, height: 0.05, depth: 0.06, color: '#5A3B2A' })
       ];
       addDigits(bones, objects, { toes: true });
       animKind = 'combo5'; sfxKind = 'cleaver';
@@ -4906,7 +4906,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           mkObj({ name: `Arm_${side}`,         prim: 'capsule', bone: `arm_${side}`,      pos: [0.169*sgn, 0, 0],    rot: [0,0,90], radius: 0.06,  height: 0.357, color: '#B9BCC6' }),
           mkObj({ name: `Forearm_${side}`,     prim: 'capsule', bone: `forearm_${side}`,  pos: [0.132*sgn, 0, 0],    rot: [0,0,90], radius: 0.055, height: 0.284, color: '#B9BCC6' }),
           mkObj({ name: `ClawHand_${side}`,    prim: 'cone',    bone: `hand_${side}`,     pos: [0.08*sgn, 0, 0.02], rot: [0,0,-90*sgn], radius: 0.055, height: 0.16, color: '#4A5570' }),
-          mkObj({ name: `DigiThigh_${side}`,   prim: 'capsule', bone: `thigh_${side}`,    pos: [0, -0.14, 0.07],    rot: [-26,0,0],radius: 0.082, height: 0.34, color: '#1B2540' }),
+          mkObj({ name: `DigiThigh_${side}`,   prim: 'capsule', bone: `thigh_${side}`,    pos: [0, -0.113, 0.057],  rot: [-26,0,0],radius: 0.082, height: 0.40, color: '#1B2540' }),
           mkObj({ name: `DigiShin_${side}`,    prim: 'capsule', bone: `shin_${side}`,     pos: [0, -0.14, -0.10],   rot: [35,0,0], radius: 0.064, height: 0.34, color: '#B9BCC6' }),
           mkObj({ name: `ElevatedHock_${side}`,prim: 'capsule', bone: `hock_${side}`,     pos: [0, -0.13, 0.07],    rot: [-28,0,0],radius: 0.048, height: 0.30, color: '#B9BCC6' }),
           mkObj({ name: `DigitPad_${side}`,    prim: 'box',     bone: `digit_${side}`,    pos: [0, 0.02, 0.05],     radius: 0.065, height: 0.06, depth: 0.09, color: '#4A5570' })
@@ -5067,7 +5067,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.14, 0],     radius: 0.31, height: 0.42, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
         mkObj({ name: 'BossAbdomen',       prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],     radius: 0.15, height: 0.40, color: '#4A5570' }),
         mkObj({ name: 'CrackEmberSeam',    prim: 'box',      bone: 'chest',      pos: [0, 0.06, 0.27],  rot: [0, 0, 12], radius: 0.024, height: 0.36, depth: 0.04, color: '#FFC76B', emissive: 1.1 }),
-        mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.15, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
+        mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.17, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
         mkObj({ name: 'LanternPauldron_L', prim: 'bell',     bone: 'clavicle_L', pos: [0.20, 0.05, 0],  rot: [0, 0, -24], radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'LanternPauldron_R', prim: 'bell',     bone: 'clavicle_R', pos: [-0.20, 0.05, 0], rot: [0, 0, 24],  radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),
