@@ -163,6 +163,19 @@
     "rig": "ce8dd920aff8c1545ce7938020078791a128e8ffd58d01d8894fab2563c2f0ad",
     "real-world": "1bf846a04339bec9998cdec67a168b28c874e1dc5431279f3e7a329500cca9a2"
    }
+  },
+  {
+   "date": "2027-01-02",
+   "discovery": "The view casts shadows in Real Surfaces, and a model must be judged under more than the photo studio light",
+   "fault": "The card said the view has no cast shadows, so grounding was left unchecked; at night the archer's dark skirt vanished into the ground",
+   "seen_on": [
+    "practice archer",
+    "shapeshifter test"
+   ],
+   "user_words": "",
+   "cards": {
+    "look": "ccf4d635924ab213f06b3a0f90d682b866dec73e780dd3168a55c938d43f2409"
+   }
   }
  ]
 }

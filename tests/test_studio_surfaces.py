@@ -93,6 +93,36 @@ console.log(JSON.stringify(out));
 """
 
 
+LIGHT = r"""
+const G = require(process.argv[1] + '/light_mood.js'), out = [], say = (name, ok) => out.push([name, !!ok]), at = (mood, more) => G.place({ mood, ...more }), warm = c => c[0] / Math.max(c[2], 1e-6);
+say('the photo studio has no place', at('studio') === null && G.place({}) === null && G.place(undefined) === null);
+const noon = at('noon'), sunset = at('sunset'), night = at('night'), gray = at('overcast');
+say('sunset light is warmer than noon', warm(sunset.key) > 3 * warm(noon.key)); say('moonlight is blue and weak', warm(night.key) < 1 && G.lum(night.key) < .1 * G.lum(noon.key)); say('noon sun is high, sunset sun is low', noon.keyDir[1] > .8 && sunset.keyDir[1] < .15 && sunset.keyDir[1] > 0);
+say('the sun in the sky is where the light comes from', [noon, sunset, night].every(p => p.keyDir.every((v, k) => Math.abs(v - p.discDir[k]) < 1e-9))); say('clouds soften and dim the sun', gray.soft > 5 && G.lum(gray.key) < .1 * G.lum(noon.key)); say('stars only at night', night.stars > .9 && !noon.stars && !sunset.stars);
+say('the night camera opens', night.exposure > 5 * noon.exposure); say('one more stop is twice the light', Math.abs(at('noon', { exposure: 1 }).exposure / noon.exposure - 2) < 1e-9);
+let last = null, jump = 0; for (let h = 0; h <= 24; h += .01) { const p = at('noon', { hour: h }), v = [...p.top, ...p.horizon].map(x => x * p.exposure); if (![...v, ...p.key, ...p.keyDir].every(Number.isFinite)) jump = 9; if (last) jump = Math.max(jump, ...v.map((x, i) => Math.abs(x - last[i]))); last = v; } say('the sky changes smoothly through a day', jump < .05);
+const box = (x, r, y = 1) => ({ lo: [x - r, y - r, -r], hi: [x + r, y + r, r] }), flame = (x, r, y) => ({ id: x, color: [1, .4, .1], glow: 1, box: box(x, r, y) });
+say('a shrunk flame gives no light', G.lamps([flame(0, .0001)]).length === 0); say('a flame parked under the ground gives no light', G.lamps([flame(0, .1, -7)]).length === 0); say('tongues of one flame are one lamp', G.lamps([flame(0, .06), flame(.05, .05)]).length === 1); say('at most four lamps', G.lamps([0, 2, 4, 6, 8, 10].map(x => flame(x, .1))).length === 4);
+say('the lamp by the subject wins', G.lamps([0, 20, 40, 60, 80].map(x => flame(x, x ? .12 : .1)), 1, [0, 1, 0])[0].at[0] === 0); const one = G.lamps([flame(3, .1)])[0]; say('a lamp is where the flame is', Math.abs(one.at[0] - 3) < 1e-9 && one.light[0] > one.light[2]);
+say('a painted flame gives its own color', (c => c[0] === 1 && c[2] < .4)(G.glowColor([1, 1, 1], [255, 140, 20, 255, 0, 0, 255, 0])));
+say('the plain lens is the old one', G.view({ mm: 31 }).fov === 42 * Math.PI / 180 && G.view(null).stay === 1); const v = G.view({ mm: 85 }); say('a long lens keeps the subject its size', Math.abs(Math.tan(v.fov / 2) * v.stay - Math.tan(21 * Math.PI / 180)) < 1e-9 && v.stay > 2);
+say('blur needs an open lens and grows with it', G.spot({ stop: 0 }, 3) === 0 && G.spot({ mm: 85, stop: 1.2 }, 3) > G.spot({ mm: 85, stop: 4 }, 3) && G.spot({ mm: 85, stop: 2 }, 3) > G.spot({ mm: 31, stop: 2 }, 3));
+const bad = G.clean({ mood: 'x', hour: 'NaN', cloud: 9, exposure: null }), c = G.cleanLens({ mm: 9999, stop: 3.3, glow: -1, gray: 'yes' }); say('wrong values in a file are made safe', bad.mood === 'studio' && bad.hour === 12.5 && bad.cloud === 1 && bad.exposure === 0 && c.mm === 200 && c.stop === 0 && c.glow === 0 && c.gray === false);
+console.log(JSON.stringify(out));
+"""
+
+
+GRASS = r"""
+const G = require(process.argv[1] + '/surface_grass.js'), out = [], say = (name, ok) => out.push([name, !!ok]);
+const flat = { pos: [-2,1,-2, 2,1,-2, 2,1,2, -2,1,2], idx: [0,2,1, 0,3,2], uv: [0,0, 1,0, 1,1, 0,1] }, h = G.grow(flat, { height: .2 }), n = h.pos.length / 3, roots = []; for (let i = 0; i < n; i += 7) roots.push(h.pos[i*3], h.pos[i*3+1]);
+say('grass grows and is whole', h.blades > 500 && h.pos.every(Number.isFinite) && h.uv.length === n * 2 && h.idx.every(i => i < n)); say('roots stand in the ground', roots.filter((v, i) => i % 2).every(y => Math.abs(y - .994) < 1e-6)); say('blades are about as tall as asked', (t => t > 1.15 && t < 1.36)(Math.max(...h.pos.filter((v, i) => i % 3 === 1))));
+say('the same seed gives the same field', JSON.stringify(G.grow(flat, { height: .2 }).pos) === JSON.stringify(h.pos)); say('never more blades than allowed', G.grow(flat, { amount: 1, most: 300 }).blades <= 300); say('none on a wall', G.grow({ pos: [0,0,0, 0,2,0, 0,2,2], idx: [0,1,2] }, {}) === null);
+const rgba = []; for (let x = 0; x < 64; x++) rgba.push(...(x % 8 < 4 ? [150, 110, 70, 255] : [70, 120, 60, 255])); const p = G.grow({ ...flat, picture: { w: 8, h: 8, rgba } }, { height: .2 }); let path = 0, all = 0; for (let i = 0; i < p.pos.length; i += 21) { all++; if (p.pos[i] < -.1) path++; } say('a path stays nearly bare', path / all < .12);
+say('grass stays around the view', (q => { const g = G.grow({ pos: q.pos.map(v => v * 20), idx: q.idx }, { around: [0, 0, 0], reach: 5 }); return g.pos.every((v, i) => i % 3 === 1 || Math.abs(v) < 5.6); })(flat)); const pic = G.picture('#5f8a3c'); say('roots are darker than tips', pic.rgba[1] < pic.rgba[(pic.h - 1) * pic.w * 4 + 1] * .7);
+console.log(JSON.stringify(out));
+"""
+
+
 @unittest.skipUnless(NODE, "node is not available")
 class SurfaceTests(unittest.TestCase):
     def test_maps_and_strands(self):
@@ -120,10 +150,29 @@ class SurfaceTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(ok)
 
+    def test_grass(self):
+        r = subprocess.run([NODE, "-e", GRASS, str(UI)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        cases = json.loads(r.stdout)
+        self.assertEqual(len(cases), 9)
+        for name, ok in cases:
+            with self.subTest(name):
+                self.assertTrue(ok)
+
+    def test_light_and_lens(self):
+        r = subprocess.run([NODE, "-e", LIGHT, str(UI)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        cases = json.loads(r.stdout)
+        self.assertEqual(len(cases), 21)
+        for name, ok in cases:
+            with self.subTest(name):
+                self.assertTrue(ok)
+
     def test_built_page_holds_the_current_modules(self):
         page = (ROOT / "Creator_Studio.html").read_text(encoding="utf-8")
         self.assertNotIn("/*__SURFACES__*/", page)
-        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLookAround"):
+        self.assertNotIn("/*__LIGHT__*/", page)
+        for name in ("GDKSurfaceMaps", "GDKStrands", "GDKSurfaceView", "GDKLightMood", "GDKGrass", "GDKLensView", "GDKLookAround"):
             self.assertIn(f"const {name} =", page)
 
 

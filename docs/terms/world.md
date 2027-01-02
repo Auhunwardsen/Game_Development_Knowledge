@@ -4,10 +4,10 @@ How to read the columns: [README](README.md). Source for waves: [GPU Gems, chapt
 ## Sky and air
 | Terms | For | Goes wrong, and the check | Studio |
 |---|---|---|---|
-| Physical Sky Atmosphere; Rayleigh Scattering; Mie Scattering | Air scatters blue (Rayleigh), haze and dust glow around the sun (Mie). Sunset then comes by itself | A painted sky that ignores the sun. Check: lower the sun; horizon warms, zenith stays blue | no |
-| Aerial Perspective; Height Fog; Exponential Height Fog; Dust / Haze | Far things fade toward the sky color. Gives depth and parts figure from ground | Gray veil over the hero. Check: near contrast is unchanged | no |
+| Physical Sky Atmosphere; Rayleigh Scattering; Mie Scattering | Air scatters blue (Rayleigh), haze and dust glow around the sun (Mie). Sunset then comes by itself | A painted sky that ignores the sun. Check: lower the sun; horizon warms, zenith stays blue | part: sky color follows the sun height, from a table |
+| Aerial Perspective; Height Fog; Exponential Height Fog; Dust / Haze | Far things fade toward the sky color. Gives depth and parts figure from ground | Gray veil over the hero. Check: near contrast is unchanged | part: Haze slider, even at all heights |
 | Volumetric Fog; Froxel Fog; God Rays / Light Shafts; Crepuscular Rays | Light made visible in air, stored in view-shaped cells | Every scene is smoky; trails behind moving lamps. Check: a shaft starts at a real gap | no |
-| Volumetric Clouds; Sky Dome; Star Field / Night Sky; Moonlight | The large shape of the sky. At night keep one soft cool light so play stays readable | Night is black, or is day tinted blue. Check: find the enemy in a gray picture | no |
+| Volumetric Clouds; Sky Dome; Star Field / Night Sky; Moonlight | The large shape of the sky. At night keep one soft cool light so play stays readable | Night is black, or is day tinted blue. Check: find the enemy in a gray picture | part: stars, moon and flat clouds |
 | Weather System; Rain / Snow Particles; Wind System | One set of values drives sky, wetness, sound, plants and cloth | Rain falls indoors; flags and grass disagree. Check: change the wind once, everything turns | no |
 | Heat Shimmer | Bends the picture above fire and hot ground | Bends the hero or the interface. Check: hide it; is the heat still clear? | no |
 
