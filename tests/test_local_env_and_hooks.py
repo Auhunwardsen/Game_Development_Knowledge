@@ -714,7 +714,14 @@ def _section_auto_loop():
     NONE=pathlib.Path('/no/such/history')
     class Picker(unittest.TestCase):
      @classmethod
-     def setUpClass(k):k.data=P.load()
+     def setUpClass(k):
+      k.data=P.load();real,memo=P.candidates,{} # hundreds of draws use the same tree, so each list of candidates is worked out once
+      def once(branch='',exclude=(),mode='harden_draft',data=None):
+       if data is not k.data:return real(branch,exclude,mode,data)
+       key=branch,tuple(exclude),mode
+       if key not in memo:memo[key]=real(branch,exclude,mode,data)
+       return list(memo[key])
+      P.candidates=once;k.addClassCleanup(setattr,P,'candidates',real)
      def log(s,rows):t=tempfile.NamedTemporaryFile('w',suffix='.jsonl',delete=False);s.addCleanup(pathlib.Path(t.name).unlink);t.write('\n'.join(x if isinstance(x,str) else json.dumps(x) for x in rows)+'\n');t.close();return pathlib.Path(t.name)
      def row(s,skill,outcome='pass'):return dict(skill=skill,mode='harden_draft',outcome=outcome)
      def draw(s,seed,**k):return P.draw(seed,**{'path':NONE,'data':s.data,**k})[1:3]
