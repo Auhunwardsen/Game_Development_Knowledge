@@ -15,7 +15,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Work only when the owner asks. Take the top free item and remove it when it is in `main`.
 
-`Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm at a landing. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
+`Run, Brake, Turn` is a draft: Austin has not given a final yes. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
 The owner paused items 2 to 5 until the repository is tidy. In order:
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. Standards: `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R45 (a goal), R48 (owner).
