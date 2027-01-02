@@ -38,8 +38,10 @@ jobs:
           bin/python3 -m pip install -q numpy scipy pillow imageio-ffmpeg
           ln -s "$(bin/python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" bin/ffmpeg
           echo "$PWD/bin" >> "$GITHUB_PATH"
-          # Without these two the tests that need them report SKIPPED
-          if bin/python3 -m pip install -q bpy; then echo "BLENDER_PYTHON=$PWD/bin/python3" >> "$GITHUB_ENV"; else echo "SKIPPED (bpy not available)"; fi
+          # Blender's Python stays apart from the one that runs the tests, or exams/app_guard.py takes every script for Blender.
+          # Without Blender or gltf-transform their tests report SKIPPED.
+          bin/python3 -m venv "$RUNNER_TEMP/blender"
+          if "$RUNNER_TEMP/blender/bin/python3" -m pip install -q bpy; then echo "BLENDER_PYTHON=$RUNNER_TEMP/blender/bin/python3" >> "$GITHUB_ENV"; else echo "SKIPPED (bpy not available)"; fi
           if npm install --silent --prefix . @gltf-transform/cli; then echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"; else echo "SKIPPED (gltf-transform not available)"; fi
       - name: Handoff updated on this branch
         if: github.event_name == 'pull_request'
