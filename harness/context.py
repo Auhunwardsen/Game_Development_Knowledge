@@ -165,6 +165,21 @@ def rig_line(q):
  sheets=rig_sheets(q)
  return [f"Skeleton: skills/skeletal-rigging/SKILL.md, then references/{{{','.join(sheets)}}}.md. Check a .glb with tools/inspect_rig.py."] if sheets else []
 
+CONTRACTS=[(sheet,set(words(w))) for sheet,w in (
+ ('hd2d','sprite sprites hd2d pixel tilemap tileset billboard'),
+ ('effects','vfx particle particles effect effects explosion'),
+ ('sound','sound sounds audio sfx music footstep footsteps loudness'),
+ ('physics','collision collider hitbox hurtbox ragdoll navmesh navigation cloth cape skirt clothes clothing outfit'),
+ ('materials','material materials texture textures roughness albedo'),
+ ('motion','animation animations animate clip clips walk run idle transition transitions locomotion swing'),
+ ('inspection','model models mesh prop props character creature clothes clothing outfit'),
+ ('later','multiplayer netcode replication certification localization localisation translation dialogue subtitle subtitles accessibility cutscene cinematic streaming pso'),
+ ('later-genres','fighting shooter fps mmo racing platformer metroidvania roguelike rts strategy stealth horror puzzle vr'))]
+def contract_line(q):
+ """Handoff sheets a request needs, two at most; the parked ones only when the request names their area."""
+ w=set(words(q))|({'hd2d'} if re.search(r'\bhd.?2d\b',q.lower()) else set());found=[s for s,hit in CONTRACTS if w&hit][:2]
+ return [f"Handoff: skills/gamedev-contracts {{{','.join(found)}}}"+(' (parked, partly unconfirmed: read one heading)' if any(s.startswith('later') for s in found) else '')] if found else []
+
 def dossiers(skill):
  branch=skill.split('/')[1]
  module,guide='game-development-systems','integration'
@@ -299,8 +314,8 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  L=lessons(x.P,q)
  guides={i:list(dict.fromkeys(dossiers(i)+x.c[i].get('dossiers',[]))) for i in ids}
  paths=list(dict.fromkeys(path for i in ids for path in guides[i]))
- header+=rig_line(title)
- header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md.','']
+ header+=rig_line(title)+contract_line(title)
+ header+=['Check scale, gravity, collision, timing, readability and cost in play (docs/PRACTICE.md).','']
  cards=first_cards(q,paths)
  header+=['## Detailed guides',*([f"Basics first: skills/creator-studio/references/{{{','.join(cards)}}}.md"] if cards else []),*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
  import research_sheet # facts, known faults and checks gathered for earlier work
@@ -312,7 +327,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  for st,ti in (('adopted','Rules proven on held-out tests'),('candidate','Hints, not proven yet')):
   k=[l for m,l in L if m and l['status']==st][:4]
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
- o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
+ o+=['## Concepts',*concepts.outline(tree,x.c,ids),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 100]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. If you are unsure of a draft concept, test it.']
  return '\n'.join(o)
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]

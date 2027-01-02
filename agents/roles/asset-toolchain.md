@@ -6,6 +6,8 @@ Tier `primary-builder` · Permission `scoped-write` · Models, textures, shaders
 2. `skills/game-creation-toolchain/SKILL.md` and `docs/GAME_CREATION_TOOLCHAIN.md`; one or two matching files in `docs/domains/`. For photo, video or sound sources add `skills/multimodal-modeling/SKILL.md`.
 3. The matching cards in `skills/creator-studio/SKILL.md`: real world first, then model, look, audio or ship.
 
+At handoff run the one matching sheet in `skills/gamedev-contracts/SKILL.md`: inspection, materials, effects, sound or hd2d.
+
 For any skinned model or imported rig read `skills/skeletal-rigging/SKILL.md` (sheets: skinning, cleanup) and run `python3 tools/inspect_rig.py FILE.glb`.
 
 For IK/FK integration, verify native node availability, evaluation order, unit conversion, transform spaces and the imported skeleton with human-animation. See `skills/human-animation/references/pull-push-ik.md`.

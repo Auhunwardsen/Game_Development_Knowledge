@@ -1,15 +1,15 @@
 # Handoff
-Updated: 2027-01-01 23:30 UTC
+Updated: 2027-01-02 00:35 UTC
 
 Public file, hub work only. Private game work has its own `HANDOFF.md` outside this repository (see AGENTS.md).
 
 ## Now
 - After a usage limit, resume only when the owner asks. New work starts with `skills/research-first/`.
 - `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old Studios, version notes, trials and one-time scripts moved to `archive/`.
-- PRs 37 to 48 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
+- PRs 37 to 51 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. New: Real Surfaces and `Grow hair here` (`tools/studio_ui/surface_*.js`), also in the `.glb`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
 - Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
-- Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`.
+- Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`. Handoff checks: `skills/gamedev-contracts/`.
 
 ## Next
 Queue, in order. Take the top free item, put your branch next to it, and remove it when it is in `main`.

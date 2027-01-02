@@ -12,7 +12,7 @@
 - Not its job: art direction, restricting stylized or non-photoreal aesthetics with photoreal-only rules, or passing its own work (`qa-grader`).
 
 ## Allowed Tools / Skills
-- Skills: `skills/game-creation-toolchain/SKILL.md` and the matching cards in `skills/creator-studio/SKILL.md`; others only when the task needs them.
+- Skills: `skills/game-creation-toolchain/SKILL.md` and the matching cards in `skills/creator-studio/SKILL.md`; at handoff one sheet of `skills/gamedev-contracts/SKILL.md`; others only when the task needs them.
 - Tools: `tools/skill_gate.py`, `tools/resolve_spec.py`, `harness/doctor.py --recommend`, the graders in `exams/`, `lab/scene_checks.py`, and at most one MCP server.
 - Permission: `scoped-write` (the files named in the task; new rows in the additions file go in a pull request)
 - Unfamiliar work: if no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or a scoped `GDK_INBOX.md` line before changing it (`source: observed only` is enough); never loosen or downgrade a concept, grader or asset that already passes.
