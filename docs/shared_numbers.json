@@ -1,0 +1,107 @@
+{
+ "about": "Numbers that a check and a guide both state. Change one here, then everywhere listed: tests/test_shared_numbers.py fails while any place disagrees. Each place is a file and the exact text that states the number.",
+ "numbers": [
+  {
+   "id": "foot slide",
+   "value": "1 cm",
+   "places": [
+    [
+     "skills/creator-studio/references/animate.md",
+     "slides more than 1 cm"
+    ],
+    [
+     "docs/ATTACK_COHESION.md",
+     "slides more than 1 cm"
+    ],
+    [
+     "tools/attack_chain.py",
+     "slide>.01"
+    ],
+    [
+     "exams/grade_interchange.py",
+     "worst<.01 and planted"
+    ],
+    [
+     "tools/studio_ui/scene_checks.js",
+     "if (d > 0.01) add('WARN', 'pinned_foot_slides'"
+    ]
+   ]
+  },
+  {
+   "id": "hand to grip",
+   "value": "2 cm",
+   "places": [
+    [
+     "skills/creator-studio/references/props.md",
+     "by more than 2 cm"
+    ],
+    [
+     "exams/grade_animations.py",
+     "gap<.02"
+    ],
+    [
+     "exams/grade_models.py",
+     "max(r)<.02"
+    ],
+    [
+     "tools/action_forensics.py",
+     "GRIP_TOL = 0.02 / 1.8"
+    ]
+   ]
+  },
+  {
+   "id": "steel weight",
+   "value": "7850 kg per cubic metre",
+   "places": [
+    [
+     "tools/studio_ui/real_world.js",
+     "density: 7850"
+    ]
+   ]
+  },
+  {
+   "id": "bones per point",
+   "value": "4, up to 8 only where the engine keeps them",
+   "places": [
+    [
+     "skills/creator-studio/references/rig.md",
+     "at most 4 bones per vertex"
+    ],
+    [
+     "skills/skeletal-rigging/references/skinning.md",
+     "At most 4 joints per point (up to 8 only where"
+    ],
+    [
+     "docs/INTEGRATION_CONTRACT.md",
+     "`<= 4` bone influences per vertex by default"
+    ],
+    [
+     "docs/TECHNICAL_STANDARD.md",
+     "max 4 bone influences per vertex by default"
+    ],
+    [
+     "docs/AAA_DISCIPLINE_PIPELINES.md",
+     "`<= 4` influences, up to 8 only where"
+    ],
+    [
+     "tools/inspect_rig.py",
+     "'--max-influences',type=int,default=4"
+    ]
+   ]
+  },
+  {
+   "id": "tries per failed check",
+   "value": "3",
+   "places": [
+    [
+     "AGENTS.md",
+     "Stop after 3 attempts"
+    ],
+    [
+     "agents/ROUTING.md",
+     "after **3** attempts"
+    ]
+   ]
+  }
+ ]
+}

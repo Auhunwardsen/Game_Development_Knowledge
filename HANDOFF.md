@@ -6,7 +6,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Now
 - New work starts with `skills/research-first/`.
 - `Creator_Studio.html` is the one Studio, and `git gdk studio` builds it. Old Studios, version notes, trials and one-time scripts moved to `archive/`.
-- PRs 37 to 58 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
+- PRs 37 to 58 and 60 are in `main`. To show the Studio as a page in the Claude app, build it with `--claude-page`.
 - Creator Studio: all 17 tabs work on the open scene. Its full check reports loose, clipping, off-balance and weightless motion, and each part can have one real material. Scenes keep everything on reload. New: Real Surfaces and `Grow hair here` (`tools/studio_ui/surface_*.js`), also in the `.glb`. Without a graphics card the view falls back to simple shading; scripts use `creatorScene.surfaces('real')`.
 - Skills: `skills/creator-studio/` has 16 short cards (model, rig, animate, props, look, audio, world, ship, body, human motion, weapons, creatures, abilities, loose parts, real world, camera). The guides, roles and other skills point to them. Read the matching card before you build. Change a card only for a recorded discovery. Ways of working that gave a good result are saved in `docs/SAVED_WORKFLOWS.md`.
 - Rules live in AGENTS.md only. Skeletons: `skills/skeletal-rigging/`.
@@ -17,7 +17,7 @@ Work only when the owner asks. Take the top free item and remove it when it is i
 `Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm at a landing. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
 In order:
-1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. AGENTS.md is half as long; details are in `docs/AGENT_GUIDE.md`. One briefing per task: `harness/context.py`; standards by `tools/standards.py`. Next: read only the matching guide part (R42), shared role text (R43), shared numbers (R44). R28 and R35 need the owner's word.
+1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. Most are fixed. Details of AGENTS.md: `docs/AGENT_GUIDE.md`. One briefing per task: `harness/context.py`; standards by `tools/standards.py`. Long guides: `search_knowledge.py "words" --in FILE`; shared limits: `docs/shared_numbers.json`. Left: R28 and R35 (owner's word), R45 (a goal), R48 (owner).
 2. Practice archer (v3.6, `examples/creator_studio/archer/`): a clothing tool for any model once an outfit is approved. Open: long skirts touch the bow, one shared root, detail levels, collision, corrective shapes, Unreal import, one sound take.
 3. Variations (`examples/creator_studio/variations/`): thirteen mock-ups wait for the owner's pick. Build in full only what gets a yes. Faults are in the README there. The 360 check now also reports parts that overlap in every pose: three plates on the armored man.
 4. Creator Studio: next steps in `docs/terms/studio-gaps.md`. Not built: six-legged and winged motion. After every change run `tools/check_mechanics.js SCENE` (moving parts listed under `mechanics`) and `tools/check_360.js SCENE OUT_FOLDER`, and look at the pictures.
