@@ -178,6 +178,17 @@ class CopyIntoGame(Base):
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual([p.read_text() for p in (self.game/'brain_edits').rglob('INDEX.md')], ['my note'])
 
+    def test_the_games_ignore_rules_do_not_hide_the_brain(self):
+        (self.game/'.gitignore').write_text('tools/\n*.json\nSaved/\n')
+        self.assertNotIn('Warning', self.update())
+        self.git('add', '-A')
+        names = self.git('ls-files').split('\n')
+        self.assertIn('.brain/tools/skill_gate.py', names)
+        self.assertIn('.brain/VERSION.json', names)
+        (self.game/'.gitignore').write_text('.brain\n')
+        self.git('rm', '-rq', '--cached', '.brain')
+        self.assertIn('Warning', self.update())
+
     def test_windows_line_ends_are_not_an_edit(self):
         self.update()
         path = self.game/'.brain/docs/INDEX.md'
@@ -240,6 +251,24 @@ class Download(Base):
         out = self.update('--from', str(newer))
         self.assertNotIn('edited', out)
         self.assertEqual((self.game/'.brain/docs/PRACTICE.md').read_bytes(), b'also changed')
+
+    def test_two_branches_that_both_updated_can_be_merged(self):
+        self.update('--from', str(self.pack()))
+        save = lambda text: (self.git('add', '-A'), self.git('commit', '-qm', text))
+        save('start')
+        home = self.git('branch', '--show-current').strip()
+        self.git('checkout', '-qb', 'other')
+        self.update('--from', str(self.pack({'docs/INDEX.md': b'one', 'docs/ONE.md': b'1'}, 'b'*40)))
+        save('one')
+        self.git('checkout', '-q', home)
+        newest = {'docs/INDEX.md': b'two', 'docs/TWO.md': b'2'}
+        self.update('--from', str(self.pack(newest, 'c'*40)))
+        save('two')
+        self.assertNotEqual(subprocess.run(['git', '-C', str(self.game), 'merge', 'other'], capture_output=True).returncode, 0)
+        self.update('--from', str(self.pack(newest, 'c'*40)))
+        self.assertEqual((self.game/'.brain/docs/INDEX.md').read_bytes(), b'two')
+        self.assertFalse((self.game/'.brain/docs/ONE.md').exists())
+        self.assertEqual(json.loads((self.game/brain.VERSION).read_text())['commit'], 'c'*40)
 
     def test_the_command_updates_itself_first(self):
         self.update('--from', str(self.pack()))
