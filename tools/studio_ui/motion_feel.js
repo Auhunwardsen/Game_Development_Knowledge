@@ -93,9 +93,13 @@ const GDKMotionFeel = (() => {
     // A chain or rope with a weight on it hangs straight, so its links may keep still against each other while the top link swings.
     const own0 = b => { const a = localRot(worlds[0], b); let m = 0; for (let f = 1; f <= F; f++) m = Math.max(m, angle(a, localRot(worlds[f], b))); return m; }, byId = Object.fromEntries(scene.bones.map(b => [b.id, b]));
     const taut = b => { let t = b; while (byId[t.parent] && isLoose(byId[t.parent])) t = byId[t.parent]; if (t === b || own0(t) < 5) return false; const under = x => { for (let y = x; y; y = byId[y.parent]) if (y.id === b.id) return true; return false; }; return scene.bones.some(x => !isLoose(x) && under(x) && scene.parts.some(p => p.bone === x.id)); };
-    const stiff = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
-      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1 && !taut(b)) stiff.push(b.id); }
+    const spin = (A, B) => { const d = mm(tr(A), B); return [d[2][1] - d[1][2], d[0][2] - d[2][0], d[1][0] - d[0][1]]; }; // turn of one frame, seen from the part itself
+    const stiff = [], instep = []; for (const b of scene.bones) { if (!isLoose(b) || solid.has(b.id) || !b.parent || !scene.parts.some(p => p.bone === b.id || p.skinned)) continue; let own = 0, par = 0; const a = localRot(worlds[0], b), q = rot(worlds[0][b.parent]);
+      for (let f = 1; f <= F; f++) { own = Math.max(own, angle(a, localRot(worlds[f], b))); par = Math.max(par, angle(q, rot(worlds[f][b.parent]))); } if (par > 15 && own < par * 0.1 && !taut(b)) stiff.push(b.id);
+      // Moving is not enough. A dragged part first turns against its parent and catches up late; one keyed along with it turns the same way at the same moment.
+      else if (par > 15 && own > 8) { let xy = 0, xx = 0, yy = 0; for (let f = 1; f <= F; f++) { const p = worlds[f-1][b.parent], v = spin(rot(p), rot(worlds[f][b.parent])), u = mv(localRot(worlds[f-1], b), spin(localRot(worlds[f-1], b), localRot(worlds[f], b))); xy += dot(u, v); xx += dot(u, u); yy += dot(v, v); } if (xy > 0.95 * Math.sqrt(xx * yy)) instep.push(b.id); } }
     if (stiff.length) report('WARN', 'no_inertia', `${list(stiff)} ${stiff.length > 1 ? 'are' : 'is'} stuck rigid to a body that turns. Loose parts should drag behind and settle. Use Weight & Flow.`, 0);
+    if (instep.length) report('WARN', 'no_inertia', `${list(instep)} ${instep.length > 1 ? 'turn' : 'turns'} together with the body, at the same moment and the same way, so nothing drags. Loose parts should start late and settle after. Use Weight & Flow.`, 0);
     return acts;
   }
 

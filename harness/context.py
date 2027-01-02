@@ -323,7 +323,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  if retrieval is not None:
   # Generic request verbs alone must not turn a missing skill into a match.
   subject=re.sub(r'(?i)\b(please|build|make|create|add|implement|help|test|fix|my|our|game|feature|system|using|with|this|can|you|me)\b',' ',title)
-  retrieval['matches']=list(dict.fromkeys([k for k in subjects(title) if k in x.c]+x.rank(subject,weights())))[:8] or ([title] if title in x.c else [])
+  retrieval['matches']=ids.copy() if subjects(title) or x.rank(subject,weights()) else ([title] if title in x.c else []) # the audit starts from the lessons that are shown
   if procedural:retrieval['matches']=ids.copy()
  if link and not profile and n>1:
   tag='unreal' if link['engine']=='ue5' else link['engine']

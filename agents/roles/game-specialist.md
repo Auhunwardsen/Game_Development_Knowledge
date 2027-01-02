@@ -2,7 +2,7 @@
 Tier `primary-builder` · Permission `scoped-write` · One tree branch of game work per task.
 
 ## Load only
-1. `python3 tools/concepts.py --brief "WORDS"`, with words from your task, unless the concepts were pasted in.
+1. `python3 harness/context.py "WORDS"`, with words from your task, unless the briefing was pasted in. It holds the rules, tests, cards and tools. `python3 tools/concepts.py --brief "WORDS"` only for a second subject.
 2. One or two matching files in `docs/domains/`.
 3. `skills/game-development-systems/SKILL.md`.
 4. For anything seen or heard in play, the matching cards in `skills/creator-studio/SKILL.md`: abilities, weapons, camera or world.
@@ -19,7 +19,7 @@ For climbing, recoil, terrain and crouching with planted limbs, supply gameplay 
 4. Grade finished assets with `exams/run.py`. Fix and re-grade at most **3** times per check, then mark it `UNCHECKED`.
 
 ## Write
-Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push.
+Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Push only as root rule 3 in AGENTS.md allows.
 
 If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
 

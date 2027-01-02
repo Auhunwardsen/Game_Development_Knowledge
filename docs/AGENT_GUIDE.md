@@ -26,6 +26,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - `python3 tools/skill_gate.py new AUDIT.json` starts an audit, which stays with the game.
 - Small task: `--only` and the tree branches it touches. Milestone: all skills. ("Tree branch" means a skill-tree category; "Git branch" a saved line of changes.)
 - Each skill needs evidence and a check that can be repeated, or a reason why it does not apply.
+- `python3 tools/standards.py "TASK"` prints the standard rows that fit and the titles of the rest, so nobody reads all three files. The audit still judges every row.
 - While building, `--mode engine_gate` reports Tier 2 creative standards as `advisory`. `shipping` requires all verdicts.
 - Environments, assets, shaders and scenes also load [the technical artist role](../roles/technical-artist.md) and add `--only standard`. All game work follows [the production standard](PRODUCTION_STANDARD.md). An attack or ability follows [its whole chain](ATTACK_COHESION.md).
 - Every full audit ends by naming a technical aspect the standard lacks, or saying where it looked. Hub work adds it to the standard's additions; game work writes it in the inbox.
@@ -49,7 +50,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - This repository is public: story and other unannounced details stay in a brief inside the game's own project.
 
 ## Sub-agents
-- Paste in its role file, the `--brief` output for its task, the engine and its file limits.
+- Paste in its role file, the `context.py` output for its task, the engine and its file limits.
 - Agents working at the same time get separate files.
 - A read-only role reports its handoff lines to whoever started it.
 
@@ -66,6 +67,7 @@ Strictness is the user's choice, passed as `--mode` to `tools/resolve_spec.py` a
 - **Tools** that solve a real problem go in the game inbox as scoped `toolbox_candidate` entries. Curators register reviewed ones with `tools/register_tool.py` and a JSON object. `doctor.py --recommend` splits tools already installed from optional free ones; add `--project-dir` when attached, and name the `license` and `install_hint`. Pipelines per discipline: [AAA pipelines](AAA_DISCIPLINE_PIPELINES.md).
 - **Pointers stay thin.** AGENTS.md and `.claude/agents/*.md` only say where to look. Craft knowledge lives in `harness/` and is read when needed.
 - **The record** is `training/suite/concepts.json`, readable as `docs/CONCEPTS.md`. Assistant memory holds a pointer to it, not a copy. Use the newer descendant of `main` and `learned/latest` through `harness/sync.py start`.
+- **Merges.** After a merge run `git fetch`, then `python3 tools/merge_check.py COMMIT` with the last approved commit. It says whether that commit, or its content, reached `main`.
 - **Commits.** `quick` runs the tests that use the changed files. `full` runs every test in parallel plus the audit, verify and gate scripts, and includes `tier2`. `tier3` is the long fuzz run. Optional: `git config core.hooksPath .githooks`.
 
 ## Studies

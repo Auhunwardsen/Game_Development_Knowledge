@@ -5067,7 +5067,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.14, 0],     radius: 0.31, height: 0.42, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
         mkObj({ name: 'BossAbdomen',       prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],     radius: 0.15, height: 0.40, color: '#4A5570' }),
         mkObj({ name: 'CrackEmberSeam',    prim: 'box',      bone: 'chest',      pos: [0, 0.06, 0.27],  rot: [0, 0, 12], radius: 0.024, height: 0.36, depth: 0.04, color: '#FFC76B', emissive: 1.1 }),
-        mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.17, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
+        mkObj({ name: 'TollCrownHelm',     prim: 'pillar',   bone: 'head',       pos: [0, 0.15, 0],     radius: 0.13, height: 0.28, color: '#4A5570', metallic: 0.65 }),
         mkObj({ name: 'LanternPauldron_L', prim: 'bell',     bone: 'clavicle_L', pos: [0.20, 0.05, 0],  rot: [0, 0, -24], radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'LanternPauldron_R', prim: 'bell',     bone: 'clavicle_R', pos: [-0.20, 0.05, 0], rot: [0, 0, 24],  radius: 0.13, height: 0.20, color: '#4A5570' }),
         mkObj({ name: 'BossArm_L',         prim: 'capsule',  bone: 'arm_L',      pos: [0.169, 0, 0],     rot: [0, 0, 90], radius: 0.068, height: 0.377, color: '#1B2540' }),

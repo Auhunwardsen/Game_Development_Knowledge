@@ -131,3 +131,94 @@ class DocumentedCommands(unittest.TestCase):
         for p in [*ROOT.glob('*.md'), *ROOT.glob('docs/**/*.md'), *ROOT.glob('skills/**/*.md'), *ROOT.glob('agents/**/*.md'), ROOT / 'exams/README.md']:
             for kind in re.findall(r'run\.py --file ([A-Za-z_0-9]+)', p.read_text(encoding='utf-8')):
                 self.assertTrue(kind == 'KIND' or kind in kinds, f'{p.relative_to(ROOT)}: {kind}')
+
+
+class Merged(unittest.TestCase):
+    def test_a_late_commit_that_missed_the_merge_is_found(self):
+        import merge_check as m
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(['git', '-C', d, '-c', 'user.name=t', '-c', 'user.email=t@localhost', '-c', 'commit.gpgsign=false', *a], check=True, capture_output=True, text=True).stdout.strip()
+
+            def commit(text):
+                (pathlib.Path(d) / 'f').write_text(text)
+                git('add', '-A')
+                git('commit', '-qm', text)
+                return git('rev-parse', 'HEAD')
+            git('init', '-q', '-b', 'main')
+            commit('a')
+            git('switch', '-qc', 'work')
+            first = commit('b')
+            git('switch', '-q', 'main')
+            git('merge', '-q', '--no-ff', '--no-edit', 'work')
+            git('switch', '-q', 'work')
+            late = commit('c')
+            self.assertEqual(m.check(d, first, 'main')[0], 'in')
+            self.assertEqual(m.check(d, late, 'main'), ('missing', ['f']))
+            git('switch', '-q', 'main')
+            git('merge', '-q', '--squash', 'work')
+            git('commit', '-qm', 'squash')
+            self.assertEqual(m.check(d, late, 'main')[0], 'same content')
+            self.assertEqual(m.check(d, 'f' * 40, 'main')[0], 'unknown')
+
+
+class Standards(unittest.TestCase):
+    def test_every_row_is_shown_in_full_or_by_title(self):
+        import skill_gate
+        import standards
+        S = standards.rows()
+        self.assertEqual(len(S), len(skill_gate.standard()))
+        for ask, want in {'fix clipping skirt on the archer': {'A39', 'A43'}, 'boss sword attack animation': {'P07'}, 'bronze bell material': {'A26'}}.items():
+            with contextlib.redirect_stdout(io.StringIO()) as o:
+                standards.main([ask])
+            out = o.getvalue()
+            self.assertTrue(want <= set(standards.rank(ask, S)[:8]), ask)
+            self.assertLess(len(out), 8000)
+            for i, (title, text) in S.items():
+                self.assertTrue(title and text, i)
+                self.assertIn(title, out)
+
+
+class Briefing(unittest.TestCase):
+    def test_one_command_gives_rules_tools_and_audit_scope(self):
+        import context
+        for ask in ('boss sword attack animation', 'bronze bell material', 'save system'):
+            data = {}
+            text = context.pack(ask, retrieval=data)
+            self.assertTrue(data['matches'])
+            for k in data['matches']:  # the audit never starts from a lesson the agent was not shown
+                self.assertIn(k, text)
+            self.assertRegex(text, r'— .+ \[(installed|optional, )')
+
+
+class PaintedSprites(unittest.TestCase):
+    """Section 4 of the standard allows soft painted edges in HD-2D, but only after a look in motion."""
+    def test_soft_edges_need_their_proof(self):
+        from unittest import mock as m
+        from exams.studio import grade_delivery as d
+        with tempfile.TemporaryDirectory() as t:
+            root = pathlib.Path(t)
+            (root / 'proof.png').write_bytes(b'x')
+            (root / 'part.txt').write_text('x')
+            put = lambda name, v: (root / name).write_text(json.dumps(v))
+            put('asset_catalog.json', {'part': dict(source='part.txt', rights='part.txt')})
+            put(d.studio.LINK, {})
+            base = dict(assets=['part'], scale=[1, 1, 1], rotation=[0, 0, 0], collision='convex', peak_vram_gb=1, ppu=32, reference_ppu=32,
+                        atlas_padding_px=2, material_slots=1, orm_srgb=False, alpha='translucent', surface='painted_sprite', soft_edge_proof='proof.png')
+
+            def why(style='hd2d', **change):
+                put('delivery.json', {k: v for k, v in dict(base, **change).items() if v is not None})
+                link = dict(engine='godot', style=style)
+                with m.patch.object(d.studio, 'linked', return_value=link), m.patch.object(d.studio, 'performance_budget', return_value={}), \
+                        m.patch.object(d.studio, 'needs_cpp', side_effect=StopIteration), m.patch('harness.training_guard.validate_delivery_asset'):
+                    try:
+                        d.grade(root)
+                    except StopIteration:
+                        return 'past the sprite checks'
+                    except ValueError as e:
+                        return str(e)
+            self.assertEqual(why(), 'past the sprite checks')
+            self.assertIn('soft_edge_proof', why(soft_edge_proof=None))
+            self.assertIn('evidence', why(soft_edge_proof='gone.png'))
+            self.assertEqual(why(surface='stone'), 'unjustified translucency')
+            self.assertEqual(why(style='3d'), 'unjustified translucency')

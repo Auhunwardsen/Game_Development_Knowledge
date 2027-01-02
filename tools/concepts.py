@@ -57,7 +57,7 @@ def outline(t,c,ids):
   L.append(f"{e}- [{v['status']}] {N[i]['title']}{'' if i not in kids else ' (group)'} ({i})");L.append(f"{e}  Rule: {v['concept']}")
   if N[i].get('failure_mode'):L.append(f"{e}  Fails as: {N[i]['failure_mode']}")
   if v.get('test'):L.append(f"{e}  Test: {v['test']}")
-  L.append(f"{e}  Linked: exams {', '.join(ex) or 'none'}; drill {i if i in D else 'none'}")
+  more=len(ex)-4;L.append(f"{e}  Linked: exams {', '.join(ex[:4]) or 'none'}{f' and {more} more' if more>0 else ''}; drill {i if i in D else 'none'}")
  return L
 def find(t,c,words,n=6):
  """Skills for a query, and how many more matched. Names first: every word in the skill's own title or its group's. Otherwise the ranked search of harness/context.py."""

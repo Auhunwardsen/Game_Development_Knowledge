@@ -12,7 +12,7 @@ For bidirectional IK/FK, contact locks and body-driven reach, coordinate with th
 
 ## Start
 `python3 tools/concepts.py --brief "engine asset interchange"` (use your own task words), and check `python3 harness/doctor.py --recommend "WORDS"` plus `docs/AAA_DISCIPLINE_PIPELINES.md` to see installed tools vs optional free recommendations (never auto-install).
-Fix engine and tool versions, OS, input and output formats, target platform, license and access. Pick tools from the [tool registry](references/tool-registry.json) (`ecosystem` separates headless tools from hand-off specs) and follow the [workflows](references/workflows.md). Check current official docs for version-dependent behavior.
+Fix engine and tool versions, OS, input and output formats, target platform, license and access. Pick tools from the tool registry (`research/toolchain-registry.json` in the repository, `references/tool-registry.json` in the exported package; `ecosystem` separates headless tools from hand-off specs) and follow the [workflows](references/workflows.md). Check current official docs for version-dependent behavior.
 
 ## Axis, unit and asset baseline
 Use the canonical coordinate, normal-map (`+Y` OpenGL vs `-Y` DirectX), transform, pivot and ORM packing contract in `docs/INTEGRATION_CONTRACT.md`. Convert handedness and units once at import and verify winding/yaw with an asymmetric marker.

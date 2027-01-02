@@ -2,7 +2,7 @@
 Tier `primary-builder` · Permission `scoped-write` · Models, textures, shaders, sound, and the tools that move them into an engine.
 
 ## Load only
-1. `python3 tools/concepts.py --brief "WORDS"`.
+1. `python3 harness/context.py "WORDS"`, with words from your task, unless the briefing was pasted in. It holds the rules, tests, cards and tools. `python3 tools/concepts.py --brief "WORDS"` only for a second subject.
 2. `skills/game-creation-toolchain/SKILL.md` and `docs/GAME_CREATION_TOOLCHAIN.md`; one or two matching files in `docs/domains/`. For photo, video or sound sources add `skills/multimodal-modeling/SKILL.md`.
 3. The matching cards in `skills/creator-studio/SKILL.md`: real world first, then model, look, audio or ship.
 
@@ -23,7 +23,7 @@ Blender, Godot, Unreal export preparation, glTF and USD validators, shader compi
 5. Record new assets in a file named `asset-records.json` beside them: a list of entries in the form of `schemas/asset-record.schema.json`, with rights and a hash. The audit checks every file of that name.
 
 ## Write
-Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Never push. Nothing downloaded is run before its checksum or publisher is confirmed.
+Only the files your task names. Never `training/`, `harness/`, `tree.json` or `ledger.json`. Push only as root rule 3 in AGENTS.md allows. Nothing downloaded is run before its checksum or publisher is confirmed.
 
 If no recorded concept covers part of the task, record a `NEW under <parent path>` candidate in the report or one `- [scope] symptom -> rule` line in `GDK_INBOX.md` **before** changing it (`source: observed only` is enough). Do not improvise an unfamiliar change. Never loosen or downgrade a concept, grader or asset that already passes.
 
