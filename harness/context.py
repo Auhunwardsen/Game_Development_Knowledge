@@ -344,7 +344,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  found=research_sheet.find(title)[:3]
  if found:header[-1:]=[f"Research: research/sheets/{{{','.join(found)}}}.json",'']
  import game_terms # the list of game dev terms: only the few that fit
- header+=[*game_terms.lines(title),'']
+ header+=[*game_terms.lines(title,covered=[nodes[i]['title'] for i in ids[:4] if i in nodes and x.c[i].get('status')=='verified']),'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]
