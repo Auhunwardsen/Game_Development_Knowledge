@@ -293,6 +293,16 @@ def catalog():
  lines.extend(name+' — '+rule for name,rule in spec['roles'].items())
  return '\n'.join(lines)
 
+LIMIT=6999 # characters of one briefing
+def fit(text,limit=LIMIT):
+ """Shorten a briefing that is too long: first the excerpts of outside references (name and source stay), then unproven hints, then the names of less likely skills. Rules, tests, cards and project lines are never cut, and a briefing that is still too long says so."""
+ def excerpts(s):
+  head,mark,tail=s.partition('## Official references');return head+mark+re.sub(r'(?m)^(- .{3,}?): .*( \[[^\]\n]+\])$',r'\1\2',tail)
+ for cut in (excerpts,lambda s:re.sub(r'## Hints, not proven yet\n(- .*\n)*\n?','',s),lambda s:re.sub(r'Less likely, open one with [^\n]*\n(- .*\n)*','',s)):
+  if len(text)<=limit:return text
+  text=cut(text)
+ return text if len(text)<=limit else text+f'\nThis briefing is {len(text)} characters, over the limit of {limit}: split the task, or name fewer subjects.'
+
 def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrieval=None):
  import studio,rigging
  link=studio.linked(project_dir) if project_dir else None
@@ -351,7 +361,7 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
   if k:o+=[f'## {ti}',*[f"- {l['do']} ({l['came_from']})" for l in k],'']
  whole=ids if deep else ids[:4];rest=ids[len(whole):] # the first four hold the right skill for 136 of 150 stored requests, all eight for 145, so the others keep their names
  o+=['## Concepts',*concepts.outline(tree,x.c,whole),*(['Less likely, open one with `tools/concepts.py --brief "its name"`:',*(f'- {i}' for i in rest)] if rest else []),'','## Official references (check the version you use)',*[(f"- {r['q']} {r['answer']}" if r['kind']=='fact' else f"- {r['answer']}: {r['q']} {r['text'][:160 if deep else 115]}")+f" [{r['source']}: {r['path']}]" for r in sources],'','A separate grader decides. Do not grade your own work as passed. Unsure of a draft concept? Test it.']
- return '\n'.join(o)
+ return '\n'.join(o) if deep else fit('\n'.join(o))
 def score(x,T,w,n=8):return [int(any(i.endswith('/'+g) for i in x.rank(q,w)[:n] for g in G)) for q,G in T]
 def split(q):return ('dev','dev','val','test')[int(hashlib.sha256(q.encode()).hexdigest(),16)%4]
 def learn(output=None):
