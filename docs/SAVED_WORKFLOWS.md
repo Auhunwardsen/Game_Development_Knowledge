@@ -9,15 +9,15 @@ Ways of working that gave a good result, kept so the next agent can repeat them.
 
 **Steps**
 1. Give every mesh one flat, bright color, with touching meshes in strongly contrasting colors. Color the inside of a surface differently, such as black and white stripes.
-2. Take pictures in a full circle at rest, at the contact, and at the three or four largest bends.
+2. Take pictures in a full circle at rest, at the contact, and at the poses that differ most.
 3. Take a second, close circle of each hand, the head, and every place where two parts meet.
 4. Look at each picture. Write down each fault with its frame and side.
 5. Fix the cause. Where you can, add a measured check so the fault cannot come back unseen.
 6. Repeat until a full circle shows nothing new. Then look at the real materials at full speed.
 
-**Settings:** 8 views, 12 for a close look. Run the full check separately, because changed colors can confuse its look test. Where the checkout has it: `node tools/turnaround.js SCENE OUT.png --frames=0,24`, with `--focus=hand_R` for a close look.
+**Settings:** 8 views, 12 for a close look. Run the full check separately, because changed colors can confuse its look test. `node tools/check_360.js SCENE OUT_FOLDER` picks the poses, makes the pictures and reports clipping, bagging cloth and hair that stands up. Run it after every change to body, clothes or motion. `node tools/turnaround.js SCENE OUT.png --frames=0,24 --focus=hand_R` looks close.
 
-**Proof:** it found four faults on a finished archer that 49 checks had passed, inside-out blades on five starter models, and, in rough tests, a bell swinging through its post, hands at the face and a torn armpit.
+**Proof:** it found four faults on a finished archer that 49 checks had passed, inside-out blades on five starter models, and, in rough tests, a bell swinging through its post, hands at the face and a torn armpit. Later it showed a braid standing on end that the new check had passed.
 
 **Limits:** it does not show timing, weight or style.
 

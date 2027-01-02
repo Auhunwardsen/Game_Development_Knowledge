@@ -2985,7 +2985,8 @@ body.left-hidden #pipWrap { left: 16px; }
 
           <div class="vp-bar">
             <select id="shadeModeSelect" style="border:none;background:transparent;padding:3px 4px" title="Viewport Shading">
-              <option value="pbr">Lit PBR</option>
+              <option value="pbr">Real Surfaces</option>
+              <option value="simple">Simple Light</option>
               <option value="clay">Sculpt Clay</option>
               <option value="wire">Wireframe</option>
               <option value="hd2d">HD-2D Pixel</option>
@@ -3415,7 +3416,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <b style="font-size:12px">Turnaround check</b>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
-                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the hit and the poses that differ most.">
                 <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
                 <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
                 <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
@@ -3573,7 +3574,7 @@ body.left-hidden #pipWrap { left: 16px; }
               <select id="matReal" style="width:100%;margin-bottom:6px" title="Sets weight, swing, impact sound and metal look together"></select>
               <div class="prop-row"><span>Solid</span><input type="range" id="matSolid" min="0.02" max="1" step="0.02" value="1" title="Lower it for hollow things such as a bell or armor"><span class="val" id="valMatSolid">100%</span></div>
               <div id="matMass" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
-              <div class="sec-hdr"><span>PBR Surface</span></div>
+              <div class="sec-hdr"><span>Surface</span></div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                 <input type="color" id="matColorPicker" value="#9B8648">
                 <select id="matTexSlot" style="flex:1">
@@ -3587,6 +3588,17 @@ body.left-hidden #pipWrap { left: 16px; }
               <div class="prop-row"><span>Roughness</span><input type="range" id="matRough" min="0.05" max="1" step="0.05" value="0.55"><span class="val" id="valMatRough">0.55</span></div>
               <div class="prop-row"><span>Metallic</span><input type="range" id="matMetal" min="0" max="1" step="0.05" value="0.25"><span class="val" id="valMatMetal">0.25</span></div>
               <div class="prop-row"><span>Emissive</span><input type="range" id="matEmissive" min="0" max="1.5" step="0.05" value="0"><span class="val" id="valMatEmissive">0.00</span></div>
+
+              <div class="prop-row"><span>Relief</span><input type="range" id="matRelief" min="0" max="2" step="0.05" value="1" title="How deep the grain, weave or pores look"><span class="val" id="valMatRelief">1.00</span></div>
+              <div class="prop-row"><span>Grain size</span><input type="range" id="matGrain" min="0.25" max="6" step="0.05" value="1" title="1 is real size"><span class="val" id="valMatGrain">1.00</span></div>
+              <div class="prop-row"><span>Light turn</span><input type="range" id="lightTurn" min="-180" max="180" step="5" value="0" title="Turns the key light, its shadows and the reflections around the scene"><span class="val" id="valLightTurn">0°</span></div>
+
+              <div class="sec-hdr"><span>Hair</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
+              <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
+              <div class="prop-row"><span>Amount</span><input type="range" id="hairAmount" min="0.3" max="2" step="0.1" value="1"><span class="val" id="valHairAmount">1.0</span></div>
+              <div class="prop-row"><span>Messy</span><input type="range" id="hairMessy" min="0" max="1" step="0.05" value="0.3"><span class="val" id="valHairMessy">0.30</span></div>
+              <div class="prop-row"><span>Covers</span><input type="range" id="hairCover" min="0.1" max="1" step="0.02" value="0.62" title="How far down from the top of the part it grows"><span class="val" id="valHairCover">62%</span></div>
 
               <div class="sec-hdr"><span>Project Style Palette</span></div>
               <div class="swatch-grid" id="styleSwatches"></div>
@@ -5105,6 +5117,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     snap: false,
     camMode: 'persp',
     shadeMode: 'pbr',
+    lightTurn: 0,
     camYaw: -0.62,
     camPitch: 0.36,
     camDist: 3.55,
@@ -5693,6 +5706,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     return loc;
   }
 
+/*__SURFACES__*/
+
   // --- Hardware WebGL 1.0 3D Viewport Engine (with Canvas2D Fallback) ---
   const glCanvas = document.getElementById('glCanvas');
   const ovCanvas = document.getElementById('overlayCanvas');
@@ -5761,9 +5776,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
-        if (uMode == 8) {
+        if (uMode == 8 || uMode == 10) { // 10: thin strips of hair, seen from both sides by design
           // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
-          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          bool inside = uMode == 8 && gl_FrontFacing != (vFlip > 0.0);
           float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
           vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
           gl_FragColor = vec4(q, uAlpha);
@@ -5824,6 +5839,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     glProg = gl.createProgram();
     gl.attachShader(glProg, comp(gl.VERTEX_SHADER, vsSrc));
     gl.attachShader(glProg, comp(gl.FRAGMENT_SHADER, fsSrc));
+    ['aPos','aNrm','aUv'].forEach((nm, i) => gl.bindAttribLocation(glProg, i, nm));
     gl.linkProgram(glProg);
     gl.useProgram(glProg);
     for (const nm of ['aPos','aNrm','aUv']) glLocs[nm] = gl.getAttribLocation(glProg, nm);
@@ -5838,6 +5854,35 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     gl.bindTexture(gl.TEXTURE_2D, whiteGlTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
   }
+
+  // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
+  const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
+  const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
+  const timeSurfaces = start => {
+    if (surfacePace.forced || surfacePace.left <= 0) return;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); surfacePace.left--;
+    surfacePace.slow = performance.now() - start > 700 ? surfacePace.slow + 1 : 0;
+    if (surfacePace.slow < 3) return;
+    surfacePace.plain = true; toast('Real surfaces are slow on this computer, so the view uses simple shading. Pick Real Surfaces again to keep them on.', '#e9a45c');
+  };
+  const surfaceMath = { mul: (a, b) => m4Mul(a, b), ortho: (h, a, n, f) => m4Ortho(h, a, n, f), look: (e, t, u) => m4LookAt(e, t, u) };
+  const scanTexture = obj => {
+    if (!obj.scanGlTex) {
+      obj.scanGlTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
+      const w = obj.scanW || 128, h = obj.scanH || 128, pot = !(w & w - 1) && !(h & h - 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(obj.scanRgba));
+      if (pot && Math.max(w, h) > 256) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pot && Math.max(w, h) > 256 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, Math.max(w, h) > 128 ? gl.LINEAR : gl.NEAREST);
+      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, obj.scanWrap && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    }
+    return obj.scanGlTex;
+  };
+  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
+  const isShown = obj => obj.visible && !(STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) && !(turnShot && turnShot.only && !turnShot.only.has(obj.id));
 
   function syncGlTexture(slotIdx) {
     if (!gl) return;
@@ -5900,7 +5945,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const wbo = entry && entry.wbo ? entry.wbo : gl.createBuffer();
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wbo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wIdx, gl.DYNAMIC_DRAW);
-        entry = Object.assign(g, { vbo, ibo, wbo, wireCount: wIdx.length, dirty: false });
+        entry = Object.assign(g, { vbo, ibo, wbo, inter, wireCount: wIdx.length, dirty: false });
       } else {
         entry = Object.assign(g, { dirty: false });
       }
@@ -6025,16 +6070,20 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
     if (!parts.length) throw Error('there is nothing to look at');
     angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
-    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const list = [...new Set((frames && frames.length ? frames : [E.hitStart ?? 0, ...(last ? GDKLookAround.poses(Array.from({ length: last + 1 }, (_, f) => evaluateArmatureWorld(sampleBonePoseAtFrame(f))), STATE.bones, 4) : [0])]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
     const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
     const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
     if (bone && own.length) { // a hand brings its fingers, but not the long thing it holds
       const w = evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), from = id => { for (let b = id, i = 0; b && i < 99; i++) { if (b === bone.id) return true; b = (STATE.bones.find(x => x.id === b) || {}).parent; } return false; }, b = own.map(p => T.box(T.posed(p, w))), mid = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2), size0 = Math.max(...b.map(x => Math.hypot(...[0, 1, 2].map(k => x.hi[k] - x.lo[k])))) / 2;
       for (const p of parts) if (!own.includes(p) && !p.skinned && from(p.bone)) { const x = T.box(T.posed(p, w)); if (Math.hypot(...[0, 1, 2].map(k => Math.max(Math.abs(x.lo[k] - mid[k]), Math.abs(x.hi[k] - mid[k])))) < size0 * 2.5) own.push(p); } }
     const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    // Something that flies off, such as an arrow, must not make the model tiny: it does not count for the framing.
+    const gone = new Set(); if (!low && !everything) {
+      const seen = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), at = subject.map(p => { const b = T.box(T.posed(p, w)); return [0, 1, 2].map(k => (b.lo[k] + b.hi[k]) / 2); }), mid = [0, 1, 2].map(k => at.map(c => c[k]).sort((a, b) => a - b)[at.length >> 1]); return at.map(c => Math.hypot(...c.map((v, k) => v - mid[k]))); });
+      const near = Math.min(...seen.map(d => Math.max(...d))); subject.forEach((p, i) => { if (seen.some(d => d[i] > near * 2.5)) gone.add(p); }); }
     const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
       let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
-      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      const mine = own.length || !bone ? (low ? subject : subject.filter(p => !gone.has(p))) : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
       for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
       return { f, c, r: Math.max(r, 0.02), all }; });
     const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
@@ -6069,10 +6118,22 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
+    let realDraws = null; const began = performance.now();
+    const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
+      if (surfacesOn()) {
+        realDraws = new Map(); const all = [];
+        for (const obj of STATE.objects) {
+          if (!isShown(obj)) continue;
+          const g = getCachedGeo(obj), skinned = isSkinned(obj, g); let verts = g.inter;
+          if (skinned) { verts = deformSkinned(obj, g, boneW); gl.bindBuffer(gl.ARRAY_BUFFER, g.vbo); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); }
+          const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
+          realDraws.set(obj.id, own); all.push(...own);
+        }
+        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath });
+      }
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
       else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
@@ -6118,13 +6179,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           gl.disable(gl.BLEND);
         }
         for (const obj of STATE.objects) {
-          if (!obj.visible) continue;
-          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) continue;
-          if (turnShot && turnShot.only && !turnShot.only.has(obj.id)) continue;
+          if (!isShown(obj)) continue;
           const g = getCachedGeo(obj);
+          const skinned = isSkinned(obj, g), real = alphaOverride === 1.0 && realDraws && realDraws.get(obj.id);
           bindInterleaved(g.vbo);
-          const skinned = isSkinned(obj, g);
-          if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
+          if (real) { /* already posed for the shadows */ }
+          else if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
           else if (shadeIdx === 7) { gl.disableVertexAttribArray(glLocs.aUv); gl.vertexAttrib2f(glLocs.aUv, obj.bone === STATE.selBoneId ? 1 : 0, 0); }
           const signs = obj.mirrorX ? [1, -1] : [1];
           for (const sgn of signs) {
@@ -6140,21 +6200,25 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
             gl.uniform1f(glLocs.uMetal, obj.metallic ?? 0.2);
             gl.uniform1f(glLocs.uEmissive, (obj.emissive || 0) + (isSel ? 0.14 : 0));
-            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx);
+            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx === 8 && obj.strands ? 10 : shadeIdx);
             gl.uniform1f(glLocs.uAlpha, alphaOverride);
+
+            const strandCards = obj.strands && shadeIdx !== 0; // other views show the strips themselves
+            if (real && !strandCards && surfaceView.takes(obj)) {
+              if (g.idx.BYTES_PER_ELEMENT === 4 && !supportsUint32Indices) continue;
+              surfaceView.draw(real.find(d => d.flip === sgn), mvp, rgb, isSel ? 1 : 0);
+              gl.useProgram(glProg); bindInterleaved(g.vbo);
+              if (!(isSel && STATE.tool === 'sculpt')) continue;
+              gl.uniform3f(glLocs.uColor, 1.0, 0.78, 0.42); gl.uniform1f(glLocs.uEmissive, 0.9); gl.uniform1i(glLocs.uUseTex, 0);
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.wbo); gl.drawElements(gl.LINES, g.wireCount, g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+              continue;
+            }
 
             const ts = obj.texSlot;
             if (alphaOverride === 1.0 && obj.uvDirect && obj.scanRgba) {
-              if (!obj.scanGlTex) {
-                obj.scanGlTex = gl.createTexture();
-                gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, obj.scanW || 128, obj.scanH || 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(obj.scanRgba));
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-                for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, obj.scanWrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-              }
+              const scanTex = scanTexture(obj);
               gl.activeTexture(gl.TEXTURE0);
-              gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
+              gl.bindTexture(gl.TEXTURE_2D, scanTex);
               gl.uniform1i(glLocs.uTex, 0);
               gl.uniform1i(glLocs.uUseTex, obj.scanWrap ? 3 : 2);
             } else if (alphaOverride === 1.0 && ts >= 0 && ts < 4 && texSlots[ts].glTex) {
@@ -6232,6 +6296,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    if (realDraws) timeSurfaces(began);
     drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
@@ -7446,7 +7511,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const box = document.getElementById('gateReportList');
     if (box) {
       box.innerHTML = issues.map(it =>
-        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}</div>`
+        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}${it.pair ? ` <button data-fine="${escText(JSON.stringify(it.pair))}" title="These two parts belong together, such as a strap on a shirt. Saved with the project.">Meant to touch</button>` : ''}</div>`
       ).join('');
     }
     return issues;
@@ -7583,8 +7648,34 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       }
       return { j, w };
     };
+    // Real surfaces: color, relief and packed occlusion, roughness and metal as tileable pictures at real size. Parts that share a material and color share the pictures.
+    const addPicture = (name, w, h, px, type) => {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+      const bytes = Uint8Array.from(atob(cv.toDataURL(type, 0.9).split(',')[1]), ch => ch.charCodeAt(0));
+      images.push({ name, mimeType: type, bufferView: pushChunk(bytes) }); samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }); textures.push({ source: images.length - 1, sampler: samplers.length - 1 }); return textures.length - 1;
+    };
+    const surfaceOf = obj => typeof document !== 'undefined' && obj.material && obj.material !== 'hair' && obj.material !== 'energy' && !((obj.emissive || 0) >= 0.5) && GDKSurfaceMaps.kind(obj.material) !== 'plain' ? GDKSurfaceMaps.get(obj.material) : null;
+    const surfacePictures = (m, obj, painted) => {
+      const own = `maps|${m.name}|${obj.relief ?? 1}`, tint = `${own}|${obj.color}`, n = m.size, look = k => { if (!paints.has(k)) paints.set(k, {}); return paints.get(k); }, shared = look(own), tinted = look(tint);
+      if (shared.normal === undefined) {
+        const px = new Uint8ClampedArray(n * n * 4), b = (m.look.bump || 0) * (obj.relief ?? 1); // glTF counts v downward, so green is turned over
+        for (let i = 0; i < px.length; i += 4) { const x = (m.normal[i] / 127.5 - 1) * b, y = (m.normal[i+1] / 127.5 - 1) * b, l = 127.5 / Math.hypot(x, y, 1); px[i] = 127.5 + x * l; px[i+1] = 127.5 - y * l; px[i+2] = 127.5 + l; px[i+3] = 255; }
+        shared.normal = addPicture(`T_${m.name}_N`, n, n, px, 'image/jpeg'); shared.orm = addPicture(`T_${m.name}_ORM`, n, n, new Uint8ClampedArray(m.orm), 'image/jpeg');
+      }
+      if (!painted && tinted.color === undefined) {
+        const c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(n * n * 4); for (let i = 0; i < px.length; i += 4) { for (let k = 0; k < 3; k++) px[i+k] = GDKSurfaceMaps.toS(GDKSurfaceMaps.lin(m.color[i+k] / 255) * c[k] / m.mean[k]); px[i+3] = 255; }
+        tinted.color = addPicture(`T_${m.name}_${obj.color.replace('#', '')}_D`, n, n, px, 'image/jpeg');
+      }
+      return { normal: shared.normal, orm: shared.orm, color: tinted.color };
+    };
+    const strandPicture = obj => {
+      const k = `strands|${obj.color}`; if (paints.has(k)) return paints.get(k);
+      const a = GDKSurfaceMaps.strands(), c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(a.pixels.length);
+      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.43, 0.41][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
+      const index = addPicture(`T_hair_${obj.color.replace('#', '')}_D`, a.width, a.height, px, 'image/png'); paints.set(k, index); return index;
+    };
     const getMatIdx = (obj) => {
-      const paint = paintOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}`;
+      const paint = paintOf(obj), real = surfaceOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}|${real ? real.name + (obj.relief ?? 1) : ''}|${obj.strands ? 'strands' : ''}`;
       if (matMap.has(key)) return matMap.get(key);
       const rgb = paint ? [1, 1, 1] : hexToRgb01(obj.color);
       // sRGB -> linear
@@ -7606,11 +7697,24 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         if (m.emissiveFactor) m.emissiveTexture = { index: paint.index };
         if (paint.cut) { m.alphaMode = 'MASK'; m.alphaCutoff = 0.12; m.doubleSided = true; }
       }
+      if (real) {
+        const t = surfacePictures(real, obj, !!paint), k = GDKRealWorld.MATERIALS[obj.material], at = paint ? { texCoord: 1 } : {}, q = m.pbrMetallicRoughness;
+        if (!paint) { q.baseColorTexture = { index: t.color }; q.baseColorFactor = [1, 1, 1, 1]; if (m.emissiveFactor) m.emissiveTexture = { index: t.color }; }
+        m.normalTexture = { index: t.normal, ...at }; m.occlusionTexture = { index: t.orm, ...at }; q.metallicRoughnessTexture = { index: t.orm, ...at };
+        q.roughnessFactor = Number(clamp((obj.roughness ?? k.roughness) / k.roughness, 0, 1).toFixed(3)); q.metallicFactor = k.metallic ? Number(clamp(obj.metallic ?? 1, 0, 1).toFixed(3)) : 0;
+      }
+      if (obj.strands) { const q = m.pbrMetallicRoughness; q.baseColorTexture = { index: strandPicture(obj) }; q.baseColorFactor = [1, 1, 1, 1]; q.metallicFactor = 0; q.roughnessFactor = Number(clamp((obj.roughness ?? 0.55) * 0.8, 0.2, 1).toFixed(3)); m.alphaMode = 'MASK'; m.alphaCutoff = 0.33; m.doubleSided = true; }
       materials.push(m);
       matMap.set(key, materials.length - 1);
       return materials.length - 1;
     };
 
+    // A real surface needs its own unwrap: the mesh is split where a box around it turns a corner. Parts without one pass through as they are.
+    const boxed = (obj, real, pos, nrm, idx, uv) => {
+      const n = pos.length / 3; if (!real) { const ix = makeIndexArray(idx.length, n); ix.set(idx); return { n, idx: ix, uv0: uv, take: a => a }; }
+      const b = GDKStrands.boxUv(pos, nrm, idx, real.tile * (obj.grain || 1), real.look.grain ? GDKSurfaceView.grainAxis({ pos }, [1, 1, 1]) : 0, paintOf(obj) ? uv : null), ix = makeIndexArray(b.idx.length, b.count); ix.set(b.idx);
+      return { n: b.count, idx: ix, uv0: b.own || b.uv, uv1: b.own ? b.uv : null, tan: b.tan, take: b.take };
+    };
     const skins = [];
     for (const obj of STATE.objects) {
       if (!obj.visible) continue;
@@ -7625,11 +7729,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
         skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
-        const idx = makeIndexArray(g.idx.length, n), skin = cleanSkin(obj.skin); idx.set(g.idx);
+        const skin = cleanSkin(obj.skin), real = surfaceOf(obj), nrm0 = unitNormals(computeMeshNormals(pos, g.idx)), b = boxed(obj, real, pos, nrm0, g.idx, exportUv(obj, g.uv)), N = b.n, idx = b.idx;
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
-            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(unitNormals(computeMeshNormals(pos, idx)), 34962, 5126, n, 'VEC3'),
-            TEXCOORD_0: acc(exportUv(obj, g.uv), 34962, 5126, n, 'VEC2'), JOINTS_0: acc(skin.j, 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(skin.w, 34962, 5126, n, 'VEC4')
+            POSITION: acc(b.take(pos, 3, Float32Array), 34962, 5126, N, 'VEC3', { min: lo, max: hi }), NORMAL: acc(b.take(nrm0, 3, Float32Array), 34962, 5126, N, 'VEC3'), ...(b.tan ? { TANGENT: acc(b.tan, 34962, 5126, N, 'VEC4') } : {}),
+            TEXCOORD_0: acc(b.uv0, 34962, 5126, N, 'VEC2'), ...(b.uv1 ? { TEXCOORD_1: acc(b.uv1, 34962, 5126, N, 'VEC2') } : {}), JOINTS_0: acc(b.take(skin.j, 4, Uint16Array), 34962, 5123, N, 'VEC4'), WEIGHTS_0: acc(b.take(skin.w, 4, Float32Array), 34962, 5126, N, 'VEC4')
           },
           indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
         rootIndices.push(nodes.length);
@@ -7656,27 +7760,28 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           idx[i+1] = flip ? g.idx[i+2] : g.idx[i+1];
           idx[i+2] = flip ? g.idx[i+1] : g.idx[i+2];
         }
-        const nrm = unitNormals(computeMeshNormals(pos, idx));
+        const nrm = unitNormals(computeMeshNormals(pos, idx)), box = boxed(obj, surfaceOf(obj), pos, nrm, idx, exportUv(obj, g.uv));
 
-        const posBv = pushChunk(pos, 34962);
-        const nrmBv = pushChunk(nrm, 34962);
-        const uvBv  = pushChunk(exportUv(obj, g.uv), 34962);
-        const idxBv = pushChunk(idx, 34963);
+        const posBv = pushChunk(box.take(pos, 3, Float32Array), 34962);
+        const nrmBv = pushChunk(box.take(nrm, 3, Float32Array), 34962);
+        const uvBv  = pushChunk(box.uv0, 34962);
+        const idxBv = pushChunk(box.idx, 34963);
 
         const posAcc = accessors.length;
-        accessors.push({ bufferView: posBv, componentType: 5126, count: vCnt, type: 'VEC3', min: minP, max: maxP });
+        accessors.push({ bufferView: posBv, componentType: 5126, count: box.n, type: 'VEC3', min: minP, max: maxP });
         const nrmAcc = accessors.length;
-        accessors.push({ bufferView: nrmBv, componentType: 5126, count: vCnt, type: 'VEC3' });
+        accessors.push({ bufferView: nrmBv, componentType: 5126, count: box.n, type: 'VEC3' });
         const uvAcc = accessors.length;
-        accessors.push({ bufferView: uvBv, componentType: 5126, count: vCnt, type: 'VEC2' });
+        accessors.push({ bufferView: uvBv, componentType: 5126, count: box.n, type: 'VEC2' });
         const idxAcc = accessors.length;
-        accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' });
+        { const idx = box.idx; accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' }); }
+        const more = {}; for (const [name, arr, type] of [['TEXCOORD_1', box.uv1, 'VEC2'], ['TANGENT', box.tan, 'VEC4']]) if (arr) { accessors.push({ bufferView: pushChunk(arr, 34962), componentType: 5126, count: box.n, type }); more[name] = accessors.length - 1; }
 
         const meshIdx = meshes.length;
         meshes.push({
           name: sgn < 0 ? `${obj.name}_MirR` : obj.name,
           primitives: [{
-            attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc },
+            attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc, ...more },
             indices: idxAcc,
             material: getMatIdx(obj)
           }]
@@ -7914,6 +8019,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
+      lightTurn: STATE.lightTurn || 0, meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -7977,6 +8083,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -8369,6 +8476,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('matTexSlot').value = String(obj.texSlot ?? -1);
     setS('matRough', 'valMatRough', obj.roughness ?? 0.55, v => Number(v).toFixed(2));
     document.getElementById('matReal').value = obj.material || ''; setS('matSolid', 'valMatSolid', obj.solid ?? 1, v => Math.round(v * 100) + '%');
+    setS('matRelief', 'valMatRelief', obj.relief ?? 1, v => Number(v).toFixed(2)); setS('matGrain', 'valMatGrain', obj.grain ?? 1, v => Number(v).toFixed(2)); setS('lightTurn', 'valLightTurn', STATE.lightTurn || 0, v => v + '°');
     { const p = obj.material && sceneParts().find(x => x.id === obj.id); document.getElementById('matMass').textContent = p ? `Weighs ${GDKRealWorld.body(p).mass.toFixed(2)} kg${obj.mirrorX ? ' on each side' : ''}.` : 'Pick what it is made of, so weight, swing, sound and look agree.'; }
     setS('matMetal', 'valMatMetal', obj.metallic ?? 0.20, v => Number(v).toFixed(2));
     setS('matEmissive', 'valMatEmissive', obj.emissive ?? 0, v => Number(v).toFixed(2));
@@ -8973,7 +9081,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   });
   document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
-    STATE.shadeMode = e.target.value;
+    STATE.shadeMode = e.target.value; if (e.target.value === 'pbr') { surfacePace.forced = surfacePace.plain; surfacePace.plain = false; }
   });
 
   // Right Dock Mesh Inspector Bindings
@@ -9272,7 +9380,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (it.dataset.part) { STATE.selMeshId = it.dataset.part; focusObjectInViewport(STATE.objects.find(o => o.id === it.dataset.part)); }
     syncAllUI();
   };
-  document.getElementById('gateReportList').addEventListener('click', showGateItem);
+  document.getElementById('gateReportList').addEventListener('click', e => { const pair = e.target.dataset && e.target.dataset.fine; if (!pair) return showGateItem(e);
+    const [a, b] = JSON.parse(pair); snapshotUndo(); creatorScene.meantToTouch(a, b); if (sceneReport) { sceneReport.issues = sceneReport.issues.filter(i => !(i.pair && i.pair.join('|') === a + '|' + b)); sceneReport.clean = !sceneReport.issues.some(i => i.tier !== 'NOTE'); } runGdkGateAudit(); });
   document.getElementById('gateReportList').addEventListener('keydown', showGateItem);
   document.getElementById('chkFreePart').addEventListener('change', e => {
     const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return;
@@ -11267,7 +11376,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, strands: !!o.strands, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -11330,9 +11439,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
+    growHair,
+    surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
+    surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
     blend: applyBlend,
     feelOrder,
+    lookAround: opts => { const worlds = []; for (let f = 0; f <= STATE.totalFrames; f++) worlds.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f))); return GDKLookAround.run(sceneParts(), worlds, STATE.bones, { fine: STATE.meantToTouch, fps: STATE.fps, ...opts }).then(r => ({ ...r, lines: GDKLookAround.lines(r) })); },
+    meantToTouch: (a, b) => { const k = [a, b].sort().join('|'); STATE.meantToTouch = (STATE.meantToTouch || []).filter(p => [...p].sort().join('|') !== k).concat([[a, b]]); return STATE.meantToTouch; },
     checks: opts => runSceneChecks(opts)
   };
 
@@ -11346,7 +11460,23 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   // --- Real material: one choice that weight, swing, sound and look share (tools/studio_ui/real_world.js) ---
   { const s = document.getElementById('matReal'); s.add(new Option('Not set', '')); for (const [k, m] of Object.entries(GDKRealWorld.MATERIALS)) s.add(new Option(m.label, k));
     s.addEventListener('change', () => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; snapshotUndo(); o.material = s.value; const m = GDKRealWorld.MATERIALS[s.value]; if (m) { o.metallic = m.metallic; o.roughness = m.roughness; } syncAllUI(); });
-    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); }); }
+    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); });
+    const val = (id, t) => { document.getElementById(id).textContent = t; }, el = id => document.getElementById(id);
+    for (const [id, k] of [['matRelief', 'relief'], ['matGrain', 'grain']]) el(id).addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o[k] = Number(e.target.value); syncInspectorFields(); renderViewport(); });
+    el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
+    const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
+    hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
+    el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
+  function growHair(id, opts) {
+    const host = STATE.objects.find(o => o.id === id); if (!host) return null;
+    const g = getCachedGeo(host), pos = bindSpacePositions(host, g), h = GDKStrands.grow({ pos, nrm: computeMeshNormals(pos, g.idx), idx: g.idx }, opts); if (!h || !h.idx.length) return null;
+    snapshotUndo(); const o0 = restWorldOf(host.bone), round = v => Math.round(v * 1e5) / 1e5, p = h.pos.map((v, i) => round(v - o0[i % 3]));
+    const o = mkObj({ name: host.name + ' Hair', prim: 'custom', bone: host.bone, assetGroup: host.assetGroup, pos: [0, 0, 0], color: (opts && opts.color) || (host.material === 'hair' ? host.color : '#7a4526'), roughness: 0.55, metallic: 0, material: 'hair', solid: 0.3, strands: true, mirrorX: !!host.mirrorX, bakedMesh: { pos: p, uv: h.uv.map(round), idx: h.idx } });
+    if (isSkinned(host, g)) { const j = [], w = []; for (const v of h.root) for (let k = 0; k < 4; k++) { j.push(host.skin.j[v*4+k]); w.push(host.skin.w[v*4+k]); } o.skin = { bones: host.skin.bones.slice(), j, w }; }
+    STATE.objects.push(o); STATE.selMeshId = o.id; syncAllUI(); return { id: o.id, name: o.name, triangles: h.idx.length / 3 };
+  }
 
   // --- Weight & Flow: momentum, inertia and blending (maths in tools/studio_ui/motion_feel.js) ---
   const feelScene = () => ({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes, parts: sceneParts(),
@@ -11401,6 +11531,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
       rest: restWorld, world: window.creatorScene.world },
       Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
+    // Then once around the model, from every side, in its most different poses.
+    checksRunning = checksRunning.then(async report => { const look = await creatorScene.lookAround({ angles: 8, poses: 6, size: 420, onProgress: (n, all) => { if (line) line.textContent = `Looking all the way around, pose ${n} of ${all}...`; } });
+      for (const l of look.lines) report.issues.push({ tier: 'WARN', code: l.pair ? 'shows_through' : l.text.includes('points up') ? 'hangs_up' : 'cloth_air', text: l.text, frame: l.frame, parts: l.ids, pair: l.pair }); report.around = look.pictures; report.clean = !report.issues.some(i => i.tier !== 'NOTE'); return report; });
     try { sceneReport = Object.assign(await checksRunning, { sig }); } finally { checksRunning = null; }
     runGdkGateAudit();
     return sceneReport;
@@ -11521,7 +11654,8 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
+        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)

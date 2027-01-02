@@ -1,0 +1,43 @@
+/* Grows real hair on any part, and prepares real surfaces for a .glb file.
+   Hair is thin see-through strips that each carry a wisp of strands. uv: the column picks the wisp (8 across), v runs from root to tip,
+   and whole steps added to u say how deep the strip lies (u mod 4: 0 deep, 3 on top). Everything is in metres, in the resting pose. */
+const GDKStrands = (() => {
+  'use strict';
+  const unit = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }, dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], add = (a, b, k) => [a[0]+b[0]*k, a[1]+b[1]*k, a[2]+b[2]*k];
+  const STYLES = { back: { label: 'Swept back', length: 0.25, amount: 1, messy: 0.3, cover: 0.62, face: true }, fall: { label: 'Falling', length: 0.30, amount: 1, messy: 0.35, cover: 0.55, face: true }, fur: { label: 'Short fur', length: 0.03, amount: 1, messy: 0.4, cover: 1, face: false } };
+
+  /* host: { pos, nrm, idx } in metres. Returns { pos, uv, idx, root } where root names the host point each strip grows from. */
+  function grow(host, opts = {}) {
+    const S = STYLES[opts.style] || STYLES.back, o = Object.assign({}, S, opts), r = (typeof GDKSurfaceMaps !== 'undefined' ? GDKSurfaceMaps : require('./surface_maps.js')).rng(o.seed || 7), P = host.pos, M = host.nrm, I = host.idx, fur = o.style === 'fur', pick = (a, b) => a + (b - a) * r(), bell = () => r() + r() + r() - 1.5;
+    const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let i = 0; i < P.length; i++) { lo[i%3] = Math.min(lo[i%3], P[i]); hi[i%3] = Math.max(hi[i%3], P[i]); } const mid = lo.map((v, k) => (v + hi[k]) / 2), tall = hi[1] - lo[1] || 1;
+    const sum = []; let area = 0; for (let i = 0; i < I.length; i += 3) { const a = I[i]*3, b = I[i+1]*3, c = I[i+2]*3, n = cross([P[b]-P[a], P[b+1]-P[a+1], P[b+2]-P[a+2]], [P[c]-P[a], P[c+1]-P[a+1], P[c+2]-P[a+2]]); area += Math.hypot(...n) / 2; sum.push(area); } if (!(area > 0)) return null;
+    const sample = () => { const t = r() * area; let a = 0, b = sum.length - 1; while (a < b) { const m = a + b >> 1; if (sum[m] < t) a = m + 1; else b = m; } let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const q = [0,1,2].map(k => I[a*3+k]), w = [1 - u - v, u, v], at = A => [0,1,2].map(k => q.reduce((s, id, j) => s + A[id*3+k] * w[j], 0)); return { p: at(P), n: unit(at(M)), host: q[w.indexOf(Math.max(...w))] }; };
+    // A cloud of points stands in for the surface: the nearest one gives the height above it and the way out.
+    const cloud = Array.from({ length: 7000 }, sample), cell = Math.max(Math.sqrt(area / 7000) * 2.2, 1e-4), grid = new Map(), key = (x, y, z) => x + ',' + y + ',' + z; for (const c of cloud) { const k = key(...c.p.map(v => Math.floor(v / cell))); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+    const near = p => { const g = p.map(v => Math.floor(v / cell)); let best = null, d = 1e9; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const c of grid.get(key(g[0]+x, g[1]+y, g[2]+z)) || []) { const e = (c.p[0]-p[0])**2 + (c.p[1]-p[1])**2 + (c.p[2]-p[2])**2; if (e < d) { d = e; best = c; } } return best; };
+    const grows = c => { const h = (c.p[1] - lo[1]) / tall; if (h < 1 - o.cover) return false; return !(o.face && c.n[2] > 0.25 && h < 0.80); }, share = cloud.filter(grows).length / cloud.length; if (!share) return null;
+    const wide = fur ? Math.min(.0045, o.length * .25) : .0062, steps = fur ? 4 : Math.max(8, Math.min(20, Math.round(o.length / .018))), want = Math.round(Math.min(opts.most || 2600, area * share * o.amount * (fur ? 3.2 / (wide * 2 * o.length) : (o.style === 'fall' ? 13 : 8) / (wide * 2 * Math.min(o.length, .16))))), out = { pos: [], uv: [], idx: [], root: [] }, seeds = [];
+    // Of four places, take the one farthest from the roots so far, so no bald spots are left.
+    const root = () => { let best = null, far = -1; for (let k = 0; k < 4; k++) { let c = sample(), t = 0; while (!grows(c) && t++ < 60) c = sample(); if (t > 60) continue; let d = 1e9; for (let i = Math.max(0, seeds.length - 500); i < seeds.length; i++) { const q = seeds[i], e = (q[0]-c.p[0])**2 + (q[1]-c.p[1])**2 + (q[2]-c.p[2])**2; if (e < d) d = e; } if (d > far) { far = d; best = c; } } if (best) seeds.push(best.p); return best; };
+    for (let n = 0; n < want; n++) { const c = root(); if (!c) break;
+      const q = n / want, layer = Math.min(3, Math.floor(q * 4)), loose = q > .93, col = loose ? 5 + Math.floor(r() * 3) : fur ? 2 + Math.floor(r() * 3) : layer + Math.floor(r() * 2), long = o.length * pick(1 - .35 * o.messy, 1) * (loose ? pick(.6, 1) : 1), ds = long / (steps - 1), lift = fur ? 0 : .0012 + layer * .0022 * o.amount + (loose ? .003 : 0), line = [], out1 = [], f = pick(3, 8), ph = pick(0, 6.3), sway = bell() * o.messy;
+      let p = add(c.p, c.n, .0004), way = null, N = c.n; const lean = pick(.12, .40);
+      for (let s = 0; s < steps; s++) { line.push(p); out1.push(N); const k = s / (steps - 1); let go;
+        if (fur) go = unit(add(add([0, -.55, -.8], N, -dot([0, -.55, -.8], N)), N, lean * (1 - k * .5))); else { const side = Math.sign(c.p[0] - mid[0]) || 1, top = Math.max(0, N[1]); go = o.style === 'fall' ? [side * .75 * top, -1 + .3 * top, -.28 * top] : [0, -.30 - .5 * Math.max(0, -N[2]), -1 + .7 * Math.max(0, -N[2])]; }
+        const near1 = fur ? null : near(p), sd = near1 ? dot(add(p, near1.p, -1), near1.n) : 1; if (near1 && sd < .03) { N = unit(add(N.map(v => v * .5), near1.n, .5)); go = add(go, near1.n, -dot(go, near1.n) * (dot(go, near1.n) < 0 ? 1 : o.style === 'back' ? .8 : 0)); } else if (!fur) go = add(go, [0, -1, 0], .8);
+        const sideways = cross(N, unit(go)); go = unit(add(unit(go), sideways, (Math.sin(k * f + ph) * .22 + sway * .30) * o.messy + bell() * .05 * o.messy)); way = way ? unit(add(way.map(v => v * .55), go, .45)) : go; p = add(p, way, ds);
+        if (!fur) { const h = near(p); if (h) { const d = dot(add(p, h.p, -1), h.n), need = lift * Math.min(1, (k + .12) * 4); if (d < need) p = add(p, h.n, need - d); else if (o.style === 'back' && d < .02 && h.n[1] > -.35) p = add(p, h.n, (need - d) * .6); } } }
+      const b = out.pos.length / 3, x0 = Math.floor(r() * 3) * 4 + layer, half = wide * (loose ? .7 : 1) * pick(.8, 1.15); let S1 = null;
+      for (let s = 0; s < steps; s++) { const T = unit(add(line[Math.min(steps-1, s+1)], line[Math.max(0, s-1)], -1)); let S2 = unit(cross(T, out1[s])); if (S1 && dot(S1, S2) < 0) S2 = S2.map(v => -v); S1 = S2; const nn = cross(S2, T), k = s / (steps - 1), w = half * Math.min(1, .55 + k * 4) * (1 - .45 * Math.max(0, (k - .6) / .4)); for (let j = -1; j < 2; j++) { const v = add(add(line[s], S2, w * j), nn, -w * .28 * j * j); out.pos.push(...v); out.uv.push(x0 + (col + .5 + j * .485) / 8, k); out.root.push(c.host); } }
+      for (let s = 0; s < steps - 1; s++) for (let j = 0; j < 2; j++) { const a = b + s * 3 + j, e = a + 3; out.idx.push(a, a + 1, e, a + 1, e + 1, e); } }
+    return out; }
+
+  /* Splits a mesh where its box projection turns, and gives every point a real-size place on the material's tile, with the tangent that goes with it. */
+  function boxUv(pos, nrm, idx, tile, axis, own) { const at = new Map(), src = [], uv = [], tan = [], ix = new Uint32Array(idx.length), lay = (x, y, z) => axis === 2 ? [x, z, y] : axis === 1 ? [y, x, z] : [x, y, z];
+    for (let i = 0; i < idx.length; i += 3) { const n = [0, 0, 0]; for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) n[k] += nrm[idx[i+j]*3+k]; const a = lay(...n).map(Math.abs), k = a[0] >= a[1] && a[0] >= a[2] ? 0 : a[1] >= a[2] ? 1 : 2; for (let j = 0; j < 3; j++) { const v = idx[i+j], id = v * 3 + k; let w = at.get(id); if (w === undefined) { w = src.length; at.set(id, w); src.push(v); const p = lay(pos[v*3], pos[v*3+1], pos[v*3+2]); uv.push((k === 0 ? p[2] : p[0]) / tile, (k === 1 ? p[2] : p[1]) / tile); const N = unit([nrm[v*3], nrm[v*3+1], nrm[v*3+2]]), ax = k === 0 ? lay(0, 0, 1) : lay(1, 0, 0), up = k === 1 ? lay(0, 0, -1) : lay(0, -1, 0); let T = add(ax, N, -dot(ax, N)); if (Math.hypot(...T) < 1e-4) T = add(up, N, -dot(up, N)); T = unit(T); tan.push(...T, dot(cross(N, T), up) < 0 ? -1 : 1); } ix[i+j] = w; } }
+    const take = (a, n, T) => { const o = new T(src.length * n); for (let i = 0; i < src.length; i++) for (let k = 0; k < n; k++) o[i*n+k] = a[src[i]*n+k]; return o; };
+    return { count: src.length, idx: ix, uv: new Float32Array(uv), tan: new Float32Array(tan), take, own: own ? take(own, 2, Float32Array) : null }; }
+
+  return { STYLES, grow, boxUv };
+})();
+if (typeof module !== 'undefined') module.exports = GDKStrands;

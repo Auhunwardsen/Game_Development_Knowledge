@@ -28,14 +28,15 @@ _o=add('Scarf Tail','scarf_1',*loft([((.0035*math.sin(y*38),y,.003*math.sin(y*30
 add('Scarf Knot','scarf_1',*loft([((0,.014+.024*math.cos(t),-.016),(.0245*math.sin(t)+.0004,0,0),(0,0,.0165*math.sin(t)+.0004)) for t in np.linspace(math.pi,0,15)],20,fn=lambda v,t:1+.07*math.sin(4*t+v*5),uvr=(1,1)),RUST,.95)
 skin(_o,['scarf_1','scarf_2','scarf_3'],lambda v:blend([(.055,0),(.145,1),(.155,1),(.245,2)],-v[1]))
 '''+A_[j:]
+i=A_.index("add('Tunic Skirt'"); j=A_.index("# chest strap as a closed band"); A_=A_[:i]+open('skirt.py').read()+A_[j:]
 i=A_.index("add('Tunic Body'"); A_=A_[:i]+A_[A_.index("add('Tunic Hips'"):]
 i=A_.index("add('Neck','neck'"); j=A_.index("add('Scarf Wrap'")
-A_=A_[:i]+'''skin(add('Neck','neck',*loft([((0,y,z),(0,0,-d),(w,0,0)) for y,w,d,z in ((-.060,.072,.050,-.006),(-.045,.062,.050,-.005),(-.02,.050,.047,-.002),(.01,.0485,.0485,-.001),(.04,.0470,.0485,.001),(.065,.0475,.0495,.003),(.085,.0480,.0505,.005),(.105,.042,.044,.008))],28),SK,.8),['chest','neck','head'],lambda v:blend([(-.05,0),(.0,1),(.025,1),(.085,2)],v[1]))
+A_=A_[:i]+'''skin(add('Neck','neck',*loft([((0,y,z),(0,0,-d),(w,0,0)) for y,w,d,z in ((-.060,.072,.050,-.006),(-.045,.062,.050,-.005),(-.02,.050,.047,-.002),(.01,.0485,.0485,-.001),(.04,.0470,.0485,.001),(.065,.0475,.0495,.003),(.085,.0480,.0520,.001),(.105,.0490,.0560,-.006),(.125,.0480,.0590,-.013),(.145,.040,.050,-.016))],28),SK,.8),['chest','neck','head'],lambda v:blend([(-.05,0),(.0,1),(.025,1),(.085,2)],v[1]))
 '''+A_[j:]
 a_=open('arms.py').read(); i=a_.index('def blend('); j=a_.index('rng_=lambda'); helpers=a_[i:j]; a_=a_[:i]+a_[j:]
 lp=r(lp,"    limb(f,'',","    setk(f,'bow_riser',HG.T); limb(f,'',")
 i=lp.index("    cl=[('head'"); lp=lp[:i]
-lp=r(lp,"                for bid,off,r in colls:","                for bid,tb,mg in TBL:\n                    X,R=world(f,bid,c)\n                    for i_ in range(2*n):\n                        i=i_//2; m_=P[i] if i_%2 else (P[i]+(P[i-1] if i else O))/2; q=R.T@(m_-X)\n                        if tb[0,0]<q[1]<tb[-1,0]:\n                            k_r=[np.interp(q[1],tb[:,0],tb[:,z_]) for z_ in range(1,5)]; ex,ez=(q[0]-k_r[0])/(k_r[2]+mg[name]),(q[2]-k_r[1])/(k_r[3]+mg[name]); e_=math.hypot(ex,ez)\n                            if e_<1: q=A([k_r[0]+(q[0]-k_r[0])/e_,q[1],k_r[1]+(q[2]-k_r[1])/e_]); P[i]=P[i]+(X+R@q-m_)*(1 if i_%2 else 1.6)\n                if name=='braid':\n                    T_,tv_,tn_=CLOTH[0]; Q_=A([(P[i]+(P[i-1] if i else O))/2 if not h_ else P[i] for i in range(n) for h_ in (0,1)]); _,k_i=T_.query(Q_)\n                    for i_ in range(2*n):\n                        s_=float((Q_[i_]-tv_[k_i[i_]])@tn_[k_i[i_]])\n                        if s_<.034: P[i_//2]=P[i_//2]+tn_[k_i[i_]]*(.034-s_)*(1 if i_%2 else 1.2)\n                    X,R=world(f,'chest',c)\n                    for i in range(n):\n                        q=R.T@(P[i]-X)\n                        if q[0]>.0: P[i]=P[i]-R[:,0]*q[0]*.25\n                for bid,off,r in colls:")
+lp=r(lp,"                for bid,off,r in colls:","                for bid,tb,mg in TBL:\n                    X,R=world(f,bid,c)\n                    for i_ in range(2*n):\n                        i=i_//2; m_=P[i] if i_%2 else (P[i]+(P[i-1] if i else O))/2; q=R.T@(m_-X)\n                        if tb[0,0]<q[1]<tb[-1,0]:\n                            k_r=[np.interp(q[1],tb[:,0],tb[:,z_]) for z_ in range(1,5)]; ex,ez=(q[0]-k_r[0])/(k_r[2]+mg[name]),(q[2]-k_r[1])/(k_r[3]+mg[name]); e_=math.hypot(ex,ez)\n                            if e_<1: q=A([k_r[0]+(q[0]-k_r[0])/e_,q[1],k_r[1]+(q[2]-k_r[1])/e_]); P[i]=P[i]+(X+R@q-m_)*(1 if i_%2 else 1.6)\n                if name=='braid':\n                    T_,tv_,tn_=CLOTH[0]; Q_=A([(P[i]+(P[i-1] if i else O))/2 if not h_ else P[i] for i in range(n) for h_ in (0,1)]); d_i,k_i=T_.query(Q_)\n                    for i_ in range(2*n):\n                        s_=float((Q_[i_]-tv_[k_i[i_]])@tn_[k_i[i_]])\n                        if s_<.034 and d_i[i_]<.075: P[i_//2]=P[i_//2]+tn_[k_i[i_]]*min(.034-s_,.02)*(1 if i_%2 else 1.2)\n                    X,R=world(f,'chest',c)\n                    for i in range(n):\n                        q=R.T@(P[i]-X)\n                        P[i]=P[i]-R[:,0]*(max(0,q[0]-.03)+min(0,q[0]+.075))*.25-R[:,2]*max(0,q[2]+.075)*.25\n                for bid,off,r in colls:")
 W='''# the strap lies on the finished tunic all the way round
 _tb=next(o for o in objs if o['name']=='Tunic Body'); _tp_=A(_tb['bakedMesh']['pos']).reshape(-1,3); _tp_=_tp_[abs(_tp_[:,0])<.19]; _R=[]
 for i in range(61):
@@ -47,14 +48,21 @@ _st['bakedMesh']=dict(pos=[round(float(x),5) for x in A(_n[0]).ravel()],uv=[roun
 from scipy.spatial import cKDTree as _KT
 _q=_KT(A(_tb['bakedMesh']['pos']).reshape(-1,3)).query(A(_n[0]))[1]; _st['bone']=_tb['bone']; _st['skin']=dict(bones=_tb['skin']['bones'],j=[int(x) for x in A(_tb['skin']['j']).reshape(-1,4)[_q].ravel()],w=[float(x) for x in A(_tb['skin']['w']).reshape(-1,4)[_q].ravel()])
 def madeOf(n):
-    for k,m in (('Flame','energy'),('Chip','wood'),('Hand ','flesh'),('Arm ','flesh'),('Neck','flesh'),('Head and Face','flesh'),('Eye','flesh'),('Lash','hair'),('Brow','hair'),('Ear','flesh'),('nail','bone'),('Hair Band','wool'),('Braid Tie','wool'),('Hair','hair'),('Lock','hair'),('Strand','hair'),('Braid','hair'),('Bodkin','steel'),('Vane','hair'),('Nock','bone'),('Shaft','leather' if 'Boot' in n else 'wood'),('Buckle','bronze'),('Trim','wool'),('Tunic','wool'),('Scarf','wool'),('Thigh','wool'),('Binding','bronze'),('Band','leather'),('Bow','wood'),('Limb','wood'),('Tip','bone'),('String','wool'),('Serving','wool'),('Boot','leather'),('Belt','leather'),('Strap','leather'),('Bracer','leather'),('Quiver','leather'),('Hanger','leather'),('Pitch','leather'),('Stone','stone'),('Rock','stone'),('Trunk','wood'),('Bark','wood'),('Root','wood'),('Branch','wood'),('Heartwood','wood')):
+    for k,m in (('Flame','energy'),('Sleeve','wool'),('Chip','wood'),('Hand ','flesh'),('Arm ','flesh'),('Neck','flesh'),('Head and Face','flesh'),('Eye','flesh'),('Lash','hair'),('Brow','hair'),('Ear','flesh'),('nail','bone'),('Hair Band','wool'),('Braid Tie','wool'),('Hair','hair'),('Lock','hair'),('Strand','hair'),('Braid','hair'),('Bodkin','steel'),('Vane','hair'),('Nock','bone'),('Shaft','leather' if 'Boot' in n else 'wood'),('Buckle','bronze'),('Trim','wool'),('Tunic','wool'),('Scarf','wool'),('Thigh','wool'),('Binding','bronze'),('Band','leather'),('Bow','wood'),('Limb','wood'),('Tip','bone'),('String','wool'),('Serving','wool'),('Boot','leather'),('Belt','leather'),('Strap','leather'),('Bracer','leather'),('Quiver','leather'),('Hanger','leather'),('Pitch','leather'),('Stone','stone'),('Rock','stone'),('Trunk','wood'),('Bark','wood'),('Root','wood'),('Branch','wood'),('Heartwood','wood')):
         if k in n: return m
 for o in objs:   # faces squashed to a line draw nothing and break tangents on export
     _M=o['bakedMesh']; _p=A(_M['pos'],float).reshape(-1,3); _t=A(_M['idx'],int).reshape(-1,3); _k=np.linalg.norm(np.cross(_p[_t[:,1]]-_p[_t[:,0]],_p[_t[:,2]]-_p[_t[:,0]]),axis=1)>2e-12
     if not _k.all(): _M['idx']=[int(x) for x in _t[_k].ravel()]
 for o in objs:
     m=madeOf(o['name']); o['name'].startswith('Chip') and o.update(free=True)
-    if m: o['material']=m
+    if re.search('Lace|Quiver Band',o['name']): m='bronze'
+    elif o['name']=='Bow Grip': m='leather'
+    elif re.search('Trunk|Bark|Branch',o['name']): m='bark'
+    elif o['name']=='Braid Root Wrap': m='wool'
+    if m: o['material']=m; o['texSlot']=-1; o['metallic']=1. if m in ('bronze','steel') else 0.
+    if m=='flesh' and not o['name'].startswith('Eyeball'): o['roughness']=.6
+    if o['name'].startswith('Eyeball'): o['relief']=0.
+    if 'nail' in o['name']: o['relief']=.15
     else: print('no material:',o['name'])
     M=o['bakedMesh']; p_=A(M['pos']).reshape(-1,3); t_=A(M['idx'],int).reshape(-1,3)
     if o['name'].startswith('Hand '):   # two points of the grown skin that landed on each other are moved apart
@@ -111,4 +119,4 @@ B=B[:i]+'''    LG=interp_rows([(.0,.078,.080,0),(-.10,.083,.086,0),(-.22,.071,.0
     skin(add('Thigh '+s,'thigh_'+s,*loft([((0,y,z),(w,0,0),(0,0,d_)) for y,w,d_,z in LG],24),CLO,.92),['thigh_'+s,'shin_'+s],lambda v:blend([(.345,0),(.475,1)],-v[1]))
 '''+B[j:]
 i=A_.index('# head ---'); A_=A_[:i]
-open('build_archer_v3.py','w').write(top+open('leglimb.py').read()+open('hands.py').read()+lp+helpers+A_+a_+open('flesh.py').read()+open('face.py').read()+open('hair.py').read()+'\nglobals().update({k:v for k,v in _G0.items() if k!="_G0"})\n'+open('tunic.py').read()+'for s,g in (("L",1),("R",-1)):\n'+B+W)
+open('build_archer_v3.py','w').write(top+open('leglimb.py').read()+open('hands.py').read()+lp+helpers+A_+a_+open('flesh.py').read()+open('face.py').read()+open('hair.py').read()+open('strands.py').read()+'\nglobals().update({k:v for k,v in _G0.items() if k!="_G0"})\n'+open('tunic.py').read()+'for s,g in (("L",1),("R",-1)):\n'+B+W)

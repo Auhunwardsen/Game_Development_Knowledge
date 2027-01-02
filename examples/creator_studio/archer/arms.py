@@ -48,8 +48,11 @@ for s,g in (('L',1),('R',-1)):
     def wf(v,g=g):   # bellies of biceps, triceps and forearm ride on their own bones, so they swell as they shorten
         x=v[0]*g; q=blend(ST,x); z=v[2]; gs=lambda x0,w_:math.exp(-((x-x0)/w_)**2); m=[(10,.95*gs(.17,.055)*max(0,min(1,(z+.004)/.03))),(11,.9*gs(.13,.06)*max(0,min(1,(-z-.002)/.03))),(12,.9*gs(.375,.045)*max(0,min(1,z/.025)))]; m=max(m,key=lambda t:t[1])
         return [(i_,w_*(1-m[1])) for i_,w_ in q]+[m]
-    skin(add('Arm '+s,'arm_'+s,*cyl(rng_(.105,.255,15)+rng_(.265,.345,13)+rng_(.36,.515,12),g,0,32,relief),SK,.8),AB,wf)
+    skin(add('Arm '+s,'arm_'+s,*cyl(rng_(.050 if LOOK['sleeve']=='none' else .105,.255,15)+rng_(.265,.345,13)+rng_(.36,.515,12),g,0,32,relief),SK,.8),AB,wf)
     band=lambda xs,of,c,nm,**k:skin(add(nm,'arm_'+s,*cyl(xs,g,of,28,None,capB=False),c,**k),AB,wf)
-    band([.139,.141,.153,.155],lambda x:.0165 if .140<x<.154 else .0090,BRZ,'Sleeve Trim '+s,rough=.6,metal=.35)
+    _q={'none':(.050,.0),'short':(.139,.0),'long':(.372,.0)}[LOOK['sleeve']]
+    if LOOK['sleeve']=='long':   # gathers wider above the elbow, closes into the bracer
+        _f=max(0,LOOK['fit']); skin(add('Sleeve '+s,'arm_'+s,*cyl(rng_(.094,.255,20)+rng_(.262,.348,16)+rng_(.356,.386,5),g,lambda x:.0150+_f*.7*sm((x-.11)/.10)*(1-sm((x-.33)/.05))+(.004+.5*_f)*math.exp(-((x-.335)/.022)**2)-.0115*sm((x-.345)/.036)+(.0012+.06*_f)*math.sin(x*150)*sm((x-.14)/.05)*(1-sm((x-.35)/.03)),40,None,(3,2),capA=False,capB=False),TUN,.9,slot=1),AB,wf)
+    elif LOOK['sleeve']=='short': band([.139,.141,.153,.155],lambda x:(.0165 if .140<x<.154 else .0090)+max(0,LOOK['fit'])*.5,BRZ,'Sleeve Trim '+s,rough=.6,metal=.35)
     skin(add('Bracer '+s,'arm_'+s,*cyl([.372,.3735,.376]+rng_(.39,.515,10)+[.528,.5305,.532],g,lambda x:(.0005 if x==.372 else .0030 if x==.532 else .0052 if .375<x<.529 else .0035)+.0045*max(0,min(1,(x-.47)/.05)),28,None,(2,1),capB=False),LEA,.72,slot=2),AB,wf)
     for x in (.395,.447,.499): band([x-.005,x-.004,x+.004,x+.005],lambda v,x=x:(.0072 if abs(v-x)<.0045 else .0045)+.0045*max(0,min(1,(v-.47)/.05)),BRZ,f'Bracer Lace {s} {x}',rough=.5,metal=.5)

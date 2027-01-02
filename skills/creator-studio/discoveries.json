@@ -109,6 +109,36 @@
    "cards": {
     "index": "4b388acff9519e414a17f735e38f546d984e57ce1ca6c681fa5e7dfa1965baa3"
    }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "The bright circle check goes through the most different poses after every change, not only at the end",
+   "fault": "Clipping clothes and a braid standing on end were missed by a front view and by a measured check",
+   "seen_on": [],
+   "user_words": "we need to make sure we have a 360 degree check too on models, and animations and always be checking this during production",
+   "cards": {
+    "index": "09ba5ba5ca4fe59faa9fc0d86592aeff5c413d256fcece58447a3cc78d47a21b"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "Choose the kind, fit, length and sleeves of clothes first; gather loose cloth where something holds it, and keep belt and skirt on one bone",
+   "fault": "A shirt hung under the arm like an air bubble and the belt cut through the skirt",
+   "seen_on": [],
+   "user_words": "Based on the type of clothing, style etc sometimes it needs to fit the model or be longer, shorter, have variation based on the kinds that are chosen",
+   "cards": {
+    "loose-parts": "bd8eb26cba6a0e584fb96ecb09ae903fc31f3068bb2be2ad62c0891c75f61754"
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "discovery": "The bright circle check goes through the most different poses after every change, not only at the end",
+   "fault": "Clipping clothes and a braid standing on end were missed by a front view and by a measured check",
+   "seen_on": [],
+   "user_words": "we need to make sure we have a 360 degree check too on models, and animations and always be checking this during production",
+   "cards": {
+    "index": "09ba5ba5ca4fe59faa9fc0d86592aeff5c413d256fcece58447a3cc78d47a21b"
+   }
   }
  ]
 }

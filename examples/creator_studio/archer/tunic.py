@@ -8,13 +8,17 @@ def tunX(a):
     return X
 _TR=A([(-.222,.108,.083,0),(-.215,.112,.086,0),(-.13,.112,.088,.002),(-.04,.128,.098,.006),(.03,.138,.108,.012),(.09,.132,.096,.005),(.135,.100,.076,-.004),(.165,.066,.060,-.007),(.178,.056,.052,-.008)]); _tr=PchipInterpolator(_TR[:,0],_TR[:,1:])
 TUNA=60.; TX=tunX(TUNA)
+FIT=LOOK['fit']; SLX=dict(none=.062,short=.1505,long=.118)[LOOK['sleeve']]; SLW=dict(none=-.002,short=0.,long=-.001)[LOOK['sleeve']]+max(0,FIT)*(LOOK['sleeve']=='short')*.5
 def tunF(p):
     y=np.clip(p[:,1],_TR[0,0],_TR[-1,0]); rx,rz,cz=_tr(y).T; e=np.sqrt((p[:,0]/rx)**2+((p[:,2]-cz)/rz)**2); d=(e-1)*np.minimum(rx,rz); d=np.maximum(d,np.maximum(p[:,1]-.172,-.215-p[:,1]))
     for s,g in (('L',1),('R',-1)):
-        J_,R=TX[TB.index('upper_'+s)]; q=(p-J_)@R*A([g,1,1]); x=q[:,0]; r_=np.interp(x,[-.05,0,.04,.09,.15],[.0475,.0475,.0500,.0510,.0530]); b=np.sqrt(q[:,1]**2+q[:,2]**2+np.minimum(0,x)**2)-r_; b=np.maximum(b,x-.1505)
-        tz_=cone(p,[g*.030,.152,-.014],[g*.135,.116,-.010],.031,.040); la=cone(p,[g*.085,-.09,-.018],[g*.150,.070,-.014],.030,.036); pe=cone(p,[g*.045,.045,.045],[g*.140,.092,.014],.050,.036)
-        k=smin(smin(tz_,la,.03),pe,.03); d=smin(d,k,.035); d=smin(d,np.where(x>.149,np.maximum(b,0)+b*0+np.maximum(0,x-.1505),b),.030)
-    f=.0016*np.sin(p[:,1]*95+4*np.sin(p[:,0]*14))*SM((-.02-p[:,1])/.06)*SM((p[:,1]+.2)/.03); return d-f
+        J_,R=TX[TB.index('upper_'+s)]; q=(p-J_)@R*A([g,1,1]); x=q[:,0]; r_=np.interp(x,[-.05,0,.04,.09,.15],[.0475,.0475,.0500,.0510,.0530])+SLW*SM((x+.02)/.12); b=np.sqrt(q[:,1]**2+q[:,2]**2+np.minimum(0,x)**2)-r_; b=np.maximum(b,x-SLX)
+        tz_=cone(p,[g*.030,.152,-.014],[g*.135,.116,-.010],.031,.040); la=cone(p,[g*.076,-.10,-.018],[g*.104,.080,-.014],.028,.030); pe=cone(p,[g*.045,.045,.045],[g*.124,.092,.014],.050,.034)
+        k=smin(smin(tz_,la,.025),pe,.025); d=smin(d,k,.030); d=smin(d,np.where(x>SLX-.0015,np.maximum(b,0)+b*0+np.maximum(0,x-SLX),b),.022)
+    for g in (1,-1):   # cloth pulls in straight folds from the armpit over chest and back
+        u_,v_=p[:,0]*g-.118,p[:,1]-.052; w_=np.hypot(u_,v_); d=d-(.0021+.10*max(0,FIT))*np.sin(13*np.arctan2(v_,-u_)+1.1*np.sign(p[:,2]))*np.exp(-((w_-.062)/.034)**2)*SM((.02-u_)/.03)
+    d=d-FIT*SM((.03-p[:,1])/.09)*SM((.235-abs(p[:,0]))/.03)*(SM((p[:,1]+.145)/.05) if FIT>0 else 1)
+    f=(.0016+.12*max(0,FIT))*np.sin(p[:,1]*95+4*np.sin(p[:,0]*14))*SM((-.02-p[:,1])/.06)*SM((p[:,1]+.2)/.03); return d-f
 TP,TT=grow(tunF,(-.33,-.222,-.16),(.33,.185,.17),.0058); print('tunic',len(TT),'tris')
 def tunW(p):
     W_=np.zeros((len(p),len(TB))); ix=TB.index; y=p[:,1]; rest_=np.ones(len(p))

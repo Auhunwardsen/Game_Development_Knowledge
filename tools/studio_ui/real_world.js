@@ -13,6 +13,7 @@ const GDKRealWorld = (() => {
     wool:    { label: 'Wool, cloth', density: 300, ring: 0.03, tone: 50, air: 0.6, bounce: 0, metallic: 0, roughness: 0.95 },
     leather: { label: 'Leather', density: 860, ring: 0.04, tone: 90, air: 0.45, bounce: 0.1, metallic: 0, roughness: 0.7 },
     wood:    { label: 'Wood', density: 720, ring: 0.08, tone: 260, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.7 },
+    bark:    { label: 'Bark', density: 500, ring: 0.05, tone: 180, air: 0.3, bounce: 0.2, metallic: 0, roughness: 0.9 },
     stone:   { label: 'Stone', density: 2600, ring: 0.07, tone: 420, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.9 },
     clay:    { label: 'Clay, brick', density: 1900, ring: 0.06, tone: 300, air: 0.2, bounce: 0.2, metallic: 0, roughness: 0.9 },
     glass:   { label: 'Glass, crystal', density: 2500, ring: 0.5, tone: 900, air: 0.12, bounce: 0.5, metallic: 0, roughness: 0.08 },

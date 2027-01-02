@@ -8,7 +8,7 @@ def t(n,v,lo,hi,u):
     global bad; ok=lo<=v<=hi; bad+=not ok; print('PASS' if ok else 'FAIL',f'{n}: {v:.2f} {u} (range {lo} to {hi})')
 b0_,p0_,s0_=V['Hand L']; J_=A(s0_['j']).reshape(-1,4); W_=A(s0_['w']).reshape(-1,4); th_=(W_*A([x.startswith('thumb') for x in s0_['bones']])[J_]).sum(1); h=p0_[th_<.35]; tip=h[:,0].max(); sl=lambda x,w=.0015:h[(abs(h[:,0]-x)<w)&(h[:,1]<.0405)]
 L=tip*1000; br=np.ptp(h[(abs(h[:,0]-.071)<.003)][:,1])*1000; wr=np.ptp(sl(-.012)[:,1])*1000
-H=max(max((V[n_][1]+REST['head'])[:,1]) for n_ in V if n_.startswith('Hair Locks'))*1000
+H=max(max((V[n_][1]+REST['head'])[:,1]) for n_ in V if n_.startswith('Hair Combed'))*1000
 t('hand length / height',L/H,.098,.113,''); t('hand breadth / length',br/L,.42,.48,''); t('wrist breadth / hand breadth',wr/br,.62,.76,'')
 for k,lo,hi in (('index',.43,.50),('middle',.48,.55),('ring',.44,.51),('little',.34,.42)): t(f'{k} finger / hand length',(V[k+' finger L'][1][:,0].max())*1000/L,lo,hi,'')
 def bump(x,z,arm=.012):
@@ -26,6 +26,6 @@ c=lambda a,b:math.pi*(3*(a+b)-math.sqrt((3*a+b)*(a+3*b)))
 def girth(v,y,w=.006): q=v[abs(v[:,1]-y)<w]; return c(np.ptp(q[:,0])/2,np.ptp(q[:,2])/2)*1000
 n=V['Neck'][1]; t('neck girth / height',girth(n,.03,.012)/H,.17,.21,'')
 t('upper arm / height',abs(REST['forearm_L'][0]-REST['arm_L'][0])*1000/H,.17,.195,''); t('forearm / height',abs(REST['hand_L'][0]-REST['forearm_L'][0])*1000/H,.14,.16,'')
-t('shoulder joint breadth / height',2*REST['arm_L'][0]*1000/H,.19,.235,''); hd=V['Head and Face'][1]; t('body height in heads',H/((max(V[n_][1][:,1].max() for n_ in V if n_.startswith('Hair Locks'))-hd[:,1].min())*1000),6.9,7.9,'')
+t('shoulder joint breadth / height',2*REST['arm_L'][0]*1000/H,.19,.235,''); hd=V['Head and Face'][1]; t('body height in heads',H/((max(V[n_][1][:,1].max() for n_ in V if n_.startswith('Hair Combed'))-hd[:,1].min())*1000),6.9,7.9,'')
 if 'Shin L' not in V: lg=V['Thigh L'][1]; t('calf girth / height',max(girth(lg,y) for y in (-.5,-.53,-.56))/H,.19,.25,''); t('knee girth / calf girth',girth(lg,-.41)/max(girth(lg,y) for y in (-.5,-.53,-.56)),.85,1.08,'')
 print('failures',bad); sys.exit(bool(bad))

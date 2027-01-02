@@ -1405,7 +1405,8 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 
           <div class="vp-bar">
             <select id="shadeModeSelect" style="border:none;background:transparent;padding:3px 4px" title="Viewport Shading">
-              <option value="pbr">Lit PBR</option>
+              <option value="pbr">Real Surfaces</option>
+              <option value="simple">Simple Light</option>
               <option value="clay">Sculpt Clay</option>
               <option value="wire">Wireframe</option>
               <option value="hd2d">HD-2D Pixel</option>
@@ -1835,7 +1836,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <b style="font-size:12px">Turnaround check</b>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <select id="turnAngles" title="Pictures around the model"><option value="6">6 angles</option><option value="8" selected>8 angles</option><option value="12">12 angles</option></select>
-                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the start, the hit and a late frame.">
+                <input id="turnFrames" type="text" style="width:96px" placeholder="frames: auto" title="Frames to photograph, such as 0, 24, 31. Empty picks the hit and the poses that differ most.">
                 <input id="turnFocus" type="text" style="width:96px" placeholder="whole model" title="Close look at one bone, part or actor, such as hand_R">
                 <button id="btnTurnaround" class="primary" title="Gives every part its own bright color and takes pictures all the way around">Take pictures</button>
                 <button id="btnTurnSave" class="mint" disabled>Download .PNG</button>
@@ -1993,7 +1994,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <select id="matReal" style="width:100%;margin-bottom:6px" title="Sets weight, swing, impact sound and metal look together"></select>
               <div class="prop-row"><span>Solid</span><input type="range" id="matSolid" min="0.02" max="1" step="0.02" value="1" title="Lower it for hollow things such as a bell or armor"><span class="val" id="valMatSolid">100%</span></div>
               <div id="matMass" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
-              <div class="sec-hdr"><span>PBR Surface</span></div>
+              <div class="sec-hdr"><span>Surface</span></div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
                 <input type="color" id="matColorPicker" value="#9B8648">
                 <select id="matTexSlot" style="flex:1">
@@ -2007,6 +2008,17 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <div class="prop-row"><span>Roughness</span><input type="range" id="matRough" min="0.05" max="1" step="0.05" value="0.55"><span class="val" id="valMatRough">0.55</span></div>
               <div class="prop-row"><span>Metallic</span><input type="range" id="matMetal" min="0" max="1" step="0.05" value="0.25"><span class="val" id="valMatMetal">0.25</span></div>
               <div class="prop-row"><span>Emissive</span><input type="range" id="matEmissive" min="0" max="1.5" step="0.05" value="0"><span class="val" id="valMatEmissive">0.00</span></div>
+
+              <div class="prop-row"><span>Relief</span><input type="range" id="matRelief" min="0" max="2" step="0.05" value="1" title="How deep the grain, weave or pores look"><span class="val" id="valMatRelief">1.00</span></div>
+              <div class="prop-row"><span>Grain size</span><input type="range" id="matGrain" min="0.25" max="6" step="0.05" value="1" title="1 is real size"><span class="val" id="valMatGrain">1.00</span></div>
+              <div class="prop-row"><span>Light turn</span><input type="range" id="lightTurn" min="-180" max="180" step="5" value="0" title="Turns the key light, its shadows and the reflections around the scene"><span class="val" id="valLightTurn">0°</span></div>
+
+              <div class="sec-hdr"><span>Hair</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
+              <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
+              <div class="prop-row"><span>Amount</span><input type="range" id="hairAmount" min="0.3" max="2" step="0.1" value="1"><span class="val" id="valHairAmount">1.0</span></div>
+              <div class="prop-row"><span>Messy</span><input type="range" id="hairMessy" min="0" max="1" step="0.05" value="0.3"><span class="val" id="valHairMessy">0.30</span></div>
+              <div class="prop-row"><span>Covers</span><input type="range" id="hairCover" min="0.1" max="1" step="0.02" value="0.62" title="How far down from the top of the part it grows"><span class="val" id="valHairCover">62%</span></div>
 
               <div class="sec-hdr"><span>Project Style Palette</span></div>
               <div class="swatch-grid" id="styleSwatches"></div>
@@ -2134,7 +2146,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_zpffs7q6","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -3526,6 +3538,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     snap: false,
     camMode: 'persp',
     shadeMode: 'pbr',
+    lightTurn: 0,
     camYaw: -0.62,
     camPitch: 0.36,
     camDist: 3.55,
@@ -4114,6 +4127,429 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     return loc;
   }
 
+/* Real-world properties for Creator Studio: one material per part sets its mass, swing, sound and look,
+   and the checks say when those disagree. Also balance, falling, foot contact, loops and mesh health.
+   Density: engineeringtoolbox.com/density-solids-d_1265.html (wool, wood and flesh rounded from common tables).
+   Ring: metal and glass ring on, wood and rubber die quickly (Klatzky, Pai and Krotkov 2000).
+   Strength: golfers put 1.7 to 3.9 kW into a club at the peak (pmc.ncbi.nlm.nih.gov/articles/PMC3899668). */
+const GDKRealWorld = (() => {
+  'use strict';
+  // density kg/m3, ring = seconds to fade by 20 dB for a hand-sized piece, tone = base pitch of a 1 m piece, air = how fast a swing dies, bounce 0..1 (a starting value)
+  const MATERIALS = {
+    flesh:   { label: 'Flesh, fur', density: 1050, ring: 0.05, tone: 60, air: 0.5, bounce: 0.1, metallic: 0, roughness: 0.6 },
+    bone:    { label: 'Bone, horn', density: 1850, ring: 0.06, tone: 320, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.55 },
+    hair:    { label: 'Hair, feather', density: 300, ring: 0.03, tone: 50, air: 0.55, bounce: 0, metallic: 0, roughness: 0.7 },
+    wool:    { label: 'Wool, cloth', density: 300, ring: 0.03, tone: 50, air: 0.6, bounce: 0, metallic: 0, roughness: 0.95 },
+    leather: { label: 'Leather', density: 860, ring: 0.04, tone: 90, air: 0.45, bounce: 0.1, metallic: 0, roughness: 0.7 },
+    wood:    { label: 'Wood', density: 720, ring: 0.08, tone: 260, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.7 },
+    bark:    { label: 'Bark', density: 500, ring: 0.05, tone: 180, air: 0.3, bounce: 0.2, metallic: 0, roughness: 0.9 },
+    stone:   { label: 'Stone', density: 2600, ring: 0.07, tone: 420, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.9 },
+    clay:    { label: 'Clay, brick', density: 1900, ring: 0.06, tone: 300, air: 0.2, bounce: 0.2, metallic: 0, roughness: 0.9 },
+    glass:   { label: 'Glass, crystal', density: 2500, ring: 0.5, tone: 900, air: 0.12, bounce: 0.5, metallic: 0, roughness: 0.08 },
+    ice:     { label: 'Ice', density: 917, ring: 0.2, tone: 700, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.15 },
+    steel:   { label: 'Steel, iron', density: 7820, ring: 0.7, tone: 520, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.35 },
+    bronze:  { label: 'Bronze, brass', density: 8800, ring: 0.9, tone: 380, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.4 },
+    gold:    { label: 'Gold', density: 19290, ring: 0.3, tone: 300, air: 0.12, bounce: 0.2, metallic: 1, roughness: 0.25 },
+    energy:  { label: 'Fire, light, magic', density: 0, ring: 0, tone: 0, air: 0.5, bounce: 0, metallic: 0, roughness: 1 }
+  };
+  const of = p => MATERIALS[p.material] || null, RINGS = ['glass', 'ice', 'steel', 'bronze', 'gold'];
+  const len = Math.hypot, G = 9.81, pt = (m, p) => m ? [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]] : p;
+
+  /* Volume, centre and mass in the part's own space. An open mesh has no true volume, so its box is halved instead. */
+  function body(p) {
+    if (p.body) return p.body; let V = 0; const c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], q = p.pos;
+    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[i+k]); hi[k] = Math.max(hi[k], q[i+k]); }
+    const o = lo.map((v, k) => (v + hi[k]) / 2);
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, d] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])), v = (a[0]*(b[1]*d[2]-b[2]*d[1]) + a[1]*(b[2]*d[0]-b[0]*d[2]) + a[2]*(b[0]*d[1]-b[1]*d[0])) / 6; V += v; for (let k = 0; k < 3; k++) c[k] += v * (a[k]+b[k]+d[k]) / 4; }
+    const box = hi.reduce((m, v, k) => m * Math.max(v - lo[k], 1e-4), 1), good = Math.abs(V) > box * 0.02 && Math.abs(V) <= box * 1.001;
+    const vol = good ? Math.abs(V) : box / 2, mid = good ? c.map((v, k) => v / V + o[k]) : o, m = of(p);
+    return p.body = { volume: vol, mid, size: Math.max(...hi.map((v, k) => v - lo[k])), mass: vol * (m ? m.density : 1000) * (p.solid ?? 1) };
+  }
+
+  /* Convex hull of ground contact, and how far a point lies outside it. */
+  function outside(pts, x, z) { if (!pts.length) return Infinity; const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+    const half = l => { const h = []; for (const p of l) { while (h.length > 1 && turn(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }, h = s.length < 3 ? s : half(s).concat(half(s.reverse()));
+    let inn = h.length > 2, best = Infinity; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (turn(a, b, [x, z]) < 0) inn = false; const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))); best = Math.min(best, len(x - a[0] - t*dx, z - a[1] - t*dz)); }
+    return inn ? 0 : best; }
+
+  /* Centre of mass and ground contact of one actor on one frame. */
+  function stance(parts, world, unit) { let M = 0; const c = [0,0,0], feet = [];
+    for (const p of parts) { if (p.free || p.material === 'energy') continue; const b = body(p), w = p.skinned ? null : world[p.bone], v = p.skinned && p.worldPos ? p.worldPos(world) : p.pos, mid = p.skinned ? [0,1,2].map(k => { let s = 0; for (let i = k; i < v.length; i += 3) s += v[i]; return s / (v.length / 3); }) : pt(w, b.mid);
+      M += b.mass; for (let k = 0; k < 3; k++) c[k] += mid[k] * b.mass; if (mid[1] - b.size > unit * 0.03) continue;
+      const st = Math.max(1, Math.floor(v.length / 3 / 60)); for (let i = 0; i < v.length; i += 3 * st) { const q = pt(w, [v[i], v[i+1], v[i+2]]); if (q[1] < unit * 0.025) feet.push([q[0], q[2]]); } }
+    return { mass: M, com: c.map(v => v / (M || 1)), feet }; }
+
+  function health(p) { // welded by position, because a seam splits points that belong together
+    const at = new Map(), id = [], q = p.pos, e = new Map(); let lo = 1e9, hi = -1e9; for (const v of q) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const s = Math.max(hi - lo, 1e-6) * 2e-5;
+    for (let i = 0; i < q.length; i += 3) { const k = `${Math.round(q[i]/s)},${Math.round(q[i+1]/s)},${Math.round(q[i+2]/s)}`; if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
+    let flat = 0, V = 0; const o = [q[0], q[1], q[2]];
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [id[p.idx[i]], id[p.idx[i+1]], id[p.idx[i+2]]]; if (a === b || b === c || a === c) { flat++; continue; }
+      const [A, B, D] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])); V += A[0]*(B[1]*D[2]-B[2]*D[1]) + A[1]*(B[2]*D[0]-B[0]*D[2]) + A[2]*(B[0]*D[1]-B[1]*D[0]);
+      for (const [x, y] of [[a, b], [b, c], [c, a]]) { const k = x < y ? x + '_' + y : y + '_' + x, r = e.get(k) || [0, 0]; r[x < y ? 0 : 1]++; e.set(k, r); } }
+    let open = 0, mixed = 0, many = 0; for (const [a, b] of e.values()) { if (a + b === 1) open++; else if (a + b > 2) many++; else if (a !== b) mixed++; }
+    return { open, mixed, many, flat, inside: open < e.size * 0.1 && !mixed && V < 0 }; }
+
+  function stretch(p) { if (!p.uv || p.uv.length < p.pos.length / 3 * 2) return null; let all = 0, bad = 0, du = 0; const q = p.pos, t = p.uv;
+    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [p.idx[i], p.idx[i+1], p.idx[i+2]], E = [0,1,2].map(k => q[b*3+k] - q[a*3+k]), H = [0,1,2].map(k => q[c*3+k] - q[a*3+k]), u1 = t[b*2]-t[a*2], v1 = t[b*2+1]-t[a*2+1], u2 = t[c*2]-t[a*2], v2 = t[c*2+1]-t[a*2+1], r = u1*v2 - u2*v1;
+      const area = len(E[1]*H[2]-E[2]*H[1], E[2]*H[0]-E[0]*H[2], E[0]*H[1]-E[1]*H[0]) / 2; if (area < 1e-10) continue; all += area; du += Math.abs(r) / 2; if (Math.abs(r) < 1e-9) { bad += area; continue; }
+      const S = E.map((v, k) => (v*v2 - H[k]*v1) / r), T = E.map((v, k) => (H[k]*u1 - v*u2) / r), a2 = S.reduce((m, v) => m + v*v, 0), c2 = T.reduce((m, v) => m + v*v, 0), ab = S.reduce((m, v, k) => m + v*T[k], 0), d = Math.sqrt(Math.max(0, (a2-c2)**2 / 4 + ab*ab)), big = (a2+c2)/2 + d, small = Math.max((a2+c2)/2 - d, 1e-12); if (Math.sqrt(big / small) > 4) bad += area; }
+    return all ? { share: bad / all, density: Math.sqrt(du / all) } : null; }
+
+  function check(scene, worlds, add, unit) {
+    const F = worlds.length - 1, fps = scene.fps, e = scene.events || {}, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''), cm = v => (v * 100).toFixed(1) + ' cm', solid = scene.parts.filter(p => p.idx.length >= 3);
+
+    // Mesh health.
+    const H = solid.map(p => [p, health(p)]), bad = H.filter(([, h]) => h.inside || h.mixed || h.many), open = H.filter(([, h]) => h.open), flat = H.filter(([p, h]) => h.flat > p.idx.length / 3 * 0.25);
+    if (bad.length) add('WARN', 'mesh_faces', `${list(bad.map(x => x[0].name))}: some faces point inward or share a broken edge. They will look black or see-through in the engine. Recalculate the normals or rebuild the part.`, null, bad.map(x => x[0].id));
+    if (open.length) add('NOTE', 'mesh_open', `${list(open.map(x => x[0].name))}: the surface has open edges. Fine for cloth and cards, not for a solid.`, null, open.map(x => x[0].id));
+    if (flat.length) add('NOTE', 'mesh_flat', `${list(flat.map(x => x[0].name))}: over a quarter of the triangles have no area.`, null, flat.map(x => x[0].id));
+    const uv = solid.filter(p => p.texSlot >= 0).map(p => [p, stretch(p)]), pulled = uv.filter(([, s]) => s && s.share > 0.4); if (pulled.length) add('NOTE', 'uv_stretch', `${list(pulled.map(x => x[0].name))}: the texture is stretched over much of the surface. Look with UV checker.`, null, pulled.map(x => x[0].id));
+
+    // One material, one look.
+    if (solid.length && !solid.some(of)) add('NOTE', 'no_material', 'No part says what it is made of, so weight, falling and sound were not compared. Set Made of under Material in Scene Builder.', null);
+    const look = solid.filter(p => of(p) && p.material !== 'energy' && Math.abs((p.metallic ?? 0.2) - of(p).metallic) > 0.6);
+    if (look.length) add('WARN', 'look_mismatch', `${list(look.map(p => `${p.name} (${of(p).label})`))}: the metal setting does not fit the material.`, null, look.map(p => p.id));
+    if (F < 2) return;
+
+    // One material, one sound: how long the sound rings against what the part is made of.
+    const wrong = []; for (const c of scene.audioCues || []) { if (c.sound === 'material' || !scene.cueRing) continue; const own = solid.filter(p => p.bone === c.bone && of(p)).sort((a, b) => body(b).mass - body(a).mass)[0]; if (!own || own.material === 'energy') continue; const r = scene.cueRing(c), ring = RINGS.includes(own.material);
+      if (ring ? r < 0.06 : r > 0.4) wrong.push([c, own, ring]); }
+    if (wrong.length) add('WARN', 'sound_mismatch', `The sound at F${wrong[0][0].frame} ${wrong[0][2] ? 'dies at once, but' : 'rings on, but'} ${wrong[0][1].name} is ${of(wrong[0][1]).label.toLowerCase()}. Use "Material of the part" or a matching recording.`, wrong[0][0].frame);
+
+    // Strength: power needed to speed up a held weight, scaled from human golfers by body mass.
+    const top = Math.max(...Object.values(scene.rest()).map(m => m[13])), limit = 4000 * Math.max(0.05, top / 1.7) ** 3 * (e.strength || 1), heavy = {}, step = Math.max(1, Math.round(fps * 0.03)); for (const p of solid) if (of(p) && !p.free && !p.skinned && p.material !== 'flesh' && /weapon|hand|prop|held|bow|shield|offhand|watch/i.test(p.bone)) (heavy[p.bone] = heavy[p.bone] || []).push(p);
+    let worst = null; for (const [bone, ps] of Object.entries(heavy)) { const E = worlds.map((w, f) => ps.reduce((s, p) => { if (!f) return 0; const b = body(p), a = pt(w[bone], b.mid), q = pt(worlds[f-1][bone], b.mid); return s + 0.5 * b.mass * ((a[0]-q[0])**2 + (a[1]-q[1])**2 + (a[2]-q[2])**2) * fps * fps; }, 0)); for (let f = step; f <= F; f++) { const W = (E[f] - E[f-step]) / step * fps; if (!worst || W > worst.W) worst = { W, f, bone, kg: ps.reduce((s, p) => s + body(p).mass, 0) }; } }
+    if (worst && worst.W > limit) add('WARN', 'weightless', `The ${worst.kg.toFixed(1)} kg held by ${worst.bone} speeds up as if it weighed nothing at F${worst.f} (${(worst.W / 1000).toFixed(1)} kW; a strong body of this size gives about ${(limit / 1000).toFixed(1)}). Take longer to swing it, make it hollow, or raise Strength.`, worst.f);
+
+    // Falling: a part in free flight gains 9.81 m/s every second, whatever its size.
+    for (const p of solid) { if (!p.free || p.skinned || !of(p) || p.material === 'energy') continue; const y = worlds.map(w => pt(w[p.bone], body(p).mid)), k = Math.max(1, Math.round(fps * 0.05)), a = []; for (let f = k; f <= F - k; f++) { const v = len(y[f+k][0]-y[f-k][0], y[f+k][1]-y[f-k][1], y[f+k][2]-y[f-k][2]) / (2*k) * fps; if (v > 0.6 && y[f][1] > body(p).size) a.push([(y[f+k][1] - 2*y[f][1] + y[f-k][1]) / (k*k) * fps * fps, f]); }
+      if (a.length < fps * 0.1) continue; const m = a.map(x => x[0]).sort((x, z) => x - z)[Math.floor(a.length / 2)]; if (Math.abs(m + G) > 5) { add('WARN', 'wrong_fall', `${p.name} falls at ${(-m).toFixed(1)} m/s² from F${a[0][1]}; real gravity is 9.8. Check the scale and timing of the flight.`, a[0][1], [p.id]); break; } }
+
+    // Balance: the weight must stay over the feet. Ignores short moments, which are steps and leaps.
+    const fly = scene.bones.some(b => /wing/i.test(b.id)), tell = new Set();
+    for (const g of new Set(solid.map(p => p.group))) { const own = solid.filter(p => p.group === g), st = worlds.map(w => stance(own, w, unit)), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
+      for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
+        if (e.loop && e.inPlace && e.groundSpeed ** 2 > G * b[1]) continue; // above this speed (Froude number 1) no body can walk: it bounds from foot to foot and its momentum carries it
+        // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
+        const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { const from = f - run + 1, h = st[from].com[1];
+          // A fall on purpose: the body drops, and hands, knees or a back land under it in the time a fall takes. That is caught, not floating.
+          const land = Math.min(F, from + Math.ceil(Math.sqrt(2 * h / G) * 1.3 * fps)); let caught = 0; for (let n = f; n <= land && !caught; n++) if (st[n].com[1] < h * 0.9 && st[n].feet.length && outside(st[n].feet, st[n].com[0], st[n].com[2]) <= unit * 0.06) caught = n; if (caught) { run = 0; f = caught; continue; }
+          tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
+
+    // Feet that touch the ground may roll but not skate. On the spot, a standing foot must move back exactly as fast as
+    // the character will travel; without that speed the clip cannot be judged, so it is excused.
+    const go = (e.inPlace ? e.groundSpeed || 0 : 0) / fps; if (!e.inPlace || go) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
+      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]+go) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
+      slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. ${go ? `Each standing foot must move back at ${e.groundSpeed.toFixed(2)} m/s, the speed the character travels.` : 'Lift the foot, plant it, or mark the clip as On the spot.'}`, slip[0][2], slip.map(s => s[0].id)); }
+
+    // A loop needs the same pose and the same speed on both sides of the join. A limb that also snaps elsewhere, such as
+    // a paw leaving the ground, is no hitch.
+    const usual = id => { let m = 0; for (let f = 1; f < F; f++) { const a = scene.pose(f - 1)[id], b = scene.pose(f)[id], c = scene.pose(f + 1)[id]; for (const k of ['rx', 'ry', 'rz']) m = Math.max(m, Math.abs(near0(c[k] - b[k]) - near0(b[k] - a[k])) * fps); } return m; };
+    if (e.loop && scene.pose) { const a = scene.pose(0), b = scene.pose(F), c = scene.pose(1), d = scene.pose(F - 1), near = v => Math.abs(v - 360 * Math.round(v / 360)); let jump = [0, ''], kick = [0, '']; for (const x of scene.bones) for (const k of ['rx', 'ry', 'rz']) { const j = near((b[x.id][k] || 0) - (a[x.id][k] || 0)), s = Math.abs(near0(c[x.id][k] - a[x.id][k]) - near0(b[x.id][k] - d[x.id][k])) * fps; if (j > jump[0]) jump = [j, x.id]; if (s > kick[0]) kick = [s, x.id]; }
+      if (jump[0] > 2) add('WARN', 'loop_jump', `The loop jumps: ${jump[1]} ends ${jump[0].toFixed(0)}° away from where it starts.`, F); else if (kick[0] > 90 && kick[0] > usual(kick[1]) * 1.5) add('WARN', 'loop_jump', `The loop hitches: ${kick[1]} changes speed by ${kick[0].toFixed(0)}° per second at the join.`, F); }
+    const sparks = f => (scene.vfx || []).reduce((n, v) => n + (f >= (v.startFrame ?? 0) && f <= (v.endFrame ?? F) ? Math.max(6, Math.min(96, v.rate || 32)) : 0), 0); let many = [0, 0]; for (let f = 0; f <= F; f++) if (sparks(f) > many[0]) many = [sparks(f), f]; if (many[0] > 300) add('NOTE', 'effects_heavy', `About ${many[0]} sparks are alive at F${many[1]}. See-through layers are slow in any engine, so keep the ones that read.`, many[1]);
+  }
+  const near0 = v => { v = v || 0; return v - 360 * Math.round(v / 360); };
+
+  /* The voice of a hit on a 0.3 m piece, as [Hz, dB, ms to fade by 20 dB]: modes are tones, noise is bands about an octave and a half wide.
+     Flesh, wood, stone and steel are set from real hits measured band by band (CC0 clips on freesound.org: flesh 321810, 223965 to 223967, 399183;
+     wood 319226, 547414, 676730, 679772; stone 179360, 179365, 328926, 350750, 513694, 858891; steel 270588, 270589, 321889, 434339, 554012).
+     The others are starting values from modal tables. */
+  const VOICE = {
+    flesh:   { modes: [[97, 0, 75], [122, -3, 65], [192, -5, 50], [330, -11, 35]],
+      noise: [[500, -4, 28], [1000, -4, 24], [2000, -6, 26], [4000, -7, 22], [8000, -12, 18]] },
+    leather: { modes: [[120, 0, 55], [180, -5, 37]],
+      noise: [[652, -8, 16]] },
+    hair:    { modes: [[60, -1, 30]],
+      noise: [[367, -4, 35]] },
+    wool:    { modes: [[60, -1, 30]],
+      noise: [[265, -4, 35]] },
+    wood:    { modes: [[150, -8, 45], [230, 0, 45], [252, -4, 40], [361, -2, 38], [423, -3, 36], [654, 0, 30], [739, -4, 28], [1043, -5, 26], [1277, -9, 22], [1680, -10, 18]],
+      noise: [[110, -4, 25], [600, -6, 20], [1500, -2, 15], [3200, -12, 12], [6500, -20, 10]] },
+    bone:    { modes: [[750, 0, 45], [1929, -5, 17], [3483, -10, 10]],
+      noise: [[2324, -16, 4]] },
+    stone:   { modes: [[182, -7, 30], [310, -9, 26], [586, -4, 20], [720, -3, 20], [871, 0, 18], [1015, -2, 16], [1352, 0, 15], [1576, -2, 14], [1740, -4, 13], [2000, -3, 12], [2303, -6, 11], [2911, -9, 10]],
+      noise: [[250, -9, 22], [1100, -3, 14], [2100, 0, 12], [4000, 0, 12], [7500, -7, 11]] },
+    clay:    { modes: [[620, 0, 32], [911, -4, 22], [1308, -7, 15], [1593, -9, 12]],
+      noise: [[1715, -8, 22]] },
+    glass:   { modes: [[1500, 0, 500], [3480, -4, 216], [6375, -7, 118], [9945, -10, 75], [14070, -14, 53]],
+      noise: [[6928, -22, 4]] },
+    ice:     { modes: [[1100, 0, 200], [2552, -4, 86], [4675, -8, 47], [7293, -11, 30]],
+      noise: [[4743, -10, 12]] },
+    steel:   { modes: [[240, -10, 25], [620, -14, 60], [1961, -6, 520], [2588, -9, 260], [2962, -3, 220], [3312, 0, 190], [3330, -4, 600], [3871, -4, 160], [4590, -2, 260], [5163, -8, 130], [5965, -5, 110], [6867, -9, 100], [8480, -14, 80]],
+      noise: [[200, -8, 20], [900, -6, 25], [3500, -4, 10], [8000, -6, 12]] },
+    bronze:  { modes: [[430, 0, 900], [771, -4, 502], [1084, -7, 357], [1286, -9, 301], [1628, -10, 238], [1965, -12, 197], [2613, -13, 148]],
+      noise: [[3742, -26, 4]] },
+    gold:    { modes: [[380, 0, 300], [1047, -5, 109], [2061, -9, 55]],
+      noise: [[2000, -22, 4]] }
+  };
+
+  /* One hit on a part as samples. Bigger parts are lower and ring longer. Each take is a little different, as real repeats are. */
+  function hit(part, sr, gainDb = -3, take = 0) {
+    const v = VOICE[part.material] || VOICE.wood, big = Math.sqrt(Math.max(0.05, body(part).size) / 0.3), two = 2 * Math.PI, amp = d => 10 ** (d / 20), top = sr * 0.45;
+    let seed = 1337 + 7919 * Math.abs(Math.round(take)); const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1; for (let i = 0; i < 9; i++) rnd();
+    const modes = v.modes.map(([f, d, ms], i) => ({ f: Math.max(36, f / big * (1 + 0.008 * rnd())), a: amp(d + 1.5 * rnd()) * (i % 2 ? -1 : 1), t: ms * big / 2303 })).filter(q => q.f < top);
+    const bands = v.noise.map(([f, d, ms]) => ({ f: f / big, a: amp(d + rnd()), t: ms * Math.max(0.7, big) / 2303 })).filter(q => q.f < top);
+    const n = Math.ceil(Math.min(3, Math.max(0.09, 8 * Math.max(...modes.concat(bands).map(q => q.t)))) * sr), x = new Float32Array(n), rise = 0.0004 + 0.05 / Math.max(...modes.map(q => q.f)); let peak = 0;
+    for (const q of modes) for (let i = 0; i < n; i++) x[i] += q.a * Math.sin(two * q.f * i / sr) * Math.exp(-i / sr / q.t);
+    for (const q of bands) { const w = two * q.f / sr, al = Math.sin(w) / 1.8, c = Math.cos(w), g = new Float32Array(n); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, m = 0; // a band-pass filter over white noise
+      for (let i = 0; i < n; i++) { const u = rnd(), y = (al * (u - x2) + 2 * c * y1 - (1 - al) * y2) / (1 + al); x2 = x1; x1 = u; y2 = y1; y1 = y; g[i] = y; m += y * y; }
+      m = Math.sqrt(2 * m / n) || 1; for (let i = 0; i < n; i++) x[i] += q.a * g[i] / m * Math.exp(-i / sr / q.t); }
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= (t < rise ? 0.5 - 0.5 * Math.cos(Math.PI * t / rise) : 1) * Math.min(1, (n - 1 - i) / (0.008 * sr)); peak = Math.max(peak, Math.abs(x[i])); }
+    const k = 0.85 / (peak || 1) * Math.min(1, amp(gainDb + 3)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
+  }
+
+  return { MATERIALS, body, stance, outside, health, stretch, check, hit, of };
+})();
+if (typeof module !== 'undefined') module.exports = GDKRealWorld;
+/* Real surfaces for Creator Studio: tileable color, relief, roughness and metal maps for every "Made of" material, made in the browser at real size.
+   Nothing is downloaded. Base colors follow measured values (physicallybased.info, CC0); the part's own color becomes the average, so any color works.
+   Each maker returns c (linear color, 3 per pixel), h (height in mm), r (roughness) and m (metal). tile = width of one repeat in metres. */
+const GDKSurfaceMaps = (() => {
+  'use strict';
+  const N = 512, NN = N * N, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, st = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
+  const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const normal = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r());
+
+  // Inverse FFT of one line, in place.
+  const cosT = new Float64Array(N / 2), sinT = new Float64Array(N / 2), rev = new Uint16Array(N), BITS = Math.log2(N);
+  for (let i = 0; i < N / 2; i++) { cosT[i] = Math.cos(TAU * i / N); sinT[i] = Math.sin(TAU * i / N); }
+  for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < BITS; b++) r |= (i >> b & 1) << BITS - 1 - b; rev[i] = r; }
+  function line(re, im) { for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let s = 2; s <= N; s *= 2) { const h = s / 2, q = N / s; for (let i = 0; i < N; i += s) for (let k = 0; k < h; k++) { const c = cosT[k * q], d = sinT[k * q], a = i + k, b = a + h, x = re[b] * c - im[b] * d, y = re[b] * d + im[b] * c; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; } } }
+  /* Noise that repeats without a seam. lo and hi are waves per tile; ax and ay stretch it, so a small ay gives long streaks along v. Mean 0, spread 1. */
+  function noise(beta, lo, hi, ax, ay, seed) { const r = rng(seed * 7919 + 13), re = new Float64Array(NN), im = new Float64Array(NN), a = new Float64Array(N), b = new Float64Array(N), top = Math.min(hi, N / 2);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = r() * TAU, kx = (x < N / 2 ? x : x - N) / ax, ky = (y < N / 2 ? y : y - N) / ay, k = Math.hypot(kx, ky); if (k < lo || k > top) continue; const v = Math.pow(Math.max(k, 1), -(beta / 2 + 0.5)); re[y*N+x] = v * Math.cos(p); im[y*N+x] = v * Math.sin(p); }
+    for (let y = 0; y < N; y++) { const o = y * N; a.set(re.subarray(o, o + N)); b.set(im.subarray(o, o + N)); line(a, b); re.set(a, o); im.set(b, o); }
+    const out = new Float32Array(NN); for (let x = 0; x < N; x++) { for (let y = 0; y < N; y++) { a[y] = re[y*N+x]; b[y] = im[y*N+x]; } line(a, b); for (let y = 0; y < N; y++) out[y*N+x] = a[y]; }
+    let m = 0, q = 0; for (const v of out) m += v; m /= NN; for (const v of out) q += (v - m) ** 2; q = Math.sqrt(q / NN) || 1; for (let i = 0; i < NN; i++) out[i] = (out[i] - m) / q; return out; }
+  /* Distance to the nearest two cell centres, in cell widths, and the id of the nearest. */
+  function cells(n, seed, jx, jy) { const g = Math.round(Math.sqrt(n)), r = rng(seed * 104729 + 7), px = new Float32Array(g * g), py = new Float32Array(g * g), d1 = new Float32Array(NN), d2 = new Float32Array(NN), id = new Uint16Array(NN); for (let i = 0; i < g * g; i++) { px[i] = r() * 1.2 - 0.1; py[i] = r() * 1.2 - 0.1; }
+    for (let i = 0; i < NN; i++) { const u = ((i % N) / N + (jx ? jx[i] : 0)) * g, v = ((i / N | 0) / N + (jy ? jy[i] : 0)) * g, cu = Math.floor(u), cv = Math.floor(v); let a = 9, b = 9, w = 0;
+      for (let y = cv - 2; y <= cv + 2; y++) for (let x = cu - 2; x <= cu + 2; x++) { const k = ((y % g) + g) % g * g + ((x % g) + g) % g, e = (x + px[k] - u) ** 2 + (y + py[k] - v) ** 2; if (e < a) { b = a; a = e; w = k; } else if (e < b) b = e; }
+      d1[i] = Math.sqrt(a); d2[i] = Math.sqrt(b); id[i] = w; } return { d1, d2, id }; }
+  const scaled = (a, k) => a.map(v => v * k);
+  function blur(a, s) { const R = Math.ceil(s * 3), k = []; let sum = 0; for (let i = -R; i <= R; i++) { const v = Math.exp(-i * i / (2 * s * s)); k.push(v); sum += v; } let src = a; for (const [sx, sy] of [[1, 0], [0, 1]]) { const o = new Float32Array(NN); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0; for (let i = -R; i <= R; i++) v += src[(y + i * sy & N - 1) * N + (x + i * sx & N - 1)] * k[i + R]; o[y*N+x] = v / sum; } src = o; } return src; }
+  function scratches(n, seed, lo, hi) { const r = rng(seed * 15485863 + 3), o = new Float32Array(NN); for (let i = 0; i < n; i++) { const x0 = r() * N, y0 = r() * N, a = r() * Math.PI, l = (lo + (hi - lo) * r()) * N, c = r() * 0.5 - 0.25, v = 0.25 + 0.75 * r(); let x = x0, y = y0; for (let s = 0; s < l; s++) { const t = s / l; x += Math.cos(a + 2 * c * t); y += Math.sin(a + 2 * c * t); const fx = Math.floor(x), fy = Math.floor(y), u = x - fx, w = y - fy; for (const [dx, dy, k] of [[0,0,(1-u)*(1-w)],[1,0,u*(1-w)],[0,1,(1-u)*w],[1,1,u*w]]) { const j = (fy + dy & N - 1) * N + (fx + dx & N - 1); o[j] = Math.max(o[j], v * k); } } } return o; }
+
+  const put = (c, i, a, b, t) => { for (let k = 0; k < 3; k++) c[i*3+k] = a[k] + (b[k] - a[k]) * t; }, over = (c, i, b, t) => { for (let k = 0; k < 3; k++) c[i*3+k] += (b[k] - c[i*3+k]) * t; }, dim = (c, i, t) => { for (let k = 0; k < 3; k++) c[i*3+k] *= t; };
+  const fresh = () => ({ c: new Float32Array(NN * 3), h: new Float32Array(NN), r: new Float32Array(NN), m: new Float32Array(NN) });
+  const MAKE = {
+    plain() { const o = fresh(); o.c.fill(0.5); o.r.fill(1); return o; },
+    flesh() { const o = fresh(), wx = scaled(noise(2.3, 2, 30, 1, 1, 60), .006), wy = scaled(noise(2.3, 2, 30, 1, 1, 61), .006), a = cells(5476, 62, wx, wy), b = cells(1521, 63, scaled(wx, 2), scaled(wy, 2)), p = cells(2025, 64), lo = noise(2.5, 1, 9, 1, 1, 65), mo = noise(1.5, 8, 90, 1, 1, 66), hb = noise(1.4, 6, 60, 1, 1, 67);
+      for (let i = 0; i < NN; i++) { const n1 = 1 - st(0, .22, a.d2[i] - a.d1[i]), n2 = 1 - st(0, .12, b.d2[i] - b.d1[i]), po = 1 - st(.06, .20, p.d1[i]); put(o.c, i, [.640,.335,.215], [.735,.430,.300], clamp(.5 + .07*lo[i] + .12*mo[i])); over(o.c, i, [.66,.245,.170], clamp(.12 + .07*hb[i], 0, .45)); dim(o.c, i, 1 - .10*n1 - .07*n2 - .12*po); o.h[i] = -.030*n1 - .030*n2 - .055*po + .008*mo[i]; o.r[i] = clamp(.47 + .05*mo[i] + .10*n1 - .05*lo[i], .3, 1); } return o; },
+    leather() { const o = fresh(), wx = scaled(noise(2.5, 2, 24, 1, 1, 1), .006), wy = scaled(noise(2.5, 2, 24, 1, 1, 2), .006), a = cells(3600, 4, wx, wy), b = cells(500, 5, scaled(wx, 3), scaled(wy, 3)), q = rng(7), tone = Float32Array.from({ length: 3600 }, () => normal(q)), e = noise(1.6, 20, 200, 1, 1, 13), f = noise(2, 2, 12, 1, 1, 6), lo = noise(2.6, 1, 10, 1, 1, 8), fi = noise(1.2, 30, 256, 1, 1, 9), w = noise(2.2, 2, 40, 1, 1, 10), g2 = noise(1.5, 8, 200, 1, 1, 12), sc = scratches(90, 11, .03, .25);
+      for (let i = 0; i < NN; i++) { const g = st(-.05, .55, a.d2[i] - a.d1[i] + .05*e[i]) * (1 - .25*a.d1[i]), cr = (1 - st(0, .10, b.d2[i] - b.d1[i])) * st(-.3, 1.2, f[i]), wear = st(.5, 2.2, w[i] + .5*(g - .5)); put(o.c, i, [.085,.033,.014], [.185,.080,.034], clamp(.5 + .22*lo[i] + .10*tone[a.id[i]] + .10*g2[i])); dim(o.c, i, (.66 + .34*g) * (1 - .45*cr)); over(o.c, i, [.30,.155,.075], clamp(.38*wear*g + .35*sc[i])); o.h[i] = .075*g - .10*cr + .02*fi[i] + .05*lo[i] - .02*sc[i]; o.r[i] = clamp(.44 + .20*(1 - g) + .05*lo[i] + .10*wear + .12*cr, .2, 1); } return o; },
+    wool() { const o = fresh(), n = 44, wx = noise(2.2, 2, 40, 1, 1, 20), wy = noise(2.2, 2, 40, 1, 1, 21), A = noise(.5, 20, 256, 1, .16, 24), B = noise(.5, 20, 256, .16, 1, 25), lo = noise(2.3, 1, 14, 1, 1, 26), fl = noise(.3, 60, 256, 1, .5, 27), q = rng(22), ti = Array.from({ length: n }, () => normal(q)), tj = Array.from({ length: n }, () => normal(q)), wr = v => ((v % n) + n) % n;
+      for (let i = 0; i < NN; i++) { const x = wr(((i % N) / N + wx[i]*.0009) * n), y = wr(((i / N | 0) / N + wy[i]*.0009) * n), X = Math.floor(x), Y = Math.floor(y), fx = x - X - .5, fy = y - Y - .5, hw = Math.sqrt(clamp(1 - (fx/.56)**2)) * (.55 + .45*Math.cos(TAU*((y - X) % 4 - 3) / 4)), hf = Math.sqrt(clamp(1 - (fy/.56)**2)) * (.55 + .45*Math.cos(TAU*((x - Y) % 4 - 1) / 4)), up = hw > hf, fib = up ? Math.sin(TAU*(y*1.55 + fx*1.5) + A[i]*1.1)*.5 + A[i]*.5 : Math.sin(TAU*(x*1.55 + fy*1.5) + B[i]*1.1)*.5 + B[i]*.5, H = Math.max(hw, hf);
+        put(o.c, i, [.018,.060,.064], [.058,.150,.150], clamp(.5 + .16*(up ? ti[X % n] : tj[Y % n]) + .20*fib + .04*lo[i])); over(o.c, i, [.16,.24,.20], .5*st(2.3, 3.2, fl[i])); dim(o.c, i, .30 + .70*st(.15, .8, H)); o.h[i] = .34*H + .035*fib; o.r[i] = clamp(.82 + .10*(1 - H)); } return o; },
+    wood() { const o = fresh(), b1 = noise(2.6, 1, 6, 1, .18, 50), b2 = noise(2, 3, 40, 1, .10, 51), q = rng(52), tone = Array.from({ length: 13 }, () => normal(q)), fi = noise(.55, 20, 256, 1, .022, 53), po = noise(.5, 60, 256, 1, .045, 54), ra = noise(.9, 20, 200, .55, .10, 55), lo = noise(2.4, 1, 7, 1, 1, 56);
+      for (let i = 0; i < NN; i++) { const u = ((i % N) / N + b1[i]*.030 + b2[i]*.006) * 13, f = u - Math.floor(u), late = st(.25, .93, f) * (1 - st(.95, 1, f)), por = st(1.55, 2.3, po[i]) * (1 - .6*late); put(o.c, i, [.40,.205,.082], [.155,.060,.021], clamp(.72*late + .07*tone[((Math.floor(u) % 13) + 13) % 13] + .09*fi[i] + .07*lo[i])); dim(o.c, i, 1 - .62*por); over(o.c, i, [.50,.29,.13], .22*st(1.7, 2.6, ra[i])); o.h[i] = -.05*por + .012*late + .006*fi[i]; o.r[i] = clamp(.36 + .30*por + .05*fi[i] + .05*lo[i] - .05*late, .2, 1); } return o; },
+    bark() { const o = fresh(), wx = scaled(noise(2.4, 1, 20, 1, .5, 70), .022), wy = scaled(noise(2.4, 1, 20, 1, .5, 71), .05), a = noise(2.1, 2, 40, 1, .22, 72), b = noise(1.3, 12, 200, 1, .35, 73), lo = noise(2.5, 1, 8, 1, 1, 74), li = noise(2, 3, 50, 1, 1, 75);
+      for (let i = 0; i < NN; i++) { const u = ((i % N) / N + wx[i]) * 9, v = ((i / N | 0) / N + wy[i]) * 3, k = Math.floor(u), f = Math.abs(u - k - .5) * 2, s = ((k * 5) % 9) / 9, g = Math.abs(v + s * 3 - Math.floor(v + s * 3) - .5) * 2, ridge = (1 - st(.55, 1, f + .12*a[i])) * (1 - .6*st(.82, 1, g + .08*a[i])), H = clamp(ridge * (.85 + .12*a[i])); put(o.c, i, [.040,.026,.018], [.150,.108,.078], clamp(H*.85 + .10*b[i] + .06*lo[i])); over(o.c, i, [.16,.18,.10], .30*st(1.1, 2.4, li[i])*H); o.h[i] = 5.5*H + .45*b[i]; o.r[i] = clamp(.86 + .05*b[i], .6, 1); } return o; },
+    bone() { const o = fresh(), lo = noise(2.5, 1, 8, 1, .4, 80), fi = noise(.9, 12, 250, 1, .08, 81), po = noise(.5, 50, 256, 1, .3, 82);
+      for (let i = 0; i < NN; i++) { const p = st(2, 2.9, po[i]); put(o.c, i, [.58,.47,.33], [.80,.72,.58], clamp(.55 + .2*lo[i] + .12*fi[i])); dim(o.c, i, 1 - .5*p); o.h[i] = -.03*p + .004*fi[i]; o.r[i] = clamp(.42 + .06*fi[i] + .25*p, .2, 1); } return o; },
+    stone() { const o = fresh(), a = noise(2.1, 1, 256, 1, 1, 90), b = noise(.8, 30, 256, 1, 1, 91), wx = scaled(noise(2.2, 1, 40, 1, 1, 92), .03), wy = scaled(noise(2.2, 1, 40, 1, 1, 93), .03), c = cells(9, 94, wx, wy), m = noise(.6, 40, 256, 1, 1, 95), lo = noise(2.6, 1, 7, 1, 1, 96);
+      for (let i = 0; i < NN; i++) { const cr = (1 - st(0, .035, c.d2[i] - c.d1[i])) * st(-.4, .8, lo[i]), pit = st(1.7, 2.8, b[i]); put(o.c, i, [.13,.13,.125], [.34,.33,.315], clamp(.5 + .17*a[i] + .10*b[i])); over(o.c, i, [.05,.05,.055], .5*st(1.6, 2.6, m[i])); over(o.c, i, [.55,.54,.52], .45*st(1.8, 2.8, -m[i])); dim(o.c, i, 1 - .55*cr - .3*pit); o.h[i] = .55*a[i] + .07*b[i] - .9*cr - .25*pit; o.r[i] = clamp(.82 + .05*b[i] + .08*cr, .5, 1); } return o; },
+    clay() { const o = fresh(), a = noise(2.3, 1, 60, 1, .5, 100), b = noise(.7, 30, 256, 1, 1, 101), g = noise(.5, 50, 256, 1, 1, 102);
+      for (let i = 0; i < NN; i++) { const pit = st(1.9, 2.9, b[i]); put(o.c, i, [.33,.125,.065], [.52,.235,.130], clamp(.5 + .2*a[i] + .08*b[i])); over(o.c, i, [.62,.46,.34], .4*st(2.1, 3, g[i])); dim(o.c, i, 1 - .4*pit); o.h[i] = .16*a[i] + .03*b[i] - .18*pit; o.r[i] = clamp(.84 + .05*b[i], .5, 1); } return o; },
+    glass() { const o = fresh(), a = noise(2.6, 1, 10, 1, 1, 110), s = noise(2.2, 2, 60, 1, .5, 111); for (let i = 0; i < NN; i++) { put(o.c, i, [.52,.55,.56], [.62,.65,.66], clamp(.5 + .1*a[i])); o.h[i] = .01*a[i]; o.r[i] = clamp(.07 + .05*st(.8, 2.4, s[i]), .04, 1); } return o; },
+    ice() { const o = fresh(), wx = scaled(noise(2.2, 1, 40, 1, 1, 120), .04), c = cells(16, 121, wx, scaled(wx, -1)), a = noise(2.3, 1, 60, 1, 1, 122), b = noise(.6, 30, 256, 1, 1, 123);
+      for (let i = 0; i < NN; i++) { const cr = (1 - st(0, .05, c.d2[i] - c.d1[i])) * st(-.6, 1, a[i]), bu = st(2.2, 3, b[i]); put(o.c, i, [.42,.56,.64], [.66,.78,.84], clamp(.5 + .2*a[i])); over(o.c, i, [.90,.95,.97], .7*cr + .4*bu); o.h[i] = .12*a[i] - .05*cr; o.r[i] = clamp(.10 + .07*Math.abs(a[i]) + .3*cr + .2*bu, .05, 1); } return o; },
+    steel() { const o = fresh(), lo = noise(2.4, 1, 12, 1, 1, 40), sc = scratches(500, 42, .02, .3), fi = noise(.4, 60, 256, 1, .05, 43), d = cells(140, 44), ru = noise(1.7, 3, 120, 1, 1, 45), g = noise(.8, 40, 256, 1, 1, 46);
+      for (let i = 0; i < NN; i++) { const rust = .7*st(1.9, 3.4, ru[i] + .4*lo[i]); put(o.c, i, [.56,.555,.54], [.41,.405,.40], clamp(.5 + .25*lo[i])); over(o.c, i, [.17,.065,.025], .8*rust); o.h[i] = .10*st(0, .85, d.d1[i]) + .0012*fi[i] - .008*sc[i] + .015*rust*g[i]; o.r[i] = clamp(.33 + .05*lo[i] + .03*fi[i] + .06*sc[i] + .5*rust, .15, 1); o.m[i] = 1 - .9*rust; } return o; },
+    bronze() { const o = fresh(), lo = noise(2.4, 1, 12, 1, 1, 30), t = noise(2.5, 2, 60, 1, 1, 31), sc = scratches(600, 32, .02, .35), fi = noise(.4, 60, 256, 1, .06, 33), d = cells(36, 34), p = noise(.8, 40, 256, 1, 1, 36), k = noise(1.8, 2, 60, 1, 1, 37), dent = new Float32Array(NN); for (let i = 0; i < NN; i++) dent[i] = -.5*(1 - st(0, .55, d.d1[i])); const de = blur(dent, 3);
+      for (let i = 0; i < NN; i++) { const tar = .8*st(-.9, 2.6, t[i] + .4*lo[i]), pit = st(1.9, 2.8, p[i]) * tar; put(o.c, i, [.80,.62,.29], [.30,.185,.075], .72*tar); over(o.c, i, [.90,.74,.40], .45*sc[i]); over(o.c, i, [.10,.06,.03], .55*pit); o.h[i] = .018*de[i] + .0012*fi[i] - .010*sc[i] - .03*pit + .02*lo[i]; o.r[i] = clamp(.25 + .27*tar + .05*k[i] + .06*sc[i] + .02*fi[i] + .25*pit, .12, 1); o.m[i] = 1 - .45*pit; } return o; },
+    gold() { const o = fresh(), lo = noise(2.4, 1, 12, 1, 1, 130), sc = scratches(300, 131, .02, .25), d = cells(64, 132), k = noise(1.8, 2, 60, 1, 1, 133); for (let i = 0; i < NN; i++) { put(o.c, i, [.94,.70,.30], [1,.79,.40], clamp(.5 + .2*lo[i])); o.h[i] = .05*st(0, .9, d.d1[i]) - .006*sc[i] + .01*lo[i]; o.r[i] = clamp(.20 + .04*k[i] + .06*sc[i], .1, 1); o.m[i] = 1; } return o; }
+  };
+  /* How each material is laid on: tile width in metres, relief strength, mirror strength at a straight look (f0), cloth sheen. rough is the average the roughness slider is measured against. */
+  const LOOK = { plain: { tile: 1 }, flesh: { tile: .060, bump: .55, f0: .028, skin: 1 }, leather: { tile: .10, bump: 1.3 }, wool: { tile: .040, bump: 1, sheen: .28 }, wood: { tile: .09, bump: 1.5, grain: 1 }, bark: { tile: .32, bump: 1, grain: 1 }, bone: { tile: .05, bump: 1, grain: 1 }, stone: { tile: .30, bump: 1 }, clay: { tile: .18, bump: 1 }, glass: { tile: .25, bump: .6 }, ice: { tile: .30, bump: 1, f0: .02 }, steel: { tile: .08, bump: 1 }, bronze: { tile: .08, bump: 1 }, gold: { tile: .08, bump: 1 } };
+
+  const SR = new Uint8Array(4096); for (let i = 0; i < 4096; i++) { const v = i / 4095; SR[i] = Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055)); }
+  const toS = v => SR[v <= 0 ? 0 : v >= 1 ? 4095 : v * 4095 | 0], lin = v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), made = new Map(), b8 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  const kind = material => MAKE[material] ? material : 'plain';
+  /* The finished maps: color (sRGB), relief (tangent normal, +v along the rows), and occlusion, roughness, metal in one picture. */
+  function get(name) { name = kind(name); if (made.has(name)) return made.get(name); const o = MAKE[name](), px = LOOK[name].tile * 1000 / N, c = new Uint8Array(NN * 4), n = new Uint8Array(NN * 4), p = new Uint8Array(NN * 4), mean = [0, 0, 0], flat = name === 'plain', soft = flat ? o.h : blur(o.h, 7); let dev = 0, rough = 0; for (let i = 0; i < NN; i++) dev += (o.h[i] - soft[i]) ** 2; dev = Math.sqrt(dev / NN) || 1;
+    for (let i = 0; i < NN; i++) { const x = i % N, y = i / N | 0, gx = (o.h[y*N + (x + 1 & N - 1)] - o.h[y*N + (x - 1 & N - 1)]) / (2 * px), gy = (o.h[(y + 1 & N - 1)*N + x] - o.h[(y - 1 & N - 1)*N + x]) / (2 * px), z = 1 / Math.sqrt(1 + gx*gx + gy*gy), j = i * 4; for (let k = 0; k < 3; k++) { c[j+k] = toS(o.c[i*3+k]); mean[k] += lin(c[j+k] / 255) / NN; }
+      n[j] = b8((.5 - gx*z*.5) * 255 + .5); n[j+1] = b8((.5 - gy*z*.5) * 255 + .5); n[j+2] = b8((.5 + z*.5) * 255 + .5); p[j] = flat ? 255 : b8(clamp(1 + (o.h[i] - soft[i]) / (4 * dev), .35, 1) * 255); p[j+1] = b8(o.r[i] * 255 + .5); p[j+2] = b8(o.m[i] * 255 + .5); c[j+3] = n[j+3] = p[j+3] = 255; rough += o.r[i] / NN; }
+    const out = { name, size: N, tile: LOOK[name].tile, look: LOOK[name], color: c, normal: n, orm: p, mean, rough }; made.set(name, out); return out; }
+
+  /* Wisps of hair drawn strand by strand. Eight columns, from 170 strands to 5; a strand is about 70 micrometres on a 9 mm wisp. R = which strand, G = how deep it lies, A = cover. */
+  let wisps = null; const COUNT = [170, 125, 90, 62, 38, 18, 9, 5];
+  function strands() { if (wisps) return wisps; const W = 128, H = 1024, S = 4, r = rng(2), px = new Uint8Array(W * 8 * H * 4), SW = W * S, c0 = new Float32Array(SW), g0 = new Float32Array(SW), a0 = new Float32Array(SW), pick = (a, b) => a + (b - a) * r();
+    for (let c = 0; c < 8; c++) { const n = COUNT[c], list = []; for (let k = 0; k < n; k++) { const x0 = pick(.07, .93); list.push({ id: r(), x0, tuft: Math.round(x0 * 5) / 5 * .9 + .05, conv: pick(.1, .5), f: pick(3, 9), p: pick(0, 6), w: pick(.3, 1.6), e: c < 5 ? pick(.72, 1) : pick(.55, 1), s: r() < .75 ? pick(0, .07) : pick(0, .22), t: pick(1.7, 2.9) * (c < 6 ? 1 : .85), d: Math.pow((k + 1) / n, .8) }); }
+      for (let y = 0; y < H; y++) { const t = (y + .5) / H; c0.fill(0); g0.fill(0); a0.fill(0);
+        for (const q of list) { if (t < q.s || t > q.e) continue; const x = clamp(q.x0 + (q.tuft - q.x0) * q.conv * Math.pow(t, 1.5) + .012 * Math.sin(t * q.f + q.p) * q.w, .02, .98) * SW, w = q.t * Math.pow(clamp((q.e - t) / .18), .6) * clamp((t - q.s) / .03 + .4); for (let i = Math.max(0, Math.floor(x - w - 1)); i <= Math.min(SW - 1, x + w + 1); i++) { const d = Math.abs(i + .5 - x), v = clamp(w + .5 - d); if (!v) continue; const u = clamp(d / Math.max(w, .5)); c0[i] += (q.id - c0[i]) * (a0[i] ? v : 1); g0[i] += (q.d * (1 - .35*u*u) - g0[i]) * (a0[i] ? v : 1); a0[i] += (1 - a0[i]) * v; } }
+        let lastC = .5, lastG = .3; for (let x = 0; x < W; x++) { let A = 0, C = 0, G = 0; for (let k = 0; k < S; k++) { const i = x * S + k; A += a0[i]; C += c0[i] * a0[i]; G += g0[i] * a0[i]; } if (A > .02) { lastC = C / A; lastG = G / A; } const j = (y * W * 8 + c * W + x) * 4; px[j] = lastC * 255; px[j+1] = lastG * 255; px[j+2] = 128; px[j+3] = b8(A / S * 255); } } }
+    return wisps = { width: W * 8, height: H, pixels: px }; }
+
+  return { get, kind, LOOK, strands, has: n => made.has(kind(n)), lin, toS, rng, names: Object.keys(MAKE) };
+})();
+if (typeof module !== 'undefined') module.exports = GDKSurfaceMaps;
+/* Grows real hair on any part, and prepares real surfaces for a .glb file.
+   Hair is thin see-through strips that each carry a wisp of strands. uv: the column picks the wisp (8 across), v runs from root to tip,
+   and whole steps added to u say how deep the strip lies (u mod 4: 0 deep, 3 on top). Everything is in metres, in the resting pose. */
+const GDKStrands = (() => {
+  'use strict';
+  const unit = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; }, dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], add = (a, b, k) => [a[0]+b[0]*k, a[1]+b[1]*k, a[2]+b[2]*k];
+  const STYLES = { back: { label: 'Swept back', length: 0.25, amount: 1, messy: 0.3, cover: 0.62, face: true }, fall: { label: 'Falling', length: 0.30, amount: 1, messy: 0.35, cover: 0.55, face: true }, fur: { label: 'Short fur', length: 0.03, amount: 1, messy: 0.4, cover: 1, face: false } };
+
+  /* host: { pos, nrm, idx } in metres. Returns { pos, uv, idx, root } where root names the host point each strip grows from. */
+  function grow(host, opts = {}) {
+    const S = STYLES[opts.style] || STYLES.back, o = Object.assign({}, S, opts), r = (typeof GDKSurfaceMaps !== 'undefined' ? GDKSurfaceMaps : require('./surface_maps.js')).rng(o.seed || 7), P = host.pos, M = host.nrm, I = host.idx, fur = o.style === 'fur', pick = (a, b) => a + (b - a) * r(), bell = () => r() + r() + r() - 1.5;
+    const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let i = 0; i < P.length; i++) { lo[i%3] = Math.min(lo[i%3], P[i]); hi[i%3] = Math.max(hi[i%3], P[i]); } const mid = lo.map((v, k) => (v + hi[k]) / 2), tall = hi[1] - lo[1] || 1;
+    const sum = []; let area = 0; for (let i = 0; i < I.length; i += 3) { const a = I[i]*3, b = I[i+1]*3, c = I[i+2]*3, n = cross([P[b]-P[a], P[b+1]-P[a+1], P[b+2]-P[a+2]], [P[c]-P[a], P[c+1]-P[a+1], P[c+2]-P[a+2]]); area += Math.hypot(...n) / 2; sum.push(area); } if (!(area > 0)) return null;
+    const sample = () => { const t = r() * area; let a = 0, b = sum.length - 1; while (a < b) { const m = a + b >> 1; if (sum[m] < t) a = m + 1; else b = m; } let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; } const q = [0,1,2].map(k => I[a*3+k]), w = [1 - u - v, u, v], at = A => [0,1,2].map(k => q.reduce((s, id, j) => s + A[id*3+k] * w[j], 0)); return { p: at(P), n: unit(at(M)), host: q[w.indexOf(Math.max(...w))] }; };
+    // A cloud of points stands in for the surface: the nearest one gives the height above it and the way out.
+    const cloud = Array.from({ length: 7000 }, sample), cell = Math.max(Math.sqrt(area / 7000) * 2.2, 1e-4), grid = new Map(), key = (x, y, z) => x + ',' + y + ',' + z; for (const c of cloud) { const k = key(...c.p.map(v => Math.floor(v / cell))); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+    const near = p => { const g = p.map(v => Math.floor(v / cell)); let best = null, d = 1e9; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) for (const c of grid.get(key(g[0]+x, g[1]+y, g[2]+z)) || []) { const e = (c.p[0]-p[0])**2 + (c.p[1]-p[1])**2 + (c.p[2]-p[2])**2; if (e < d) { d = e; best = c; } } return best; };
+    const grows = c => { const h = (c.p[1] - lo[1]) / tall; if (h < 1 - o.cover) return false; return !(o.face && c.n[2] > 0.25 && h < 0.80); }, share = cloud.filter(grows).length / cloud.length; if (!share) return null;
+    const wide = fur ? Math.min(.0045, o.length * .25) : .0062, steps = fur ? 4 : Math.max(8, Math.min(20, Math.round(o.length / .018))), want = Math.round(Math.min(opts.most || 2600, area * share * o.amount * (fur ? 3.2 / (wide * 2 * o.length) : (o.style === 'fall' ? 13 : 8) / (wide * 2 * Math.min(o.length, .16))))), out = { pos: [], uv: [], idx: [], root: [] }, seeds = [];
+    // Of four places, take the one farthest from the roots so far, so no bald spots are left.
+    const root = () => { let best = null, far = -1; for (let k = 0; k < 4; k++) { let c = sample(), t = 0; while (!grows(c) && t++ < 60) c = sample(); if (t > 60) continue; let d = 1e9; for (let i = Math.max(0, seeds.length - 500); i < seeds.length; i++) { const q = seeds[i], e = (q[0]-c.p[0])**2 + (q[1]-c.p[1])**2 + (q[2]-c.p[2])**2; if (e < d) d = e; } if (d > far) { far = d; best = c; } } if (best) seeds.push(best.p); return best; };
+    for (let n = 0; n < want; n++) { const c = root(); if (!c) break;
+      const q = n / want, layer = Math.min(3, Math.floor(q * 4)), loose = q > .93, col = loose ? 5 + Math.floor(r() * 3) : fur ? 2 + Math.floor(r() * 3) : layer + Math.floor(r() * 2), long = o.length * pick(1 - .35 * o.messy, 1) * (loose ? pick(.6, 1) : 1), ds = long / (steps - 1), lift = fur ? 0 : .0012 + layer * .0022 * o.amount + (loose ? .003 : 0), line = [], out1 = [], f = pick(3, 8), ph = pick(0, 6.3), sway = bell() * o.messy;
+      let p = add(c.p, c.n, .0004), way = null, N = c.n; const lean = pick(.12, .40);
+      for (let s = 0; s < steps; s++) { line.push(p); out1.push(N); const k = s / (steps - 1); let go;
+        if (fur) go = unit(add(add([0, -.55, -.8], N, -dot([0, -.55, -.8], N)), N, lean * (1 - k * .5))); else { const side = Math.sign(c.p[0] - mid[0]) || 1, top = Math.max(0, N[1]); go = o.style === 'fall' ? [side * .75 * top, -1 + .3 * top, -.28 * top] : [0, -.30 - .5 * Math.max(0, -N[2]), -1 + .7 * Math.max(0, -N[2])]; }
+        const near1 = fur ? null : near(p), sd = near1 ? dot(add(p, near1.p, -1), near1.n) : 1; if (near1 && sd < .03) { N = unit(add(N.map(v => v * .5), near1.n, .5)); go = add(go, near1.n, -dot(go, near1.n) * (dot(go, near1.n) < 0 ? 1 : o.style === 'back' ? .8 : 0)); } else if (!fur) go = add(go, [0, -1, 0], .8);
+        const sideways = cross(N, unit(go)); go = unit(add(unit(go), sideways, (Math.sin(k * f + ph) * .22 + sway * .30) * o.messy + bell() * .05 * o.messy)); way = way ? unit(add(way.map(v => v * .55), go, .45)) : go; p = add(p, way, ds);
+        if (!fur) { const h = near(p); if (h) { const d = dot(add(p, h.p, -1), h.n), need = lift * Math.min(1, (k + .12) * 4); if (d < need) p = add(p, h.n, need - d); else if (o.style === 'back' && d < .02 && h.n[1] > -.35) p = add(p, h.n, (need - d) * .6); } } }
+      const b = out.pos.length / 3, x0 = Math.floor(r() * 3) * 4 + layer, half = wide * (loose ? .7 : 1) * pick(.8, 1.15); let S1 = null;
+      for (let s = 0; s < steps; s++) { const T = unit(add(line[Math.min(steps-1, s+1)], line[Math.max(0, s-1)], -1)); let S2 = unit(cross(T, out1[s])); if (S1 && dot(S1, S2) < 0) S2 = S2.map(v => -v); S1 = S2; const nn = cross(S2, T), k = s / (steps - 1), w = half * Math.min(1, .55 + k * 4) * (1 - .45 * Math.max(0, (k - .6) / .4)); for (let j = -1; j < 2; j++) { const v = add(add(line[s], S2, w * j), nn, -w * .28 * j * j); out.pos.push(...v); out.uv.push(x0 + (col + .5 + j * .485) / 8, k); out.root.push(c.host); } }
+      for (let s = 0; s < steps - 1; s++) for (let j = 0; j < 2; j++) { const a = b + s * 3 + j, e = a + 3; out.idx.push(a, a + 1, e, a + 1, e + 1, e); } }
+    return out; }
+
+  /* Splits a mesh where its box projection turns, and gives every point a real-size place on the material's tile, with the tangent that goes with it. */
+  function boxUv(pos, nrm, idx, tile, axis, own) { const at = new Map(), src = [], uv = [], tan = [], ix = new Uint32Array(idx.length), lay = (x, y, z) => axis === 2 ? [x, z, y] : axis === 1 ? [y, x, z] : [x, y, z];
+    for (let i = 0; i < idx.length; i += 3) { const n = [0, 0, 0]; for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) n[k] += nrm[idx[i+j]*3+k]; const a = lay(...n).map(Math.abs), k = a[0] >= a[1] && a[0] >= a[2] ? 0 : a[1] >= a[2] ? 1 : 2; for (let j = 0; j < 3; j++) { const v = idx[i+j], id = v * 3 + k; let w = at.get(id); if (w === undefined) { w = src.length; at.set(id, w); src.push(v); const p = lay(pos[v*3], pos[v*3+1], pos[v*3+2]); uv.push((k === 0 ? p[2] : p[0]) / tile, (k === 1 ? p[2] : p[1]) / tile); const N = unit([nrm[v*3], nrm[v*3+1], nrm[v*3+2]]), ax = k === 0 ? lay(0, 0, 1) : lay(1, 0, 0), up = k === 1 ? lay(0, 0, -1) : lay(0, -1, 0); let T = add(ax, N, -dot(ax, N)); if (Math.hypot(...T) < 1e-4) T = add(up, N, -dot(up, N)); T = unit(T); tan.push(...T, dot(cross(N, T), up) < 0 ? -1 : 1); } ix[i+j] = w; } }
+    const take = (a, n, T) => { const o = new T(src.length * n); for (let i = 0; i < src.length; i++) for (let k = 0; k < n; k++) o[i*n+k] = a[src[i]*n+k]; return o; };
+    return { count: src.length, idx: ix, uv: new Float32Array(uv), tan: new Float32Array(tan), take, own: own ? take(own, 2, Float32Array) : null }; }
+
+  return { STYLES, grow, boxUv };
+})();
+if (typeof module !== 'undefined') module.exports = GDKStrands;
+/* Draws real surfaces in the Creator Studio viewport (WebGL 1): maps laid on by real size from three sides, so any model works without unwrapping,
+   measured-style shine (GGX, Smith, Schlick), a photo studio in the reflections, soft shadows, skin that glows a little red at the shadow edge, woven cloth sheen, and hair strands.
+   Hair follows the three light paths of Marschner 2003 in the short form of Karis 2016 (off the strand, through it, back out of it). */
+const GDKSurfaceView = (() => {
+  'use strict';
+  const HEAD = `#extension GL_OES_standard_derivatives : enable
+precision highp float; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
+uniform vec3 uCam,uKey,uFill,uRim; uniform mat4 uShadowM; uniform sampler2D uShadow; uniform float uWide,uDeep,uAlpha,uGlow; uniform vec2 uTurn;
+const vec3 KEYC=vec3(1.55,1.42,1.26),FILLC=vec3(.30,.40,.54); const float PI=3.14159265;
+float unpackD(vec4 c){ return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.)); }
+float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+float inside2(vec2 p){ vec2 e=smoothstep(vec2(.5),vec2(.46),abs(p-.5)); return e.x*e.y; }
+// sizes in metres; uWide is the width the shadow picture covers, uDeep its depth
+float shadowAt(vec3 wp,vec3 N,float soft){ float px=uWide/2048.; vec3 p=(uShadowM*vec4(wp+N*(.0012+px*1.2),1.)).xyz*.5+.5; float a=rnd(gl_FragCoord.xy)*6.283,s=0.,r0=max(soft,px*1.4)/uWide,b=(.0015+px*.8)/uDeep; for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.),t=a+float(i)*2.39996; s+=step(p.z-b,unpackD(texture2D(uShadow,p.xy+vec2(cos(t),sin(t))*r*r0))); } return mix(1.,s/16.,inside2(p.xy)); }
+float thickness(vec3 wp){ vec3 p=(uShadowM*vec4(wp,1.)).xyz*.5+.5; float a=rnd(gl_FragCoord.xy)*6.283,s=0.,r0=max(.015,uWide/1400.)/uWide; for(int i=0;i<24;i++){ float r=sqrt((float(i)+.5)/24.),t=a+float(i)*2.39996; s+=max(0.,(p.z-unpackD(texture2D(uShadow,p.xy+vec2(cos(t),sin(t))*r*r0)))*uDeep-.001); } return s/24.*inside2(p.xy); }
+vec3 turn(vec3 d){ return vec3(d.x*uTurn.x-d.z*uTurn.y,d.y,d.x*uTurn.y+d.z*uTurn.x); }
+float box(vec3 d,vec3 c,vec3 u,vec2 hs,float blur){ float z=max(dot(d,c),.01); vec3 v=cross(c,u); vec2 p=vec2(dot(d,u),dot(d,v))/z,e=smoothstep(hs+blur,hs-blur,abs(p)); return e.x*e.y*step(.011,z); }
+vec3 room(vec3 w,float r){ vec3 d=turn(w); float b=.05+r*1.5,n=1./(1.+r*1.5); vec3 c=mix(vec3(.10,.085,.075),vec3(.16,.19,.25),smoothstep(-.35-r,.35+r,d.y));
+ c+=vec3(3.6,3.3,2.9)*box(d,normalize(vec3(-.62,.74,.48)),normalize(vec3(.61,0.,.79)),vec2(.42,.55),b)*n; c+=vec3(1.1,1.5,2.1)*box(d,normalize(vec3(.90,.25,-.15)),normalize(vec3(.16,0.,.98)),vec2(.18,1.),b)*n; c+=vec3(.55,.50,.46)*box(d,normalize(vec3(.35,.25,1.)),normalize(vec3(1.,0.,-.35)),vec2(.9,.35),b)*n; return c; }
+vec3 around(vec3 w){ vec3 n=turn(w); return mix(vec3(.15,.125,.11),vec3(.26,.30,.38),n.y*.5+.5)+vec3(.30,.27,.24)*max(0.,dot(n,normalize(vec3(-.5,.5,.7)))); }
+vec3 film(vec3 c){ c*=.92; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+vec3 toLin(vec3 c){ return c*(c*(c*.305306+.682171)+.012522878); }
+`;
+  const VERT = `attribute vec3 aPos,aNrm,aRest,aRestN,aT; attribute vec2 aUv; uniform mat4 uMVP,uModel; uniform vec3 uSize; uniform float uFlipN,uGrain; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
+vec3 lay(vec3 v){ return uGrain>1.5?v.xzy:(uGrain>.5?v.yxz:v); }
+void main(){ vec4 w=uModel*vec4(aPos,1.); mat3 M=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz); vP=w.xyz; vN=M*(aNrm/(uSize*uSize))*uFlipN; vT=M*aT; vR=lay(aRest*uSize); vRN=lay(aRestN/uSize); vUv=aUv; vFlip=uFlipN; gl_Position=uMVP*vec4(aPos,1.); }`;
+  const SURFACE = HEAD + `uniform sampler2D uC,uNm,uO,uPaint; uniform float uTile,uBump,uF0,uSheen,uSkin,uPainted,uRoughK,uMetalK,uEmit; uniform vec3 uTint,uMean;
+float D(float nh,float a){ float a2=a*a,d=nh*nh*(a2-1.)+1.; return a2/(PI*d*d); }
+float Vis(float nl,float nv,float a){ float a2=a*a; return .5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-5); }
+vec3 envF(vec3 f0,float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; vec2 ab=vec2(-1.04,1.04)*a+q.zw; return f0*ab.x+ab.y; }
+void side(vec2 u,float w,vec3 ax,vec3 ay,inout vec3 col,inout vec3 orm,inout vec3 g){ u/=uTile; col+=w*toLin(texture2D(uC,u).rgb); orm+=w*texture2D(uO,u).rgb; vec2 s=(texture2D(uNm,u).xy*2.-1.)*uBump*w; g+=ax*s.x+ay*s.y; }
+void main(){ vec4 pt=texture2D(uPaint,uPainted>2.5?fract(vUv*2.):vUv); if(uPainted>.5&&uPainted<2.5&&pt.a<.12) discard;
+ vec3 V=normalize(uCam-vP),G=normalize(vN); if(gl_FrontFacing!=(vFlip>0.)) G=-G; vec3 rn=normalize(vRN),w=pow(abs(rn),vec3(6.)); w/=w.x+w.y+w.z; vec3 col=vec3(0.),orm=vec3(0.),g=vec3(0.);
+ side(vR.zy,w.x,vec3(0.,0.,1.),vec3(0.,1.,0.),col,orm,g); side(vR.xz,w.y,vec3(1.,0.,0.),vec3(0.,0.,1.),col,orm,g); side(vR.xy,w.z,vec3(1.,0.,0.),vec3(0.,1.,0.),col,orm,g);
+ // relief found on the resting model is carried to the posed one, so the grain stays put while the body bends
+ vec3 dp1=dFdx(vR),dp2=dFdy(vR),q1=dFdx(vP),q2=dFdy(vP); g-=rn*dot(g,rn); vec3 b1=cross(dp2,rn),b2=cross(rn,dp1); float det=dot(dp1,b1); vec3 N=G; if(abs(det)>1e-16){ vec3 gw=q1*(dot(g,b1)/det)+q2*(dot(g,b2)/det); float L=length(gw); if(L>1e-7) N=normalize(G+gw*(length(g)/L)); }
+ vec3 tone=col/uMean,base=uTint; if(uPainted>2.5){ vec3 t=pt.rgb,u=pow(uTint,vec3(1./2.2)); base=toLin(clamp(mix(u*t*1.45,t,.65),0.,1.)); } else if(uPainted>.5) base=toLin(pt.rgb); col=min(base*mix(vec3(1.),tone,uPainted>.5?.55:1.),vec3(.97));
+ float nv=max(dot(N,V),.02),r=clamp(orm.g*uRoughK,.045,1.),m=clamp(uMetalK>0.?orm.b*uMetalK:0.,0.,1.),ao=orm.r; vec3 nx=dFdx(N),ny=dFdy(N); r=sqrt(min(1.,r*r+min(.18,.35*(dot(nx,nx)+dot(ny,ny))))); float a=r*r; vec3 f0=mix(vec3(uF0),col,m),dif=col*(1.-m),o=vec3(0.);
+ float shade=shadowAt(vP,G,uSkin>.5?.0022:.0011);
+ for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,C=i==0?KEYC:FILLC; float nl=dot(N,L),gl=dot(G,L),sh=i==0?shade:1.; vec3 H=normalize(L+V); float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.),l=max(nl,0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.);
+  float spec=D(nh,a)*Vis(l,nv,a); if(uSkin>.5) spec=mix(spec,D(nh,a*.35)*Vis(l,nv,a*.35),.18); o+=C*sh*l*spec*F*PI*.32;
+  vec3 dd=vec3(l*sh); if(uSkin>.5){ vec3 wr=vec3(.17,.08,.05),nn=vec3(mix(gl,nl,.25),mix(gl,nl,.7),mix(gl,nl,.9)); dd=clamp((nn+wr)/((1.+wr)*(1.+wr)),0.,1.)*pow(vec3(max(sh,.0001)),vec3(.86,.98,1.02)); }
+  o+=C*dd*dif*(1.-F); float s=sqrt(max(0.,1.-nh*nh)); o+=C*sh*l*uSheen*4.222*pow(s+1e-4,2.222)/(2.*PI)/(4.*(l+nv-l*nv)+.02)*sqrt(col)*2.2; }
+ vec3 R=reflect(-V,N); float hz=min(1.,1.+dot(R,G)); o+=dif*around(N)*ao*(uSkin>.5?vec3(1.10,.98,.95):vec3(1.))+room(R,r)*envF(f0,r,nv)*mix(ao,1.,m*.5)*hz*hz+uSheen*sqrt(col)*pow(1.-nv,3.)*.5*around(N)*ao+col*uEmit;
+ gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha); }`;
+  const HAIR = HEAD + `uniform sampler2D uC; uniform vec3 uTint; uniform float uRoughK,uCards;
+float g(float B,float t){ return exp(-.5*t*t/(B*B))/(2.5066*B); } float Fr(float c){ return .0465+.9535*pow(1.-clamp(c,0.,1.),5.); }
+vec3 strand(vec3 T,vec3 L,vec3 V,vec3 C,float rough,float back){ float VL=dot(V,L),sL=clamp(dot(T,L),-1.,1.),sV=clamp(dot(T,V),-1.,1.),cD=max(cos(.5*abs(asin(sV)-asin(sL))),.05); vec3 Lp=L-sL*T,Vp=V-sV*T; float cP=dot(Lp,Vp)*inversesqrt(dot(Lp,Lp)*dot(Vp,Vp)+1e-4),cH=sqrt(clamp(.5+.5*cP,0.,1.)),np=1.19/cD+.36*cD; vec3 B=rough*rough*vec3(1.,.5,2.)+.02,S=vec3(0.);
+ float A=.035,sa=-.06994,ca=.99755,sh=2.*sa*(ca*cH*sqrt(1.-sV*sV)+sa*sV); S+=g(B.x*1.414*max(cH,.1),sL+sV-sh)*.25*cH*Fr(sqrt(clamp(.5+.5*VL,0.,1.)))*mix(1.,back,clamp(-VL,0.,1.));
+ float a=1./np,h=cH*(1.+a*(.6-.8*cP)),f=Fr(cD*sqrt(clamp(1.-h*h,0.,1.))); S+=g(B.y,sL+sV-A)*exp(-3.65*cP-3.98)*(1.-f)*(1.-f)*pow(C,vec3(.5*sqrt(max(0.,1.-h*h*a*a))/cD))*back;
+ f=Fr(cD*.5); S+=g(B.z,sL+sV-4.*A)*exp(17.*cP-16.78)*(1.-f)*(1.-f)*f*pow(C,vec3(.8/cD)); return max(S,0.); }
+vec3 scatter(vec3 T,vec3 N,vec3 L,vec3 V,vec3 C,float sh){ float k=1.-abs(dot(T,L)); vec3 F=normalize(normalize(V-T*dot(V,T))*.4+N*.6); float d=mix(clamp((dot(F,L)+1.)/4.,0.,1.),k,.33)/PI,lum=max(dot(C,vec3(.3,.59,.11)),1e-4); return sqrt(C)*d*pow(C/lum,vec3(.35-.25*sh))*.85; }
+void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fract(vUv.x*6.)*.11+.0075,vUv.y); vec4 t=texture2D(uC,u); float al=1.; if(uCards>.5){ vec2 d=vec2(length(dFdx(vUv)*vec2(1024.)),length(dFdy(vUv)*vec2(1024.))); float a=t.a*(1.+.22*max(0.,log2(max(d.x,d.y)))); al=clamp((a-.33)/max(fwidth(a),.08)+.5,0.,1.); if(al<.06) discard; }
+ vec3 V=normalize(uCam-vP),N=normalize(vN),T=normalize(vT+1e-6); if(dot(N,V)<0.) N=-N; N=normalize(N-T*dot(N,T)*.9); float id=t.r,rid=fract(floor(lay/4.)*.37+.13); vec3 bt=normalize(cross(N,T)); T=normalize(T+N*(id-.5)*.16+bt*(fract(id*7.3)-.5)*.10);
+ vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.43,.41),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
+ float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK,.16,.6);
+ for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,K=i==0?KEYC:FILLC; float nl=dot(N,L),sh=i==0?exp(-thickness(vP+N*.0012)*73.):.8; sh*=smoothstep(-.55,.60,nl); o+=K*PI*(strand(T,L,V,C,rough,sh*.8)*sh*1.7+scatter(T,N,L,V,C,sh)*mix(.20,1.,sh))*occ; }
+ vec3 R=reflect(-V,N),Re=normalize(R-T*dot(R,T)*.75); o+=room(Re,.55)*(.022+.16*C)*occ*occ+around(N)*sqrt(C)*C*1.5*occ; gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha*al); }`;
+  const DEPTH = `precision highp float; varying vec2 vUv; uniform sampler2D uC; uniform float uCut; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; vec4 e=fract(min(gl_FragCoord.z,.99999)*vec4(1.,255.,65025.,16581375.)); gl_FragColor=e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }`;
+  const DEPTHV = `attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; uniform mat4 uMVP; void main(){ vUv=aUv; gl_Position=uMVP*vec4(aPos,1.); }`;
+  const KEY = [-0.5751, 0.6864, 0.4452], FILL = [0.9514, 0.2643, -0.1586], SHADOW = 2048;
+
+  /* Direction of the strand at every point: where v grows along the surface. verts has 8 numbers per point (place, normal, uv). */
+  function strandDirection(verts, idx, out) { const n = verts.length / 8, t = out && out.length === n * 3 ? out.fill(0) : new Float32Array(n * 3);
+    for (let i = 0; i < idx.length; i += 3) { const a = idx[i] * 8, b = idx[i+1] * 8, c = idx[i+2] * 8, u1 = verts[b+6] - verts[a+6], v1 = verts[b+7] - verts[a+7], u2 = verts[c+6] - verts[a+6], v2 = verts[c+7] - verts[a+7], r = u1*v2 - u2*v1, s = r < 0 ? -1 : 1; for (let k = 0; k < 3; k++) { const d = ((verts[c+k] - verts[a+k]) * u1 - (verts[b+k] - verts[a+k]) * u2) * s; t[idx[i]*3+k] += d; t[idx[i+1]*3+k] += d; t[idx[i+2]*3+k] += d; } }
+    for (let i = 0; i < n; i++) { const l = Math.hypot(t[i*3], t[i*3+1], t[i*3+2]); if (l > 1e-20) for (let k = 0; k < 3; k++) t[i*3+k] /= l; else t[i*3+1] = -1; } return t; }
+
+  function create(gl, maps, later) {
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision || !gl.getExtension('OES_standard_derivatives')) return null;
+    const AT = ['aPos', 'aNrm', 'aUv', 'aRest', 'aRestN', 'aT'], aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = new Map(); let error = '';
+    const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) error = gl.getShaderInfoLog(o) || 'shader'; gl.attachShader(p, o); } AT.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) error = error || gl.getProgramInfoLog(p) || 'link'; const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
+    const texture = (key, w, h, px) => { if (texs.has(key)) return texs.get(key); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); texs.set(key, t); return t; };
+    const atlas = () => { const s = maps.strands(); return texture('strands', s.width, s.height, s.pixels); };
+    const fbo = gl.createFramebuffer(), sh = gl.createTexture(), rb = gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D, sh); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW, SHADOW, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW, SHADOW); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sh, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); const whole = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!whole) return null;
+    const waiting = new Set(); let F = null;
+    // A map takes up to a second to make, so while someone is working it is made between frames and the part shows plain until then.
+    const mapOf = (name, now) => { if (now || maps.has(name)) return maps.get(name); if (!waiting.has(name)) { waiting.add(name); setTimeout(() => { maps.get(name); waiting.delete(name); later(); }, 30); } return maps.get('plain'); };
+    const attrib = (i, buf, n, stride, off) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, off); };
+    const isHair = o => o.material === 'hair';
+    return {
+      takes: o => o.material !== 'energy' && !((o.emissive || 0) >= 0.5),
+      dir: turn => { const c = Math.cos(turn || 0), s = Math.sin(turn || 0), r = d => [d[0]*c + d[2]*s, d[1], -d[0]*s + d[2]*c]; return { key: r(KEY), fill: r(FILL) }; },
+      /* draws: [{ obj, g, model, flip, skinned, paint }], one per drawn part and mirror side. */
+      frame({ eye, center, dist, turn, draws, now, math }) {
+        const { key, fill } = this.dir(turn), half = Math.min(60, Math.max(0.25, dist * 0.8)), deep = Math.max(half * 2.5, 8), from = center.map((v, k) => v + key[k] * deep), vp = math.mul(math.ortho(half, 1, 0.01, deep * 2), math.look(from, center, [0, 1, 0]));
+        F = { eye, key, fill, vp, wide: half * 2, deep: deep * 2 - 0.01, turn: [Math.cos(turn || 0), Math.sin(turn || 0)], now };
+        for (const unit of [5, 0]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, null); } // never read the shadow picture while drawing it
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SHADOW, SHADOW); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.depth.p); gl.uniform1i(P.depth.u.uC, 0); gl.activeTexture(gl.TEXTURE0); for (const i of [1, 3, 4, 5]) gl.disableVertexAttribArray(i);
+        for (const d of draws) { if (!this.takes(d.obj)) continue; const cut = d.obj.strands ? 0.4 : d.paint && d.paint.own ? 0.12 : 0; gl.uniform1f(P.depth.u.uCut, cut); if (cut) gl.bindTexture(gl.TEXTURE_2D, d.obj.strands ? atlas() : d.paint.tex); attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(P.depth.u.uMVP, false, math.mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      },
+      /* Draws one part. Leaves only points 0 to 2 switched on, as the plain shader expects. */
+      draw(d, mvp, tint, glow) {
+        const o = d.obj, g = d.g, hair = isHair(o), { p, u } = hair ? P.hair : P.surface, size = d.skinned ? [1, 1, 1] : o.scale.map(v => Math.abs(v) || 1e-6); gl.useProgram(p);
+        attrib(0, g.vbo, 3, 32, 0); attrib(1, g.vbo, 3, 32, 12); attrib(2, g.vbo, 2, 32, 24);
+        if (d.skinned) { if (!g.restBuf || g.restKey !== g.bindKey) { g.restBuf = g.restBuf || gl.createBuffer(); g.restKey = g.bindKey; const n = g.bindPos.length / 3, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { a[i*6+k] = g.bindPos[i*3+k]; a[i*6+3+k] = g.bindNrm[i*3+k]; } gl.bindBuffer(gl.ARRAY_BUFFER, g.restBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); } attrib(3, g.restBuf, 3, 24, 0); attrib(4, g.restBuf, 3, 24, 12); } else { attrib(3, g.vbo, 3, 32, 0); attrib(4, g.vbo, 3, 32, 12); }
+        if (hair) { if (!g.dirBuf || g.dirFor !== d.verts) { g.dirBuf = g.dirBuf || gl.createBuffer(); g.dirFor = d.verts; g.dirs = strandDirection(d.verts, g.idx, g.dirs); gl.bindBuffer(gl.ARRAY_BUFFER, g.dirBuf); gl.bufferData(gl.ARRAY_BUFFER, g.dirs, gl.DYNAMIC_DRAW); } attrib(5, g.dirBuf, 3, 12, 0); } else { gl.disableVertexAttribArray(5); gl.vertexAttrib3f(5, 0, 1, 0); }
+        const t = (unit, name, tx) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u[name], unit); }, f = (n, v) => { if (u[n]) gl.uniform1f(u[n], v); }, v3 = (n, v) => { if (u[n]) gl.uniform3fv(u[n], v); };
+        gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
+        const rgb = tint.map(maps.lin); v3('uTint', rgb);
+        if (hair) { f('uGrain', 0); f('uCards', o.strands ? 1 : 0); f('uRoughK', (o.roughness ?? 0.55) / 0.55); t(1, 'uC', atlas()); if (o.strands) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
+        else { const m = mapOf(o.material, F.now), L = m.look, plain = m.name === 'plain'; t(1, 'uC', texture(m.name + 'c', m.size, m.size, m.color)); t(2, 'uNm', texture(m.name + 'n', m.size, m.size, m.normal)); t(3, 'uO', texture(m.name + 'o', m.size, m.size, m.orm)); t(4, 'uPaint', d.paint ? d.paint.tex : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255])));
+          const k = o.material && !plain ? GDKRealWorld.MATERIALS[o.material] : null, metal = o.metallic ?? 0.2; v3('uMean', m.mean); f('uTile', m.tile * (o.grain || 1)); f('uBump', (L.bump || 0) * (o.relief ?? 1)); f('uF0', L.f0 || 0.04); f('uSheen', L.sheen || 0); f('uSkin', L.skin || 0); f('uPainted', d.paint ? (d.paint.own ? 1 : 3) : 0); f('uGrain', L.grain ? grainAxis(g, size) : 0); f('uEmit', o.emissive || 0);
+          if (plain) { f('uRoughK', o.roughness ?? 0.55); if (u.uMetalK) gl.uniform1f(u.uMetalK, 0); plainMetal(o, metal, t); } else { f('uRoughK', (o.roughness ?? k.roughness) / k.roughness); f('uMetalK', k.metallic ? metal : 0); } }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ibo); gl.drawElements(gl.TRIANGLES, g.idx.length, g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+        if (hair && o.strands) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const i of [3, 4, 5]) gl.disableVertexAttribArray(i); gl.activeTexture(gl.TEXTURE0);
+
+        function plainMetal(ob, v) { if (v > 0.01) { t(3, 'uO', texture('metal', 1, 1, new Uint8Array([255, 255, 255, 255]))); f('uMetalK', v); } }
+      },
+      ready: names => { for (const n of names) maps.get(n); }
+    };
+  }
+  /* Grain runs along the longest side of the part: 0 = up, 1 = across, 2 = front to back. */
+  function grainAxis(g, size) { const q = g.bindPos || g.pos; if (g.boxFor !== q) { const lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9]; for (let i = 0; i < q.length; i++) { lo[i%3] = Math.min(lo[i%3], q[i]); hi[i%3] = Math.max(hi[i%3], q[i]); } g.boxFor = q; g.box = hi.map((v, k) => v - lo[k]); } const [x, y, z] = g.box.map((v, k) => v * size[k]); return z > y * 1.5 && z >= x ? 2 : x > y * 1.5 ? 1 : 0; }
+  return { create, strandDirection, grainAxis };
+})();
+if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
+
+
   // --- Hardware WebGL 1.0 3D Viewport Engine (with Canvas2D Fallback) ---
   const glCanvas = document.getElementById('glCanvas');
   const ovCanvas = document.getElementById('overlayCanvas');
@@ -4182,9 +4618,9 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
           gl_FragColor = vec4(q * (0.6 + 0.4 * max(0.0, N.y)), uAlpha);
           return;
         }
-        if (uMode == 8) {
+        if (uMode == 8 || uMode == 10) { // 10: thin strips of hair, seen from both sides by design
           // Flat part color, lit from the camera so it stays bright from every side. The inside of a surface shows black and white stripes.
-          bool inside = gl_FrontFacing != (vFlip > 0.0);
+          bool inside = uMode == 8 && gl_FrontFacing != (vFlip > 0.0);
           float face = abs(dot(N, normalize(uCamPos - vWorldPos)));
           vec3 q = inside ? vec3(step(7.0, mod(gl_FragCoord.x + gl_FragCoord.y, 14.0))) : uColor * (0.58 + 0.42 * face);
           gl_FragColor = vec4(q, uAlpha);
@@ -4245,6 +4681,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     glProg = gl.createProgram();
     gl.attachShader(glProg, comp(gl.VERTEX_SHADER, vsSrc));
     gl.attachShader(glProg, comp(gl.FRAGMENT_SHADER, fsSrc));
+    ['aPos','aNrm','aUv'].forEach((nm, i) => gl.bindAttribLocation(glProg, i, nm));
     gl.linkProgram(glProg);
     gl.useProgram(glProg);
     for (const nm of ['aPos','aNrm','aUv']) glLocs[nm] = gl.getAttribLocation(glProg, nm);
@@ -4259,6 +4696,35 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     gl.bindTexture(gl.TEXTURE_2D, whiteGlTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
   }
+
+  // Real surfaces: maps, shadows and hair (tools/studio_ui/surface_view.js). Older graphics hardware keeps the plain shader.
+  const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
+  // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
+  const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
+  const timeSurfaces = start => {
+    if (surfacePace.forced || surfacePace.left <= 0) return;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); surfacePace.left--;
+    surfacePace.slow = performance.now() - start > 700 ? surfacePace.slow + 1 : 0;
+    if (surfacePace.slow < 3) return;
+    surfacePace.plain = true; toast('Real surfaces are slow on this computer, so the view uses simple shading. Pick Real Surfaces again to keep them on.', '#e9a45c');
+  };
+  const surfaceMath = { mul: (a, b) => m4Mul(a, b), ortho: (h, a, n, f) => m4Ortho(h, a, n, f), look: (e, t, u) => m4LookAt(e, t, u) };
+  const scanTexture = obj => {
+    if (!obj.scanGlTex) {
+      obj.scanGlTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
+      const w = obj.scanW || 128, h = obj.scanH || 128, pot = !(w & w - 1) && !(h & h - 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(obj.scanRgba));
+      if (pot && Math.max(w, h) > 256) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pot && Math.max(w, h) > 256 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, Math.max(w, h) > 128 ? gl.LINEAR : gl.NEAREST);
+      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, obj.scanWrap && pot ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    }
+    return obj.scanGlTex;
+  };
+  const paintFor = obj => obj.uvDirect && obj.scanRgba ? { own: true, tex: scanTexture(obj) } : obj.texSlot >= 0 && obj.texSlot < 4 && texSlots[obj.texSlot].glTex ? { own: false, tex: texSlots[obj.texSlot].glTex } : null;
+  const isShown = obj => obj.visible && !(STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) && !(turnShot && turnShot.only && !turnShot.only.has(obj.id));
 
   function syncGlTexture(slotIdx) {
     if (!gl) return;
@@ -4321,7 +4787,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
         const wbo = entry && entry.wbo ? entry.wbo : gl.createBuffer();
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wbo);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wIdx, gl.DYNAMIC_DRAW);
-        entry = Object.assign(g, { vbo, ibo, wbo, wireCount: wIdx.length, dirty: false });
+        entry = Object.assign(g, { vbo, ibo, wbo, inter, wireCount: wIdx.length, dirty: false });
       } else {
         entry = Object.assign(g, { dirty: false });
       }
@@ -4446,16 +4912,20 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     const T = GDKTurnaround, parts = sceneParts(), last = STATE.totalFrames, E = STATE.events || {};
     if (!parts.length) throw Error('there is nothing to look at');
     angles = clamp(Math.round(angles), 1, 24); size = clamp(Math.round(size), 64, 1024);
-    const list = [...new Set((frames && frames.length ? frames : [0, E.hitStart ?? Math.round(last / 3), Math.round(last * 2 / 3)]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
+    const list = [...new Set((frames && frames.length ? frames : [E.hitStart ?? 0, ...(last ? GDKLookAround.poses(Array.from({ length: last + 1 }, (_, f) => evaluateArmatureWorld(sampleBonePoseAtFrame(f))), STATE.bones, 4) : [0])]).map(f => clamp(Math.round(f), 0, last)))].sort((a, b) => a - b);
     const everything = focus.toLowerCase() === 'all', low = everything ? '' : focus.toLowerCase(), named = f => parts.filter(p => [p.id, p.name, p.bone, p.group].some(x => f(String(x || '').toLowerCase()))), own = !low ? [] : (named(x => x === low).length ? named(x => x === low) : named(x => x.includes(low)));
     const bone = low && STATE.bones.find(b => b.id.toLowerCase() === low); if (low && !own.length && !bone) throw Error(`no bone, part or actor is called "${focus}"`);
     if (bone && own.length) { // a hand brings its fingers, but not the long thing it holds
       const w = evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), from = id => { for (let b = id, i = 0; b && i < 99; i++) { if (b === bone.id) return true; b = (STATE.bones.find(x => x.id === b) || {}).parent; } return false; }, b = own.map(p => T.box(T.posed(p, w))), mid = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2), size0 = Math.max(...b.map(x => Math.hypot(...[0, 1, 2].map(k => x.hi[k] - x.lo[k])))) / 2;
       for (const p of parts) if (!own.includes(p) && !p.skinned && from(p.bone)) { const x = T.box(T.posed(p, w)); if (Math.hypot(...[0, 1, 2].map(k => Math.max(Math.abs(x.lo[k] - mid[k]), Math.abs(x.hi[k] - mid[k])))) < size0 * 2.5) own.push(p); } }
     const subject = own.length ? own : everything ? parts : T.main(parts, evaluateArmatureWorld(sampleBonePoseAtFrame(list[0])), STATE.bones), whole = !low || own.every(p => p.group.toLowerCase() === low);
+    // Something that flies off, such as an arrow, must not make the model tiny: it does not count for the framing.
+    const gone = new Set(); if (!low && !everything) {
+      const seen = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), at = subject.map(p => { const b = T.box(T.posed(p, w)); return [0, 1, 2].map(k => (b.lo[k] + b.hi[k]) / 2); }), mid = [0, 1, 2].map(k => at.map(c => c[k]).sort((a, b) => a - b)[at.length >> 1]); return at.map(c => Math.hypot(...c.map((v, k) => v - mid[k]))); });
+      const near = Math.min(...seen.map(d => Math.max(...d))); subject.forEach((p, i) => { if (seen.some(d => d[i] > near * 2.5)) gone.add(p); }); }
     const shots = list.map(f => { const w = evaluateArmatureWorld(sampleBonePoseAtFrame(f)), all = new Map(parts.map(p => [p, T.posed(p, w)]));
       let c, r = 0; if (bone && (!own.length || own.some(p => p.skinned))) { const m = w[bone.id]; c = [m[12], m[13], m[14]]; r = own.length ? 0 : 0.15; }
-      const mine = own.length || !bone ? subject : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
+      const mine = own.length || !bone ? (low ? subject : subject.filter(p => !gone.has(p))) : [], b = mine.map(p => T.box(all.get(p))); if (b.length) c = [0, 1, 2].map(k => (Math.min(...b.map(x => x.lo[k])) + Math.max(...b.map(x => x.hi[k]))) / 2);
       for (const p of mine) { const v = all.get(p); for (let i = 0; i < v.length; i += 3) r = Math.max(r, Math.hypot(v[i] - c[0], v[i+1] - c[1], v[i+2] - c[2])); }
       return { f, c, r: Math.max(r, 0.02), all }; });
     const radius = Math.max(...shots.map(s => s.r)) * (whole ? 1.02 : 1.25), dist = radius / Math.sin(21 * DEG);
@@ -4490,10 +4960,22 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    const shadeIdx = { pbr:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
+    let realDraws = null; const began = performance.now();
+    const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
       for (let i = 0; i < 4; i++) if (texSlots[i].dirty) syncGlTexture(i);
+      if (surfacesOn()) {
+        realDraws = new Map(); const all = [];
+        for (const obj of STATE.objects) {
+          if (!isShown(obj)) continue;
+          const g = getCachedGeo(obj), skinned = isSkinned(obj, g); let verts = g.inter;
+          if (skinned) { verts = deformSkinned(obj, g, boneW); gl.bindBuffer(gl.ARRAY_BUFFER, g.vbo); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW); }
+          const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
+          realDraws.set(obj.id, own); all.push(...own);
+        }
+        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath });
+      }
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
       else if (STATE.shadeMode === 'sil') gl.clearColor(0.68, 0.72, 0.80, 1.0);
@@ -4539,13 +5021,12 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
           gl.disable(gl.BLEND);
         }
         for (const obj of STATE.objects) {
-          if (!obj.visible) continue;
-          if (STATE.soloMeshId && STATE.soloMeshId !== obj.id && !turnShot) continue;
-          if (turnShot && turnShot.only && !turnShot.only.has(obj.id)) continue;
+          if (!isShown(obj)) continue;
           const g = getCachedGeo(obj);
+          const skinned = isSkinned(obj, g), real = alphaOverride === 1.0 && realDraws && realDraws.get(obj.id);
           bindInterleaved(g.vbo);
-          const skinned = isSkinned(obj, g);
-          if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
+          if (real) { /* already posed for the shadows */ }
+          else if (skinned) { const v = deformSkinned(obj, g, bMap); if (shadeIdx === 7) paintWeights(obj, v); gl.bufferData(gl.ARRAY_BUFFER, v, gl.DYNAMIC_DRAW); }
           else if (shadeIdx === 7) { gl.disableVertexAttribArray(glLocs.aUv); gl.vertexAttrib2f(glLocs.aUv, obj.bone === STATE.selBoneId ? 1 : 0, 0); }
           const signs = obj.mirrorX ? [1, -1] : [1];
           for (const sgn of signs) {
@@ -4561,21 +5042,25 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
             gl.uniform1f(glLocs.uRough, obj.roughness ?? 0.55);
             gl.uniform1f(glLocs.uMetal, obj.metallic ?? 0.2);
             gl.uniform1f(glLocs.uEmissive, (obj.emissive || 0) + (isSel ? 0.14 : 0));
-            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx);
+            gl.uniform1i(glLocs.uMode, alphaOverride < 1.0 ? 0 : shadeIdx === 8 && obj.strands ? 10 : shadeIdx);
             gl.uniform1f(glLocs.uAlpha, alphaOverride);
+
+            const strandCards = obj.strands && shadeIdx !== 0; // other views show the strips themselves
+            if (real && !strandCards && surfaceView.takes(obj)) {
+              if (g.idx.BYTES_PER_ELEMENT === 4 && !supportsUint32Indices) continue;
+              surfaceView.draw(real.find(d => d.flip === sgn), mvp, rgb, isSel ? 1 : 0);
+              gl.useProgram(glProg); bindInterleaved(g.vbo);
+              if (!(isSel && STATE.tool === 'sculpt')) continue;
+              gl.uniform3f(glLocs.uColor, 1.0, 0.78, 0.42); gl.uniform1f(glLocs.uEmissive, 0.9); gl.uniform1i(glLocs.uUseTex, 0);
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.wbo); gl.drawElements(gl.LINES, g.wireCount, g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+              continue;
+            }
 
             const ts = obj.texSlot;
             if (alphaOverride === 1.0 && obj.uvDirect && obj.scanRgba) {
-              if (!obj.scanGlTex) {
-                obj.scanGlTex = gl.createTexture();
-                gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, obj.scanW || 128, obj.scanH || 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(obj.scanRgba));
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-                for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, obj.scanWrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-              }
+              const scanTex = scanTexture(obj);
               gl.activeTexture(gl.TEXTURE0);
-              gl.bindTexture(gl.TEXTURE_2D, obj.scanGlTex);
+              gl.bindTexture(gl.TEXTURE_2D, scanTex);
               gl.uniform1i(glLocs.uTex, 0);
               gl.uniform1i(glLocs.uUseTex, obj.scanWrap ? 3 : 2);
             } else if (alphaOverride === 1.0 && ts >= 0 && ts < 4 && texSlots[ts].glTex) {
@@ -4653,6 +5138,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     if (o0 && ox) { ovCtx.strokeStyle = '#e14b5f88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(ox[0],ox[1]); ovCtx.stroke(); }
     if (o0 && oz) { ovCtx.strokeStyle = '#58a6ff88'; ovCtx.lineWidth = 1.5; ovCtx.beginPath(); ovCtx.moveTo(o0[0],o0[1]); ovCtx.lineTo(oz[0],oz[1]); ovCtx.stroke(); }
 
+    if (realDraws) timeSurfaces(began);
     drawMotionGuides(boneW, cam, W, H);
     // 3D Weapon / Hand Motion Arc Velocity Ribbon
     if (document.getElementById('chkArc').checked) {
@@ -5867,7 +6353,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     const box = document.getElementById('gateReportList');
     if (box) {
       box.innerHTML = issues.map(it =>
-        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}</div>`
+        `<div class="gate-item ${it.tier === 'FAIL' ? 'fail' : (it.tier === 'WARN' ? 'warn' : '')}"${it.frame != null ? ` data-frame="${it.frame}" data-part="${escText((it.parts || [])[0] || '')}" role="button" tabindex="0" title="Show this frame" style="cursor:pointer"` : ''}><b>[${it.tier}]</b> ${escText(it.text)}${it.pair ? ` <button data-fine="${escText(JSON.stringify(it.pair))}" title="These two parts belong together, such as a strap on a shirt. Saved with the project.">Meant to touch</button>` : ''}</div>`
       ).join('');
     }
     return issues;
@@ -6004,8 +6490,34 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
       }
       return { j, w };
     };
+    // Real surfaces: color, relief and packed occlusion, roughness and metal as tileable pictures at real size. Parts that share a material and color share the pictures.
+    const addPicture = (name, w, h, px, type) => {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+      const bytes = Uint8Array.from(atob(cv.toDataURL(type, 0.9).split(',')[1]), ch => ch.charCodeAt(0));
+      images.push({ name, mimeType: type, bufferView: pushChunk(bytes) }); samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }); textures.push({ source: images.length - 1, sampler: samplers.length - 1 }); return textures.length - 1;
+    };
+    const surfaceOf = obj => typeof document !== 'undefined' && obj.material && obj.material !== 'hair' && obj.material !== 'energy' && !((obj.emissive || 0) >= 0.5) && GDKSurfaceMaps.kind(obj.material) !== 'plain' ? GDKSurfaceMaps.get(obj.material) : null;
+    const surfacePictures = (m, obj, painted) => {
+      const own = `maps|${m.name}|${obj.relief ?? 1}`, tint = `${own}|${obj.color}`, n = m.size, look = k => { if (!paints.has(k)) paints.set(k, {}); return paints.get(k); }, shared = look(own), tinted = look(tint);
+      if (shared.normal === undefined) {
+        const px = new Uint8ClampedArray(n * n * 4), b = (m.look.bump || 0) * (obj.relief ?? 1); // glTF counts v downward, so green is turned over
+        for (let i = 0; i < px.length; i += 4) { const x = (m.normal[i] / 127.5 - 1) * b, y = (m.normal[i+1] / 127.5 - 1) * b, l = 127.5 / Math.hypot(x, y, 1); px[i] = 127.5 + x * l; px[i+1] = 127.5 - y * l; px[i+2] = 127.5 + l; px[i+3] = 255; }
+        shared.normal = addPicture(`T_${m.name}_N`, n, n, px, 'image/jpeg'); shared.orm = addPicture(`T_${m.name}_ORM`, n, n, new Uint8ClampedArray(m.orm), 'image/jpeg');
+      }
+      if (!painted && tinted.color === undefined) {
+        const c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(n * n * 4); for (let i = 0; i < px.length; i += 4) { for (let k = 0; k < 3; k++) px[i+k] = GDKSurfaceMaps.toS(GDKSurfaceMaps.lin(m.color[i+k] / 255) * c[k] / m.mean[k]); px[i+3] = 255; }
+        tinted.color = addPicture(`T_${m.name}_${obj.color.replace('#', '')}_D`, n, n, px, 'image/jpeg');
+      }
+      return { normal: shared.normal, orm: shared.orm, color: tinted.color };
+    };
+    const strandPicture = obj => {
+      const k = `strands|${obj.color}`; if (paints.has(k)) return paints.get(k);
+      const a = GDKSurfaceMaps.strands(), c = hexToRgb01(obj.color).map(GDKSurfaceMaps.lin), px = new Uint8ClampedArray(a.pixels.length);
+      for (let i = 0; i < px.length; i += 4) { const t = Math.min(1, (i / 4 / a.width | 0) / a.height / 0.7), s = t * t * (3 - 2 * t), id = a.pixels[i] / 255, tone = (0.68 + 0.68 * (id * 3.7 % 1)) * (0.45 + 0.55 * a.pixels[i+1] / 255); for (let j = 0; j < 3; j++) px[i+j] = GDKSurfaceMaps.toS(c[j] * 0.86 * ([0.50, 0.43, 0.41][j] * (1 - s) + s) * tone); px[i+3] = a.pixels[i+3]; }
+      const index = addPicture(`T_hair_${obj.color.replace('#', '')}_D`, a.width, a.height, px, 'image/png'); paints.set(k, index); return index;
+    };
     const getMatIdx = (obj) => {
-      const paint = paintOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}`;
+      const paint = paintOf(obj), real = surfaceOf(obj), key = `${obj.color}|${obj.roughness}|${obj.metallic}|${obj.emissive}|${paint ? paint.key : ''}|${real ? real.name + (obj.relief ?? 1) : ''}|${obj.strands ? 'strands' : ''}`;
       if (matMap.has(key)) return matMap.get(key);
       const rgb = paint ? [1, 1, 1] : hexToRgb01(obj.color);
       // sRGB -> linear
@@ -6027,11 +6539,24 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
         if (m.emissiveFactor) m.emissiveTexture = { index: paint.index };
         if (paint.cut) { m.alphaMode = 'MASK'; m.alphaCutoff = 0.12; m.doubleSided = true; }
       }
+      if (real) {
+        const t = surfacePictures(real, obj, !!paint), k = GDKRealWorld.MATERIALS[obj.material], at = paint ? { texCoord: 1 } : {}, q = m.pbrMetallicRoughness;
+        if (!paint) { q.baseColorTexture = { index: t.color }; q.baseColorFactor = [1, 1, 1, 1]; if (m.emissiveFactor) m.emissiveTexture = { index: t.color }; }
+        m.normalTexture = { index: t.normal, ...at }; m.occlusionTexture = { index: t.orm, ...at }; q.metallicRoughnessTexture = { index: t.orm, ...at };
+        q.roughnessFactor = Number(clamp((obj.roughness ?? k.roughness) / k.roughness, 0, 1).toFixed(3)); q.metallicFactor = k.metallic ? Number(clamp(obj.metallic ?? 1, 0, 1).toFixed(3)) : 0;
+      }
+      if (obj.strands) { const q = m.pbrMetallicRoughness; q.baseColorTexture = { index: strandPicture(obj) }; q.baseColorFactor = [1, 1, 1, 1]; q.metallicFactor = 0; q.roughnessFactor = Number(clamp((obj.roughness ?? 0.55) * 0.8, 0.2, 1).toFixed(3)); m.alphaMode = 'MASK'; m.alphaCutoff = 0.33; m.doubleSided = true; }
       materials.push(m);
       matMap.set(key, materials.length - 1);
       return materials.length - 1;
     };
 
+    // A real surface needs its own unwrap: the mesh is split where a box around it turns a corner. Parts without one pass through as they are.
+    const boxed = (obj, real, pos, nrm, idx, uv) => {
+      const n = pos.length / 3; if (!real) { const ix = makeIndexArray(idx.length, n); ix.set(idx); return { n, idx: ix, uv0: uv, take: a => a }; }
+      const b = GDKStrands.boxUv(pos, nrm, idx, real.tile * (obj.grain || 1), real.look.grain ? GDKSurfaceView.grainAxis({ pos }, [1, 1, 1]) : 0, paintOf(obj) ? uv : null), ix = makeIndexArray(b.idx.length, b.count); ix.set(b.idx);
+      return { n: b.count, idx: ix, uv0: b.own || b.uv, uv1: b.own ? b.uv : null, tan: b.tan, take: b.take };
+    };
     const skins = [];
     for (const obj of STATE.objects) {
       if (!obj.visible) continue;
@@ -6046,11 +6571,11 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
         skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
-        const idx = makeIndexArray(g.idx.length, n), skin = cleanSkin(obj.skin); idx.set(g.idx);
+        const skin = cleanSkin(obj.skin), real = surfaceOf(obj), nrm0 = unitNormals(computeMeshNormals(pos, g.idx)), b = boxed(obj, real, pos, nrm0, g.idx, exportUv(obj, g.uv)), N = b.n, idx = b.idx;
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
-            POSITION: acc(pos, 34962, 5126, n, 'VEC3', { min: lo, max: hi }), NORMAL: acc(unitNormals(computeMeshNormals(pos, idx)), 34962, 5126, n, 'VEC3'),
-            TEXCOORD_0: acc(exportUv(obj, g.uv), 34962, 5126, n, 'VEC2'), JOINTS_0: acc(skin.j, 34962, 5123, n, 'VEC4'), WEIGHTS_0: acc(skin.w, 34962, 5126, n, 'VEC4')
+            POSITION: acc(b.take(pos, 3, Float32Array), 34962, 5126, N, 'VEC3', { min: lo, max: hi }), NORMAL: acc(b.take(nrm0, 3, Float32Array), 34962, 5126, N, 'VEC3'), ...(b.tan ? { TANGENT: acc(b.tan, 34962, 5126, N, 'VEC4') } : {}),
+            TEXCOORD_0: acc(b.uv0, 34962, 5126, N, 'VEC2'), ...(b.uv1 ? { TEXCOORD_1: acc(b.uv1, 34962, 5126, N, 'VEC2') } : {}), JOINTS_0: acc(b.take(skin.j, 4, Uint16Array), 34962, 5123, N, 'VEC4'), WEIGHTS_0: acc(b.take(skin.w, 4, Float32Array), 34962, 5126, N, 'VEC4')
           },
           indices: acc(idx, 34963, idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, idx.length, 'SCALAR'), material: getMatIdx(obj) }] });
         rootIndices.push(nodes.length);
@@ -6077,27 +6602,28 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
           idx[i+1] = flip ? g.idx[i+2] : g.idx[i+1];
           idx[i+2] = flip ? g.idx[i+1] : g.idx[i+2];
         }
-        const nrm = unitNormals(computeMeshNormals(pos, idx));
+        const nrm = unitNormals(computeMeshNormals(pos, idx)), box = boxed(obj, surfaceOf(obj), pos, nrm, idx, exportUv(obj, g.uv));
 
-        const posBv = pushChunk(pos, 34962);
-        const nrmBv = pushChunk(nrm, 34962);
-        const uvBv  = pushChunk(exportUv(obj, g.uv), 34962);
-        const idxBv = pushChunk(idx, 34963);
+        const posBv = pushChunk(box.take(pos, 3, Float32Array), 34962);
+        const nrmBv = pushChunk(box.take(nrm, 3, Float32Array), 34962);
+        const uvBv  = pushChunk(box.uv0, 34962);
+        const idxBv = pushChunk(box.idx, 34963);
 
         const posAcc = accessors.length;
-        accessors.push({ bufferView: posBv, componentType: 5126, count: vCnt, type: 'VEC3', min: minP, max: maxP });
+        accessors.push({ bufferView: posBv, componentType: 5126, count: box.n, type: 'VEC3', min: minP, max: maxP });
         const nrmAcc = accessors.length;
-        accessors.push({ bufferView: nrmBv, componentType: 5126, count: vCnt, type: 'VEC3' });
+        accessors.push({ bufferView: nrmBv, componentType: 5126, count: box.n, type: 'VEC3' });
         const uvAcc = accessors.length;
-        accessors.push({ bufferView: uvBv, componentType: 5126, count: vCnt, type: 'VEC2' });
+        accessors.push({ bufferView: uvBv, componentType: 5126, count: box.n, type: 'VEC2' });
         const idxAcc = accessors.length;
-        accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' });
+        { const idx = box.idx; accessors.push({ bufferView: idxBv, componentType: idx.BYTES_PER_ELEMENT === 4 ? 5125 : 5123, count: idx.length, type: 'SCALAR' }); }
+        const more = {}; for (const [name, arr, type] of [['TEXCOORD_1', box.uv1, 'VEC2'], ['TANGENT', box.tan, 'VEC4']]) if (arr) { accessors.push({ bufferView: pushChunk(arr, 34962), componentType: 5126, count: box.n, type }); more[name] = accessors.length - 1; }
 
         const meshIdx = meshes.length;
         meshes.push({
           name: sgn < 0 ? `${obj.name}_MirR` : obj.name,
           primitives: [{
-            attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc },
+            attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc, ...more },
             indices: idxAcc,
             material: getMatIdx(obj)
           }]
@@ -6335,6 +6861,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
+      lightTurn: STATE.lightTurn || 0, meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -6398,6 +6925,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -6790,6 +7318,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     document.getElementById('matTexSlot').value = String(obj.texSlot ?? -1);
     setS('matRough', 'valMatRough', obj.roughness ?? 0.55, v => Number(v).toFixed(2));
     document.getElementById('matReal').value = obj.material || ''; setS('matSolid', 'valMatSolid', obj.solid ?? 1, v => Math.round(v * 100) + '%');
+    setS('matRelief', 'valMatRelief', obj.relief ?? 1, v => Number(v).toFixed(2)); setS('matGrain', 'valMatGrain', obj.grain ?? 1, v => Number(v).toFixed(2)); setS('lightTurn', 'valLightTurn', STATE.lightTurn || 0, v => v + '°');
     { const p = obj.material && sceneParts().find(x => x.id === obj.id); document.getElementById('matMass').textContent = p ? `Weighs ${GDKRealWorld.body(p).mass.toFixed(2)} kg${obj.mirrorX ? ' on each side' : ''}.` : 'Pick what it is made of, so weight, swing, sound and look agree.'; }
     setS('matMetal', 'valMatMetal', obj.metallic ?? 0.20, v => Number(v).toFixed(2));
     setS('matEmissive', 'valMatEmissive', obj.emissive ?? 0, v => Number(v).toFixed(2));
@@ -7394,7 +7923,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
   });
   document.getElementById('btnTurnSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = turnSheet.canvas.toDataURL('image/png'); a.download = 'turnaround.png'; a.click(); });
   document.getElementById('shadeModeSelect').addEventListener('change', e => {
-    STATE.shadeMode = e.target.value;
+    STATE.shadeMode = e.target.value; if (e.target.value === 'pbr') { surfacePace.forced = surfacePace.plain; surfacePace.plain = false; }
   });
 
   // Right Dock Mesh Inspector Bindings
@@ -7693,7 +8222,8 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
     if (it.dataset.part) { STATE.selMeshId = it.dataset.part; focusObjectInViewport(STATE.objects.find(o => o.id === it.dataset.part)); }
     syncAllUI();
   };
-  document.getElementById('gateReportList').addEventListener('click', showGateItem);
+  document.getElementById('gateReportList').addEventListener('click', e => { const pair = e.target.dataset && e.target.dataset.fine; if (!pair) return showGateItem(e);
+    const [a, b] = JSON.parse(pair); snapshotUndo(); creatorScene.meantToTouch(a, b); if (sceneReport) { sceneReport.issues = sceneReport.issues.filter(i => !(i.pair && i.pair.join('|') === a + '|' + b)); sceneReport.clean = !sceneReport.issues.some(i => i.tier !== 'NOTE'); } runGdkGateAudit(); });
   document.getElementById('gateReportList').addEventListener('keydown', showGateItem);
   document.getElementById('chkFreePart').addEventListener('change', e => {
     const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return;
@@ -9676,180 +10206,6 @@ const GDK_CONFIG = {"project_name":"creator_studio_34w8kutr","engine":"custom 1.
 
   // --- Shared scene access: the gate, the Studio rooms and headless checks all read the scene here ---
 const STARTER_MATERIALS = [["Ember|Lantern(?!Paul)|Optic|CrackEmber|MintS|Seam$","energy",1],["Sash|Scarf|Skirt|Tabard|Plume|Hood$|NeckWrap|Sleeve|Cape|Saddle|Wing(Fore|Membrane)","wool",0.5],["^(Spider|Mandible|Arbalest|Coxa|Femur|Tibia|Knee|PelvisAxle|Turret|Armored|Radar|Vent|Cannon(Pod|_)|Recoil|Mech|Piston|Walker|ToeClamp)","steel",0.25],["Blade|HeadHelm|HumanHelm|TollCrown","steel",0.08],["Maul$","bronze",0.025],["Bell|Tasset|Pauldron|Buckler|Shield$|HumanCuirass|Rattle|Shackle","bronze",0.05],["Haft|Hilt|Shaft|Staff|ShieldGrip","wood",1],["ChestCuirass|Belt|Glove|Boot|Leather|Collar|Wrap","leather",0.8],["Horn|Hoof|Fang|Talon|Pinion|ClawHand|Skull","bone",0.7],["Tail","hair",1],["Boss(Pillar|Boot|Thigh)","stone",0.9],["Boss","stone",0.25],[".","flesh",1]];
-/* Real-world properties for Creator Studio: one material per part sets its mass, swing, sound and look,
-   and the checks say when those disagree. Also balance, falling, foot contact, loops and mesh health.
-   Density: engineeringtoolbox.com/density-solids-d_1265.html (wool, wood and flesh rounded from common tables).
-   Ring: metal and glass ring on, wood and rubber die quickly (Klatzky, Pai and Krotkov 2000).
-   Strength: golfers put 1.7 to 3.9 kW into a club at the peak (pmc.ncbi.nlm.nih.gov/articles/PMC3899668). */
-const GDKRealWorld = (() => {
-  'use strict';
-  // density kg/m3, ring = seconds to fade by 20 dB for a hand-sized piece, tone = base pitch of a 1 m piece, air = how fast a swing dies, bounce 0..1 (a starting value)
-  const MATERIALS = {
-    flesh:   { label: 'Flesh, fur', density: 1050, ring: 0.05, tone: 60, air: 0.5, bounce: 0.1, metallic: 0, roughness: 0.6 },
-    bone:    { label: 'Bone, horn', density: 1850, ring: 0.06, tone: 320, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.55 },
-    hair:    { label: 'Hair, feather', density: 300, ring: 0.03, tone: 50, air: 0.55, bounce: 0, metallic: 0, roughness: 0.7 },
-    wool:    { label: 'Wool, cloth', density: 300, ring: 0.03, tone: 50, air: 0.6, bounce: 0, metallic: 0, roughness: 0.95 },
-    leather: { label: 'Leather', density: 860, ring: 0.04, tone: 90, air: 0.45, bounce: 0.1, metallic: 0, roughness: 0.7 },
-    wood:    { label: 'Wood', density: 720, ring: 0.08, tone: 260, air: 0.25, bounce: 0.4, metallic: 0, roughness: 0.7 },
-    stone:   { label: 'Stone', density: 2600, ring: 0.07, tone: 420, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.9 },
-    clay:    { label: 'Clay, brick', density: 1900, ring: 0.06, tone: 300, air: 0.2, bounce: 0.2, metallic: 0, roughness: 0.9 },
-    glass:   { label: 'Glass, crystal', density: 2500, ring: 0.5, tone: 900, air: 0.12, bounce: 0.5, metallic: 0, roughness: 0.08 },
-    ice:     { label: 'Ice', density: 917, ring: 0.2, tone: 700, air: 0.15, bounce: 0.3, metallic: 0, roughness: 0.15 },
-    steel:   { label: 'Steel, iron', density: 7820, ring: 0.7, tone: 520, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.35 },
-    bronze:  { label: 'Bronze, brass', density: 8800, ring: 0.9, tone: 380, air: 0.12, bounce: 0.5, metallic: 1, roughness: 0.4 },
-    gold:    { label: 'Gold', density: 19290, ring: 0.3, tone: 300, air: 0.12, bounce: 0.2, metallic: 1, roughness: 0.25 },
-    energy:  { label: 'Fire, light, magic', density: 0, ring: 0, tone: 0, air: 0.5, bounce: 0, metallic: 0, roughness: 1 }
-  };
-  const of = p => MATERIALS[p.material] || null, RINGS = ['glass', 'ice', 'steel', 'bronze', 'gold'];
-  const len = Math.hypot, G = 9.81, pt = (m, p) => m ? [m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]] : p;
-
-  /* Volume, centre and mass in the part's own space. An open mesh has no true volume, so its box is halved instead. */
-  function body(p) {
-    if (p.body) return p.body; let V = 0; const c = [0,0,0], lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9], q = p.pos;
-    for (let i = 0; i < q.length; i += 3) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[i+k]); hi[k] = Math.max(hi[k], q[i+k]); }
-    const o = lo.map((v, k) => (v + hi[k]) / 2);
-    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, d] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])), v = (a[0]*(b[1]*d[2]-b[2]*d[1]) + a[1]*(b[2]*d[0]-b[0]*d[2]) + a[2]*(b[0]*d[1]-b[1]*d[0])) / 6; V += v; for (let k = 0; k < 3; k++) c[k] += v * (a[k]+b[k]+d[k]) / 4; }
-    const box = hi.reduce((m, v, k) => m * Math.max(v - lo[k], 1e-4), 1), good = Math.abs(V) > box * 0.02 && Math.abs(V) <= box * 1.001;
-    const vol = good ? Math.abs(V) : box / 2, mid = good ? c.map((v, k) => v / V + o[k]) : o, m = of(p);
-    return p.body = { volume: vol, mid, size: Math.max(...hi.map((v, k) => v - lo[k])), mass: vol * (m ? m.density : 1000) * (p.solid ?? 1) };
-  }
-
-  /* Convex hull of ground contact, and how far a point lies outside it. */
-  function outside(pts, x, z) { if (!pts.length) return Infinity; const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
-    const half = l => { const h = []; for (const p of l) { while (h.length > 1 && turn(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }, h = s.length < 3 ? s : half(s).concat(half(s.reverse()));
-    let inn = h.length > 2, best = Infinity; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (turn(a, b, [x, z]) < 0) inn = false; const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))); best = Math.min(best, len(x - a[0] - t*dx, z - a[1] - t*dz)); }
-    return inn ? 0 : best; }
-
-  /* Centre of mass and ground contact of one actor on one frame. */
-  function stance(parts, world, unit) { let M = 0; const c = [0,0,0], feet = [];
-    for (const p of parts) { if (p.free || p.material === 'energy') continue; const b = body(p), w = p.skinned ? null : world[p.bone], v = p.skinned && p.worldPos ? p.worldPos(world) : p.pos, mid = p.skinned ? [0,1,2].map(k => { let s = 0; for (let i = k; i < v.length; i += 3) s += v[i]; return s / (v.length / 3); }) : pt(w, b.mid);
-      M += b.mass; for (let k = 0; k < 3; k++) c[k] += mid[k] * b.mass; if (mid[1] - b.size > unit * 0.03) continue;
-      const st = Math.max(1, Math.floor(v.length / 3 / 60)); for (let i = 0; i < v.length; i += 3 * st) { const q = pt(w, [v[i], v[i+1], v[i+2]]); if (q[1] < unit * 0.025) feet.push([q[0], q[2]]); } }
-    return { mass: M, com: c.map(v => v / (M || 1)), feet }; }
-
-  function health(p) { // welded by position, because a seam splits points that belong together
-    const at = new Map(), id = [], q = p.pos, e = new Map(); let lo = 1e9, hi = -1e9; for (const v of q) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const s = Math.max(hi - lo, 1e-6) * 2e-5;
-    for (let i = 0; i < q.length; i += 3) { const k = `${Math.round(q[i]/s)},${Math.round(q[i+1]/s)},${Math.round(q[i+2]/s)}`; if (!at.has(k)) at.set(k, at.size); id.push(at.get(k)); }
-    let flat = 0, V = 0; const o = [q[0], q[1], q[2]];
-    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [id[p.idx[i]], id[p.idx[i+1]], id[p.idx[i+2]]]; if (a === b || b === c || a === c) { flat++; continue; }
-      const [A, B, D] = [0,1,2].map(j => [0,1,2].map(k => q[p.idx[i+j]*3+k] - o[k])); V += A[0]*(B[1]*D[2]-B[2]*D[1]) + A[1]*(B[2]*D[0]-B[0]*D[2]) + A[2]*(B[0]*D[1]-B[1]*D[0]);
-      for (const [x, y] of [[a, b], [b, c], [c, a]]) { const k = x < y ? x + '_' + y : y + '_' + x, r = e.get(k) || [0, 0]; r[x < y ? 0 : 1]++; e.set(k, r); } }
-    let open = 0, mixed = 0, many = 0; for (const [a, b] of e.values()) { if (a + b === 1) open++; else if (a + b > 2) many++; else if (a !== b) mixed++; }
-    return { open, mixed, many, flat, inside: open < e.size * 0.1 && !mixed && V < 0 }; }
-
-  function stretch(p) { if (!p.uv || p.uv.length < p.pos.length / 3 * 2) return null; let all = 0, bad = 0, du = 0; const q = p.pos, t = p.uv;
-    for (let i = 0; i < p.idx.length; i += 3) { const [a, b, c] = [p.idx[i], p.idx[i+1], p.idx[i+2]], E = [0,1,2].map(k => q[b*3+k] - q[a*3+k]), H = [0,1,2].map(k => q[c*3+k] - q[a*3+k]), u1 = t[b*2]-t[a*2], v1 = t[b*2+1]-t[a*2+1], u2 = t[c*2]-t[a*2], v2 = t[c*2+1]-t[a*2+1], r = u1*v2 - u2*v1;
-      const area = len(E[1]*H[2]-E[2]*H[1], E[2]*H[0]-E[0]*H[2], E[0]*H[1]-E[1]*H[0]) / 2; if (area < 1e-10) continue; all += area; du += Math.abs(r) / 2; if (Math.abs(r) < 1e-9) { bad += area; continue; }
-      const S = E.map((v, k) => (v*v2 - H[k]*v1) / r), T = E.map((v, k) => (H[k]*u1 - v*u2) / r), a2 = S.reduce((m, v) => m + v*v, 0), c2 = T.reduce((m, v) => m + v*v, 0), ab = S.reduce((m, v, k) => m + v*T[k], 0), d = Math.sqrt(Math.max(0, (a2-c2)**2 / 4 + ab*ab)), big = (a2+c2)/2 + d, small = Math.max((a2+c2)/2 - d, 1e-12); if (Math.sqrt(big / small) > 4) bad += area; }
-    return all ? { share: bad / all, density: Math.sqrt(du / all) } : null; }
-
-  function check(scene, worlds, add, unit) {
-    const F = worlds.length - 1, fps = scene.fps, e = scene.events || {}, list = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ` and ${a.length - 3} more` : ''), cm = v => (v * 100).toFixed(1) + ' cm', solid = scene.parts.filter(p => p.idx.length >= 3);
-
-    // Mesh health.
-    const H = solid.map(p => [p, health(p)]), bad = H.filter(([, h]) => h.inside || h.mixed || h.many), open = H.filter(([, h]) => h.open), flat = H.filter(([p, h]) => h.flat > p.idx.length / 3 * 0.25);
-    if (bad.length) add('WARN', 'mesh_faces', `${list(bad.map(x => x[0].name))}: some faces point inward or share a broken edge. They will look black or see-through in the engine. Recalculate the normals or rebuild the part.`, null, bad.map(x => x[0].id));
-    if (open.length) add('NOTE', 'mesh_open', `${list(open.map(x => x[0].name))}: the surface has open edges. Fine for cloth and cards, not for a solid.`, null, open.map(x => x[0].id));
-    if (flat.length) add('NOTE', 'mesh_flat', `${list(flat.map(x => x[0].name))}: over a quarter of the triangles have no area.`, null, flat.map(x => x[0].id));
-    const uv = solid.filter(p => p.texSlot >= 0).map(p => [p, stretch(p)]), pulled = uv.filter(([, s]) => s && s.share > 0.4); if (pulled.length) add('NOTE', 'uv_stretch', `${list(pulled.map(x => x[0].name))}: the texture is stretched over much of the surface. Look with UV checker.`, null, pulled.map(x => x[0].id));
-
-    // One material, one look.
-    if (solid.length && !solid.some(of)) add('NOTE', 'no_material', 'No part says what it is made of, so weight, falling and sound were not compared. Set Made of under Material in Scene Builder.', null);
-    const look = solid.filter(p => of(p) && p.material !== 'energy' && Math.abs((p.metallic ?? 0.2) - of(p).metallic) > 0.6);
-    if (look.length) add('WARN', 'look_mismatch', `${list(look.map(p => `${p.name} (${of(p).label})`))}: the metal setting does not fit the material.`, null, look.map(p => p.id));
-    if (F < 2) return;
-
-    // One material, one sound: how long the sound rings against what the part is made of.
-    const wrong = []; for (const c of scene.audioCues || []) { if (c.sound === 'material' || !scene.cueRing) continue; const own = solid.filter(p => p.bone === c.bone && of(p)).sort((a, b) => body(b).mass - body(a).mass)[0]; if (!own || own.material === 'energy') continue; const r = scene.cueRing(c), ring = RINGS.includes(own.material);
-      if (ring ? r < 0.06 : r > 0.4) wrong.push([c, own, ring]); }
-    if (wrong.length) add('WARN', 'sound_mismatch', `The sound at F${wrong[0][0].frame} ${wrong[0][2] ? 'dies at once, but' : 'rings on, but'} ${wrong[0][1].name} is ${of(wrong[0][1]).label.toLowerCase()}. Use "Material of the part" or a matching recording.`, wrong[0][0].frame);
-
-    // Strength: power needed to speed up a held weight, scaled from human golfers by body mass.
-    const top = Math.max(...Object.values(scene.rest()).map(m => m[13])), limit = 4000 * Math.max(0.05, top / 1.7) ** 3 * (e.strength || 1), heavy = {}, step = Math.max(1, Math.round(fps * 0.03)); for (const p of solid) if (of(p) && !p.free && !p.skinned && p.material !== 'flesh' && /weapon|hand|prop|held|bow|shield|offhand|watch/i.test(p.bone)) (heavy[p.bone] = heavy[p.bone] || []).push(p);
-    let worst = null; for (const [bone, ps] of Object.entries(heavy)) { const E = worlds.map((w, f) => ps.reduce((s, p) => { if (!f) return 0; const b = body(p), a = pt(w[bone], b.mid), q = pt(worlds[f-1][bone], b.mid); return s + 0.5 * b.mass * ((a[0]-q[0])**2 + (a[1]-q[1])**2 + (a[2]-q[2])**2) * fps * fps; }, 0)); for (let f = step; f <= F; f++) { const W = (E[f] - E[f-step]) / step * fps; if (!worst || W > worst.W) worst = { W, f, bone, kg: ps.reduce((s, p) => s + body(p).mass, 0) }; } }
-    if (worst && worst.W > limit) add('WARN', 'weightless', `The ${worst.kg.toFixed(1)} kg held by ${worst.bone} speeds up as if it weighed nothing at F${worst.f} (${(worst.W / 1000).toFixed(1)} kW; a strong body of this size gives about ${(limit / 1000).toFixed(1)}). Take longer to swing it, make it hollow, or raise Strength.`, worst.f);
-
-    // Falling: a part in free flight gains 9.81 m/s every second, whatever its size.
-    for (const p of solid) { if (!p.free || p.skinned || !of(p) || p.material === 'energy') continue; const y = worlds.map(w => pt(w[p.bone], body(p).mid)), k = Math.max(1, Math.round(fps * 0.05)), a = []; for (let f = k; f <= F - k; f++) { const v = len(y[f+k][0]-y[f-k][0], y[f+k][1]-y[f-k][1], y[f+k][2]-y[f-k][2]) / (2*k) * fps; if (v > 0.6 && y[f][1] > body(p).size) a.push([(y[f+k][1] - 2*y[f][1] + y[f-k][1]) / (k*k) * fps * fps, f]); }
-      if (a.length < fps * 0.1) continue; const m = a.map(x => x[0]).sort((x, z) => x - z)[Math.floor(a.length / 2)]; if (Math.abs(m + G) > 5) { add('WARN', 'wrong_fall', `${p.name} falls at ${(-m).toFixed(1)} m/s² from F${a[0][1]}; real gravity is 9.8. Check the scale and timing of the flight.`, a[0][1], [p.id]); break; } }
-
-    // Balance: the weight must stay over the feet. Ignores short moments, which are steps and leaps.
-    const fly = scene.bones.some(b => /wing/i.test(b.id)), tell = new Set();
-    for (const g of new Set(solid.map(p => p.group))) { const own = solid.filter(p => p.group === g), st = worlds.map(w => stance(own, w, unit)), k = Math.max(1, Math.round(fps * 0.08)), need = Math.max(3, Math.round(fps * 0.25)); let run = 0, air = 0, far = 0; if (!st[0].feet.length) continue;
-      for (let f = k; f <= F - k; f++) { const [a, b, c] = [st[f-k].com, st[f].com, st[f+k].com], acc = i => (c[i] - 2*b[i] + a[i]) / (k*k) * fps * fps; if (!st[f].feet.length) { air++; run = 0; if (!fly && air >= need && acc(1) > -4 && !tell.has('air')) { tell.add('air'); add('WARN', 'hangs_in_air', `${g} hangs in the air at F${f} instead of falling.`, f); } continue; } air = 0;
-        if (e.loop && e.inPlace && e.groundSpeed ** 2 > G * b[1]) continue; // above this speed (Froude number 1) no body can walk: it bounds from foot to foot and its momentum carries it
-        // A lean is fine while the body speeds up against it, so both the still and the moving reading must be outside.
-        const out = Math.min(outside(st[f].feet, b[0], b[2]), outside(st[f].feet, b[0] - b[1] / G * acc(0), b[2] - b[1] / G * acc(2))); far = out > unit * 0.06 ? Math.max(far, out) : 0; run = far ? run + 1 : 0; if (run >= need && !tell.has(g)) { const from = f - run + 1, h = st[from].com[1];
-          // A fall on purpose: the body drops, and hands, knees or a back land under it in the time a fall takes. That is caught, not floating.
-          const land = Math.min(F, from + Math.ceil(Math.sqrt(2 * h / G) * 1.3 * fps)); let caught = 0; for (let n = f; n <= land && !caught; n++) if (st[n].com[1] < h * 0.9 && st[n].feet.length && outside(st[n].feet, st[n].com[0], st[n].com[2]) <= unit * 0.06) caught = n; if (caught) { run = 0; f = caught; continue; }
-          tell.add(g); add('WARN', 'off_balance', `${g} would fall over at F${f}: its weight is ${cm(far)} outside its feet. Move the hips over the feet, step, or widen the stance. Turn on Balance point to see it.`, f); } } }
-
-    // Feet that touch the ground may roll but not skate. On the spot, a standing foot must move back exactly as fast as
-    // the character will travel; without that speed the clip cannot be judged, so it is excused.
-    const go = (e.inPlace ? e.groundSpeed || 0 : 0) / fps; if (!e.inPlace || go) { const slip = []; const pins = new Set(scene.pinned || []); for (const p of solid) { if (p.skinned || p.free || pins.has(p.bone) || !/foot|toe|ball|paw|hoof|pad|claw|talon|clamp|spike/i.test(p.bone + p.name)) continue; const q = []; const s = Math.max(1, Math.floor(p.pos.length / 3 / 40)); for (let i = 0; i < p.pos.length; i += 3*s) q.push([p.pos[i], p.pos[i+1], p.pos[i+2]]); let run = 0, most = 0, when = 0;
-      for (let f = 1; f <= F; f++) { let low = null; for (const v of q) { const a = pt(worlds[f][p.bone], v); if (!low || a[1] < low.a[1]) low = { a, v }; } const b = pt(worlds[f-1][p.bone], low.v); run = low.a[1] < unit * 0.012 && b[1] < unit * 0.012 ? run + len(low.a[0]-b[0], low.a[2]-b[2]+go) : 0; if (run > most) { most = run; when = f; } } if (most > unit * 0.04) slip.push([p, most, when]); }
-      slip.sort((a, b) => b[1] - a[1]); if (slip.length) add('WARN', 'foot_slides', `${list(slip.map(s => s[0].name))} skate(s) ${cm(slip[0][1])} while on the ground, by F${slip[0][2]}. ${go ? `Each standing foot must move back at ${e.groundSpeed.toFixed(2)} m/s, the speed the character travels.` : 'Lift the foot, plant it, or mark the clip as On the spot.'}`, slip[0][2], slip.map(s => s[0].id)); }
-
-    // A loop needs the same pose and the same speed on both sides of the join. A limb that also snaps elsewhere, such as
-    // a paw leaving the ground, is no hitch.
-    const usual = id => { let m = 0; for (let f = 1; f < F; f++) { const a = scene.pose(f - 1)[id], b = scene.pose(f)[id], c = scene.pose(f + 1)[id]; for (const k of ['rx', 'ry', 'rz']) m = Math.max(m, Math.abs(near0(c[k] - b[k]) - near0(b[k] - a[k])) * fps); } return m; };
-    if (e.loop && scene.pose) { const a = scene.pose(0), b = scene.pose(F), c = scene.pose(1), d = scene.pose(F - 1), near = v => Math.abs(v - 360 * Math.round(v / 360)); let jump = [0, ''], kick = [0, '']; for (const x of scene.bones) for (const k of ['rx', 'ry', 'rz']) { const j = near((b[x.id][k] || 0) - (a[x.id][k] || 0)), s = Math.abs(near0(c[x.id][k] - a[x.id][k]) - near0(b[x.id][k] - d[x.id][k])) * fps; if (j > jump[0]) jump = [j, x.id]; if (s > kick[0]) kick = [s, x.id]; }
-      if (jump[0] > 2) add('WARN', 'loop_jump', `The loop jumps: ${jump[1]} ends ${jump[0].toFixed(0)}° away from where it starts.`, F); else if (kick[0] > 90 && kick[0] > usual(kick[1]) * 1.5) add('WARN', 'loop_jump', `The loop hitches: ${kick[1]} changes speed by ${kick[0].toFixed(0)}° per second at the join.`, F); }
-    const sparks = f => (scene.vfx || []).reduce((n, v) => n + (f >= (v.startFrame ?? 0) && f <= (v.endFrame ?? F) ? Math.max(6, Math.min(96, v.rate || 32)) : 0), 0); let many = [0, 0]; for (let f = 0; f <= F; f++) if (sparks(f) > many[0]) many = [sparks(f), f]; if (many[0] > 300) add('NOTE', 'effects_heavy', `About ${many[0]} sparks are alive at F${many[1]}. See-through layers are slow in any engine, so keep the ones that read.`, many[1]);
-  }
-  const near0 = v => { v = v || 0; return v - 360 * Math.round(v / 360); };
-
-  /* The voice of a hit on a 0.3 m piece, as [Hz, dB, ms to fade by 20 dB]: modes are tones, noise is bands about an octave and a half wide.
-     Flesh, wood, stone and steel are set from real hits measured band by band (CC0 clips on freesound.org: flesh 321810, 223965 to 223967, 399183;
-     wood 319226, 547414, 676730, 679772; stone 179360, 179365, 328926, 350750, 513694, 858891; steel 270588, 270589, 321889, 434339, 554012).
-     The others are starting values from modal tables. */
-  const VOICE = {
-    flesh:   { modes: [[97, 0, 75], [122, -3, 65], [192, -5, 50], [330, -11, 35]],
-      noise: [[500, -4, 28], [1000, -4, 24], [2000, -6, 26], [4000, -7, 22], [8000, -12, 18]] },
-    leather: { modes: [[120, 0, 55], [180, -5, 37]],
-      noise: [[652, -8, 16]] },
-    hair:    { modes: [[60, -1, 30]],
-      noise: [[367, -4, 35]] },
-    wool:    { modes: [[60, -1, 30]],
-      noise: [[265, -4, 35]] },
-    wood:    { modes: [[150, -8, 45], [230, 0, 45], [252, -4, 40], [361, -2, 38], [423, -3, 36], [654, 0, 30], [739, -4, 28], [1043, -5, 26], [1277, -9, 22], [1680, -10, 18]],
-      noise: [[110, -4, 25], [600, -6, 20], [1500, -2, 15], [3200, -12, 12], [6500, -20, 10]] },
-    bone:    { modes: [[750, 0, 45], [1929, -5, 17], [3483, -10, 10]],
-      noise: [[2324, -16, 4]] },
-    stone:   { modes: [[182, -7, 30], [310, -9, 26], [586, -4, 20], [720, -3, 20], [871, 0, 18], [1015, -2, 16], [1352, 0, 15], [1576, -2, 14], [1740, -4, 13], [2000, -3, 12], [2303, -6, 11], [2911, -9, 10]],
-      noise: [[250, -9, 22], [1100, -3, 14], [2100, 0, 12], [4000, 0, 12], [7500, -7, 11]] },
-    clay:    { modes: [[620, 0, 32], [911, -4, 22], [1308, -7, 15], [1593, -9, 12]],
-      noise: [[1715, -8, 22]] },
-    glass:   { modes: [[1500, 0, 500], [3480, -4, 216], [6375, -7, 118], [9945, -10, 75], [14070, -14, 53]],
-      noise: [[6928, -22, 4]] },
-    ice:     { modes: [[1100, 0, 200], [2552, -4, 86], [4675, -8, 47], [7293, -11, 30]],
-      noise: [[4743, -10, 12]] },
-    steel:   { modes: [[240, -10, 25], [620, -14, 60], [1961, -6, 520], [2588, -9, 260], [2962, -3, 220], [3312, 0, 190], [3330, -4, 600], [3871, -4, 160], [4590, -2, 260], [5163, -8, 130], [5965, -5, 110], [6867, -9, 100], [8480, -14, 80]],
-      noise: [[200, -8, 20], [900, -6, 25], [3500, -4, 10], [8000, -6, 12]] },
-    bronze:  { modes: [[430, 0, 900], [771, -4, 502], [1084, -7, 357], [1286, -9, 301], [1628, -10, 238], [1965, -12, 197], [2613, -13, 148]],
-      noise: [[3742, -26, 4]] },
-    gold:    { modes: [[380, 0, 300], [1047, -5, 109], [2061, -9, 55]],
-      noise: [[2000, -22, 4]] }
-  };
-
-  /* One hit on a part as samples. Bigger parts are lower and ring longer. Each take is a little different, as real repeats are. */
-  function hit(part, sr, gainDb = -3, take = 0) {
-    const v = VOICE[part.material] || VOICE.wood, big = Math.sqrt(Math.max(0.05, body(part).size) / 0.3), two = 2 * Math.PI, amp = d => 10 ** (d / 20), top = sr * 0.45;
-    let seed = 1337 + 7919 * Math.abs(Math.round(take)); const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1; for (let i = 0; i < 9; i++) rnd();
-    const modes = v.modes.map(([f, d, ms], i) => ({ f: Math.max(36, f / big * (1 + 0.008 * rnd())), a: amp(d + 1.5 * rnd()) * (i % 2 ? -1 : 1), t: ms * big / 2303 })).filter(q => q.f < top);
-    const bands = v.noise.map(([f, d, ms]) => ({ f: f / big, a: amp(d + rnd()), t: ms * Math.max(0.7, big) / 2303 })).filter(q => q.f < top);
-    const n = Math.ceil(Math.min(3, Math.max(0.09, 8 * Math.max(...modes.concat(bands).map(q => q.t)))) * sr), x = new Float32Array(n), rise = 0.0004 + 0.05 / Math.max(...modes.map(q => q.f)); let peak = 0;
-    for (const q of modes) for (let i = 0; i < n; i++) x[i] += q.a * Math.sin(two * q.f * i / sr) * Math.exp(-i / sr / q.t);
-    for (const q of bands) { const w = two * q.f / sr, al = Math.sin(w) / 1.8, c = Math.cos(w), g = new Float32Array(n); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, m = 0; // a band-pass filter over white noise
-      for (let i = 0; i < n; i++) { const u = rnd(), y = (al * (u - x2) + 2 * c * y1 - (1 - al) * y2) / (1 + al); x2 = x1; x1 = u; y2 = y1; y1 = y; g[i] = y; m += y * y; }
-      m = Math.sqrt(2 * m / n) || 1; for (let i = 0; i < n; i++) x[i] += q.a * g[i] / m * Math.exp(-i / sr / q.t); }
-    for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= (t < rise ? 0.5 - 0.5 * Math.cos(Math.PI * t / rise) : 1) * Math.min(1, (n - 1 - i) / (0.008 * sr)); peak = Math.max(peak, Math.abs(x[i])); }
-    const k = 0.85 / (peak || 1) * Math.min(1, amp(gainDb + 3)); for (let i = 0; i < n; i++) x[i] *= k; return { sr, samples: x, peak: peak * k };
-  }
-
-  return { MATERIALS, body, stance, outside, health, stretch, check, hit, of };
-})();
-if (typeof module !== 'undefined') module.exports = GDKRealWorld;
 /* Momentum, inertia and blending for Creator Studio. Pure maths on any rig or prop; no character names are needed.
    scene is the same object scene_checks.js uses. Every tool returns new keyframes and leaves the scene alone.
    momentum: the body leads and the hand, head or weapon follows.  inertia: hair, cloth, tails and chains drag and settle.
@@ -10319,6 +10675,100 @@ const GDKTurnaround = (() => {
   return { PALETTE, STRONG, colors, posed, box, main };
 })();
 if (typeof module !== 'undefined') module.exports = GDKTurnaround;
+/* The 360 degree check. It looks at the model from a full circle in its most different poses and reports what a careful eye would:
+   cuts: two parts that pass through each other where it shows, with how deep and how long, the frame and the angle;
+   balloons: skinned cloth that swings far away from the body it hangs on, such as a shirt that bags under a raised arm.
+   raised: a braid or scarf that stands up instead of hanging down.
+   It draws with its own small painter, so it gives the same answer with or without a graphics card, in a browser or in node.
+   Parts come from creatorScene.parts(); worlds is the list of bone matrices per frame. */
+const GDKLookAround = (() => {
+  'use strict';
+  const CLOTH = new Set(['wool', 'leather']), SKIP = new Set(['energy', 'hair']);
+  const posed = (p, w) => { if (p.skinned) return p.worldPos(w); const m = w[p.bone], a = p.pos; if (!m) return a; const q = new Float32Array(a.length); for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i+1], z = a[i+2]; q[i] = m[0]*x + m[4]*y + m[8]*z + m[12]; q[i+1] = m[1]*x + m[5]*y + m[9]*z + m[13]; q[i+2] = m[2]*x + m[6]*y + m[10]*z + m[14]; } return q; };
+
+  /* The frames whose poses differ most: start from the first, then always add the one farthest from all chosen so far. */
+  function poses(worlds, bones, count) {
+    const last = worlds.length - 1, ids = bones.map(b => b.id), step = Math.max(1, Math.floor(last / 240)), at = f => ids.flatMap(id => { const m = worlds[f][id]; return [m[0], m[1], m[2], m[4], m[5], m[6]]; }); // turns only, so a flying arrow does not count as a pose
+    const all = []; for (let f = 0; f <= last; f += step) all.push({ f, p: at(f), d: 1e9 }); const picked = [all[0]];
+    while (picked.length < count) { const n = picked[picked.length - 1]; let best = null; for (const c of all) { let s = 0; for (let i = 0; i < c.p.length; i++) s += (c.p[i] - n.p[i]) ** 2; c.d = Math.min(c.d, s); if (!best || c.d > best.d) best = c; } if (!(best.d > 1e-4)) break; picked.push(best); }
+    return picked.map(c => c.f).sort((a, b) => a - b);
+  }
+
+  /* Draws every part seen from one side and keeps the two nearest different parts of each point in the picture. */
+  function paint(list, yaw, pitch, box, size) {
+    const n = size * size, i1 = new Int16Array(n).fill(-1), i2 = new Int16Array(n).fill(-1), z1 = new Float32Array(n).fill(-1e9), z2 = new Float32Array(n).fill(-1e9), k = size / (box.r * 2), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    for (let id = 0; id < list.length; id++) { const v = list[id].v, ix = list[id].part.idx, m = v.length / 3, X = new Float32Array(m), Y = new Float32Array(m), Z = new Float32Array(m);
+      for (let i = 0; i < m; i++) { const x = v[i*3] - box.c[0], y = v[i*3+1] - box.c[1], z = v[i*3+2] - box.c[2], a = x * cy - z * sy, d = x * sy + z * cy; X[i] = (a + box.r) * k; Y[i] = (box.r - (y * cp - d * sp)) * k; Z[i] = d * cp + y * sp; }
+      for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t+1], c = ix[t+2], xa = X[a], ya = Y[a], xb = X[b], yb = Y[b], xc = X[c], yc = Y[c], den = (yb - yc) * (xa - xc) + (xc - xb) * (ya - yc); if (Math.abs(den) < 1e-9) continue;
+        const x0 = Math.max(0, Math.ceil(Math.min(xa, xb, xc) - .5)), x1 = Math.min(size - 1, Math.floor(Math.max(xa, xb, xc) - .5)), y0 = Math.max(0, Math.ceil(Math.min(ya, yb, yc) - .5)), y1 = Math.min(size - 1, Math.floor(Math.max(ya, yb, yc) - .5));
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + .5 - xc, py = y + .5 - yc, u = ((yb - yc) * px + (xc - xb) * py) / den, w = ((yc - ya) * px + (xa - xc) * py) / den; if (u < -1e-5 || w < -1e-5 || u + w > 1.00001) continue;
+          const z = u * Z[a] + w * Z[b] + (1 - u - w) * Z[c], q = y * size + x;
+          if (id === i1[q]) { if (z > z1[q]) z1[q] = z; } else if (z > z1[q]) { i2[q] = i1[q]; z2[q] = z1[q]; i1[q] = id; z1[q] = z; } else if (z > z2[q]) { i2[q] = id; z2[q] = z; } } } }
+    return { i1, i2, z1, z2, px: 1 / k };
+  }
+
+  /* Where two parts change places in the picture and both go on under the other, they pass through each other. */
+  function cutsIn(pic, size, list, near, watch) {
+    const { i1, i2, z1, z2, px } = pic, found = new Map(), run = (q, d, a, b) => { let deep = 0; for (let n = 0; n < 24; n++, q += d) { if (i1[q] !== a || i2[q] !== b) break; deep = Math.max(deep, z1[q] - z2[q]); if (deep > near * 8) break; } return deep; };
+    for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) { const q = y * size + x, a = i1[q]; if (a < 0) continue;
+      for (const d of [1, size]) { const r = q + d, b = i1[r]; if (b < 0 || b === a || i2[q] !== b || i2[r] !== a || !watch(list[a].part, list[b].part)) continue;
+        if (z1[q] - z2[q] > px * 2.5 || z1[r] - z2[r] > px * 2.5) continue; // one simply stands in front of the other
+        const deep = Math.min(run(q, -d, a, b), run(r, d, b, a)); if (deep < near) continue;
+        const key = a < b ? a + ':' + b : b + ':' + a, f = found.get(key) || { n: 0, deep: 0, x, y }; f.n++; if (deep > f.deep) { f.deep = deep; f.x = x; f.y = y; } found.set(key, f); } }
+    // Skin always goes into a sleeve or collar. It is a fault only where a patch of it shows through, closed in by the cloth.
+    for (const [key, f] of found) { const [a, b] = key.split(':').map(Number); f.patch = Math.max(patch(pic, size, a, b), patch(pic, size, b, a)); }
+    return found;
+  }
+  function patch({ i1 }, size, a, b) { const seen = new Uint8Array(i1.length); let big = 0; for (let s = 0; s < i1.length; s++) { if (i1[s] !== a || seen[s]) continue; const todo = [s]; seen[s] = 1; let n = 0, rim = 0, own = 0; while (todo.length) { const q = todo.pop(), x = q % size, y = (q - x) / size; n++; for (const r of [x > 0 ? q - 1 : -1, x < size - 1 ? q + 1 : -1, y > 0 ? q - size : -1, y < size - 1 ? q + size : -1]) { if (r < 0) { rim++; continue; } if (i1[r] === a) { if (!seen[r]) { seen[r] = 1; todo.push(r); } } else { rim++; if (i1[r] === b) own++; } } } if (n > 5 && own > rim * .9) big = Math.max(big, n); } return big; }
+
+  /* opts: angles, poses (how many), frames (exact ones instead), size (picture side in points), onProgress */
+  async function run(parts, worlds, bones, opts = {}) {
+    const use = parts.filter(p => p.idx.length >= 3 && !p.strands && !SKIP.has(p.material)), angles = opts.angles || 12, worn = new Set(parts.filter(p => p.skinned && CLOTH.has(p.material)).flatMap(p => p.skinBones)), frames = opts.frames || poses(worlds, worn.size ? bones.filter(b => worn.has(b.id)) : bones, opts.poses || 10), by = Object.fromEntries(bones.map(b => [b.id, b]));
+    const ys = Object.values(worlds[0]).map(m => m[13]), unit = opts.unit || Math.max(.1, Math.max(...ys) - Math.min(...ys)), near = unit * .0018, size = opts.size || 560, pairs = new Map(), sheet = p => p.skinned && CLOTH.has(p.material);
+    const watch = (a, b) => (sheet(a) || sheet(b)) && !(a.material === 'flesh' && b.material === 'flesh');
+    const around = use.some(sheet) ? use : []; let seen = 0;
+    for (const f of around.length ? frames : []) { const w = worlds[f], all = around.map(part => ({ part, v: posed(part, w) })), lo = [1e9,1e9,1e9], hi = [-1e9,-1e9,-1e9];
+      for (const l of all) if (sheet(l.part)) for (let i = 0; i < l.v.length; i++) { const k = i % 3; if (l.v[i] < lo[k]) lo[k] = l.v[i]; if (l.v[i] > hi[k]) hi[k] = l.v[i]; }
+      const c = lo.map((v, k) => (v + hi[k]) / 2), r = Math.hypot(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2]) / 2 * 1.02;
+      const list = all.filter(l => { for (let i = 0; i < l.v.length; i += 9) if (Math.hypot(l.v[i]-c[0], l.v[i+1]-c[1], l.v[i+2]-c[2]) < r) return true; return false; });
+      for (let a = 0; a < angles; a++) { const yaw = a / angles * Math.PI * 2, pitch = [.10, -.35, .45][a % 3], pic = paint(list, yaw, pitch, { c, r }, size); seen++;
+        for (const [key, h] of cutsIn(pic, size, list, near, watch)) { const [i, j] = key.split(':').map(Number), id = list[i].part.id + '|' + list[j].part.id, p = pairs.get(id) || { a: list[i].part, b: list[j].part, deep: 0, cm: 0, by: {} }, cm = h.n * pic.px * 100; if ((list[i].part.material === 'flesh' || list[j].part.material === 'flesh') && !h.patch) continue;
+          p.patch = Math.max(p.patch || 0, h.patch * (pic.px * 100) ** 2);
+          p.by[f] = Math.max(p.by[f] || 0, h.deep); if (cm * h.deep > p.cm * p.deep) Object.assign(p, { deep: h.deep, cm, frame: f, angle: Math.round(yaw / Math.PI * 180) }); pairs.set(id, p); } }
+      opts.onProgress?.(frames.indexOf(f) + 1, frames.length); await new Promise(r => setTimeout(r, 0)); }
+    const fine = new Set((opts.fine || []).map(p => [...p].sort().join('|'))), cuts = [], sunk = []; for (const p of pairs.values()) { if (p.cm < unit * .6 || fine.has([p.a.name, p.b.name].sort().join('|'))) continue; const d = frames.map(f => p.by[f] || 0), still = Math.max(...d) - Math.min(...d) < near * 1.6, r = { a: p.a.name, b: p.b.name, ids: [p.a.id, p.b.id], deep: p.deep, cm: p.cm, patch: p.patch || 0, frame: p.frame, angle: p.angle, frames: d.filter(Boolean).length }; (still ? sunk : cuts).push(r); }
+    cuts.sort((a, b) => b.deep * b.cm - a.deep * a.cm); return { cuts, sunk, balloons: balloons(use.filter(sheet), worlds, bones, by, frames, unit, opts), raised: raised(parts, worlds, bones, opts.fps || 30), frames, angles, pictures: seen };
+  }
+
+  /* Cloth lies around each bone at a usual distance. Cloth far beyond that from every bone at once holds air, such as a shirt that hangs like a wing under a raised arm.
+     Some parts of a cut always stand off, so only air that comes and goes with the pose counts, as area in cm2. */
+  function balloons(list, worlds, bones, by, frames, unit, opts) {
+    const out = []; for (const p of list) { const own = new Set(p.skinBones || [p.bone]), segs = bones.filter(b => b.parent && by[b.parent] && (own.has(b.id) || own.has(b.parent))).map(b => [b.parent, b.id]).filter(([a, b]) => { const A = worlds[0][a], B = worlds[0][b]; return Math.hypot(A[12]-B[12], A[13]-B[13], A[14]-B[14]) > unit * .03; }); if (segs.length < 2) continue;
+      const count = p.pos.length / 3, share = new Float32Array(count), far = unit * (opts.air || .022), rows = [];
+      for (const f of frames) { const v = posed(p, worlds[f]), w = worlds[f], near = segs.map(() => []), step = Math.max(1, Math.floor(count / 3000)), all = []; share.fill(0);
+        for (let t = 0; t < p.idx.length; t += 3) { const a = p.idx[t]*3, b = p.idx[t+1]*3, c = p.idx[t+2]*3, ux = v[b]-v[a], uy = v[b+1]-v[a+1], uz = v[b+2]-v[a+2], sx = v[c]-v[a], sy = v[c+1]-v[a+1], sz = v[c+2]-v[a+2], l = Math.hypot(uy*sz - uz*sy, uz*sx - ux*sz, ux*sy - uy*sx) / 6e-4; share[a/3] += l; share[b/3] += l; share[c/3] += l; }
+        for (let i = 0; i < count; i += step) { const d = segs.map(([a, b]) => { const A = w[a], B = w[b], ex = B[12]-A[12], ey = B[13]-A[13], ez = B[14]-A[14], qx = v[i*3]-A[12], qy = v[i*3+1]-A[13], qz = v[i*3+2]-A[14], l = ex*ex + ey*ey + ez*ez, t = Math.max(0, Math.min(1, (qx*ex + qy*ey + qz*ez) / l)); return Math.hypot(qx - ex*t, qy - ey*t, qz - ez*t); }); let k = 0; for (let s = 1; s < d.length; s++) if (d[s] < d[k]) k = s; near[k].push(d[k]); all.push([d, share[i] * step]); }
+        const usual = near.map(a => a.length < 8 ? 0 : a.sort((x, y) => x - y)[Math.floor(a.length * .5)]); let area = 0; for (const [d, cm] of all) if (Math.min(...d.map((x, s) => usual[s] ? x - usual[s] : 1e9)) > far) area += cm; rows.push({ area, frame: f }); }
+      out.push({ name: p.name, id: p.id, area: Math.max(...rows.map(r => r.area)) - Math.min(...rows.map(r => r.area)), frame: rows.reduce((m, r) => r.area > m.area ? r : m).frame, limit: unit * unit * (opts.bag || 45) * (1 + 2 * (p.loose || 0)) }); }
+    return out.map(b => ({ ...b, bad: b.area > b.limit })).sort((a, b) => b.area / b.limit - a.area / a.limit); }
+
+  /* A braid, scarf or tassel hangs down at rest. When its end stays above its root for a while, the motion that drives it has gone wrong. */
+  function raised(parts, worlds, bones, fps) {
+    const kids = {}, by = Object.fromEntries(bones.map(b => [b.id, b])), made = {}, out = []; for (const b of bones) if (b.parent) (kids[b.parent] = kids[b.parent] || []).push(b.id);
+    for (const p of parts) for (const b of p.skinned ? p.skinBones : [p.bone]) (made[b] = made[b] || []).push(p);
+    const soft = b => made[b] && made[b].every(p => p.strands || p.material === 'hair' || CLOTH.has(p.material));
+    for (const b of bones) { if (!soft(b.id) || (b.parent && soft(b.parent) && kids[b.parent].length === 1)) continue; const chain = [b.id]; while ((kids[chain[chain.length - 1]] || []).length === 1) chain.push(kids[chain[chain.length - 1]][0]); if (chain.length < 3 || !chain.every(soft)) continue;
+      const end = chain[chain.length - 1], drop = w => w[b.id][13] - w[end][13], rest = chain.slice(1).reduce((y, id) => y + by[id].rest[1], 0), long = chain.slice(1).reduce((l, id) => l + Math.hypot(...by[id].rest), 0); if (rest > -long * .7) continue;
+      let run = 0, best = 0, at = 0; worlds.forEach((w, f) => { run = drop(w) < 0 ? run + 1 : 0; if (run > best) { best = run; at = f - (run >> 1); } });
+      if (best > fps * .15) out.push({ bone: b.id, ids: [made[b.id][0].id], name: made[b.id][0].name, frame: at, time: best / fps }); }
+    return out; }
+
+  const lines = r => [...(r.raised || []).map(h => ({ frame: h.frame, angle: 0, ids: h.ids, text: `${h.name} should hang down but points up for ${h.time.toFixed(1)} s, around F${h.frame}.` })), ...r.cuts.map(c => ({ frame: c.frame, angle: c.angle, ids: c.ids, pair: [c.a, c.b], text: `${c.a} and ${c.b} cut through each other where it shows: ${(c.deep * 100).toFixed(1)} cm deep, seen at ${c.angle}° on F${c.frame}.` })),
+    ...r.balloons.filter(b => b.bad).map(b => ({ frame: b.frame, angle: 0, ids: [b.id], text: `${b.name} holds air like a balloon: ${Math.round(b.area)} cm² of cloth swings away from the body, most on F${b.frame}.` }))];
+
+  return { run, poses, paint, cutsIn, raised, lines };
+})();
+if (typeof module !== 'undefined') module.exports = GDKLookAround;
 /* Scene checks for Creator Studio: loose parts, clipping, joints, motion, contact and cues.
    Pure geometry on any rig or prop; nothing here is tuned to one character.
    scene = { fps, totalFrames, interp, bones, events, keyframes, parts, audioCues, vfx, hasCustomAudio,
@@ -10603,7 +11053,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
         for (let i = 0; i < pos.length; i += 3) pos.set(m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]), i);
         let idx = Array.from(g.idx);
         if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
-        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
+        out.push({ id: o.id, name: o.name + (sign < 0 ? ' (mirrored)' : ''), bone, group: o.assetGroup || 'actor_1', free: !!o.free, strands: !!o.strands, material: o.material || '', solid: o.solid ?? 1, skinned, skinBones: skinned ? o.skin.bones : null, pos, idx, uv: g.uv,
           color: o.color, roughness: o.roughness, metallic: o.metallic, texSlot: o.texSlot,
           worldPos: world => { const v = deformSkinned(o, g, world), q = new Float32Array(v.length / 8 * 3); for (let i = 0; i < q.length / 3; i++) q.set([v[i*8], v[i*8+1], v[i*8+2]], i * 3); return q; } });
       }
@@ -10666,9 +11116,14 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
       syncAllUI();
     },
     attachLoose: () => attachLooseParts(STATE.objects),
+    growHair,
+    surfaces: mode => { if (mode) { surfacePace.forced = mode === 'real'; surfacePace.plain = mode === 'plain'; renderViewport(); } return { on: !!surfaceView && !surfacePace.plain, materials: GDKSurfaceMaps.names }; },
+    surfacesReady: () => { if (surfaceView) surfaceView.ready(new Set(STATE.objects.map(o => o.material))); renderViewport(); },
     feel: applyFeel,
     blend: applyBlend,
     feelOrder,
+    lookAround: opts => { const worlds = []; for (let f = 0; f <= STATE.totalFrames; f++) worlds.push(evaluateArmatureWorld(sampleBonePoseAtFrame(f))); return GDKLookAround.run(sceneParts(), worlds, STATE.bones, { fine: STATE.meantToTouch, fps: STATE.fps, ...opts }).then(r => ({ ...r, lines: GDKLookAround.lines(r) })); },
+    meantToTouch: (a, b) => { const k = [a, b].sort().join('|'); STATE.meantToTouch = (STATE.meantToTouch || []).filter(p => [...p].sort().join('|') !== k).concat([[a, b]]); return STATE.meantToTouch; },
     checks: opts => runSceneChecks(opts)
   };
 
@@ -10682,7 +11137,23 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
   // --- Real material: one choice that weight, swing, sound and look share (tools/studio_ui/real_world.js) ---
   { const s = document.getElementById('matReal'); s.add(new Option('Not set', '')); for (const [k, m] of Object.entries(GDKRealWorld.MATERIALS)) s.add(new Option(m.label, k));
     s.addEventListener('change', () => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; snapshotUndo(); o.material = s.value; const m = GDKRealWorld.MATERIALS[s.value]; if (m) { o.metallic = m.metallic; o.roughness = m.roughness; } syncAllUI(); });
-    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); }); }
+    document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); });
+    const val = (id, t) => { document.getElementById(id).textContent = t; }, el = id => document.getElementById(id);
+    for (const [id, k] of [['matRelief', 'relief'], ['matGrain', 'grain']]) el(id).addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o[k] = Number(e.target.value); syncInspectorFields(); renderViewport(); });
+    el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
+    const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
+    hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
+    el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
+  function growHair(id, opts) {
+    const host = STATE.objects.find(o => o.id === id); if (!host) return null;
+    const g = getCachedGeo(host), pos = bindSpacePositions(host, g), h = GDKStrands.grow({ pos, nrm: computeMeshNormals(pos, g.idx), idx: g.idx }, opts); if (!h || !h.idx.length) return null;
+    snapshotUndo(); const o0 = restWorldOf(host.bone), round = v => Math.round(v * 1e5) / 1e5, p = h.pos.map((v, i) => round(v - o0[i % 3]));
+    const o = mkObj({ name: host.name + ' Hair', prim: 'custom', bone: host.bone, assetGroup: host.assetGroup, pos: [0, 0, 0], color: (opts && opts.color) || (host.material === 'hair' ? host.color : '#7a4526'), roughness: 0.55, metallic: 0, material: 'hair', solid: 0.3, strands: true, mirrorX: !!host.mirrorX, bakedMesh: { pos: p, uv: h.uv.map(round), idx: h.idx } });
+    if (isSkinned(host, g)) { const j = [], w = []; for (const v of h.root) for (let k = 0; k < 4; k++) { j.push(host.skin.j[v*4+k]); w.push(host.skin.w[v*4+k]); } o.skin = { bones: host.skin.bones.slice(), j, w }; }
+    STATE.objects.push(o); STATE.selMeshId = o.id; syncAllUI(); return { id: o.id, name: o.name, triangles: h.idx.length / 3 };
+  }
 
   // --- Weight & Flow: momentum, inertia and blending (maths in tools/studio_ui/motion_feel.js) ---
   const feelScene = () => ({ fps: STATE.fps, totalFrames: STATE.totalFrames, interp: STATE.interp, bones: STATE.bones, events: STATE.events, keyframes: STATE.keyframes, parts: sceneParts(),
@@ -10737,6 +11208,9 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
       parts: sceneParts(), audioCues: STATE.audioCues, vfx: STATE.vfxEmitters, hasCustomAudio: !!(STATE.customAudioSamples && STATE.customAudioSamples.length), pinned: pins,
       rest: restWorld, world: window.creatorScene.world },
       Object.assign({ onProgress: (n, all) => { if (line) line.textContent = `Checking frame ${n} of ${all}...`; } }, opts));
+    // Then once around the model, from every side, in its most different poses.
+    checksRunning = checksRunning.then(async report => { const look = await creatorScene.lookAround({ angles: 8, poses: 6, size: 420, onProgress: (n, all) => { if (line) line.textContent = `Looking all the way around, pose ${n} of ${all}...`; } });
+      for (const l of look.lines) report.issues.push({ tier: 'WARN', code: l.pair ? 'shows_through' : l.text.includes('points up') ? 'hangs_up' : 'cloth_air', text: l.text, frame: l.frame, parts: l.ids, pair: l.pair }); report.around = look.pictures; report.clean = !report.issues.some(i => i.tier !== 'NOTE'); return report; });
     try { sceneReport = Object.assign(await checksRunning, { sig }); } finally { checksRunning = null; }
     runGdkGateAudit();
     return sceneReport;
