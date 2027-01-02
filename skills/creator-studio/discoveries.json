@@ -152,6 +152,17 @@
    "cards": {
     "loose-parts": "4fdc04ef941067fb68c20d31ef857a939b2ae34e3a685fc4f14de5dcd528d135"
    }
+  },
+  {
+   "date": "2027-01-02",
+   "discovery": "An archer's elbow bends to about 155 degrees at full draw. Cloth bends easily but hardly stretches; it is not without stiffness.",
+   "fault": "The rig card stopped the elbow at 150 while the props card needs about 155, and 'no stiffness' is wrong for stiff cloth.",
+   "seen_on": [],
+   "user_words": "Chose 'Correct both' on the question about the cloth and elbow lines, 2027-01-02",
+   "cards": {
+    "rig": "ce8dd920aff8c1545ce7938020078791a128e8ffd58d01d8894fab2563c2f0ad",
+    "real-world": "1bf846a04339bec9998cdec67a168b28c874e1dc5431279f3e7a329500cca9a2"
+   }
   }
  ]
 }

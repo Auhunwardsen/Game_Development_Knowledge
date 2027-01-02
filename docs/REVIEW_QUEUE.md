@@ -41,14 +41,14 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 | R25 | Only the curator may push, yet every hub thread pushes a branch and opens a pull request. Say what is really allowed (found while checking, not by the reviewer) | `AGENTS.md` root rule 3 | read | fixed: the owner allowed an own branch for a pull request |
 | R26 | A missing role counts as curator, the one role that may push | `harness/sync.py`, `harness/gate.py` | read | fixed: `sync.py` refuses without `AGENT_ROLE` |
 | R27 | The warning that `sync.py --help` starts a run is out of date | `HANDOFF.md` | read | fixed with this file |
-| R28 | Elbow limit 150 in one card, about 155 at full draw in another. The 155 is a measured average, not a limit | `rig.md`, `props.md` | read | open: the card lock asks for two assets that showed it, or the owner's word |
+| R28 | Elbow limit 150 in one card, about 155 at full draw in another. The 155 is a measured average, not a limit | `rig.md`, `props.md` | read | fixed: the owner agreed |
 | R29 | Segment limit 3% in the model card, 15 to 25% in the code | `model.md`, `shape.js` | read | no conflict: the card compares with the chosen design, the code with an average adult |
 | R30 | At most 4 bones per point in one sheet, up to 8 where the engine keeps them in the contract | `skills/skeletal-rigging/references/skinning.md`, `docs/INTEGRATION_CONTRACT.md` | read | fixed: both now say 4, and 8 only where shown to work |
 | R31 | "Research first, always" against "skip for fixes with a known cause". Say: reuse the saved sheet, research only what is new | `AGENTS.md`, `skills/research-first/SKILL.md` | read | fixed |
 | R32 | Show "first 10 lines" of a failure or "last 20". Pick one | `AGENTS.md` | read | fixed: 20 lines at most |
 | R33 | Steel is 7,850 in the card and 7,820 in the code. One material list should feed both | `real-world.md`, `real_world.js` | read | fixed: 7,850 in both |
 | R34 | "Belt and skirt share a bone" should say waistband. Three cases: tight (body weights), fitted (shared attachment, corrective shapes), loose (held at waist or shoulder, own panels, collision) | `loose-parts.md`, row A39 | read | fixed in the card and row A39; the three cases are not written out |
-| R35 | "No stiffness" for cloth and rope is wrong for stiff cloth. Bending, stretching, squeezing and damping are separate | `real-world.md` | read | open: the card lock asks for two assets that showed it, or the owner's word |
+| R35 | "No stiffness" for cloth and rope is wrong for stiff cloth. Bending, stretching, squeezing and damping are separate | `real-world.md` | read | fixed: the owner agreed |
 | R36 | Notes say 16 test suites; there are 42 files. Count them by program | `AGENTS.md`, `tools/run_test_group.py` | run | fixed by the new test groups (PR 55) |
 | R37 | Tiers repeat work: 0 and 1 run the same gates, 2 repeats four modules of 1, 3 runs all again. The listed alternative to tier 1 leaves out two gate scripts | same | read | fixed by the new test groups (PR 55) |
 
