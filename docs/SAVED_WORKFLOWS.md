@@ -38,3 +38,20 @@ Ways of working that gave a good result, kept so the next agent can repeat them.
 **Proof:** the owner had said a hand had "a bump" and was "kind of long". After this workflow the verdict was "a lot better".
 
 **Limits:** one photo shows one person. Use measured averages for the sizes and the photo for the shape.
+
+## 3. Film first, then measured motion
+**For:** anything that moves or works: a person, an animal, a weapon, a vehicle.
+
+**Steps**
+1. Find two or three films of the real thing with a plain side view. Skip AI-made slow motion.
+2. Look at about twenty moments in order. Write down what starts first, what trails, what touches, how long each part takes, and the range of speeds. Keep the notes and the link, never the pictures.
+3. For people, drive the body with a free recording, such as the CMU motion capture database. Scale it to the leg length, and plant the feet again.
+4. Simulate what hangs or rolls: cloth, chains, springs. Do not key it by hand.
+5. Write each note as a rule under `mechanics` and run `node tools/check_mechanics.js SCENE`.
+6. Run the bright circle check. Look at the whole sheet, also when the check passes.
+
+**Settings:** solve cloth 6 and springs 40 times per frame at 60 fps.
+
+**Proof:** on thirteen mock-ups the rules found a car whose inner and outer wheels were swapped, a hand 5 cm off the grip and sliding hind feet, none of them noticed by eye. The circle sheet found torn sleeves and a coat that stayed up after a crouch.
+
+**Limits:** recorded wrists and fingers are poor; set grips separately. A recording fits people of a similar build best.

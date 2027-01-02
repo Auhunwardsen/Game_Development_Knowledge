@@ -6,16 +6,16 @@ Checked: **run** = reproduced by running the code. **read** = seen in the code o
 ## 1. Checks that pass bad work
 | ID | Problem and smallest fix | Where | Checked | State |
 |---|---|---|---|---|
-| R01 | Clothes that clip on every frame give 0 faults, only a "look once" note. Fail constant overlap unless the pair is in `meantToTouch` | `tools/studio_ui/look_around.js` `run` | run | open |
-| R02 | Clothes puffed out on every frame measure 0, because only change counts. Measure at rest too | same file, `balloons` | run | open |
-| R03 | Blend measures speed from raw angles: a joint passing 180 degrees came out at -599. Use the short way round | `tools/studio_ui/motion_feel.js` `blend` | run | open |
-| R04 | A cut in one joint alone is not reported (two are needed), nor is a jump in position | same file, `no_blend` | read | open |
+| R01 | Clothes that clip on every frame give 0 faults, only a "look once" note. Fail constant overlap unless the pair is in `meantToTouch` | `tools/studio_ui/look_around.js` `run` | run | fixed in PR 54 |
+| R02 | Clothes puffed out on every frame measure 0, because only change counts. Measure at rest too | same file, `balloons` | run | fixed in PR 54; an evenly puffed garment still needs an eye |
+| R03 | Blend measures speed from raw angles: a joint passing 180 degrees came out at -599. Use the short way round | `tools/studio_ui/motion_feel.js` `blend` | run | fixed in PR 54 |
+| R04 | A cut in one joint alone is not reported (two are needed), nor is a jump in position | same file, `no_blend` | read | fixed in PR 54 |
 | R05 | The inertia check only asks whether a loose part moves. A skirt moving in step with its parent, at double the turn, passes. Measure lag, direction and settling | same file, `no_inertia` | read; the skirt case not checked | open |
 | R06 | The hips-lead check applies to any fast chain. Keep it to forceful actions; careful reaches may be led by the hand | same file, `stiffSwing` | read | open |
 | R07 | A hand 5 cm off the weapon passes, 7 cm fails; the props card says 2 cm. Use one limit | `tools/action_forensics.py` `melee_coupled` | run | fixed in PR 54 |
 | R08 | The automatic grip repair corrects the recorded numbers, not the model. Ask for a new measurement of the export | same file, `autofix_clip` | read | fixed in PR 54 |
 | R09 | Overlap depth is invented: 2 mm per touching triangle pair, so a denser mesh fails sooner. Measure depth, or say it is not measured | same file, `blender_bvh_probe` | read | fixed in PR 54 |
-| R10 | Hand size allows 16% either way, left hand only, never width, note only. The card says .10 to .11 of height. Check both hands, palm, wrist, fingers and thumb, open and gripping, against the asset's own spec so styles stay free | `tools/studio_ui/shape.js` `sizes` | read | open |
+| R10 | Hand size allows 16% either way, left hand only, never width, note only. The card says .10 to .11 of height. Check both hands, palm, wrist, fingers and thumb, open and gripping, against the asset's own spec so styles stay free | `tools/studio_ui/shape.js` `sizes` | read | fixed in PR 54: both hands, 14% slack. Open: width, and the shared mock-up hand is 12% of body height against 10.8% |
 | R11 | A sound file or frames folder that does not exist gives PASS. A missing model crashes | `tools/agent_preflight.py` | run | fixed in PR 54 |
 | R12 | The check command that `git gdk brief` prints lacks the file it needs | `gdk.py` `build_brief` | read | fixed in PR 54 |
 | R13 | An audit with all 917 items marked "no" says FINISHED. Need one real pass, and let `git gdk finish ID` alone decide for linked games | `tools/skill_gate.py`; its test expects this | run | fixed in PR 54 |
@@ -78,8 +78,8 @@ Broken twins in the tests, the bright-color turnaround, approval tied to the exa
 
 ## Open branches on 2027-01-02, 00:55 UTC
 Branch names start with `claude/project-thread-`.
-- **PR 52, `lv9e9w`:** thirteen moving mock-ups (clothes, weapons, four men, bear, car), scripts in `examples/creator_studio/variations/`, and `tools/check_mechanics.js`. Drafts, no full audit. Only the bear and car pass `check_360`. Failing: armor padding 2 to 4 cm through, hand through the hip plate, skin at the dress armhole, other clothes 1 to 4 cm, hind foot of the bear sliding 8 cm/s, a foot of the strong man 13 cm/s, men's faces look too feminine. Next: the owner picks a group to build in full; people and clothes suggested first.
-- **PR 53, `7jirg5`:** the owner's forensics standard as short sheets in `skills/gamedev-contracts/`.
+- **PR 52, `lv9e9w` (in `main` since 01:01 UTC):** thirteen moving mock-ups (clothes, weapons, four men, bear, car), scripts in `examples/creator_studio/variations/`, and `tools/check_mechanics.js`. Drafts, no full audit. Only the bear and car pass `check_360`. Failing: armor padding 2 to 4 cm through, hand through the hip plate, skin at the dress armhole, other clothes 1 to 4 cm, hind foot of the bear sliding 8 cm/s, a foot of the strong man 13 cm/s, men's faces look too feminine. Next: the owner picks a group to build in full; people and clothes suggested first.
+- **PR 53, `7jirg5` (in `main` since 01:01 UTC):** the owner's forensics standard as short sheets in `skills/gamedev-contracts/`.
 - **`ol56sf`, no PR yet:** foot sliding on one-surface bodies, steps and stairs, seats as support. Speed and knee curves are in but nobody has looked at them. A two-legged run that brakes and turns works on six starters; heels still slide in the turn (fighter 16 cm, mage 23 cm). Then tests, a research sheet, the full suite, the PR.
 - **`lm1k74`, no PR yet:** `python3 tools/run_test_group.py full` runs all tests and gates in parallel, about 2 minutes on 4 cores, 920 passed, 22 skipped, none removed. `quick` does not work yet. Then the docs (settles R36 and R37) and the PR.
 - **`pd86tb`:** this queue. Agreed split while those are open: this branch edits `look_around.js`, `shape.js`, and `blend`, `no_blend` and `no_inertia` in `motion_feel.js`; `ol56sf` edits `real_world.js`, `run_turn.js`, `motion_curves.js` and the clip buttons in `tools/gdk_creator.py`; `lv9e9w` keeps `check_mechanics.js` and the examples.

@@ -81,7 +81,7 @@ const GDKLookAround = (() => {
     const kids = {}, by = Object.fromEntries(bones.map(b => [b.id, b])), made = {}, out = []; for (const b of bones) if (b.parent) (kids[b.parent] = kids[b.parent] || []).push(b.id);
     for (const p of parts) for (const b of p.skinned ? p.skinBones : [p.bone]) (made[b] = made[b] || []).push(p);
     const soft = b => made[b] && made[b].every(p => p.strands || p.material === 'hair' || CLOTH.has(p.material));
-    for (const b of bones) { if (!soft(b.id) || (b.parent && soft(b.parent) && kids[b.parent].length === 1)) continue; const chain = [b.id]; while ((kids[chain[chain.length - 1]] || []).length === 1) chain.push(kids[chain[chain.length - 1]][0]); if (chain.length < 3 || !chain.every(soft)) continue;
+    for (const b of bones) { if (!soft(b.id) || (b.parent && soft(b.parent) && kids[b.parent].length === 1)) continue; const chain = [b.id]; while ((kids[chain[chain.length - 1]] || []).length === 1) chain.push(kids[chain[chain.length - 1]][0]); if (chain.length < 3 || !chain.every(soft)) continue; let up = b, limb = false; while (up && !limb) { limb = /hand|finger|thumb|wrist/i.test(up.id); up = by[up.parent]; } if (limb) continue; // a gloved finger points where the hand points
       const end = chain[chain.length - 1], drop = w => w[b.id][13] - w[end][13], rest = chain.slice(1).reduce((y, id) => y + by[id].rest[1], 0), long = chain.slice(1).reduce((l, id) => l + Math.hypot(...by[id].rest), 0); if (rest > -long * .7) continue;
       let run = 0, best = 0, at = 0; worlds.forEach((w, f) => { run = drop(w) < 0 ? run + 1 : 0; if (run > best) { best = run; at = f - (run >> 1); } });
       if (best > fps * .15) out.push({ bone: b.id, ids: [made[b.id][0].id], name: made[b.id][0].name, frame: at, time: best / fps }); }
