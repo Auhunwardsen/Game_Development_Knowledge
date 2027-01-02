@@ -1,0 +1,117 @@
+{
+ "item": "sword and shield",
+ "words": [
+  "shield",
+  "sword",
+  "buckler",
+  "knight",
+  "warrior",
+  "viking",
+  "guard",
+  "block",
+  "armor"
+ ],
+ "request": "",
+ "moves": true,
+ "sources": [
+  {
+   "id": "fight",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=T9t9RJoBO3U",
+   "took": "Two people sparring with sword and round shield, 77.4 to 79.8 s, 12 frames: one full lunge and recovery"
+  },
+  {
+   "id": "handling",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.science-and-fiction.org/swordfighting/sword_and_shield.html",
+   "took": "A fencer on weight, guard, distance and blocking with a round shield"
+  },
+  {
+   "id": "game",
+   "kind": [
+    "made"
+   ],
+   "where": "https://www.youtube.com/watch?v=3uzEEC0C7HQ",
+   "took": "For Honor, 120 to 132 s: guard pose with the shield high in front and the sword level, drawn back"
+  },
+  {
+   "id": "arm-clip",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://us.forums.blizzard.com/en/wow/t/shield-placement/886320",
+   "took": "Players notice a shield that cuts into the arm"
+  },
+  {
+   "id": "left-behind",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://forums.unrealengine.com/t/weapon-separates-from-hands-when-blending-animations-per-bone/1175400.md",
+   "took": "A weapon that trails the hand when walk and attack are mixed"
+  }
+ ],
+ "facts": [
+  {
+   "about": "guard",
+   "fact": "Shield in front of the body, sword drawn back behind it",
+   "check": "From the front the shield covers chest and shoulder; from the side it is well ahead of the chest",
+   "source": "handling"
+  },
+  {
+   "about": "shield first",
+   "fact": "In the lunge the shield rises to the face as the foot steps; the blade comes past its edge about .2 s later",
+   "check": "Mark the frames: shield up, foot down, blade out, in that order",
+   "source": "fight"
+  },
+  {
+   "about": "stays up",
+   "fact": "The shield stays at head height while the feet gather again",
+   "check": "Look at every frame of the recovery: the shield never drops to the hip",
+   "source": "fight"
+  },
+  {
+   "about": "weight",
+   "fact": "A round shield held by one handle weighs several times the sword, so it starts late and is slow to turn back",
+   "check": "Shield turns slower than the sword and the shoulder leads it",
+   "source": "handling"
+  },
+  {
+   "about": "being hit",
+   "fact": "A hit near the edge twists the shield around the handle; a slanted shield lets the blow slide off",
+   "check": "Hit the edge and the middle: the two reactions differ",
+   "source": "handling"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "The shield cuts into the forearm, shoulder or thigh",
+   "cause": "It was placed in one pose only",
+   "check": "Bright colors, full circle, in guard, lunge, block and run",
+   "source": "arm-clip"
+  },
+  {
+   "looks_like": "The sword or shield trails or leaves the hand",
+   "cause": "It is not carried by the hand, or a blend moves the two apart",
+   "check": "Measure the distance from palm to handle on every frame: it stays the same",
+   "source": "left-behind"
+  },
+  {
+   "looks_like": "Only the sword arm moves",
+   "cause": "The shield was treated as a decoration",
+   "check": "The shield-first check above, with the sword hidden",
+   "source": "fight"
+  }
+ ],
+ "unknown": [
+  "The sparring clip shows one left-handed hold seen from one side",
+  "Strapped shields sit along the forearm and move differently; they were not studied",
+  "For game and fiction only: timing and look, not fighting advice"
+ ],
+ "results": {}
+}

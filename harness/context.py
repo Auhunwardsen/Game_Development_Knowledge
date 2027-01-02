@@ -284,6 +284,9 @@ def pack(q,n=8,refs=4,profile=None,project_dir=None,deep=False,roles=None,retrie
  header+=['Check scale, gravity, collision, timing, readability and frame budget in play. See docs/PRACTICE.md.','']
  cards=first_cards(q,paths)
  header+=['## Detailed guides',*([f"Basics first: skills/creator-studio/references/{{{','.join(cards)}}}.md"] if cards else []),*[p for p in paths if deep or p.endswith('/SKILL.md')],'']
+ import research_sheet # facts, known faults and checks gathered for earlier work
+ found=research_sheet.find(title)[:3]
+ if found:header[-1:]=[f"Research: research/sheets/{{{','.join(found)}}}.json",'']
  if deep:
   for i in ids:header.append(i+' -> '+', '.join(guides[i]))
  o=[f'# Context for: {title}','',*header]

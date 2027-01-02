@@ -1,0 +1,102 @@
+{
+ "item": "impact sound",
+ "words": [
+  "impact",
+  "hit",
+  "clang",
+  "thud",
+  "knock",
+  "bell",
+  "ring",
+  "crash",
+  "clash",
+  "shatter"
+ ],
+ "request": "",
+ "moves": false,
+ "sources": [
+  {
+   "id": "hearing",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.cs.ubc.ca/labs/lci/papers/docs2000/pai-KlaPai00.pdf",
+   "took": "Listening tests: how long a sound rings tells the material about twice as strongly as its pitch"
+  },
+  {
+   "id": "stiffness",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5130246",
+   "took": "Higher pitch and shorter ring feel stiffer; very low pitch stops sounding like metal"
+  },
+  {
+   "id": "model",
+   "kind": [
+    "made"
+   ],
+   "where": "https://audiokinetic.com/impacter-launch-blog",
+   "took": "A game tool that changes hits by mass, speed and place of the strike"
+  },
+  {
+   "id": "mixing",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://violetrecording.com/how-to-make-impact-sounds/",
+   "took": "Layers of a hit and common mistakes, from a maker of sound effects"
+  }
+ ],
+ "facts": [
+  {
+   "about": "material",
+   "fact": "Ring length names the material more strongly than pitch",
+   "check": "Measure the time to fall 20 dB and compare with a free recording of the same material and size",
+   "source": "hearing"
+  },
+  {
+   "about": "size",
+   "fact": "A heavier object moves the whole sound down",
+   "check": "Compare the strongest frequencies with a recording of a thing of similar size; change size, not material, to shift them",
+   "source": "model"
+  },
+  {
+   "about": "force",
+   "fact": "A harder hit is brighter, not only louder",
+   "check": "Play the soft and the hard version at equal loudness: they still differ",
+   "source": "model"
+  },
+  {
+   "about": "length",
+   "fact": "A hit that repeats in play stays within a few hundred milliseconds",
+   "check": "Measure the length at normal level and play ten hits in a row",
+   "source": "mixing"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "The pitch is wrong for the thing",
+   "cause": "Pitch was picked by ear, without a recording beside it",
+   "check": "Put the spectrum and the sound next to a real recording, then switch between them",
+   "source": "hearing"
+  },
+  {
+   "looks_like": "Every material sounds like the same hit",
+   "cause": "The layers changed in loudness but not in ring length",
+   "check": "Play all materials without names: a listener sorts them correctly",
+   "source": "hearing"
+  },
+  {
+   "looks_like": "Mud or a hollow sound when layers play together",
+   "cause": "Two layers share the low range and cancel or pile up",
+   "check": "Listen in mono, and mute one layer at a time",
+   "source": "mixing"
+  }
+ ],
+ "unknown": [
+  "Listening tests used simple computer-made tones",
+  "No agent can judge liking: a person has to listen"
+ ],
+ "results": {}
+}

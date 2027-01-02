@@ -9,7 +9,7 @@ Read only your own role file. Precedence is in [AGENTS.md](../AGENTS.md).
 | Checking finished work | [qa-grader](roles/qa-grader.md) | `fast-readonly-verifier` | `read-only` |
 | Growing the tree, sources, datasets, exams and harness; Git promotion | [retrain-curator](roles/retrain-curator.md) | `curator` | `retrain-write` |
 
-Every role that makes or judges an asset, motion, sound or place first reads its one-page cards in [Creator Studio basics](../skills/creator-studio/SKILL.md).
+Every role that makes or judges an asset, motion, sound or place first reads its one-page cards in [Creator Studio basics](../skills/creator-studio/SKILL.md). Before building something new it also follows [research first](../skills/research-first/SKILL.md).
 
 On demand, next to the role above: [technical-artist](../roles/technical-artist.md) (`scoped-write`) for environments, assets, shaders and scenes.
 

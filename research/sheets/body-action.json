@@ -1,0 +1,105 @@
+{
+ "item": "body action",
+ "words": [
+  "attack",
+  "swing",
+  "punch",
+  "kick",
+  "throw",
+  "jump",
+  "lunge",
+  "action",
+  "animation",
+  "animate",
+  "hit",
+  "dodge"
+ ],
+ "request": "",
+ "moves": true,
+ "sources": [
+  {
+   "id": "throw",
+   "kind": [
+    "real"
+   ],
+   "where": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3445080",
+   "took": "Order of peak turning speeds in a throw, as a share of the time from front foot down to release"
+  },
+  {
+   "id": "fight",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://www.youtube.com/watch?v=T9t9RJoBO3U",
+   "took": "Two people sparring with sword and round shield, 77.4 to 79.8 s, 12 frames: one full lunge and recovery"
+  },
+  {
+   "id": "layers",
+   "kind": [
+    "made"
+   ],
+   "where": "https://cursa.app/en/page/follow-through-and-overlap-layered-motion-that-feels-physical",
+   "took": "How animators delay, overshoot and settle each part after the one that carries it"
+  },
+  {
+   "id": "blending",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://www.gamedeveloper.com/programming/common-mistakes-in-game-animation",
+   "took": "Four animation faults found in shipped games, with fixes"
+  }
+ ],
+ "facts": [
+  {
+   "about": "order",
+   "fact": "Hips reach top speed at 25 to 39 percent, chest at about 51, elbow at 90 to 95, upper arm turn just after release",
+   "check": "Plot the turning speed of hips, chest, elbow and hand: the peaks come in that order, not together",
+   "source": "throw"
+  },
+  {
+   "about": "feet first",
+   "fact": "In the lunge the foot steps, the body drops over it, and the blade arrives last, about .2 s after the foot is planted",
+   "check": "Mark the frames of foot down and hit: the foot comes first",
+   "source": "fight"
+  },
+  {
+   "about": "settle",
+   "fact": "Each part passes its end pose, comes back, and dies out in one or two smaller swings, body before hand",
+   "check": "After the stop, count changes of direction at hips, chest and arm: at least two, each smaller",
+   "source": "layers"
+  },
+  {
+   "about": "recovery",
+   "fact": "Gathering the feet again took about .8 s, longer than the strike",
+   "check": "Compare frames from hit to rest with frames from start to hit",
+   "source": "fight"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "It looks weightless",
+   "cause": "All parts start and stop on the same frame, with no swing past the pose",
+   "check": "The order check and the settle check above",
+   "source": "layers"
+  },
+  {
+   "looks_like": "A jerk or a dead stop where two clips meet",
+   "cause": "The old clip ends before the blend does, so it freezes at zero speed",
+   "check": "Plot hip and hand speed across the blend: no sudden jump and no drop to zero",
+   "source": "blending"
+  },
+  {
+   "looks_like": "The wind-up cannot be seen",
+   "cause": "The blend hides the first frames of the new clip",
+   "check": "Step through the blend: the wind-up pose is fully reached on some frame",
+   "source": "blending"
+  }
+ ],
+ "unknown": [
+  "The percentages are from baseball throws; other actions keep the order but not the exact times",
+  "Sparring shows real effort, not game timing: a game may shorten the wind-up or hold the hit"
+ ],
+ "results": {}
+}
