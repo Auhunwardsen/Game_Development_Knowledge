@@ -14,7 +14,7 @@ Public file, hub work only. Private game work has its own `HANDOFF.md` outside t
 ## Next
 Work only when the owner asks. Take the top free item and remove it when it is in `main`.
 
-`Run, Brake, Turn` is a draft: a boot slides 9 to 17 cm at a landing. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
+`Run, Brake, Turn` is a draft: the boss's shins still touch in the turn (7 cm), and the digitigrade's thigh leaves its hip at F112. What older branches hold: [open branches](docs/REVIEW_QUEUE.md#open-branches-on-2027-01-02-0055-utc).
 
 In order:
 1. **[Review queue](docs/REVIEW_QUEUE.md)**: 48 findings from an outside review, with state. The checks that passed bad work are mostly fixed. AGENTS.md is half as long; details are in `docs/AGENT_GUIDE.md`. Next: one briefing instead of four commands (R40), standards by title (R41), then R05, R06, R18, R20. R25 needs the owner.

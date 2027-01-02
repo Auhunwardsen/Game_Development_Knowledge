@@ -5063,7 +5063,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       });
       objects = [
         mkObj({ name: 'BossPelvisGirdle',  prim: 'box',      bone: 'pelvis',     pos: [0, 0.03, 0],     radius: 0.20, height: 0.16, depth: 0.16, color: '#4A5570' }),
-        mkObj({ name: 'BossTabard',        prim: 'box',      bone: 'tasset_F',   pos: [0, -0.14, 0.08], radius: 0.13, height: 0.26, depth: 0.03, color: '#C2263A' }),
+        mkObj({ name: 'BossTabard',        prim: 'box',      bone: 'tasset_F',   pos: [0, -0.12, 0.05], radius: 0.13, height: 0.26, depth: 0.03, color: '#C2263A' }),
         mkObj({ name: 'GreatBellShell',    prim: 'bell',     bone: 'chest',      pos: [0, 0.14, 0],     radius: 0.31, height: 0.42, color: '#9B8648', metallic: 0.80, texSlot: 1 }),
         mkObj({ name: 'BossAbdomen',       prim: 'capsule',  bone: 'spine_1',    pos: [0, 0.10, 0],     radius: 0.15, height: 0.40, color: '#4A5570' }),
         mkObj({ name: 'CrackEmberSeam',    prim: 'box',      bone: 'chest',      pos: [0, 0.06, 0.27],  rot: [0, 0, 12], radius: 0.024, height: 0.36, depth: 0.04, color: '#FFC76B', emissive: 1.1 }),
@@ -5450,6 +5450,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     STATE.events = { hitStart: -1, hitEnd: -1, hitStop: 0, sfxFrame: 0, cancelFrame: r.totalFrames, multiHits: [], multiSfx: r.steps.map(s => s.frame), loop: false, inPlace: false, groundSpeed: 0, strength: STATE.events.strength };
     STATE.audioCues = r.steps.map((s, i) => ({ id: 'step_' + i, bone: s.bone, sound: 'material', frame: s.frame, pitch: 1, gainDb: -14 })); STATE.vfxEmitters = [];
     for (const b of STATE.bones) { delete b.looseBase; delete b.plantBase; } dragLoose(0.8);
+    for (const [id, keys] of Object.entries(r.pushed)) for (const f in keys) if (STATE.keyframes[f]) STATE.keyframes[f][id] = { ...keys[f] }; // flaps the legs push do not sway as well
     const rd = document.getElementById('seqChainReadout'); if (rd) rd.textContent = `Runs in at ${r.speed.toFixed(1)} m/s, turns ${r.travel.toFixed(1)} m ahead at F${r.turnFrame} and runs back. The movement is in the clip: use it as root motion. ${r.notes.join(' ')}`;
     return r;
   }

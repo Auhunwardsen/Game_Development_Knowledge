@@ -119,7 +119,11 @@ const starterText = d => JSON.stringify(d).replace(/,"(events|bones|objects|audi
       results.push({ tab: `gaits:${k}${size === 1 ? '' : ' with longer legs'}`, ok: !bad.length, why: bad.join(', ') }); }
     // Two legs run, brake, turn and run back: every step is reached, the body ends facing back, and the curve shows a stop over time.
     for (const [k, side] of [['digitigrade_biped', 'left'], ['mech_walker', 'right'], ['fighter', 'right']]) { const why = await page.evaluate(([k, side]) => { creatorScene.template(k); const r = creatorScene.runTurn({ side }); if (!r) return 'no clip was made'; if (r.miss > 0.005) return 'a step is missed'; const c = creatorScene.curves(), end = creatorScene.world(r.totalFrames).pelvis, mid = creatorScene.world(r.turnFrame).pelvis;
-        if (end[10] > -0.9) return 'the body does not end facing back'; if ((mid[8] > 0) !== (side === 'left')) return 'it turns to the wrong side'; if (c.top < 3 || c.low > 0.3 || c.speed.at(-1) < 3) return 'it does not run, stop and run again'; return c.brake < -14 ? 'it stops dead' : ''; }, [k, side]); results.push({ tab: `run and turn:${k}`, ok: !why, why }); } }
+        if (end[10] > -0.9) return 'the body does not end facing back'; if ((mid[8] > 0) !== (side === 'left')) return 'it turns to the wrong side'; if (c.top < 3 || c.low > 0.3 || c.speed.at(-1) < 3) return 'it does not run, stop and run again'; if (c.brake < -14) return 'it stops dead';
+        // A standing foot stays put.
+        const feet = creatorScene.parts().filter(x => /BootHeel|^Boot_|hoof/i.test(x.name));
+        for (const q of feet) { let was = creatorScene.posed(q, creatorScene.world(0)); for (let f = 1; f <= r.totalFrames; f++) { const now = creatorScene.posed(q, creatorScene.world(f)); let least = Infinity; for (let i = 0; i < now.length; i += 3) if (now[i+1] < 0.012 && was[i+1] < 0.012) least = Math.min(least, Math.hypot(now[i] - was[i], now[i+2] - was[i+2])); if (least < Infinity && least > 0.02) return `${q.name} slides ${(least * 100).toFixed(1)} cm along the ground at F${f}`; was = now; } }
+        return ''; }, [k, side]); results.push({ tab: `run and turn:${k}`, ok: !why, why }); } }
   await browser.close();
   results.sort((a, b) => Object.keys(tabs).indexOf(a.tab) - Object.keys(tabs).indexOf(b.tab));
   const bad = results.filter(r => !r.ok);
