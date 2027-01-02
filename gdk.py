@@ -37,6 +37,10 @@ def route(task,defaults):
             for role,words in HINTS.items()}
     if rigging.applies(task):
         scores["animation"]=max(scores.values())+1
+    from harness import context
+    role=context.subject_role(task)
+    if role: # clothes and hands are seen on screen, so they are never filed as plain gameplay
+        scores[role]=max(scores.values())+1
     return sorted((k for k in scores if scores[k]),key=lambda k:-scores[k])[:2] or defaults
 
 
