@@ -250,16 +250,15 @@ def _section_gdk():
                 all_out = run_gdk('sync-all', '--prune-missing')
                 self.assertIn('Synced 1 project(s)', all_out)
                 self.assertEqual(s.read(s.REGISTRY), [str(ue_game.resolve())])
-    return {'Game': Game}
+    return {'OneStudio': OneStudio, 'Game': Game}
 
-for _cls_name, _cls_obj in _section_gdk().items():
-    _export = {'Game': 'Game'}[_cls_name]
+for _export, _cls_obj in _section_gdk().items():
     if isinstance(_cls_obj, type) and issubclass(_cls_obj, unittest.TestCase):
         _cls_obj.__name__ = _export
         _cls_obj.__qualname__ = _export
         _cls_obj.__module__ = __name__
     globals()[_export] = _cls_obj
-del _cls_name, _cls_obj, _export
+del _cls_obj, _export
 
 def _section_portable_game():
     from pathlib import Path
