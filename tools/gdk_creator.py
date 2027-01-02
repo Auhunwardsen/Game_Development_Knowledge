@@ -3456,6 +3456,20 @@ body.left-hidden #pipWrap { left: 16px; }
           </div>
 
           <div class="sec-hdr">
+            <span>Game Ready Model</span>
+            <button id="btnReadyExport" class="primary" title="Saves the model with detail levels, simple collision and one skeleton">Export game-ready model</button>
+          </div>
+          <div class="card">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+              <label>Detail levels <select id="readyLevels"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+              <label>For <select id="readyEngine"><option value="unreal" selected>Unreal</option><option value="godot">Godot</option></select></label>
+              <label title="Also saves each lower level as its own file, for programs that add levels one by one"><input type="checkbox" id="readySeparate"> One file per level</label>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:6px"><button id="btnReadyBends" style="flex:1" title="Adds helper bones that take half of each turn, so elbows, knees, shoulders and hips do not pinch. They follow the motion by themselves">Soft elbows and knees</button><button id="btnReadyRoot" style="flex:1" title="Hangs every joint from one root on the floor, which is where an engine moves a figure from">One root joint</button><button id="btnReadyCheck" style="flex:1" title="Shows triangles per level, collision and what is missing. Saves nothing">Check</button></div>
+            <div id="readyNote" role="status" style="font-size:11px;color:var(--muted)">Makes lighter versions for far away, simple collision shapes, and one skeleton for all parts. The scene itself stays as it is.</div>
+          </div>
+
+          <div class="sec-hdr">
             <span>3-Axis Rig Taxonomy &amp; Engine Setup</span>
             <select id="selTargetSoftware" style="padding:2px 6px;font-size:10.5px">
               <option value="ue5" selected>Unreal 5.9 Control Rig</option>
@@ -5633,6 +5647,8 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   function evaluateArmatureWorld(poseMap) {
     const byId = {};
     for (const b of STATE.bones) byId[b.id] = b;
+    // A bend helper (b.half) always takes its share of the turn of the joint it helps, so it never needs keys of its own.
+    const helpers = STATE.bones.filter(b => b.half && byId[b.half.of]), help = () => { for (const b of helpers) { const p = poseMap[b.half.of] || {}, q = eulerDegToQuat(p.rx||0, p.ry||0, p.rz||0), s = q[3] < 0 ? -1 : 1, a = Math.acos(clamp(q[3] * s, -1, 1)), k = a < 1e-6 ? 0 : Math.sin(a * b.half.share) / Math.sin(a) * s, m = m4FromTRS([0,0,0], [q[0]*k, q[1]*k, q[2]*k, Math.cos(a * b.half.share)], [1,1,1]), e = GDKMotionFeel.euler([[m[0],m[4],m[8]], [m[1],m[5],m[9]], [m[2],m[6],m[10]]]); poseMap[b.id] = { rx: e[0], ry: e[1], rz: e[2], tx: p.tx||0, ty: p.ty||0, tz: p.tz||0 }; } }; help();
 
     // 1. First pass FK matrices
     const worldM = {};
@@ -5717,6 +5733,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         solveLegIK(pfx + 'thigh_R', pfx + 'shin_R', pfx + 'foot_R', -0.02);
       }
     }
+    if (helpers.length && (STATE.ikFootL || STATE.ikFootR)) { help(); for (const b of helpers) delete worldM[b.id]; for (const b of helpers) evalNode(b.id); }
 
     return worldM;
   }
@@ -7606,7 +7623,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
   }
 
-  function buildBinaryGlbArrayBuffer() {
+  function buildBinaryGlbArrayBuffer(ready) { // ready: { objects, lods: Map(name -> [names]), hulls } from gameReady()
     // Export every visible mesh part + hierarchical armature nodes + keyframe animation tracks!
     // CRITICAL GDK INVARIANT: Bake object scale into vertex POSITION so every glTF node has scale=[1,1,1] & outward CCW normals!
     const nodes = [];
@@ -7658,7 +7675,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const paintOf = (obj) => {
       const own = !!(obj.uvDirect && obj.scanRgba);
       if (typeof document === 'undefined' || (!own && !usesSlot(obj))) return null;
-      const key = own ? `own|${obj.id}` : `slot|${obj.texSlot}|${obj.color}`;
+      const key = own ? `own|${obj.paintId || obj.id}` : `slot|${obj.texSlot}|${obj.color}`;
       if (paints.has(key)) return paints.get(key);
       const w = own ? obj.scanW || 128 : TEX_SIZE, h = own ? obj.scanH || 128 : TEX_SIZE, px = new Uint8ClampedArray(own ? obj.scanRgba : texSlots[obj.texSlot].pixels);
       let cut = false;
@@ -7666,7 +7683,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       else { const c = hexToRgb01(obj.color); for (let i = 0; i < px.length; i += 4) { for (let k = 0; k < 3; k++) px[i+k] = px[i+k] * (c[k] * 1.45 * 0.35 + 0.65); px[i+3] = 255; } }
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
       const png = Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), ch => ch.charCodeAt(0));
-      images.push({ name: own ? obj.name : `Slot${obj.texSlot}_${obj.color}`, mimeType: 'image/png', bufferView: pushChunk(png) });
+      images.push({ name: own ? obj.plainName || obj.name : `Slot${obj.texSlot}_${obj.color}`, mimeType: 'image/png', bufferView: pushChunk(png) });
       samplers.push({ magFilter: 9728, minFilter: 9729, wrapS: own && !obj.scanWrap ? 33071 : 10497, wrapT: own && !obj.scanWrap ? 33071 : 10497 });
       textures.push({ source: images.length - 1, sampler: samplers.length - 1 });
       const paint = { key, index: textures.length - 1, cut }; paints.set(key, paint); return paint;
@@ -7715,7 +7732,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       // sRGB -> linear
       const lin = rgb.map(c => Math.pow(c, 2.2));
       const m = {
-        name: `M_${obj.name}`,
+        name: `M_${obj.plainName || obj.name}`,
         pbrMetallicRoughness: {
           baseColorFactor: [lin[0], lin[1], lin[2], 1.0],
           metallicFactor: Number((obj.metallic ?? 0.2).toFixed(3)),
@@ -7750,9 +7767,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       return { n: b.count, idx: ix, uv0: b.own || b.uv, uv1: b.own ? b.uv : null, tan: b.tan, take: b.take };
     };
     const skins = [];
-    for (const obj of STATE.objects) {
+    for (const obj of ready ? ready.objects : STATE.objects) {
       if (!obj.visible) continue;
-      const g = getCachedGeo(obj);
+      const g = obj.readyGeo || getCachedGeo(obj);
       if (isSkinned(obj, g)) {
         const pos = bindSpacePositions(obj, g), n = pos.length / 3, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
         for (let i = 0; i < pos.length; i++) { lo[i % 3] = Math.min(lo[i % 3], pos[i]); hi[i % 3] = Math.max(hi[i % 3], pos[i]); }
@@ -7760,9 +7777,11 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           accessors.push(Object.assign({ bufferView: pushChunk(arr, target), componentType, count, type }, extra || {}));
           return accessors.length - 1;
         };
+        if (!ready || !skins.length) { // game ready files share one skeleton
         const ibm = new Float32Array(obj.skin.bones.length * 16);
         obj.skin.bones.forEach((id, i) => { const r = restWorldOf(id); ibm.set([1,0,0,0, 0,1,0,0, 0,0,1,0, -r[0],-r[1],-r[2],1], i * 16); });
-        skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4') });
+        skins.push({ name: `${obj.name}_skin`, joints: obj.skin.bones.map(id => boneIdxMap[id]), inverseBindMatrices: acc(ibm, undefined, 5126, obj.skin.bones.length, 'MAT4'), ...(ready ? { skeleton: boneIdxMap[STATE.bones.find(b => !b.parent).id] } : {}) });
+        }
         const skin = cleanSkin(obj.skin), real = surfaceOf(obj), nrm0 = unitNormals(computeMeshNormals(pos, g.idx)), b = boxed(obj, real, pos, nrm0, g.idx, exportUv(obj, g.uv)), N = b.n, idx = b.idx;
         meshes.push({ name: obj.name, primitives: [{
           attributes: {
@@ -7844,6 +7863,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       }
     }
 
+    if (ready) {
+      const at = name => nodes.findIndex(n => n.name === name && n.mesh !== undefined);
+      // Lower levels hang on the first one through MSFT_lod and are not drawn on their own. Programs that do not know the extension show the full model.
+      for (const [name, L] of ready.lods) { const ids = L.map(at).filter(i => i >= 0); if (!ids.length) continue; nodes[at(name)].extensions = { MSFT_lod: { ids } }; for (const i of ids) { const k = rootIndices.indexOf(i); if (k >= 0) rootIndices.splice(k, 1); } }
+      for (const h of ready.hulls) { const pos = Float32Array.from(h.pos), idx = Uint16Array.from(h.idx), lo = [0, 1, 2].map(k => Math.min(...h.pos.filter((_, i) => i % 3 === k))), hi = [0, 1, 2].map(k => Math.max(...h.pos.filter((_, i) => i % 3 === k))), add = (arr, target, componentType, count, type, x) => accessors.push({ bufferView: pushChunk(arr, target), componentType, count, type, ...x }) - 1;
+        meshes.push({ name: h.name, primitives: [{ attributes: { POSITION: add(pos, 34962, 5126, pos.length / 3, 'VEC3', { min: lo.map(Math.fround), max: hi.map(Math.fround) }), NORMAL: add(unitNormals(computeMeshNormals(pos, idx)), 34962, 5126, pos.length / 3, 'VEC3') }, indices: add(idx, 34963, 5123, idx.length, 'SCALAR') }] }); rootIndices.push(nodes.length); nodes.push({ name: h.name, mesh: meshes.length - 1 }); }
+    }
+
     // Clean empty children arrays per glTF 2.0 spec
     for (const n of nodes) if (n.children && !n.children.length) delete n.children;
 
@@ -7906,6 +7933,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       buffers: [{ byteLength: byteLen }]
     };
     if (images.length) Object.assign(gltf, { images, textures, samplers });
+    if (ready && nodes.some(n => n.extensions)) gltf.extensionsUsed = ['MSFT_lod'];
     if (skins.length) gltf.skins = skins;
     if (animations.length) gltf.animations = animations;
 
@@ -9429,6 +9457,12 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   };
   document.getElementById('btnQuickExportGlb').addEventListener('click', dlGlb);
   document.getElementById('btnExpGlbFull').addEventListener('click', dlGlb);
+  { const el = id => document.getElementById(id), say = t => { el('readyNote').textContent = t; }, build = () => creatorScene.gameReady({ levels: Number(el('readyLevels').value), engine: el('readyEngine').value, separate: el('readySeparate').checked }), far = m => m < 1 ? 'up close' : `from about ${Math.round(m)} m away`;
+    const tell = r => r.error || [`Triangles: ${r.levels.map((l, i) => l.triangles.toLocaleString() + (i ? ` (${far(l.from)})` : '')).join(', ')}.`, r.capsules ? `${r.capsules} collision capsules cover ${Math.round(r.fit.covered * 100)}% of the skin.` : r.hulls ? `${r.hulls} collision hulls.` : 'No collision shapes.', r.roots.length > 1 ? `${r.roots.length} root joints: press One root joint.` : '', r.bend.length ? `${r.bend.length} joints have no bend helper yet.` : ''].filter(Boolean).join(' ');
+    el('btnReadyCheck').addEventListener('click', () => say(tell(build())));
+    el('btnReadyExport').addEventListener('click', () => { if (!productionExportAllowed()) return; const r = build(); say(tell(r)); if (r.error) return; r.files.forEach((f, i) => setTimeout(() => downloadBlob(new Blob([f.data], { type: f.name.endsWith('.json') ? 'application/json' : 'model/gltf-binary' }), f.name), i * 500)); });
+    el('btnReadyBends').addEventListener('click', () => { const r = creatorScene.softBends(true), L = r.filter(x => x.before && x.after); say(r.length ? `${r.length} bend helpers added.${L.length ? ` At 90 degrees the thinnest spot keeps ${Math.round(Math.min(...L.map(x => x.after)) * 100)}% of its thickness, before ${Math.round(Math.min(...L.map(x => x.before)) * 100)}%.` : ''} Undo takes them out.` : 'Nothing to do: no bending skin crosses an elbow, knee, shoulder or hip without a helper.'); });
+    el('btnReadyRoot').addEventListener('click', () => { const r = creatorScene.oneRoot(true); say(!r ? 'This scene has no joints.' : r.changed ? `All ${r.had} loose joints now hang from "${r.root}" on the floor.` : `"${r.root}" already is the one root.`); }); }
   document.getElementById('btnExpObj').addEventListener('click', () => {
     if (!productionExportAllowed()) return;
     downloadBlob(new Blob([exportObjString()], { type: 'text/plain' }), 'SM_GDK_CreatorMesh.obj');
@@ -11438,6 +11472,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     touch: id => { markGeoDirty(id); },
     refresh: () => syncAllUI(),
     glb: () => buildBinaryGlbArrayBuffer(),
+    softBends: undo => softBends(!!undo), oneRoot: undo => oneRoot(!!undo), gameReady: opts => gameReady(opts),
     // Applies a part change made in another workspace. Bones rest without rotation, so metres map straight across.
     tunePart(id, { scale = 1, dx = 0, dy = 0, dz = 0 }) {
       const o = STATE.objects.find(x => x.id === id); if (!o) return false;
@@ -11503,6 +11538,41 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
     el('btnGrowHair').addEventListener('click', () => { const r = growHair(STATE.selMeshId, { style: hs.value, length: Number(el('hairLength').value), amount: Number(el('hairAmount').value), messy: Number(el('hairMessy').value), cover: Number(el('hairCover').value) }); if (!r) toast('Pick a part first. Hair grows from its surface.', '#e9a45c'); else toast(`${r.name}: ${r.triangles.toLocaleString()} triangles. Undo takes it back.`); }); }
+
+  // --- Game ready: bend helpers, one root, detail levels and collision (maths in tools/studio_ui/game_ready.js) ---
+  const boneFamily = (bone, parent) => { const child = new Set([bone]), above = new Set(); for (let grew = true; grew;) { grew = false; for (const b of STATE.bones) if (!child.has(b.id) && child.has(b.parent)) { child.add(b.id); grew = true; } } for (let x = STATE.bones.find(b => b.id === parent); x; x = STATE.bones.find(b => b.id === x.parent)) above.add(x.id); for (const b of STATE.bones) if (/twist|roll/i.test(b.id) && b.parent === parent && !child.has(b.id)) above.add(b.id); return { child, above }; };
+  function softBends(undo) {
+    const todo = GDKGameReady.benders(STATE.bones).filter(x => !STATE.bones.some(b => b.half && b.half.of === x.bone)), out = []; if (undo && todo.length) snapshotUndo();
+    for (const x of todo) { const family = boneFamily(x.bone, x.parent), id = x.bone + '_half', hit = []; for (const o of STATE.objects) { const g = getCachedGeo(o); if (!isSkinned(o, g)) continue; const s = GDKGameReady.addHelper(o.skin, x.bone, family, id); if (s) hit.push({ o, s, pos: bindSpacePositions(o, g), was: o.skin }); } if (!hit.length) continue;
+      const src = STATE.bones.find(b => b.id === x.bone), kid = STATE.bones.find(b => b.parent === x.bone && Math.hypot(...b.rest) > 0.03), d = kid ? kid.rest : [0, -1, 0], l = Math.hypot(...d), u = d.map(v => v / l), J = restWorldOf(x.bone), side = Math.abs(u[1]) > 0.7 ? [1, 0, 0] : [0, 1, 0], dot = side[0]*u[0] + side[1]*u[1] + side[2]*u[2], k = side.map((v, i) => v - u[i] * dot), kl = Math.hypot(...k), axis = k.map(v => v / kl), at = (L, h) => GDKGameReady.hold(L, family, h, J, axis, 90);
+      STATE.bones.push({ id, parent: x.parent, rest: src.rest.slice(), len: (src.len || 0.1) * 0.3, half: { of: x.bone, share: 0.5 } }); const before = at(hit.map(h => ({ pos: h.pos, skin: h.was })), id), after = at(hit.map(h => ({ pos: h.pos, skin: h.s })), id); for (const h of hit) h.o.skin = { bones: h.s.bones, j: h.s.j, w: h.s.w }; out.push({ bone: x.bone, kind: x.kind, before: before && round4(before), after: after && round4(after) }); }
+    if (out.length) syncAllUI(); return out;
+  }
+  const round4 = v => Math.round(v * 1e4) / 1e4;
+  function oneRoot(undo) { // everything hangs from one joint on the floor, which is where an engine moves a figure from
+    if (!STATE.bones.length) return null; const R = GDKGameReady.roots(STATE.bones), one = R.length === 1 && Math.hypot(...R[0].rest) < 1e-4; if (one) return { root: R[0].id, changed: false, had: 1 };
+    if (undo) snapshotUndo(); let id = 'root', n = 1; while (STATE.bones.some(b => b.id === id)) id = 'root_' + n++; for (const b of R) b.parent = id; STATE.bones.unshift({ id, parent: null, rest: [0, 0, 0], len: 0.1 }); syncAllUI(); return { root: id, changed: true, had: R.length };
+  }
+  /* opts: levels (3), engine 'unreal' or 'godot', collision (true). Does not change the scene. Returns files to save and a report in numbers. */
+  function gameReady(opts = {}) {
+    const engine = opts.engine || 'unreal', count = opts.levels ?? 3, rest = restWorld(), ids = STATE.bones.map(b => b.id), at = new Map(ids.map((b, i) => [b, i])), safe = s => String(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Part', names = new Set(), parts = [];
+    for (const o of STATE.objects) { if (!o.visible) continue; const g = getCachedGeo(o), soft = isSkinned(o, g);
+      for (const sign of o.mirrorX && !soft ? [1, -1] : [1]) { let name = safe(o.name) + (sign < 0 ? '_Mirrored' : ''), k = 2; const base = name; while (names.has(name)) name = base + '_' + k++; names.add(name);
+        let bone = at.has(o.bone) ? o.bone : '', pos, idx = Array.from(g.idx), skin = null; if (sign < 0 && /_[LR]$/.test(bone)) { const twin = bone.slice(0, -1) + (bone.endsWith('L') ? 'R' : 'L'); if (at.has(twin)) bone = twin; }
+        if (soft) { pos = bindSpacePositions(o, g); skin = { bones: ids, j: Uint16Array.from(o.skin.j, v => at.get(o.skin.bones[v] ?? o.skin.bones[0])), w: Float32Array.from(o.skin.w) }; }
+        else { const m = getObjectWorldMatrix({ ...o, bone: '' }, {}, sign), r = bone ? rest[bone] : [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], n = g.pos.length / 3; pos = new Float32Array(g.pos.length); for (let i = 0; i < pos.length; i += 3) { const p = m4TransformPoint(m, [g.pos[i], g.pos[i+1], g.pos[i+2]]); pos.set([p[0] + r[12], p[1] + r[13], p[2] + r[14]], i); } if (m4Det3(m) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i+1], idx[i+2]] = [idx[i+2], idx[i+1]];
+          if (ids.length) { const j = new Uint16Array(n * 4), w = new Float32Array(n * 4); for (let i = 0; i < n; i++) { j[i*4] = at.get(bone) ?? 0; w[i*4] = 1; } skin = { bones: ids, j, w }; } }
+        parts.push({ name, o, bone: bone || ids[0], pos, idx, uv: g.uv && g.uv.length ? Float32Array.from(g.uv) : new Float32Array(pos.length / 3 * 2), skin, strands: !!o.strands }); } }
+    if (!parts.length) return { error: 'There is no visible part to export.' };
+    const L = GDKGameReady.levels(parts, { count }), make = (m, name, plain) => ({ ...m.o, id: `ready_${name}`, paintId: m.o.id, plainName: plain, name, visible: true, mirrorX: false, bone: '', pos: [0, 0, 0], rot: [0, 0, 0], scale: [1, 1, 1], skin: m.skin, readyGeo: { pos: m.pos, idx: m.idx, uv: m.uv } }), objects = [], lods = new Map(); L.parts.forEach((list, p) => { const plain = parts[p].name; list.forEach((m, l) => objects.push(make(m, `${plain}_LOD${l}`, plain))); if (list.length > 1) lods.set(`${plain}_LOD0`, list.slice(1).map((_, l) => `${plain}_LOD${l + 1}`)); });
+    const found = opts.collision === false ? [] : GDKGameReady.shapes(parts.map(p => ({ name: p.name, pos: p.pos, idx: p.idx, bone: p.bone, strands: p.strands, bones: p.skin && ids, j: p.skin && p.skin.j, w: p.skin && p.skin.w })), STATE.bones, rest), hulls = found.filter(s => s.kind === 'hull').map(h => ({ ...h, name: engine === 'godot' ? `${h.part}-convcolonly` : `UCX_${h.part}_LOD0_00` })), caps = found.filter(s => s.kind === 'capsule');
+    const fit = caps.length ? GDKGameReady.fit(parts, caps) : null, files = [{ name: 'SK_Model.glb', data: buildBinaryGlbArrayBuffer({ objects, lods, hulls }) }]; if (!ids.length) files[0].name = 'SM_Model.glb';
+    // The same skeleton with one level per file, for programs that take levels one by one.
+    if (opts.separate) for (let l = 1; l < count; l++) files.push({ name: files[0].name.replace('.glb', `_LOD${l}.glb`), data: buildBinaryGlbArrayBuffer({ objects: L.parts.map((list, p) => make(list[Math.min(l, list.length - 1)], parts[p].name, parts[p].name)), lods: new Map(), hulls: [] }) });
+    const cm = p => [round4(p[2] * 100), round4(-p[0] * 100), round4(p[1] * 100)], collision = caps.length ? { about: 'One capsule per bone for hits and ragdolls. glTF: meters, Y up, offset from the joint. Unreal: centimeters, Z up, X forward; length is the straight part without the round ends.', capsules: caps.map(c => ({ bone: c.bone, gltf: { offset: c.local.map(round4), axis: c.axis.map(round4), radius: round4(c.radius), length: round4(c.half * 2) }, unreal: { center: cm(c.local), axis: cm(c.axis).map(v => round4(v / 100)), radius: round4(c.radius * 100), length: round4(c.half * 200) } })) } : null; if (collision) files.push({ name: files[0].name.replace('.glb', '_collision.json'), data: JSON.stringify(collision, null, 1) });
+    const roots = GDKGameReady.roots(STATE.bones), bend = GDKGameReady.benders(STATE.bones).filter(x => !STATE.bones.some(b => b.half && b.half.of === x.bone)).map(x => x.bone);
+    return { files, shapes: found.map(s => s.kind === 'capsule' ? { ...s, mesh: GDKGameReady.capsuleMesh(s) } : s), levels: L.report, parts: L.parts.map((x, i) => ({ name: parts[i].name, triangles: x.map(m => m.idx.length / 3) })), roots: roots.map(b => b.id), bend, capsules: caps.length, hulls: hulls.length, fit, meshes: L.parts };
+  }
 
   // Real strands on any part. They take over its bone, or its skin weights, so they move with it.
   function growHair(id, opts) {
@@ -11690,7 +11760,7 @@ def build_creator_html(
     doc = (
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
-        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
+        .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js', 'game_ready.js')))
         .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
