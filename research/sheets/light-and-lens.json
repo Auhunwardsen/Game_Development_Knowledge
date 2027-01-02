@@ -1,0 +1,142 @@
+{
+ "item": "light and lens",
+ "words": [
+  "light",
+  "lighting",
+  "sunset",
+  "sunrise",
+  "night",
+  "noon",
+  "dusk",
+  "sky",
+  "fog",
+  "haze",
+  "campfire",
+  "flame",
+  "torch",
+  "lantern",
+  "blur",
+  "bokeh",
+  "lens",
+  "bloom"
+ ],
+ "request": "progress is improving, continue, still not perfect",
+ "moves": true,
+ "sources": [
+  {
+   "id": "photos",
+   "kind": [
+    "real"
+   ],
+   "where": "https://commons.wikimedia.org/w/index.php?search=sitting+around+campfire+night",
+   "took": "Photos of people at campfires by night and in meadows at golden hour, looked at side by side"
+  },
+  {
+   "id": "kelvin",
+   "kind": [
+    "real"
+   ],
+   "where": "https://www.engineeringtoolbox.com/amp/color-temperature-d_1776.html",
+   "took": "Color temperatures of match, candle, sunset, moon, noon, overcast and blue sky"
+  },
+  {
+   "id": "golden",
+   "kind": [
+    "real",
+    "motion"
+   ],
+   "where": "https://www.timeanddate.com/astronomy/golden-hour.html",
+   "took": "Sun height during golden hour and how light changes through it"
+  },
+  {
+   "id": "tsushima",
+   "kind": [
+    "made",
+    "trouble"
+   ],
+   "where": "https://advances.realtimerendering.com/s2021/jpatry_advances2021/index.html",
+   "took": "How a shipped open world game handles sunset color, night and exposure"
+  },
+  {
+   "id": "agx",
+   "kind": [
+    "trouble"
+   ],
+   "where": "https://docs.darktable.org/usermanual/development/en/module-reference/processing-modules/agx/",
+   "took": "Why strong colors shift when each channel is squeezed alone"
+  },
+  {
+   "id": "gems",
+   "kind": [
+    "made",
+    "trouble"
+   ],
+   "where": "https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch28.html",
+   "took": "Depth blur in games and its usual fault"
+  }
+ ],
+ "facts": [
+  {
+   "about": "color by hour",
+   "fact": "Flame is about 1900 K, the low sun 1850 to 2100 K, daylight 5500 to 6500 K, a clear blue sky above 12000 K",
+   "check": "Measure red against blue on a gray thing: warm at sunset, near even at noon, blue in noon shade",
+   "source": "kelvin"
+  },
+  {
+   "about": "sun height",
+   "fact": "Golden light lasts from 6 degrees above the horizon to 6 below, with long soft shadows",
+   "check": "Shadow length is body height divided by the tangent of the sun height",
+   "source": "golden"
+  },
+  {
+   "about": "firelight",
+   "fact": "Only what faces the fire is lit, and it falls off within a few steps; the rest is almost black",
+   "check": "Put a lamp by a hand: the near side is bright, the back is dark, and it goes out with the flame",
+   "source": "photos"
+  },
+  {
+   "about": "haze",
+   "fact": "Far trees fade into the color of the sky behind them, more toward the sun",
+   "check": "Compare far and near things: less contrast far away, in the sky's color",
+   "source": "photos"
+  },
+  {
+   "about": "night",
+   "fact": "A night that reads is dim and blue, not a gray day; the camera opens to keep people readable",
+   "check": "Gray view at night: the hero stands out from the ground",
+   "source": "tsushima"
+  }
+ ],
+ "faults": [
+  {
+   "looks_like": "Skin by a flame turns yellow-green or white",
+   "cause": "Each color channel is squeezed alone, and nothing limits light close to the lamp",
+   "check": "A hand 20 cm from a flame stays orange with fingers still readable",
+   "source": "agx"
+  },
+  {
+   "looks_like": "The sun is painted where the shadows say it is not",
+   "cause": "Sky and light are set separately",
+   "check": "Shadows point straight away from the sun in the sky",
+   "source": "golden"
+  },
+  {
+   "looks_like": "A smoky edge around a sharp person before a blurred background",
+   "cause": "The blur picks up colors of the sharp thing in front",
+   "check": "Blur on and off side by side: the outline of the person stays the same",
+   "source": "gems"
+  },
+  {
+   "looks_like": "People float in an empty sky",
+   "cause": "The scene has no ground of its own",
+   "check": "Open a scene with one character under every sky: feet and shadow touch a floor",
+   "source": "photos"
+  }
+ ],
+ "unknown": [
+  "Strength of a flame for its size is set by eye, not measured",
+  "Light from a flame casts no shadow in the Studio",
+  "Speed on a real graphics card is not measured; only a slow software renderer was used"
+ ],
+ "results": {}
+}

@@ -2015,6 +2015,20 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
               <div class="prop-row"><span>Grain size</span><input type="range" id="matGrain" min="0.25" max="6" step="0.05" value="1" title="1 is real size"><span class="val" id="valMatGrain">1.00</span></div>
               <div class="prop-row"><span>Light turn</span><input type="range" id="lightTurn" min="-180" max="180" step="5" value="0" title="Turns the key light, its shadows and the reflections around the scene"><span class="val" id="valLightTurn">0°</span></div>
 
+              <div class="sec-hdr"><span>Light and lens</span></div>
+              <div class="prop-row"><span>Place</span><select id="lightMood" style="flex:1" title="Sun, sky and haze for the whole scene, in Real Surfaces"></select></div>
+              <div id="lightOutside">
+                <div class="prop-row"><span>Time of day</span><input type="range" id="lightHour" min="0" max="24" step="0.1" title="Moves the sun and changes its color, the sky and the shadows"><span class="val" id="valLightHour"></span></div>
+                <div class="prop-row"><span>Clouds</span><input type="range" id="lightCloud" min="0" max="1" step="0.05"><span class="val" id="valLightCloud"></span></div>
+                <div class="prop-row"><span>Haze</span><input type="range" id="lightFog" min="0" max="1" step="0.02" title="Far things fade into the sky color"><span class="val" id="valLightFog"></span></div>
+                <div class="prop-row"><span>Brightness</span><input type="range" id="lightExposure" min="-3" max="3" step="0.1" title="Opens or closes the camera, in stops"><span class="val" id="valLightExposure"></span></div>
+                <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lightLamps">Flames and glowing parts light what is near</label>
+              </div>
+              <div class="prop-row"><span>Lens</span><input type="range" id="lensMm" min="18" max="135" step="1" title="Short lenses stretch, long lenses flatten. The subject keeps its size"><span class="val" id="valLensMm"></span></div>
+              <div class="prop-row"><span>Blur behind</span><select id="lensStop" style="flex:1" title="Sharp at the point the view turns around. Longer lenses blur more"></select></div>
+              <div class="prop-row"><span>Glow</span><input type="range" id="lensGlow" min="0" max="1" step="0.05" title="Light spills around flames and the sun"><span class="val" id="valLensGlow"></span></div>
+              <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lensGray">Gray view, to judge light and dark</label>
+
               <div class="sec-hdr"><span>Hair</span></div>
               <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
               <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
@@ -2148,7 +2162,7 @@ button:disabled,select:disabled,input:disabled{opacity:.48;cursor:not-allowed}
 <div id="dropOverlay"><div style="font-size:20px;font-weight:800;color:var(--mint)">Drop Asset Anywhere to Scan or Import</div><div style="font-size:12.5px;color:var(--txt)">Supports Images (.PNG/.JPG/.WEBP -> 2D/3D/Texture), Videos (.MP4/.WEBM -> 3D Rig Motion &amp; Audio), Sounds (.WAV/.MP3), &amp; Models (.GLB/.OBJ/.JSON)</div></div>
 
 <script>
-const GDK_CONFIG = {"project_name":"creator_studio_0ayscsjt","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
+const GDK_CONFIG = {"project_name":"creator_studio_sr_lbkju","engine":"custom 1.0","style":"hd2d","style_profile":"pixel_hd2d","forbid_black_outline":true,"outline_hex":"#1B2540","ppu":32,"palette":[{"hex":"#1B2540","name":"Midnight Wool / Outline"},{"hex":"#4A5570","name":"Ashlar Slate"},{"hex":"#B9BCC6","name":"Forged Steel / Pale Fur"},{"hex":"#5A3B2A","name":"Oiled Grip Leather"},{"hex":"#9B8648","name":"Patinated Bell Bronze"},{"hex":"#C2263A","name":"Crimson Accent"},{"hex":"#F07A24","name":"Ember Sash Accent"},{"hex":"#5FE3B5","name":"Turned-Seam Mint"},{"hex":"#FFC76B","name":"Lantern Gold"}],"imported_glbs":[]};
 
 (function() {
   'use strict';
@@ -3532,6 +3546,65 @@ const GDK_CONFIG = {"project_name":"creator_studio_0ayscsjt","engine":"custom 1.
   }
 
   // --- Central Editable Application State ---
+/* Light and lens: turns an hour, clouds and fog into sun, sky, haze and exposure, finds the lamps in a scene, and works out blur from a real lens.
+   Light colors follow measured color temperatures: flame 1900 K, low sun 2000 K, day 5500 K, moon 4100 K seen as cool blue. Facts and sources: research/sheets/light-and-lens.json */
+const GDKLightMood = (() => {
+  'use strict';
+  const MOODS = { studio: { label: 'Photo studio' }, noon: { label: 'Noon', hour: 12.5, cloud: 0, fog: 0.08 }, sunset: { label: 'Sunset', hour: 17.68, cloud: 0.05, fog: 0.22 }, dusk: { label: 'Dusk', hour: 18.5, cloud: 0.1, fog: 0.25 }, overcast: { label: 'Overcast', hour: 14, cloud: 0.95, fog: 0.35 }, night: { label: 'Night', hour: 23, cloud: 0, fog: 0.2 } };
+  const LIGHT = { mood: 'studio', hour: 12.5, cloud: 0, fog: 0.1, exposure: 0, lamps: true }, LENS = { mm: 31, stop: 0, glow: 0, gray: false }, STOPS = [0, 8, 4, 2, 1.2, .7], FILM = 24; // film height in mm, full frame
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), lum = c => c[0] * .2126 + c[1] * .7152 + c[2] * .0722;
+  const num = (v, d, a, b) => Number.isFinite(Number(v)) && v !== null && v !== '' ? clamp(Number(v), a, b) : d;
+  /* Anything read from a file goes through here. */
+  function clean(d) { d = d || {}; const mood = MOODS[d.mood] ? d.mood : 'studio', p = MOODS[mood]; return { mood, hour: num(d.hour, p.hour ?? 12.5, 0, 24), cloud: num(d.cloud, p.cloud ?? 0, 0, 1), fog: num(d.fog, p.fog ?? .1, 0, 1), exposure: num(d.exposure, 0, -3, 3), lamps: d.lamps !== false }; }
+  function cleanLens(d) { d = d || {}; const s = Number(d.stop) || 0; return { mm: num(d.mm, 31, 14, 200), stop: STOPS.includes(s) ? s : 0, glow: num(d.glow, 0, 0, 1), gray: d.gray === true }; }
+  /* Linear color of a glowing body at this temperature, brightest channel 1 (fit by Tanner Helland, 1000 to 40000 K). */
+  function kelvin(k) { const t = clamp(k, 1000, 40000) / 100, r = t <= 66 ? 255 : 329.699 * Math.pow(t - 60, -.1332), g = t <= 66 ? 99.4708 * Math.log(t) - 161.1196 : 288.1222 * Math.pow(t - 60, -.0755), b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177 * Math.log(t - 10) - 305.0448; const c = [r, g, b].map(v => Math.pow(clamp(v, 0, 255) / 255, 2.2)), m = Math.max(...c); return c.map(v => v / m); }
+  /* Height of the sun in degrees: up at 6, highest at 12, down at 18. */
+  const sunHeight = hour => 62 * Math.sin((hour - 6) / 12 * Math.PI);
+  // Sky by sun height: top, horizon, ground bounce (all linear), strength of the sun, its temperature, and how far the camera opens.
+  const SKY = [
+    [-18, [.0022, .0042, .0115], [.0062, .0100, .0205], [.004, .005, .007], 0, 2000, 6.5],
+    [-8, [.012, .022, .060], [.050, .050, .085], [.010, .010, .014], 0, 2000, 4.2],
+    [-3, [.050, .080, .18], [.36, .20, .15], [.035, .030, .032], .12, 1900, 2.0],
+    [2, [.13, .20, .38], [1.0, .46, .17], [.10, .075, .055], 1.9, 2100, 1.05],
+    [10, [.17, .31, .60], [.95, .58, .31], [.17, .14, .10], 3.4, 3400, .80],
+    [30, [.17, .36, .78], [.62, .75, .92], [.24, .21, .16], 4.6, 5000, .66],
+    [62, [.15, .34, .80], [.55, .72, .95], [.27, .25, .20], 5.0, 5500, .62]];
+  function band(h) { h = clamp(h, SKY[0][0], SKY[SKY.length-1][0]); let i = 0; while (i < SKY.length - 2 && h > SKY[i+1][0]) i++; const a = SKY[i], b = SKY[i+1], t = (h - a[0]) / (b[0] - a[0]); return { top: mix3(a[1], b[1], t), horizon: mix3(a[2], b[2], t), ground: mix3(a[3], b[3], t), sun: mix(a[4], b[4], t), k: mix(a[5], b[5], t), open: mix(a[6], b[6], t) }; }
+  const dirOf = (high, round) => { const h = high * Math.PI / 180; return [Math.sin(round) * Math.cos(h), Math.sin(h), Math.cos(round) * Math.cos(h)]; };
+  /* Everything the shader needs. turn (radians) swings sun and moon around the scene. null means the photo studio. */
+  function place(light, turn = 0) {
+    const L = clean(light); if (L.mood === 'studio') return null;
+    const high = sunHeight(L.hour), B = band(high), c = L.cloud, sunDir = dirOf(high, 2.25 + turn), day = clamp((high + 8) / 14, 0, 1), night = high < -6, moonDir = dirOf(42, 5.4 + turn);
+    const gray = lum(mix3(B.top, B.horizon, .5)) * mix(1, .9, c), flat = [gray * .95, gray, gray * 1.07], top = mix3(B.top, flat, c), horizon = mix3(B.horizon, flat.map(v => v * 1.12), c);
+    const moon = [.050, .078, .135].map(v => v * clamp((-6 - high) / 8, 0, 1) * mix(1, .25, c)), sun = kelvin(B.k).map(v => v * B.sun * Math.pow(1 - c, 1.6)), key = night ? moon : sun.map(v => v + .0);
+    return { mood: L.mood, height: high, night, keyDir: night ? moonDir : high < 1.5 ? dirOf(1.5, 2.25 + turn) : sunDir, key, discDir: night ? moonDir : sunDir, disc: night ? [.55, .62, .75].map(v => v * (1 - c)) : kelvin(Math.max(B.k, 2300)).map(v => v * 9 * day * Math.pow(1 - c, 3)),
+      top, horizon, ground: B.ground.map(v => v * mix(1, .8, c)), glow: sun.map(v => v * mix(.16, .05, clamp(high / 40, 0, 1)) * (1 - c)), stars: clamp((-7 - high) / 7, 0, 1) * (1 - c), cloud: c, fog: .003 + L.fog * L.fog * .11, soft: mix(1, 9, c), ambient: mix(2.4, 1.15, clamp((high + 10) / 14, 0, 1)), exposure: B.open * mix(1, 1.18, c) * Math.pow(2, L.exposure) };
+  }
+  const STUDIO = { key: [1.55, 1.42, 1.26], fill: [.30, .40, .54] };
+
+  /* Lamps: every glowing part lights what is near it. parts: [{ id, color (linear), glow, box: { lo, hi } }]. Close ones, such as the tongues of one flame, count as one.
+     The strength follows the size that is really seen, so a flame that shrinks to nothing stops giving light. */
+  function lamps(parts, most = 4, look = null) {
+    const list = []; for (const p of parts) { const size = p.box.hi.map((v, k) => v - p.box.lo[k]); if (!size.every(Number.isFinite) || p.box.hi[1] < -3) continue; // parts that wait their turn are parked deep under the ground
+      const area = (size[0] * size[1] + size[1] * size[2] + size[0] * size[2]) / 3; if (area < 1e-6) continue;
+      const at = p.box.lo.map((v, k) => v + size[k] / 2), power = Math.min(.9, area * 16 * (p.glow || 1)), near = list.find(l => Math.hypot(...l.at.map((v, k) => v - at[k])) < Math.max(.3, l.size));
+      if (near) { const t = power / (power + near.sum); near.at = mix3(near.at, at, t); near.color = mix3(near.color, p.color, t); near.sum += power; near.power = Math.max(near.power, power); near.size = Math.max(near.size, ...size.map(v => v / 2)); } else list.push({ at, color: p.color, power, sum: power, size: Math.max(...size) / 2 }); }
+    const seen = l => look ? l.power / (1 + l.at.reduce((s, v, k) => s + (v - look[k]) ** 2, 0) / 9) : l.power; // lamps far from what is looked at give way
+    return list.sort((a, b) => seen(b) - seen(a)).slice(0, most).map(l => ({ at: l.at, size: l.size, light: l.color.map(v => v * l.power) }));
+  }
+  /* Light color of a part, with a little white because eye and camera adapt to a flame: the brightness-weighted mean of its picture, or its own color. Returned linear, brightest channel 1. */
+  function glowColor(rgb, rgba) { let c = rgb; if (rgba && rgba.length) { const s = [0, 0, 0]; let w = 0; for (let i = 0; i < rgba.length; i += 4) { const q = [rgba[i], rgba[i+1], rgba[i+2]].map(v => Math.pow(v / 255, 2.2)), k = rgba[i+3] / 255 * Math.max(...q); for (let j = 0; j < 3; j++) s[j] += q[j] * k; w += k; } if (w > 0) c = s.map(v => v / w); } const m = Math.max(...c, 1e-4); return c.map(v => .84 * v / m + .16); }
+
+  /* Lens. fov in radians from top to bottom; stay: how much farther the camera stands so the subject keeps its size. */
+  const fov = mm => 2 * Math.atan(FILM / 2 / mm), BASE = 42 * Math.PI / 180, stay = mm => Math.abs(mm - 31) < .5 ? 1 : Math.tan(BASE / 2) / Math.tan(fov(mm) / 2);
+  const view = lens => { const mm = cleanLens(lens).mm; return Math.abs(mm - 31) < .5 ? { fov: BASE, stay: 1 } : { fov: fov(mm), stay: stay(mm) }; };
+  /* Width of the blur spot of a far point as a share of picture height; multiply by |d - focus| / d for a point at distance d (metres). */
+  const spot = (lens, focus) => { const L = cleanLens(lens); return L.stop ? L.mm * L.mm / (L.stop * Math.max(1, focus * 1000 - L.mm)) / FILM : 0; };
+  return { MOODS, LIGHT, LENS, STOPS, STUDIO, clean, cleanLens, kelvin, sunHeight, place, lamps, glowColor, view, spot, lum };
+})();
+if (typeof module !== 'undefined') module.exports = GDKLightMood;
+
   const STATE = {
     schemaVersion: 1,
     workspace: 'model',
@@ -3540,7 +3613,7 @@ const GDK_CONFIG = {"project_name":"creator_studio_0ayscsjt","engine":"custom 1.
     snap: false,
     camMode: 'persp',
     shadeMode: 'pbr',
-    lightTurn: 0,
+    lightTurn: 0, light: { ...GDKLightMood.LIGHT }, lens: { ...GDKLightMood.LENS },
     camYaw: -0.62,
     camPitch: 0.36,
     camDist: 3.55,
@@ -4488,19 +4561,27 @@ const GDKSurfaceView = (() => {
   const HEAD = `#extension GL_OES_standard_derivatives : enable
 precision highp float; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
 uniform vec3 uCam,uKey,uFill,uRim; uniform mat4 uShadowM; uniform sampler2D uShadow; uniform float uWide,uDeep,uAlpha,uGlow; uniform vec2 uTurn;
-const vec3 KEYC=vec3(1.55,1.42,1.26),FILLC=vec3(.30,.40,.54); const float PI=3.14159265;
+// uPlace 0: the photo studio. 1: a place under an open sky (tools/studio_ui/light_mood.js)
+uniform vec3 KEYC,FILLC,uTop,uHor,uGnd,uSunG,uDisc,uDiscC; uniform float uPlace,uAmb,uFogK,uExpo,uSoft; uniform vec4 uLamp[4]; uniform vec3 uLampC[4]; const float PI=3.14159265; vec3 LAMP=vec3(0.);
 float unpackD(vec4 c){ return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.)); }
 float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float inside2(vec2 p){ vec2 e=smoothstep(vec2(.5),vec2(.46),abs(p-.5)); return e.x*e.y; }
 // sizes in metres; uWide is the width the shadow picture covers, uDeep its depth
-float shadowAt(vec3 wp,vec3 N,float soft){ float px=uWide/2048.; vec3 p=(uShadowM*vec4(wp+N*(.0012+px*1.2),1.)).xyz*.5+.5; float a=rnd(gl_FragCoord.xy)*6.283,s=0.,r0=max(soft,px*1.4)/uWide,b=(.0015+px*.8)/uDeep; for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.),t=a+float(i)*2.39996; s+=step(p.z-b,unpackD(texture2D(uShadow,p.xy+vec2(cos(t),sin(t))*r*r0))); } return mix(1.,s/16.,inside2(p.xy)); }
+float shadowAt(vec3 wp,vec3 N,float soft){ float px=uWide/2048.; vec3 p=(uShadowM*vec4(wp+N*(.0012+px*1.2),1.)).xyz*.5+.5; float a=rnd(gl_FragCoord.xy)*6.283,s=0.,r0=max(soft*uSoft,px*1.4)/uWide,b=(.0015+px*.8)/uDeep; for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.),t=a+float(i)*2.39996; s+=step(p.z-b,unpackD(texture2D(uShadow,p.xy+vec2(cos(t),sin(t))*r*r0))); } return mix(1.,s/16.,inside2(p.xy)); }
 float thickness(vec3 wp){ vec3 p=(uShadowM*vec4(wp,1.)).xyz*.5+.5; float a=rnd(gl_FragCoord.xy)*6.283,s=0.,r0=max(.015,uWide/1400.)/uWide; for(int i=0;i<24;i++){ float r=sqrt((float(i)+.5)/24.),t=a+float(i)*2.39996; s+=max(0.,(p.z-unpackD(texture2D(uShadow,p.xy+vec2(cos(t),sin(t))*r*r0)))*uDeep-.001); } return s/24.*inside2(p.xy); }
 vec3 turn(vec3 d){ return vec3(d.x*uTurn.x-d.z*uTurn.y,d.y,d.x*uTurn.y+d.z*uTurn.x); }
 float box(vec3 d,vec3 c,vec3 u,vec2 hs,float blur){ float z=max(dot(d,c),.01); vec3 v=cross(c,u); vec2 p=vec2(dot(d,u),dot(d,v))/z,e=smoothstep(hs+blur,hs-blur,abs(p)); return e.x*e.y*step(.011,z); }
-vec3 room(vec3 w,float r){ vec3 d=turn(w); float b=.05+r*1.5,n=1./(1.+r*1.5); vec3 c=mix(vec3(.10,.085,.075),vec3(.16,.19,.25),smoothstep(-.35-r,.35+r,d.y));
+vec3 heaven(vec3 d,float r){ float y=d.y; vec3 c=mix(uHor,uTop,pow(clamp(y,0.,1.),.55)); c=mix(c,uGnd,smoothstep(r*.5,-.34-r*.5,y)); return c+uSunG*pow(max(0.,dot(d,uDisc)),mix(7.,1.5,r)); }
+vec3 room(vec3 w,float r){ if(uPlace>.5) return heaven(w,r); vec3 d=turn(w); float b=.05+r*1.5,n=1./(1.+r*1.5); vec3 c=mix(vec3(.10,.085,.075),vec3(.16,.19,.25),smoothstep(-.35-r,.35+r,d.y));
  c+=vec3(3.6,3.3,2.9)*box(d,normalize(vec3(-.62,.74,.48)),normalize(vec3(.61,0.,.79)),vec2(.42,.55),b)*n; c+=vec3(1.1,1.5,2.1)*box(d,normalize(vec3(.90,.25,-.15)),normalize(vec3(.16,0.,.98)),vec2(.18,1.),b)*n; c+=vec3(.55,.50,.46)*box(d,normalize(vec3(.35,.25,1.)),normalize(vec3(1.,0.,-.35)),vec2(.9,.35),b)*n; return c; }
-vec3 around(vec3 w){ vec3 n=turn(w); return mix(vec3(.15,.125,.11),vec3(.26,.30,.38),n.y*.5+.5)+vec3(.30,.27,.24)*max(0.,dot(n,normalize(vec3(-.5,.5,.7)))); }
-vec3 film(vec3 c){ c*=.92; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+vec3 around(vec3 w){ if(uPlace>.5) return uAmb*mix(uGnd,mix(uHor,uTop,.55),smoothstep(-1.,1.,w.y))+uSunG*.35*max(0.,dot(w,uDisc)); vec3 n=turn(w); return mix(vec3(.15,.125,.11),vec3(.26,.30,.38),n.y*.5+.5)+vec3(.30,.27,.24)*max(0.,dot(n,normalize(vec3(-.5,.5,.7)))); }
+vec3 squeeze(vec3 c){ return (c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); }
+vec3 fogged(vec3 c){ vec3 v=vP-uCam; float d=length(v); v/=max(d,1e-4); return mix(c,mix(uHor,uTop,.12)+uSunG*.8*pow(max(0.,dot(v,uDisc)),6.),1.-exp(-uFogK*max(0.,d-1.))); }
+// Under a sky, strong color keeps its hue: squeezing each channel alone turns firelight yellow.
+vec3 hued(vec3 c){ float p=max(c.r,max(c.g,max(c.b,1e-4))),q=squeeze(vec3(p)).r; return pow(clamp(mix(squeeze(c),mix(c/p*q,vec3(q),.3*smoothstep(2.5,14.,p)),.75),0.,1.),vec3(1./2.2)); }
+// The camera does not open so far that what is next to a lamp burns out.
+vec3 tamed(vec3 c){ float p=max(c.r,max(c.g,c.b))*uExpo; return c/(1.+.55*p); }
+vec3 film(vec3 c){ if(uPlace>.5) return hued(fogged(c+tamed(LAMP))*uExpo); c*=.92; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
 vec3 toLin(vec3 c){ return c*(c*(c*.305306+.682171)+.012522878); }
 `;
   const VERT = `attribute vec3 aPos,aNrm,aRest,aRestN,aT; attribute vec2 aUv; uniform mat4 uMVP,uModel; uniform vec3 uSize; uniform float uFlipN,uGrain; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip;
@@ -4523,6 +4604,7 @@ void main(){ vec4 pt=texture2D(uPaint,uPainted>2.5?fract(vUv*2.):vUv); if(uPaint
   float spec=D(nh,a)*Vis(l,nv,a); if(uSkin>.5) spec=mix(spec,D(nh,a*.35)*Vis(l,nv,a*.35),.18); o+=C*sh*l*spec*F*PI*.32;
   vec3 dd=vec3(l*sh); if(uSkin>.5){ vec3 wr=vec3(.17,.08,.05),nn=vec3(mix(gl,nl,.25),mix(gl,nl,.7),mix(gl,nl,.9)); dd=clamp((nn+wr)/((1.+wr)*(1.+wr)),0.,1.)*pow(vec3(max(sh,.0001)),vec3(.86,.98,1.02)); }
   o+=C*dd*dif*(1.-F); float s=sqrt(max(0.,1.-nh*nh)); o+=C*sh*l*uSheen*4.222*pow(s+1e-4,2.222)/(2.*PI)/(4.*(l+nv-l*nv)+.02)*sqrt(col)*2.2; }
+ if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q),fall=1./(d2+uLamp[i].w*uLamp[i].w+.006); vec3 L=q*inversesqrt(d2+1e-6),H=normalize(L+V); float nl=dot(N,L),l=max(nl,0.),vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(1.-vh,5.),wr=uSkin>.5?vec3(.25,.10,.05):vec3(0.); LAMP+=uLampC[i]*fall*(dif*(1.-F)*max(vec3(0.),(vec3(nl)+wr)/((1.+wr)*(1.+wr)))+l*min(D(max(dot(N,H),0.),max(a,.05))*Vis(l,nv,max(a,.05)),6.)*F*PI*.32+l*uSheen*dif*.4); }
  vec3 R=reflect(-V,N); float hz=min(1.,1.+dot(R,G)); o+=dif*around(N)*ao*(uSkin>.5?vec3(1.10,.98,.95):vec3(1.))+room(R,r)*envF(f0,r,nv)*mix(ao,1.,m*.5)*hz*hz+uSheen*sqrt(col)*pow(1.-nv,3.)*.5*around(N)*ao+col*uEmit;
  gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha); }`;
   const HAIR = HEAD + `uniform sampler2D uC; uniform vec3 uTint; uniform float uRoughK,uCards;
@@ -4537,7 +4619,16 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
  vec3 tip=min(uTint*.86,vec3(.9)),C=mix(tip*vec3(.50,.43,.41),tip,smoothstep(0.,.7,uCards>.5?vUv.y:.55)); C*=mix(.68,1.36,fract(id*3.7+rid)); C=mix(C,C*vec3(1.25,1.02,.72),step(.86,fract(id*5.1+rid*3.))*.8);
  float occ=mix(.30,1.,t.g)*(.45+.55*mod(lay,4.)/3.); if(uCards>.5) occ*=mix(.72,1.,smoothstep(0.,.08,vUv.y)); vec3 o=vec3(0.); float rough=clamp(.30*uRoughK,.16,.6);
  for(int i=0;i<2;i++){ vec3 L=i==0?uKey:uFill,K=i==0?KEYC:FILLC; float nl=dot(N,L),sh=i==0?exp(-thickness(vP+N*.0012)*73.):.8; sh*=smoothstep(-.55,.60,nl); o+=K*PI*(strand(T,L,V,C,rough,sh*.8)*sh*1.7+scatter(T,N,L,V,C,sh)*mix(.20,1.,sh))*occ; }
+ if(uPlace>.5) for(int i=0;i<4;i++){ vec3 q=uLamp[i].xyz-vP; float d2=dot(q,q); vec3 L=q*inversesqrt(d2+1e-6); float sh=smoothstep(-.45,.7,dot(N,L)); LAMP+=uLampC[i]/(d2+uLamp[i].w*uLamp[i].w+.02)*PI*(strand(T,L,V,C,max(rough,.3),sh*.5)*.5+scatter(T,N,L,V,C,sh))*occ*sh; }
  vec3 R=reflect(-V,N),Re=normalize(R-T*dot(R,T)*.75); o+=room(Re,.55)*(.022+.16*C)*occ*occ+around(N)*sqrt(C)*C*1.5*occ; gl_FragColor=vec4(film(o)+uGlow*vec3(.12,.12,.16),uAlpha*al); }`;
+  const SKY = HEAD.replace('#extension GL_OES_standard_derivatives : enable\n', '') + `uniform vec3 uRight,uUp,uFwd; uniform float uStars,uCloud; varying vec2 vQ;
+float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y); }
+float puff(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*nz(p); p=p*2.03+17.; a*=.5; } return s; }
+void main(){ vec3 d=normalize(uFwd+uRight*vQ.x+uUp*vQ.y); vec3 c=heaven(d,0.); float s=dot(d,uDisc),up=smoothstep(0.,.04,d.y);
+ if(d.y>.01){ vec2 q=d.xz/(d.y+.12); float n=puff(q*.9+3.),w=smoothstep(.62-uCloud*.42,.95-uCloud*.25,n)*smoothstep(.01,.16,d.y); c=mix(c,(uHor*.55+uTop*.35+KEYC*.10+uSunG*pow(max(s,0.),5.)*2.)*(1.15-.35*n),w*.75*(1.-uCloud*.35)); c+=uDiscC*(smoothstep(.99985,.99995,s)+.10*exp((s-1.)*1400.))*(1.-w*.8)*up;
+  vec2 g=vec2(atan(d.x,d.z)*70.,asin(d.y)*90.),id=floor(g); float k=h2(id),r=length(fract(g)-.5-.3*(vec2(h2(id+7.),h2(id+13.))-.5)); c+=uStars*step(.965,k)*smoothstep(.16,.02,r)*(.03+.16*fract(k*91.))*(1.-w)*smoothstep(.03,.3,d.y); }
+ float n=rnd(gl_FragCoord.xy)-.5; gl_FragColor=vec4(hued(c*uExpo)+n/255.,1.); }`;
+  const SKYV = `attribute vec3 aPos; varying vec2 vQ; uniform vec2 uTan; varying vec3 vP,vN,vR,vRN,vT; varying vec2 vUv; varying float vFlip; void main(){ vQ=aPos.xy*uTan; vP=vN=vR=vRN=vT=vec3(0.); vUv=vec2(0.); vFlip=1.; gl_Position=vec4(aPos.xy,.99999,1.); }`;
   const DEPTH = `precision highp float; varying vec2 vUv; uniform sampler2D uC; uniform float uCut; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; vec4 e=fract(min(gl_FragCoord.z,.99999)*vec4(1.,255.,65025.,16581375.)); gl_FragColor=e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }`;
   const DEPTHV = `attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; uniform mat4 uMVP; void main(){ vUv=aUv; gl_Position=uMVP*vec4(aPos,1.); }`;
   const KEY = [-0.5751, 0.6864, 0.4452], FILL = [0.9514, 0.2643, -0.1586], SHADOW = 2048;
@@ -4551,12 +4642,12 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision || !gl.getExtension('OES_standard_derivatives')) return null;
     const AT = ['aPos', 'aNrm', 'aUv', 'aRest', 'aRestN', 'aT'], aniso = gl.getExtension('EXT_texture_filter_anisotropic'), texs = new Map(); let error = '';
     const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) error = gl.getShaderInfoLog(o) || 'shader'; gl.attachShader(p, o); } AT.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) error = error || gl.getProgramInfoLog(p) || 'link'; const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
-    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
+    const P = { surface: program(VERT, SURFACE), hair: program(VERT, HAIR), depth: program(DEPTHV, DEPTH), sky: program(SKYV, SKY) }; if (error) { console.warn('Real surfaces are off:', error); return null; }
     const texture = (key, w, h, px) => { if (texs.has(key)) return texs.get(key); const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); texs.set(key, t); return t; };
     const atlas = () => { const s = maps.strands(); return texture('strands', s.width, s.height, s.pixels); };
     const fbo = gl.createFramebuffer(), sh = gl.createTexture(), rb = gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D, sh); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADOW, SHADOW, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SHADOW, SHADOW); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sh, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); const whole = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!whole) return null;
-    const waiting = new Set(); let F = null;
+    const waiting = new Set(); let F = null, skyBuf = null;
     // A map takes up to a second to make, so while someone is working it is made between frames and the part shows plain until then.
     const mapOf = (name, now) => { if (now || maps.has(name)) return maps.get(name); if (!waiting.has(name)) { waiting.add(name); setTimeout(() => { maps.get(name); waiting.delete(name); later(); }, 30); } return maps.get('plain'); };
     const attrib = (i, buf, n, stride, off) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride, off); };
@@ -4565,14 +4656,22 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
       takes: o => o.material !== 'energy' && !((o.emissive || 0) >= 0.5),
       dir: turn => { const c = Math.cos(turn || 0), s = Math.sin(turn || 0), r = d => [d[0]*c + d[2]*s, d[1], -d[0]*s + d[2]*c]; return { key: r(KEY), fill: r(FILL) }; },
       /* draws: [{ obj, g, model, flip, skinned, paint }], one per drawn part and mirror side. */
-      frame({ eye, center, dist, turn, draws, now, math }) {
-        const { key, fill } = this.dir(turn), half = Math.min(60, Math.max(0.25, dist * 0.8)), deep = Math.max(half * 2.5, 8), from = center.map((v, k) => v + key[k] * deep), vp = math.mul(math.ortho(half, 1, 0.01, deep * 2), math.look(from, center, [0, 1, 0]));
-        F = { eye, key, fill, vp, wide: half * 2, deep: deep * 2 - 0.01, turn: [Math.cos(turn || 0), Math.sin(turn || 0)], now };
+      frame({ eye, center, dist, turn, draws, now, math, place, lamps }) {
+        const own = this.dir(turn), key = place ? place.keyDir : own.key, fill = own.fill, half = Math.min(60, Math.max(0.25, dist * 0.8)), deep = Math.max(half * 2.5, 8), from = center.map((v, k) => v + key[k] * deep), vp = math.mul(math.ortho(half, 1, 0.01, deep * 2), math.look(from, center, [0, 1, 0]));
+        F = { eye, key, fill, vp, wide: half * 2, deep: deep * 2 - 0.01, turn: [Math.cos(turn || 0), Math.sin(turn || 0)], now, place, lamps: place && lamps || [] };
         for (const unit of [5, 0]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, null); } // never read the shadow picture while drawing it
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, SHADOW, SHADOW); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.depth.p); gl.uniform1i(P.depth.u.uC, 0); gl.activeTexture(gl.TEXTURE0); for (const i of [1, 3, 4, 5]) gl.disableVertexAttribArray(i);
         for (const d of draws) { if (!this.takes(d.obj)) continue; const cut = d.obj.strands ? 0.4 : d.paint && d.paint.own ? 0.12 : 0; gl.uniform1f(P.depth.u.uCut, cut); if (cut) gl.bindTexture(gl.TEXTURE_2D, d.obj.strands ? atlas() : d.paint.tex); attrib(0, d.g.vbo, 3, 32, 0); attrib(2, d.g.vbo, 2, 32, 24); gl.uniformMatrix4fv(P.depth.u.uMVP, false, math.mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       },
+      /* Light and air of the place, or the photo studio. */
+      air(u) { const p = F.place, S = GDKLightMood.STUDIO, v = (n, a) => { if (u[n]) gl.uniform3fv(u[n], a); }, f = (n, a) => { if (u[n]) gl.uniform1f(u[n], a); }, no = [0, 0, 0];
+        f('uPlace', p ? 1 : 0); v('KEYC', p ? p.key : S.key); v('FILLC', p ? no : S.fill); v('uTop', p ? p.top : no); v('uHor', p ? p.horizon : no); v('uGnd', p ? p.ground : no); v('uSunG', p ? p.glow : no); v('uDisc', p ? p.discDir : [0, 1, 0]); v('uDiscC', p ? p.disc : no); f('uFogK', p ? p.fog : 0); f('uAmb', p ? p.ambient : 1); f('uExpo', p ? p.exposure : 1); f('uSoft', p ? p.soft : 1);
+        const at = new Float32Array(16), c = new Float32Array(12); F.lamps.slice(0, 4).forEach((l, i) => { at.set([...l.at, l.size], i * 4); c.set(l.light, i * 3); }); if (u['uLamp[0]']) gl.uniform4fv(u['uLamp[0]'], at); if (u['uLampC[0]']) gl.uniform3fv(u['uLampC[0]'], c); },
+      /* The sky behind everything. tan: half the width and height of the view at distance 1, or null for a flat projection. */
+      sky({ right, up, fwd, tan }) { if (!F.place) return; const { p, u } = P.sky; if (!skyBuf) { skyBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW); }
+        gl.useProgram(p); gl.disable(gl.DEPTH_TEST); attrib(0, skyBuf, 3, 0, 0); for (const i of [1, 2, 3, 4, 5]) gl.disableVertexAttribArray(i); this.air(u); gl.uniform3fv(u.uRight, right); gl.uniform3fv(u.uUp, up); gl.uniform3fv(u.uFwd, fwd); gl.uniform2fv(u.uTan, tan); gl.uniform1f(u.uStars, F.place.stars); gl.uniform1f(u.uCloud, F.place.cloud); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); for (const i of [0, 1, 2]) gl.enableVertexAttribArray(i); },
+      cut: d => d.obj.strands ? { tex: atlas(), at: .4 } : d.paint && d.paint.own ? { tex: d.paint.tex, at: .12 } : null,
       /* Draws one part. Leaves only points 0 to 2 switched on, as the plain shader expects. */
       draw(d, mvp, tint, glow) {
         const o = d.obj, g = d.g, hair = isHair(o), { p, u } = hair ? P.hair : P.surface, size = d.skinned ? [1, 1, 1] : o.scale.map(v => Math.abs(v) || 1e-6); gl.useProgram(p);
@@ -4580,7 +4679,7 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
         if (d.skinned) { if (!g.restBuf || g.restKey !== g.bindKey) { g.restBuf = g.restBuf || gl.createBuffer(); g.restKey = g.bindKey; const n = g.bindPos.length / 3, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { a[i*6+k] = g.bindPos[i*3+k]; a[i*6+3+k] = g.bindNrm[i*3+k]; } gl.bindBuffer(gl.ARRAY_BUFFER, g.restBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); } attrib(3, g.restBuf, 3, 24, 0); attrib(4, g.restBuf, 3, 24, 12); } else { attrib(3, g.vbo, 3, 32, 0); attrib(4, g.vbo, 3, 32, 12); }
         if (hair) { if (!g.dirBuf || g.dirFor !== d.verts) { g.dirBuf = g.dirBuf || gl.createBuffer(); g.dirFor = d.verts; g.dirs = strandDirection(d.verts, g.idx, g.dirs); gl.bindBuffer(gl.ARRAY_BUFFER, g.dirBuf); gl.bufferData(gl.ARRAY_BUFFER, g.dirs, gl.DYNAMIC_DRAW); } attrib(5, g.dirBuf, 3, 12, 0); } else { gl.disableVertexAttribArray(5); gl.vertexAttrib3f(5, 0, 1, 0); }
         const t = (unit, name, tx) => { if (!u[name]) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); gl.uniform1i(u[name], unit); }, f = (n, v) => { if (u[n]) gl.uniform1f(u[n], v); }, v3 = (n, v) => { if (u[n]) gl.uniform3fv(u[n], v); };
-        gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
+        this.air(u); gl.uniformMatrix4fv(u.uMVP, false, mvp); gl.uniformMatrix4fv(u.uModel, false, d.model); gl.uniformMatrix4fv(u.uShadowM, false, F.vp); v3('uCam', F.eye); v3('uKey', F.key); v3('uFill', F.fill); v3('uSize', size); gl.uniform2fv(u.uTurn, F.turn); f('uWide', F.wide); f('uDeep', F.deep); f('uAlpha', 1); f('uGlow', glow); f('uFlipN', d.flip); t(5, 'uShadow', sh);
         const rgb = tint.map(maps.lin); v3('uTint', rgb);
         if (hair) { f('uGrain', 0); f('uCards', o.strands ? 1 : 0); f('uRoughK', (o.roughness ?? 0.55) / 0.55); t(1, 'uC', atlas()); if (o.strands) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); }
         else { const m = mapOf(o.material, F.now), L = m.look, plain = m.name === 'plain'; t(1, 'uC', texture(m.name + 'c', m.size, m.size, m.color)); t(2, 'uNm', texture(m.name + 'n', m.size, m.size, m.normal)); t(3, 'uO', texture(m.name + 'o', m.size, m.size, m.orm)); t(4, 'uPaint', d.paint ? d.paint.tex : texture('white', 1, 1, new Uint8Array([255, 255, 255, 255])));
@@ -4599,6 +4698,55 @@ void main(){ float lay=uCards>.5?floor(vUv.x):11.; vec2 u=uCards>.5?vUv:vec2(fra
   return { create, strandDirection, grainAxis };
 })();
 if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
+/* The camera side of Light and Lens (WebGL 1): blur behind and before the subject, glow around what is very bright, and a gray view to judge light and dark.
+   It works on the finished picture. A sharp thing never smears onto what is behind it, because a point only spreads as far as its own blur. */
+const GDKLensView = (() => {
+  'use strict';
+  const V = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv=aPos*.5+.5; gl_Position=vec4(aPos,0.,1.); }', H = 'precision highp float; varying vec2 vUv; ';
+  const FAR = `precision highp float; varying vec2 vUv; varying float vD; uniform sampler2D uC; uniform float uCut; void main(){ if(uCut>0.&&texture2D(uC,vUv).a<uCut) discard; vec3 e=fract(min(vD/200.,.9999)*vec3(1.,255.,65025.)); gl_FragColor=vec4(e-e.yzz*vec3(1./255.,1./255.,0.),1.); }`;
+  const FARV = 'attribute vec3 aPos; attribute vec2 aUv; varying vec2 vUv; varying float vD; uniform mat4 uMVP; void main(){ vUv=aUv; gl_Position=uMVP*vec4(aPos,1.); vD=gl_Position.w; }';
+  const BRIGHT = H + `uniform sampler2D uA; uniform vec2 uPx; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec2 o=vec2(mod(float(i),2.)-.5,floor(float(i)/2.)-.5)*2.; vec3 c=texture2D(uA,vUv+o*uPx).rgb; c*=c; float m=max(c.r,max(c.g,c.b)); s+=c*smoothstep(.62,.98,m); } gl_FragColor=vec4(s*.25,1.); }`;
+  const SOFT = H + `uniform sampler2D uA; uniform vec2 uPx; void main(){ vec3 s=vec3(0.); float w=0.; for(int i=-8;i<=8;i++){ float k=exp(-float(i*i)/24.); s+=texture2D(uA,vUv+uPx*float(i)).rgb*k; w+=k; } gl_FragColor=vec4(s/w,1.); }`;
+  const END = H + `uniform sampler2D uA,uD,uG1,uG2; uniform vec2 uPx; uniform float uSpot,uFocus,uMost,uGlow,uGray;
+float far(vec2 u){ vec3 e=texture2D(uD,u).rgb; return dot(e,vec3(1.,1./255.,1./65025.))*200.; }
+float coc(float d){ return min(uSpot*abs(d-uFocus)/max(d,.05),uMost); }
+void main(){ vec3 c=texture2D(uA,vUv).rgb;
+ if(uSpot>0.){ float d=far(vUv),own=coc(d),turn=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283,z=max(own,6.),w=1./(z*z); vec3 s=c*c*w;
+  for(int i=0;i<64;i++){ float q=sqrt((float(i)+.5)/64.),a=turn+float(i)*2.39996,r=q*uMost; vec2 u=vUv+vec2(cos(a),sin(a))*r*uPx; float e=far(u),k=coc(e); if(e>d) k=min(k,own); float m=max(k,6.),t=smoothstep(r-2.,r+2.,k)/(m*m); vec3 x=texture2D(uA,u).rgb; s+=x*x*t; w+=t; } c=sqrt(s/w); }
+ if(uGlow>0.) c=sqrt(c*c+(texture2D(uG1,vUv).rgb*.55+texture2D(uG2,vUv).rgb*.75)*uGlow);
+ if(uGray>.5) c=vec3(pow(dot(c*c,vec3(.2126,.7152,.0722)),.5)); gl_FragColor=vec4(c,1.); }`;
+
+  function create(gl) {
+    let bad = ''; const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) bad = gl.getShaderInfoLog(o) || 'shader'; gl.attachShader(p, o); }
+      gl.bindAttribLocation(p, 0, 'aPos'); gl.bindAttribLocation(p, 2, 'aUv'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { bad = bad || gl.getProgramInfoLog(p) || 'link'; return { p, u: {} }; }
+      const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+    const P = { far: program(FARV, FAR), bright: program(V, BRIGHT), soft: program(V, SOFT), end: program(V, END) }; if (bad) { console.warn('The lens is off:', bad); return null; }
+    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const tex = linear => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, linear ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+    let R = null, W = 0, Hh = 0;
+    function room(w, h) { if (!R) { gl.activeTexture(gl.TEXTURE0); R = { fbo: gl.createFramebuffer(), rb: gl.createRenderbuffer(), pic: tex(true), far: tex(false), g: [0, 1, 2, 3].map(() => tex(true)) }; } if (W === w && Hh === h) return; W = w; Hh = h;
+      const size = (t, a, b, f) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, f, a, b, 0, f, gl.UNSIGNED_BYTE, null); }; gl.activeTexture(gl.TEXTURE0); size(R.pic, w, h, gl.RGB); size(R.far, w, h, gl.RGBA); R.g.forEach((t, i) => size(t, Math.max(1, w >> (i < 2 ? 2 : 4)), Math.max(1, h >> (i < 2 ? 2 : 4)), gl.RGBA)); gl.bindRenderbuffer(gl.RENDERBUFFER, R.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); }
+    const onto = (t, w, h, depth) => { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? R.fbo : null); if (t) { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth ? R.rb : null); } gl.viewport(0, 0, w, h); };
+    const fill = () => { gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const use = (P0, maps) => { gl.useProgram(P0.p); maps.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (P0.u[n]) gl.uniform1i(P0.u[n], i); }); };
+    return {
+      /* draws: as in the surface view; cut(d) gives { tex, at } for parts with see-through pixels. spot is the blur of a far point as a share of the picture height. */
+      apply({ w, h, draws, vp, mul, cut, spot, focus, glow, gray }) {
+        room(w, h); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.pic); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h); const big = spot * h / 2, most = Math.min(h * .03, 40);
+        if (big > .4 && draws) { for (let i = 0; i < 4; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } onto(R.far, w, h, true); gl.clearColor(1, 1, 1, 1); gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(P.far.p); gl.uniform1i(P.far.u.uC, 0); gl.activeTexture(gl.TEXTURE0); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+          for (const d of draws) { const c = cut(d); gl.uniform1f(P.far.u.uCut, c ? c.at : 0); gl.bindTexture(gl.TEXTURE_2D, c ? c.tex : null); gl.bindBuffer(gl.ARRAY_BUFFER, d.g.vbo); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24); gl.uniformMatrix4fv(P.far.u.uMVP, false, mul(vp, d.model)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.g.ibo); gl.drawElements(gl.TRIANGLES, d.g.idx.length, d.g.idx.BYTES_PER_ELEMENT === 4 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0); } }
+        gl.disable(gl.DEPTH_TEST);
+        if (glow > 0) for (const [a, b, from, n] of [[R.g[0], R.g[1], R.pic, 4], [R.g[2], R.g[3], R.g[0], 16]]) { const gw = Math.max(1, w / n | 0), gh = Math.max(1, h / n | 0);
+          onto(a, gw, gh); if (n === 4) { use(P.bright, [['uA', from]]); gl.uniform2f(P.bright.u.uPx, 1 / w, 1 / h); } else { use(P.soft, [['uA', from]]); gl.uniform2f(P.soft.u.uPx, .5 / gw, 0); } fill();
+          onto(b, gw, gh); use(P.soft, [['uA', a]]); gl.uniform2f(P.soft.u.uPx, 1 / gw, 0); fill(); onto(a, gw, gh); use(P.soft, [['uA', b]]); gl.uniform2f(P.soft.u.uPx, 0, 1 / gh); fill(); }
+        onto(null, w, h); use(P.end, [['uA', R.pic], ['uD', R.far], ['uG1', R.g[0]], ['uG2', R.g[2]]]); const u = P.end.u; gl.uniform2f(u.uPx, 1 / w, 1 / h); gl.uniform1f(u.uSpot, big > .4 && draws ? big : 0); gl.uniform1f(u.uFocus, focus); gl.uniform1f(u.uMost, Math.max(1, Math.min(big > .4 ? Math.max(big, 2) : 1, most))); gl.uniform1f(u.uGlow, glow); gl.uniform1f(u.uGray, gray ? 1 : 0); fill();
+        for (let i = 3; i >= 0; i--) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.enable(gl.DEPTH_TEST); for (const i of [0, 1, 2]) gl.enableVertexAttribArray(i);
+      }
+    };
+  }
+  return { create };
+})();
+if (typeof module !== 'undefined') module.exports = GDKLensView;
 
 
   // --- Hardware WebGL 1.0 3D Viewport Engine (with Canvas2D Fallback) ---
@@ -4752,6 +4900,31 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
   const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
   // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
   const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const lensView = gl ? GDKLensView.create(gl) : null;
+  /* Lamps of this frame: every shown part that glows, measured where it is now, so light moves and dies with its flame. */
+  const lampColors = new WeakMap();
+  function sceneLamps(draws) {
+    const parts = [];
+    for (const d of draws) { const o = d.obj; if (o.material !== 'energy' && (o.emissive || 0) < 0.5) continue;
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], n = d.verts.length / 8, step = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += step) { const q = m4TransformPoint(d.model, [d.verts[i*8], d.verts[i*8+1], d.verts[i*8+2]]); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } }
+      const key = o.scanRgba || o.color; let c = lampColors.get(o); if (!c || c.key !== key) { c = { key, value: GDKLightMood.glowColor(hexToRgb01(o.color).map(v => Math.pow(v, 2.2)), o.uvDirect && o.scanRgba) }; lampColors.set(o, c); }
+      parts.push({ id: o.id, color: c.value, glow: Math.max(1, o.emissive || 1), box: { lo, hi } }); }
+    return GDKLightMood.lamps(parts, 4, STATE.camTarget);
+  }
+  /* Bare ground for a scene that has none of its own, so nobody floats in the sky. It is only drawn: never saved, exported, picked or checked. */
+  const SPARE_GROUND = { id: '__ground', name: 'Ground', prim: 'box', bone: null, offset: [0,0,0], rot: [0,0,0], scale: [1,1,1], material: 'plain', color: '#625a4c', roughness: 0.95, metallic: 0, bakedMesh: { pos: [-150,0,-150, 150,0,-150, 150,0,150, -150,0,150], idx: [0,2,1, 0,3,2], uv: [0,0,1,0,1,1,0,1] } };
+  function spareGround(draws) {
+    for (const d of draws) { const p = d.verts; if (!p.length) continue; let w = [1e9, -1e9, 1e9, -1e9, 1e9]; for (let i = 0, step = Math.max(1, Math.floor(p.length / 8 / 200)) * 8; i < p.length; i += step) { const q = m4TransformPoint(d.model, [p[i], p[i+1], p[i+2]]); w = [Math.min(w[0], q[0]), Math.max(w[1], q[0]), Math.min(w[2], q[2]), Math.max(w[3], q[2]), Math.min(w[4], q[1])]; } if (w[1] - w[0] > 4 && w[3] - w[2] > 4 && w[4] < 0.6) return null; }
+    const g = getCachedGeo(SPARE_GROUND); return { obj: SPARE_GROUND, g, flip: 1, skinned: false, verts: g.inter, paint: null, model: m4Identity() };
+  }
+  function showLight() {
+    const el = id => document.getElementById(id), L = STATE.light, C = STATE.lens, set = (id, v, text) => { if (!el(id)) return; el(id).value = v; const t = el('val' + id[0].toUpperCase() + id.slice(1)); if (t) t.textContent = text; }, pct = v => Math.round(v * 100) + '%', minutes = Math.round(L.hour * 60);
+    set('lightMood', L.mood); set('lightHour', L.hour, String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')); set('lightCloud', L.cloud, pct(L.cloud)); set('lightFog', L.fog, pct(L.fog)); set('lightExposure', L.exposure, (L.exposure > 0 ? '+' : '') + L.exposure.toFixed(1));
+    set('lensMm', C.mm, C.mm + ' mm'); set('lensStop', C.stop); set('lensGlow', C.glow, pct(C.glow)); if (!el('lightOutside')) return; el('lightOutside').style.display = L.mood === 'studio' ? 'none' : ''; el('lightLamps').checked = L.lamps !== false; el('lensGray').checked = C.gray;
+  }
+  /* A new place brings its own hour, clouds and haze. Anything else changes only what is given. */
+  function setLight(change) { const keep = change.mood && change.mood !== STATE.light.mood ? { exposure: STATE.light.exposure, lamps: STATE.light.lamps } : STATE.light; STATE.light = GDKLightMood.clean({ ...keep, ...change }); showLight(); renderViewport(); return STATE.light; }
+  function setLens(change) { STATE.lens = GDKLightMood.cleanLens({ ...STATE.lens, ...change }); showLight(); renderViewport(); return STATE.lens; }
   const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
   const timeSurfaces = start => {
     if (surfacePace.forced || surfacePace.left <= 0) return;
@@ -4909,15 +5082,17 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     else if (mode === 'right') { yaw = Math.PI * 0.5; pitch = 0; ortho = true; }
     else if (mode === 'top') { yaw = 0; pitch = 1.55; ortho = true; }
 
+    // The lens of the main view. Turnarounds, sprite sheets and other small views always use the plain one.
+    const lens = GDKLightMood.view(ortho || customOverride || turnShot || bakeBackdrop !== null ? null : STATE.lens), away = dist * lens.stay;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
     const eye = [
-      tgt[0] + Math.sin(yaw) * cp * dist,
-      tgt[1] + sp * dist,
-      tgt[2] + Math.cos(yaw) * cp * dist
+      tgt[0] + Math.sin(yaw) * cp * away,
+      tgt[1] + sp * away,
+      tgt[2] + Math.cos(yaw) * cp * away
     ];
     const view = m4LookAt(eye, tgt, [0, 1, 0]);
-    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * 4));
-    return { eye, view, proj, vp: m4Mul(proj, view), ortho };
+    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(lens.fov, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * lens.stay * 4));
+    return { eye, view, proj, vp: m4Mul(proj, view), ortho, tan: ortho ? [0, 0] : [Math.tan(lens.fov / 2) * aspect, Math.tan(lens.fov / 2)], stay: lens.stay };
   }
 
   function projectToScreen(pt, vpMat, W, H) {
@@ -5015,7 +5190,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    let realDraws = null; const began = performance.now();
+    let realDraws = null, place = null, ground = null; const began = performance.now();
     const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
@@ -5029,7 +5204,9 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
           const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
           realDraws.set(obj.id, own); all.push(...own);
         }
-        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath });
+        if (!turnShot && bakeBackdrop === null) place = GDKLightMood.place(STATE.light, (STATE.lightTurn || 0) * DEG);
+        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath, place, lamps: place && STATE.light.lamps !== false ? sceneLamps(all) : [] });
+        if (place && !STATE.soloMeshId) ground = spareGround(all);
       }
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
@@ -5039,6 +5216,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE); // safe for mirrorX & custom imported surfaces
+      if (place) { const v = cam.view; surfaceView.sky({ right: [v[0], v[4], v[8]], up: [v[1], v[5], v[9]], fwd: [-v[2], -v[6], -v[10]], tan: cam.tan }); }
       gl.useProgram(glProg);
       gl.uniform3fv(glLocs.uCamPos, cam.eye);
 
@@ -5065,7 +5243,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
       gl.uniform1i(glLocs.uMode, 0);
       gl.uniform1f(glLocs.uAlpha, 1.0);
       gl.uniform1i(glLocs.uUseTex, 0);
-      if (bakeBackdrop === null) gl.drawArrays(gl.LINES, 0, glGridCount);
+      if (bakeBackdrop === null && !place) gl.drawArrays(gl.LINES, 0, glGridCount);
 
       // Draw All Visible Mesh Parts (+ Mirror X Twins)
       const drawScenePass = (bMap, alphaOverride, tintOverride) => {
@@ -5156,8 +5334,14 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
         if (nextF !== STATE.curFrame) drawScenePass(evaluateArmatureWorld(sampleBonePoseAtFrame(nextF)), 0.17, [0.98, 0.58, 0.20]);
       }
 
+      if (ground) { gl.disable(gl.BLEND); surfaceView.draw(ground, cam.vp, hexToRgb01(SPARE_GROUND.color), 0); gl.useProgram(glProg); }
       drawScenePass(boneW, 1.0, null);
       if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
+      const L = STATE.lens;
+      if (lensView && !turnShot && bakeBackdrop === null && !partColor && (L.stop || L.glow > 0 || L.gray)) {
+        const focus = STATE.camDist * cam.stay;
+        lensView.apply({ w: W, h: H, draws: realDraws && !cam.ortho ? [...realDraws.values()].flat().concat(ground || []) : null, vp: cam.vp, mul: m4Mul, cut: surfaceView ? surfaceView.cut : () => null, spot: GDKLightMood.spot(L, focus), focus, glow: L.glow, gray: L.gray });
+      }
     }
 
     // --- 2D Vector HUD, HD-2D Pixel Outline Preview, X-Ray Bones, Motion Arcs, Hitbox & 3D Transform Gizmos ---
@@ -6916,7 +7100,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
-      lightTurn: STATE.lightTurn || 0, meantToTouch: STATE.meantToTouch || [],
+      lightTurn: STATE.lightTurn || 0, light: GDKLightMood.clean(STATE.light), lens: GDKLightMood.cleanLens(STATE.lens), meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -6980,7 +7164,7 @@ if (typeof module !== 'undefined') module.exports = GDKSurfaceView;
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
-    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.light = GDKLightMood.clean(d.light); STATE.lens = GDKLightMood.cleanLens(d.lens); showLight(); STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -11271,6 +11455,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    light: change => setLight(change || {}), lens: change => setLens(change || {}), lamps: () => { const bw = evaluateArmatureWorld(sampleBonePoseAtFrame(STATE.curFrame)); return sceneLamps(STATE.objects.filter(isShown).map(obj => { const g = getCachedGeo(obj), skinned = isSkinned(obj, g); return { obj, verts: skinned ? deformSkinned(obj, g, bw) : g.inter, model: skinned ? m4Identity() : getObjectWorldMatrix(obj, bw, 1) }; })); },
     turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
@@ -11291,6 +11476,7 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     template: kind => loadTemplate(kind),
     clipPreset: kind => generateMotionClip(kind),
     load: d => { applyCreatorProject(d); syncAllUI(); },
+    saved: () => JSON.parse(JSON.stringify(buildCreatorProjectJson())),
     sfx: () => synthesizeSfxSamples(48000),
     cueSamples: cue => cueSamples(cue, 48000),
     setTiming(t) { snapshotUndo(); if (t.fps) STATE.fps = t.fps; for (const k of ['hitStart', 'hitEnd', 'sfxFrame']) if (Number.isFinite(t[k])) STATE.events[k] = t[k]; document.getElementById('fpsSelect').value = String(STATE.fps); syncAllUI(); },
@@ -11343,6 +11529,13 @@ if (typeof module !== 'undefined') module.exports = GDKSceneChecks;
     document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); });
     const val = (id, t) => { document.getElementById(id).textContent = t; }, el = id => document.getElementById(id);
     for (const [id, k] of [['matRelief', 'relief'], ['matGrain', 'grain']]) el(id).addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o[k] = Number(e.target.value); syncInspectorFields(); renderViewport(); });
+    el('lightMood').innerHTML = Object.entries(GDKLightMood.MOODS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
+    el('lensStop').innerHTML = GDKLightMood.STOPS.map(v => `<option value="${v}">${v ? 'f/' + v : 'Off'}</option>`).join('');
+    el('lightMood').addEventListener('change', e => { setLight({ mood: e.target.value }); });
+    for (const [id, key] of [['lightHour', 'hour'], ['lightCloud', 'cloud'], ['lightFog', 'fog'], ['lightExposure', 'exposure']]) el(id).addEventListener('input', e => setLight({ [key]: Number(e.target.value) }));
+    el('lightLamps').addEventListener('change', e => setLight({ lamps: e.target.checked }));
+    for (const [id, key] of [['lensMm', 'mm'], ['lensStop', 'stop'], ['lensGlow', 'glow']]) el(id).addEventListener('input', e => setLens({ [key]: Number(e.target.value) }));
+    el('lensGray').addEventListener('change', e => setLens({ gray: e.target.checked })); showLight();
     el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);

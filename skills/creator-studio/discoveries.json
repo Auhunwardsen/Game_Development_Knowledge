@@ -152,6 +152,19 @@
    "cards": {
     "loose-parts": "4fdc04ef941067fb68c20d31ef857a939b2ae34e3a685fc4f14de5dcd528d135"
    }
+  },
+  {
+   "date": "2027-01-02",
+   "discovery": "The view casts shadows in Real Surfaces, and a model must be judged under more than the photo studio light",
+   "fault": "The card said the view has no cast shadows, so grounding was left unchecked; at night the archer's dark skirt vanished into the ground",
+   "seen_on": [
+    "practice archer",
+    "shapeshifter test"
+   ],
+   "user_words": "",
+   "cards": {
+    "look": "7b610c348e3f9f010faae4b9638e527ef79a99f56d185d64cae256777950f940"
+   }
   }
  ]
 }

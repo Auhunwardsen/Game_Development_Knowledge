@@ -3595,6 +3595,20 @@ body.left-hidden #pipWrap { left: 16px; }
               <div class="prop-row"><span>Grain size</span><input type="range" id="matGrain" min="0.25" max="6" step="0.05" value="1" title="1 is real size"><span class="val" id="valMatGrain">1.00</span></div>
               <div class="prop-row"><span>Light turn</span><input type="range" id="lightTurn" min="-180" max="180" step="5" value="0" title="Turns the key light, its shadows and the reflections around the scene"><span class="val" id="valLightTurn">0°</span></div>
 
+              <div class="sec-hdr"><span>Light and lens</span></div>
+              <div class="prop-row"><span>Place</span><select id="lightMood" style="flex:1" title="Sun, sky and haze for the whole scene, in Real Surfaces"></select></div>
+              <div id="lightOutside">
+                <div class="prop-row"><span>Time of day</span><input type="range" id="lightHour" min="0" max="24" step="0.1" title="Moves the sun and changes its color, the sky and the shadows"><span class="val" id="valLightHour"></span></div>
+                <div class="prop-row"><span>Clouds</span><input type="range" id="lightCloud" min="0" max="1" step="0.05"><span class="val" id="valLightCloud"></span></div>
+                <div class="prop-row"><span>Haze</span><input type="range" id="lightFog" min="0" max="1" step="0.02" title="Far things fade into the sky color"><span class="val" id="valLightFog"></span></div>
+                <div class="prop-row"><span>Brightness</span><input type="range" id="lightExposure" min="-3" max="3" step="0.1" title="Opens or closes the camera, in stops"><span class="val" id="valLightExposure"></span></div>
+                <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lightLamps">Flames and glowing parts light what is near</label>
+              </div>
+              <div class="prop-row"><span>Lens</span><input type="range" id="lensMm" min="18" max="135" step="1" title="Short lenses stretch, long lenses flatten. The subject keeps its size"><span class="val" id="valLensMm"></span></div>
+              <div class="prop-row"><span>Blur behind</span><select id="lensStop" style="flex:1" title="Sharp at the point the view turns around. Longer lenses blur more"></select></div>
+              <div class="prop-row"><span>Glow</span><input type="range" id="lensGlow" min="0" max="1" step="0.05" title="Light spills around flames and the sun"><span class="val" id="valLensGlow"></span></div>
+              <label style="display:flex;gap:6px;margin-bottom:6px"><input type="checkbox" id="lensGray">Gray view, to judge light and dark</label>
+
               <div class="sec-hdr"><span>Hair</span></div>
               <div style="display:flex;gap:6px;margin-bottom:6px"><select id="hairStyle" style="flex:1" title="How the hair lies"></select><button id="btnGrowHair" class="mint" title="Adds real strands that grow from the selected part and move with it">Grow hair here</button></div>
               <div class="prop-row"><span>Length</span><input type="range" id="hairLength" min="0.01" max="0.8" step="0.01" value="0.25"><span class="val" id="valHairLength">25 cm</span></div>
@@ -5111,6 +5125,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   }
 
   // --- Central Editable Application State ---
+/*__LIGHT__*/
   const STATE = {
     schemaVersion: 1,
     workspace: 'model',
@@ -5119,7 +5134,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     snap: false,
     camMode: 'persp',
     shadeMode: 'pbr',
-    lightTurn: 0,
+    lightTurn: 0, light: { ...GDKLightMood.LIGHT }, lens: { ...GDKLightMood.LENS },
     camYaw: -0.62,
     camPitch: 0.36,
     camDist: 3.55,
@@ -5875,6 +5890,31 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
   const surfaceView = gl && supportsUint32Indices ? GDKSurfaceView.create(gl, GDKSurfaceMaps, () => renderViewport()) : null;
   // A computer without a graphics card needs seconds for one real-surface picture. Three slow ones in a row and the view rests on Simple Shading until Real Surfaces is picked again.
   const surfacePace = { plain: window.GDK_SURFACES === 'plain', forced: window.GDK_SURFACES === 'real', slow: 0, left: 8 };
+  const lensView = gl ? GDKLensView.create(gl) : null;
+  /* Lamps of this frame: every shown part that glows, measured where it is now, so light moves and dies with its flame. */
+  const lampColors = new WeakMap();
+  function sceneLamps(draws) {
+    const parts = [];
+    for (const d of draws) { const o = d.obj; if (o.material !== 'energy' && (o.emissive || 0) < 0.5) continue;
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], n = d.verts.length / 8, step = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += step) { const q = m4TransformPoint(d.model, [d.verts[i*8], d.verts[i*8+1], d.verts[i*8+2]]); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } }
+      const key = o.scanRgba || o.color; let c = lampColors.get(o); if (!c || c.key !== key) { c = { key, value: GDKLightMood.glowColor(hexToRgb01(o.color).map(v => Math.pow(v, 2.2)), o.uvDirect && o.scanRgba) }; lampColors.set(o, c); }
+      parts.push({ id: o.id, color: c.value, glow: Math.max(1, o.emissive || 1), box: { lo, hi } }); }
+    return GDKLightMood.lamps(parts, 4, STATE.camTarget);
+  }
+  /* Bare ground for a scene that has none of its own, so nobody floats in the sky. It is only drawn: never saved, exported, picked or checked. */
+  const SPARE_GROUND = { id: '__ground', name: 'Ground', prim: 'box', bone: null, offset: [0,0,0], rot: [0,0,0], scale: [1,1,1], material: 'plain', color: '#625a4c', roughness: 0.95, metallic: 0, bakedMesh: { pos: [-150,0,-150, 150,0,-150, 150,0,150, -150,0,150], idx: [0,2,1, 0,3,2], uv: [0,0,1,0,1,1,0,1] } };
+  function spareGround(draws) {
+    for (const d of draws) { const p = d.verts; if (!p.length) continue; let w = [1e9, -1e9, 1e9, -1e9, 1e9]; for (let i = 0, step = Math.max(1, Math.floor(p.length / 8 / 200)) * 8; i < p.length; i += step) { const q = m4TransformPoint(d.model, [p[i], p[i+1], p[i+2]]); w = [Math.min(w[0], q[0]), Math.max(w[1], q[0]), Math.min(w[2], q[2]), Math.max(w[3], q[2]), Math.min(w[4], q[1])]; } if (w[1] - w[0] > 4 && w[3] - w[2] > 4 && w[4] < 0.6) return null; }
+    const g = getCachedGeo(SPARE_GROUND); return { obj: SPARE_GROUND, g, flip: 1, skinned: false, verts: g.inter, paint: null, model: m4Identity() };
+  }
+  function showLight() {
+    const el = id => document.getElementById(id), L = STATE.light, C = STATE.lens, set = (id, v, text) => { if (!el(id)) return; el(id).value = v; const t = el('val' + id[0].toUpperCase() + id.slice(1)); if (t) t.textContent = text; }, pct = v => Math.round(v * 100) + '%', minutes = Math.round(L.hour * 60);
+    set('lightMood', L.mood); set('lightHour', L.hour, String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')); set('lightCloud', L.cloud, pct(L.cloud)); set('lightFog', L.fog, pct(L.fog)); set('lightExposure', L.exposure, (L.exposure > 0 ? '+' : '') + L.exposure.toFixed(1));
+    set('lensMm', C.mm, C.mm + ' mm'); set('lensStop', C.stop); set('lensGlow', C.glow, pct(C.glow)); if (!el('lightOutside')) return; el('lightOutside').style.display = L.mood === 'studio' ? 'none' : ''; el('lightLamps').checked = L.lamps !== false; el('lensGray').checked = C.gray;
+  }
+  /* A new place brings its own hour, clouds and haze. Anything else changes only what is given. */
+  function setLight(change) { const keep = change.mood && change.mood !== STATE.light.mood ? { exposure: STATE.light.exposure, lamps: STATE.light.lamps } : STATE.light; STATE.light = GDKLightMood.clean({ ...keep, ...change }); showLight(); renderViewport(); return STATE.light; }
+  function setLens(change) { STATE.lens = GDKLightMood.cleanLens({ ...STATE.lens, ...change }); showLight(); renderViewport(); return STATE.lens; }
   const surfacesOn = () => STATE.shadeMode === 'pbr' && surfaceView && !surfacePace.plain;
   const timeSurfaces = start => {
     if (surfacePace.forced || surfacePace.left <= 0) return;
@@ -6032,15 +6072,17 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     else if (mode === 'right') { yaw = Math.PI * 0.5; pitch = 0; ortho = true; }
     else if (mode === 'top') { yaw = 0; pitch = 1.55; ortho = true; }
 
+    // The lens of the main view. Turnarounds, sprite sheets and other small views always use the plain one.
+    const lens = GDKLightMood.view(ortho || customOverride || turnShot || bakeBackdrop !== null ? null : STATE.lens), away = dist * lens.stay;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
     const eye = [
-      tgt[0] + Math.sin(yaw) * cp * dist,
-      tgt[1] + sp * dist,
-      tgt[2] + Math.cos(yaw) * cp * dist
+      tgt[0] + Math.sin(yaw) * cp * away,
+      tgt[1] + sp * away,
+      tgt[2] + Math.cos(yaw) * cp * away
     ];
     const view = m4LookAt(eye, tgt, [0, 1, 0]);
-    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(42 * DEG, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * 4));
-    return { eye, view, proj, vp: m4Mul(proj, view), ortho };
+    const proj = ortho ? m4Ortho(dist * 0.44, aspect, 0.05, 40.0) : m4Persp(lens.fov, aspect, Math.min(0.05, dist * 0.05), Math.max(45.0, dist * lens.stay * 4));
+    return { eye, view, proj, vp: m4Mul(proj, view), ortho, tan: ortho ? [0, 0] : [Math.tan(lens.fov / 2) * aspect, Math.tan(lens.fov / 2)], stay: lens.stay };
   }
 
   function projectToScreen(pt, vpMat, W, H) {
@@ -6138,7 +6180,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     const cam = getCameraMatrices(W / H);
     const pose = sampleBonePoseAtFrame(STATE.curFrame);
     const boneW = evaluateArmatureWorld(pose);
-    let realDraws = null; const began = performance.now();
+    let realDraws = null, place = null, ground = null; const began = performance.now();
     const shadeIdx = { pbr:0, simple:0, clay:1, wire:0, normal:3, hd2d:4, sil:5, uv:6, weight:7, parts:8 }[STATE.shadeMode] || 0, partColor = shadeIdx === 8 ? partColors().color : null;
 
     if (gl) {
@@ -6152,7 +6194,9 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
           const own = (obj.mirrorX ? [1, -1] : [1]).map(flip => ({ obj, g, flip, skinned, verts, paint: paintFor(obj), model: skinned ? m4Identity() : getObjectWorldMatrix(obj, boneW, flip) }));
           realDraws.set(obj.id, own); all.push(...own);
         }
-        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath });
+        if (!turnShot && bakeBackdrop === null) place = GDKLightMood.place(STATE.light, (STATE.lightTurn || 0) * DEG);
+        surfaceView.frame({ eye: cam.eye, center: STATE.camTarget, dist: STATE.camDist, turn: (STATE.lightTurn || 0) * DEG, draws: all, now: !!turnShot || bakeBackdrop !== null, math: surfaceMath, place, lamps: place && STATE.light.lamps !== false ? sceneLamps(all) : [] });
+        if (place && !STATE.soloMeshId) ground = spareGround(all);
       }
       gl.viewport(0, 0, W, H);
       if (bakeBackdrop !== null) gl.clearColor(bakeBackdrop, bakeBackdrop, bakeBackdrop, 1.0);
@@ -6162,6 +6206,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE); // safe for mirrorX & custom imported surfaces
+      if (place) { const v = cam.view; surfaceView.sky({ right: [v[0], v[4], v[8]], up: [v[1], v[5], v[9]], fwd: [-v[2], -v[6], -v[10]], tan: cam.tan }); }
       gl.useProgram(glProg);
       gl.uniform3fv(glLocs.uCamPos, cam.eye);
 
@@ -6188,7 +6233,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       gl.uniform1i(glLocs.uMode, 0);
       gl.uniform1f(glLocs.uAlpha, 1.0);
       gl.uniform1i(glLocs.uUseTex, 0);
-      if (bakeBackdrop === null) gl.drawArrays(gl.LINES, 0, glGridCount);
+      if (bakeBackdrop === null && !place) gl.drawArrays(gl.LINES, 0, glGridCount);
 
       // Draw All Visible Mesh Parts (+ Mirror X Twins)
       const drawScenePass = (bMap, alphaOverride, tintOverride) => {
@@ -6279,8 +6324,14 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
         if (nextF !== STATE.curFrame) drawScenePass(evaluateArmatureWorld(sampleBonePoseAtFrame(nextF)), 0.17, [0.98, 0.58, 0.20]);
       }
 
+      if (ground) { gl.disable(gl.BLEND); surfaceView.draw(ground, cam.vp, hexToRgb01(SPARE_GROUND.color), 0); gl.useProgram(glProg); }
       drawScenePass(boneW, 1.0, null);
       if (!partColor && typeof renderVfxWebGLPass === 'function') renderVfxWebGLPass(boneW, cam);
+      const L = STATE.lens;
+      if (lensView && !turnShot && bakeBackdrop === null && !partColor && (L.stop || L.glow > 0 || L.gray)) {
+        const focus = STATE.camDist * cam.stay;
+        lensView.apply({ w: W, h: H, draws: realDraws && !cam.ortho ? [...realDraws.values()].flat().concat(ground || []) : null, vp: cam.vp, mul: m4Mul, cut: surfaceView ? surfaceView.cut : () => null, spot: GDKLightMood.spot(L, focus), focus, glow: L.glow, gray: L.gray });
+      }
     }
 
     // --- 2D Vector HUD, HD-2D Pixel Outline Preview, X-Ray Bones, Motion Arcs, Hitbox & 3D Transform Gizmos ---
@@ -8039,7 +8090,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
       ikFootL: STATE.ikFootL,
       ikFootR: STATE.ikFootR,
       coupleWeapon: STATE.coupleWeapon,
-      lightTurn: STATE.lightTurn || 0, meantToTouch: STATE.meantToTouch || [],
+      lightTurn: STATE.lightTurn || 0, light: GDKLightMood.clean(STATE.light), lens: GDKLightMood.cleanLens(STATE.lens), meantToTouch: STATE.meantToTouch || [],
       events: STATE.events,
       sfx: STATE.sfx,
       webSourceRecords: STATE.webSourceRecords,
@@ -8103,7 +8154,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     if (Number(d.totalFrames) > 0) STATE.totalFrames = Math.round(Number(d.totalFrames));
     STATE.interp = d.interp || 'cubic';
     for (const key of ['ikFootL', 'ikFootR', 'coupleWeapon']) if (typeof d[key] === 'boolean') STATE[key] = d[key];
-    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
+    STATE.lightTurn = Number(d.lightTurn) || 0; STATE.light = GDKLightMood.clean(d.light); STATE.lens = GDKLightMood.cleanLens(d.lens); showLight(); STATE.meantToTouch = Array.isArray(d.meantToTouch) ? d.meantToTouch.filter(p => Array.isArray(p) && p.length === 2) : [];
     STATE.curFrame = 0;
     STATE.webSourceRecords = Array.isArray(d.webSourceRecords) ? d.webSourceRecords : [];
     STATE.activeWebSourceId = d.activeWebSourceId || (STATE.webSourceRecords.length ? STATE.webSourceRecords[STATE.webSourceRecords.length - 1].id : null);
@@ -11413,6 +11464,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     world: f => evaluateArmatureWorld(sampleBonePoseAtFrame(f)),
     wav: () => buildWavBlob(),
     spriteStrip: () => { bakeSpriteStrip(); return document.getElementById('spriteStripCanvas').toDataURL('image/png'); },
+    light: change => setLight(change || {}), lens: change => setLens(change || {}), lamps: () => { const bw = evaluateArmatureWorld(sampleBonePoseAtFrame(STATE.curFrame)); return sceneLamps(STATE.objects.filter(isShown).map(obj => { const g = getCachedGeo(obj), skinned = isSkinned(obj, g); return { obj, verts: skinned ? deformSkinned(obj, g, bw) : g.inter, model: skinned ? m4Identity() : getObjectWorldMatrix(obj, bw, 1) }; })); },
     turnaround: opts => { const { canvas, ...r } = turnaroundSheet(opts); return { ...r, width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') }; },
     clip: () => buildActionForensicsClipJson(),
     signature: () => sceneSignature(),
@@ -11433,6 +11485,7 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     template: kind => loadTemplate(kind),
     clipPreset: kind => generateMotionClip(kind),
     load: d => { applyCreatorProject(d); syncAllUI(); },
+    saved: () => JSON.parse(JSON.stringify(buildCreatorProjectJson())),
     sfx: () => synthesizeSfxSamples(48000),
     cueSamples: cue => cueSamples(cue, 48000),
     setTiming(t) { snapshotUndo(); if (t.fps) STATE.fps = t.fps; for (const k of ['hitStart', 'hitEnd', 'sfxFrame']) if (Number.isFinite(t[k])) STATE.events[k] = t[k]; document.getElementById('fpsSelect').value = String(STATE.fps); syncAllUI(); },
@@ -11485,6 +11538,13 @@ const GDK_CONFIG = __GDK_CONFIG_JSON__;
     document.getElementById('matSolid').addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o.solid = Number(e.target.value); syncInspectorFields(); });
     const val = (id, t) => { document.getElementById(id).textContent = t; }, el = id => document.getElementById(id);
     for (const [id, k] of [['matRelief', 'relief'], ['matGrain', 'grain']]) el(id).addEventListener('input', e => { const o = STATE.objects.find(x => x.id === STATE.selMeshId); if (!o) return; o[k] = Number(e.target.value); syncInspectorFields(); renderViewport(); });
+    el('lightMood').innerHTML = Object.entries(GDKLightMood.MOODS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
+    el('lensStop').innerHTML = GDKLightMood.STOPS.map(v => `<option value="${v}">${v ? 'f/' + v : 'Off'}</option>`).join('');
+    el('lightMood').addEventListener('change', e => { setLight({ mood: e.target.value }); });
+    for (const [id, key] of [['lightHour', 'hour'], ['lightCloud', 'cloud'], ['lightFog', 'fog'], ['lightExposure', 'exposure']]) el(id).addEventListener('input', e => setLight({ [key]: Number(e.target.value) }));
+    el('lightLamps').addEventListener('change', e => setLight({ lamps: e.target.checked }));
+    for (const [id, key] of [['lensMm', 'mm'], ['lensStop', 'stop'], ['lensGlow', 'glow']]) el(id).addEventListener('input', e => setLens({ [key]: Number(e.target.value) }));
+    el('lensGray').addEventListener('change', e => setLens({ gray: e.target.checked })); showLight();
     el('lightTurn').addEventListener('input', e => { STATE.lightTurn = Number(e.target.value); val('valLightTurn', STATE.lightTurn + '°'); renderViewport(); });
     const hs = el('hairStyle'), say = () => { val('valHairLength', Math.round(el('hairLength').value * 100) + ' cm'); val('valHairAmount', Number(el('hairAmount').value).toFixed(1)); val('valHairMessy', Number(el('hairMessy').value).toFixed(2)); val('valHairCover', Math.round(el('hairCover').value * 100) + '%'); }; for (const [k, v] of Object.entries(GDKStrands.STYLES)) hs.add(new Option(v.label, k));
     hs.addEventListener('change', () => { const v = GDKStrands.STYLES[hs.value]; el('hairLength').value = v.length; el('hairAmount').value = v.amount; el('hairMessy').value = v.messy; el('hairCover').value = v.cover; say(); }); for (const id of ['hairLength', 'hairAmount', 'hairMessy', 'hairCover']) el(id).addEventListener('input', say);
@@ -11677,7 +11737,8 @@ def build_creator_html(
         HTML_TEMPLATE
         .replace('__STUDIO_TITLE__', page_title)
         .replace('/*__SCENE_CHECKS__*/', 'const STARTER_MATERIALS = ' + json.dumps(STARTER_MATERIALS, separators=(',', ':')) + ';\n' + ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('motion_feel.js', 'leg_plant.js', 'gait.js', 'run_turn.js', 'motion_curves.js', 'shape.js', 'turnaround.js', 'look_around.js', 'scene_checks.js')))
-        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js')))
+        .replace('/*__LIGHT__*/', (Path(__file__).resolve().parent / 'studio_ui/light_mood.js').read_text(encoding='utf-8'))
+        .replace('/*__SURFACES__*/', ''.join((Path(__file__).resolve().parent / 'studio_ui' / n).read_text(encoding='utf-8') for n in ('real_world.js', 'surface_maps.js', 'surface_strands.js', 'surface_view.js', 'lens_view.js')))
         .replace('__GDK_CONFIG_JSON__', json.dumps(cfg, separators=(',', ':')))
     )
     out_html.parent.mkdir(parents=True, exist_ok=True)
