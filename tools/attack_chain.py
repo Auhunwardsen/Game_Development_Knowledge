@@ -132,7 +132,7 @@ def body(c):
    for k in F[0]['feet']:
     for a,z in runs([bool(f['feet'][k].get('planted')) for f in F]):
      P=[F[i]['feet'][k]['at'] for i in range(a,z+1)];slide=max(gap(flat(p),flat(P[0])) for p in P)*m;off=max(abs(high(p)) for p in P)*m
-     if slide>.02:say('footing',f'{k} slides {slide*100:.0f} cm while planted, frames {a} to {z}')
+     if slide>.01:say('footing',f'{k} slides {slide*100:.0f} cm while planted, frames {a} to {z}')
      if off>.02:say('footing',f'{k} is {off*100:.0f} cm off the floor while planted, frames {a} to {z}')
   com=all(f.get('com') for f in F)
   if not (feet and com):no['balance']=no['gravity']='every frame needs feet and com'

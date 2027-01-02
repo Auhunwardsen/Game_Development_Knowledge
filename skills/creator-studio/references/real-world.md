@@ -12,7 +12,7 @@ Material, size, mass, hollow or solid, how it is joined, what it stands on or ha
 | Stone | Matte, chipped | Hardly moves, cracks, drops dust | Short, dull crack |
 | Wood | Grain, worn edges | Gives a little, splinters | Short knock |
 | Flesh, leather | Soft highlights, creases | Gives, ripples, recovers | Soft thud |
-| Cloth, rope | Folds, fibres | No stiffness, drags in air | Rustle |
+| Cloth, rope | Folds, fibres | Bends easily, barely stretches, air drag | Rustle |
 
 Ring length tells materials apart better than pitch. ([study](https://www.cs.ubc.ca/labs/lci/papers/docs2000/pai-KlaPai00.pdf)) Hollow rings; held or damped is short; bigger is lower. [D]
 
